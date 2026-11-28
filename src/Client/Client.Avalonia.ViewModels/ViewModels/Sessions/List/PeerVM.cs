@@ -112,17 +112,9 @@ public class PeerVM : ReactiveObject
     public bool CanWatchScreen => IsSharingScreen && IsInEnteredSession;
 
     /// <summary>
-    /// The user has the camera on. Known only in the session we are in, like the camera itself.
+    /// The user has the camera on; everyone sees it, in the session or not.
     /// </summary>
-    public bool IsCameraOn
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(CanWatchCamera));
-        }
-    }
+    public bool IsCameraOn => PeerData.IsCameraActive;
 
     /// <summary>We show the camera of the user in the session.</summary>
     public bool IsWatchingCamera
@@ -481,6 +473,7 @@ public class PeerVM : ReactiveObject
         UpdateSoundMuted(peerModel.IsSoundMuted);
         UpdateAfk(peerModel.IsAfk, peerModel.AfkReason);
         UpdateScreenShare(peerModel.IsScreenShareActive);
+        UpdateCamera(peerModel.IsCameraActive);
         PeerData = peerModel;
         this.RaisePropertyChanged(nameof(PeerData));
     }
@@ -530,6 +523,15 @@ public class PeerVM : ReactiveObject
         this.RaisePropertyChanged(nameof(CanWatchScreen));
     }
 
+    public void UpdateCamera(bool isActive)
+    {
+        if (IsLeaving || PeerData.IsCameraActive == isActive)
+            return;
+        PeerData.IsCameraActive = isActive;
+        this.RaisePropertyChanged(nameof(IsCameraOn));
+        this.RaisePropertyChanged(nameof(CanWatchCamera));
+    }
+
     public void UpdatePeerStatus(HybridSessionPeerState newState)
     {
         if (IsLeaving || PeerData.State == newState)
@@ -542,8 +544,8 @@ public class PeerVM : ReactiveObject
             _hasMicrophoneState = IsVoiceForbidden;
             IsSpeaking = false;
             IsWatchingScreen = false;
-            IsCameraOn = false;
             IsWatchingCamera = false;
+            UpdateCamera(false);
             UpdateMicrophoneMuted(true, isConfirmed: false);
             UpdateSoundMuted(false);
             UpdateAfk(false, null);

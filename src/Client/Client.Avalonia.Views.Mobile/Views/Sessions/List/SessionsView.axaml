@@ -265,6 +265,10 @@
                                                 <Image Width="20" Height="20" Classes="afkDim"
                                                        Source="{StaticResource ScreenShareIcon}"
                                                        IsVisible="{Binding IsSharingScreen}"/>
+                                                <!-- The user has the camera on -->
+                                                <Image Width="20" Height="20" Classes="afkDim"
+                                                       Source="{StaticResource VideoCameraIcon}"
+                                                       IsVisible="{Binding IsCameraOn}"/>
 
                                                 <!-- The user stepped away from the keyboard: the mark stands for their microphone and sound -->
                                                 <Image Width="20" Height="20"

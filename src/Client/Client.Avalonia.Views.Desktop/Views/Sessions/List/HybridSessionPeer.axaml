@@ -131,17 +131,21 @@
                 </ToolTip.Tip>
             </Button>
 
-            <!-- The user has the camera on; known only in the session we are in, where it shows and
-                 hides that camera like the button of the screen -->
+            <!-- The user has the camera on; everyone sees the mark. Inside the session it shows and
+                 hides that camera like the button of the screen, outside it is only a mark -->
             <Button Classes="screenWatch"
                     Classes.watching="{Binding IsWatchingCamera}"
-                    IsVisible="{Binding CanWatchCamera}"
+                    IsVisible="{Binding IsCameraOn}"
+                    IsHitTestVisible="{Binding CanWatchCamera}"
                     Command="{Binding ToggleCameraWatch}">
                 <Image Width="20" Height="20" Source="{StaticResource VideoCameraIcon}"/>
                 <ToolTip.Tip>
                     <Panel>
-                        <TextBlock Text="{l:Text camera.watch}" IsVisible="{Binding !IsWatchingCamera}"/>
-                        <TextBlock Text="{l:Text camera.stopWatching}" IsVisible="{Binding IsWatchingCamera}"/>
+                        <TextBlock Text="{l:Text camera.sharing}" IsVisible="{Binding !CanWatchCamera}"/>
+                        <Panel IsVisible="{Binding CanWatchCamera}">
+                            <TextBlock Text="{l:Text camera.watch}" IsVisible="{Binding !IsWatchingCamera}"/>
+                            <TextBlock Text="{l:Text camera.stopWatching}" IsVisible="{Binding IsWatchingCamera}"/>
+                        </Panel>
                     </Panel>
                 </ToolTip.Tip>
             </Button>

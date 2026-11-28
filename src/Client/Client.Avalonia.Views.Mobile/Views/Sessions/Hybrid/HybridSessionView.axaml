@@ -250,6 +250,9 @@
                                     <Image Width="20" Height="20" Classes="afkDim"
                                            Source="{StaticResource ScreenShareIcon}"
                                            IsVisible="{Binding IsSharingScreen}"/>
+                                    <Image Width="20" Height="20" Classes="afkDim"
+                                           Source="{StaticResource VideoCameraIcon}"
+                                           IsVisible="{Binding IsCameraOn}"/>
                                     <!-- The AFK mark stands for the microphone and the sound -->
                                     <Image Width="20" Height="20"
                                            Source="{StaticResource AfkIcon}"

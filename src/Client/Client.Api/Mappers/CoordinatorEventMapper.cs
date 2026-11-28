@@ -92,6 +92,8 @@ internal static class CoordinatorEventMapper
             new PeerTrackStartedEvent(started.SessionId, started.UserId, inbound.ToModel()),
         HybridSessionPeerMediaChangedNotification { IsActive: true, Source: MediaSourceType.Screen } started =>
             new PeerScreenShareStartedEvent(started.SessionId, started.UserId, started.HasAudio),
+        HybridSessionPeerMediaChangedNotification { IsActive: true, Source: MediaSourceType.Camera } started =>
+            new PeerCameraStartedEvent(started.SessionId, started.UserId),
         HybridSessionPeerMediaChangedNotification { IsActive: false } stopped =>
             new PeerTrackStoppedEvent(stopped.SessionId, stopped.UserId,
                 stopped.Source == MediaSourceType.Microphone ? MediaType.Audio : MediaType.Video, stopped.Source),

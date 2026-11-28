@@ -235,7 +235,7 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
             CameraWatchAction = (peer, isWatching) => _screenWatch.RequestCamera(Model.Id, peer.PeerData.UserId, isWatching),
             GetConnectionStats = () => _peerStats.Get(Model.Id, peerModel.UserId)
         };
-        (added.IsCameraOn, added.IsWatchingCamera) = _screenWatch.GetCamera(Model.Id, peerModel.UserId);
+        added.IsWatchingCamera = _screenWatch.GetCamera(Model.Id, peerModel.UserId).IsWatched;
         added.SetSessionControls(_sessionControls);
         ApplyAccess(added);
         Peers.Insert(SortedIndexOf(added), added);
@@ -485,7 +485,14 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
         var peer = Peers.FirstOrDefault(p => p.PeerData.UserId == userId && !p.IsLeaving);
 
         if (peer != null)
-            (peer.IsCameraOn, peer.IsWatchingCamera) = _screenWatch.GetCamera(Model.Id, userId);
+            peer.IsWatchingCamera = _screenWatch.GetCamera(Model.Id, userId).IsWatched;
+    }
+
+    public void UpdatePeerCamera(int userId, bool isActive)
+    {
+        var peer = Peers.FirstOrDefault(p => p.PeerData.UserId == userId);
+
+        peer?.UpdateCamera(isActive);
     }
 
     public void UpdatePeerScreenShare(int userId, bool isActive)

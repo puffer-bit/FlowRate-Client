@@ -187,8 +187,23 @@ public partial class SessionsListVM
             case PeerTrackStoppedEvent { SourceType: MediaSourceType.Screen } stopped:
                 UpdatePeerScreenShare(stopped.SessionId, stopped.UserId, false);
                 break;
+
+            case PeerCameraStartedEvent started:
+                UpdatePeerCamera(started.SessionId, started.UserId, true);
+                break;
+
+            case PeerTrackStartedEvent { Track.SourceType: MediaSourceType.Camera } started:
+                UpdatePeerCamera(started.SessionId, started.UserId, true);
+                break;
+
+            case PeerTrackStoppedEvent { SourceType: MediaSourceType.Camera } stopped:
+                UpdatePeerCamera(stopped.SessionId, stopped.UserId, false);
+                break;
         }
     }
+
+    private void UpdatePeerCamera(int sessionId, int userId, bool isActive) =>
+        PostToHybrid(sessionId, session => session.UpdatePeerCamera(userId, isActive));
 
     private void UpdatePeerScreenShare(int sessionId, int userId, bool isActive) =>
         PostToHybrid(sessionId, session => session.UpdatePeerScreenShare(userId, isActive));
