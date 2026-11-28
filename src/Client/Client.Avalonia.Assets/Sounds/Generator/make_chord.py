@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The "chord" kit with a separate identity for every event.
 
-Usage: make_chord.py <output-dir>
+Usage: make_chord.py <output-dir> [name ...]
 Events differ in register, number of hits, chord shape, strum and brightness,
 not only in direction, so they can be told apart without seeing the screen.
 """
@@ -19,6 +19,8 @@ ROOT = 196.00         # G3; every "semis" value below is relative to it
 LOWPASS = 8000
 base.REVERB_TIME = 0.12
 base.REVERB_WET = 0.08
+# Decibels under the common loudness, for the sounds that come often
+QUIETER = {"push_to_talk_start": 8.0, "push_to_talk_stop": 8.0}
 
 
 def hit(semis, intervals, vel, bend, decay, bright, strum, glide_time=0.03):
@@ -75,6 +77,10 @@ EVENTS = {
     "poke":               [(0.00, 19, [0, 12], 0.9, -3, 0.06, 1.2, 0, 0.010), (0.11, 19, [0, 12], 1.0, -3, 0.07, 1.2, 0, 0.010)],
     # AFK: an open chord sinking slowly and dimming, like drifting off.
     "afk":                [(0.00, 7, OPEN, 0.8, 0, 0.14, 0.6, 0.020), (0.22, 0, OPEN, 0.9, 2, 0.30, 0.3, 0.030, 0.12)],
+    # Push to talk: a tiny click, much shorter than the microphone, since it comes with every press.
+    # Pressed snaps up into a high fifth, released is one lower note that drops.
+    "push_to_talk_start": [(0.00, 19, [0], 0.7, -4, 0.025, 1.2, 0, 0.006), (0.035, 26, [0], 0.9, -4, 0.04, 1.2, 0, 0.006)],
+    "push_to_talk_stop":  [(0.00, 19, [0], 0.9, 4, 0.045, 0.9, 0, 0.010)],
     # Call: a bubble melody, up and back down, played twice.
     "call_incoming":      [(0.13 * i + 0.72 * r, n, [0], 1.0, -5, 0.11, 1.0, 0, 0.014)
                            for r in range(2) for i, n in enumerate((12, 19, 24, 19))],
@@ -84,13 +90,16 @@ EVENTS = {
 def main():
     out_dir = Path(sys.argv[1])
     out_dir.mkdir(parents=True, exist_ok=True)
+    only = set(sys.argv[2:])
     for name, hits in EVENTS.items():
+        if only and name not in only:
+            continue
         parts = [(start, hit(*rest)) for start, *rest in hits]
         mono = np.zeros(max(int(SR * start) + len(p) for start, p in parts))
         for start, p in parts:
             i = int(SR * start)
             mono[i:i + len(p)] += p
-        audio = base.finish(base.reverb(lowpass(mono, LOWPASS)))
+        audio = base.finish(base.reverb(lowpass(mono, LOWPASS))) * 10 ** (-QUIETER.get(name, 0.0) / 20)
         pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype("<i2")
         with wave.open(str(out_dir / f"{name}.wav"), "wb") as f:
             f.setnchannels(2)

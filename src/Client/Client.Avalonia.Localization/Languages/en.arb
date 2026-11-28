@@ -1651,6 +1651,8 @@
   "settings.audio.sound.user_kicked": "User kicked",
   "settings.audio.sound.poke": "Someone poked you",
   "settings.audio.sound.afk": "You went AFK",
+  "settings.audio.sound.push_to_talk_start": "Push to talk: key pressed",
+  "settings.audio.sound.push_to_talk_stop": "Push to talk: key released",
   "settings.audio.section.microphoneTest": "Microphone test",
   "settings.audio.testMicrophone.title": "Test microphone",
   "settings.audio.testMicrophone.description": "Start the test, stay silent for a moment, then speak in your normal voice.",

@@ -1,3 +1,5 @@
+using Client.Application.Sounds;
+
 namespace Client.ViewModels.Sessions.Hybrid;
 
 /// <summary>
@@ -19,8 +21,15 @@ public partial class ActiveHybridSessionVM
     /// <summary>The key of push to talk was pressed or released.</summary>
     public void SetPushToTalkHeld(bool isHeld)
     {
-        if (_hybridSession.IsPushToTalkEnabled)
-            _hybridSession.IsPushToTalkHeld = isHeld;
+        // A held key repeats: only a change is heard
+        if (!_hybridSession.IsPushToTalkEnabled || _hybridSession.IsPushToTalkHeld == isHeld)
+            return;
+
+        _hybridSession.IsPushToTalkHeld = isHeld;
+
+        // A muted microphone sends nothing either way, so the key opens nothing worth a sound
+        if (!_hybridSession.IsMicrophoneMuted)
+            _sounds.Play(isHeld ? SoundEvent.PushToTalkStart : SoundEvent.PushToTalkStop);
     }
 
     /// <summary>Which of the warnings that we talk while nobody hears it the user wants.</summary>

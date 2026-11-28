@@ -1202,6 +1202,8 @@
   "settings.audio.sound.user_kicked": "Пользователь исключён",
   "settings.audio.sound.poke": "Вас позвали",
   "settings.audio.sound.afk": "Вы отошли (AFK)",
+  "settings.audio.sound.push_to_talk_start": "Рация: клавиша нажата",
+  "settings.audio.sound.push_to_talk_stop": "Рация: клавиша отпущена",
   "settings.audio.section.microphoneTest": "Проверка микрофона",
   "settings.audio.testMicrophone.title": "Проверить микрофон",
   "settings.audio.testMicrophone.description": "Запустите проверку: сначала немного помолчите, затем говорите обычным голосом.",
