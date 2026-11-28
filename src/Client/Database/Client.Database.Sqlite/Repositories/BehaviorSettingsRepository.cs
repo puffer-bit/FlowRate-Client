@@ -20,7 +20,9 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
         var row = await connection.QueryFirstOrDefaultAsync<BehaviorSettingsRow>("""
             SELECT IsAutoConnectEnabled, IsFallbackConnectionEnabled, IsFallbackConnectionWarningEnabled,
                    IsPropagatedConnectionWarningEnabled, CloseButtonAction, IsUpdateCheckOnStartupEnabled,
-                   UpdateChannel, QuickReaction, KeepScreenOnWhileWatching
+                   UpdateChannel, QuickReaction, KeepScreenOnWhileWatching, IsAutoIdleEnabled, IdleAfterMinutes,
+                   SleepAfterMinutes, KeepActiveDuringCalls, IsMutedMicrophoneWarningEnabled,
+                   IsPushToTalkWarningEnabled
             FROM BehaviorSettings WHERE Id = 1
             """);
 
@@ -37,7 +39,13 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
             IsUpdateCheckOnStartupEnabled = row.IsUpdateCheckOnStartupEnabled,
             UpdateChannel = (UpdateChannel)row.UpdateChannel,
             QuickReaction = row.QuickReaction,
-            KeepScreenOnWhileWatching = row.KeepScreenOnWhileWatching
+            KeepScreenOnWhileWatching = row.KeepScreenOnWhileWatching,
+            IsAutoIdleEnabled = row.IsAutoIdleEnabled,
+            IdleAfterMinutes = row.IdleAfterMinutes,
+            SleepAfterMinutes = row.SleepAfterMinutes,
+            KeepActiveDuringCalls = row.KeepActiveDuringCalls,
+            IsMutedMicrophoneWarningEnabled = row.IsMutedMicrophoneWarningEnabled,
+            IsPushToTalkWarningEnabled = row.IsPushToTalkWarningEnabled
         };
     }
 
@@ -48,10 +56,14 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
         await connection.ExecuteAsync("""
             INSERT INTO BehaviorSettings (Id, IsAutoConnectEnabled, IsFallbackConnectionEnabled,
                 IsFallbackConnectionWarningEnabled, IsPropagatedConnectionWarningEnabled, CloseButtonAction,
-                IsUpdateCheckOnStartupEnabled, UpdateChannel, QuickReaction, KeepScreenOnWhileWatching)
+                IsUpdateCheckOnStartupEnabled, UpdateChannel, QuickReaction, KeepScreenOnWhileWatching,
+                IsAutoIdleEnabled, IdleAfterMinutes, SleepAfterMinutes, KeepActiveDuringCalls,
+                IsMutedMicrophoneWarningEnabled, IsPushToTalkWarningEnabled)
             VALUES (1, @IsAutoConnectEnabled, @IsFallbackConnectionEnabled,
                 @IsFallbackConnectionWarningEnabled, @IsPropagatedConnectionWarningEnabled, @CloseButtonAction,
-                @IsUpdateCheckOnStartupEnabled, @UpdateChannel, @QuickReaction, @KeepScreenOnWhileWatching)
+                @IsUpdateCheckOnStartupEnabled, @UpdateChannel, @QuickReaction, @KeepScreenOnWhileWatching,
+                @IsAutoIdleEnabled, @IdleAfterMinutes, @SleepAfterMinutes, @KeepActiveDuringCalls,
+                @IsMutedMicrophoneWarningEnabled, @IsPushToTalkWarningEnabled)
             ON CONFLICT (Id) DO UPDATE SET
                 IsAutoConnectEnabled = excluded.IsAutoConnectEnabled,
                 IsFallbackConnectionEnabled = excluded.IsFallbackConnectionEnabled,
@@ -61,7 +73,13 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                 IsUpdateCheckOnStartupEnabled = excluded.IsUpdateCheckOnStartupEnabled,
                 UpdateChannel = excluded.UpdateChannel,
                 QuickReaction = excluded.QuickReaction,
-                KeepScreenOnWhileWatching = excluded.KeepScreenOnWhileWatching
+                KeepScreenOnWhileWatching = excluded.KeepScreenOnWhileWatching,
+                IsAutoIdleEnabled = excluded.IsAutoIdleEnabled,
+                IdleAfterMinutes = excluded.IdleAfterMinutes,
+                SleepAfterMinutes = excluded.SleepAfterMinutes,
+                KeepActiveDuringCalls = excluded.KeepActiveDuringCalls,
+                IsMutedMicrophoneWarningEnabled = excluded.IsMutedMicrophoneWarningEnabled,
+                IsPushToTalkWarningEnabled = excluded.IsPushToTalkWarningEnabled
             """, new
             {
                 settings.IsAutoConnectEnabled,
@@ -72,24 +90,30 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                 settings.IsUpdateCheckOnStartupEnabled,
                 UpdateChannel = (int)settings.UpdateChannel,
                 settings.QuickReaction,
-                settings.KeepScreenOnWhileWatching
+                settings.KeepScreenOnWhileWatching,
+                settings.IsAutoIdleEnabled,
+                settings.IdleAfterMinutes,
+                settings.SleepAfterMinutes,
+                settings.KeepActiveDuringCalls,
+                settings.IsMutedMicrophoneWarningEnabled,
+                settings.IsPushToTalkWarningEnabled
             });
     }
 
-    public async Task<(string CoordinatorId, int UserId)?> GetAutoConnectInstanceAsync()
+    public async Task<AutoConnectChoice> GetAutoConnectChoiceAsync()
     {
         await using var connection = await _database.OpenAsync();
 
         var row = await connection.QueryFirstOrDefaultAsync<AutoConnectRow>(
             "SELECT AutoConnectCoordinatorId, AutoConnectUserId FROM BehaviorSettings WHERE Id = 1");
 
-        if (row is not { AutoConnectCoordinatorId: { } coordinatorId, AutoConnectUserId: { } userId })
-            return null;
-
-        return (coordinatorId, userId);
+        // An account without its server cannot be told apart from another server's: the whole choice is the last one
+        return row is { AutoConnectCoordinatorId: { } coordinatorId }
+            ? new AutoConnectChoice(coordinatorId, row.AutoConnectUserId)
+            : AutoConnectChoice.Last;
     }
 
-    public async Task SetAutoConnectInstanceAsync((string CoordinatorId, int UserId)? identity)
+    public async Task SetAutoConnectChoiceAsync(AutoConnectChoice choice)
     {
         await using var connection = await _database.OpenAsync();
 
@@ -99,12 +123,26 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
             ON CONFLICT (Id) DO UPDATE SET
                 AutoConnectCoordinatorId = excluded.AutoConnectCoordinatorId,
                 AutoConnectUserId = excluded.AutoConnectUserId
-            """, new { coordinatorId = identity?.CoordinatorId, userId = identity?.UserId });
+            """, new { coordinatorId = choice.CoordinatorId, userId = choice.CoordinatorId == null ? null : choice.UserId });
+    }
+
+    public async Task<(string CoordinatorId, int? UserId)?> GetLastConnectionAsync()
+    {
+        await using var connection = await _database.OpenAsync();
+
+        var row = await connection.QueryFirstOrDefaultAsync<LastConnectionRow>(
+            "SELECT LastCoordinatorId, LastUserId FROM BehaviorSettings WHERE Id = 1");
+
+        return row is { LastCoordinatorId: { } coordinatorId } ? (coordinatorId, row.LastUserId) : null;
     }
 }
 
 internal sealed record BehaviorSettingsRow(bool IsAutoConnectEnabled, bool IsFallbackConnectionEnabled,
     bool IsFallbackConnectionWarningEnabled, bool IsPropagatedConnectionWarningEnabled, int CloseButtonAction,
-    bool IsUpdateCheckOnStartupEnabled, int UpdateChannel, string QuickReaction, bool KeepScreenOnWhileWatching);
+    bool IsUpdateCheckOnStartupEnabled, int UpdateChannel, string QuickReaction, bool KeepScreenOnWhileWatching,
+    bool IsAutoIdleEnabled, int IdleAfterMinutes, int SleepAfterMinutes, bool KeepActiveDuringCalls,
+    bool IsMutedMicrophoneWarningEnabled, bool IsPushToTalkWarningEnabled);
 
 internal sealed record AutoConnectRow(string? AutoConnectCoordinatorId, int? AutoConnectUserId);
+
+internal sealed record LastConnectionRow(string? LastCoordinatorId, int? LastUserId);

@@ -154,6 +154,9 @@ public interface ICoordinatorGateway : IDisposable
     /// <summary>Sets the status of the current user.</summary>
     Task<UserModel> SetStatus(UserStatus status);
 
+    /// <summary>Sets how long this device has gone without input.</summary>
+    Task SetIdleLevel(IdleLevel level);
+
     /// <summary>Bans, freezes or reinstates another user.</summary>
     /// <returns>The user as the server has them now, when the state was set.</returns>
     Task<UserModel> SetUserState(int userId, UserState state);
@@ -161,6 +164,20 @@ public interface ICoordinatorGateway : IDisposable
     Task<System.Collections.Generic.IReadOnlyList<Shared.Models.DataTransferObjects.BanDTO>> GetBans();
     Task RevokeBan(Guid banId);
     Task DeleteUser(int userId);
+
+    /// <summary>The bots of the server, debug ones too.</summary>
+    Task<System.Collections.Generic.IReadOnlyList<UserModel>> GetBots();
+
+    /// <summary>Makes a bot owned by the current user, with its first login code.</summary>
+    Task<(UserModel Bot, Shared.Models.DataTransferObjects.BotLoginCodeDTO LoginCode)> CreateBot(string username,
+        bool isDebug);
+
+    /// <summary>
+    /// A new login code for a bot; with <paramref name="endDevices"/> its devices end and it is disconnected.
+    /// </summary>
+    Task<Shared.Models.DataTransferObjects.BotLoginCodeDTO> NewBotLoginCode(int botId, bool endDevices);
+
+    Task DeleteBot(int botId);
     Task<string?> RegisterPushToken(string token, PushPlatform platform, PushKey key);
     Task UnregisterPushToken(string token);
     Task<SessionModel> GetSessionInfo(int sessionId);
@@ -223,7 +240,8 @@ public interface ICoordinatorGateway : IDisposable
         int messageId);
     Task SetChatTyping(int sessionId, bool isTyping);
 
-    Task SendChatMessage(int sessionId,
+    /// <returns>The stored message; null from servers that do not send it back.</returns>
+    Task<ChatMessageModel?> SendChatMessage(int sessionId,
         NewChatMessage newMessage);
     Task DeleteChatMessage(int sessionId,
         int messageId);

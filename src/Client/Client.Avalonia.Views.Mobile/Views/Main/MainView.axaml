@@ -4,6 +4,7 @@
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
              xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
              xmlns:views="clr-namespace:Client.Mobile.Views.Sessions.List"
@@ -139,7 +140,8 @@
                     </Grid>
                 </Button>
 
-                <!-- The personal chats or the sessions of the server; the icon shows where a tap leads -->
+                <!-- The personal chats or the sessions of the server; the icon shows where a tap leads, the dot
+                     whether something is unread there -->
                 <Button Grid.Column="1" Classes="borderless home-action"
                         Command="{Binding ServerTitle.ToggleListModeCommand}">
                     <Button.IsVisible>
@@ -155,6 +157,11 @@
                         <Image Width="22" Height="22" Source="{StaticResource SendIcon}"
                                IsVisible="{Binding !SessionsList.IsPrivateMode}"
                                ToolTip.Tip="{l:Text privateChats.showPrivate}"/>
+                        <!-- The list it leads to has unread messages; red for mentions -->
+                        <Ellipse Classes="unread-dot" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                 Margin="0,-1,-3,0"
+                                 Classes.mention="{Binding SessionsList.SwitchTargetHasMentions}"
+                                 IsVisible="{Binding SessionsList.SwitchTargetHasUnread}"/>
                     </Panel>
                 </Button>
 
@@ -259,8 +266,9 @@
             <main:CallBar x:Name="CallBar" Grid.Row="4"/>
         </Grid>
 
-        <!-- The session that is open -->
-        <ContentControl Grid.Row="0" x:Name="Screen" IsVisible="False" Background="{DynamicResource GeneralBrush}"/>
+        <!-- The session that is open. The chat view stays in it, hidden, while its chat is open, so that
+             the chat comes back at once; another chat gets a new chat view -->
+        <Panel Grid.Row="0" x:Name="Screen" IsVisible="False" Background="{DynamicResource GeneralBrush}"/>
 
         <!-- The connect form, the profile, the settings and the form of a new session take the whole screen, over the session and
              the menu. They slide in from the right and back out to it -->
@@ -329,6 +337,9 @@
                                           Click="OnManageSecurityClick"/>
                     <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text main.server.copyAddress}"
                                           Click="OnCopyAddressClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource QrCodeIcon}" Content="{l:Text main.server.shareLink}"
+                                          IsVisible="{Binding ServerTitle.HasServerLink}"
+                                          Click="OnShareServerLinkClick"/>
 
                     <Separator/>
 
@@ -383,20 +394,45 @@
                                    Text="{Binding DisplayName}"/>
                     </Grid>
 
-                    <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text privateChats.editGroup}"
-                                          IsVisible="{Binding CanEditGroup}" Command="{Binding EditGroupCommand}" Click="OnChatActionClick"/>
+                    <!-- The call of the chat: start it, or join the one going on -->
+                    <menus:MenuItemButton Icon="{StaticResource ChatCallStartedIcon}" Content="{Binding CallText}"
+                                          Command="{Binding CallCommand}" Click="OnChatActionClick">
+                        <menus:MenuItemButton.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="CanCall"/>
+                                <Binding Path="!HasActiveCall"/>
+                            </MultiBinding>
+                        </menus:MenuItemButton.IsVisible>
+                    </menus:MenuItemButton>
+                    <menus:MenuItemButton Icon="{StaticResource DoorEnterIcon}" Content="{Binding CallText}"
+                                          Command="{Binding CallCommand}" Click="OnChatActionClick">
+                        <menus:MenuItemButton.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="CanCall"/>
+                                <Binding Path="HasActiveCall"/>
+                            </MultiBinding>
+                        </menus:MenuItemButton.IsVisible>
+                    </menus:MenuItemButton>
                     <menus:MenuItemButton Icon="{StaticResource DoorWithRedArrowIcon}" Content="{l:Text privateChats.leaveGroup}"
                                           IsVisible="{Binding CanLeaveGroup}" Command="{Binding LeaveGroupCommand}" Click="OnChatActionClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text privateChats.editGroup}"
+                                          IsVisible="{Binding CanEditGroup}" Command="{Binding EditGroupCommand}" Click="OnChatActionClick"/>
                     <!-- One item, shown by the state it would change -->
                     <menus:MenuItemButton Icon="{StaticResource CrossedBellIcon}" Content="{l:Text sessions.muteNotifications}"
                                           IsVisible="{Binding !IsMuted}"
-                                          Click="OnToggleChatMuteClick"/>
+                                          Click="OnMuteChatClick"/>
                     <menus:MenuItemButton Icon="{StaticResource BellIcon}" Content="{l:Text sessions.unmuteNotifications}"
                                           IsVisible="{Binding IsMuted}"
                                           Click="OnToggleChatMuteClick"/>
                     <menus:MenuItemButton Icon="{StaticResource ExpandIcon}" Content="{l:Text sessions.moveTo}"
                                           IsVisible="{Binding CanArrange}"
                                           Click="OnMoveChatClick"/>
+
+                    <Separator IsVisible="{Binding CanManage}"/>
+                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                                          IsVisible="{Binding CanManage}"
+                                          Command="{Binding DeleteSessionCommand}" CommandParameter="{Binding Model.Id}"
+                                          Click="OnChatActionClick"/>
                 </StackPanel>
             </common:PopupMenu>
 
@@ -437,6 +473,28 @@
                         </menus:MenuItemButton.IsVisible>
                     </menus:MenuItemButton>
 
+                    <!-- The camera of the user, ours as well, shown and hidden the same way -->
+                    <menus:MenuItemButton Icon="{StaticResource EyeIcon}" Content="{l:Text camera.watch}"
+                                          Command="{Binding ToggleCameraWatch}"
+                                          Click="OnPeerMenuClick">
+                        <menus:MenuItemButton.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="CanWatchCamera"/>
+                                <Binding Path="!IsWatchingCamera"/>
+                            </MultiBinding>
+                        </menus:MenuItemButton.IsVisible>
+                    </menus:MenuItemButton>
+                    <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text camera.stopWatching}"
+                                          Command="{Binding ToggleCameraWatch}"
+                                          Click="OnPeerMenuClick">
+                        <menus:MenuItemButton.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="CanWatchCamera"/>
+                                <Binding Path="IsWatchingCamera"/>
+                            </MultiBinding>
+                        </menus:MenuItemButton.IsVisible>
+                    </menus:MenuItemButton>
+
                     <StackPanel Spacing="2" IsVisible="{Binding SelfSession, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
                                               Command="{Binding SelfSession.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
@@ -465,8 +523,13 @@
                         <menus:MenuItemButton Icon="{StaticResource AfkIcon}" Content="{l:Text hybrid.afk.back}"
                                               Command="{Binding SelfSession.ToggleAfkCommand}"
                                               Click="OnPeerMenuClick" IsVisible="{Binding SelfSession.IsAfk}"/>
+                        <!-- Lit by how well we reach the server, as on the desktop -->
                         <menus:MenuItemButton Content="{l:Text hybrid.stats.open}"
-                                              Click="OnPeerSelfStatsClick"/>
+                                              Click="OnPeerSelfStatsClick">
+                            <menus:MenuItemButton.IconContent>
+                                <indicators:SignalIndicator Level="{Binding SelfSession.Stats.SignalLevel, FallbackValue=0}"/>
+                            </menus:MenuItemButton.IconContent>
+                        </menus:MenuItemButton>
                     </StackPanel>
 
                     <!-- The menu stays open while playback is adjusted. -->
@@ -476,8 +539,13 @@
                                               IsVisible="{Binding CanPoke}" Click="OnPeerPokeNowClick"/>
                         <menus:MenuItemButton Content="{l:Text peer.poke.withMessage}"
                                               IsVisible="{Binding CanPoke}" Click="OnPeerPokeClick"/>
+                        <!-- Lit by how the user reaches us -->
                         <menus:MenuItemButton Content="{l:Text hybrid.stats.open}"
-                                              IsVisible="{Binding CanShowConnectionStats}" Click="OnPeerStatsClick"/>
+                                              IsVisible="{Binding CanShowConnectionStats}" Click="OnPeerStatsClick">
+                            <menus:MenuItemButton.IconContent>
+                                <indicators:SignalIndicator Level="{Binding ConnectionStats.SignalLevel, FallbackValue=0}"/>
+                            </menus:MenuItemButton.IconContent>
+                        </menus:MenuItemButton>
                         <Grid ColumnDefinitions="*, Auto" Margin="12,6,12,0">
                             <TextBlock Grid.Column="0" Text="{l:Text peer.volume}"/>
                             <TextBlock Grid.Column="1"
@@ -517,6 +585,10 @@
                         <menus:MenuItemButton Classes="danger" Icon="{StaticResource HammerIcon}" Content="{l:Text peer.ban}"
                                               IsVisible="{Binding CanBan}" Command="{Binding Ban}" Click="OnPeerMenuClick"/>
                     </StackPanel>
+                    <menus:MenuItemButton Icon="{StaticResource SendIcon}" Content="{l:Text privateChats.write}"
+                                          IsVisible="{Binding CanOpenDirectChat}"
+                                          Command="{Binding OpenDirectChatCommand}" CommandParameter="{Binding PeerData.UserId}"
+                                          Click="OnPeerMenuClick"/>
                     <menus:MenuItemButton Icon="{StaticResource UserIcon}" Content="{l:Text peer.viewProfile}"
                                           Command="{Binding ViewProfileCommand}" CommandParameter="{Binding PeerData.UserId}"
                                           Click="OnPeerMenuClick"/>
@@ -561,6 +633,61 @@
             </common:PopupMenu>
 
             <!-- Where a session goes: a step up or down, or into a category. The data context is the session -->
+            <!-- How long the notifications of a chat stay muted -->
+            <common:PopupMenu x:Name="ChatMuteMenu"
+                               DataContext="{x:Null}"
+                               x:DataType="listVm:ChatSessionVM">
+                <StackPanel Spacing="2">
+                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                               Text="{l:Text sessions.muteNotifications}"/>
+                    <menus:MenuItemButton Content="{l:Text sessions.mute.for15Minutes}" Command="{Binding MuteForCommand}" CommandParameter="15"
+                                          Click="OnChatMuteChoiceClick"/>
+                    <menus:MenuItemButton Content="{l:Text sessions.mute.for1Hour}" Command="{Binding MuteForCommand}" CommandParameter="60"
+                                          Click="OnChatMuteChoiceClick"/>
+                    <menus:MenuItemButton Content="{l:Text sessions.mute.for8Hours}" Command="{Binding MuteForCommand}" CommandParameter="480"
+                                          Click="OnChatMuteChoiceClick"/>
+                    <menus:MenuItemButton Content="{l:Text sessions.mute.for24Hours}" Command="{Binding MuteForCommand}" CommandParameter="1440"
+                                          Click="OnChatMuteChoiceClick"/>
+                    <menus:MenuItemButton Content="{l:Text sessions.mute.untilTurnedOn}" Command="{Binding MuteForCommand}" CommandParameter=""
+                                          Click="OnChatMuteChoiceClick"/>
+                </StackPanel>
+            </common:PopupMenu>
+
+            <!-- Menu of a voice session held in the list of sessions: the desktop flyout without the settings
+                 pages, which a phone does not have. The data context is the session -->
+            <common:PopupMenu x:Name="HybridSessionMenu"
+                               DataContext="{x:Null}"
+                               x:DataType="listVm:HybridSessionVM">
+                <StackPanel Spacing="2">
+                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10" Margin="12,8,12,10">
+                        <Image Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                               Source="{StaticResource HybridSessionIcon}"/>
+                        <TextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                   Text="{Binding Model.Name}"/>
+                    </Grid>
+
+                    <!-- One item, shown by the state it would change -->
+                    <menus:MenuItemButton Icon="{StaticResource DoorEnterIcon}" Content="{l:Text sessions.join}"
+                                          IsVisible="{Binding !IsEntered}" IsEnabled="{Binding CanJoin}"
+                                          Click="OnHybridJoinClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource DoorWithRedArrowIcon}" Content="{l:Text sessions.leave}"
+                                          IsVisible="{Binding IsEntered}"
+                                          Command="{Binding LeaveSessionCommand}" CommandParameter="{Binding Model.Id}"
+                                          Click="OnHybridActionClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource ExpandIcon}" Content="{l:Text sessions.moveTo}"
+                                          IsVisible="{Binding CanArrange}"
+                                          Click="OnMoveHybridClick"/>
+
+                    <Separator IsVisible="{Binding CanManage}"/>
+                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                                          IsVisible="{Binding CanManage}"
+                                          Command="{Binding DeleteSessionCommand}" CommandParameter="{Binding Model.Id}"
+                                          Click="OnHybridActionClick"/>
+                </StackPanel>
+            </common:PopupMenu>
+
             <common:PopupMenu x:Name="SessionMoveMenu"
                                DataContext="{x:Null}"
                                x:DataType="listVm:ISessionVM">
@@ -569,8 +696,8 @@
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                Text="{Binding Model.Name}"/>
 
-                    <menus:MenuItemButton Content="{l:Text sessions.moveUp}" Click="OnMoveSessionUpClick"/>
-                    <menus:MenuItemButton Content="{l:Text sessions.moveDown}" Click="OnMoveSessionDownClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource UpArrowIcon}" Content="{l:Text sessions.moveUp}" Click="OnMoveSessionUpClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource DownArrowIcon}" Content="{l:Text sessions.moveDown}" Click="OnMoveSessionDownClick"/>
 
                     <Separator/>
 
@@ -616,8 +743,8 @@
                     <StackPanel Spacing="2" IsVisible="{Binding CanManage}">
                         <menus:MenuItemButton Icon="{StaticResource PencilIcon}" Content="{l:Text sessions.category.rename}"
                                               Click="OnCategoryRenameClick"/>
-                        <menus:MenuItemButton Content="{l:Text sessions.moveUp}" Click="OnCategoryUpClick"/>
-                        <menus:MenuItemButton Content="{l:Text sessions.moveDown}" Click="OnCategoryDownClick"/>
+                        <menus:MenuItemButton Icon="{StaticResource UpArrowIcon}" Content="{l:Text sessions.moveUp}" Click="OnCategoryUpClick"/>
+                        <menus:MenuItemButton Icon="{StaticResource DownArrowIcon}" Content="{l:Text sessions.moveDown}" Click="OnCategoryDownClick"/>
 
                         <Separator/>
 

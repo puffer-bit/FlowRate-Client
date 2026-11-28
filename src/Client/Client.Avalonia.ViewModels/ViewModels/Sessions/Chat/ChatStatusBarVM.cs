@@ -104,6 +104,8 @@ public class ChatStatusBarVM : ReactiveObject, IDisposable
     public string? AvatarUrl => IsDirect ? _peer?.AvatarUrl : _session.AvatarUrl;
     public Shared.Enums.User.UserStatus? PeerStatus => _peer?.Status;
     public bool PeerIsMobile => _peer?.IsMobile == true;
+    /// <summary>Whether the other member of a direct chat is a person or a bot; a person for groups.</summary>
+    public Shared.Enums.User.UserKind PeerKind => IsDirect ? _peer?.Kind ?? default : default;
 
     public void ApplyPeer(UserModel peer)
     {
@@ -112,6 +114,7 @@ public class ChatStatusBarVM : ReactiveObject, IDisposable
         this.RaisePropertyChanged(nameof(AvatarUrl));
         this.RaisePropertyChanged(nameof(PeerStatus));
         this.RaisePropertyChanged(nameof(PeerIsMobile));
+        this.RaisePropertyChanged(nameof(PeerKind));
     }
     public ChatViewersVM? Viewers
     {
@@ -157,10 +160,22 @@ public class ChatStatusBarVM : ReactiveObject, IDisposable
         }
     }
 
+    /// <summary>The connection is down: what is sent waits in the chat until it is back.</summary>
+    public bool IsWaitingForNetwork
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(StatusText));
+        }
+    }
+
     /// <summary>
     /// The line under the chat name: what is going on right now, otherwise what the chat is about.
     /// </summary>
-    public string StatusText => _typingNames.Count > 0
+    public string StatusText => IsWaitingForNetwork ? Strings.Get("chat.outgoing.waitingForNetwork")
+        : _typingNames.Count > 0
         ? Strings.Format(_typingNames.Count == 1 ? "chat.typing.one" : "chat.typing.many",
             ("names", string.Join(", ", _typingNames)))
         : IsLoading ? Strings.Get("chat.loadingMessages")
@@ -199,6 +214,7 @@ public class ChatStatusBarVM : ReactiveObject, IDisposable
         _session = session;
         this.RaisePropertyChanged(nameof(Name));
         this.RaisePropertyChanged(nameof(AvatarUrl));
+        this.RaisePropertyChanged(nameof(PeerKind));
         UpdateTexts();
     }
 

@@ -42,6 +42,18 @@ public interface ICoordinatorSession : IDisposable
     /// </summary>
     bool IsCertificateVerified { get; }
 
+    /// <summary>The host given to <see cref="Connect"/>, as it was typed; null before the first call.</summary>
+    string? ConnectedHost { get; }
+
+    /// <summary>The port given to <see cref="Connect"/>.</summary>
+    int ConnectedPort { get; }
+
+    /// <summary>
+    /// The certificate the user trusted by hand that the last connection was made with, so a link to the server can
+    /// carry it; null when the system verified the certificate.
+    /// </summary>
+    string? TrustedFingerprint { get; }
+
     event Action<CoordinatorState>? StateChanged; 
 
     /// <summary>
@@ -434,11 +446,34 @@ public interface ICoordinatorSession : IDisposable
     Task<RequestResult> RevokeBan(Guid banId);
     string? BanReason => null;
     Task<RequestResult> DeleteUser(int userId);
+
+    /// <summary>The bots of the server, for users who may manage them.</summary>
+    Task<RequestResult<System.Collections.Generic.IReadOnlyList<UserModel>>> GetBots();
+
+    /// <summary>
+    /// Makes a bot owned by the current user and answers its first login code; fails with
+    /// <see cref="ErrorCode.NameTaken"/> or <see cref="ErrorCode.BotLimitReached"/>.
+    /// </summary>
+    Task<RequestResult<(UserModel Bot, Shared.Models.DataTransferObjects.BotLoginCodeDTO LoginCode)>> CreateBot(
+        string username, bool isDebug);
+
+    /// <summary>
+    /// A new login code for a bot; with <paramref name="endDevices"/> its devices end and it is disconnected.
+    /// </summary>
+    Task<RequestResult<Shared.Models.DataTransferObjects.BotLoginCodeDTO>> NewBotLoginCode(int botId, bool endDevices);
+
+    /// <summary>Deletes a bot. On success <see cref="UserDeleted"/> is raised.</summary>
+    Task<RequestResult> DeleteBot(int botId);
     bool ValidateUsername(string username);
     
     Task<RequestResult> SetChatTyping(int sessionId, bool isTyping);
 
-    Task<RequestResult> SendChatMessage(NewChatMessage message);
+    /// <summary>
+    /// Sends a new message. Sending it again after a failure, with the same
+    /// <see cref="NewChatMessage.ClientMessageId"/>, does not add it twice.
+    /// </summary>
+    /// <returns>The stored message on success; null from servers that do not send it back.</returns>
+    Task<RequestResult<ChatMessageModel?>> SendChatMessage(NewChatMessage message);
 
     /// <summary>
     /// Uploads a picture and puts it on the profile of the current user. On success
@@ -454,6 +489,12 @@ public interface ICoordinatorSession : IDisposable
     /// <see cref="CurrentUserChanged"/> are raised with it.
     /// </summary>
     Task<RequestResult> SetStatus(UserStatus status);
+
+    /// <summary>
+    /// Tells the server how long this device has gone without input. While the user picked online and every
+    /// device of theirs is idle, others see them idle or sleeping. Not saved: a new connection starts active.
+    /// </summary>
+    Task<RequestResult> SetIdleLevel(IdleLevel level);
 
     /// <summary>
     /// Takes the avatar off a connected user. On success <see cref="UserUpdated"/> is raised.

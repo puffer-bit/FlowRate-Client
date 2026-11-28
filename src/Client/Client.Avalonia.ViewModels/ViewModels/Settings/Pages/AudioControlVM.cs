@@ -35,6 +35,7 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         SoundEvent.Mention, SoundEvent.Poke,
         // Microphone and playback controls.
         SoundEvent.Unmute, SoundEvent.Mute, SoundEvent.Undeafen, SoundEvent.Deafen,
+        SoundEvent.PushToTalkStart, SoundEvent.PushToTalkStop,
         // Screen sharing and other status changes.
         SoundEvent.ScreenShareStart, SoundEvent.ScreenShareStop,
         SoundEvent.Afk, SoundEvent.Error

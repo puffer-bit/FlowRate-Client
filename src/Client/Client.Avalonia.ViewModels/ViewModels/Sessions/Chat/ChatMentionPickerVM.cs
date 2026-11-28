@@ -340,7 +340,8 @@ public class ChatMentionPickerVM : ReactiveObject
                     UserId = user.Id,
                     AvatarUrl = user.AvatarUrl,
                     Status = user.Status,
-                    IsMobile = user.IsMobile
+                    IsMobile = user.IsMobile,
+                    Kind = user.Kind
                 })
                 .ToList();
 

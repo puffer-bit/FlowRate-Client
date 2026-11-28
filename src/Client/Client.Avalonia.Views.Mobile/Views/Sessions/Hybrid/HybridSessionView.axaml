@@ -27,6 +27,11 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
+        <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
+        <Style Selector="Button.voice-action.mutedSpeech /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+
         <!-- Small round buttons over and under a screen -->
         <Style Selector="Button.screen-action">
             <Setter Property="Width" Value="40"/>
@@ -109,7 +114,9 @@
                                     <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto" ColumnSpacing="6" Margin="12,8">
                                         <avatars:UserAvatar Grid.Column="0" Width="28" Height="28"
                                                             UserName="{Binding DisplayedName}"
-                                                            AvatarUrl="{Binding AvatarUrl}"/>
+                                                            AvatarUrl="{Binding AvatarUrl}"
+                                                            StatusBackground="{DynamicResource DarkBackgroundBrush}"
+                                                            Badge="{Binding KindIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock FontSize="15" TextTrimming="CharacterEllipsis"
                                                        Text="{Binding DisplayedName}"/>
@@ -223,9 +230,10 @@
                                 </Panel>
                                 <!-- The reason of an away user goes under the name, and stays readable -->
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <Grid ColumnDefinitions="*, Auto" HorizontalAlignment="Left">
+                                    <Grid ColumnDefinitions="*, Auto, Auto" HorizontalAlignment="Left">
                                         <TextBlock Grid.Column="0" Classes="afkDim" FontSize="16" TextTrimming="CharacterEllipsis"
                                                    Text="{Binding DisplayedName}"/>
+                                        <indicators:UserKindBadge Grid.Column="2" Margin="6,0,0,0" Kind="{Binding Kind}"/>
                                         <!-- The owner has a crown after the name -->
                                         <Image Grid.Column="1" Width="16" Height="16" Margin="4,0,0,0"
                                                VerticalAlignment="Center" Source="{StaticResource CrownIcon}"
@@ -242,6 +250,9 @@
                                     <Image Width="20" Height="20" Classes="afkDim"
                                            Source="{StaticResource ScreenShareIcon}"
                                            IsVisible="{Binding IsSharingScreen}"/>
+                                    <Image Width="20" Height="20" Classes="afkDim"
+                                           Source="{StaticResource VideoCameraIcon}"
+                                           IsVisible="{Binding IsCameraOn}"/>
                                     <!-- The AFK mark stands for the microphone and the sound -->
                                     <Image Width="20" Height="20"
                                            Source="{StaticResource AfkIcon}"
@@ -298,8 +309,10 @@
                                         </loadingIndicators:ProgressRing.IsVisible>
                                     </loadingIndicators:ProgressRing>
                                 </Panel>
-                                <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="16"
-                                           TextTrimming="CharacterEllipsis" Text="{Binding DisplayedName}"/>
+                                <Grid Grid.Column="1" ColumnDefinitions="*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <TextBlock FontSize="16" TextTrimming="CharacterEllipsis" Text="{Binding DisplayedName}"/>
+                                    <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding Kind}"/>
+                                </Grid>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
                                             VerticalAlignment="Center">
                                     <Image Width="20" Height="20"
@@ -317,7 +330,8 @@
         </ScrollViewer>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12" Margin="0,12,0,20">
-            <Button Classes="voice-action" Command="{Binding StatusBar.ToggleMicrophoneCommand}"
+            <Button Classes="voice-action" Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit}"
+                    Command="{Binding StatusBar.ToggleMicrophoneCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleMicrophone}">
                 <Image Width="24" Height="24" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             </Button>

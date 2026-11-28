@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:icons="clr-namespace:Client.Avalonia.Icons;assembly=Client.Avalonia.Assets"
              xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
@@ -216,11 +217,14 @@
             </Button>
 
             <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2" Tapped="OnChatTitleTapped">
-                <TextBlock Text="{Binding StatusBar.Name}"
-                           FontSize="16"
-                           FontWeight="SemiBold"
-                           TextTrimming="CharacterEllipsis"
-                           TextWrapping="NoWrap"/>
+                <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                    <TextBlock Text="{Binding StatusBar.Name}"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               TextWrapping="NoWrap"/>
+                    <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding StatusBar.PeerKind}"/>
+                </Grid>
 
                 <!-- A grid, not a horizontal stack panel, so a long description is trimmed -->
                 <Grid ColumnDefinitions="Auto, *">
@@ -249,7 +253,7 @@
                     <Panel>
                         <Image Width="24" Height="24" Source="{StaticResource ChatCallStartedIcon}"
                                IsVisible="{Binding !StatusBar.IsCallRunning}"/>
-                        <Image Width="24" Height="24" Source="{StaticResource DoorWithGreenArrowIcon}"
+                        <Image Width="24" Height="24" Source="{StaticResource DoorEnterIcon}"
                                IsVisible="{Binding StatusBar.IsCallRunning}"/>
                     </Panel>
                 </Button>
@@ -271,8 +275,10 @@
         <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
 
         <!-- An ItemsControl rather than a ListBox: messages are not selectable items -->
+        <!-- "bubbles": the messages are drawn as in Telegram, chosen in the settings -->
         <ItemsControl Grid.Row="2"
                       x:Name="MessagesList"
+                      Classes.bubbles="{Binding IsBubbleLayout}"
                       IsVisible="{Binding HasMessages}"
                       ItemsSource="{Binding Messages}"
                       Margin="4,0">
@@ -297,15 +303,28 @@
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type chatVm:ChatDateSeparatorVM}">
-                    <TextBlock Text="{Binding DateText}"
-                               Margin="0,10"
-                               HorizontalAlignment="Center"
-                               FontSize="12"
-                               FontWeight="Medium"/>
+                    <Panel>
+                        <!-- The date between two thin lines across the chat, as on desktop -->
+                        <Grid Classes="date-lines" ColumnDefinitions="*, Auto, *" ColumnSpacing="10" Margin="12,10">
+                            <Border Grid.Column="0" Height="1" VerticalAlignment="Center"
+                                    Background="{DynamicResource DarkBackgroundBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding DateText}"
+                                       FontSize="12" FontWeight="Medium"
+                                       Foreground="{DynamicResource ColorOverlayGray}"/>
+                            <Border Grid.Column="2" Height="1" VerticalAlignment="Center"
+                                    Background="{DynamicResource DarkBackgroundBrush}"/>
+                        </Grid>
+                        <!-- Among bubbles: the date on a pill in the middle -->
+                        <Border Classes="date-pill">
+                            <TextBlock Text="{Binding DateText}" FontSize="12" FontWeight="Medium"/>
+                        </Border>
+                    </Panel>
                 </DataTemplate>
             </ItemsControl.DataTemplates>
 
             <ItemsControl.Styles>
+                <!-- The rings of uploads and downloads of files, once for every message -->
+                <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatFileRingStyle.axaml"/>
                 <Style Selector="ItemsControl#MessagesList panels|MessageListPanel > ContentPresenter">
                     <Setter Property="Margin" Value="0,2"/>
                 </Style>
@@ -325,6 +344,7 @@
         <loadingIndicators:ChatSkeleton Grid.Row="2"
                                         Margin="4,0"
                                         VerticalAlignment="Stretch"
+                                        IsBubbles="{Binding IsBubbleLayout}"
                                         IsVisible="{Binding IsInitialLoading}"/>
 
         <!-- An overlay keeps the scroll extent and the current message anchor unchanged. -->
@@ -333,6 +353,7 @@
                                         VerticalAlignment="Top"
                                         Background="{DynamicResource GeneralBrush}"
                                         IsCompact="True"
+                                        IsBubbles="{Binding IsBubbleLayout}"
                                         IsVisible="{Binding IsLoadingOlder}"/>
 
         <!-- Shown while the chat has no messages -->
@@ -378,8 +399,11 @@
                                                                 AvatarUrl="{Binding AvatarUrl}"
                                                                 Status="{Binding Status}"
                                                                 IsMobile="{Binding IsMobile}"/>
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="15"
-                                                       Text="{Binding DisplayName}"/>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                                <TextBlock VerticalAlignment="Center" FontSize="15"
+                                                           Text="{Binding DisplayName}"/>
+                                                <indicators:UserKindBadge Kind="{Binding Kind}"/>
+                                            </StackPanel>
                                             <TextBlock Grid.Column="2" Classes="mention-hint" VerticalAlignment="Center"
                                                        IsVisible="{Binding HasHint}" Text="{Binding Hint}"/>
                                         </Grid>
@@ -461,6 +485,16 @@
                         <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
                     </Button>
                 </Grid>
+
+                <!-- The card of the flowrate:// link being typed, as the message will show it -->
+                <ContentControl Margin="14,8,6,0" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                                Content="{Binding Composer.ComposerAppLink}" IsVisible="{Binding Composer.IsAppLinkBarVisible}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate DataType="chatVm:ChatAppLinkVM">
+                            <sharedChat:ChatAppLinkCard/>
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
 
                 <!-- The preview of the link being typed, as the message will show it; closing it
                      sends the message without one -->
@@ -761,25 +795,51 @@
                 <views:ChatMessageView/>
             </Border>
 
-            <Border common:MessageMenu.Part="Actions" Classes="menu-card message-menu-part">
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <!-- The actions, and above them who read an own message and who reacted, as islands of their own.
+                 The header of an island opens the whole list on a page -->
+            <DockPanel common:MessageMenu.Part="Actions" Classes="message-menu-part">
+                <!-- Who read an own message and when; only its author sees it -->
+                <!-- A message that did not go: why, and what can be done about it -->
+                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Classes="menu-card" IsVisible="{Binding IsSendFailed}">
                     <StackPanel Spacing="2">
-                        <!-- Who read an own message and when; only its author sees it -->
-                        <StackPanel Margin="12,0,12,6" Spacing="2" IsVisible="{Binding CanShowReaders}">
-                            <TextBlock Text="{l:Text chat.menu.readers}" FontSize="13" FontWeight="SemiBold"/>
-                            <TextBlock Text="{l:Text chat.readers.loading}" FontSize="13"
-                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                       IsVisible="{Binding Readers.IsLoading, FallbackValue=False}"/>
-                            <TextBlock Text="{Binding Readers.Error, FallbackValue={x:Null}}" FontSize="13" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource ErrorBrush}"
-                                       IsVisible="{Binding Readers.HasError, FallbackValue=False}"/>
-                            <TextBlock Text="{l:Text chat.readers.empty}" FontSize="13"
-                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                       IsVisible="{Binding Readers.IsEmpty, FallbackValue=False}"/>
-                            <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
-                                <ItemsControl ItemsSource="{Binding Readers.Items, FallbackValue={x:Null}}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="chatVm:ChatMessageReaderVM">
+                        <TextBlock Text="{Binding OutgoingStatusText}" Margin="12,6" FontSize="13" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource ErrorBrush}"/>
+                        <menus:MenuItemButton Icon="{StaticResource ResetIcon}" Content="{l:Text chat.outgoing.retry}"
+                                              IsVisible="{Binding CanRetrySend}"
+                                              Command="{Binding RetrySend}"/>
+                        <menus:MenuItemButton Icon="{StaticResource PencilIcon}" Content="{l:Text chat.outgoing.takeBack}"
+                                              IsVisible="{Binding CanTakeBack}"
+                                              Command="{Binding TakeBack}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Classes="menu-card" IsVisible="{Binding CanShowReaders}">
+                    <StackPanel Margin="6,2" Spacing="2">
+                        <Button Classes="borderless" Padding="0,4" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" Click="OnReadersExpandClick">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{l:Text chat.menu.readers}" FontSize="13" FontWeight="SemiBold"/>
+                                <Path Grid.Column="1" Width="6" Height="10" Stretch="None" VerticalAlignment="Center"
+                                      Data="M0.75,0.75 L5,5 L0.75,9.25" Stroke="{DynamicResource SecondaryTextBrush}"
+                                      StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
+                            </Grid>
+                        </Button>
+                        <TextBlock Text="{l:Text chat.readers.loading}" FontSize="13"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   IsVisible="{Binding Readers.IsLoading, FallbackValue=False}"/>
+                        <TextBlock Text="{Binding Readers.Error, FallbackValue={x:Null}}" FontSize="13" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource ErrorBrush}"
+                                   IsVisible="{Binding Readers.HasError, FallbackValue=False}"/>
+                        <TextBlock Text="{l:Text chat.readers.empty}" FontSize="13"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   IsVisible="{Binding Readers.IsEmpty, FallbackValue=False}"/>
+                        <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Readers.Items, FallbackValue={x:Null}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="chatVm:ChatMessageReaderVM">
+                                        <!-- Any press on a reader opens the same menu as an author in the chat -->
+                                        <Border Classes="reader-row" Background="Transparent" Cursor="Hand" CornerRadius="6"
+                                                PointerReleased="OnReaderPointerReleased">
                                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,3">
                                                 <avatars:UserAvatar Width="28" Height="28" UserName="{Binding Name}"
                                                                     AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
@@ -788,78 +848,114 @@
                                                 <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
                                                            FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                             </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
 
-                        <!-- Who reacted and when, for everyone -->
-                        <StackPanel Margin="12,0,12,6" Spacing="2" IsVisible="{Binding HasReactions}">
-                            <TextBlock Text="{l:Text chat.reaction.who}" FontSize="13" FontWeight="SemiBold"/>
-                            <ScrollViewer MaxHeight="160" HorizontalScrollBarVisibility="Disabled">
-                                <ItemsControl ItemsSource="{Binding ReactionDetails}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="chatVm:ChatReactionDetailVM">
-                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,2">
-                                                <TextBlock Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}"
-                                                           FontSize="16" VerticalAlignment="Center"/>
+                <!-- Who reacted and when, for everyone -->
+                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Classes="menu-card" IsVisible="{Binding HasReactions}">
+                    <StackPanel Margin="6,2" Spacing="2">
+                        <Button Classes="borderless" Padding="0,4" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" Click="OnReactionsExpandClick">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{l:Text chat.reaction.who}" FontSize="13" FontWeight="SemiBold"/>
+                                <Path Grid.Column="1" Width="6" Height="10" Stretch="None" VerticalAlignment="Center"
+                                      Data="M0.75,0.75 L5,5 L0.75,9.25" Stroke="{DynamicResource SecondaryTextBrush}"
+                                      StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
+                            </Grid>
+                        </Button>
+                        <ScrollViewer MaxHeight="160" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding ReactionDetails}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="chatVm:ChatReactionDetailVM">
+                                        <!-- Any press on a user opens the same menu as an author in the chat -->
+                                        <Border Classes="reader-row" Background="Transparent" Cursor="Hand" CornerRadius="6"
+                                                PointerReleased="OnReaderPointerReleased">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" Margin="0,3">
+                                                <avatars:UserAvatar Width="28" Height="28" UserName="{Binding Name}"
+                                                                    AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                            TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
                                                            FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}"
+                                                           FontSize="16" VerticalAlignment="Center"/>
                                             </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </StackPanel>
-
-                        <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.goToMessage}"
-                                              IsVisible="{Binding IsPinnedListItem}" Command="{Binding GoToMessage}"/>
-                        <menus:MenuItemButton Icon="{StaticResource PinIcon}" Content="{l:Text chat.menu.pin}"
-                                      IsVisible="{Binding !IsPinned}" IsEnabled="{Binding CanPin}"
-                                      Command="{Binding TogglePinned}"/>
-                        <menus:MenuItemButton Icon="{StaticResource UnpinIcon}" Content="{l:Text chat.menu.unpin}"
-                                      IsVisible="{Binding IsPinned}" IsEnabled="{Binding CanPin}"
-                                      Command="{Binding TogglePinned}"/>
-                        <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.menu.reply}"
-                                              Command="{Binding StartReply}"/>
-                        <menus:MenuItemButton Icon="{StaticResource PencilIcon}" Content="{l:Text chat.menu.edit}"
-                                              IsVisible="{Binding CanEdit}"
-                                              Command="{Binding StartEdit}"/>
-                        <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text chat.menu.copyAll}"
-                                              IsEnabled="{Binding HasCopyText}"
-                                              Command="{Binding Copy}"/>
-                        <menus:MenuItemButton Icon="{StaticResource CopySelectionIcon}" Content="{l:Text chat.menu.selectText}"
-                                              IsVisible="{Binding HasCopyText}"
-                                              Click="OnSelectMessageTextClick"/>
-                        <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text chat.menu.copyLink}"
-                                              IsVisible="{Binding HasCopyLink}"
-                                              Command="{Binding CopyLink}"/>
-                        <menus:MenuItemButton Icon="{StaticResource DownloadIcon}" Content="{l:Text chat.menu.saveFileAs}"
-                                              IsVisible="{Binding HasCopyImage}"
-                                              Command="{Binding SaveImageAs}"/>
-                        <menus:MenuItemButton Icon="{StaticResource DownloadIcon}" Content="{l:Text chat.menu.saveFileAs}"
-                                              IsVisible="{Binding HasContextFile}"
-                                              IsEnabled="{Binding !ContextFile.IsDownloading, FallbackValue=False}"
-                                              Command="{Binding SaveFileAs}"/>
-                        <!-- The profile is also where a user is renamed -->
-                        <menus:MenuItemButton Icon="{StaticResource UserIcon}" Content="{l:Text peer.viewProfile}"
-                                              IsEnabled="{Binding !IsSenderDeleted}"
-                                              Command="{Binding ViewProfile}"/>
-
-                        <Separator IsVisible="{Binding CanDelete}"/>
-
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
-                                              IsVisible="{Binding CanDelete}"
-                                              Command="{Binding Delete}"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
                     </StackPanel>
-                </ScrollViewer>
-            </Border>
+                </Border>
+
+                <Border Classes="menu-card">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="2">
+                            <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.goToMessage}"
+                                                  IsVisible="{Binding IsPinnedListItem}" Command="{Binding GoToMessage}"/>
+                            <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.menu.reply}"
+                                                  IsVisible="{Binding CanReply}"
+                                                  Command="{Binding StartReply}"/>
+                            <menus:MenuItemButton Icon="{StaticResource PinIcon}" Content="{l:Text chat.menu.pin}"
+                                          IsVisible="{Binding ShowsPinItem}" IsEnabled="{Binding CanPin}"
+                                          Command="{Binding TogglePinned}"/>
+                            <menus:MenuItemButton Icon="{StaticResource UnpinIcon}" Content="{l:Text chat.menu.unpin}"
+                                          IsVisible="{Binding ShowsUnpinItem}" IsEnabled="{Binding CanPin}"
+                                          Command="{Binding TogglePinned}"/>
+                            <menus:MenuItemButton Icon="{StaticResource PencilIcon}" Content="{l:Text chat.outgoing.takeBack}"
+                                                  IsVisible="{Binding IsSending}" IsEnabled="{Binding CanTakeBack}"
+                                                  Command="{Binding TakeBack}"/>
+                            <menus:MenuItemButton Icon="{StaticResource PencilIcon}" Content="{l:Text chat.menu.edit}"
+                                                  IsVisible="{Binding CanEdit}"
+                                                  Command="{Binding StartEdit}"/>
+                            <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text chat.menu.copyAll}"
+                                                  IsEnabled="{Binding HasCopyText}"
+                                                  Command="{Binding Copy}"/>
+                            <menus:MenuItemButton Icon="{StaticResource CopySelectionIcon}" Content="{l:Text chat.menu.selectText}"
+                                                  IsVisible="{Binding HasCopyText}"
+                                                  Click="OnSelectMessageTextClick"/>
+                            <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text chat.menu.copyLink}"
+                                                  IsVisible="{Binding HasCopyLink}"
+                                                  Command="{Binding CopyLink}"/>
+                            <menus:MenuItemButton Icon="{StaticResource DownloadIcon}" Content="{l:Text chat.menu.saveFileAs}"
+                                                  IsVisible="{Binding HasCopyImage}"
+                                                  Command="{Binding SaveImageAs}"/>
+                            <menus:MenuItemButton Icon="{StaticResource DownloadIcon}" Content="{l:Text chat.menu.saveFileAs}"
+                                                  IsVisible="{Binding HasContextFile}"
+                                                  IsEnabled="{Binding !ContextFile.IsDownloading, FallbackValue=False}"
+                                                  Command="{Binding SaveFileAs}"/>
+                            <menus:MenuItemButton Icon="{StaticResource SendIcon}" Content="{l:Text privateChats.write}"
+                                                  IsVisible="{Binding CanWriteToSender}"
+                                                  Command="{Binding WriteToSender}"/>
+                            <!-- The profile is also where a user is renamed -->
+                            <menus:MenuItemButton Icon="{StaticResource UserIcon}" Content="{l:Text peer.viewProfile}"
+                                                  IsEnabled="{Binding !IsSenderDeleted}"
+                                                  Command="{Binding ViewProfile}"/>
+
+                            <Separator IsVisible="{Binding CanDelete}"/>
+
+                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                                                  IsVisible="{Binding CanDeleteStored}"
+                                                  Command="{Binding Delete}"/>
+                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource CrossIcon}" Content="{l:Text chat.outgoing.cancel}"
+                                                  IsVisible="{Binding CanCancelSend}"
+                                                  Command="{Binding Delete}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </DockPanel>
         </common:MessageMenu>
         <Border Grid.RowSpan="4" IsVisible="{Binding StatusBar.Viewers.IsOpen, FallbackValue=False}">
             <views:ChatViewersPanel x:Name="ViewersPanel" DataContext="{Binding StatusBar.Viewers}"/>
+        </Border>
+        <!-- Who read a message or reacted to it, opened to the whole chat from the message menu -->
+        <Border Grid.RowSpan="4" x:Name="MessageDetailsPage" IsVisible="False">
+            <views:ChatMessageDetailsPanel x:Name="MessageDetailsPanel" DataContext="{x:Null}"/>
         </Border>
         <!-- The pinned messages take the whole chat, as a page like the list of users -->
         <Border Grid.RowSpan="4" IsVisible="{Binding StatusBar.IsPinsOpen}">

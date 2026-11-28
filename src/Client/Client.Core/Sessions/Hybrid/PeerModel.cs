@@ -38,6 +38,12 @@ public class PeerModel
     /// </summary>
     public bool IsScreenAudioActive { get; set; }
 
+    /// <summary>
+    /// Set while the camera of the user is on; the server tells everyone, the track goes only to the
+    /// peers of the session.
+    /// </summary>
+    public bool IsCameraActive { get; set; }
+
     /// <summary>The users whose screen shares this peer watches.</summary>
     public IReadOnlyList<int> WatchedScreenShares { get; init; } = [];
 }

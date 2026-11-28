@@ -85,10 +85,65 @@ public partial class SessionsListVM : ReactiveObject
             this.RaisePropertyChanged(nameof(CanCreateCategory));
             RebuildRows();
             RaiseStateProperties();
+            RaiseSwitchProperties();
             if (CoordinatorInstanceId is { } id) _ = _preferences.SavePrivateModeAsync(id, value);
         }
     }
     public void ToggleListMode() => IsPrivateMode = !IsPrivateMode;
+
+    // What the personal chats and the chats of the server hold unread, by the rules of the chat counters
+    private bool _privateHasUnread, _privateHasMentions, _channelsHasUnread, _channelsHasMentions;
+
+    /// <summary>
+    /// The list the switcher leads to has unread messages: its button lights up.
+    /// </summary>
+    public bool SwitchTargetHasUnread => IsPrivateMode ? _channelsHasUnread : _privateHasUnread;
+
+    /// <summary>
+    /// The list the switcher leads to has unread mentions: its mark takes the mention color.
+    /// </summary>
+    public bool SwitchTargetHasMentions => IsPrivateMode ? _channelsHasMentions : _privateHasMentions;
+
+    /// <summary>
+    /// Some chat, personal or of the server, has unread messages by the rules of the chat counters: the tray
+    /// icon shows it.
+    /// </summary>
+    public bool HasUnread => _privateHasUnread || _channelsHasUnread;
+
+    private void RefreshSwitchUnread()
+    {
+        bool privateUnread = false, privateMentions = false, channelsUnread = false, channelsMentions = false;
+        foreach (var chat in Sessions.OfType<ChatSessionVM>())
+        {
+            if (chat.IsPrivate)
+            {
+                privateUnread |= chat.HasUnread;
+                privateMentions |= chat.MentionCount > 0;
+            }
+            else
+            {
+                channelsUnread |= chat.HasUnread;
+                channelsMentions |= chat.MentionCount > 0;
+            }
+        }
+
+        if (privateUnread == _privateHasUnread && privateMentions == _privateHasMentions
+            && channelsUnread == _channelsHasUnread && channelsMentions == _channelsHasMentions)
+            return;
+
+        var hadUnread = HasUnread;
+        (_privateHasUnread, _privateHasMentions) = (privateUnread, privateMentions);
+        (_channelsHasUnread, _channelsHasMentions) = (channelsUnread, channelsMentions);
+        RaiseSwitchProperties();
+        if (HasUnread != hadUnread)
+            this.RaisePropertyChanged(nameof(HasUnread));
+    }
+
+    private void RaiseSwitchProperties()
+    {
+        this.RaisePropertyChanged(nameof(SwitchTargetHasUnread));
+        this.RaisePropertyChanged(nameof(SwitchTargetHasMentions));
+    }
 
     /// <summary>What the current user may do; the list offers only that.</summary>
     public AccessVM Access { get; }
@@ -159,6 +214,9 @@ public partial class SessionsListVM : ReactiveObject
     private readonly ReactiveCommand<SessionModel, RxVoid> _editPermissionsCommand;
     private readonly ReactiveCommand<int, RxVoid> _deleteSessionCommand;
     private readonly ReactiveCommand<int, RxVoid> _viewProfileCommand;
+
+    /// <summary>Opens the direct chat with a user; offered in the menus of the peers.</summary>
+    public ReactiveCommand<int, RxVoid>? OpenDirectChatCommand { get; init; }
     private readonly ReactiveCommand<(int SessionId, int UserId), RxVoid> _kickPeerCommand;
     private readonly ReactiveCommand<(int UserId, string Name), RxVoid> _banUserCommand;
     private readonly ReactiveCommand<(int SessionId, int UserId, bool IsApproved), RxVoid> _admitPeerCommand;
@@ -225,6 +283,7 @@ public partial class SessionsListVM : ReactiveObject
         _voiceActivity.Changed += OnSpeakingChanged;
         _screenWatch = screenWatch;
         _screenWatch.Changed += OnScreenWatchChanged;
+        _screenWatch.CameraChanged += OnCameraChanged;
         _peerStats = peerStats;
         _deleteSessionCommand = ReactiveCommand.CreateFromTask<int>(DeleteSession);
         _toggleChatMuteCommand = ReactiveCommand.CreateFromTask<int>(ToggleChatMute);
@@ -333,6 +392,10 @@ public partial class SessionsListVM : ReactiveObject
                 () => session.HybridSessionUpdated -= OnHybridSessionUpdated)
             .Add(() => session.UserUpdated += OnUserUpdated, () => session.UserUpdated -= OnUserUpdated);
 
+        // The server tells of the running calls right after the login, before the list and the
+        // subscription above: they are taken from what the coordinator heard, with their peers
+        FollowCalls();
+
         await LoadReadStates(session, attachId);
     }
 
@@ -377,6 +440,8 @@ public partial class SessionsListVM : ReactiveObject
 
                 var coordinatorInstanceId = coordinatorSession.GetCurrentUser().CoordinatorInstanceId;
                 var mutedChatIds = await _preferences.LoadMutedChatsAsync(coordinatorInstanceId);
+                if (Drafts != null)
+                    await Drafts.LoadAsync(coordinatorInstanceId);
                 var collapsedCategoryIds = await _preferences.LoadCollapsedCategoriesAsync(coordinatorInstanceId);
                 var privateMode = await _preferences.LoadPrivateModeAsync(coordinatorInstanceId);
                 if (attachId != _attachId) return;
@@ -395,11 +460,11 @@ public partial class SessionsListVM : ReactiveObject
                         await AddNewHybridSession(hybridSessionModel);
                     else if (sessionModel.SessionType == SessionType.Chat
                              && sessionModel is ChatSessionModel chatSessionModel)
-                        AddChatSession(chatSessionModel, mutedChatIds.Contains(chatSessionModel.Id));
+                        AddChatSession(chatSessionModel, mutedChatIds.TryGetValue(chatSessionModel.Id, out var mutedUntil), mutedUntil);
                 }
 
                 // Chats deleted while we were away
-                foreach (var chatId in mutedChatIds)
+                foreach (var chatId in mutedChatIds.Keys)
                 {
                     if (!Sessions.Any(session => session is ChatSessionVM && session.Model.Id == chatId))
                         _ = _preferences.SaveChatMuteAsync(coordinatorInstanceId, chatId, false);
@@ -514,7 +579,10 @@ public partial class SessionsListVM : ReactiveObject
         var model = new HybridSessionVM(sessionModel, _coordinatorSession!.GetCurrentUser().Id, _playbackService,
             _screenWatch, _peerStats, _showSessionCommand, _leaveHybridSessionCommand, _editSessionCommand,
             _editPermissionsCommand, _deleteSessionCommand, _viewProfileCommand, _kickPeerCommand,
-            _banUserCommand, _admitPeerCommand, _pokePeerCommand);
+            _banUserCommand, _admitPeerCommand, _pokePeerCommand)
+        {
+            OpenDirectChatCommand = OpenDirectChatCommand
+        };
         model.ApplyAccess(Access.Permissions);
         MarkEntered(model);
         MarkShown(model);

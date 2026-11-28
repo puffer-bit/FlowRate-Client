@@ -31,6 +31,21 @@ public class SettingsRepositoriesTests
     }
 
     [Fact]
+    public async Task ChatMessageLayoutIsAListUntilBubblesAreChosen()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var repository = new AppearanceSettingsRepository(database.Database);
+        Assert.Equal(Client.Core.Chat.ChatMessageLayout.List, await repository.GetChatMessageLayoutAsync());
+
+        await repository.UpdateLanguageAsync("ru");
+        await repository.UpdateChatMessageLayoutAsync(Client.Core.Chat.ChatMessageLayout.Bubbles);
+
+        var reopened = new AppearanceSettingsRepository(database.Database);
+        Assert.Equal(Client.Core.Chat.ChatMessageLayout.Bubbles, await reopened.GetChatMessageLayoutAsync());
+        Assert.Equal("ru", await reopened.GetLanguageAsync());
+    }
+
+    [Fact]
     public async Task ExistingDatabaseGainsChatViewerGroupingWithoutChangingAppearance()
     {
         await using var database = await TestDatabase.CreateAtVersionAsync(29);
@@ -539,13 +554,44 @@ public class SettingsRepositoriesTests
     }
 
     [Fact]
+    public async Task AMuteForAWhileEndsByItself()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var time = new SetTime(DateTimeOffset.FromUnixTimeSeconds(1_000_000));
+        var repository = new MutedChatsRepository(database.Database, time);
+        var until = time.Now.AddHours(1);
+
+        await repository.SetAsync("coordinator-a", 7, true, until);
+        await repository.SetAsync("coordinator-a", 3, true);
+
+        Assert.Equal([3, 7], await repository.GetAsync("coordinator-a"));
+        var mutes = await repository.GetUntilAsync("coordinator-a");
+        Assert.Null(mutes[3]);
+        Assert.Equal(until, mutes[7]);
+
+        time.Now = until;
+        Assert.Equal([3], await repository.GetAsync("coordinator-a"));
+
+        // Muting again for good drops the end
+        await repository.SetAsync("coordinator-a", 7, true);
+        Assert.Null((await repository.GetUntilAsync("coordinator-a"))[7]);
+    }
+
+    private sealed class SetTime(DateTimeOffset now) : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = now;
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    [Fact]
     public async Task BehaviorSettingsStartWithTheDefaults()
     {
         await using var database = await TestDatabase.CreateMigratedAsync();
 
         var settings = await new BehaviorSettingsRepository(database.Database).GetAsync();
 
-        Assert.False(settings.IsAutoConnectEnabled);
+        // A new installation connects to the last server at start
+        Assert.True(settings.IsAutoConnectEnabled);
         Assert.False(settings.IsFallbackConnectionEnabled);
         Assert.True(settings.IsFallbackConnectionWarningEnabled);
         Assert.True(settings.IsPropagatedConnectionWarningEnabled);
@@ -554,6 +600,12 @@ public class SettingsRepositoriesTests
         Assert.Equal(UpdateChannel.Release, settings.UpdateChannel);
         Assert.Equal(BehaviorSettings.DefaultQuickReaction, settings.QuickReaction);
         Assert.True(settings.KeepScreenOnWhileWatching);
+        Assert.True(settings.IsAutoIdleEnabled);
+        Assert.Equal(BehaviorSettings.DefaultIdleAfterMinutes, settings.IdleAfterMinutes);
+        Assert.Equal(BehaviorSettings.DefaultSleepAfterMinutes, settings.SleepAfterMinutes);
+        Assert.False(settings.KeepActiveDuringCalls);
+        Assert.True(settings.IsMutedMicrophoneWarningEnabled);
+        Assert.True(settings.IsPushToTalkWarningEnabled);
     }
 
     [Fact]
@@ -572,7 +624,13 @@ public class SettingsRepositoriesTests
             IsUpdateCheckOnStartupEnabled = false,
             UpdateChannel = UpdateChannel.Dev,
             QuickReaction = "🔥",
-            KeepScreenOnWhileWatching = false
+            KeepScreenOnWhileWatching = false,
+            IsAutoIdleEnabled = false,
+            IdleAfterMinutes = 30,
+            SleepAfterMinutes = 0,
+            KeepActiveDuringCalls = true,
+            IsMutedMicrophoneWarningEnabled = false,
+            IsPushToTalkWarningEnabled = false
         });
         var settings = await repository.GetAsync();
 
@@ -585,25 +643,38 @@ public class SettingsRepositoriesTests
         Assert.Equal(UpdateChannel.Dev, settings.UpdateChannel);
         Assert.Equal("🔥", settings.QuickReaction);
         Assert.False(settings.KeepScreenOnWhileWatching);
+        Assert.False(settings.IsAutoIdleEnabled);
+        Assert.Equal(30, settings.IdleAfterMinutes);
+        Assert.Equal(0, settings.SleepAfterMinutes);
+        Assert.True(settings.KeepActiveDuringCalls);
+        Assert.False(settings.IsMutedMicrophoneWarningEnabled);
+        Assert.False(settings.IsPushToTalkWarningEnabled);
     }
 
     [Fact]
-    public async Task AutoConnectInstanceIsKeptApartFromTheSettings()
+    public async Task AutoConnectChoiceIsKeptApartFromTheSettings()
     {
         await using var database = await TestDatabase.CreateMigratedAsync();
         var repository = new BehaviorSettingsRepository(database.Database);
         await repository.SaveAsync(new BehaviorSettings { CloseButtonAction = CloseButtonAction.Exit });
 
-        Assert.Null(await repository.GetAutoConnectInstanceAsync());
+        Assert.Equal(AutoConnectChoice.Last, await repository.GetAutoConnectChoiceAsync());
 
-        await repository.SetAutoConnectInstanceAsync(("coordinator", 7));
-
-        Assert.Equal(("coordinator", 7), await repository.GetAutoConnectInstanceAsync());
+        await repository.SetAutoConnectChoiceAsync(new AutoConnectChoice("coordinator", 7));
+        Assert.Equal(new AutoConnectChoice("coordinator", 7), await repository.GetAutoConnectChoiceAsync());
         Assert.Equal(CloseButtonAction.Exit, (await repository.GetAsync()).CloseButtonAction);
 
-        await repository.SetAutoConnectInstanceAsync(null);
+        await repository.SetAutoConnectChoiceAsync(new AutoConnectChoice("coordinator", null));
+        Assert.Equal(new AutoConnectChoice("coordinator", null), await repository.GetAutoConnectChoiceAsync());
 
-        Assert.Null(await repository.GetAutoConnectInstanceAsync());
+        // An account without its server means nothing: the whole choice is the last one
+        await repository.SetAutoConnectChoiceAsync(new AutoConnectChoice(null, 7));
+        Assert.Equal(AutoConnectChoice.Last, await repository.GetAutoConnectChoiceAsync());
+
+        // Saving the preferences leaves the choice alone
+        await repository.SetAutoConnectChoiceAsync(new AutoConnectChoice("coordinator", 7));
+        await repository.SaveAsync(new BehaviorSettings());
+        Assert.Equal(new AutoConnectChoice("coordinator", 7), await repository.GetAutoConnectChoiceAsync());
     }
 
     [Fact]

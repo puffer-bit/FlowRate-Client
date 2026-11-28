@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Client.ViewModels.Connections;
 using Client.ViewModels.Main;
 using Client.ViewModels.Sessions;
+using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.ViewModels.Sessions.List;
 using Client.ViewModels.Settings;
@@ -43,6 +44,11 @@ public static class DependencyInjection
             provider.GetService<IChatAttachmentPreferencesRepository>(), provider.GetService<ILogger<ChatAttachmentOptions>>(),
             provider.GetService<IVideoPreparer>()));
 
+        services.AddSingleton<ChatDrafts>();
+        services.AddSingleton(provider => new ChatOutbox(provider.GetService<IChatOutboxRepository>(),
+            provider.GetRequiredService<IChatMediaUploader>(), provider.GetRequiredService<IChatImageService>(),
+            provider.GetRequiredService<ChatAttachmentOptions>(), provider.GetService<Client.Application.Tasks.ITaskTracker>(),
+            provider.GetService<ILogger<ChatOutbox>>()));
         services.AddSingleton(provider => new ChatReceipts(provider.GetService<ILogger<ChatReceipts>>()));
         services.AddSingleton(provider => new ChatSessionServices(
             provider.GetRequiredService<IChatCacheStore>(),
@@ -52,7 +58,10 @@ public static class DependencyInjection
             provider.GetRequiredService<IMediaCache>(),
             provider.GetRequiredService<IAppearanceService>(),
             provider.GetRequiredService<ChatReceipts>(),
-            provider.GetRequiredService<ChatAttachmentOptions>()));
+            provider.GetRequiredService<ChatAttachmentOptions>(),
+            provider.GetRequiredService<ChatDrafts>(),
+            provider.GetService<Client.Application.Tasks.ITaskTracker>(),
+            provider.GetRequiredService<ChatOutbox>()));
         services.AddSingleton(provider => new HybridSessionServices(
             provider.GetService<Func<IScreenCastClient>>(),
             provider.GetRequiredService<IAudioPlayerService>(),
@@ -72,7 +81,8 @@ public static class DependencyInjection
             provider.GetRequiredService<ICoordinatorStateRepository>(),
             provider.GetService<ICameraDeviceProvider>(),
             provider.GetRequiredService<ICameraPreferencesRepository>(),
-            provider.GetService<IScreenAwakeService>()));
+            provider.GetService<IScreenAwakeService>(),
+            provider.GetService<IProcessActivityService>()));
         // Resolved when a hybrid session is entered, see HybridSessionServices
         services.AddSingleton<Func<HybridSessionServices>>(provider => provider.GetRequiredService<HybridSessionServices>);
         services.AddSingleton<LastSessionKeeper>();

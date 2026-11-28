@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -66,7 +67,59 @@ public partial class ChatView : UserControl
     private void OnEmojiPickerOpened(object? sender, EventArgs e)
     {
         _emojiPickerFlyout = sender as Flyout;
+        if (_emojiPickerFlyout != null)
+        {
+            _emojiPickerFlyout.Closed -= OnEmojiPickerClosed;
+            _emojiPickerFlyout.Closed += OnEmojiPickerClosed;
+        }
+
+        _emojiInputPane = TopLevel.GetTopLevel(this)?.InputPane;
+        if (_emojiInputPane != null)
+            _emojiInputPane.StateChanged += OnEmojiInputPaneChanged;
+
         AllEmoji.Open(_recentEmoji);
+        FitEmojiPickerAboveKeyboard(_emojiInputPane is { State: InputPaneState.Open } pane ? pane.OccludedRect.Y : null);
+    }
+
+    // How far the picker keeps from the keyboard and from the top of the screen
+    private const double EmojiPickerKeyboardMargin = 8;
+    private IInputPane? _emojiInputPane;
+
+    private void OnEmojiPickerClosed(object? sender, EventArgs e)
+    {
+        if (_emojiInputPane != null)
+            _emojiInputPane.StateChanged -= OnEmojiInputPaneChanged;
+        _emojiInputPane = null;
+        FitEmojiPickerAboveKeyboard(null);
+    }
+
+    // The search field opens the keyboard, which is drawn over the popup: the picker moves up above it
+    private void OnEmojiInputPaneChanged(object? sender, InputPaneStateEventArgs e) =>
+        FitEmojiPickerAboveKeyboard(e.NewState == InputPaneState.Open ? e.EndRect.Y : null);
+
+    private void FitEmojiPickerAboveKeyboard(double? keyboardTop)
+    {
+        if (_emojiPickerFlyout is not { } flyout)
+            return;
+
+        var popup = flyout.Popup;
+        if (keyboardTop is not { } bottomLimit || TopLevel.GetTopLevel(AllEmoji) is not { } topLevel
+            || AllEmoji.TranslatePoint(default, topLevel) is not { } shownTop)
+        {
+            popup.VerticalOffset = 0;
+            AllEmoji.ClearValue(MaxHeightProperty);
+            return;
+        }
+
+        // Where the picker is without the shift, and the room between the top of the screen and the keyboard
+        var top = shownTop.Y - popup.VerticalOffset;
+        var topLimit = (topLevel.InsetsManager?.SafeAreaPadding.Top ?? 0) + EmojiPickerKeyboardMargin;
+        bottomLimit -= EmojiPickerKeyboardMargin;
+
+        var height = Math.Max(0, Math.Min(AllEmoji.Height, bottomLimit - topLimit));
+        AllEmoji.MaxHeight = height;
+        // Up only, and never past the top of the screen
+        popup.VerticalOffset = Math.Max(topLimit - top, Math.Min(0, bottomLimit - (top + height)));
     }
 
     private async void OnMessageDoubleTapped(object? sender, TappedEventArgs e)
@@ -120,6 +173,7 @@ public partial class ChatView : UserControl
             Ended = (_, _) => EndReplySwipe()
         };
         ViewersPanel.CloseRequested += () => TryCloseViewers();
+        MessageDetailsPanel.CloseRequested += () => TryCloseMessageDetails();
 
         // The mention list follows the word at the caret
         MessageInput.PropertyChanged += (_, e) =>
@@ -129,11 +183,7 @@ public partial class ChatView : UserControl
         };
         MessageInput.GotFocus += (_, _) => UpdateMentionPicker();
         MessageInput.LostFocus += (_, _) => Chat?.Composer.MentionPicker.Close();
-        DetachedFromVisualTree += (_, _) =>
-        {
-            Chat?.Composer.MentionPicker.Close();
-            _pendingTapMenu?.Cancel();
-        };
+        DetachedFromVisualTree += (_, _) => OnLeft();
         DataContextChanged += (_, _) =>
         {
             _mentionPicker?.Close();
@@ -158,11 +208,33 @@ public partial class ChatView : UserControl
         MessagesList.AddHandler(TappedEvent, OnMessageTapped);
         MessagesList.AddHandler(ContextRequestedEvent, OnMessageContextRequested);
         MessagesList.AddHandler(PointerPressedEvent, OnMessagesPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        MessagesList.AddHandler(PointerReleasedEvent, OnMessagesReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
+        MessagesList.AddHandler(PointerCaptureLostEvent, OnMessagesCaptureLost, handledEventsToo: true);
+        MessagesList.AddHandler(ContextRequestedEvent, OnMessagesContextRequesting, RoutingStrategies.Tunnel, handledEventsToo: true);
         MessagesList.AddHandler(ScrollViewer.ScrollChangedEvent, (_, _) => _lastScrollTime = Environment.TickCount64);
 
         // The panel is built with the template of the list, so its event is caught on the list
         MessagesList.AddHandler(MessageListPanel.ScrollStateChangedEvent, (_, _) => OnScrollStateChanged());
     }
+
+    // The root view hides the chat rather than taking it out of the tree
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty && !IsVisible)
+            OnLeft();
+    }
+
+    private void OnLeft()
+    {
+        Chat?.Composer.MentionPicker.Close();
+        _pendingTapMenu?.Cancel();
+    }
+
+    /// <summary>
+    /// Shows the newest message of the chat; for the chat that was shown last and is opened again.
+    /// </summary>
+    public void ScrollToNewest() => ScrollToEnd();
 
     /// <summary>
     /// Raised by the back button of the header.
@@ -228,8 +300,9 @@ public partial class ChatView : UserControl
         base.OnDataContextChanged(e);
         _pendingTapMenu?.Cancel();
 
-        // The menu is about a message of the chat that was shown
+        // The menu and the page of a message are about a message of the chat that was shown
         TryCloseMenu();
+        TryCloseMessageDetails();
         _chatSubscriptions.Disposable = Chat is { } chat ? Follow(chat) : null;
     }
 
@@ -261,14 +334,60 @@ public partial class ChatView : UserControl
     private bool _isPressDuringScroll;
     private CancellationTokenSource? _pendingTapMenu;
     private PointerType _tapPointerType = PointerType.Touch;
+    // A finger is on the list and its release has not come yet
+    private bool _isTouchDown;
+    // The system took the finger, e.g. for the back gesture: there is no release, and the long press
+    // that Avalonia keeps timing would open the menu of a message nobody is holding any more
+    private bool _isTouchCanceled;
+    // The long press has acted: lifting the finger must not also tap what is under it, such as a picture
+    private bool _isHoldConsumed;
 
     private void OnMessagesPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (e.Pointer.Type == PointerType.Touch)
+        {
+            _isTouchDown = true;
+            _isTouchCanceled = false;
+            _isHoldConsumed = false;
+        }
+
         // DoubleTapped is raised on the second press. Cancel the first tap here too, before its
         // delay can resume while that second press is still being routed.
         _pendingTapMenu?.Cancel();
         _tapPointerType = e.Pointer.Type;
         _isPressDuringScroll = Environment.TickCount64 - _lastScrollTime < ScrollSettleMilliseconds;
+    }
+
+    private void OnMessagesReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.Pointer.Type != PointerType.Touch || !_isTouchDown)
+            return;
+
+        _isTouchDown = false;
+        if (_isHoldConsumed)
+        {
+            _isHoldConsumed = false;
+            e.Handled = true;
+        }
+    }
+
+    // A release comes before the capture ends; a capture that ends without one was taken by the system
+    private void OnMessagesCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (e.Pointer.Type != PointerType.Touch || !_isTouchDown)
+            return;
+
+        _isTouchDown = false;
+        _isTouchCanceled = true;
+    }
+
+    // Before the message and the list act on a long press
+    private void OnMessagesContextRequesting(object? sender, ContextRequestedEventArgs e)
+    {
+        if (_isTouchCanceled)
+            e.Handled = true;
+        else if (_isTouchDown)
+            _isHoldConsumed = true;
     }
 
     // A tap on a message opens its menu. What has a tap of its own keeps it: a button, such as an image,
@@ -285,7 +404,9 @@ public partial class ChatView : UserControl
         if (ancestors.OfType<TextBlock>().FirstOrDefault(block => ChatMessageText.GetBody(block) != null) is { } text)
         {
             var position = e.GetPosition(text);
-            if (ChatMessageText.GetLinkAt(text, position) != null || ChatMessageText.GetMentionAt(text, position) != null)
+            // The same reach as the text gives a finger, or a tap beside a link would open it and the menu too
+            if (ChatMessageText.GetLinkAt(text, position, ChatMessageText.TouchReach) != null
+                || ChatMessageText.GetMentionAt(text, position, ChatMessageText.TouchReach) != null)
                 return;
         }
 
@@ -390,6 +511,41 @@ public partial class ChatView : UserControl
         return true;
     }
 
+    private void OnReadersExpandClick(object? sender, RoutedEventArgs e) => OpenMessageDetails(false);
+
+    private void OnReactionsExpandClick(object? sender, RoutedEventArgs e) => OpenMessageDetails(true);
+
+    // The island of the menu opens to the whole chat, as in Telegram; the menu itself goes away
+    private void OpenMessageDetails(bool reactions)
+    {
+        if (MessageMenu.DataContext is not ChatMessageVM message)
+            return;
+
+        TryCloseMenu();
+        MessageDetailsPanel.ShowsReactions = reactions;
+        MessageDetailsPanel.DataContext = message;
+        MessageDetailsPage.IsVisible = true;
+    }
+
+    /// <summary>Closes the page of who read a message or reacted to it.</summary>
+    /// <returns>False when it was not open.</returns>
+    public bool TryCloseMessageDetails()
+    {
+        if (!MessageDetailsPage.IsVisible)
+            return false;
+
+        MessageDetailsPage.IsVisible = false;
+        MessageDetailsPanel.DataContext = null;
+        return true;
+    }
+
+    // A tap on a reader of an own message: the same menu as on an author in the chat
+    private void OnReaderPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (sender is Control row)
+            ChatUserMenu.OpenForReader(row, e, () => TryCloseMenu());
+    }
+
     private void OnSelectMessageTextClick(object? sender, RoutedEventArgs e)
     {
         if (MessageMenu.DataContext is not ChatMessageVM message || string.IsNullOrEmpty(message.Message.TextContent?.Text))
@@ -480,7 +636,7 @@ public partial class ChatView : UserControl
 
         var row = source?.GetSelfAndVisualAncestors().OfType<Control>()
             .FirstOrDefault(control => control.GetVisualParent() is MessageListPanel);
-        if (row?.DataContext is not ChatMessageVM { IsSystem: false } message)
+        if (row?.DataContext is not ChatMessageVM { CanReply: true } message)
             return false;
 
         _swipedRow = row;

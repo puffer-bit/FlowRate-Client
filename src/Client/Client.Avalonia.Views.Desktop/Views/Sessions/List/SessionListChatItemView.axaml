@@ -3,6 +3,7 @@
         xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
         xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -69,7 +70,7 @@
                                 </MultiBinding>
                             </menus:MenuItemButton.IsVisible>
                         </menus:MenuItemButton>
-                        <menus:MenuItemButton Icon="{StaticResource DoorWithGreenArrowIcon}"
+                        <menus:MenuItemButton Icon="{StaticResource DoorEnterIcon}"
                                               Content="{Binding DataContext.CallText, ElementName=Root}"
                                               menus:FlyoutMenu.CloseOnClick="True"
                                               Command="{Binding DataContext.CallCommand, ElementName=Root}">
@@ -134,10 +135,34 @@
                         </menus:MenuItemButton>
                         <!-- One item, shown by the state it would change -->
                         <menus:MenuItemButton Icon="{StaticResource CrossedBellIcon}" Content="{l:Text sessions.muteNotifications}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding !DataContext.IsMuted, ElementName=Root}"
-                                              Command="{Binding DataContext.ToggleMuteCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext.Model.Id, ElementName=Root}"/>
+                                              IsVisible="{Binding !DataContext.IsMuted, ElementName=Root}">
+                            <menus:MenuItemButton.Flyout>
+                                <Flyout Placement="RightEdgeAlignedTop">
+                                    <StackPanel Spacing="2">
+                                        <menus:MenuItemButton Content="{l:Text sessions.mute.for15Minutes}"
+                                                              menus:FlyoutMenu.CloseOnClick="True"
+                                                              Command="{Binding DataContext.MuteForCommand, ElementName=Root}"
+                                                              CommandParameter="15"/>
+                                        <menus:MenuItemButton Content="{l:Text sessions.mute.for1Hour}"
+                                                              menus:FlyoutMenu.CloseOnClick="True"
+                                                              Command="{Binding DataContext.MuteForCommand, ElementName=Root}"
+                                                              CommandParameter="60"/>
+                                        <menus:MenuItemButton Content="{l:Text sessions.mute.for8Hours}"
+                                                              menus:FlyoutMenu.CloseOnClick="True"
+                                                              Command="{Binding DataContext.MuteForCommand, ElementName=Root}"
+                                                              CommandParameter="480"/>
+                                        <menus:MenuItemButton Content="{l:Text sessions.mute.for24Hours}"
+                                                              menus:FlyoutMenu.CloseOnClick="True"
+                                                              Command="{Binding DataContext.MuteForCommand, ElementName=Root}"
+                                                              CommandParameter="1440"/>
+                                        <menus:MenuItemButton Content="{l:Text sessions.mute.untilTurnedOn}"
+                                                              menus:FlyoutMenu.CloseOnClick="True"
+                                                              Command="{Binding DataContext.MuteForCommand, ElementName=Root}"
+                                                              CommandParameter=""/>
+                                    </StackPanel>
+                                </Flyout>
+                            </menus:MenuItemButton.Flyout>
+                        </menus:MenuItemButton>
                         <menus:MenuItemButton Icon="{StaticResource BellIcon}" Content="{l:Text sessions.unmuteNotifications}"
                                               menus:FlyoutMenu.CloseOnClick="True"
                                               IsVisible="{Binding DataContext.IsMuted, ElementName=Root}"
@@ -184,14 +209,22 @@
                                       StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
                             </StackPanel>
                         </Button>
-                        <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="1" Classes="sessionName" Text="{Binding DisplayName}"
-                                              Classes.unread="{Binding HasUnread}"
-                                              Classes.entered="{Binding IsEntered}"
-                                              Classes.callActive="{Binding HasActiveCall}"
-                                              ToolTip.Tip="{Binding DisplayName}"/>
+                        <Grid Grid.Column="1" ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                            <text:MarqueeTextBlock Pause="0:0:0" Classes="sessionName" Text="{Binding DisplayName}"
+                                                  Classes.unread="{Binding HasUnread}"
+                                                  Classes.entered="{Binding IsEntered}"
+                                                  Classes.callActive="{Binding HasActiveCall}"
+                                                  ToolTip.Tip="{Binding DisplayName}"/>
+                            <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" IconSize="16" Kind="{Binding PeerKind}"/>
+                        </Grid>
                     </Grid>
-                    <TextBlock Text="{Binding LastMessagePreview}" IsVisible="{Binding IsPrivate}"
+                    <TextBlock Text="{Binding LastMessagePreview}" IsVisible="{Binding ShowsLastMessagePreview}"
                                Classes="sessionPreview" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                    <!-- What was typed and not sent takes the place of the last message -->
+                    <TextBlock IsVisible="{Binding ShowsDraft}" Classes="sessionPreview" FontSize="12"
+                               TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding DraftLabel}" Foreground="{DynamicResource ErrorBrush}"/><Run Text="{Binding DraftPreview}"/>
+                    </TextBlock>
                 </StackPanel>
                 
 
@@ -202,7 +235,7 @@
                     <Panel>
                     <Image Width="18" Height="18"
                            IsVisible="{Binding ShowsMutedMark}"
-                           ToolTip.Tip="{l:Text sessions.notificationsMuted}"
+                           ToolTip.Tip="{Binding MutedToolTip}"
                            Source="{StaticResource CrossedBellIcon}"/>
                     <Border Classes="unreadBadge" IsVisible="{Binding ShowsUnreadCount}">
                         <TextBlock Text="{Binding UnreadCountText}"/>

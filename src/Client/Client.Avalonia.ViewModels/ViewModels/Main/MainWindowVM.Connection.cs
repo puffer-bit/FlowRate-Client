@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Application.Coordinator;
 using Client.Application.Ports;
+using Client.Application.Tasks;
 using Client.Avalonia.Localization;
 using Client.Core.Coordinator;
 using Client.Core.Settings;
@@ -37,27 +38,65 @@ public partial class MainWindowVM
 
     private Task SetStatus(string key, bool isActive) => StatusLine.SetAsync(() => Strings.Get(key), isActive);
 
-    private async Task AutoConnectToCoordinator(SavedCoordinatorModel coordinator, SavedUserModel user)
+    // The connection being made or restored, in the task list, while the status line tells of it
+    private ITrackedTask? _connectionTask;
+
+    /// <summary>
+    /// Every step of a connection goes through the status line: while it says an action goes on, one task
+    /// follows it with the same text, from the first attempt to the connection or its end. Called on the UI thread.
+    /// </summary>
+    private void OnStatusChanged(string text, bool isActive)
+    {
+        if (isActive)
+        {
+            if (_connectionTask is { State: TrackedTaskState.Running } running)
+                running.SetTitle(text);
+            else
+                _connectionTask = _taskTracker.Begin(TrackedTaskKind.Connection, TrackedTaskStage.Connecting, text);
+            return;
+        }
+
+        if (_connectionTask is not { } task)
+            return;
+        _connectionTask = null;
+
+        if (IsConnected)
+            task.Complete();
+        else if (text == Strings.Get("main.status.connectionFailed"))
+            task.Fail(text);
+        // Skipped, left or given up: the message box or the user tells about it already
+        else
+            task.Dispose();
+    }
+
+    /// <param name="skipped">
+    /// Cancelled when the user skips the connection at start: whatever is left of it is given up without a word.
+    /// </param>
+    private async Task AutoConnectToCoordinator(SavedCoordinatorModel coordinator, SavedUserModel user,
+        CancellationToken skipped = default)
     {
         string Connecting() => Strings.Format("main.status.connecting", ("host", coordinator.Address),
             ("port", coordinator.Port), ("user", user.Username));
 
-        // An account without a device here logs in again: the connect window opens with its name filled in
+        // An account without a device here logs in again: the connect window opens on it, and tells why
         if (LoginPlan.For(user) is not { } plan)
         {
-            await ConnectToCoordinator();
+            await RevealStartupAsync();
+            await ConnectToCoordinator((coordinator.CoordinatorId, user.Id));
             return;
         }
 
+        StartupStage = Strings.Format("main.startup.stage.connecting", ("host", coordinator.Name is { Length: > 0 } name
+            ? name : coordinator.Address));
         await StatusLine.SetAsync(Connecting, true);
         var session = _coordinatorFactory.CreateCoordinatorSession();
         LoginPromptVM.Attach(session, AskLogin);
-        if (!await ConnectWithRetriesAsync(session, coordinator, user, plan))
+        if (!await ConnectWithRetriesAsync(session, coordinator, user, plan, skipped))
             return;
 
         if (session.ConnectionStatus == CoordinatorState.CertificateNotTrusted)
         {
-            if (!await CertificateTrustMessages.ConfirmTrustAsync(session, ShowMessageBox))
+            if (!await CertificateTrustMessages.ConfirmTrustAsync(session, ShowMessageBox) || skipped.IsCancellationRequested)
             {
                 await SetStatus("main.status.offline", false);
                 session.Dispose();
@@ -65,20 +104,19 @@ public partial class MainWindowVM
             }
 
             await StatusLine.SetAsync(Connecting, true);
-            if (!await ConnectWithRetriesAsync(session, coordinator, user, plan))
+            if (!await ConnectWithRetriesAsync(session, coordinator, user, plan, skipped))
                 return;
         }
 
-        // The device ended while the app was closed: the user logs in again
+        // The device ended while the app was closed: the user logs in again, told why in the connect window
         if (session.ConnectionStatus == CoordinatorState.DeviceEnded)
         {
             session.Dispose();
             // The saved account is marked before the connect window lists it
-            await _accounting.ForgetDeviceAsync(coordinator.CoordinatorId, user.Id);
+            await _accounting.ForgetDeviceAsync(coordinator.CoordinatorId, user.Id, LoginLostReason.NotFound);
             await SetStatus("main.status.offline", false);
-            await ShowMessageBox.Handle(new MessageBoxVM(Icon.Warning, Buttons.Ok,
-                Strings.Get("main.deviceEnded.notFound"), Strings.Get("main.deviceEnded.title")));
-            await ConnectToCoordinator();
+            await RevealStartupAsync();
+            await ConnectToCoordinator((coordinator.CoordinatorId, user.Id));
             return;
         }
 
@@ -93,6 +131,14 @@ public partial class MainWindowVM
                         Strings.Get(session.ConnectionStatus == CoordinatorState.PasskeyRequired
                             ? "connect.failed.passkeyRequired"
                             : "main.autoConnect.failed"), Strings.Get("main.autoConnect.failedTitle")));
+            session.Dispose();
+            return;
+        }
+
+        // Skipped while the login was finishing: the interface is offline already
+        if (skipped.IsCancellationRequested || _coordinatorSession != null)
+        {
+            await session.Disconnect();
             session.Dispose();
             return;
         }
@@ -113,6 +159,7 @@ public partial class MainWindowVM
                 RecoveryPhrase = newPhrase,
                 IsRecoveryPhraseSaved = newPhrase == null && user.IsRecoveryPhraseSaved
             });
+            await _behaviorService.RecordConnectionAsync(coordinator.CoordinatorId, credentials.Id);
         }
         catch (Exception exception)
         {
@@ -140,10 +187,10 @@ public partial class MainWindowVM
 
     /// <returns>
     /// False when another connection took the place of this one meanwhile, made by the user from the
-    /// connect window: the session is disposed and there is nothing to tell.
+    /// connect window, or when the user skipped it at start: the session is disposed and there is nothing to tell.
     /// </returns>
     private async Task<bool> ConnectWithRetriesAsync(ICoordinatorSession session, SavedCoordinatorModel coordinator,
-        SavedUserModel user, LoginPlan plan)
+        SavedUserModel user, LoginPlan plan, CancellationToken skipped)
     {
         for (var attempt = 1; ; attempt++)
         {
@@ -158,7 +205,7 @@ public partial class MainWindowVM
                 LogAutoConnectAttemptFailed(exception, coordinator.CoordinatorId, attempt);
             }
 
-            if (_coordinatorSession != null)
+            if (_coordinatorSession != null || skipped.IsCancellationRequested)
             {
                 session.Dispose();
                 return false;
@@ -170,11 +217,19 @@ public partial class MainWindowVM
             var delay = AutoConnectRetryDelays[attempt - 1];
             LogAutoConnectRetry(coordinator.CoordinatorId, attempt, session.ConnectionStatus, delay);
             var next = attempt + 1;
+            StartupStage = Strings.Format("main.startup.stage.connectingAttempt", ("attempt", next));
             await StatusLine.SetAsync(() => Strings.Format("main.status.autoConnectAttempt",
                 ("host", coordinator.Address), ("port", coordinator.Port), ("attempt", next)), true);
-            await Task.Delay(delay);
+            try
+            {
+                await Task.Delay(delay, skipped);
+            }
+            catch (OperationCanceledException)
+            {
+                // Told by the skip itself
+            }
 
-            if (_coordinatorSession != null)
+            if (_coordinatorSession != null || skipped.IsCancellationRequested)
             {
                 session.Dispose();
                 return false;
@@ -182,7 +237,12 @@ public partial class MainWindowVM
         }
     }
 
-    private async Task ConnectToCoordinator()
+    private Task ConnectToCoordinator() => ConnectToCoordinator(null);
+
+    /// <param name="account">The saved account the connect window opens on, instead of the server connected to last.</param>
+    /// <param name="prepare">Fills the connect window in before it is shown, as a link does.</param>
+    private async Task ConnectToCoordinator((string CoordinatorId, int UserId)? account,
+        Action<ConnectWindowVM>? prepare = null)
     {
         if (_coordinatorSession != null &&
             _coordinatorSession.ConnectionStatus != CoordinatorState.Connected)
@@ -194,9 +254,24 @@ public partial class MainWindowVM
             _connectionCancellationSource = new();
         }
 
-        var newCoordinator = await ShowConnectWindow.Handle(_createConnectWindow());
+        var connectWindow = _createConnectWindow();
+        if (account is var (coordinatorId, userId))
+            connectWindow.PreferAccount(coordinatorId, userId);
+        // Only a connected server is left by a new connect: one still connecting was dropped above
+        if (_coordinatorSession is { ConnectionStatus: CoordinatorState.Connected })
+            connectWindow.WarnAboutLeavingConnectedServer();
+        prepare?.Invoke(connectWindow);
+        var newCoordinator = await ShowConnectWindow.Handle(connectWindow);
         if (newCoordinator is { ConnectionStatus: CoordinatorState.Connected })
         {
+            // The server connected so far is left only now, once the new one is there: a cancelled connect keeps it.
+            // Left as a disconnect leaves it, so its hybrid session, media and subscriptions do not outlive it
+            if (_coordinatorSession is { } previous && previous != newCoordinator)
+            {
+                await DisconnectFromCoordinator();
+                previous.Dispose();
+            }
+
             _coordinatorSession = newCoordinator;
             await FinalizeCoordinatorConnection();
         }
@@ -224,6 +299,9 @@ public partial class MainWindowVM
         var session = _coordinatorSession!;
         LoginPromptVM.Attach(session, AskLogin);
         _coordinatorSubscriptions
+            // Calls in chats are hybrid sessions too
+            .Add(() => _autoIdle?.Attach(session, () => OpenedSessions?.IsInHybridSession == true),
+                () => _autoIdle?.Detach())
             .Add(() => session.ChatCallFailed += OnChatCallFailed, () => session.ChatCallFailed -= OnChatCallFailed)
             .Add(() => session.ChatCallChanged += OnChatCallChanged,
                 () => { session.ChatCallChanged -= OnChatCallChanged; DismissCallToast(); })
@@ -285,7 +363,7 @@ public partial class MainWindowVM
         async () =>
         {
             if (SavedAccountOf(_coordinatorSession) is (string coordinatorId, int userId))
-                await _accounting.ForgetDeviceAsync(coordinatorId, userId);
+                await _accounting.ForgetDeviceAsync(coordinatorId, userId, LoginLostReason.LoggedOut);
             Dispatcher.UIThread.Post(() => _ = Disconnect());
         });
 
@@ -335,13 +413,19 @@ public partial class MainWindowVM
         _avatars.Attach(session);
         UserCard.AttachUser(User);
 
-        await SetStatus("main.status.retrievingSessions", true);
+        // Connected already: the loading of the sessions is a task with no share to tell, not a state of the connection
+        await SetStatus("main.status.connected", false);
         if (!IsRestoreCurrent(session, restoreId))
             return;
 
         SessionsList.ShowLoading();
-        if (IsRestoreCurrent(session, restoreId))
-            await AttachSessionManager(session, restoreId);
+        if (!IsRestoreCurrent(session, restoreId))
+            return;
+
+        // Ends as canceled when the connection goes away during the load
+        using var task = _taskTracker.Begin(TrackedTaskKind.Loading, TrackedTaskStage.Loading,
+            Strings.Get("tasks.sessions"), session.GetCoordinatorName());
+        await AttachSessionManager(session, restoreId, task);
     }
 
     // The connection may be lost or closed at any await of a load: what comes after is somebody else's
@@ -601,7 +685,7 @@ public partial class MainWindowVM
             });
     }
 
-    private async Task AttachSessionManager(ICoordinatorSession session, int restoreId)
+    private async Task AttachSessionManager(ICoordinatorSession session, int restoreId, ITrackedTask task)
     {
         try
         {
@@ -621,7 +705,7 @@ public partial class MainWindowVM
             foreach (var call in session.ChatCalls.Values)
                 OnChatCallChanged(call);
             if (IsRestoreCurrent(session, restoreId))
-                await SetStatus("main.status.connected", false);
+                task.Complete();
         }
         catch (Exception e)
         {
@@ -633,6 +717,7 @@ public partial class MainWindowVM
             }
 
             LogSessionsInfoFailed(e, session.GetCoordinatorName());
+            task.Fail(Strings.Get("main.sessionsInfoFailed"));
             await ShowMessageBox.Handle(new MessageBoxVM(Icon.Fatal, Buttons.Ok,
                 Strings.Get("main.sessionsInfoFailed"), Strings.Get("common.error")));
 
@@ -665,6 +750,9 @@ public partial class MainWindowVM
             sessions.HybridSessionMovedOut += OnHybridSessionMovedOut;
             OpenedSessions = sessions;
         }
+
+        // Messages left from the last run go without their chat being opened
+        _chatServices.Outbox?.Attach(session);
 
         // On the first connect nothing is open yet, but chats cached by an earlier run may be gone
         RestoreOpenedChats(OpenedSessions);

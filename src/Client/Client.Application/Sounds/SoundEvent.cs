@@ -24,4 +24,6 @@ public enum SoundEvent
     UserKicked,
     Poke,
     Afk,
+    PushToTalkStart,
+    PushToTalkStop,
 }

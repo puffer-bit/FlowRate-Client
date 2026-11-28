@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Application.Chat;
+using Client.Application.Links;
 using Client.Application.Coordinator;
 using Client.Application.Coordinator.Users;
 using Client.Application.Push;
@@ -121,6 +123,19 @@ public partial class MainWindowVM : ReactiveObject
     /// What the corner of the window lists.
     /// </summary>
     public NotificationCenterVM Notifications { get; }
+
+    /// <summary>Not a release: the status bar starts with a mark of it.</summary>
+    public bool IsDevBuild { get; } = AppInformation.IsDevBuild();
+
+    /// <summary>The mark of a dev build opens the About tab of the settings, by its link.</summary>
+    public ReactiveCommand<RxVoid, RxVoid> OpenAboutCommand { get; }
+
+    /// <summary>The version with its build and commit, for the mark of a dev build.</summary>
+    public string BuildVersion { get; } = AppInformation.GetClientBuildVersion();
+
+    /// <summary>The uploads, downloads and compressions in progress, for the status bar.</summary>
+    public Client.ViewModels.Tasks.TasksVM Tasks { get; }
+    private readonly Client.Application.Tasks.ITaskTracker _taskTracker;
 
     /// <summary>What the current user may do on the server, after their roles.</summary>
     public AccessVM Access { get; } = new();
@@ -304,8 +319,11 @@ public partial class MainWindowVM : ReactiveObject
         Func<ConnectWindowVM> createConnectWindow,
         Func<SettingsWindowVM> createSettings,
         Client.Application.Sounds.ISoundService? callSounds = null,
+        AutoIdleService? autoIdle = null,
+        Client.Application.Tasks.ITaskTracker? taskTracker = null,
         UpdaterVM? updater = null)
     {
+        _autoIdle = autoIdle;
         ChatReads = new ChatReadTracker(chatReads, loggerFactory.CreateLogger<ChatReadTracker>());
         _behaviorService = behaviorService;
         _accounting = accounting;
@@ -322,8 +340,17 @@ public partial class MainWindowVM : ReactiveObject
         _createConnectWindow = createConnectWindow;
         _createSettings = createSettings;
         _logger = loggerFactory.CreateLogger<MainWindowVM>();
+        Client.Avalonia.Controls.Chat.ChatOpenTrace.Sink = LogChatOpen;
         Notifications = new NotificationCenterVM(notifications);
+        _taskTracker = taskTracker ?? new Client.Application.Tasks.TaskTracker();
+        Tasks = new Client.ViewModels.Tasks.TasksVM(_taskTracker);
+        StatusLine.StatusChanged += OnStatusChanged;
+        _hotKeys = hotKeys;
         hotKeys.Triggered += OnHotKey;
+        hotKeys.Released += OnHotKeyReleased;
+        hotKeys.SettingsChanged += () => Dispatcher.UIThread.Post(ApplyPushToTalk);
+        behaviorService.SettingsChanged += settings =>
+            Dispatcher.UIThread.Post(() => ApplyMutedSpeechWarnings(HybridSession, settings));
 
         var isConnected = this.WatchProperty(nameof(IsConnected), vm => vm.IsConnected);
         _users = new UserActions(() => _coordinatorSession, () => User, isConnected, avatars, notifications, Access,
@@ -333,6 +360,9 @@ public partial class MainWindowVM : ReactiveObject
         };
 
         OpenSettingsCommand = ReactiveCommand.CreateFromTask(async () => await ShowSettings.Handle(_createSettings()));
+        CreateLaunchModeCommands();
+        OpenAboutCommand = ReactiveCommand.CreateFromTask(() =>
+            OpenLinkAsync(FlowRateLinks.Parse(FlowRateLinks.Settings("about"))!));
         OpenServerSettingsCommand = ReactiveCommand.CreateFromTask(OpenServerSettings);
         ConnectCommand = ReactiveCommand.CreateFromTask(ConnectToCoordinator);
         DisconnectCommand = ReactiveCommand.CreateFromTask(Disconnect);
@@ -373,12 +403,16 @@ public partial class MainWindowVM : ReactiveObject
             playback, voiceActivity, screenWatch, peerStats, listPreferences,
             ChatReads,
             Access,
-            loggerFactory.CreateLogger<SessionsListVM>());
+            loggerFactory.CreateLogger<SessionsListVM>())
+        {
+            OpenDirectChatCommand = _users.OpenDirectChatCommand
+        };
         ServerTitle = new ServerTitleVM(CreateSessionCommand, SessionsList.CreateCategoryCommand,
             OpenServerSettingsCommand, DisconnectCommand, _users.ManageSecurityCommand, Access)
         { SessionList = SessionsList };
         SessionsList.ShowGroupEditor = ShowCreateSessionWindow;
         SessionsList.Avatars = _avatars;
+        SessionsList.Drafts = chatServices.Drafts;
         SessionsList.MovePeerCommand = _users.MovePeerCommand;
         _users.OpenDirectChat = user => OpenDirectChatAsync(user, call: false);
         _users.CallUser = user => OpenDirectChatAsync(user, call: true);
@@ -401,23 +435,70 @@ public partial class MainWindowVM : ReactiveObject
         remove => _pushReporter.Reported -= value;
     }
 
+    private readonly IHotKeysService _hotKeys;
+
     /// <summary>
-    /// A hot key acts on the hybrid session we are in, as its button does, and on nothing without one.
+    /// A hot key acts on the hybrid session we are in, as its button does, and on nothing without one. The
+    /// keys of a call act on the call ringing now.
     /// </summary>
     private void OnHotKey(HotKeyAction action)
     {
+        switch (action)
+        {
+            case HotKeyAction.AcceptCall:
+                _ = AnswerRingingCallAsync(global::Shared.Models.DataTransferObjects.ChatCallAction.Join);
+                return;
+            case HotKeyAction.DeclineCall:
+                _ = AnswerRingingCallAsync(global::Shared.Models.DataTransferObjects.ChatCallAction.Decline);
+                return;
+        }
+
         if (HybridSession is not { } session)
             return;
+
+        if (action == HotKeyAction.PushToTalk)
+        {
+            session.SetPushToTalkHeld(true);
+            return;
+        }
 
         System.Windows.Input.ICommand command = action switch
         {
             HotKeyAction.ToggleMicrophone => session.StatusBar.ToggleMicrophoneCommand,
             HotKeyAction.ToggleSound => session.StatusBar.ToggleSoundCommand,
+            HotKeyAction.ToggleAfk => session.StatusBar.ToggleAfkCommand,
+            HotKeyAction.ToggleScreenShare => session.StatusBar.ToggleScreenShareCommand,
+            HotKeyAction.LeaveSession => session.StatusBar.CloseCommand,
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
         };
 
         if (command.CanExecute(null))
             command.Execute(null);
+    }
+
+    private void OnHotKeyReleased(HotKeyAction action)
+    {
+        if (action == HotKeyAction.PushToTalk)
+            HybridSession?.SetPushToTalkHeld(false);
+    }
+
+    // Push to talk is on while it has keys, and follows them when they change
+    private void ApplyPushToTalk() => HybridSession?.SetPushToTalkEnabled(_hotKeys.Current.IsPushToTalkEnabled);
+
+    private static void ApplyMutedSpeechWarnings(ActiveHybridSessionVM? session, BehaviorSettings settings) =>
+        session?.SetMutedSpeechWarnings(settings.IsMutedMicrophoneWarningEnabled, settings.IsPushToTalkWarningEnabled);
+
+    private async Task LoadMutedSpeechWarningsAsync(ActiveHybridSessionVM session)
+    {
+        try
+        {
+            ApplyMutedSpeechWarnings(session, await _behaviorService.GetSettingsAsync());
+        }
+        catch (Exception exception)
+        {
+            // The warnings stay on, as they are by default
+            _logger.LogWarning(exception, "Failed to read the warnings of talking while muted");
+        }
     }
 
     public async Task Initialize(Action? onInitialized = null, Func<Task>? fadeOutStartupScreen = null)
@@ -523,26 +604,95 @@ public partial class MainWindowVM : ReactiveObject
         if (onInitialized != null)
             await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
 
-        // The desktop transition holds a snapshot of the main interface. Start connection-driven
-        // content changes after it completes so revealing the live interface cannot jump.
-        await HideStartupScreenAsync(fadeOutStartupScreen);
+        // The startup screen stays while the saved server is connected to, so the interface shows up connected.
+        // Message boxes and login prompts lie over the screen; the connect window needs the interface and takes
+        // the screen away first, as does the user skipping the connection.
+        var revealed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task? hiding = null;
+        _revealStartup = () =>
+        {
+            hiding ??= HideStartupScreenAsync(fadeOutStartupScreen);
+            revealed.TrySetResult();
+            return hiding;
+        };
 
-        // Not awaited: a slow network must not hold the auto connection back
+        // A link the application was opened with to connect somewhere takes the place of the saved server
+        var startupLink = ListenForLinks();
+
+        Task connecting = Task.CompletedTask;
+        var skipped = CancellationToken.None;
+        if (!ReplacesStartupConnection(startupLink) && await GetStartupConnectionAsync() is var (coordinator, user))
+        {
+            _startupConnection = new CancellationTokenSource();
+            skipped = _startupConnection.Token;
+            IsStartupConnecting = true;
+            connecting = AutoConnectToCoordinator(coordinator, user, skipped);
+            await Task.WhenAny(connecting, revealed.Task, Task.Delay(Timeout.Infinite, skipped)
+                .ContinueWith(_ => { }, TaskScheduler.Default));
+            IsStartupConnecting = false;
+            _startupConnection = null;
+            if (skipped.IsCancellationRequested && _coordinatorSession == null)
+                await SetStatus("main.status.offline", false);
+        }
+
+        // The desktop transition holds a snapshot of the main interface: it is taken once the connection, if any,
+        // has filled it, so revealing the live interface cannot jump
+        await _revealStartup();
+        _revealStartup = null;
+
+        // Not awaited: a slow network must not hold anything back
         if (CanUpdate && Updater is { } updater)
             _ = updater.CheckOnStartupAsync();
 
-        if (!Client.Tools.AppInfo.LaunchOptions.Current.PreventAutoConnect
-            && (await _behaviorService.GetSettingsAsync()).IsAutoConnectEnabled
-            && await _behaviorService.GetAutoConnectInstance() is { } autoConnect)
-        {
-            // The account is read again with its secrets: the server password is kept in the vault, not in the
-            // database the auto connection instance comes from
-            var saved = (await _accounting.GetAllSavedCoordinatorsAsync())
-                .FirstOrDefault(server => server.CoordinatorId == autoConnect.Coordinator.CoordinatorId);
-            var user = saved?.Users.FirstOrDefault(account => account.Id == autoConnect.User.Id);
-            await AutoConnectToCoordinator(saved ?? autoConnect.Coordinator, user ?? autoConnect.User);
-        }
+        // Not awaited either: the start is not over until the user is done with the form the link opens. A link to
+        // approve a device waits for the saved server, which it needs
+        if (startupLink != null)
+            _ = OpenLinkAfterStartupAsync(startupLink, connecting, skipped);
+        else
+            _startupOver.TrySetResult();
+
+        // The start is over once the connection is, as before: what the host does next (a call from a notification)
+        // must not connect alongside it. A skipped one ends by itself and connects nothing
+        if (!skipped.IsCancellationRequested)
+            await connecting;
     }
+
+    /// <summary>The saved server and account to connect to at start, with their secrets; null for none.</summary>
+    private async Task<(SavedCoordinatorModel Coordinator, SavedUserModel User)?> GetStartupConnectionAsync()
+    {
+        if (Client.Tools.AppInfo.LaunchOptions.Current.PreventAutoConnect
+            || !(await _behaviorService.GetSettingsAsync()).IsAutoConnectEnabled
+            || await _behaviorService.GetAutoConnectInstance() is not { } autoConnect)
+            return null;
+
+        // The account is read again with its secrets: the server password is kept in the vault, not in the
+        // database the auto connection instance comes from
+        var saved = (await _accounting.GetAllSavedCoordinatorsAsync())
+            .FirstOrDefault(server => server.CoordinatorId == autoConnect.Coordinator.CoordinatorId);
+        var user = saved?.Users.FirstOrDefault(account => account.Id == autoConnect.User.Id);
+        return (saved ?? autoConnect.Coordinator, user ?? autoConnect.User);
+    }
+
+    // Takes the startup screen away while the start connects: set only until the start is over
+    private Func<Task>? _revealStartup;
+
+    // Cancelled by the skip button of the startup screen
+    private CancellationTokenSource? _startupConnection;
+
+    /// <summary>The startup screen waits for the saved server, and offers to skip it.</summary>
+    public bool IsStartupConnecting
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Stops waiting for the saved server at start: the interface opens offline.</summary>
+    public void SkipStartupConnection() => _startupConnection?.Cancel();
+
+    /// <summary>
+    /// Takes the startup screen away before something only the interface can show; nothing once the start is over.
+    /// </summary>
+    private Task RevealStartupAsync() => _revealStartup?.Invoke() ?? Task.CompletedTask;
 
     // The content under the screen has been laid out all along, so the screen leaves at once; it is out
     // of the window after its fade, so its ring stops turning
@@ -591,9 +741,14 @@ public partial class MainWindowVM : ReactiveObject
         _ => "main.startup.internalError"
     };
 
-    private ActiveHybridSessionVM CreateHybridSession(HybridSessionModel sessionModel) =>
-        new(sessionModel, _coordinatorSession!, _hybridServices(), ToggleFullscreenCommand, _users.KickPeerCommand,
-            _users.AdmitPeerCommand);
+    private ActiveHybridSessionVM CreateHybridSession(HybridSessionModel sessionModel)
+    {
+        var session = new ActiveHybridSessionVM(sessionModel, _coordinatorSession!, _hybridServices(), ToggleFullscreenCommand,
+            _users.KickPeerCommand, _users.AdmitPeerCommand);
+        session.SetPushToTalkEnabled(_hotKeys.Current.IsPushToTalkEnabled);
+        _ = LoadMutedSpeechWarningsAsync(session);
+        return session;
+    }
 
     private void OnSessionClosed(IMainWindowContentVM session)
     {
@@ -746,6 +901,7 @@ public partial class MainWindowVM : ReactiveObject
         switch (content)
         {
             case ActiveChatSessionVM chat:
+                Client.Avalonia.Controls.Chat.ChatOpenTrace.Begin($"#{chat.Id}, {chat.Messages.Count} rows loaded");
                 SessionsList.SetShownSession(chat.Id, false);
                 // Let the new content complete layout and rendering before starting history work.
                 Dispatcher.UIThread.Post(() =>

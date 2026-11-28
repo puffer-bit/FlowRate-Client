@@ -145,6 +145,10 @@ public partial class SessionsListVM
     private void OnScreenWatchChanged(int sessionId, int userId, bool isWatching) =>
         PostToHybrid(sessionId, session => session.UpdateScreenWatch(userId, isWatching));
 
+    // Raised on any thread by the session we are in
+    private void OnCameraChanged(int sessionId, int userId) =>
+        PostToHybrid(sessionId, session => session.UpdateCamera(userId));
+
     private void UpdatePeerStatus(PeerStateChangedEvent notification) =>
         PostToHybrid(notification.SessionId, session => session.UpdatePeerStatus(notification.UserId, notification.State));
 
@@ -183,8 +187,23 @@ public partial class SessionsListVM
             case PeerTrackStoppedEvent { SourceType: MediaSourceType.Screen } stopped:
                 UpdatePeerScreenShare(stopped.SessionId, stopped.UserId, false);
                 break;
+
+            case PeerCameraStartedEvent started:
+                UpdatePeerCamera(started.SessionId, started.UserId, true);
+                break;
+
+            case PeerTrackStartedEvent { Track.SourceType: MediaSourceType.Camera } started:
+                UpdatePeerCamera(started.SessionId, started.UserId, true);
+                break;
+
+            case PeerTrackStoppedEvent { SourceType: MediaSourceType.Camera } stopped:
+                UpdatePeerCamera(stopped.SessionId, stopped.UserId, false);
+                break;
         }
     }
+
+    private void UpdatePeerCamera(int sessionId, int userId, bool isActive) =>
+        PostToHybrid(sessionId, session => session.UpdatePeerCamera(userId, isActive));
 
     private void UpdatePeerScreenShare(int sessionId, int userId, bool isActive) =>
         PostToHybrid(sessionId, session => session.UpdatePeerScreenShare(userId, isActive));

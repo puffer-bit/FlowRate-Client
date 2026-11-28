@@ -28,7 +28,9 @@ public sealed class ChatViewerVM : ReactiveObject, IDisposable
     public string? AvatarUrl => _user.AvatarUrl;
     public UserStatus Status => _user.Status;
     public bool IsMobile => _user.IsMobile;
-    public bool IsOnline => Status is UserStatus.Online or UserStatus.Away or UserStatus.DoNotDisturb;
+    public UserKind Kind => _user.Kind;
+    public bool IsOnline => Status is UserStatus.Online or UserStatus.Away or UserStatus.DoNotDisturb
+        or UserStatus.Idle or UserStatus.Sleeping;
     public bool ShowOnlineHeader { get; internal set => this.RaiseAndSetIfChanged(ref field, value); }
     public bool ShowOfflineHeader { get; internal set => this.RaiseAndSetIfChanged(ref field, value); }
     public bool IsBanned => _user.State == UserState.Banned;
@@ -95,6 +97,7 @@ public sealed class ChatViewerVM : ReactiveObject, IDisposable
         this.RaisePropertyChanged(nameof(AvatarUrl));
         this.RaisePropertyChanged(nameof(Status));
         this.RaisePropertyChanged(nameof(IsMobile));
+        this.RaisePropertyChanged(nameof(Kind));
         this.RaisePropertyChanged(nameof(IsBanned));
         this.RaisePropertyChanged(nameof(IsFrozen));
         RefreshAccess();

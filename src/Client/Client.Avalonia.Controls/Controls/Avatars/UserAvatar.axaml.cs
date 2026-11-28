@@ -21,6 +21,10 @@ public class UserAvatar : TemplatedControl
     private const string MobilePseudoClass = ":mobile";
     private const string WaitingPseudoClass = ":waiting";
     private const string DeletedPseudoClass = ":deleted";
+    private const string SnoringPseudoClass = ":snoring";
+    private const string IdlePseudoClass = ":idle";
+    private const string SleepingPseudoClass = ":sleeping";
+    private const string BadgePseudoClass = ":badge";
 
     public static readonly StyledProperty<bool> IsDeletedProperty =
         AvaloniaProperty.Register<UserAvatar, bool>(nameof(IsDeleted));
@@ -52,8 +56,15 @@ public class UserAvatar : TemplatedControl
     public static readonly StyledProperty<Enum?> StatusProperty =
         AvaloniaProperty.Register<UserAvatar, Enum?>(nameof(Status));
 
+    public static readonly StyledProperty<IImage?> BadgeProperty =
+        AvaloniaProperty.Register<UserAvatar, IImage?>(nameof(Badge));
+
     public static readonly StyledProperty<bool> IsMobileProperty =
         AvaloniaProperty.Register<UserAvatar, bool>(nameof(IsMobile));
+
+    /// <summary>The colour of the snore drawn over an idle or sleeping user; set by the styles.</summary>
+    public static readonly StyledProperty<IBrush?> SnoreBrushProperty =
+        AvaloniaProperty.Register<UserAvatar, IBrush?>(nameof(SnoreBrush));
 
     public static readonly StyledProperty<IBrush?> StatusBackgroundProperty =
         AvaloniaProperty.Register<UserAvatar, IBrush?>(nameof(StatusBackground));
@@ -177,6 +188,16 @@ public class UserAvatar : TemplatedControl
     }
 
     /// <summary>
+    /// An icon put in the place of the status badge, over <see cref="Status"/>: what the user does
+    /// rather than where they are, such as the kind of a stream.
+    /// </summary>
+    public IImage? Badge
+    {
+        get => GetValue(BadgeProperty);
+        set => SetValue(BadgeProperty, value);
+    }
+
+    /// <summary>
     /// The user is online from a phone: the badge of the online status is a phone instead of the dot.
     /// </summary>
     public bool IsMobile
@@ -192,6 +213,12 @@ public class UserAvatar : TemplatedControl
     {
         get => GetValue(StatusBackgroundProperty);
         set => SetValue(StatusBackgroundProperty, value);
+    }
+
+    public IBrush? SnoreBrush
+    {
+        get => GetValue(SnoreBrushProperty);
+        set => SetValue(SnoreBrushProperty, value);
     }
 
     /// <summary>
@@ -231,8 +258,11 @@ public class UserAvatar : TemplatedControl
             _ = LoadAsync();
         else if (change.Property == UserNameProperty)
             Initial = string.IsNullOrWhiteSpace(UserName) ? "?" : UserName.Trim()[..1].ToUpperInvariant();
-        else if (change.Property == StatusProperty || change.Property == IsMobileProperty)
+        else if (change.Property == StatusProperty || change.Property == IsMobileProperty
+                 || change.Property == BadgeProperty)
             UpdateStatusIcon();
+        else if (change.Property == BoundsProperty)
+            UpdateSnore();
         else if (change.Property == IsSpeakingProperty)
             PseudoClasses.Set(SpeakingPseudoClass, IsSpeaking);
         else if (change.Property == IsWaitingProperty)
@@ -244,10 +274,22 @@ public class UserAvatar : TemplatedControl
     private void UpdateStatusIcon()
     {
         // Away and do not disturb keep their badges: what the user picked tells more than the device
-        var mobile = IsMobile && Status?.ToString() == "Online";
+        // A badge takes the place of the status, with its phone and snore
+        var status = Badge == null ? Status?.ToString() : null;
+        var mobile = IsMobile && status == "Online";
         PseudoClasses.Set(MobilePseudoClass, mobile);
-        StatusIcon = Status == null ? null : IconResources.Get(mobile ? "StatusMobileIcon" : $"Status{Status}Icon");
+        PseudoClasses.Set(IdlePseudoClass, status == "Idle");
+        PseudoClasses.Set(SleepingPseudoClass, status == "Sleeping");
+        UpdateSnore();
+        PseudoClasses.Set(BadgePseudoClass, Badge != null);
+        StatusIcon = Badge ?? (Status == null ? null : IconResources.Get(mobile ? "StatusMobileIcon" : $"Status{Status}Icon"));
     }
+
+    // The snore runs together below this size
+    private const double SnoreMinSize = 28;
+
+    private void UpdateSnore() => PseudoClasses.Set(SnoringPseudoClass,
+        Badge == null && Status?.ToString() is "Idle" or "Sleeping" && Math.Min(Bounds.Width, Bounds.Height) >= SnoreMinSize);
 
     private async Task LoadAsync()
     {

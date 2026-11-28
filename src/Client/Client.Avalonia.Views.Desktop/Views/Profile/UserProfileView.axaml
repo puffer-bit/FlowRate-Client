@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:common="clr-namespace:Client.Views.Common"
@@ -66,7 +67,7 @@
                              Title="{l:Text main.profile.title}"/>
         <Border Grid.Row="1" Classes="dialogSeparator"/>
 
-        <ScrollViewer Grid.Row="2" MaxHeight="600" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="ContentScroll" Grid.Row="2" MaxHeight="600" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="{StaticResource DialogBodyMargin}" Spacing="12">
 
                 <!-- Who it is: the avatar, the name and the status in the middle; while editing the name is a field -->
@@ -83,8 +84,12 @@
                     </avatars:UserAvatar>
 
                     <StackPanel Spacing="2" Margin="0,4,0,0" IsVisible="{Binding !IsEditing}">
-                        <SelectableTextBlock FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"
-                                             TextAlignment="Center" Text="{Binding Username}"/>
+                        <!-- The robot of a bot stands right after the name -->
+                        <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center">
+                            <SelectableTextBlock FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                 TextAlignment="Center" Text="{Binding Username}"/>
+                            <indicators:UserKindBadge Grid.Column="1" Kind="{Binding Kind}" IconSize="22" Margin="6,0,0,0"/>
+                        </Grid>
                         <TextBlock Classes="hint" TextAlignment="Center" Text="{Binding StatusText}"/>
                     </StackPanel>
 
@@ -276,7 +281,8 @@
                             <loadingIndicators:ProgressRing Grid.Column="1" Width="16" Height="16" MinWidth="0" MinHeight="0"
                                                             IsIndeterminate="True" BorderThickness="2" IsVisible="{Binding Note.IsBusy}"/>
                         </Grid>
-                        <TextBox Text="{Binding Note.Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                        <TextBox x:Name="NoteInput"
+                                 Text="{Binding Note.Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
                                  MinHeight="64" MaxHeight="120" VerticalContentAlignment="Top"
                                  IsEnabled="{Binding Note.IsLoaded}"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"

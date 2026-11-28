@@ -5,6 +5,7 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Client.Application.Settings;
 using Client.Application.Settings.Search;
+using Client.Avalonia.Localization;
 using Client.Core.Settings;
 using Client.Services;
 using ReactiveUI;
@@ -21,6 +22,8 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
     public IReadOnlyList<SettingAnchor> Anchors => new SettingAnchor[]
     {
         new("behavior.playback", "settings.behavior.section.playback"),
+        new("behavior.status", "settings.behavior.section.status"),
+        new("behavior.warnings", "settings.behavior.section.warnings"),
         new("behavior.autoConnection", "settings.behavior.section.autoConnection"),
         new("behavior.manualConnection", "settings.behavior.section.manualConnection"),
         new("behavior.tray", "settings.behavior.section.tray"),
@@ -35,6 +38,8 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
 
     public IReadOnlyList<SettingSearchEntry> SearchEntries => SettingText.Entries("behavior",
         ("playback", ["keepScreenOn"]),
+        ("status", ["autoIdle", "idleAfter", "sleepAfter", "keepActiveInCalls"]),
+        ("warnings", ["mutedMicrophoneWarning", "pushToTalkWarning"]),
         ("autoConnection", ["autoConnect", "server", "identity"]),
         ("manualConnection", ["fallbackServers", "fallbackWarning", "propagatedWarning"]),
         ("tray", ["closeAction"]),
@@ -44,6 +49,50 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         .ToArray();
 
     public bool KeepScreenOnWhileWatching
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = true;
+
+    /// <summary>The minutes without input after which the status turns idle, in the order of the view.</summary>
+    public static IReadOnlyList<int> IdleAfterChoices { get; } = [5, 10, 15, 30];
+
+    /// <summary>The minutes after which it turns sleeping, in the order of the view; 0 never does.</summary>
+    public static IReadOnlyList<int> SleepAfterChoices { get; } = [60, 120, 240, 0];
+
+    public bool IsAutoIdleEnabled
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = true;
+
+    public int IdleAfterIndex
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = 1;
+
+    public int SleepAfterIndex
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = 1;
+
+    public bool KeepActiveDuringCalls
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = true;
+
+    /// <summary>The microphone button blinks when we talk with the microphone off.</summary>
+    public bool IsMutedMicrophoneWarningEnabled
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = true;
+
+    /// <summary>The microphone button blinks when we talk without holding the key of push to talk.</summary>
+    public bool IsPushToTalkWarningEnabled
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
@@ -102,6 +151,19 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
 
     public IReadOnlyList<string> QuickReactionChoices => ChatReactionEmoji.All;
 
+    /// <summary>The entry that follows the server of the last successful connection.</summary>
+    public SavedCoordinatorModel LastServer { get; } = new()
+    {
+        Name = Strings.Get("settings.behavior.server.last")
+    };
+
+    /// <summary>The entry that follows the account that last connected to the server.</summary>
+    public SavedUserModel LastIdentity { get; } = new()
+    {
+        Username = Strings.Get("settings.behavior.identity.last"), EntryIconKey = "RecentEmojiIcon"
+    };
+
+    /// <summary><see cref="LastServer"/>, then the saved servers that have an account.</summary>
     public IReadOnlyList<SavedCoordinatorModel> SavedServers
     {
         get;
@@ -113,20 +175,54 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         get;
         set
         {
-            if (ReferenceEquals(field, value))
+            // The list drops its selection while it is replaced; that is not the user's choice
+            if (value == null || ReferenceEquals(field, value))
                 return;
             this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(Identities));
-            SelectedIdentity = value?.Users.FirstOrDefault();
+            Identities = ReferenceEquals(value, LastServer)
+                ? [LastIdentity]
+                : [LastIdentity, ..value.Users];
+            this.RaisePropertyChanged(nameof(IsIdentitySelectable));
+            SelectedIdentity = LastIdentity;
+            SaveChoice();
         }
     }
 
-    public IReadOnlyList<SavedUserModel> Identities => SelectedServer?.Users ?? [];
+    /// <summary><see cref="LastIdentity"/>, then the accounts of the server picked.</summary>
+    public IReadOnlyList<SavedUserModel> Identities
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>The last server comes with its last account: only a server picked offers its accounts.</summary>
+    public bool IsIdentitySelectable => SelectedServer != null && !ReferenceEquals(SelectedServer, LastServer);
 
     public SavedUserModel? SelectedIdentity
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            // The list drops its selection while it is replaced; that is not the user's choice
+            if (value == null || ReferenceEquals(field, value))
+                return;
+            this.RaiseAndSetIfChanged(ref field, value);
+            SaveChoice();
+        }
+    }
+
+    // What the server and account lists stand for, written one at a time and only when it changes
+    private readonly System.Reactive.Subjects.Subject<AutoConnectChoice> _choices = new();
+
+    private void SaveChoice()
+    {
+        if (_isUpdating)
+            return;
+        var server = SelectedServer is { } picked && !ReferenceEquals(picked, LastServer) ? picked.CoordinatorId : null;
+        var user = server != null && SelectedIdentity is { } identity && !ReferenceEquals(identity, LastIdentity)
+            ? identity.Id
+            : (int?)null;
+        _choices.OnNext(new AutoConnectChoice(server, user));
     }
 
     public ReactiveCommand<RxVoid, RxVoid> LoadCommand { get; init; }
@@ -147,11 +243,9 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
 
         ObserveSettingsChanges();
 
-        this.WatchProperty(nameof(SelectedIdentity), x => x.SelectedIdentity)
-            .Where(_ => !_isUpdating)
-            .Select(identity => Observable.FromAsync(() => identity == null
-                ? _behaviorService.RemoveLastIdentityAsync()
-                : _behaviorService.SetLastIdentityAsync((identity.CoordinatorId, identity.Id))))
+        _choices
+            .DistinctUntilChanged()
+            .Select(choice => Observable.FromAsync(() => _behaviorService.SetAutoConnectChoiceAsync(choice)))
             .Concat()
             .Subscribe();
     }
@@ -161,6 +255,12 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         // Every change saves the whole tab, one save at a time
         this.WatchProperties(
                 nameof(KeepScreenOnWhileWatching),
+                nameof(IsAutoIdleEnabled),
+                nameof(IdleAfterIndex),
+                nameof(SleepAfterIndex),
+                nameof(KeepActiveDuringCalls),
+                nameof(IsMutedMicrophoneWarningEnabled),
+                nameof(IsPushToTalkWarningEnabled),
                 nameof(IsAutoConnectedEnabled),
                 nameof(IsAutoConnectedToFallbackServersEnabled),
                 nameof(IsFallbackConnectionWarningEnabled),
@@ -182,11 +282,14 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         try
         {
             Apply(await _behaviorService.GetSettingsAsync());
-            var saved = await _behaviorService.GetAutoConnectInstance();
-            SavedServers = (await _accountingService.GetAllSavedCoordinatorsAsync())
-                .Where(server => server.Users.Count > 0).ToList();
-            SelectedServer = SavedServers.FirstOrDefault(server => server.CoordinatorId == saved?.Coordinator.CoordinatorId);
-            SelectedIdentity = SelectedServer?.Users.FirstOrDefault(user => user.Id == saved?.User.Id);
+            var choice = await _behaviorService.GetAutoConnectChoiceAsync();
+            SavedServers = [LastServer, ..(await _accountingService.GetAllSavedCoordinatorsAsync())
+                .Where(server => server.Users.Count > 0)];
+            // A server or account picked that is gone shows as the last one, which is what the start connects to
+            SelectedServer = SavedServers.FirstOrDefault(server =>
+                choice.CoordinatorId != null && server.CoordinatorId == choice.CoordinatorId) ?? LastServer;
+            SelectedIdentity = Identities.FirstOrDefault(user =>
+                choice.UserId != null && !ReferenceEquals(user, LastIdentity) && user.Id == choice.UserId) ?? LastIdentity;
         }
         finally
         {
@@ -197,6 +300,12 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
     private BehaviorSettings ToSettings() => new()
     {
         KeepScreenOnWhileWatching = KeepScreenOnWhileWatching,
+        IsAutoIdleEnabled = IsAutoIdleEnabled,
+        IdleAfterMinutes = ChoiceAt(IdleAfterChoices, IdleAfterIndex, BehaviorSettings.DefaultIdleAfterMinutes),
+        SleepAfterMinutes = ChoiceAt(SleepAfterChoices, SleepAfterIndex, BehaviorSettings.DefaultSleepAfterMinutes),
+        KeepActiveDuringCalls = KeepActiveDuringCalls,
+        IsMutedMicrophoneWarningEnabled = IsMutedMicrophoneWarningEnabled,
+        IsPushToTalkWarningEnabled = IsPushToTalkWarningEnabled,
         IsAutoConnectEnabled = IsAutoConnectedEnabled,
         IsFallbackConnectionEnabled = IsAutoConnectedToFallbackServersEnabled,
         IsFallbackConnectionWarningEnabled = IsFallbackConnectionWarningEnabled,
@@ -212,6 +321,12 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
     private void Apply(BehaviorSettings settings)
     {
         KeepScreenOnWhileWatching = settings.KeepScreenOnWhileWatching;
+        IsAutoIdleEnabled = settings.IsAutoIdleEnabled;
+        IdleAfterIndex = IndexOf(IdleAfterChoices, settings.IdleAfterMinutes, BehaviorSettings.DefaultIdleAfterMinutes);
+        SleepAfterIndex = IndexOf(SleepAfterChoices, settings.SleepAfterMinutes, BehaviorSettings.DefaultSleepAfterMinutes);
+        KeepActiveDuringCalls = settings.KeepActiveDuringCalls;
+        IsMutedMicrophoneWarningEnabled = settings.IsMutedMicrophoneWarningEnabled;
+        IsPushToTalkWarningEnabled = settings.IsPushToTalkWarningEnabled;
         IsAutoConnectedEnabled = settings.IsAutoConnectEnabled;
         IsAutoConnectedToFallbackServersEnabled = settings.IsFallbackConnectionEnabled;
         IsFallbackConnectionWarningEnabled = settings.IsFallbackConnectionWarningEnabled;
@@ -220,6 +335,17 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         IsUpdateCheckOnStartupEnabled = settings.IsUpdateCheckOnStartupEnabled;
         UpdateChannelIndex = (int)settings.UpdateChannel;
         QuickReaction = settings.QuickReaction;
+    }
+
+    // The list clears its selection while it is rebuilt; nothing chosen keeps the default
+    private static int ChoiceAt(IReadOnlyList<int> choices, int index, int fallback) =>
+        index >= 0 && index < choices.Count ? choices[index] : fallback;
+
+    // A value saved that the list does not offer shows the default
+    private static int IndexOf(IReadOnlyList<int> choices, int value, int fallback)
+    {
+        var index = choices.ToList().IndexOf(value);
+        return index >= 0 ? index : choices.ToList().IndexOf(fallback);
     }
 
     public async Task ResetAllAsync()
@@ -231,5 +357,9 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         _isUpdating = false;
 
         await _behaviorService.SaveSettingsAsync(defaults);
+        await _behaviorService.SetAutoConnectChoiceAsync(AutoConnectChoice.Last);
+        _isUpdating = true;
+        SelectedServer = LastServer;
+        _isUpdating = false;
     }
 }

@@ -1,4 +1,6 @@
 using Client.Mobile.Views.Common;
+using Client.Mobile.Views.Dialogs;
+using Client.Views.Shared.Dialogs;
 using Client.Mobile.Views.Sessions.Chat;
 using Client.Mobile.Views.Sessions.Hybrid;
 using System;
@@ -9,6 +11,7 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -18,6 +21,7 @@ using Avalonia.Threading;
 using Client.Application.Ports;
 using Client.Application.Settings;
 using Client.Application.Sounds;
+using Client.Avalonia.Controls.Chat;
 using Client.Avalonia.Localization;
 using Client.Avalonia.Styles.Animation;
 using Client.Core.Chat;
@@ -27,6 +31,7 @@ using Client.Services;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Main;
 using Client.ViewModels.Sessions.Chat;
+using Client.ViewModels.Sessions;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.ViewModels.Sessions.List;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,7 +49,11 @@ namespace Client.Mobile.Views.Main;
 public partial class MainView : UserControl
 {
     private readonly MainWindowVM? _viewModel;
-    private readonly ChatView _chatView = new();
+    // Made anew for every other chat that is opened: a view that showed one chat kept rows of it in its
+    // list, and they came up over the next chat. The same chat opened again keeps its view
+    private ChatView _chatView;
+    private bool _isChatViewUsed;
+    private Func<Task<string>>? _quickReaction;
     private readonly HybridSessionView _hybridView = new();
 
     // The chat on screen asks for its message boxes itself; the registration follows the chat
@@ -55,9 +64,15 @@ public partial class MainView : UserControl
     private readonly IServiceProvider? _services;
     private TopLevel? _topLevel;
     private IInputPane? _inputPane;
+    private IInsetsManager? _insets;
+    private IActivatableLifetime? _activatable;
 
     // Where the open keyboard starts, in the coordinates of the top level; null while it is closed
     private double? _keyboardTop;
+    // The application is behind another one, from leaving it until coming back
+    private bool _isInBackground;
+    // What the application keeps above the keyboard at least, whatever place the keyboard is said to have
+    private const double MinRoomAboveKeyboard = 120;
     private bool _isInitialized;
 
     // Moves the open session sideways while it comes in or goes out
@@ -85,7 +100,9 @@ public partial class MainView : UserControl
 
         ServerMenu.Dismissed += () => TryCloseServerMenu();
         ChatMenu.Dismissed += () => TryCloseChatMenu();
+        HybridSessionMenu.Dismissed += () => TryClose(HybridSessionMenu);
         SessionMoveMenu.Dismissed += () => TryClose(SessionMoveMenu);
+        ChatMuteMenu.Dismissed += () => TryClose(ChatMuteMenu);
         CategoryMenu.Dismissed += () => TryClose(CategoryMenu);
         StatusMenu.Dismissed += () => TryClose(StatusMenu);
         PeerMenu.Dismissed += () => TryClose(PeerMenu);
@@ -104,9 +121,34 @@ public partial class MainView : UserControl
         // Menus open where they were asked for
         PopupMenu.TrackPresses(this);
 
-        // Shown over the session and the home screen
-        SheetLayer.Children.Add(_chatView.DetachMessageMenu());
+        _chatView = AddChatView();
     }
+
+    private ChatView AddChatView()
+    {
+        // Null and not left unset: the chat view would take the main view model from the tree
+        var view = new ChatView { DataContext = null, IsVisible = false, QuickReaction = _quickReaction };
+        view.BackRequested += OnChatBackRequested;
+
+        // Shown over the session and the home screen
+        SheetLayer.Children.Add(view.DetachMessageMenu());
+        // Under the view of a voice session
+        Screen.Children.Insert(0, view);
+        return view;
+    }
+
+    private void ReplaceChatView()
+    {
+        _chatView.BackRequested -= OnChatBackRequested;
+        _chatView.DataContext = null;
+        Screen.Children.Remove(_chatView);
+        SheetLayer.Children.Remove(_chatView.DetachMessageMenu());
+
+        _chatView = AddChatView();
+        _isChatViewUsed = false;
+    }
+
+    private void OnChatBackRequested() => _viewModel?.ShowHome();
 
     /// <param name="services">Where the settings take the services they change.</param>
     public MainView(MainWindowVM viewModel, IServiceProvider services) : this()
@@ -114,13 +156,13 @@ public partial class MainView : UserControl
         _viewModel = viewModel;
         _services = services;
         DataContext = viewModel;
-        _chatView.BackRequested += viewModel.ShowHome;
         var behavior = services.GetRequiredService<IBehaviorService>();
-        _chatView.QuickReaction = async () => (await behavior.GetSettingsAsync()).QuickReaction;
+        _quickReaction = async () => (await behavior.GetSettingsAsync()).QuickReaction;
+        _chatView.QuickReaction = _quickReaction;
         Sessions.ChatMenuRequested += OpenChatMenu;
         HomeChats.ChatMenuRequested += OpenChatMenu;
         HomeChats.ChatRequested += chat => viewModel.SessionsList.SelectedSession = chat;
-        Sessions.SessionMoveMenuRequested += OpenSessionMoveMenu;
+        Sessions.HybridMenuRequested += OpenHybridMenu;
         Sessions.CategoryMenuRequested += OpenCategoryMenu;
         Sessions.PeerMenuRequested += OpenPeerMenu;
         _hybridView.PeerMenuRequested += OpenPeerMenu;
@@ -163,6 +205,11 @@ public partial class MainView : UserControl
         viewModel.WatchProperty(nameof(MainWindowVM.CurrentContent), vm => vm.CurrentContent)
             .Subscribe(_ => Dispatcher.UIThread.Post(ShowCurrentScreen));
 
+        // The hidden chat view keeps the last chat, so that opening it again costs little; it lets go
+        // of a chat that is closed, and of every chat of a connection that is gone
+        viewModel.WatchProperty(nameof(MainWindowVM.OpenedSessions), vm => vm.OpenedSessions)
+            .Subscribe(opened => Dispatcher.UIThread.Post(() => FollowOpenedSessions(opened)));
+
         // The menu of the server is about the server we are connected to
         viewModel.ServerTitle.WatchProperty(nameof(ServerTitleVM.IsReady), title => title.IsReady)
             .Where(isReady => !isReady)
@@ -184,6 +231,18 @@ public partial class MainView : UserControl
         if (_inputPane != null)
             _inputPane.StateChanged += OnInputPaneStateChanged;
 
+        // Told of every change of the insets, the keyboard among them, also of one made without animation
+        _insets = _topLevel?.InsetsManager;
+        if (_insets != null)
+            _insets.SafeAreaChanged += OnSafeAreaChanged;
+
+        _activatable = global::Avalonia.Application.Current?.TryGetFeature<IActivatableLifetime>();
+        if (_activatable != null)
+        {
+            _activatable.Activated += OnAppActivated;
+            _activatable.Deactivated += OnAppDeactivated;
+        }
+
         // The view comes back to the tree when the activity is created again; the application is loaded once
         if (!_isInitialized && _viewModel != null)
         {
@@ -199,8 +258,17 @@ public partial class MainView : UserControl
             _topLevel.BackRequested -= OnBackRequested;
         if (_inputPane != null)
             _inputPane.StateChanged -= OnInputPaneStateChanged;
+        if (_insets != null)
+            _insets.SafeAreaChanged -= OnSafeAreaChanged;
+        if (_activatable != null)
+        {
+            _activatable.Activated -= OnAppActivated;
+            _activatable.Deactivated -= OnAppDeactivated;
+        }
         _topLevel = null;
         _inputPane = null;
+        _insets = null;
+        _activatable = null;
         _keyboardTop = null;
         MakeRoomForKeyboard();
 
@@ -217,6 +285,31 @@ public partial class MainView : UserControl
         MakeRoomForKeyboard();
     }
 
+    // Leaving for another application hides the keyboard without its animation, and the input pane
+    // reports a change only with one: the room it took would stay empty at the bottom on return
+    private void OnAppDeactivated(object? sender, ActivatedEventArgs e)
+    {
+        if (e.Kind != ActivationKind.Background)
+            return;
+        _isInBackground = true;
+        _keyboardTop = null;
+        MakeRoomForKeyboard();
+    }
+
+    // A keyboard that comes back with the app may do it without its animation, which the input pane
+    // does not report: the room is worked out again from where the keyboard is
+    private void OnAppActivated(object? sender, ActivatedEventArgs e)
+    {
+        if (e.Kind != ActivationKind.Background)
+            return;
+        _isInBackground = false;
+        Dispatcher.UIThread.Post(MakeRoomForKeyboard, DispatcherPriority.Background);
+    }
+
+    // Raised before the input pane takes its new state from the same insets: the room is worked out after it
+    private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) =>
+        Dispatcher.UIThread.Post(MakeRoomForKeyboard);
+
     // The system changes the padding as its bars come and go, which moves the edge the room is counted from
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -232,10 +325,22 @@ public partial class MainView : UserControl
 
         // Counted from where the content ends, not from the edge of the screen: the gesture area
         // under the content is a part of what the keyboard takes
+        // The pane may have closed without telling, see OnAppDeactivated
+        if (_inputPane is { State: not InputPaneState.Open })
+            _keyboardTop = null;
+        // The keyboard is open with no animation that told of it, e.g. back with the app from the
+        // background: its place is read from the insets
+        // Only in front: a window going away or not yet back has no size to count from
+        else if (_keyboardTop == null && !_isInBackground && _topLevel is { ClientSize.Height: > 0 } topLevel
+                 && _inputPane is { State: InputPaneState.Open, OccludedRect: { Height: > 0 } occluded }
+                 && occluded.Y > 0 && occluded.Bottom <= topLevel.ClientSize.Height + 1)
+            _keyboardTop = occluded.Y;
+
         if (_keyboardTop is { } top && _topLevel != null
             && this.TranslatePoint(new Point(0, Bounds.Height), _topLevel) is { } bottom)
         {
-            covered = Math.Max(0, bottom.Y - Padding.Bottom - top);
+            // A keyboard never takes the whole screen: a wrong place must not leave the application without room
+            covered = Math.Clamp(bottom.Y - Padding.Bottom - top, 0, Math.Max(0, Bounds.Height - MinRoomAboveKeyboard));
         }
 
         if (Root != null && Root.Margin.Bottom != covered)
@@ -265,19 +370,30 @@ public partial class MainView : UserControl
         {
             if (!ReferenceEquals(_chatView.DataContext, chat))
             {
+                if (_isChatViewUsed)
+                    ReplaceChatView();
+                _isChatViewUsed = true;
                 _chatView.DataContext = chat;
                 _chatDialogs.Disposable = chat.ShowMessageBox.RegisterHandler(async context =>
                     context.SetOutput(await _navigation.ShowMessageBoxAsync(context.Input)));
             }
+            else if (!_chatView.IsVisible)
+            {
+                // The same chat comes back from the home screen: it opens at its newest message, as
+                // any chat does
+                _chatView.ScrollToNewest();
+            }
 
-            Screen.Content = _chatView;
+            ChatOpenTrace.Mark("chat view bound");
+            _chatView.IsVisible = true;
+            ShowHybridView(false);
             ShowScreen();
             return;
         }
 
         if (_viewModel?.CurrentContent is ActiveHybridSessionVM hybrid)
         {
-            ReleaseChat();
+            _chatView.IsVisible = false;
 
             if (!ReferenceEquals(_hybridView.DataContext, hybrid))
             {
@@ -290,7 +406,7 @@ public partial class MainView : UserControl
 
             // Shown since it was joined, so its row is in the list already
             _hybridView.ShowPeers(FindListSession(hybrid.Model.Id)?.Peers);
-            Screen.Content = _hybridView;
+            ShowHybridView(true);
             ShowScreen();
             return;
         }
@@ -307,6 +423,38 @@ public partial class MainView : UserControl
     {
         _chatView.DataContext = null;
         _chatDialogs.Disposable = null;
+    }
+
+    private readonly SerialDisposable _openedSessions = new();
+
+    private void FollowOpenedSessions(OpenedSessions? opened)
+    {
+        if (_chatView.DataContext != null && _viewModel?.CurrentContent != _chatView.DataContext)
+            ReleaseChat();
+
+        if (opened == null)
+        {
+            _openedSessions.Disposable = null;
+            return;
+        }
+
+        void OnSessionClosed(IMainWindowContentVM session) => Dispatcher.UIThread.Post(() =>
+        {
+            if (ReferenceEquals(_chatView.DataContext, session) && _viewModel?.CurrentContent != session)
+                ReleaseChat();
+        });
+
+        opened.SessionClosed += OnSessionClosed;
+        _openedSessions.Disposable = Disposable.Create(() => opened.SessionClosed -= OnSessionClosed);
+    }
+
+    // The view of a voice session is in the tree only while it is shown, as it always was
+    private void ShowHybridView(bool show)
+    {
+        if (show && !Screen.Children.Contains(_hybridView))
+            Screen.Children.Add(_hybridView);
+        else if (!show)
+            Screen.Children.Remove(_hybridView);
     }
 
     private void ShowScreen()
@@ -375,8 +523,8 @@ public partial class MainView : UserControl
         }
 
         Screen.IsVisible = false;
-        Screen.Content = null;
-        ReleaseChat();
+        _chatView.IsVisible = false;
+        ShowHybridView(false);
     }
 
     // The menu of the server we are connected to, or the connect form while there is none
@@ -511,6 +659,31 @@ public partial class MainView : UserControl
         SessionMoveMenu.IsOpen = true;
     }
 
+    private void OpenHybridMenu(HybridSessionVM session)
+    {
+        HybridSessionMenu.DataContext = session;
+        HybridSessionMenu.IsOpen = true;
+    }
+
+    // The command of the item acts on the session
+    private void OnHybridActionClick(object? sender, RoutedEventArgs e) => TryClose(HybridSessionMenu);
+
+    private void OnHybridJoinClick(object? sender, RoutedEventArgs e)
+    {
+        TryClose(HybridSessionMenu);
+
+        if (HybridSessionMenu.DataContext is HybridSessionVM session)
+            session.Connect();
+    }
+
+    private void OnMoveHybridClick(object? sender, RoutedEventArgs e)
+    {
+        TryClose(HybridSessionMenu);
+
+        if (HybridSessionMenu.DataContext is HybridSessionVM session)
+            OpenSessionMoveMenu(session);
+    }
+
     private void OpenCategoryMenu(SessionCategoryVM category)
     {
         CategoryMenu.DataContext = category;
@@ -597,12 +770,36 @@ public partial class MainView : UserControl
         _viewModel?.ServerTitle.CreateCategoryCommand.Execute().Subscribe();
     }
 
+    // The menu of the chat gives way to the choice of how long it stays muted
+    private void OnMuteChatClick(object? sender, RoutedEventArgs e)
+    {
+        var chat = ChatMenu.DataContext as ChatSessionVM;
+        TryCloseChatMenu();
+
+        if (chat == null)
+            return;
+        ChatMuteMenu.DataContext = chat;
+        ChatMuteMenu.IsOpen = true;
+    }
+
+    // The command of the item mutes the chat
+    private void OnChatMuteChoiceClick(object? sender, RoutedEventArgs e) => TryClose(ChatMuteMenu);
+
     private void OnToggleChatMuteClick(object? sender, RoutedEventArgs e)
     {
         TryCloseChatMenu();
 
         if (ChatMenu.DataContext is ChatSessionVM chat)
             chat.ToggleMuteCommand.Execute(chat.Model.Id).Subscribe();
+    }
+
+    // The QR code of a link that fills in the connect form on another device; its share button sends the link on
+    private void OnShareServerLinkClick(object? sender, RoutedEventArgs e)
+    {
+        TryCloseServerMenu();
+
+        if (_viewModel?.ServerTitle is { HasServerLink: true } title && DialogPresenter.Current is { } dialogs)
+            _ = dialogs.ShowAsync<object?>(new ServerLinkDialog { DataContext = title }, this, null);
     }
 
     private async void OnCopyAddressClick(object? sender, RoutedEventArgs e)
@@ -668,7 +865,8 @@ public partial class MainView : UserControl
         }
 
         // Menus close before navigating away from the current screen.
-        if (TryCloseServerMenu() || TryCloseChatMenu() || TryClose(SessionMoveMenu) || TryClose(CategoryMenu)
+        if (TryCloseServerMenu() || TryCloseChatMenu() || TryClose(HybridSessionMenu) || TryClose(SessionMoveMenu)
+            || TryClose(CategoryMenu)
             || TryClose(StatusMenu) || TryClose(PeerMenu) || TryClose(PokeMenu) || TryClose(AfkMenu)
             || TryClose(PeerStatsMenu) || TryClose(AudioDevicesMenu) || TryClose(SharedMenu))
         {
@@ -678,7 +876,8 @@ public partial class MainView : UserControl
 
         if (_viewModel?.CurrentContent != null)
         {
-            if (!_chatView.TryCloseMenu() && !_chatView.TryCloseViewers() && !_chatView.TryClosePinnedMessages())
+            if (!_chatView.TryCloseMenu() && !_chatView.TryCloseMessageDetails() && !_chatView.TryCloseViewers()
+                && !_chatView.TryClosePinnedMessages())
             {
                 _viewModel.ShowHome();
             }

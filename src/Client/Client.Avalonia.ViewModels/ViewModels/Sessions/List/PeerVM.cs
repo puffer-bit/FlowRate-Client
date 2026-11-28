@@ -21,6 +21,9 @@ public class PeerVM : ReactiveObject
 
     public string DisplayedName => UserData == null ? PeerData.UserId.ToString() : UserData.Username;
 
+    /// <summary>A person or a bot: a bot gets an icon after its name.</summary>
+    public UserKind Kind => UserData?.Kind ?? UserKind.User;
+
     public bool IsBanned => UserData?.State == UserState.Banned;
     public bool IsFrozen => UserData?.State == UserState.Suspended;
 
@@ -109,6 +112,21 @@ public class PeerVM : ReactiveObject
     public bool CanWatchScreen => IsSharingScreen && IsInEnteredSession;
 
     /// <summary>
+    /// The user has the camera on; everyone sees it, in the session or not.
+    /// </summary>
+    public bool IsCameraOn => PeerData.IsCameraActive;
+
+    /// <summary>We show the camera of the user in the session.</summary>
+    public bool IsWatchingCamera
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The camera can be shown or hidden from here: it is on in the session we are in.</summary>
+    public bool CanWatchCamera => IsCameraOn && IsInEnteredSession;
+
+    /// <summary>
     /// The peer belongs to the session we are in.
     /// </summary>
     public bool IsInEnteredSession
@@ -119,6 +137,7 @@ public class PeerVM : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(SelfSession));
             this.RaisePropertyChanged(nameof(CanWatchScreen));
+            this.RaisePropertyChanged(nameof(CanWatchCamera));
             this.RaisePropertyChanged(nameof(CanPoke));
             this.RaisePropertyChanged(nameof(CanShowConnectionStats));
             this.RaisePropertyChanged(nameof(ConnectionStats));
@@ -205,6 +224,11 @@ public class PeerVM : ReactiveObject
 
     public ReactiveCommand<int, RxVoid> ViewProfileCommand { get; }
 
+    /// <summary>Opens the direct chat with the peer; the menu offers it above the profile.</summary>
+    public ReactiveCommand<int, RxVoid>? OpenDirectChatCommand { get; init; }
+
+    public bool CanOpenDirectChat => !IsCurrentUser && OpenDirectChatCommand != null;
+
     public double MaxVolume => IsOverdriveEnabled ? PeerPlayback.OverdriveMaxVolume : PeerPlayback.NormalMaxVolume;
 
     private readonly IPeerPlaybackService _playbackService;
@@ -276,6 +300,18 @@ public class PeerVM : ReactiveObject
     {
         if (CanWatchScreen)
             _toggleScreenWatch(this);
+    }
+
+    /// <summary>Asks the session we are in to show the camera of the user or to hide it.</summary>
+    public Action<PeerVM, bool>? CameraWatchAction { get; init; }
+
+    /// <summary>
+    /// Shows the camera of the user, or hides it.
+    /// </summary>
+    public void ToggleCameraWatch()
+    {
+        if (CanWatchCamera)
+            CameraWatchAction?.Invoke(this, !IsWatchingCamera);
     }
 
     /// <summary>
@@ -423,6 +459,7 @@ public class PeerVM : ReactiveObject
     {
         UserData = userModel;
         this.RaisePropertyChanged(nameof(DisplayedName));
+        this.RaisePropertyChanged(nameof(Kind));
         this.RaisePropertyChanged(nameof(IsBanned));
         this.RaisePropertyChanged(nameof(IsFrozen));
         this.RaisePropertyChanged(nameof(PokeTitle));
@@ -436,6 +473,7 @@ public class PeerVM : ReactiveObject
         UpdateSoundMuted(peerModel.IsSoundMuted);
         UpdateAfk(peerModel.IsAfk, peerModel.AfkReason);
         UpdateScreenShare(peerModel.IsScreenShareActive);
+        UpdateCamera(peerModel.IsCameraActive);
         PeerData = peerModel;
         this.RaisePropertyChanged(nameof(PeerData));
     }
@@ -485,6 +523,15 @@ public class PeerVM : ReactiveObject
         this.RaisePropertyChanged(nameof(CanWatchScreen));
     }
 
+    public void UpdateCamera(bool isActive)
+    {
+        if (IsLeaving || PeerData.IsCameraActive == isActive)
+            return;
+        PeerData.IsCameraActive = isActive;
+        this.RaisePropertyChanged(nameof(IsCameraOn));
+        this.RaisePropertyChanged(nameof(CanWatchCamera));
+    }
+
     public void UpdatePeerStatus(HybridSessionPeerState newState)
     {
         if (IsLeaving || PeerData.State == newState)
@@ -497,6 +544,8 @@ public class PeerVM : ReactiveObject
             _hasMicrophoneState = IsVoiceForbidden;
             IsSpeaking = false;
             IsWatchingScreen = false;
+            IsWatchingCamera = false;
+            UpdateCamera(false);
             UpdateMicrophoneMuted(true, isConfirmed: false);
             UpdateSoundMuted(false);
             UpdateAfk(false, null);

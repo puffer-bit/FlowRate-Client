@@ -141,6 +141,9 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
     private readonly IScreenWatchService _screenWatch;
     private readonly PeerStatsService _peerStats;
     private readonly ReactiveCommand<int, RxVoid> _viewProfileCommand;
+
+    /// <summary>Given to the peers for their menus: the direct chat with them.</summary>
+    public ReactiveCommand<int, RxVoid>? OpenDirectChatCommand { get; init; }
     private readonly ReactiveCommand<(int SessionId, int UserId), RxVoid> _kickPeerCommand;
     private readonly ReactiveCommand<(int UserId, string Name), RxVoid> _banUserCommand;
     private readonly ReactiveCommand<(int SessionId, int UserId, bool IsApproved), RxVoid> _admitPeerCommand;
@@ -226,10 +229,13 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
         var added = new PeerVM(peerModel, peerModel.UserId == _currentUserId, _playbackService,
             _viewProfileCommand, ToggleScreenWatch, KickPeer, BanPeer, AdmitPeer, PokePeer)
         {
+            OpenDirectChatCommand = OpenDirectChatCommand,
             IsInEnteredSession = IsEntered,
             IsWatchingScreen = _screenWatch.IsWatching(Model.Id, peerModel.UserId),
+            CameraWatchAction = (peer, isWatching) => _screenWatch.RequestCamera(Model.Id, peer.PeerData.UserId, isWatching),
             GetConnectionStats = () => _peerStats.Get(Model.Id, peerModel.UserId)
         };
+        added.IsWatchingCamera = _screenWatch.GetCamera(Model.Id, peerModel.UserId).IsWatched;
         added.SetSessionControls(_sessionControls);
         ApplyAccess(added);
         Peers.Insert(SortedIndexOf(added), added);
@@ -472,6 +478,21 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
 
         if (peer != null)
             peer.IsWatchingScreen = isWatching;
+    }
+
+    public void UpdateCamera(int userId)
+    {
+        var peer = Peers.FirstOrDefault(p => p.PeerData.UserId == userId && !p.IsLeaving);
+
+        if (peer != null)
+            peer.IsWatchingCamera = _screenWatch.GetCamera(Model.Id, userId).IsWatched;
+    }
+
+    public void UpdatePeerCamera(int userId, bool isActive)
+    {
+        var peer = Peers.FirstOrDefault(p => p.PeerData.UserId == userId);
+
+        peer?.UpdateCamera(isActive);
     }
 
     public void UpdatePeerScreenShare(int userId, bool isActive)

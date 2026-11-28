@@ -12,6 +12,7 @@ using Client.Services;
 using Client.ViewModels.Notifications;
 using Client.ViewModels.Sessions.Hybrid;
 using Shared.Enums;
+using Shared.Enums.User;
 using Shared.Models.DataTransferObjects;
 
 namespace Client.ViewModels.Main;
@@ -19,6 +20,7 @@ namespace Client.ViewModels.Main;
 public partial class MainWindowVM
 {
     private readonly Client.Application.Sounds.ISoundService? _callSounds;
+    private readonly AutoIdleService? _autoIdle;
     public event Action<Client.Core.Push.PushPayload>? CallNotificationReceived;
     public bool UsesSystemIncomingCallSound { get; set; }
 
@@ -51,6 +53,7 @@ public partial class MainWindowVM
         _callRinging?.Dispose();
         _callRinging = null;
         if (_notifications.IsSoundMuted || _shownCall is not { } shown || _coordinatorSession == null
+            || _coordinatorSession.GetCurrentUser().Status == UserStatus.DoNotDisturb
             || _coordinatorSession.ChatCalls.Values.FirstOrDefault(c => c.CallId == shown) is not { } call
             || !IsRingingFor(call)) return;
         if (UsesSystemIncomingCallSound && !IsWindowActive)
@@ -59,6 +62,20 @@ public partial class MainWindowVM
             return;
         }
         _callRinging = _callSounds?.PlayLoop(Client.Application.Sounds.SoundEvent.CallIncoming);
+    }
+
+    /// <summary>Accepts or declines the call ringing now, for its hot keys; without one nothing happens.</summary>
+    private async Task AnswerRingingCallAsync(ChatCallAction action)
+    {
+        if (_shownCall is not { } callId || _coordinatorSession is not { } coordinator)
+            return;
+
+        var call = coordinator.ChatCalls.Values.FirstOrDefault(ringing => ringing.CallId == callId);
+        if (call == null || !IsRingingFor(call))
+            return;
+
+        DismissCallToast();
+        await ChangeCallAsync(call, action);
     }
 
     private void DismissCallToast()

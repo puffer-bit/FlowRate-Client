@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
@@ -172,6 +173,7 @@
                                                 CommandParameter="{Binding}">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                 <TextBlock Text="{Binding Name}" MaxWidth="150" TextTrimming="CharacterEllipsis"/>
+                                            <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="14"/>
                                                 <Image Width="12" Height="12" Source="{StaticResource CloseIcon}"/>
                                             </StackPanel>
                                         </Button>
@@ -195,7 +197,10 @@
                                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                                                         <avatars:UserAvatar Width="32" Height="32" UserName="{Binding Name}" AvatarUrl="{Binding AvatarUrl}"/>
                                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="Medium"/>
+                                                            <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="Medium"/>
+                                                                <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" IconSize="16" Kind="{Binding Kind}"/>
+                                                            </Grid>
                                                             <TextBlock Classes="hint" Text="{Binding Username}" IsVisible="{Binding HasUsername}"
                                                                        TextTrimming="CharacterEllipsis"/>
                                                         </StackPanel>

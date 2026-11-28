@@ -37,6 +37,20 @@
             <Separator/>
         </StackPanel>
 
+        <!-- The camera of the user, ours as well, shown and hidden the same way -->
+        <StackPanel Spacing="2" IsVisible="{Binding CanWatchCamera}">
+            <menus:MenuItemButton Icon="{StaticResource EyeIcon}" Content="{l:Text camera.watch}"
+                                  menus:FlyoutMenu.CloseOnClick="True"
+                                  Command="{Binding ToggleCameraWatch}"
+                                  IsVisible="{Binding !IsWatchingCamera}"/>
+            <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text camera.stopWatching}"
+                                  menus:FlyoutMenu.CloseOnClick="True"
+                                  Command="{Binding ToggleCameraWatch}"
+                                  IsVisible="{Binding IsWatchingCamera}"/>
+
+            <Separator/>
+        </StackPanel>
+
         <StackPanel Spacing="2" IsVisible="{Binding SelfSession, Converter={x:Static ObjectConverters.IsNotNull}}">
             <menus:MenuItemButton Icon="{StaticResource CrossedMicrophoneIcon}" Content="{l:Text call.microphoneOff}"
                                   Command="{Binding SelfSession.ToggleMicrophoneCommand}"
@@ -192,6 +206,11 @@
             </StackPanel>
         </StackPanel>
 
+        <menus:MenuItemButton Icon="{StaticResource SendIcon}" Content="{l:Text privateChats.write}"
+                              menus:FlyoutMenu.CloseOnClick="True"
+                              IsVisible="{Binding CanOpenDirectChat}"
+                              Command="{Binding OpenDirectChatCommand}"
+                              CommandParameter="{Binding PeerData.UserId}"/>
         <menus:MenuItemButton Icon="{StaticResource BaseUserIcon}" Content="{l:Text peer.viewProfile}"
                               menus:FlyoutMenu.CloseOnClick="True"
                               Command="{Binding ViewProfileCommand}"

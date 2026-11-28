@@ -22,7 +22,10 @@ public sealed record ChatSessionServices(
     IMediaCache MediaCache,
     IAppearanceService? Appearance = null,
     ChatReceipts? Receipts = null,
-    ChatAttachmentOptions? AttachmentOptions = null);
+    ChatAttachmentOptions? AttachmentOptions = null,
+    Client.ViewModels.Sessions.Chat.ChatDrafts? Drafts = null,
+    Client.Application.Tasks.ITaskTracker? Tasks = null,
+    Client.ViewModels.Sessions.Chat.ChatOutbox? Outbox = null);
 
 /// <summary>
 /// The services the hybrid session we are in uses. Resolved only when a session is entered: a
@@ -50,4 +53,5 @@ public sealed record HybridSessionServices(
     ICoordinatorStateRepository CoordinatorStates,
     ICameraDeviceProvider? Cameras = null,
     ICameraPreferencesRepository? CameraPreferences = null,
-    IScreenAwakeService? ScreenAwake = null);
+    IScreenAwakeService? ScreenAwake = null,
+    IProcessActivityService? ProcessActivity = null);

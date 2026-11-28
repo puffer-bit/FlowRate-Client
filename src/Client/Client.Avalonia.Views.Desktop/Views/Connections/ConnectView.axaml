@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
+        xmlns:banners="clr-namespace:Client.Avalonia.Controls.Banners;assembly=Client.Avalonia.Controls"
         xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
         xmlns:common="clr-namespace:Client.Views.Common"
         xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
@@ -29,6 +30,11 @@
 
         <!-- Form -->
         <StackPanel Grid.Row="2" Margin="{StaticResource DialogBodyMargin}" Spacing="18" IsEnabled="{Binding !IsBusy}">
+
+            <!-- On top, above the address: connecting here leaves the server connected now, with its voice -->
+            <banners:InfoBanner Header="{l:Text connect.leaveServer.title}"
+                                Message="{l:Text connect.leaveServer.text}"
+                                IsVisible="{Binding IsLeavingConnectedServer}"/>
 
             <!-- Address and port -->
             <StackPanel Spacing="6">
@@ -95,7 +101,8 @@
                 <TextBlock Classes="fieldLabel" Text="{l:Text connect.field.identity}"/>
                 <ComboBox HorizontalAlignment="Stretch"
                           ItemsSource="{Binding Identities}"
-                          SelectedItem="{Binding SelectedIdentity, Mode=TwoWay}">
+                          SelectedItem="{Binding SelectedIdentity, Mode=TwoWay}"
+                          Classes.invalid="{Binding IdentityError, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="models:SavedUserModel">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
@@ -127,6 +134,9 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
+                <!-- Why the saved account has to log in again -->
+                <TextBlock Classes="fieldError" Text="{Binding IdentityError}" TextWrapping="Wrap"
+                           IsVisible="{Binding IdentityError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 <hints:HintBlock Text="{l:Text connect.identity.newHint}"
                            IsVisible="{Binding IsRegistering}"/>
             </StackPanel>
@@ -176,7 +186,7 @@
             <StackPanel Margin="{StaticResource DialogBodyMargin}" Spacing="12" HorizontalAlignment="Center"
                         VerticalAlignment="Center">
                 <TextBlock Classes="fieldLabel" HorizontalAlignment="Center" Text="{l:Text connect.link.title}"/>
-                <images:QrCode Width="200" Height="200" HorizontalAlignment="Center" Text="{Binding DeviceLinkCode.QrText}"/>
+                <images:QrCode Width="200" Height="200" HorizontalAlignment="Center" Text="{Binding DeviceLinkQrText}"/>
                 <SelectableTextBlock HorizontalAlignment="Center" FontSize="28" FontWeight="SemiBold"
                                      Text="{Binding DeviceLinkCode.Code}"/>
                 <TextBlock Classes="hint" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="340"

@@ -26,8 +26,11 @@ public static class DependencyInjection
         services.AddSingleton<IChatAttachmentPreferencesRepository, ChatAttachmentPreferencesRepository>();
         services.AddSingleton<ICollapsedSectionsRepository, CollapsedSectionsRepository>();
         services.AddSingleton<IDismissedPromptsRepository, DismissedPromptsRepository>();
+        services.AddSingleton<IPanelWidthsRepository, PanelWidthsRepository>();
         services.AddSingleton<IRememberedUsersRepository, RememberedUsersRepository>();
         services.AddSingleton<IUserNotesRepository, UserNotesRepository>();
+        services.AddSingleton<IChatDraftsRepository, ChatDraftsRepository>();
+        services.AddSingleton<IChatOutboxRepository, ChatOutboxRepository>();
         services.AddSingleton<ITrustedCertificatesRepository, TrustedCertificatesRepository>();
         services.AddSingleton<IChatCacheRepository, ChatCacheRepository>();
         services.AddSingleton<IMutedChatsRepository, MutedChatsRepository>();

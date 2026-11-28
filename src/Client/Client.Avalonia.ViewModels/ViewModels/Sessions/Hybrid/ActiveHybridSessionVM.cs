@@ -46,6 +46,8 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
 
     private bool IsClosed { get; set; }
     private readonly ScreenAwakeSession? _screenAwake;
+    // Held for the whole session: App Nap would mute a hidden, idle client both ways
+    private readonly IDisposable? _processActivity;
     private DispatcherTimer? _callDurationTimer;
     private void UpdateCallDuration()
     {
@@ -159,6 +161,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
     {
         if (services.ScreenAwake is { } screenAwake)
             _screenAwake = new ScreenAwakeSession(ScreenStreams, screenAwake);
+        _processActivity = services.ProcessActivity?.BeginVoiceActivity();
         _coordinatorStates = services.CoordinatorStates;
         _mediaCapabilities = services.MediaCapabilities;
         _screenShareSettings = services.ScreenShareSettings;
@@ -203,7 +206,11 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 () => hybridSession.VideoDecodingChanged -= OnVideoDecoding)
             .Add(() => hybridSession.StatsSampled += OnStatsSampled, () => hybridSession.StatsSampled -= OnStatsSampled)
             .Add(() => hybridSession.PerfSampled += OnPerfSampled, () => hybridSession.PerfSampled -= OnPerfSampled)
+            .Add(() => hybridSession.MutedSpeakingChanged += OnMutedSpeakingChanged,
+                () => hybridSession.MutedSpeakingChanged -= OnMutedSpeakingChanged)
             .Add(() => _screenWatch.Requested += OnScreenWatchRequested, () => _screenWatch.Requested -= OnScreenWatchRequested)
+            .Add(() => _screenWatch.CameraRequested += OnCameraWatchRequested,
+                () => _screenWatch.CameraRequested -= OnCameraWatchRequested)
             .Add(() => _playbackService.Changed += OnPlaybackChanged, () => _playbackService.Changed -= OnPlaybackChanged)
             .Add(() => coordinatorSession.HybridSessionReconfigured += OnSessionReconfigured,
                 () => coordinatorSession.HybridSessionReconfigured -= OnSessionReconfigured);
@@ -771,9 +778,11 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             return;
         IsClosed = true;
         _screenAwake?.Dispose();
+        _processActivity?.Dispose();
 
         _callDurationTimer?.Stop();
         _subscriptions.Dispose();
+        StatusBar.IsMutedSpeechDetected = false;
         _peerStats.Clear(Model.Id);
 
         // Not when the call already let us go: kicked, ended or taken over by another device

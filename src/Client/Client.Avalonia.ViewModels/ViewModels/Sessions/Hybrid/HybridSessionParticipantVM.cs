@@ -11,6 +11,8 @@ public class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
     public PeerModel PeerData { get; private set; }
     public UserModel? UserData { get; private set; }
 
+    public Shared.Enums.User.UserKind Kind => UserData?.Kind ?? Shared.Enums.User.UserKind.User;
+
     public string DisplayedName => UserData == null ? PeerData.UserId.ToString() : UserData.Username;
 
     public bool IsConnected => PeerData.State == HybridSessionPeerState.Connected;
@@ -98,6 +100,7 @@ public class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
         UserData = userModel;
         this.RaisePropertyChanged(nameof(UserData));
         this.RaisePropertyChanged(nameof(DisplayedName));
+        this.RaisePropertyChanged(nameof(Kind));
     }
 
     public void UpdatePeerModel(PeerModel peerModel)

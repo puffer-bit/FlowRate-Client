@@ -65,6 +65,14 @@ public partial class App : global::Avalonia.Application
         ViewServices.Provider = Services;
         Client.Views.Shared.Dialogs.DialogPresenter.Current = new Client.Views.Dialogs.WindowDialogPresenter();
         DesktopHost.Current = new ProgramHost();
+
+        // macOS hands flowrate:// links to the running application as an activation, also the one it starts with
+        if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+            activatable.Activated += (_, e) =>
+            {
+                if (e is ProtocolActivatedEventArgs { Uri: { } uri })
+                    IncomingLinks.Post(uri.OriginalString);
+            };
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -91,6 +99,8 @@ public partial class App : global::Avalonia.Application
             desktop.Exit += (_, _) =>
             {
                 Services.GetRequiredService<IScreenAwakeService>().Dispose();
+                Services.GetRequiredService<AutoIdleService>().Dispose();
+                Services.GetRequiredService<DesktopUserIdleProvider>().Dispose();
                 globalHotKeys.Dispose();
                 Services.GetRequiredService<ChatAudioSession>().Dispose();
                 Services.GetRequiredService<ChatVideoSession>().Dispose();
@@ -156,6 +166,11 @@ public partial class App : global::Avalonia.Application
 
         services.AddSingleton<Client.Services.ChatMediaPlayback>();
         services.AddSingleton<IScreenAwakeService, DesktopScreenAwakeService>();
+        services.AddSingleton<DesktopUserIdleProvider>();
+        services.AddSingleton<IUserIdleProvider>(provider => provider.GetRequiredService<DesktopUserIdleProvider>());
+        services.AddSingleton<AutoIdleService>();
+        if (OperatingSystem.IsMacOS())
+            services.AddSingleton<IProcessActivityService, MacProcessActivityService>();
         services.AddSingleton<ChatAudioSession>();
         services.AddSingleton<ChatVideoSession>();
         // The players of the views know the sessions by their interfaces

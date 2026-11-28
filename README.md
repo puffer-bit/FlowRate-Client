@@ -13,7 +13,7 @@
 
 Voice, screen sharing, and chat for communities running their own FlowRate server.
 
-FlowRate Client is a desktop application for Windows and Linux. Connect to your community’s server to exchange messages, join voice sessions, and share your screen.
+FlowRate Client is a desktop application for Windows, macOS, and Linux. Connect to your community’s server to exchange messages, join voice sessions, and share your screen.
 
 You need a running FlowRate server to connect. Ask your community administrator for its address and any required password.
 
@@ -36,7 +36,7 @@ You need a running FlowRate server to connect. Ask your community administrator 
 ### Voice and screen sharing
 
 - Join voice sessions, mute your microphone, deafen playback, and adjust individual participants' volume.
-- Make one-to-one audio calls from personal chats. Incoming calls appear in FlowRate notifications with Accept and Decline buttons. Offline Android recipients receive an encrypted push call notification when FCM or the push relay is configured and their device is registered. Only the recipient hears the repeating ringing signal, until the call is answered, declined, cancelled or times out. Calls use the existing microphone and playback controls, and store their outcome and duration in chat history. Client and coordinator must both support protocol 6.
+- Make one-to-one audio calls from personal chats. Incoming calls appear in FlowRate notifications with Accept and Decline buttons. Offline Android recipients receive an encrypted push call notification when FCM or the push relay is configured and their device is registered. Only the recipient hears the repeating ringing signal, until the call is answered, declined, cancelled or times out. Calls use the existing microphone and playback controls, and store their outcome and duration in chat history. Client and coordinator must both support protocol 3.
 - Configure microphone and output devices, voice gating, noise suppression, echo cancellation, and automatic gain control.
 - Use desktop global hotkeys for common voice actions.
 - Share a screen or window from desktop, with audio where supported by the capture backend.
@@ -61,6 +61,7 @@ for runtime requirements and validation commands. Android viewing depends on the
 - Exchange messages with Markdown formatting, mentions, images, and file attachments.
 - Play supported audio and video attachments inside the client when media is enabled.
 - Edit messages while preserving their original Markdown.
+- Send without waiting: a message appears in the chat at once, dimmed with a clock while its files are compressed and uploaded, and is replaced by the stored message once the server has it. Messages sent while the connection is down wait in the chat and go once it is back, also after a restart of the client. A message the server refuses shows a red mark with the reason and can be retried, put back into the input, or cancelled.
 - See a preview of the first link of a message: the site, title, description and picture, fetched by the server. The composer shows the preview while the link is typed; closing it sends the message without one.
 - Track unread messages and mute individual chats.
 - Create personal conversations and groups within a server. Switch between server channels and personal chats from the server name menu; the existing create-session action follows the selected list.
@@ -84,6 +85,7 @@ The packaging scripts target the following platforms:
 |---|---|---|
 | Windows x64 | `Setup.exe`, standalone `.zip` | Installed packages support automatic updates. |
 | Linux x64 | `.AppImage`, standalone `.tar.gz` | Installed packages support automatic updates. |
+| macOS arm64 (Apple silicon) | `Setup.pkg`, `FlowRate.app` in a standalone `.zip` | Installed packages support automatic updates. Signed ad hoc only: allow the first start in System Settings → Privacy & Security, or run `xattr -dr com.apple.quarantine FlowRate.app`. |
 
 Choose an asset for your platform from [GitHub Releases](https://github.com/puffer-bit/FlowRate-Client/releases). Available assets depend on the release. Desktop JIT and NativeAOT variants use separate update channels.
 
@@ -105,6 +107,20 @@ On Linux, `flowrate-linux.sh` adds FlowRate to the application menu with its ico
 6. Check microphone and playback devices in Settings before speaking.
 
 For a server running on the same machine with the default port, the address is `127.0.0.1:26666`.
+
+### Links and QR codes
+
+A `flowrate://` link or its QR code fills in a form; the client never connects or logs in until you confirm it there.
+
+| Link | Where it comes from | What it opens |
+|---|---|---|
+| `flowrate://connect?host=…&port=…&cert=…` | **Share server link** in the server menu: a QR code and a link on desktop, the share sheet on Android. | The connection dialog on that server. |
+| `flowrate://login?host=…&port=…&cert=…&code=…` | **Open in FlowRate** next to a one-time login code in the control panel. | The connection dialog on that server, logging in with the code. |
+| `flowrate://link?code=…&host=…&port=…` | The QR code a new device shows while it waits to be added by another device of the account. | **Security → Add device** with the code, on the device that scans it. |
+
+`cert` is the SHA-256 fingerprint of a certificate the system cannot verify. The client trusts it without asking only for the server of the link, and still warns when a server presents a different certificate than the one trusted before. Links carry no server password or account secret.
+
+On Android, the connection dialog and **Security → Add device** have a scan button that reads these QR codes with the code scanner of Google Play services. A phone camera opens the links as well. Desktop builds register the `flowrate` scheme: the Windows installer and updates do it, the macOS app declares it, and `flowrate-linux.sh` adds it to the menu entry. A link opened while FlowRate runs goes to the running window, and a connect or login link opened at start replaces the automatic connection.
 
 ## Chat and formatting
 
@@ -129,7 +145,7 @@ With `--no-media`, audio and video attachments appear as files to download or op
 
 Settings cover appearance, audio, video, screen sharing, hotkeys, behavior, storage, saved accounts, experimental features, and debug logs.
 
-Use appearance settings to adjust the theme and chat presentation. Audio settings separate voice devices and processing from interface sounds. Storage settings manage locally cached media; saved identities and database protection are managed separately from disposable media cache.
+Use appearance settings to adjust the theme and chat presentation. The experimental settings switch the message view between a list with avatars and names and bubbles with your own messages on the right and the time inside each bubble; bubbles are drawn only while experimental features are on. Audio settings separate voice devices and processing from interface sounds. Storage settings manage locally cached media; saved identities and database protection are managed separately from disposable media cache.
 
 Behavior → Playback includes **Keep the screen on while watching streams**, enabled by default. It applies immediately to shared-screen and camera viewing on Windows, macOS, Linux, and Android. Closing the last watched stream or disconnecting restores normal display sleep. Android also restores normal display sleep while the app is in the background. Linux requires a desktop portal with idle inhibition support.
 
@@ -145,6 +161,7 @@ The desktop data directory contains `client.db`, logs, media cache, sound packs,
 |---|---|
 | Windows | `%LocalAppData%\FlowRate` |
 | Linux | The .NET `LocalApplicationData` directory plus `FlowRate`, normally `~/.local/share/FlowRate` |
+| macOS | `~/Library/Application Support/FlowRate` |
 
 Choose another directory with `--data-dir`:
 
@@ -185,6 +202,7 @@ For independent test clients, give each process a separate `--data-dir`. Allowin
 | `--lang CODE` | Override the interface language with `en`, `ru`, `es`, `ja`, or `zh`. |
 | `--help`, `-h` | Print help and exit before opening application data. |
 | `--version` | Print the application version and exit before opening application data. |
+| `flowrate://…` | Open a [FlowRate link](#links-and-qr-codes); the system passes it when a link is opened. |
 
 Value options also accept `--name=value`. Options can be combined. Run the examples below from the extracted application directory:
 

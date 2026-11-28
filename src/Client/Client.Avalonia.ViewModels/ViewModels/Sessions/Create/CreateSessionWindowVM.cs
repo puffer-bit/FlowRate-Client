@@ -125,7 +125,7 @@ public sealed class CreateSessionWindowVM : ReactiveObject, IDisposable
         SearchResults.Clear();
         foreach (var user in users.Where(user => IsEditingGroup || user.Id != _coordinatorSession.GetCurrentUser().Id))
             SearchResults.Add(new ChatMemberChoiceVM(user.Id, user.DisplayName ?? user.Username)
-                { Username = user.Username, AvatarUrl = user.AvatarUrl });
+                { Username = user.Username, AvatarUrl = user.AvatarUrl, Kind = user.Kind });
         RefreshMemberSelection();
         IsSearching = false;
         this.RaisePropertyChanged(nameof(ShowNoSearchResults));
@@ -138,7 +138,8 @@ public sealed class CreateSessionWindowVM : ReactiveObject, IDisposable
             var users = await _coordinatorSession.GetUsers(_editingGroup.MemberIds);
             if (_disposed) return;
             foreach (var id in _editingGroup.MemberIds)
-                SelectedMembers.Add(new ChatMemberChoiceVM(id, users.TryGetValue(id, out var user) ? user.DisplayName ?? user.Username : id.ToString()));
+                SelectedMembers.Add(new ChatMemberChoiceVM(id, users.TryGetValue(id, out var user) ? user.DisplayName ?? user.Username : id.ToString())
+                    { Kind = user?.Kind ?? default });
             SelectedOwner = SelectedMembers.FirstOrDefault(member => member.Id == _editingGroup.OwnerUserId);
             RefreshMemberSelection();
         }

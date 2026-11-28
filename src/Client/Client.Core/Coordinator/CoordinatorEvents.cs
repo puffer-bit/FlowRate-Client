@@ -174,6 +174,10 @@ public sealed record PeerPokedEvent(int SessionId, int UserId, int InitiatorUser
 public sealed record PeerScreenShareStartedEvent(int SessionId, int UserId, bool HasAudio = false)
     : HybridSessionPeerEvent(SessionId, UserId);
 
+/// <summary>The camera of the peer is on; told to everyone, its track comes on its own to the peers of the session.</summary>
+public sealed record PeerCameraStartedEvent(int SessionId, int UserId)
+    : HybridSessionPeerEvent(SessionId, UserId);
+
 /// <summary>The peer started or stopped watching another peer's screen share.</summary>
 public sealed record PeerScreenShareWatchChangedEvent(int SessionId, int UserId, int SharerUserId, bool IsWatching)
     : HybridSessionPeerEvent(SessionId, UserId);
