@@ -114,7 +114,9 @@
                                     <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto" ColumnSpacing="6" Margin="12,8">
                                         <avatars:UserAvatar Grid.Column="0" Width="28" Height="28"
                                                             UserName="{Binding DisplayedName}"
-                                                            AvatarUrl="{Binding AvatarUrl}"/>
+                                                            AvatarUrl="{Binding AvatarUrl}"
+                                                            StatusBackground="{DynamicResource DarkBackgroundBrush}"
+                                                            Badge="{Binding KindIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock FontSize="15" TextTrimming="CharacterEllipsis"
                                                        Text="{Binding DisplayedName}"/>

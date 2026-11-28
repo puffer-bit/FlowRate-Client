@@ -1590,6 +1590,8 @@
   "camera.front": "フロントカメラ",
   "camera.back": "背面カメラ",
   "camera.switch": "カメラを切り替え",
+  "camera.watch": "カメラを表示",
+  "camera.stopWatching": "カメラを非表示",
   "broadcast.toggle": "配信を開始・停止",
   "broadcast.choose": "配信する内容を選択",
   "broadcast.screen.start": "画面を共有",

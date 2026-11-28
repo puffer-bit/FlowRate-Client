@@ -143,6 +143,14 @@
         <Setter Property="Padding" Value="1"/>
     </Style>
 
+    <!-- A badge of an icon, such as the kind of a stream: a little larger than the dot, so the icon reads -->
+    <Style Selector="avatars|UserAvatar:badge /template/ Border#PART_StatusBadge">
+        <Setter Property="Width" Value="9"/>
+        <Setter Property="Height" Value="9"/>
+        <Setter Property="CornerRadius" Value="4.5"/>
+        <Setter Property="Padding" Value="1.5"/>
+    </Style>
+
     <!-- The snore takes the colour of the crescent -->
     <Style Selector="avatars|UserAvatar:idle">
         <Setter Property="SnoreBrush" Value="{DynamicResource WarningBrush}"/>

@@ -1590,6 +1590,8 @@
   "camera.front": "Cámara frontal",
   "camera.back": "Cámara trasera",
   "camera.switch": "Cambiar de cámara",
+  "camera.watch": "Ver cámara",
+  "camera.stopWatching": "Ocultar cámara",
   "broadcast.toggle": "Activar o detener transmisión",
   "broadcast.choose": "Elegir qué transmitir",
   "broadcast.screen.start": "Compartir pantalla",

@@ -28,6 +28,9 @@ public sealed class ScreenStreamVM : ReactiveObject
     }
     public bool IsCamera => SourceType == MediaSourceType.Camera;
     public bool HasSoundControls => !IsSelf && !IsCamera;
+
+    /// <summary>What is shown, a screen or a camera, as the key of its icon.</summary>
+    public string KindIconKey => IsCamera ? "VideoCameraIcon" : "ScreenShareIcon";
     public string SharingLabel => Client.Avalonia.Localization.Strings.Get(IsCamera ? "camera.sharing" : "hybrid.screen.sharing");
     public string OwnLabel => Client.Avalonia.Localization.Strings.Get(IsCamera ? "camera.own" : "hybrid.screen.own");
 

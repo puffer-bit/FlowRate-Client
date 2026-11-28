@@ -122,11 +122,23 @@ public partial class HybridSession
             return;
         if (_cameraOutbound is { } outbound && outbound.UserId == userId)
             _webRTCService.SetOutboundPreviewShown(outbound.Id, isWatching);
+        _screenWatch?.SetCamera(Model.Id, userId, true, isWatching);
     }
 
     private void SetCameraActive(int userId, bool active)
     {
-        if (active ? _cameraUsers.TryAdd(userId, true) : _cameraUsers.TryRemove(userId, out _))
-            CameraChanged?.Invoke(userId, active);
+        if (!(active ? _cameraUsers.TryAdd(userId, true) : _cameraUsers.TryRemove(userId, out _)))
+            return;
+        // The lists of peers offer to show or hide the camera, so they learn of it too
+        _screenWatch?.SetCamera(Model.Id, userId, active, active);
+        CameraChanged?.Invoke(userId, active);
+    }
+
+    /// <summary>Tells the lists of peers that no camera of the closed session is on any longer.</summary>
+    private void ForgetCameras()
+    {
+        foreach (var userId in _cameraUsers.Keys)
+            _screenWatch?.SetCamera(Model.Id, userId, false, false);
+        _cameraUsers.Clear();
     }
 }

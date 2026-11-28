@@ -171,16 +171,8 @@ public partial class ActiveHybridSessionVM
         }
         if (_cameraStreamsByUser.ContainsKey(userId)) return;
         var stream = new ScreenStreamVM(userId, userId == _coordinatorSession.GetCurrentUser().Id,
-            ResolveDisplayedName(userId), _playbackService, (target, watched) =>
-            {
-                _hybridSession.SetCameraWatch(userId, watched);
-                target.IsWatched = watched;
-                if (!watched)
-                {
-                    if (target.IsExpanded) ToggleExpanded(target);
-                    target.Clear();
-                }
-            }, ToggleExpanded)
+            ResolveDisplayedName(userId), _playbackService, (target, watched) => SetCameraWatched(target, watched),
+            ToggleExpanded)
         {
             SourceType = MediaSourceType.Camera,
             AvatarUrl = ResolveAvatarUrl(userId),
@@ -192,6 +184,27 @@ public partial class ActiveHybridSessionVM
         ScreenStreams.Add(stream);
         UpdateCanExpand();
     });
+
+    /// <summary>Shows the camera of a user or hides it, from its tile or from a list of peers.</summary>
+    private void SetCameraWatched(ScreenStreamVM stream, bool watched)
+    {
+        _hybridSession.SetCameraWatch(stream.UserId, watched);
+        stream.IsWatched = watched;
+        if (watched) return;
+        if (stream.IsExpanded) ToggleExpanded(stream);
+        stream.Clear();
+    }
+
+    // Raised on the UI thread by a list of peers, for any session
+    private void OnCameraWatchRequested(int sessionId, int userId, bool watched)
+    {
+        if (sessionId != Model.Id) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!IsClosed && _cameraStreamsByUser.TryGetValue(userId, out var stream) && stream.IsWatched != watched)
+                SetCameraWatched(stream, watched);
+        });
+    }
 
     private void RemoveCameraStream(int userId)
     {

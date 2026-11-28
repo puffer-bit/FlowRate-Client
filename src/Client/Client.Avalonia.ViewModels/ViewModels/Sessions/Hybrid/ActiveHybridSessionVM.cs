@@ -209,6 +209,8 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             .Add(() => hybridSession.MutedSpeakingChanged += OnMutedSpeakingChanged,
                 () => hybridSession.MutedSpeakingChanged -= OnMutedSpeakingChanged)
             .Add(() => _screenWatch.Requested += OnScreenWatchRequested, () => _screenWatch.Requested -= OnScreenWatchRequested)
+            .Add(() => _screenWatch.CameraRequested += OnCameraWatchRequested,
+                () => _screenWatch.CameraRequested -= OnCameraWatchRequested)
             .Add(() => _playbackService.Changed += OnPlaybackChanged, () => _playbackService.Changed -= OnPlaybackChanged)
             .Add(() => coordinatorSession.HybridSessionReconfigured += OnSessionReconfigured,
                 () => coordinatorSession.HybridSessionReconfigured -= OnSessionReconfigured);

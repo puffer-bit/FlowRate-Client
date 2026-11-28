@@ -112,6 +112,29 @@ public class PeerVM : ReactiveObject
     public bool CanWatchScreen => IsSharingScreen && IsInEnteredSession;
 
     /// <summary>
+    /// The user has the camera on. Known only in the session we are in, like the camera itself.
+    /// </summary>
+    public bool IsCameraOn
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(CanWatchCamera));
+        }
+    }
+
+    /// <summary>We show the camera of the user in the session.</summary>
+    public bool IsWatchingCamera
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The camera can be shown or hidden from here: it is on in the session we are in.</summary>
+    public bool CanWatchCamera => IsCameraOn && IsInEnteredSession;
+
+    /// <summary>
     /// The peer belongs to the session we are in.
     /// </summary>
     public bool IsInEnteredSession
@@ -122,6 +145,7 @@ public class PeerVM : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(SelfSession));
             this.RaisePropertyChanged(nameof(CanWatchScreen));
+            this.RaisePropertyChanged(nameof(CanWatchCamera));
             this.RaisePropertyChanged(nameof(CanPoke));
             this.RaisePropertyChanged(nameof(CanShowConnectionStats));
             this.RaisePropertyChanged(nameof(ConnectionStats));
@@ -284,6 +308,18 @@ public class PeerVM : ReactiveObject
     {
         if (CanWatchScreen)
             _toggleScreenWatch(this);
+    }
+
+    /// <summary>Asks the session we are in to show the camera of the user or to hide it.</summary>
+    public Action<PeerVM, bool>? CameraWatchAction { get; init; }
+
+    /// <summary>
+    /// Shows the camera of the user, or hides it.
+    /// </summary>
+    public void ToggleCameraWatch()
+    {
+        if (CanWatchCamera)
+            CameraWatchAction?.Invoke(this, !IsWatchingCamera);
     }
 
     /// <summary>
@@ -506,6 +542,8 @@ public class PeerVM : ReactiveObject
             _hasMicrophoneState = IsVoiceForbidden;
             IsSpeaking = false;
             IsWatchingScreen = false;
+            IsCameraOn = false;
+            IsWatchingCamera = false;
             UpdateMicrophoneMuted(true, isConfirmed: false);
             UpdateSoundMuted(false);
             UpdateAfk(false, null);

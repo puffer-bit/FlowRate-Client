@@ -232,8 +232,10 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
             OpenDirectChatCommand = OpenDirectChatCommand,
             IsInEnteredSession = IsEntered,
             IsWatchingScreen = _screenWatch.IsWatching(Model.Id, peerModel.UserId),
+            CameraWatchAction = (peer, isWatching) => _screenWatch.RequestCamera(Model.Id, peer.PeerData.UserId, isWatching),
             GetConnectionStats = () => _peerStats.Get(Model.Id, peerModel.UserId)
         };
+        (added.IsCameraOn, added.IsWatchingCamera) = _screenWatch.GetCamera(Model.Id, peerModel.UserId);
         added.SetSessionControls(_sessionControls);
         ApplyAccess(added);
         Peers.Insert(SortedIndexOf(added), added);
@@ -476,6 +478,14 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
 
         if (peer != null)
             peer.IsWatchingScreen = isWatching;
+    }
+
+    public void UpdateCamera(int userId)
+    {
+        var peer = Peers.FirstOrDefault(p => p.PeerData.UserId == userId && !p.IsLeaving);
+
+        if (peer != null)
+            (peer.IsCameraOn, peer.IsWatchingCamera) = _screenWatch.GetCamera(Model.Id, userId);
     }
 
     public void UpdatePeerScreenShare(int userId, bool isActive)

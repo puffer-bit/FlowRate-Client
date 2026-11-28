@@ -2256,6 +2256,8 @@
   "camera.front": "Front camera",
   "camera.back": "Back camera",
   "camera.switch": "Switch camera",
+  "camera.watch": "Show camera",
+  "camera.stopWatching": "Hide camera",
   "broadcast.toggle": "Toggle broadcast",
   "broadcast.choose": "Choose what to broadcast",
   "broadcast.screen.start": "Share screen",

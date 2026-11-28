@@ -145,6 +145,10 @@ public partial class SessionsListVM
     private void OnScreenWatchChanged(int sessionId, int userId, bool isWatching) =>
         PostToHybrid(sessionId, session => session.UpdateScreenWatch(userId, isWatching));
 
+    // Raised on any thread by the session we are in
+    private void OnCameraChanged(int sessionId, int userId) =>
+        PostToHybrid(sessionId, session => session.UpdateCamera(userId));
+
     private void UpdatePeerStatus(PeerStateChangedEvent notification) =>
         PostToHybrid(notification.SessionId, session => session.UpdatePeerStatus(notification.UserId, notification.State));
 

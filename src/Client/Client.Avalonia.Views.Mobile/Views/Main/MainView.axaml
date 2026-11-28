@@ -473,6 +473,28 @@
                         </menus:MenuItemButton.IsVisible>
                     </menus:MenuItemButton>
 
+                    <!-- The camera of the user, ours as well, shown and hidden the same way -->
+                    <menus:MenuItemButton Icon="{StaticResource EyeIcon}" Content="{l:Text camera.watch}"
+                                          Command="{Binding ToggleCameraWatch}"
+                                          Click="OnPeerMenuClick">
+                        <menus:MenuItemButton.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="CanWatchCamera"/>
+                                <Binding Path="!IsWatchingCamera"/>
+                            </MultiBinding>
+                        </menus:MenuItemButton.IsVisible>
+                    </menus:MenuItemButton>
+                    <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text camera.stopWatching}"
+                                          Command="{Binding ToggleCameraWatch}"
+                                          Click="OnPeerMenuClick">
+                        <menus:MenuItemButton.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="CanWatchCamera"/>
+                                <Binding Path="IsWatchingCamera"/>
+                            </MultiBinding>
+                        </menus:MenuItemButton.IsVisible>
+                    </menus:MenuItemButton>
+
                     <StackPanel Spacing="2" IsVisible="{Binding SelfSession, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
                                               Command="{Binding SelfSession.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"

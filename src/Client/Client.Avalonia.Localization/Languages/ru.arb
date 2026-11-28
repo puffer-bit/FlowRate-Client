@@ -1683,6 +1683,8 @@
   "camera.front": "Фронтальная камера",
   "camera.back": "Основная камера",
   "camera.switch": "Сменить камеру",
+  "camera.watch": "Смотреть камеру",
+  "camera.stopWatching": "Скрыть камеру",
   "broadcast.toggle": "Включить или выключить трансляцию",
   "broadcast.choose": "Выбрать источник трансляции",
   "broadcast.screen.start": "Транслировать экран",

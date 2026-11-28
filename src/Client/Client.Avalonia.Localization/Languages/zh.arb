@@ -1590,6 +1590,8 @@
   "camera.front": "前置摄像头",
   "camera.back": "后置摄像头",
   "camera.switch": "切换摄像头",
+  "camera.watch": "查看摄像头",
+  "camera.stopWatching": "隐藏摄像头",
   "broadcast.toggle": "开启或停止直播",
   "broadcast.choose": "选择直播内容",
   "broadcast.screen.start": "共享屏幕",

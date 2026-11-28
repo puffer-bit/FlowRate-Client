@@ -1038,6 +1038,7 @@ public partial class HybridSession : IHybridSession
         transport.Dispose();
         ClearSpeaking();
         ClearWatchedScreens();
+        ForgetCameras();
         LogClosed(Model.Id);
     }
 }
