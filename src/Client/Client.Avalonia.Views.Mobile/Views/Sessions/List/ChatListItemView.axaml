@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
              xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
@@ -24,7 +25,11 @@
                 </Panel>
 
                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                    <TextBlock Classes="sessionName" FontSize="16" Classes.unread="{Binding HasUnread}" Text="{Binding DisplayName}"/>
+                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                        <TextBlock Classes="sessionName" FontSize="16" Classes.unread="{Binding HasUnread}" Text="{Binding DisplayName}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding PeerKind}"/>
+                    </Grid>
                     <TextBlock Text="{Binding LastMessagePreview}" IsVisible="{Binding ShowsLastMessagePreview}" FontSize="12"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
                     <!-- What was typed and not sent takes the place of the last message -->

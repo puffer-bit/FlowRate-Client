@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:icons="clr-namespace:Client.Avalonia.Icons;assembly=Client.Avalonia.Assets"
              xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
@@ -216,11 +217,14 @@
             </Button>
 
             <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2" Tapped="OnChatTitleTapped">
-                <TextBlock Text="{Binding StatusBar.Name}"
-                           FontSize="16"
-                           FontWeight="SemiBold"
-                           TextTrimming="CharacterEllipsis"
-                           TextWrapping="NoWrap"/>
+                <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                    <TextBlock Text="{Binding StatusBar.Name}"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               TextWrapping="NoWrap"/>
+                    <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding StatusBar.PeerKind}"/>
+                </Grid>
 
                 <!-- A grid, not a horizontal stack panel, so a long description is trimmed -->
                 <Grid ColumnDefinitions="Auto, *">
@@ -395,8 +399,11 @@
                                                                 AvatarUrl="{Binding AvatarUrl}"
                                                                 Status="{Binding Status}"
                                                                 IsMobile="{Binding IsMobile}"/>
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="15"
-                                                       Text="{Binding DisplayName}"/>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                                <TextBlock VerticalAlignment="Center" FontSize="15"
+                                                           Text="{Binding DisplayName}"/>
+                                                <indicators:UserKindBadge Kind="{Binding Kind}"/>
+                                            </StackPanel>
                                             <TextBlock Grid.Column="2" Classes="mention-hint" VerticalAlignment="Center"
                                                        IsVisible="{Binding HasHint}" Text="{Binding Hint}"/>
                                         </Grid>

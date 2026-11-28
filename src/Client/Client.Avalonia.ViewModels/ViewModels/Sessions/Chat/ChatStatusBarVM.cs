@@ -104,6 +104,8 @@ public class ChatStatusBarVM : ReactiveObject, IDisposable
     public string? AvatarUrl => IsDirect ? _peer?.AvatarUrl : _session.AvatarUrl;
     public Shared.Enums.User.UserStatus? PeerStatus => _peer?.Status;
     public bool PeerIsMobile => _peer?.IsMobile == true;
+    /// <summary>Whether the other member of a direct chat is a person or a bot; a person for groups.</summary>
+    public Shared.Enums.User.UserKind PeerKind => IsDirect ? _peer?.Kind ?? default : default;
 
     public void ApplyPeer(UserModel peer)
     {
@@ -112,6 +114,7 @@ public class ChatStatusBarVM : ReactiveObject, IDisposable
         this.RaisePropertyChanged(nameof(AvatarUrl));
         this.RaisePropertyChanged(nameof(PeerStatus));
         this.RaisePropertyChanged(nameof(PeerIsMobile));
+        this.RaisePropertyChanged(nameof(PeerKind));
     }
     public ChatViewersVM? Viewers
     {
@@ -211,6 +214,7 @@ public class ChatStatusBarVM : ReactiveObject, IDisposable
         _session = session;
         this.RaisePropertyChanged(nameof(Name));
         this.RaisePropertyChanged(nameof(AvatarUrl));
+        this.RaisePropertyChanged(nameof(PeerKind));
         UpdateTexts();
     }
 

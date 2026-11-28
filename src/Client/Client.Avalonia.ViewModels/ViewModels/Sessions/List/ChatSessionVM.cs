@@ -40,6 +40,8 @@ public class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
     public string? AvatarUrl { get; set { this.RaiseAndSetIfChanged(ref field, value); } }
     public Shared.Enums.User.UserStatus? PeerStatus { get; set { this.RaiseAndSetIfChanged(ref field, value); } }
     public bool PeerIsMobile { get; set { this.RaiseAndSetIfChanged(ref field, value); } }
+    /// <summary>Whether the other member of a direct chat is a person or a bot; a person for groups.</summary>
+    public Shared.Enums.User.UserKind PeerKind { get; set { this.RaiseAndSetIfChanged(ref field, value); } }
     public string DisplayName { get; set { this.RaiseAndSetIfChanged(ref field, value); } } = string.Empty;
     public ReactiveCommand<RxVoid, RxVoid>? EditGroupCommand { get; set; }
     public ReactiveCommand<RxVoid, RxVoid>? LeaveGroupCommand { get; set; }

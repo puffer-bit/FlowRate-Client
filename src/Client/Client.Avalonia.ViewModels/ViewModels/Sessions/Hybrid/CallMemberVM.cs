@@ -28,8 +28,11 @@ public sealed class CallMemberVM : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(DisplayedName));
+            this.RaisePropertyChanged(nameof(Kind));
         }
     }
+
+    public Shared.Enums.User.UserKind Kind => UserData?.Kind ?? Shared.Enums.User.UserKind.User;
 
     public string DisplayedName => UserData?.DisplayName ?? UserData?.Username ?? Strings.Get("calls.peer");
 

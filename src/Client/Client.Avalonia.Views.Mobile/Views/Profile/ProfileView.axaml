@@ -101,9 +101,12 @@
                     </avatars:UserAvatar>
 
                     <StackPanel Spacing="2" Margin="0,4,0,0" IsVisible="{Binding !IsEditing}">
-                        <SelectableTextBlock FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
-                                             TextAlignment="Center" Text="{Binding Username}"/>
-                        <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="24" HorizontalAlignment="Center"/>
+                        <!-- The robot of a bot stands right after the name -->
+                        <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center">
+                            <SelectableTextBlock FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                 TextAlignment="Center" Text="{Binding Username}"/>
+                            <indicators:UserKindBadge Grid.Column="1" Kind="{Binding Kind}" IconSize="24" Margin="6,0,0,0"/>
+                        </Grid>
                         <TextBlock Classes="hint" FontSize="14" TextAlignment="Center" Text="{Binding StatusText}"/>
                     </StackPanel>
 

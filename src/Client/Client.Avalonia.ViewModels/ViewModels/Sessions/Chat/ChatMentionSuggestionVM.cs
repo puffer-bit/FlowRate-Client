@@ -25,6 +25,7 @@ public class ChatMentionSuggestionVM : ReactiveObject
         }
     }
     public int? UserId { get; init; }
+    public UserKind Kind { get; init; }
     public string? AvatarUrl
     {
         get;

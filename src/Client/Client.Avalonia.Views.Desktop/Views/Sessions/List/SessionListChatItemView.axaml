@@ -3,6 +3,7 @@
         xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
         xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -208,11 +209,14 @@
                                       StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
                             </StackPanel>
                         </Button>
-                        <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="1" Classes="sessionName" Text="{Binding DisplayName}"
-                                              Classes.unread="{Binding HasUnread}"
-                                              Classes.entered="{Binding IsEntered}"
-                                              Classes.callActive="{Binding HasActiveCall}"
-                                              ToolTip.Tip="{Binding DisplayName}"/>
+                        <Grid Grid.Column="1" ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                            <text:MarqueeTextBlock Pause="0:0:0" Classes="sessionName" Text="{Binding DisplayName}"
+                                                  Classes.unread="{Binding HasUnread}"
+                                                  Classes.entered="{Binding IsEntered}"
+                                                  Classes.callActive="{Binding HasActiveCall}"
+                                                  ToolTip.Tip="{Binding DisplayName}"/>
+                            <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" IconSize="16" Kind="{Binding PeerKind}"/>
+                        </Grid>
                     </Grid>
                     <TextBlock Text="{Binding LastMessagePreview}" IsVisible="{Binding ShowsLastMessagePreview}"
                                Classes="sessionPreview" FontSize="12" TextTrimming="CharacterEllipsis"/>

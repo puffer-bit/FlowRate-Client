@@ -3,6 +3,7 @@
              xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              x:DataType="chatVm:ChatMentionPickerVM"
              x:Class="Client.Views.Sessions.Chat.ChatMentionSuggestions">
@@ -21,8 +22,11 @@
                                                         AvatarUrl="{Binding AvatarUrl}"
                                                         Status="{Binding Status}"
                                                         IsMobile="{Binding IsMobile}"/>
-                                    <TextBlock Grid.Column="1" VerticalAlignment="Center"
-                                               Text="{Binding DisplayName}"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                        <TextBlock VerticalAlignment="Center"
+                                                   Text="{Binding DisplayName}"/>
+                                        <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="16"/>
+                                    </StackPanel>
                                     <TextBlock Grid.Column="2" Classes="mention-hint" VerticalAlignment="Center"
                                                IsVisible="{Binding HasHint}" Text="{Binding Hint}"/>
                                 </Grid>

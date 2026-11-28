@@ -126,6 +126,7 @@ public partial class SessionsListVM
         chat.AvatarUrl = other.AvatarUrl;
         chat.PeerStatus = other.Status;
         chat.PeerIsMobile = other.IsMobile;
+        chat.PeerKind = other.Kind;
     }
 
     // Unmutes a muted chat, mutes another one until the user turns its notifications on
