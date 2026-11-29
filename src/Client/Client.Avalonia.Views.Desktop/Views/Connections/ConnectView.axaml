@@ -16,7 +16,7 @@
         mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="440"
         x:Class="Client.Views.Connections.ConnectView"
         x:DataType="connectVm:ConnectWindowVM"
-        Background="{DynamicResource GeneralBrush}"
+        Background="{DynamicResource BackgroundBrush}"
         MaxWidth="420"
         HorizontalAlignment="Stretch">
 
@@ -182,7 +182,7 @@
         </StackPanel>
 
         <!-- The code this device shows while another device of the account is to approve it -->
-        <Border Grid.Row="2" Background="{DynamicResource GeneralBrush}" IsVisible="{Binding IsDeviceLinkCodeShown}">
+        <Border Grid.Row="2" Background="{DynamicResource BackgroundBrush}" IsVisible="{Binding IsDeviceLinkCodeShown}">
             <StackPanel Margin="{StaticResource DialogBodyMargin}" Spacing="12" HorizontalAlignment="Center"
                         VerticalAlignment="Center">
                 <TextBlock Classes="fieldLabel" HorizontalAlignment="Center" Text="{l:Text connect.link.title}"/>

@@ -11,7 +11,7 @@
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              x:Class="Client.Mobile.Views.Sessions.List.SessionsView"
              x:DataType="mainVm:MainWindowVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- Rows tall enough for a finger; the desktop list keeps its 36 -->

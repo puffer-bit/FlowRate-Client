@@ -18,7 +18,7 @@
         d:DataContext="{d:DesignInstance Type=settingsVm:SettingsWindowVM, IsDesignTimeCreatable=True}"
         MaxWidth="1000"
         MaxHeight="900"
-        Background="{DynamicResource GeneralBrush}">
+        Background="{DynamicResource BackgroundBrush}">
     
     <UserControl.DataTemplates>
         <DataTemplate DataType="pagesVm:AccountingControlVM">

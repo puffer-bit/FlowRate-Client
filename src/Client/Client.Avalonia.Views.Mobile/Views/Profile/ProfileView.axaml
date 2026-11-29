@@ -9,7 +9,7 @@
              x:Class="Client.Mobile.Views.Profile.ProfileView"
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              x:DataType="profileVm:UserProfileWindowVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- Buttons and the fields tall enough for a finger -->
@@ -81,7 +81,7 @@
                        Text="{l:Text main.profile.title}"/>
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <ScrollViewer x:Name="ContentScroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="16,20,16,28" Spacing="14">

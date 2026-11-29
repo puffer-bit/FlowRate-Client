@@ -6,7 +6,7 @@
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Views.Sessions.Chat.ChatPinnedMessagesPanel"
              x:DataType="chatVm:ActiveChatSessionVM">
-    <Border Background="{DynamicResource GeneralBrush}" Padding="8,8,8,6">
+    <Border Background="{DynamicResource BackgroundBrush}" Padding="8,8,8,6">
         <Grid RowDefinitions="Auto,*" RowSpacing="6">
             <StackPanel Spacing="4">
                 <Grid ColumnDefinitions="14,*" ColumnSpacing="6" Margin="6,0"

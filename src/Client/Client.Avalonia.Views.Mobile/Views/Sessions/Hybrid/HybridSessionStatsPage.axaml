@@ -5,7 +5,7 @@
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              x:Class="Client.Mobile.Views.Sessions.Hybrid.HybridSessionStatsPage"
              x:DataType="hybridVm:HybridSessionStatusBarVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <Style Selector="TextBlock.caption">
@@ -59,7 +59,7 @@
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
         </Grid>
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="20" Margin="16,20" x:DataType="hybridVm:HybridSessionStatsVM"
                         DataContext="{Binding $parent[UserControl].((hybridVm:HybridSessionStatusBarVM)DataContext).Stats}">
@@ -93,7 +93,7 @@
                 <StackPanel Spacing="4">
                     <TextBlock Text="{l:Text hybrid.stats.pingGraph}" Classes="caption"/>
                     <indicators:LineChart Values="{Binding RoundTripHistory}"
-                                          Stroke="{DynamicResource ButtonMainBrush}"
+                                          Stroke="{DynamicResource AccentBrush}"
                                           MinimumMaximum="100" Unit="ms"/>
                 </StackPanel>
 
@@ -101,14 +101,14 @@
                     <StackPanel Spacing="6">
                         <TextBlock Text="{l:Text hybrid.stats.lossGraph}" Classes="caption"/>
                         <WrapPanel Orientation="Horizontal">
-                            <Ellipse Classes="legend" Margin="0,0,4,0" Fill="{DynamicResource ButtonMainBrush}"/>
+                            <Ellipse Classes="legend" Margin="0,0,4,0" Fill="{DynamicResource AccentBrush}"/>
                             <TextBlock Text="{l:Text hybrid.stats.lossIn}" Classes="caption"/>
                             <Ellipse Classes="legend" Margin="6,0,0,0" Fill="{DynamicResource WarningBrush}"/>
                             <TextBlock Text="{l:Text hybrid.stats.lossOut}" Classes="caption"/>
                         </WrapPanel>
                     </StackPanel>
                     <indicators:LineChart Values="{Binding InboundLossHistory}"
-                                          Stroke="{DynamicResource ButtonMainBrush}"
+                                          Stroke="{DynamicResource AccentBrush}"
                                           SecondaryValues="{Binding OutboundLossHistory}"
                                           SecondaryStroke="{DynamicResource WarningBrush}"
                                           MinimumMaximum="5" Unit="%"/>

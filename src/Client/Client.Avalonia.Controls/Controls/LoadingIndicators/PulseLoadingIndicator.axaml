@@ -7,7 +7,7 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Client.Avalonia.Controls.LoadingIndicators.PulseLoadingIndicator"
              ClipToBounds="False"
-             Color="{DynamicResource ButtonMainBrush}">
+             Color="{DynamicResource AccentBrush}">
     
     <Grid ClipToBounds="False">
         <Ellipse Name="GlowRing"

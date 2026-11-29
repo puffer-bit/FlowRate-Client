@@ -13,7 +13,7 @@
         mc:Ignorable="d" d:DesignWidth="440" d:DesignHeight="520"
         x:Class="Client.Views.Sessions.Create.CreateSessionView"
         x:DataType="createVm:CreateSessionWindowVM"
-        Background="{DynamicResource GeneralBrush}"
+        Background="{DynamicResource BackgroundBrush}"
         MaxWidth="500"
         HorizontalAlignment="Stretch"
         MaxHeight="760">
@@ -185,7 +185,7 @@
                     <TextBox x:Name="MemberSearchInput" PlaceholderText="{l:Text privateChats.search}"
                              Text="{Binding SearchQuery}" MinHeight="38"/>
                     <Border BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource SurfaceCornerRadius}"
-                            Background="{DynamicResource DarkBackgroundBrush}" ClipToBounds="True">
+                            Background="{DynamicResource SurfaceRaisedBrush}" ClipToBounds="True">
                         <Grid MinHeight="200">
                             <ScrollViewer MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
                                 <ItemsControl ItemsSource="{Binding SearchResults}">

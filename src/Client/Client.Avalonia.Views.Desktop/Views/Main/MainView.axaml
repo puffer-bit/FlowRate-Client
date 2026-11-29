@@ -67,7 +67,7 @@
 
             <!-- Higher Grid -->
             <!-- The same height as the chat header next to it -->
-            <Grid Grid.Row="0" Background="{DynamicResource GeneralBrush}" Height="56">
+            <Grid Grid.Row="0" Background="{DynamicResource BackgroundBrush}" Height="56">
                 <ContentControl Grid.Row="0" x:Name="ServerTitleControl"
                                 Margin="4"
                                 HorizontalAlignment="Stretch"
@@ -77,7 +77,7 @@
             </Grid>
             
             <!-- Center Grid -->
-            <Grid Grid.Row="2" Background="{DynamicResource GeneralBrush}">
+            <Grid Grid.Row="2" Background="{DynamicResource BackgroundBrush}">
                 
                 <ContentControl x:Name="SessionListControl"
                                 Margin="4"
@@ -94,7 +94,7 @@
             
             <!-- Lower Grid -->
             <!-- The same 8px side gutter as the hybrid session panel above, so the avatar lines up with its icon -->
-            <Grid Grid.Row="5" Background="{DynamicResource GeneralBrush}"
+            <Grid Grid.Row="5" Background="{DynamicResource BackgroundBrush}"
                   ColumnDefinitions="*,Auto" ColumnSpacing="4" IsVisible="{Binding MenuVisibility}">
                 <Grid.Styles>
                     <Style Selector="Button.sidePanelIcon">

@@ -88,8 +88,10 @@ public class ExperimentalControlVM : ReactiveObject, ISettingVM, IDisposable
         // Open chats follow at once
         this.WatchProperty(nameof(IsBubbleLayout), vm => vm.IsBubbleLayout)
             .Where(_ => _isLoaded)
-            .Select(value => Observable.FromAsync(() => _appearanceService.UpdateChatMessageLayoutAsync(
-                value ? ChatMessageLayout.Bubbles : ChatMessageLayout.List)))
+            .Select(value => Observable.FromAsync(() => _appearanceService.UpdateAsync(settings => settings with
+            {
+                ChatMessageLayout = value ? ChatMessageLayout.Bubbles : ChatMessageLayout.List
+            })))
             .Concat()
             .Subscribe();
 
@@ -104,16 +106,15 @@ public class ExperimentalControlVM : ReactiveObject, ISettingVM, IDisposable
 
     private async Task LoadAsync()
     {
-        IsExperimentalEnabled = await _appearanceService.GetIsExperimentalEnabledAsync();
-        IsBubbleLayout = await _appearanceService.GetChatMessageLayoutAsync() == ChatMessageLayout.Bubbles;
+        var settings = await _appearanceService.GetAsync();
+        IsExperimentalEnabled = settings.IsExperimentalEnabled;
+        IsBubbleLayout = settings.ChatMessageLayout == ChatMessageLayout.Bubbles;
         _isLoaded = true;
     }
 
-    private async Task ChangeAsync(bool isEnabled)
-    {
-        ExperimentalFeatures.Apply(isEnabled, ExperimentalFeatures.UseCustomTitleBar);
-        await _appearanceService.UpdateIsExperimentalEnabledAsync(isEnabled);
-    }
+    // Applied by the appearance applier, as every change of the settings
+    private Task ChangeAsync(bool isEnabled) =>
+        _appearanceService.UpdateAsync(settings => settings with { IsExperimentalEnabled = isEnabled });
 
     public async Task ResetAllAsync()
     {
@@ -123,7 +124,10 @@ public class ExperimentalControlVM : ReactiveObject, ISettingVM, IDisposable
         IsBubbleLayout = false;
         _isLoaded = true;
 
-        await ChangeAsync(false);
-        await _appearanceService.UpdateChatMessageLayoutAsync(ChatMessageLayout.List);
+        await _appearanceService.UpdateAsync(settings => settings with
+        {
+            IsExperimentalEnabled = false,
+            ChatMessageLayout = ChatMessageLayout.List
+        });
     }
 }

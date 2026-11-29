@@ -8,7 +8,7 @@
              xmlns:createVm="clr-namespace:Client.ViewModels.Sessions.Create;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Mobile.Views.Sessions.Create.CreateSessionView"
              x:DataType="createVm:CreateSessionWindowVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- Session type cards: a selectable tile with an icon, a title and a short description -->
@@ -63,7 +63,7 @@
                        Text="{Binding DialogTitle}"/>
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="20,16,20,24" Spacing="18">
@@ -184,7 +184,7 @@
                         <TextBox x:Name="MemberSearchInput" PlaceholderText="{l:Text privateChats.search}"
                                  Text="{Binding SearchQuery}" MinHeight="44"/>
                         <Border BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" CornerRadius="8"
-                                Background="{DynamicResource DarkBackgroundBrush}" ClipToBounds="True">
+                                Background="{DynamicResource SurfaceRaisedBrush}" ClipToBounds="True">
                             <Grid MinHeight="200">
                                 <ScrollViewer MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
                                     <ItemsControl ItemsSource="{Binding SearchResults}">

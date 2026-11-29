@@ -9,7 +9,7 @@
              anim:Presence.Appear="Fade" anim:Presence.Leave="Fade" anim:Presence.Duration="Short"
              IsVisible="False">
     <Border Padding="6,3" Margin="4" CornerRadius="6"
-            Background="{DynamicResource ColorOverlayMedium}">
+            Background="{DynamicResource ColorOverlaySubtle}">
         <StackPanel Spacing="0">
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
                 <TextBlock x:Name="FileNameText" FontSize="11" VerticalAlignment="Center"

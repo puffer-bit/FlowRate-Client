@@ -7,17 +7,17 @@
     </Design.PreviewWith>
     
     <Style Selector="Button">
-        <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="10 6"/>
     </Style>
 
     <Style Selector="Button:pointerover">
-        <Setter Property="Background" Value="{DynamicResource ButtonHoveredBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
     </Style>
 
     <Style Selector="Button:pressed">
-        <Setter Property="Background" Value="{DynamicResource ButtonHoveredPressedBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
     </Style>
 
 </Styles>

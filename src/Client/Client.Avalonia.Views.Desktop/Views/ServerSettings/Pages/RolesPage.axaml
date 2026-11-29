@@ -43,7 +43,7 @@
             <Setter Property="VerticalContentAlignment" Value="Stretch"/>
         </Style>
         <Style Selector="Button.swatch.selected">
-            <Setter Property="BorderBrush" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.permissionDescription">
             <Setter Property="FontSize" Value="12"/>

@@ -155,7 +155,7 @@ public sealed class ChatViewersVM : ReactiveObject, IDisposable
         {
             var enabled = !GroupOnlineUsers;
             if (_appearance != null)
-                await _appearance.UpdateGroupOnlineChatUsersAsync(enabled);
+                await _appearance.UpdateAsync(settings => settings with { GroupOnlineChatUsers = enabled });
             if (!_disposed) GroupOnlineUsers = enabled;
         }, this.WatchProperty(nameof(IsLoading), vm => !vm.IsLoading));
         _unbanUser = unbanUser;
@@ -243,7 +243,7 @@ public sealed class ChatViewersVM : ReactiveObject, IDisposable
         UpdateTexts();
         if (_appearance != null)
         {
-            var groupOnlineUsers = await _appearance.GetGroupOnlineChatUsersAsync();
+            var groupOnlineUsers = (await _appearance.GetAsync()).GroupOnlineChatUsers;
             await UiThread.RunAsync(() =>
             {
                 if (_open && !_disposed && _subscriptionId == subscriptionId)

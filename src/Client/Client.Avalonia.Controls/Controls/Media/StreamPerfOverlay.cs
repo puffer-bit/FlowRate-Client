@@ -581,7 +581,7 @@ public sealed class StreamPerfOverlay : Control
         if (lines.Count == 0)
             return;
 
-        var background = Brush("GeneralBrush") is ISolidColorBrush solid
+        var background = Brush("BackgroundBrush") is ISolidColorBrush solid
             ? new SolidColorBrush(solid.Color, 0.86)
             : (IBrush)Brushes.Black;
         context.DrawRectangle(background, null, new Rect(Bounds.Size), 4, 4);

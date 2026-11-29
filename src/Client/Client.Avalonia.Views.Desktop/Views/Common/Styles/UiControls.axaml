@@ -94,7 +94,7 @@
         <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="36"/>
         <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
-        <Setter Property="Background" Value="{DynamicResource BackgroundGeneralBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
     </Style>
     <Style Selector="dialogs|DialogHeader.compact /template/ Image#Icon">
         <Setter Property="Width" Value="22"/>
@@ -125,7 +125,7 @@
         <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
     </Style>
     <Style Selector="Border.dialogSeparator">
-        <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
         <Setter Property="Height" Value="1"/>
     </Style>
     <Style Selector="Grid.dialogFooter">
@@ -168,10 +168,10 @@
         <Setter Property="Width" Value="{StaticResource NavigationIconSize}"/>
     </Style>
     <Style Selector="TextBox#SearchBox">
-        <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
     </Style>
     <Style Selector="TextBox#SearchBox:pointerover /template/ Border#PART_BorderElement, TextBox#SearchBox:focus /template/ Border#PART_BorderElement">
-        <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
     </Style>
     <Style Selector="Button#CompactSearchButton"><Setter Property="IsVisible" Value="False"/></Style>
     <Style Selector="Grid.settingsFrame.collapsedNavigation TextBox#SearchBox"><Setter Property="IsVisible" Value="False"/></Style>

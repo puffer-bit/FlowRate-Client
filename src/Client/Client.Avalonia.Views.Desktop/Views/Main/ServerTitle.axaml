@@ -78,7 +78,7 @@
 
                 <!-- Takes the place the avatar has in the user card -->
                 <Border Grid.Column="0" Width="32" Height="32" CornerRadius="{StaticResource SurfaceCornerRadius}"
-                        Background="{DynamicResource DarkBackgroundBrush}"
+                        Background="{DynamicResource SurfaceRaisedBrush}"
                         VerticalAlignment="Center">
                     <Panel>
                         <Image Width="18" Height="18" Source="{StaticResource ServerIcon}"

@@ -21,7 +21,7 @@
     <Border Classes="hybridPanel" Margin="0,1,0,0" Padding="8,8,8,8"
             x:DataType="sessionsVm:OpenedSessions"
             DataContext="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext).OpenedSessions}"
-            Background="{DynamicResource GeneralBrush}"
+            Background="{DynamicResource BackgroundBrush}"
             anim:Presence.Appear="Unfold"
             anim:Presence.Leave="Fold"
             anim:Presence.IsLeaving="{Binding IsHybridPanelLeaving, FallbackValue=False}"
@@ -38,7 +38,7 @@
                 <Setter Property="HorizontalAlignment" Value="Stretch"/>
                 <Setter Property="HorizontalContentAlignment" Value="Center"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
-                <Setter Property="Background" Value="{DynamicResource BackgroundGeneralBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                 <Setter Property="BorderThickness" Value="0"/>
             </Style>
             <Style Selector="Button.hybridAction /template/ ContentPresenter">
@@ -56,7 +56,7 @@
                 <Setter Property="Background" Value="{DynamicResource AfkActiveBackgroundBrush}"/>
             </Style>
             <Style Selector="Button.hybridAction.leave:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource ColorDangerBase}"/>
+                <Setter Property="Background" Value="{DynamicResource ColorDanger}"/>
             </Style>
             <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
             <Style Selector="Button.hybridAction.mutedSpeech /template/ ContentPresenter">

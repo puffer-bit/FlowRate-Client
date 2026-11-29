@@ -1,32 +1,38 @@
+using System;
+using Client.Core.Settings;
 using Client.Core.Settings.Themes;
 
 namespace Client.Services;
 
 /// <summary>
-/// Service for managing application theming and styling
+/// Draws the application in the theme, animations and size of the appearance settings.
 /// </summary>
 public interface IThemeService
 {
     /// <summary>
-    /// Apply built-in theme preset to the whole application
+    /// Whether the operating system is in its dark mode; dark when it does not tell.
     /// </summary>
-    /// <param name="themeType">Dark, Light or System (Custom is not supported yet)</param>
-    void ApplyTheme(ThemeType themeType);
+    bool IsSystemDark { get; }
 
     /// <summary>
-    /// Replace colors of both themes with the ones the user has chosen, at once and in every open window
+    /// The operating system switched between its dark and light mode. Raised on the UI thread.
     /// </summary>
-    /// <param name="colors">Chosen colors; a color that is not set goes back to the one of the theme</param>
+    event Action? SystemThemeChanged;
+
+    /// <summary>
+    /// Shows the theme the settings choose, at once and in every open window. Nothing happens when it is
+    /// already shown.
+    /// </summary>
     /// <param name="isAnimated">
-    /// Whether the windows blend into the new colors. Not for a color that is being dragged in a picker:
-    /// it changes step by step anyway, and the blend would trail behind the pointer
+    /// Whether the windows blend into the new colors. Not for a color that is being dragged in a picker: it changes
+    /// step by step anyway, and the blend would trail behind the pointer
     /// </param>
-    void ApplyCustomColors(CustomColors colors, bool isAnimated = false);
+    void ApplyTheme(AppearanceSettings settings, bool isAnimated = false);
 
     /// <summary>
-    /// The colors the application shows for these choices: the chosen ones, and the ones of the theme for the rest
+    /// The theme the settings choose for the current mode of the operating system.
     /// </summary>
-    ThemeColors ResolveColors(CustomColors colors, ThemeType themeType);
+    ThemeDefinition ResolveTheme(AppearanceSettings settings);
 
     /// <summary>
     /// Switch the animations of the interface on or off and set their speed, at once and in every open window

@@ -53,7 +53,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Background="{DynamicResource GeneralBrush}" ColumnDefinitions="*, Auto" ColumnSpacing="12">
+    <Grid Background="{DynamicResource BackgroundBrush}" ColumnDefinitions="*, Auto" ColumnSpacing="12">
 
         <!-- The session and the state of its connection -->
         <Grid Grid.Column="0" ColumnDefinitions="Auto, *" ColumnSpacing="6" Margin="8,0,0,0">

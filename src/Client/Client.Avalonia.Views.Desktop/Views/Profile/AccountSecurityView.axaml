@@ -13,7 +13,7 @@
              mc:Ignorable="d" d:DesignWidth="480" d:DesignHeight="420"
              x:Class="Client.Views.Profile.AccountSecurityView"
              x:DataType="profileVm:AccountSecurityVM"
-             Background="{DynamicResource GeneralBrush}"
+             Background="{DynamicResource BackgroundBrush}"
              MaxWidth="560"
              HorizontalAlignment="Stretch">
 
@@ -58,7 +58,7 @@
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.row:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
 
@@ -74,7 +74,7 @@
         </Style>
         <Style Selector="Ellipse.kind-tint">
             <Setter Property="Opacity" Value="0.16"/>
-            <Setter Property="Fill" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Ellipse.kind-tint.success">
             <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
@@ -99,10 +99,10 @@
         <Style Selector="TextBlock.rowAction">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.accent">
-            <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.danger">
             <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>

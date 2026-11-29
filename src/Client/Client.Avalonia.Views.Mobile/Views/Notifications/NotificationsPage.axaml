@@ -8,7 +8,7 @@
              xmlns:notificationVm="clr-namespace:Client.ViewModels.Notifications;assembly=Client.Avalonia.ViewModels"
              x:DataType="notificationVm:NotificationCenterVM"
              x:Class="Client.Mobile.Views.Notifications.NotificationsPage"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <Style Selector="Border.entry">
@@ -69,7 +69,7 @@
             </Button>
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <emptyStates:EmptyState Grid.Row="2"
                                 anim:Presence.Appear="Rise"

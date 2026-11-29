@@ -14,7 +14,7 @@
              xmlns:media="clr-namespace:Client.Avalonia.Controls.Media;assembly=Client.Avalonia.Controls"
              x:Class="Client.Mobile.Views.Sessions.Hybrid.HybridSessionView"
              x:DataType="hybridVm:ActiveHybridSessionVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- Round buttons of the bar, sized for a finger -->
@@ -100,7 +100,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="hybridVm:ScreenStreamVM">
                             <Border Margin="0,4" CornerRadius="12" ClipToBounds="True"
-                                    Background="{DynamicResource DarkBackgroundBrush}"
+                                    Background="{DynamicResource SurfaceRaisedBrush}"
                                     anim:Presence.Appear="Fade"
                                     anim:Presence.Leave="Fade"
                                     anim:Presence.IsLeaving="{Binding IsLeaving}">
@@ -115,7 +115,7 @@
                                         <avatars:UserAvatar Grid.Column="0" Width="28" Height="28"
                                                             UserName="{Binding DisplayedName}"
                                                             AvatarUrl="{Binding AvatarUrl}"
-                                                            StatusBackground="{DynamicResource DarkBackgroundBrush}"
+                                                            StatusBackground="{DynamicResource SurfaceRaisedBrush}"
                                                             Badge="{Binding KindIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock FontSize="15" TextTrimming="CharacterEllipsis"

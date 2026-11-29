@@ -92,7 +92,7 @@
         <StackPanel Spacing="4">
             <TextBlock Text="{l:Text hybrid.stats.pingGraph}" Classes="caption"/>
             <indicators:LineChart Values="{Binding RoundTripHistory}"
-                                  Stroke="{DynamicResource ButtonMainBrush}"
+                                  Stroke="{DynamicResource AccentBrush}"
                                   MinimumMaximum="100" Unit="ms"/>
         </StackPanel>
 
@@ -100,14 +100,14 @@
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Grid.Column="0" Text="{l:Text hybrid.stats.lossGraph}" Classes="caption"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                    <Ellipse Classes="legend" Fill="{DynamicResource ButtonMainBrush}"/>
+                    <Ellipse Classes="legend" Fill="{DynamicResource AccentBrush}"/>
                     <TextBlock Text="{l:Text hybrid.stats.lossIn}" Classes="caption"/>
                     <Ellipse Classes="legend" Margin="6,0,0,0" Fill="{DynamicResource WarningBrush}"/>
                     <TextBlock Text="{l:Text hybrid.stats.lossOut}" Classes="caption"/>
                 </StackPanel>
             </Grid>
             <indicators:LineChart Values="{Binding InboundLossHistory}"
-                                  Stroke="{DynamicResource ButtonMainBrush}"
+                                  Stroke="{DynamicResource AccentBrush}"
                                   SecondaryValues="{Binding OutboundLossHistory}"
                                   SecondaryStroke="{DynamicResource WarningBrush}"
                                   MinimumMaximum="5" Unit="%"/>

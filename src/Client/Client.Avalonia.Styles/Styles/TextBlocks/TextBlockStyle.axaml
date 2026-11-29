@@ -25,7 +25,7 @@
     <Style Selector="TextBlock.fieldLabel">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource OverlayLightBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource OverlayStrongBrush}"/>
     </Style>
     <Style Selector="TextBlock.hint">
         <Setter Property="FontSize" Value="12"/>
@@ -42,7 +42,7 @@
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
     <Style Selector="TextBlock.chat-status.typing">
-        <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 

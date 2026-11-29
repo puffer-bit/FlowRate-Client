@@ -29,7 +29,7 @@
         <!-- Who we are connected to -->
         <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10" Margin="8,8,8,6">
             <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10"
-                    Background="{DynamicResource DarkBackgroundBrush}"
+                    Background="{DynamicResource SurfaceRaisedBrush}"
                     VerticalAlignment="Center">
                 <Image Width="22" Height="22" Source="{StaticResource ServerIcon}"/>
             </Border>

@@ -10,7 +10,7 @@
              xmlns:images="clr-namespace:Client.Avalonia.Controls.Images;assembly=Client.Avalonia.Controls"
              x:Class="Client.Mobile.Views.Connections.ConnectView"
              x:DataType="connectVm:ConnectWindowVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- Fields tall enough for a finger; the desktop form keeps its own height -->
@@ -35,7 +35,7 @@
                 <TextBlock Classes="hint" Text="{l:Text connect.subtitle}"/>
             </StackPanel>
 
-            <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
             <StackPanel Grid.Row="2" Margin="20,20" Spacing="20">
 

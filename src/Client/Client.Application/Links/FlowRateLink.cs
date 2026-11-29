@@ -30,6 +30,12 @@ public sealed record DeviceLinkApproval(string Code, string? Host, int? Port) : 
 /// </summary>
 public sealed record SettingsLink(string? Tab) : FlowRateLink;
 
+/// <summary>
+/// A theme someone shares: flowrate://theme?data=…, the whole theme packed into the link. It is only offered to be
+/// installed, never applied by opening the link.
+/// </summary>
+public sealed record ThemeLink(Client.Core.Settings.Themes.ThemeDefinition Theme) : FlowRateLink;
+
 /// <summary>Reads and writes the links of <see cref="FlowRateLink"/>.</summary>
 public static class FlowRateLinks
 {
@@ -48,6 +54,9 @@ public static class FlowRateLinks
         Build("link", ("code", code), ("host", host), ("port", port?.ToString()));
 
     public static string Settings(string? tab = null) => Build("settings", ("tab", tab));
+
+    public static string Theme(Client.Core.Settings.Themes.ThemeDefinition theme) =>
+        Build("theme", ("data", global::Client.Application.Settings.ThemeSharing.Encode(theme)));
 
     /// <summary>Whether the text is meant as a link of the application, well formed or not.</summary>
     public static bool LooksLikeLink(string? text) =>
@@ -90,6 +99,7 @@ public static class FlowRateLinks
             "login" when host != null && IsCode(linkCode) => new LoginLink(host, port, fingerprint, linkCode!),
             "link" when IsCode(linkCode) => new DeviceLinkApproval(linkCode!, host, host == null ? null : port),
             "settings" => new SettingsLink(query.GetValueOrDefault("tab")?.Trim() is { Length: > 0 } tab ? tab : null),
+            "theme" when global::Client.Application.Settings.ThemeSharing.Decode(query.GetValueOrDefault("data")) is { } theme => new ThemeLink(theme),
             _ => null
         };
     }

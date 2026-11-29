@@ -144,7 +144,7 @@
             <Border Classes="streamBar"
                     VerticalAlignment="Top"
                     Padding="8,4"
-                    Background="{DynamicResource GeneralBrush}">
+                    Background="{DynamicResource BackgroundBrush}">
                 <Grid ColumnDefinitions="*, Auto, Auto, Auto, Auto" ColumnSpacing="4">
                     <!-- A screen or a camera, told by its icon before the name -->
                     <Grid Grid.Column="0" ColumnDefinitions="Auto, *" ColumnSpacing="6" HorizontalAlignment="Left">

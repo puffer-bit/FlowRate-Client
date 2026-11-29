@@ -9,7 +9,7 @@
              Width="440" anim:Presence.Appear="Fade" anim:Presence.Leave="Fade" anim:Presence.Duration="Short"
              IsVisible="False">
     <Border x:Name="PlayerBorder" Padding="4,0" Margin="0" CornerRadius="6"
-            Background="{DynamicResource ColorOverlayMedium}">
+            Background="{DynamicResource ColorOverlaySubtle}">
         <Grid x:Name="PlaybackLayout" ColumnDefinitions="Auto,120,*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
             <TextBlock x:Name="FileNameText" Grid.Column="1" FontSize="11" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" MaxLines="1"/>

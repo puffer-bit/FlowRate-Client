@@ -3,17 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:icons="clr-namespace:Client.Avalonia.Icons;assembly=Client.Avalonia.Assets">
 
-    <Styles.Resources>
-        <SolidColorBrush x:Key="MsgReplyBrush" Color="{DynamicResource ColorPrimary}" Opacity="0.10"/>
-        <SolidColorBrush x:Key="MsgReplyHoverBrush" Color="{DynamicResource ColorPrimary}" Opacity="0.18"/>
-        <SolidColorBrush x:Key="MsgReplyPressedBrush" Color="{DynamicResource ColorPrimary}" Opacity="0.26"/>
-        <SolidColorBrush x:Key="MsgHighlightBrush" Color="{DynamicResource ColorPrimary}" Opacity="0.22"/>
-        <!-- Bubbles: the user's own in a deep accent with white text, dimmed while on their way; the others in
-             the color of raised surfaces -->
-        <SolidColorBrush x:Key="MsgBubbleMineBrush" Color="{DynamicResource SystemAccentColorDark2}"/>
-        <SolidColorBrush x:Key="MsgBubbleMinePendingBrush" Color="{DynamicResource SystemAccentColorDark2}" Opacity="0.55"/>
-        <SolidColorBrush x:Key="MsgBubbleMineMetaBrush" Color="White" Opacity="0.75"/>
-    </Styles.Resources>
+    <!-- The brushes of replies, highlights and bubbles are resources of the theme (ThemeResources) -->
     
     <Style Selector="Button.msg-reaction">
         <Setter Property="Padding" Value="8,3"/>
@@ -25,7 +15,7 @@
     </Style>
     <Style Selector="Button.msg-reaction.mine">
         <Setter Property="Background" Value="{DynamicResource MsgReplyPressedBrush}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
     <Style Selector="Button.msg-reaction:pointerover, Button.msg-reaction:focus-visible">
@@ -54,10 +44,10 @@
         <Setter Property="Padding" Value="4,6,12,6"/>
     </Style>
     <Style Selector="Border.msg-root:pointerover, Border.msg-root:pressed">
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/> 
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/> 
     </Style>
     <Style Selector="Border.msg-root.has-opened-flyout">
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/> 
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/> 
     </Style>
     <Style Selector="Border.msg-root.system, Border.msg-root.system:pointerover, Border.msg-root.system:pressed">
         <Setter Property="Background" Value="Transparent"/>
@@ -100,7 +90,7 @@
     <Style Selector="TextBlock.msg-time">
         <Setter Property="FontSize" Value="10"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
-        <Setter Property="Foreground" Value="{DynamicResource ColorOverlayGray}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
     </Style>
 
     <!-- The pencil at the end of an edited message, drawn like the time -->
@@ -109,7 +99,7 @@
         <Setter Property="Stretch" Value="Uniform"/>
         <Setter Property="Width" Value="10"/>
         <Setter Property="Height" Value="10"/>
-        <Setter Property="Stroke" Value="{DynamicResource ColorOverlayGray}"/>
+        <Setter Property="Stroke" Value="{DynamicResource ColorTextTertiary}"/>
         <Setter Property="StrokeThickness" Value="1"/>
         <Setter Property="StrokeLineCap" Value="Round"/>
         <Setter Property="StrokeJoin" Value="Round"/>
@@ -175,23 +165,23 @@
         <Setter Property="Cursor" Value="Arrow"/>
     </Style>
     <Style Selector="Button.msg-reply.deleted /template/ ContentPresenter#PART_ContentPresenter, Button.msg-reply:disabled /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
 
     <Style Selector="Border.msg-reply-body">
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
         <Setter Property="BorderThickness" Value="3,0,0,0"/>
         <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="Padding" Value="8,4,10,5"/>
     </Style>
     <Style Selector="Button.msg-reply.deleted Border.msg-reply-body">
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlayGray}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorTextTertiary}"/>
     </Style>
 
     <Style Selector="TextBlock.msg-reply-username">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource ColorPrimaryLight}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorAccentHover}"/>
         <Setter Property="MaxLines" Value="1"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
@@ -235,7 +225,7 @@
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Margin" Value="0,0,4,4"/>
         <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <ControlTemplate>
@@ -283,13 +273,13 @@
     <!-- The plates of the inline players; in a bubble the bubble is their plate -->
     <Style Selector="Border.msg-audio-card, Border.msg-video-card">
         <Setter Property="Padding" Value="6"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
 
     <!-- ====== The preview of a link: a tinted card with an accent bar, as a reply quote ====== -->
     <Style Selector="Border.msg-link">
         <Setter Property="Background" Value="{DynamicResource MsgReplyBrush}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
         <Setter Property="BorderThickness" Value="3,0,0,0"/>
         <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="Padding" Value="8,5,10,7"/>
@@ -312,7 +302,7 @@
     <Style Selector="TextBlock.msg-link-site">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource ColorPrimaryLight}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorAccentHover}"/>
         <Setter Property="MaxLines" Value="1"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
@@ -339,13 +329,13 @@
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="ClipToBounds" Value="True"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
     <Style Selector="Border.msg-link-picture">
         <Setter Property="Margin" Value="0,6,0,0"/>
         <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="ClipToBounds" Value="True"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
 
     <!-- ====== The card of a flowrate:// link: a link card with an icon and a button ====== -->
@@ -385,8 +375,8 @@
         <Setter Property="Margin" Value="0,0,0,4"/>
         <Setter Property="Width" Value="260"/>
         <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -413,7 +403,7 @@
         <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="36"/>
         <Setter Property="CornerRadius" Value="18"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
     <Style Selector="Button.msg-file Border.msg-file-icon Image">
         <Setter Property="Width" Value="18"/>
@@ -439,15 +429,15 @@
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="Minimum" Value="0"/>
         <Setter Property="Maximum" Value="1"/>
-        <Setter Property="Foreground" Value="{DynamicResource ColorPrimary}"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorAccent}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
 
     <!-- ====== A file attached to the message being typed ====== -->
     <!-- Darker than the composer box the cards sit in -->
     <Style Selector="Border.chat-attachment">
-        <Setter Property="Background" Value="{DynamicResource GeneralBrush}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="Padding" Value="4"/>
@@ -462,7 +452,7 @@
         <Setter Property="Height" Value="40"/>
         <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="ClipToBounds" Value="True"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
     <!-- A file that is not an image has no picture: the clip stands for it -->
     <Style Selector="Border.chat-attachment Border.chat-attachment-thumbnail Image.chat-attachment-file">
@@ -490,8 +480,8 @@
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="Minimum" Value="0"/>
         <Setter Property="Maximum" Value="1"/>
-        <Setter Property="Foreground" Value="{DynamicResource ColorPrimary}"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorAccent}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
 
     <!-- ====== An image opened over the chat ====== -->
@@ -509,7 +499,7 @@
         </Setter>
     </Style>
     <Style Selector="Border.image-viewer-bar">
-        <Setter Property="Background" Value="{DynamicResource BackgroundGeneralBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
         <Setter Property="Padding" Value="12,6,6,6"/>
     </Style>
     <Style Selector="Border.image-viewer-bar ProgressBar">
@@ -518,8 +508,8 @@
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="Minimum" Value="0"/>
         <Setter Property="Maximum" Value="1"/>
-        <Setter Property="Foreground" Value="{DynamicResource ColorPrimary}"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorAccent}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
     <Style Selector="Border.image-viewer-bar TextBlock.image-viewer-error">
         <Setter Property="FontSize" Value="12"/>
@@ -659,7 +649,7 @@
     </Style>
     <Style Selector=".bubbles Border.msg-bubble">
         <Setter Property="Padding" Value="10,6,10,5"/>
-        <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
         <Setter Property="CornerRadius" Value="6,16,16,6"/>
     </Style>
     <Style Selector=".bubbles Border.msg-root.seq-start Border.msg-bubble">
@@ -722,7 +712,7 @@
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="Margin" Value="-8,0,0,0"/>
         <Setter Property="RenderTransform" Value="scale(-1, 1)"/>
-        <Setter Property="Fill" Value="{DynamicResource DarkBackgroundBrush}"/>
+        <Setter Property="Fill" Value="{DynamicResource SurfaceRaisedBrush}"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
     <Style Selector=".bubbles Border.msg-root.mine.seq-end Path.msg-tail">
@@ -752,7 +742,7 @@
     <Style Selector="StackPanel.msg-bubble-meta TextBlock.msg-bubble-time">
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Foreground" Value="{DynamicResource ColorOverlayGray}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
     </Style>
     <Style Selector="StackPanel.msg-bubble-meta Viewbox.msg-bubble-receipt">
         <Setter Property="Width" Value="15"/>
@@ -762,7 +752,7 @@
     <Style Selector="StackPanel.msg-bubble-meta Path.msg-bubble-check">
         <Setter Property="Width" Value="24"/>
         <Setter Property="Height" Value="24"/>
-        <Setter Property="Stroke" Value="{DynamicResource ColorOverlayGray}"/>
+        <Setter Property="Stroke" Value="{DynamicResource ColorTextTertiary}"/>
         <Setter Property="StrokeThickness" Value="2.2"/>
         <Setter Property="StrokeLineCap" Value="Round"/>
         <Setter Property="StrokeJoin" Value="Round"/>
@@ -776,7 +766,7 @@
     <Style Selector="StackPanel.msg-bubble-meta :is(UserControl).msg-bubble-status">
         <Setter Property="Width" Value="14"/>
         <Setter Property="Height" Value="14"/>
-        <Setter Property="Foreground" Value="{DynamicResource ColorOverlayGray}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
     </Style>
     <Style Selector=".bubbles Border.msg-root.mine StackPanel.msg-bubble-meta TextBlock.msg-bubble-time">
         <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
@@ -799,7 +789,7 @@
         <Setter Property="Margin" Value="0,10"/>
         <Setter Property="Padding" Value="10,3,10,4"/>
         <Setter Property="CornerRadius" Value="11"/>
-        <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
     </Style>
     <Style Selector=".bubbles Border.date-pill">
         <Setter Property="IsVisible" Value="True"/>
@@ -889,7 +879,7 @@
         <Setter Property="TextDecorations" Value="Underline"/>
     </Style>
     <Style Selector=".bubbles Button.msg-file Border.msg-file-icon">
-        <Setter Property="Background" Value="{DynamicResource ColorPrimary}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorAccent}"/>
     </Style>
     <Style Selector=".bubbles Border.msg-root.mine Button.msg-file Border.msg-file-icon">
         <Setter Property="Background" Value="#33FFFFFF"/>

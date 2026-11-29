@@ -7,7 +7,7 @@
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Views.Sessions.Chat.ChatInfoView"
              x:DataType="chatVm:ChatInfoWindowVM"
-             Background="{DynamicResource GeneralBrush}"
+             Background="{DynamicResource BackgroundBrush}"
              MaxWidth="384" HorizontalAlignment="Stretch" MaxHeight="560">
     <dialogs:DialogLayout>
         <dialogs:DialogHeader Icon="{StaticResource HashIcon}" Title="{l:Text chat.info.title}" Subtitle="{l:Text session.type.chat}"/>

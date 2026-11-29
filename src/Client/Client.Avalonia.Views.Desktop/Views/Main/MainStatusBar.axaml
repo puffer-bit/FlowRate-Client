@@ -80,8 +80,8 @@
     </UserControl.Styles>
 
     <Border Height="30"
-            Background="{DynamicResource GeneralBrush}"
-            BorderBrush="{DynamicResource DarkBackgroundBrush}" BorderThickness="0,1,0,0"
+            Background="{DynamicResource BackgroundBrush}"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0,1,0,0"
             IsVisible="{Binding !IsContentFullScreen}">
         <Panel>
             <!-- The mark of the build on the left, the segments on the right -->
@@ -219,7 +219,7 @@
                         <Ellipse Width="7" Height="7"
                                  HorizontalAlignment="Right" VerticalAlignment="Top"
                                  Margin="0,2,2,0"
-                                 Fill="{DynamicResource ButtonMainBrush}"
+                                 Fill="{DynamicResource AccentBrush}"
                                  IsVisible="{Binding HasUnread}"/>
                     </Panel>
                 </Button>

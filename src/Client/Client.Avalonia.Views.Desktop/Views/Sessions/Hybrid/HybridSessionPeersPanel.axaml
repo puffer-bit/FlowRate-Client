@@ -14,7 +14,7 @@
              x:DataType="hybridVm:ActiveHybridSessionVM"
              x:Class="Client.Views.Sessions.Hybrid.HybridSessionPeersPanel"
              x:Name="Root"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <!-- The peers have the same rows and menus as under the session in the sessions list -->
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">

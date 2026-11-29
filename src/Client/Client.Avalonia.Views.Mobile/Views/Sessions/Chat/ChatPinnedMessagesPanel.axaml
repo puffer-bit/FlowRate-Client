@@ -8,7 +8,7 @@
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Mobile.Views.Sessions.Chat.ChatPinnedMessagesPanel"
              x:DataType="chatVm:ActiveChatSessionVM">
-    <Border Background="{DynamicResource GeneralBrush}" Padding="8,8,8,6">
+    <Border Background="{DynamicResource BackgroundBrush}" Padding="8,8,8,6">
         <Grid RowDefinitions="Auto,*" RowSpacing="6">
             <StackPanel Spacing="4">
                 <!-- A page of its own, as the list of users: back and the title -->
