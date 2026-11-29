@@ -646,7 +646,7 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
         foreach (var messageVm in _messageVms.Values)
         {
             if (userIds == null || ChatSenderDirectory.Concerns(messageVm, userIds))
-                _senders.Apply(messageVm);
+                _senders.Apply(messageVm, userIds);
         }
 
         Composer.ApplySenders();
