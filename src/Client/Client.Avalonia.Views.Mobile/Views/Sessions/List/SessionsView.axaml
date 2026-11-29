@@ -268,17 +268,17 @@
                                                 <!-- The user has the camera on -->
                                                 <Image Width="20" Height="20" Classes="afkDim"
                                                        Source="{StaticResource VideoCameraIcon}"
-                                                       IsVisible="{Binding IsCameraOn}"/>
+                                                       IsVisible="{Binding IsCameraOn}" anim:IconSwap.Animate="True"/>
 
                                                 <!-- The user stepped away from the keyboard: the mark stands for their microphone and sound -->
                                                 <Image Width="20" Height="20"
                                                        Source="{StaticResource AfkIcon}"
                                                        IsVisible="{Binding IsAfk}"
-                                                       ToolTip.Tip="{Binding AfkHint}"/>
+                                                       ToolTip.Tip="{Binding AfkHint}" anim:IconSwap.Animate="True"/>
 
                                                 <!-- The user turned their own microphone off -->
                                                 <Image Width="20" Height="20"
-                                                       Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}">
+                                                       Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}" anim:IconSwap.Animate="True">
                                                     <!-- With all the sound off the crossed headphones say it all -->
                                                     <Image.IsVisible>
                                                         <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -291,7 +291,7 @@
                                                 <!-- The user turned the sound of the session off -->
                                                 <Image Width="20" Height="20"
                                                        Source="{StaticResource CrossedHeadphonesIcon}"
-                                                       IsVisible="{Binding ShowsSoundOff}"/>
+                                                       IsVisible="{Binding ShowsSoundOff}" anim:IconSwap.Animate="True"/>
 
                                             </StackPanel>
                                         </Grid>

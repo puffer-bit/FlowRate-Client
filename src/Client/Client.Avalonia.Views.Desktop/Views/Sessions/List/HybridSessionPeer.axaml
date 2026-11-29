@@ -135,7 +135,7 @@
                  hides that camera like the button of the screen, outside it is only a mark -->
             <Button Classes="screenWatch"
                     Classes.watching="{Binding IsWatchingCamera}"
-                    IsVisible="{Binding IsCameraOn}"
+                    IsVisible="{Binding IsCameraOn}" anim:IconSwap.Animate="True"
                     IsHitTestVisible="{Binding CanWatchCamera}"
                     Command="{Binding ToggleCameraWatch}">
                 <Image Width="20" Height="20" Source="{StaticResource VideoCameraIcon}"/>
@@ -154,13 +154,13 @@
                  for both of theirs; everyone sees it, with the reason in the hint -->
             <Image Width="20" Height="20"
                    Source="{StaticResource AfkIcon}"
-                   IsVisible="{Binding IsAfk}"
+                   IsVisible="{Binding IsAfk}" anim:IconSwap.Animate="True"
                    ToolTip.Tip="{Binding AfkHint}"/>
 
             <!-- The user turned their own microphone off; everyone sees it -->
             <Image Width="20" Height="20"
                    Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
-                   ToolTip.Tip="{l:Text peer.microphoneOff}">
+                   ToolTip.Tip="{l:Text peer.microphoneOff}" anim:IconSwap.Animate="True">
                 <Image.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="ShowsMicrophoneOff"/><Binding Path="!ShowsSoundOff"/>
                 </MultiBinding></Image.IsVisible>
@@ -170,13 +170,13 @@
             <Image Width="20" Height="20"
                    Source="{StaticResource CrossedHeadphonesIcon}"
                    IsVisible="{Binding ShowsSoundOff}"
-                   ToolTip.Tip="{l:Text peer.soundOff}"/>
+                   ToolTip.Tip="{l:Text peer.soundOff}" anim:IconSwap.Animate="True"/>
 
             <!-- We turned this user's sound off; only here, the others still hear them -->
             <Image Width="20" Height="20" Classes="afkDim"
                    Source="{StaticResource CrossedNoVolumeIcon}"
                    IsVisible="{Binding IsMuted}"
-                   ToolTip.Tip="{l:Text peer.soundMuted}"/>
+                   ToolTip.Tip="{l:Text peer.soundMuted}" anim:IconSwap.Animate="True"/>
         </StackPanel>
     </Grid>
 </UserControl>

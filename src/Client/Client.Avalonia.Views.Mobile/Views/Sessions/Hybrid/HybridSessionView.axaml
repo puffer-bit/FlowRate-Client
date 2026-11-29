@@ -320,7 +320,7 @@
                                            IsVisible="{Binding IsSharingScreen}"/>
                                     <Image Width="20" Height="20"
                                            Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
-                                           IsVisible="{Binding ShowsMicrophoneOff}"/>
+                                           IsVisible="{Binding ShowsMicrophoneOff}" anim:IconSwap.Animate="True"/>
                                 </StackPanel>
                             </Grid>
                         </DataTemplate>
@@ -333,7 +333,7 @@
             <Button Classes="voice-action" Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit}"
                     Command="{Binding StatusBar.ToggleMicrophoneCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleMicrophone}">
-                <Image Width="24" Height="24" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             </Button>
 
             <!-- Starts with the camera facing the user; the card of our camera turns it around -->
@@ -341,9 +341,9 @@
                     IsVisible="{Binding StatusBar.CanUseCamera}"
                     ToolTip.Tip="{l:Text camera.start}">
                 <Panel>
-                    <Image Width="24" Height="24" Source="{StaticResource VideoCameraIcon}"
+                    <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{StaticResource VideoCameraIcon}"
                            IsVisible="{Binding StatusBar.IsCameraOn}"/>
-                    <Image Width="24" Height="24" Source="{StaticResource CrossedVideoCameraIcon}"
+                    <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{StaticResource CrossedVideoCameraIcon}"
                            IsVisible="{Binding !StatusBar.IsCameraOn}"/>
                 </Panel>
             </Button>
@@ -351,9 +351,9 @@
             <Button Classes="voice-action" Command="{Binding StatusBar.ToggleSoundCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleSound}">
                 <Panel>
-                    <Image Width="24" Height="24" Source="{StaticResource HeadphonesIcon}"
+                    <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{StaticResource HeadphonesIcon}"
                            IsVisible="{Binding StatusBar.IsSoundOn}"/>
-                    <Image Width="24" Height="24" Source="{StaticResource CrossedHeadphonesIcon}"
+                    <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{StaticResource CrossedHeadphonesIcon}"
                            IsVisible="{Binding !StatusBar.IsSoundOn}"/>
                 </Panel>
             </Button>
