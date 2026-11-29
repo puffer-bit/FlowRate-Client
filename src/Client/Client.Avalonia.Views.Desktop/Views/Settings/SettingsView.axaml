@@ -20,39 +20,6 @@
         MaxHeight="900"
         Background="{DynamicResource BackgroundBrush}">
     
-    <UserControl.DataTemplates>
-        <DataTemplate DataType="pagesVm:AccountingControlVM">
-            <settingsPages:AccountingControl/>
-        </DataTemplate>
-        <DataTemplate DataType="pagesVm:BehaviorControlVM">
-            <settingsPages:BehaviorControl/>
-        </DataTemplate>
-        <DataTemplate DataType="pagesVm:AudioControlVM">
-            <settingsPages:AudioControl/>
-        </DataTemplate>
-        <DataTemplate DataType="pagesVm:ExperimentalControlVM">
-            <settingsPages:ExperimentalControl/>
-        </DataTemplate>
-        <DataTemplate DataType="pagesVm:AppearanceControlVM">
-            <settingsPages:AppearanceControl/>
-        </DataTemplate>
-        <DataTemplate DataType="pagesVm:StorageControlVM">
-            <settingsPages:StorageControl/>
-        </DataTemplate>
-        <DataTemplate DataType="pagesVm:DebugAndLogsControlVM">
-            <settingsPages:DebugAndLogsControl/>
-        </DataTemplate>
-        <DataTemplate DataType="pagesVm:VideoControlVM">
-            <settingsPages:VideoControl/>
-        </DataTemplate>
-        <DataTemplate DataType="pagesVm:HotKeysControlVM">
-            <settingsPages:HotKeysControl/>
-        </DataTemplate>
-        <DataTemplate DataType="pagesVm:AboutControlVM">
-            <settingsPages:AboutControl/>
-        </DataTemplate>
-    </UserControl.DataTemplates>
-    
     <Grid Classes="settingsFrame" ColumnDefinitions="Auto, *" RowDefinitions="Auto, 1, *, 1, 44">
         <!-- Title: the icon on a tile, the name of the dialog and under it the section that is open;
              the dialog can be closed from here as well as from the footer -->
@@ -90,9 +57,45 @@
                 </Transitions>
             </Grid.Transitions>
             
-            <!-- The pages take the collapsed sections from here -->
+            <!-- The pages take the collapsed sections from here. Each tab is built once while the window
+                 is open: switching back to it reuses its view instead of building it again -->
             <ContentControl x:Name="SettingContent" Content="{Binding SelectedSetting}"
-                            ui:SettingsPage.CollapsedSections="{Binding CollapsedSections}"/>
+                            ui:SettingsPage.CollapsedSections="{Binding CollapsedSections}">
+                <ContentControl.ContentTemplate>
+                    <settingsViews:CachedPageTemplate>
+                        <DataTemplate DataType="pagesVm:AccountingControlVM">
+                            <settingsPages:AccountingControl/>
+                        </DataTemplate>
+                        <DataTemplate DataType="pagesVm:BehaviorControlVM">
+                            <settingsPages:BehaviorControl/>
+                        </DataTemplate>
+                        <DataTemplate DataType="pagesVm:AudioControlVM">
+                            <settingsPages:AudioControl/>
+                        </DataTemplate>
+                        <DataTemplate DataType="pagesVm:ExperimentalControlVM">
+                            <settingsPages:ExperimentalControl/>
+                        </DataTemplate>
+                        <DataTemplate DataType="pagesVm:AppearanceControlVM">
+                            <settingsPages:AppearanceControl/>
+                        </DataTemplate>
+                        <DataTemplate DataType="pagesVm:StorageControlVM">
+                            <settingsPages:StorageControl/>
+                        </DataTemplate>
+                        <DataTemplate DataType="pagesVm:DebugAndLogsControlVM">
+                            <settingsPages:DebugAndLogsControl/>
+                        </DataTemplate>
+                        <DataTemplate DataType="pagesVm:VideoControlVM">
+                            <settingsPages:VideoControl/>
+                        </DataTemplate>
+                        <DataTemplate DataType="pagesVm:HotKeysControlVM">
+                            <settingsPages:HotKeysControl/>
+                        </DataTemplate>
+                        <DataTemplate DataType="pagesVm:AboutControlVM">
+                            <settingsPages:AboutControl/>
+                        </DataTemplate>
+                    </settingsViews:CachedPageTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
         </Grid>
         
         <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="3" Height="1" Classes="dialogSeparator"/>

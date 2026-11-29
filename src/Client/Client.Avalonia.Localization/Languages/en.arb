@@ -1928,7 +1928,6 @@
   "settings.appearance.resetColors.title": "Reset colors",
   "settings.appearance.resetColors.description": "Take every color back to the built-in theme of the same base",
   "settings.appearance.deleteTheme.title": "Delete the theme",
-  "settings.appearance.deleteTheme.description": "The built-in theme of the same base is shown instead",
   "settings.appearance.deleteTheme.action": "Delete",
   "settings.appearance.deleteTheme.confirm": "Delete the theme «{name}»? This cannot be undone.",
   "settings.appearance.token.auto": "auto",

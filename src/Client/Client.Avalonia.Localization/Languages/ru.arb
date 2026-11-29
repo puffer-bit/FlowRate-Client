@@ -1438,7 +1438,6 @@
   "settings.appearance.resetColors.title": "Сбросить цвета",
   "settings.appearance.resetColors.description": "Вернуть все цвета встроенной темы той же основы",
   "settings.appearance.deleteTheme.title": "Удалить тему",
-  "settings.appearance.deleteTheme.description": "Вместо неё будет показана встроенная тема той же основы",
   "settings.appearance.deleteTheme.action": "Удалить",
   "settings.appearance.deleteTheme.confirm": "Удалить тему «{name}»? Это нельзя отменить.",
   "settings.appearance.token.auto": "авто",

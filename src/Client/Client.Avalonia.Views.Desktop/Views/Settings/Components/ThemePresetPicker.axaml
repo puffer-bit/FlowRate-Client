@@ -3,10 +3,21 @@
              xmlns:pagesVm="clr-namespace:Client.ViewModels.Settings.Pages;assembly=Client.Avalonia.ViewModels"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              x:DataType="pagesVm:AppearanceControlVM"
              x:Class="Client.Views.Settings.Components.ThemePresetPicker">
 
     <UserControl.Resources>
+        <!-- The menu of a card of the user's own theme; the built-in ones have none -->
+        <Flyout x:Key="ThemeCardMenu" Placement="Pointer">
+            <StackPanel Spacing="2">
+                <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                                      Content="{l:Text settings.appearance.deleteTheme.action}"
+                                      menus:FlyoutMenu.CloseOnClick="True"
+                                      Click="OnDeleteThemeClick"/>
+            </StackPanel>
+        </Flyout>
+
         <!-- A miniature of the main window for a theme card. It is drawn with the colors of the card's own theme,
              not with resources, so every card shows its theme whatever theme the app is in -->
         <DataTemplate x:Key="ThemeMiniature" x:DataType="pagesVm:ThemePreviewVM">
@@ -121,7 +132,7 @@
     </UserControl.Styles>
 
     <WrapPanel Orientation="Horizontal">
-        <ListBox Classes="themeCards" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}">
+        <ListBox x:Name="ThemeCards" Classes="themeCards" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}">
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                     <WrapPanel Orientation="Horizontal"/>
@@ -129,7 +140,7 @@
             </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="pagesVm:ThemeCardVM">
-                    <StackPanel Spacing="6">
+                    <StackPanel Spacing="6" Background="Transparent" ContextRequested="OnCardContextRequested">
                         <Border Classes="frame" BorderThickness="2" CornerRadius="11" Padding="3">
                             <Panel>
                                 <ContentControl Content="{Binding Preview}"

@@ -110,20 +110,27 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
     }
 
     /// <summary>
-    /// The editor of the theme shown now when it is one of the user; null for a built-in theme, which is copied to
-    /// be changed.
+    /// The editor of the themes of the user, made with the first one shown and then kept: another theme of the user
+    /// is shown in the same rows, so they are not built again. Null until a theme of the user is shown.
     /// </summary>
     public ThemeEditorVM? Editor
     {
         get;
-        private set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(HasEditor));
-        }
+        private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public bool HasEditor => Editor != null;
+    /// <summary>
+    /// Whether the theme shown now is one of the user and is in <see cref="Editor"/>; a built-in theme is copied to
+    /// be changed.
+    /// </summary>
+    public bool HasEditor
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    // The theme in the editor, while it is one shown; null for a built-in theme
+    private ThemeDefinition? EditedTheme => HasEditor ? Editor?.Theme : null;
 
     /// <summary>
     /// The name of the theme shown now, for the texts around the editor.
@@ -191,7 +198,8 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
     /// <summary>A copy of the theme shown now, to be changed: the way to change a built-in theme.</summary>
     public ReactiveCommand<RxVoid, RxVoid> CreateThemeCommand { get; }
 
-    public ReactiveCommand<RxVoid, RxVoid> DeleteThemeCommand { get; }
+    /// <summary>Deletes a theme of the user, after asking; picked in the menu of its card.</summary>
+    public ReactiveCommand<ThemeCardVM, RxVoid> DeleteThemeCommand { get; }
 
     /// <summary>Copies a <c>flowrate://theme</c> link of the theme shown now, to send in a chat.</summary>
     public ReactiveCommand<RxVoid, RxVoid> CopyThemeLinkCommand { get; }
@@ -222,6 +230,8 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
     private readonly IThemeService _themeService;
 
     private bool _isLoaded;
+    // What the lists of themes for the modes of the system were made from
+    private string? _themeOptionsKey;
     // Set while the page shows the settings, which is not a choice of the user
     private bool _isShowing;
 
@@ -234,7 +244,7 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
 
         var hasEditor = this.WatchProperty(nameof(HasEditor), vm => vm.HasEditor);
         CreateThemeCommand = ReactiveCommand.CreateFromTask(CreateThemeAsync);
-        DeleteThemeCommand = ReactiveCommand.CreateFromTask(DeleteThemeAsync, hasEditor);
+        DeleteThemeCommand = ReactiveCommand.CreateFromTask<ThemeCardVM>(DeleteThemeAsync);
         CopyThemeLinkCommand = ReactiveCommand.CreateFromTask(CopyThemeLinkAsync, hasEditor);
         SaveThemeFileCommand = ReactiveCommand.CreateFromTask(SaveThemeFileAsync, hasEditor);
         PasteThemeCommand = ReactiveCommand.CreateFromTask(PasteThemeAsync);
@@ -366,10 +376,17 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
         SelectedTheme = Themes.FirstOrDefault(card => card.Id == settings.ThemeId);
         IsSystemTheme = settings.ThemeId == ThemeIds.System;
 
-        ThemeOption Option(ThemeDefinition theme) => new(theme.Id, ThemeCardVM.NameOf(theme));
+        // The lists of the combo boxes are made again only when a theme comes, goes, is renamed or changes its
+        // brightness: a new list makes the combo box build its items again, and colors change at every drag step
         var all = ThemePresets.All.Concat(settings.CustomThemes).ToArray();
-        SystemDarkThemes = all.Where(theme => theme.Brightness == ThemeBrightness.Dark).Select(Option).ToArray();
-        SystemLightThemes = all.Where(theme => theme.Brightness == ThemeBrightness.Light).Select(Option).ToArray();
+        var optionsKey = string.Join("\n", all.Select(theme => $"{theme.Id}\t{theme.Brightness}\t{theme.Name}"));
+        if (optionsKey != _themeOptionsKey)
+        {
+            _themeOptionsKey = optionsKey;
+            ThemeOption Option(ThemeDefinition theme) => new(theme.Id, ThemeCardVM.NameOf(theme));
+            SystemDarkThemes = all.Where(theme => theme.Brightness == ThemeBrightness.Dark).Select(Option).ToArray();
+            SystemLightThemes = all.Where(theme => theme.Brightness == ThemeBrightness.Light).Select(Option).ToArray();
+        }
         SelectedSystemDarkTheme = SystemDarkThemes.FirstOrDefault(option => option.Id == settings.SystemDarkThemeId);
         SelectedSystemLightTheme = SystemLightThemes.FirstOrDefault(option => option.Id == settings.SystemLightThemeId);
 
@@ -377,11 +394,16 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
         var shown = _themeService.ResolveTheme(settings);
         ShownThemeName = ThemeCardVM.NameOf(shown);
         if (shown.IsBuiltIn)
-            Editor = null;
-        else if (Editor?.Id == shown.Id)
-            Editor.Show(shown);
-        else
+        {
+            HasEditor = false;
+            return;
+        }
+
+        if (Editor == null)
             Editor = new ThemeEditorVM(shown, OnThemeEdited);
+        else
+            Editor.Show(shown);
+        HasEditor = true;
     }
 
     private void ShowMessageLayout(AppearanceSettings settings) =>
@@ -402,9 +424,10 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
         return UpdateAsync(settings => settings.WithCustomTheme(copy) with { ThemeId = copy.Id });
     }
 
-    private async Task DeleteThemeAsync()
+    private async Task DeleteThemeAsync(ThemeCardVM card)
     {
-        if (Editor?.Theme is not { } theme || !await TryHandle(ConfirmDeleteTheme, ShownName(theme), false))
+        if (!card.IsCustom || _appearanceService.Current.FindTheme(card.Id) is not { } theme ||
+            !await TryHandle(ConfirmDeleteTheme, ShownName(theme), false))
             return;
 
         await UpdateAsync(settings => settings.WithoutCustomTheme(theme.Id));
@@ -412,13 +435,13 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
 
     private async Task CopyThemeLinkAsync()
     {
-        if (Editor?.Theme is { } theme)
+        if (EditedTheme is { } theme)
             await TryHandle(CopyText, FlowRateLinks.Theme(theme), RxVoid.Default);
     }
 
     private async Task SaveThemeFileAsync()
     {
-        if (Editor?.Theme is not { } theme)
+        if (EditedTheme is not { } theme)
             return;
 
         var fileName = string.Concat(ShownName(theme).Split(Path.GetInvalidFileNameChars())).Trim();

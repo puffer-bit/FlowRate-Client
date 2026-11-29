@@ -115,8 +115,9 @@
                 </ui:SettingsRow>
             </ui:SettingsCard>
 
-            <!-- The colors by group; the rows follow the theme as it is edited -->
-            <ItemsControl ItemsSource="{Binding Editor.Groups}">
+            <!-- The colors by group; the rows follow the theme as it is edited. The groups are added by the view
+                 one at a time, so the page is not held up while dozens of color rows are built -->
+            <ItemsControl x:Name="ColorGroups">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Spacing="12"/>
@@ -160,13 +161,6 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-
-            <ui:SettingsCard>
-                <ui:SettingsRow services:SettingText.Key="appearance.deleteTheme">
-                    <Button Classes="danger" Content="{l:Text settings.appearance.deleteTheme.action}"
-                            Command="{Binding DeleteThemeCommand}"/>
-                </ui:SettingsRow>
-            </ui:SettingsCard>
         </StackPanel>
 
         <controls:SettingsHeader services:SettingText.Section="appearance.preview"/>

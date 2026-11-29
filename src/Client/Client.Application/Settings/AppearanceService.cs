@@ -66,7 +66,10 @@ public sealed class AppearanceService : IAppearanceService
                     return;
                 toSave = Current;
             }
-            await _repository.SaveAsync(toSave);
+            // The database driver writes synchronously behind its async methods: off the UI thread, so a theme
+            // or a color being dragged is shown without waiting for the disk. Steps of a drag that come while
+            // a write is under way are left to the last of them, see the version above
+            await Task.Run(() => _repository.SaveAsync(toSave));
         }
         finally
         {
