@@ -10,6 +10,7 @@ using System.Linq;
 using Client.Avalonia.Styles.Animation;
 using Client.ViewModels.Sessions.Chat;
 using ReactiveUI.Primitives;
+using Client.Views.Shared.Chat;
 
 namespace Client.Mobile.Views.Sessions.Chat;
 

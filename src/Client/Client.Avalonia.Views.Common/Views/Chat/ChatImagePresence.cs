@@ -1,19 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
+using Client.ViewModels.Sessions.Chat;
 
-namespace Client.ViewModels.Sessions.Chat;
-
-/// <summary>
-/// A picture of a message that is loaded only while a control shows it.
-/// </summary>
-public interface IShownImage
-{
-    void Show();
-    void Hide();
-}
+namespace Client.Views.Shared.Chat;
 
 /// <summary>
-/// Tells a <see cref="ChatImageVM"/> or a <see cref="ChatLinkPreviewVM"/> while a control shows it, so the image loads when its tile
+/// Tells a <see cref="Client.ViewModels.Sessions.Chat.ChatImageVM"/> or a <see cref="Client.ViewModels.Sessions.Chat.ChatLinkPreviewVM"/> while a control shows it, so the image loads when its tile
 /// comes into the visual tree and lets go of the bitmap when the tile leaves it.
 /// </summary>
 public static class ChatImagePresence

@@ -12,6 +12,7 @@
              xmlns:ui="clr-namespace:Client.Avalonia.Controls.Settings;assembly=Client.Avalonia.Controls"
              xmlns:models="clr-namespace:Client.Core.Settings;assembly=Client.Core"
              xmlns:services="clr-namespace:Client.Services;assembly=Client.Avalonia.ViewModels"
+             xmlns:viewConverters="clr-namespace:Client.Views.Shared.Converters;assembly=Client.Avalonia.Views.Common"
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Client.Views.Settings.Pages.AccountingControl"
@@ -88,7 +89,7 @@
                             
                             <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                 <text:MarqueeTextBlock Pause="0:0:0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                           Text="{Binding Name, Converter={x:Static services:TextOrDefaultConverter.Instance}, ConverterParameter=settings.accounting.unnamedServer}"/>
+                                           Text="{Binding Name, Converter={x:Static viewConverters:TextOrDefaultConverter.Instance}, ConverterParameter=settings.accounting.unnamedServer}"/>
                                 <SelectableTextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}">
                                     <SelectableTextBlock.Text>
                                         <MultiBinding StringFormat="{}{0}:{1}">

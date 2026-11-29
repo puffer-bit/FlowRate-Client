@@ -31,6 +31,7 @@ using Client.Mobile.Views.Common;
 using ReactiveUI;
 using Shared.Models.DataTransferObjects.ChatSession.Messages.Reactions;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
+using Client.Views.Shared.Chat;
 
 namespace Client.Mobile.Views.Sessions.Chat;
 

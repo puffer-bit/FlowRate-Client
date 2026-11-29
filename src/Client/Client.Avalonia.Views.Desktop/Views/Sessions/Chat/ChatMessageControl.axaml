@@ -158,13 +158,13 @@
 
                 <text:TrailingMarkPanel IsVisible="{Binding HasPlainText}">
                     <Grid>
-                        <chatVm:ChatCodeBlockBackground Target="{Binding #MessageTextBlock}" IsHitTestVisible="False"/>
+                        <sharedChat:ChatCodeBlockBackground Target="{Binding #MessageTextBlock}" IsHitTestVisible="False"/>
                         <SelectableTextBlock Classes="msg-body" Classes.jumbo="{Binding IsJumboEmoji}"
-                                             chatVm:ChatMessageText.Body="{Binding Body}"
-                                             chatVm:ChatMessageText.LinkConfirmation="{Binding ConfirmOpenLink}"
+                                             sharedChat:ChatMessageText.Body="{Binding Body}"
+                                             sharedChat:ChatMessageText.LinkConfirmation="{Binding ConfirmOpenLink}"
                                              x:Name="MessageTextBlock"
                                              ContextFlyout="{x:Null}"/>
-                        <chatVm:ChatCodeBlockCopyButtons Target="{Binding #MessageTextBlock}"/>
+                        <sharedChat:ChatCodeBlockCopyButtons Target="{Binding #MessageTextBlock}"/>
                     </Grid>
                     <!-- In a list only the pencil of an edited message; in a bubble also its time and mark -->
                     <StackPanel Classes="msg-trailing">
@@ -228,7 +228,7 @@
                                                     Width="{Binding TileWidth}" Height="{Binding TileHeight}"
                                                     Margin="{Binding TileMargin}"
                                                     HorizontalAlignment="Left" VerticalAlignment="Top"
-                                                    chatVm:ChatImagePresence.Image="{Binding}"
+                                                    sharedChat:ChatImagePresence.Image="{Binding}"
                                                     Command="{Binding OpenCommand}"
                                                     ToolTip.Tip="{Binding Image.FileName}"
                                                     AutomationProperties.Name="{Binding Image.FileName}">

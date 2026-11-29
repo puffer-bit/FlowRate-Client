@@ -27,6 +27,7 @@ using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Create;
 using Client.ViewModels.Sessions.Hybrid;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
+using Client.Views.Shared.Chat;
 
 namespace Client.Mobile.Views.Main;
 

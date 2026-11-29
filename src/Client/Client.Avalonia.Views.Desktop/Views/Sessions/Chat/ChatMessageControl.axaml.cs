@@ -16,6 +16,7 @@ using Client.Views.Dialogs;
 using Client.ViewModels.Dialogs;
 using Client.Avalonia.Localization;
 using Client.ViewModels.Sessions.Chat;
+using Client.Views.Shared.Chat;
 
 namespace Client.Views.Sessions.Chat;
 

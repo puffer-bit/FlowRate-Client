@@ -5,11 +5,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:vm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
              x:Class="Client.Views.Sessions.Chat.ChatVideoPlayer"
              x:DataType="vm:ChatFileVM">
     <!-- A plate in the list; in a bubble the bubble is its plate and the name is left out (ChatMessageViewStyle) -->
     <Border x:Name="PlayerBorder" Classes="msg-video-card" MaxWidth="400" HorizontalAlignment="Left" Margin="0,0,0,4" CornerRadius="6"
-            vm:ChatImagePresence.Image="{Binding}">
+            sharedChat:ChatImagePresence.Image="{Binding}">
         <Grid x:Name="PlayerLayout" RowDefinitions="Auto,Auto" RowSpacing="4">
             <images:MediaFrame x:Name="VideoFrame" MediaWidth="{Binding PlayerWidth}" MediaHeight="{Binding PlayerHeight}">
                 <Border Background="Transparent" Tapped="OnVideoTapped">

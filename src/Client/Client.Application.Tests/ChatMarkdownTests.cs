@@ -8,6 +8,7 @@ using Client.Avalonia.Controls.Text;
 using Client.Core.Chat;
 using Client.ViewModels.Sessions.Chat;
 using Xunit;
+using Client.Views.Shared.Chat;
 
 namespace Client.Application.Tests;
 

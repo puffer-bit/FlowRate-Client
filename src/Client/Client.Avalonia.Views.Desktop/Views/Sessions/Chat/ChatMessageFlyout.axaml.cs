@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Client.ViewModels.Sessions.Chat;
+using Client.Views.Shared.Chat;
 
 namespace Client.Views.Sessions.Chat;
 

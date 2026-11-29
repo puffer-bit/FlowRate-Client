@@ -12,8 +12,9 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Client.Avalonia.Icons;
 using Client.Core.Chat;
+using Client.ViewModels.Sessions.Chat;
 
-namespace Client.ViewModels.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
 /// <summary>
 /// Gives a <see cref="TextBlock"/> the text of a message with its web addresses shown as links:
