@@ -73,28 +73,33 @@
                                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10" Height="30" Background="Transparent">
                                     <Grid.ContextFlyout>
                                         <Flyout Placement="BottomEdgeAlignedRight">
-                                            <StackPanel Spacing="2">
-                                                <menus:MenuItemButton Content="{l:Text serverSettings.roles.moveUp}"
-                                                                      menus:FlyoutMenu.CloseOnClick="True"
-                                                                      IsEnabled="{Binding CanMoveUp}"
-                                                                      Command="{Binding MoveUp}">
-                                                    <!-- There is a down arrow only -->
-                                                    <menus:MenuItemButton.IconContent>
-                                                        <Image Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(180deg)"/>
-                                                    </menus:MenuItemButton.IconContent>
-                                                </menus:MenuItemButton>
-                                                <menus:MenuItemButton Icon="{StaticResource DownArrowIcon}"
-                                                                      Content="{l:Text serverSettings.roles.moveDown}"
-                                                                      menus:FlyoutMenu.CloseOnClick="True"
-                                                                      IsEnabled="{Binding CanMoveDown}"
-                                                                      Command="{Binding MoveDown}"/>
-                                                <Separator/>
-                                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
-                                                                      Content="{l:Text serverSettings.roles.delete}"
-                                                                      menus:FlyoutMenu.CloseOnClick="True"
-                                                                      IsEnabled="{Binding CanDelete}"
-                                                                      Command="{Binding Delete}"/>
-                                            </StackPanel>
+                                            <!-- Built when the menu first opens, not with every row -->
+                                            <menus:LazyFlyout.ContentTemplate>
+                                                <DataTemplate x:DataType="serverSettingsVm:RoleRowVM">
+                                                    <StackPanel Spacing="2">
+                                                        <menus:MenuItemButton Content="{l:Text serverSettings.roles.moveUp}"
+                                                                              menus:FlyoutMenu.CloseOnClick="True"
+                                                                              IsEnabled="{Binding CanMoveUp}"
+                                                                              Command="{Binding MoveUp}">
+                                                            <!-- There is a down arrow only -->
+                                                            <menus:MenuItemButton.IconContent>
+                                                                <Image Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(180deg)"/>
+                                                            </menus:MenuItemButton.IconContent>
+                                                        </menus:MenuItemButton>
+                                                        <menus:MenuItemButton Icon="{StaticResource DownArrowIcon}"
+                                                                              Content="{l:Text serverSettings.roles.moveDown}"
+                                                                              menus:FlyoutMenu.CloseOnClick="True"
+                                                                              IsEnabled="{Binding CanMoveDown}"
+                                                                              Command="{Binding MoveDown}"/>
+                                                        <Separator/>
+                                                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                                                                              Content="{l:Text serverSettings.roles.delete}"
+                                                                              menus:FlyoutMenu.CloseOnClick="True"
+                                                                              IsEnabled="{Binding CanDelete}"
+                                                                              Command="{Binding Delete}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </menus:LazyFlyout.ContentTemplate>
                                         </Flyout>
                                     </Grid.ContextFlyout>
                                     <Panel VerticalAlignment="Center">

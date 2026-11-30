@@ -189,47 +189,52 @@
                     <Button Classes="userCard" IsEnabled="{Binding HasActions}">
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
-                                <StackPanel Spacing="2" MinWidth="180">
-                                    <menus:MenuItemButton Icon="{StaticResource PencilIcon}"
-                                                          Content="{l:Text serverSettings.users.action.editProfile}"
-                                                          IsVisible="{Binding CanEditProfile}"
-                                                          Command="{Binding EditProfileCommand}"
-                                                          CommandParameter="{Binding}"
-                                                          menus:FlyoutMenu.CloseOnClick="True"/>
-                                    <menus:MenuItemButton Icon="{StaticResource SnowflakeIcon}"
-                                                          Content="{l:Text serverSettings.users.action.freeze}"
-                                                          IsVisible="{Binding CanFreeze}"
-                                                          Command="{Binding ToggleFreezeCommand}"
-                                                          CommandParameter="{Binding}"
-                                                          menus:FlyoutMenu.CloseOnClick="True"/>
-                                    <menus:MenuItemButton Icon="{StaticResource SnowflakeIcon}"
-                                                          Content="{l:Text serverSettings.users.action.unfreeze}"
-                                                          IsVisible="{Binding CanUnfreeze}"
-                                                          Command="{Binding ToggleFreezeCommand}"
-                                                          CommandParameter="{Binding}"
-                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                <!-- Built when the menu first opens, not with every row -->
+                                <menus:LazyFlyout.ContentTemplate>
+                                    <DataTemplate x:DataType="serverSettingsVm:ServerUserRowVM">
+                                        <StackPanel Spacing="2" MinWidth="180">
+                                            <menus:MenuItemButton Icon="{StaticResource PencilIcon}"
+                                                                  Content="{l:Text serverSettings.users.action.editProfile}"
+                                                                  IsVisible="{Binding CanEditProfile}"
+                                                                  Command="{Binding EditProfileCommand}"
+                                                                  CommandParameter="{Binding}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
+                                            <menus:MenuItemButton Icon="{StaticResource SnowflakeIcon}"
+                                                                  Content="{l:Text serverSettings.users.action.freeze}"
+                                                                  IsVisible="{Binding CanFreeze}"
+                                                                  Command="{Binding ToggleFreezeCommand}"
+                                                                  CommandParameter="{Binding}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
+                                            <menus:MenuItemButton Icon="{StaticResource SnowflakeIcon}"
+                                                                  Content="{l:Text serverSettings.users.action.unfreeze}"
+                                                                  IsVisible="{Binding CanUnfreeze}"
+                                                                  Command="{Binding ToggleFreezeCommand}"
+                                                                  CommandParameter="{Binding}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
 
-                                    <Separator IsVisible="{Binding CanModerate}"/>
+                                            <Separator IsVisible="{Binding CanModerate}"/>
 
-                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource HammerIcon}"
-                                                          Content="{l:Text serverSettings.users.action.ban}"
-                                                          IsVisible="{Binding CanBan}"
-                                                          Command="{Binding ToggleBanCommand}"
-                                                          CommandParameter="{Binding}"
-                                                          menus:FlyoutMenu.CloseOnClick="True"/>
-                                    <menus:MenuItemButton Icon="{StaticResource HammerIcon}"
-                                                          Content="{l:Text serverSettings.users.action.unban}"
-                                                          IsVisible="{Binding CanUnban}"
-                                                          Command="{Binding ToggleBanCommand}"
-                                                          CommandParameter="{Binding}"
-                                                          menus:FlyoutMenu.CloseOnClick="True"/>
-                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
-                                                          Content="{l:Text serverSettings.users.action.delete}"
-                                                          IsVisible="{Binding CanModerate}"
-                                                          Command="{Binding DeleteCommand}"
-                                                          CommandParameter="{Binding}"
-                                                          menus:FlyoutMenu.CloseOnClick="True"/>
-                                </StackPanel>
+                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource HammerIcon}"
+                                                                  Content="{l:Text serverSettings.users.action.ban}"
+                                                                  IsVisible="{Binding CanBan}"
+                                                                  Command="{Binding ToggleBanCommand}"
+                                                                  CommandParameter="{Binding}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
+                                            <menus:MenuItemButton Icon="{StaticResource HammerIcon}"
+                                                                  Content="{l:Text serverSettings.users.action.unban}"
+                                                                  IsVisible="{Binding CanUnban}"
+                                                                  Command="{Binding ToggleBanCommand}"
+                                                                  CommandParameter="{Binding}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
+                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                                                                  Content="{l:Text serverSettings.users.action.delete}"
+                                                                  IsVisible="{Binding CanModerate}"
+                                                                  Command="{Binding DeleteCommand}"
+                                                                  CommandParameter="{Binding}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </menus:LazyFlyout.ContentTemplate>
                             </Flyout>
                         </Button.Flyout>
 
