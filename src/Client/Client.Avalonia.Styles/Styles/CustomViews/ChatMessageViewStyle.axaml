@@ -739,6 +739,13 @@
     <Style Selector=".bubbles Border.msg-root.has-text StackPanel.msg-meta-row">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
+    <!-- A link card closes the bubble: the time and mark go under it, not after the text above it -->
+    <Style Selector=".bubbles Border.msg-root.has-link-preview StackPanel.msg-meta-row, .bubbles Border.msg-root.has-app-link StackPanel.msg-meta-row">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector=".bubbles Border.msg-root.has-link-preview StackPanel.msg-trailing StackPanel.msg-bubble-meta, .bubbles Border.msg-root.has-app-link StackPanel.msg-trailing StackPanel.msg-bubble-meta">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
     <Style Selector="StackPanel.msg-bubble-meta TextBlock.msg-bubble-time">
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="VerticalAlignment" Value="Center"/>

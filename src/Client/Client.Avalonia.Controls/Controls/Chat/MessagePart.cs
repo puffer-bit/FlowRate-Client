@@ -55,11 +55,16 @@ public class MessagePart : Decorator
         // The view built for another message of the same kind shows this one
         if (Child == null || _builtWith != template)
         {
-            Child = template.Build(content);
+            // The data context goes on before the view joins the row: otherwise it would inherit the message
+            // of the row for a moment, and the bindings of a part made for another type would fail on it
+            var child = template.Build(content);
+            if (child != null)
+                child.DataContext = content;
+            Child = child;
             _builtWith = template;
+            return;
         }
 
-        if (Child != null)
-            Child.DataContext = content;
+        Child.DataContext = content;
     }
 }

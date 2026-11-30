@@ -29,6 +29,8 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
         // On the way down, so the link under the pointer is known before the flyout opens
         AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
         NameTextBlock.AddHandler(TappedEvent, OnNameTapped, handledEventsToo: true);
+        // The marks of a message on its way, also the one built with the album, are heard here
+        AddHandler(Button.ClickEvent, OnSendStatusClick);
 
         this.WhenActivated(disposables =>
         {
@@ -156,6 +158,9 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
     // The red mark of a message that did not go opens its menu, with what can be done about it
     private void OnSendStatusClick(object? sender, RoutedEventArgs e)
     {
+        if (e.Source is not Button button || !button.Classes.Contains("msg-send-status"))
+            return;
+
         if (DataContext is ChatMessageVM { IsSendFailed: true })
             ContextFlyout?.ShowAt(this);
         e.Handled = true;

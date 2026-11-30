@@ -53,6 +53,8 @@
             Classes.seq-end="{Binding IsSequenceEnd}"
             Classes.direct="{Binding IsDirectChat}"
             Classes.has-text="{Binding HasPlainText}"
+            Classes.has-link-preview="{Binding HasLinkPreview}"
+            Classes.has-app-link="{Binding HasAppLink}"
             Classes.has-opened-flyout="{Binding IsFlyoutOpen}"
             Classes.highlighted="{Binding IsHighlighted}"
             Classes.system="{Binding IsSystem}"
@@ -65,8 +67,15 @@
             Classes.pinned="{Binding IsPinned}">
         <!-- The avatar column also holds the time of continuations, so their text lines up with the first message -->
         <Panel>
-            <events:ChatSystemMessageView CenterInlineUsers="True" IsVisible="{Binding IsSystem}" Parts="{Binding SystemParts}" OpenUserCommand="{Binding OpenSystemUserCommand}"
-                                          Kind="{Binding SystemEventKind}" Time="{Binding LocalSentTime}"/>
+            <!-- Built for a system message only -->
+            <events:MessagePart Content="{Binding AsSystem}" IsVisible="{Binding IsSystem}">
+                <events:MessagePart.ContentTemplate>
+                    <DataTemplate DataType="chatVm:ChatMessageVM">
+                        <events:ChatSystemMessageView CenterInlineUsers="True" Parts="{Binding SystemParts}" OpenUserCommand="{Binding OpenSystemUserCommand}"
+                                                      Kind="{Binding SystemEventKind}" Time="{Binding LocalSentTime}"/>
+                    </DataTemplate>
+                </events:MessagePart.ContentTemplate>
+            </events:MessagePart>
         <Grid ColumnDefinitions="Auto, *, Auto" IsVisible="{Binding !IsSystem}">
 
             <avatars:UserAvatar Classes="msg-avatar"
@@ -102,59 +111,72 @@
                                Text="{Binding LocalSentTime, StringFormat=\{0:HH:mm\}}"/>
                 </StackPanel>
                 
-                <Button Classes="msg-reply msg-top"
-                        Classes.deleted="{Binding Reply.IsDeleted, FallbackValue=False}"
-                        IsVisible="{Binding HasReply}"
-                        Command="{Binding OpenReplyCommand}"
-                        ToolTip.Tip="{l:Text chat.goToMessage}">
-                    <Border Classes="msg-reply-body">
-                        <StackPanel>
-                            <TextBlock Classes="msg-reply-username" Text="{Binding Reply.SenderName}"
-                                       Classes.deleted-user="{Binding Reply.IsSenderDeleted, FallbackValue=False}"
-                                       Classes.role-colored="{Binding Reply.SenderColor, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-                                <TextBlock.Styles>
-                                    <Style Selector="TextBlock.role-colored">
-                                        <Setter Property="Foreground"
-                                                Value="{Binding Reply.SenderColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
-                                    </Style>
-                                </TextBlock.Styles>
-                            </TextBlock>
-                            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !Reply.IsDeleted, FallbackValue=False}">
-                                <Image Width="14" Height="14" Margin="0,0,5,0"
-                                       Source="{StaticResource ClipIcon}"
-                                       IsVisible="{Binding Reply.HasAttachments, FallbackValue=False}"/>
-                                <TextBlock Grid.Column="1" Classes="msg-reply-text"
-                                           Text="{Binding Reply.Text}"/>
-                            </Grid>
-                            <TextBlock Classes="msg-deleted-text"
-                                       IsVisible="{Binding Reply.IsDeleted, FallbackValue=False}"
-                                       Text="{l:Text chat.messageDeleted}"/>
-                        </StackPanel>
-                    </Border>
-                </Button>
+                <!-- Built for a reply only -->
+                <events:MessagePart Classes="msg-top" Content="{Binding WithReply}" IsVisible="{Binding HasReply}">
+                    <events:MessagePart.ContentTemplate>
+                        <DataTemplate DataType="chatVm:ChatMessageVM">
+                            <Button Classes="msg-reply"
+                                    Classes.deleted="{Binding Reply?.IsDeleted, FallbackValue=False, TargetNullValue=False}"
+                                    Command="{Binding OpenReplyCommand}"
+                                    ToolTip.Tip="{l:Text chat.goToMessage}">
+                                <Border Classes="msg-reply-body">
+                                    <StackPanel>
+                                        <TextBlock Classes="msg-reply-username" Text="{Binding Reply?.SenderName}"
+                                                   Classes.deleted-user="{Binding Reply?.IsSenderDeleted, FallbackValue=False, TargetNullValue=False}"
+                                                   Classes.role-colored="{Binding Reply?.SenderColor, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+                                            <TextBlock.Styles>
+                                                <Style Selector="TextBlock.role-colored">
+                                                    <Setter Property="Foreground"
+                                                            Value="{Binding Reply?.SenderColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
+                                                </Style>
+                                            </TextBlock.Styles>
+                                        </TextBlock>
+                                        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !Reply?.IsDeleted, FallbackValue=False, TargetNullValue=False}">
+                                            <Image Width="14" Height="14" Margin="0,0,5,0"
+                                                   Source="{StaticResource ClipIcon}"
+                                                   IsVisible="{Binding Reply?.HasAttachments, FallbackValue=False, TargetNullValue=False}"/>
+                                            <TextBlock Grid.Column="1" Classes="msg-reply-text"
+                                                       Text="{Binding Reply?.Text}"/>
+                                        </Grid>
+                                        <TextBlock Classes="msg-deleted-text"
+                                                   IsVisible="{Binding Reply?.IsDeleted, FallbackValue=False, TargetNullValue=False}"
+                                                   Text="{l:Text chat.messageDeleted}"/>
+                                    </StackPanel>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </events:MessagePart.ContentTemplate>
+                </events:MessagePart>
                 
                 <!-- An edited message ends with a pencil, right after its last word -->
-                <Border Classes="msg-top" IsVisible="{Binding HasCommandResult}" Background="{DynamicResource MsgReplyBrush}"
-                        Padding="6,3" CornerRadius="5" HorizontalAlignment="Left">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Panel Width="18" Height="18" VerticalAlignment="Center" RenderTransformOrigin="50%,50%">
-                            <Panel.RenderTransform>
-                                <TransformGroup>
-                                    <ScaleTransform ScaleX="{Binding CommandResult.TokenScaleX}"/>
-                                    <RotateTransform Angle="{Binding CommandResult.TokenAngle}"/>
-                                </TransformGroup>
-                            </Panel.RenderTransform>
-                            <Image Source="{StaticResource CoinIcon}" IsVisible="{Binding CommandResult.IsFlip}"/>
-                            <Image Source="{StaticResource DiceIcon}" IsVisible="{Binding CommandResult.IsRoll}"/>
-                        </Panel>
-                        <TextBlock Text="{Binding CommandResult.Caption}" FontSize="12" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
-                        <TextBlock Text="→" FontSize="12" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
-                        <TextBlock Text="{Binding CommandResult.DisplayValue}" FontSize="14" MinWidth="32"
-                                   FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
+                <!-- Built for the result of a command only -->
+                <events:MessagePart Classes="msg-top" Content="{Binding WithCommandResult}" IsVisible="{Binding HasCommandResult}">
+                    <events:MessagePart.ContentTemplate>
+                        <DataTemplate DataType="chatVm:ChatMessageVM">
+                            <Border Background="{DynamicResource MsgReplyBrush}"
+                                    Padding="6,3" CornerRadius="5" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Panel Width="18" Height="18" VerticalAlignment="Center" RenderTransformOrigin="50%,50%">
+                                        <Panel.RenderTransform>
+                                            <TransformGroup>
+                                                <ScaleTransform ScaleX="{Binding CommandResult?.TokenScaleX, TargetNullValue=0}"/>
+                                                <RotateTransform Angle="{Binding CommandResult?.TokenAngle, TargetNullValue=0}"/>
+                                            </TransformGroup>
+                                        </Panel.RenderTransform>
+                                        <Image Source="{StaticResource CoinIcon}" IsVisible="{Binding CommandResult?.IsFlip, TargetNullValue=False}"/>
+                                        <Image Source="{StaticResource DiceIcon}" IsVisible="{Binding CommandResult?.IsRoll, TargetNullValue=False}"/>
+                                    </Panel>
+                                    <TextBlock Text="{Binding CommandResult?.Caption}" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <TextBlock Text="→" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <TextBlock Text="{Binding CommandResult?.DisplayValue}" FontSize="14" MinWidth="32"
+                                               FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </events:MessagePart.ContentTemplate>
+                </events:MessagePart>
 
                 <text:TrailingMarkPanel IsVisible="{Binding HasPlainText}">
                     <Grid>
@@ -179,7 +201,7 @@
                                 <Path Classes="msg-bubble-check" Data="M1.5 12.5 L6 17 L15.5 7.5 M10.5 15.5 L12 17 L21.5 7.5"/>
                             </Viewbox>
                             <Button Classes="msg-send-status in-bubble" IsVisible="{Binding IsOutgoing}"
-                                    IsHitTestVisible="{Binding IsSendFailed}" Click="OnSendStatusClick"
+                                    IsHitTestVisible="{Binding IsSendFailed}"
                                     AutomationProperties.Name="{Binding OutgoingStatusText}">
                                 <sharedChat:ChatSendStatus Classes="msg-bubble-status"/>
                             </Button>
@@ -188,149 +210,176 @@
                 </text:TrailingMarkPanel>
 
                 <!-- The preview of the first link, put into the message by the server a moment after it -->
-                <ContentControl Content="{Binding LinkPreview}" IsVisible="{Binding HasLinkPreview}"
-                                HorizontalAlignment="Left" HorizontalContentAlignment="Left">
-                    <ContentControl.ContentTemplate>
+                <events:MessagePart Content="{Binding LinkPreview}" IsVisible="{Binding HasLinkPreview}"
+                                HorizontalAlignment="Left">
+                    <events:MessagePart.ContentTemplate>
                         <DataTemplate DataType="chatVm:ChatLinkPreviewVM">
                             <sharedChat:ChatLinkPreviewCard/>
                         </DataTemplate>
-                    </ContentControl.ContentTemplate>
-                </ContentControl>
+                    </events:MessagePart.ContentTemplate>
+                </events:MessagePart>
 
                 <!-- The card of the first flowrate:// link, made on the client -->
-                <ContentControl Content="{Binding AppLink}" IsVisible="{Binding HasAppLink}"
-                                HorizontalAlignment="Left" HorizontalContentAlignment="Left">
-                    <ContentControl.ContentTemplate>
+                <events:MessagePart Content="{Binding AppLink}" IsVisible="{Binding HasAppLink}"
+                                HorizontalAlignment="Left">
+                    <events:MessagePart.ContentTemplate>
                         <DataTemplate DataType="chatVm:ChatAppLinkVM">
                             <sharedChat:ChatAppLinkCard/>
                         </DataTemplate>
-                    </ContentControl.ContentTemplate>
-                </ContentControl>
+                    </events:MessagePart.ContentTemplate>
+                </events:MessagePart>
 
                 <!-- The pictures: an album of tiles (ChatAlbumLayout), a click opens one over the chat. In a bubble
                      the album meets its edges, and with nothing under it carries the time and the mark -->
-                <Border Classes="msg-media-frame msg-attachments" IsVisible="{Binding HasAlbum}">
-                    <Panel Classes="msg-media" HorizontalAlignment="Left">
-                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"
-                                 MaxWidth="{Binding $parent[Grid].Bounds.Width}" IsVisible="{Binding HasImages}">
-                            <Border Classes="msg-album">
-                                <ItemsControl Classes="msg-images" ItemsSource="{Binding Images}"
-                                              Width="{Binding AlbumWidth}" Height="{Binding AlbumHeight}">
-                                    <!-- Each tile stands at its place in the album by its margin -->
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <Panel/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="chatVm:ChatImageVM">
-                                            <Button Classes="msg-image"
-                                                    Width="{Binding TileWidth}" Height="{Binding TileHeight}"
-                                                    Margin="{Binding TileMargin}"
-                                                    HorizontalAlignment="Left" VerticalAlignment="Top"
-                                                    sharedChat:ChatImagePresence.Image="{Binding}"
-                                                    Command="{Binding OpenCommand}"
-                                                    ToolTip.Tip="{Binding Image.FileName}"
-                                                    AutomationProperties.Name="{Binding Image.FileName}">
-                                                <Panel>
-                                                    <Image Classes="msg-image-picture" Source="{Binding Preview}"/>
-                                                    <Image Classes="msg-image-failed" Source="{StaticResource WarningIcon}"
-                                                           IsVisible="{Binding IsFailed}"/>
-                                                </Panel>
+                <!-- Built for a message with pictures only -->
+                <events:MessagePart Classes="msg-attachments" Content="{Binding WithAlbum}" IsVisible="{Binding HasAlbum}">
+                    <events:MessagePart.ContentTemplate>
+                        <DataTemplate DataType="chatVm:ChatMessageVM">
+                            <Border Classes="msg-media-frame">
+                                <Panel Classes="msg-media" HorizontalAlignment="Left">
+                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"
+                                             MaxWidth="{Binding $parent[Grid].Bounds.Width}" IsVisible="{Binding HasImages}">
+                                        <Border Classes="msg-album">
+                                            <ItemsControl Classes="msg-images" ItemsSource="{Binding Images}"
+                                                          Width="{Binding AlbumWidth}" Height="{Binding AlbumHeight}">
+                                                <!-- Each tile stands at its place in the album by its margin -->
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <Panel/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="chatVm:ChatImageVM">
+                                                        <Button Classes="msg-image"
+                                                                Width="{Binding TileWidth}" Height="{Binding TileHeight}"
+                                                                Margin="{Binding TileMargin}"
+                                                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                                sharedChat:ChatImagePresence.Image="{Binding}"
+                                                                Command="{Binding OpenCommand}"
+                                                                ToolTip.Tip="{Binding Image.FileName}"
+                                                                AutomationProperties.Name="{Binding Image.FileName}">
+                                                            <Panel>
+                                                                <Image Classes="msg-image-picture" Source="{Binding Preview}"/>
+                                                                <Image Classes="msg-image-failed" Source="{StaticResource WarningIcon}"
+                                                                       IsVisible="{Binding IsFailed}"/>
+                                                            </Panel>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Border>
+                                    </Viewbox>
+                                    <!-- The pictures of a message on its way, from the device, with their uploads -->
+                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"
+                                             MaxWidth="{Binding $parent[Grid].Bounds.Width}" IsVisible="{Binding HasOutgoingImages}">
+                                        <Border Classes="msg-album">
+                                            <sharedChat:ChatOutgoingAlbum/>
+                                        </Border>
+                                    </Viewbox>
+                                    <Border Classes="msg-media-meta">
+                                        <StackPanel Classes="msg-bubble-meta">
+                                            <TextBlock Classes="msg-bubble-time" Text="{Binding LocalSentTime, StringFormat=\{0:HH:mm\}}"/>
+                                            <Viewbox Classes="msg-bubble-receipt" IsVisible="{Binding IsDelivered}">
+                                                <Path Classes="msg-bubble-check" Data="M5 12.5 L9.5 17 L19 7.5"/>
+                                            </Viewbox>
+                                            <Viewbox Classes="msg-bubble-receipt" IsVisible="{Binding IsRead}">
+                                                <Path Classes="msg-bubble-check" Data="M1.5 12.5 L6 17 L15.5 7.5 M10.5 15.5 L12 17 L21.5 7.5"/>
+                                            </Viewbox>
+                                            <Button Classes="msg-send-status in-bubble" IsVisible="{Binding IsOutgoing}"
+                                                    IsHitTestVisible="{Binding IsSendFailed}"
+                                                    AutomationProperties.Name="{Binding OutgoingStatusText}">
+                                                <sharedChat:ChatSendStatus Classes="msg-bubble-status"/>
                                             </Button>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </Panel>
                             </Border>
-                        </Viewbox>
-                        <!-- The pictures of a message on its way, from the device, with their uploads -->
-                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"
-                                 MaxWidth="{Binding $parent[Grid].Bounds.Width}" IsVisible="{Binding HasOutgoingImages}">
-                            <Border Classes="msg-album">
-                                <sharedChat:ChatOutgoingAlbum/>
-                            </Border>
-                        </Viewbox>
-                        <Border Classes="msg-media-meta">
-                            <StackPanel Classes="msg-bubble-meta">
-                                <TextBlock Classes="msg-bubble-time" Text="{Binding LocalSentTime, StringFormat=\{0:HH:mm\}}"/>
-                                <Viewbox Classes="msg-bubble-receipt" IsVisible="{Binding IsDelivered}">
-                                    <Path Classes="msg-bubble-check" Data="M5 12.5 L9.5 17 L19 7.5"/>
-                                </Viewbox>
-                                <Viewbox Classes="msg-bubble-receipt" IsVisible="{Binding IsRead}">
-                                    <Path Classes="msg-bubble-check" Data="M1.5 12.5 L6 17 L15.5 7.5 M10.5 15.5 L12 17 L21.5 7.5"/>
-                                </Viewbox>
-                                <Button Classes="msg-send-status in-bubble" IsVisible="{Binding IsOutgoing}"
-                                        IsHitTestVisible="{Binding IsSendFailed}" Click="OnSendStatusClick"
-                                        AutomationProperties.Name="{Binding OutgoingStatusText}">
-                                    <sharedChat:ChatSendStatus Classes="msg-bubble-status"/>
-                                </Button>
-                            </StackPanel>
-                        </Border>
-                    </Panel>
-                </Border>
+                        </DataTemplate>
+                    </events:MessagePart.ContentTemplate>
+                </events:MessagePart>
 
                 <!-- Audio plays inline; other files are downloaded and opened from their cards. -->
-                <ItemsControl Classes="msg-files msg-attachments" ItemsSource="{Binding Files}" IsVisible="{Binding HasFiles}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="chatVm:ChatFileVM">
-                            <StackPanel>
-                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"
-                                         MaxWidth="{Binding $parent[Grid].Bounds.Width}" IsVisible="{Binding IsAudio}">
-                                    <chatViews:ChatAudioPlayer/>
-                                </Viewbox>
-                                <chatViews:ChatVideoPlayer IsVisible="{Binding IsVideo}"/>
-                                <Button IsVisible="{Binding !IsMedia}" Classes="msg-file" Classes.error="{Binding HasError}"
-                                        MaxWidth="{Binding $parent[Grid].Bounds.Width}"
-                                        Command="{Binding OpenCommand}"
-                                        ToolTip.Tip="{Binding ActionToolTip}">
-                                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
-                                        <Border Grid.Column="0" Classes="msg-file-icon">
-                                            <Panel>
-                                                <loadingIndicators:ProgressRing Classes="smooth file-ring" Width="36" Height="36"
-                                                                                MinWidth="0" MinHeight="0" BorderThickness="2.5"
-                                                                                Maximum="1" Value="{Binding Progress}"
-                                                                                IsVisible="{Binding IsDownloading}"/>
-                                                <Image Source="{StaticResource DownloadIcon}" IsVisible="{Binding ShowDownloadIcon}"/>
-                                                <Image Source="{StaticResource MarkIcon}" IsVisible="{Binding ShowDownloadedIcon}"/>
-                                                <Image Source="{StaticResource CloseIcon}" IsVisible="{Binding IsDownloading}"/>
-                                            </Panel>
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                            <TextBlock Classes="msg-file-name" Text="{Binding FileName}"/>
-                                            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !HasError}">
-                                                <TextBlock Classes="msg-file-size" Text="{Binding SizeText}"/>
-                                                <TextBlock Classes="msg-file-size" Text="{l:Text chat.file.saved}"
-                                                           IsVisible="{Binding IsSaved}"/>
-                                            </StackPanel>
-                                            <TextBlock Classes="msg-file-error" Text="{Binding Error}"
-                                                       IsVisible="{Binding HasError}"/>
+                <!-- Built for a message with files only -->
+                <events:MessagePart Classes="msg-attachments" Content="{Binding WithFiles}" IsVisible="{Binding HasFiles}">
+                    <events:MessagePart.ContentTemplate>
+                        <DataTemplate DataType="chatVm:ChatMessageVM">
+                            <ItemsControl Classes="msg-files" ItemsSource="{Binding Files}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="chatVm:ChatFileVM">
+                                        <StackPanel>
+                                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"
+                                                     MaxWidth="{Binding $parent[Grid].Bounds.Width}" IsVisible="{Binding IsAudio}">
+                                                <chatViews:ChatAudioPlayer/>
+                                            </Viewbox>
+                                            <chatViews:ChatVideoPlayer IsVisible="{Binding IsVideo}"/>
+                                            <Button IsVisible="{Binding !IsMedia}" Classes="msg-file" Classes.error="{Binding HasError}"
+                                                    MaxWidth="{Binding $parent[Grid].Bounds.Width}"
+                                                    Command="{Binding OpenCommand}"
+                                                    ToolTip.Tip="{Binding ActionToolTip}">
+                                                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                                                    <Border Grid.Column="0" Classes="msg-file-icon">
+                                                        <Panel>
+                                                            <loadingIndicators:ProgressRing Classes="smooth file-ring" Width="36" Height="36"
+                                                                                            MinWidth="0" MinHeight="0" BorderThickness="2.5"
+                                                                                            Maximum="1" Value="{Binding Progress}"
+                                                                                            IsVisible="{Binding IsDownloading}"/>
+                                                            <Image Source="{StaticResource DownloadIcon}" IsVisible="{Binding ShowDownloadIcon}"/>
+                                                            <Image Source="{StaticResource MarkIcon}" IsVisible="{Binding ShowDownloadedIcon}"/>
+                                                            <Image Source="{StaticResource CloseIcon}" IsVisible="{Binding IsDownloading}"/>
+                                                        </Panel>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                        <TextBlock Classes="msg-file-name" Text="{Binding FileName}"/>
+                                                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !HasError}">
+                                                            <TextBlock Classes="msg-file-size" Text="{Binding SizeText}"/>
+                                                            <TextBlock Classes="msg-file-size" Text="{l:Text chat.file.saved}"
+                                                                       IsVisible="{Binding IsSaved}"/>
+                                                        </StackPanel>
+                                                        <TextBlock Classes="msg-file-error" Text="{Binding Error}"
+                                                                   IsVisible="{Binding HasError}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
                                         </StackPanel>
-                                    </Grid>
-                                </Button>
-                            </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                    </events:MessagePart.ContentTemplate>
+                </events:MessagePart>
                 <!-- The files of a message on its way, from the device, with their uploads -->
-                <sharedChat:ChatOutgoingAttachments Classes="msg-attachments" IsVisible="{Binding HasOutgoingFiles}"/>
-
-                <ItemsControl ItemsSource="{Binding Reactions}" IsVisible="{Binding HasReactions}"
-                              IsEnabled="{Binding CanReact}" Margin="0,4,0,0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="chatVm:ChatReactionVM">
-                            <Button anim:Presence.Appear="None" anim:Presence.Leave="None" Classes="msg-reaction" Classes.mine="{Binding IsMine}"
-                                    Command="{Binding Toggle}" ToolTip.Tip="{Binding Details}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}" FontSize="16" VerticalAlignment="Center"/>
-                                        <TextBlock Text="{Binding Count}" IsVisible="{Binding HasCount}" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                            </Button>
+                <events:MessagePart Classes="msg-attachments" Content="{Binding WithOutgoingAttachments}" IsVisible="{Binding HasOutgoingFiles}">
+                    <events:MessagePart.ContentTemplate>
+                        <DataTemplate DataType="chatVm:ChatMessageVM">
+                            <sharedChat:ChatOutgoingAttachments/>
                         </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                    </events:MessagePart.ContentTemplate>
+                </events:MessagePart>
+
+                <!-- Built for a message with reactions only -->
+                <events:MessagePart Content="{Binding WithReactions}" IsVisible="{Binding HasReactions}">
+                    <events:MessagePart.ContentTemplate>
+                        <DataTemplate DataType="chatVm:ChatMessageVM">
+                            <ItemsControl ItemsSource="{Binding Reactions}"
+                                          IsEnabled="{Binding CanReact}" Margin="0,4,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="chatVm:ChatReactionVM">
+                                        <Button anim:Presence.Appear="None" anim:Presence.Leave="None" Classes="msg-reaction" Classes.mine="{Binding IsMine}"
+                                                Command="{Binding Toggle}" ToolTip.Tip="{Binding Details}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}" FontSize="16" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Count}" IsVisible="{Binding HasCount}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </events:MessagePart.ContentTemplate>
+                </events:MessagePart>
                 <TextBlock Text="{Binding PinError}" IsVisible="{Binding HasPinError}"
                            FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
                 <Image Source="{StaticResource PinIcon}" Width="14" Height="14"
@@ -348,7 +397,7 @@
                         <Path Classes="msg-bubble-check" Data="M1.5 12.5 L6 17 L15.5 7.5 M10.5 15.5 L12 17 L21.5 7.5"/>
                     </Viewbox>
                     <Button Classes="msg-send-status in-bubble" IsVisible="{Binding IsOutgoing}"
-                            IsHitTestVisible="{Binding IsSendFailed}" Click="OnSendStatusClick"
+                            IsHitTestVisible="{Binding IsSendFailed}"
                             AutomationProperties.Name="{Binding OutgoingStatusText}">
                         <sharedChat:ChatSendStatus Classes="msg-bubble-status"/>
                     </Button>
@@ -374,7 +423,7 @@
             <!-- A message on its way: a clock instead of the receipt; once it did not go, a red mark that opens
                  what can be done about it -->
             <Button Classes="msg-send-status" IsVisible="{Binding IsOutgoing}"
-                    IsHitTestVisible="{Binding IsSendFailed}" Click="OnSendStatusClick"
+                    IsHitTestVisible="{Binding IsSendFailed}"
                     AutomationProperties.Name="{Binding OutgoingStatusText}">
                 <sharedChat:ChatSendStatus Classes="msg-status-mark"/>
             </Button>
