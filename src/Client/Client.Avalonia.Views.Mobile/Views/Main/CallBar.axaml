@@ -46,7 +46,7 @@
             BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0,1,0,0"
             anim:Presence.Appear="Unfold"
             anim:Presence.Leave="Fold"
-            anim:Presence.IsLeaving="{Binding OpenedSessions?.IsHybridPanelLeaving, FallbackValue=False}"
+            anim:Presence.IsLeaving="{Binding OpenedSessions?.IsHybridPanelLeaving, FallbackValue=False, TargetNullValue=False}"
             IsVisible="{Binding OpenedSessions?.HybridPanelSession, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
         <!-- The session is given on its own element, still in the scope of the main view model: the IDE
              reads a data context binding in the scope of x:DataType of the same element -->

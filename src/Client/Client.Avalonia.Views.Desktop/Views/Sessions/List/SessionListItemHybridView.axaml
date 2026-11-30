@@ -54,32 +54,32 @@
                         <!-- One item, shown by the state it would change -->
                         <menus:MenuItemButton Icon="{StaticResource DoorEnterIcon}" Content="{l:Text sessions.join}"
                                               menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding !DataContext.IsEntered, ElementName=Root}"
-                                              IsEnabled="{Binding DataContext.CanJoin, ElementName=Root}"
-                                              Command="{Binding DataContext.ShowSessionCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext.Model, ElementName=Root}"/>
+                                              IsVisible="{Binding !DataContext?.IsEntered, ElementName=Root, TargetNullValue=False}"
+                                              IsEnabled="{Binding DataContext?.CanJoin, ElementName=Root, TargetNullValue=False}"
+                                              Command="{Binding DataContext?.ShowSessionCommand, ElementName=Root}"
+                                              CommandParameter="{Binding DataContext?.Model, ElementName=Root}"/>
                         <menus:MenuItemButton Icon="{StaticResource DoorWithRedArrowIcon}" Content="{l:Text sessions.leave}"
                                               menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext.IsEntered, ElementName=Root}"
-                                              Command="{Binding DataContext.LeaveSessionCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext.Model.Id, ElementName=Root}"/>
-                        <Separator IsVisible="{Binding DataContext.CanManage, ElementName=Root}"/>
+                                              IsVisible="{Binding DataContext?.IsEntered, ElementName=Root, TargetNullValue=False}"
+                                              Command="{Binding DataContext?.LeaveSessionCommand, ElementName=Root}"
+                                              CommandParameter="{Binding DataContext?.Model.Id, ElementName=Root, TargetNullValue=0}"/>
+                        <Separator IsVisible="{Binding DataContext?.CanManage, ElementName=Root, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text sessionSettings.title}"
                                               menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext.CanManage, ElementName=Root}"
-                                              Command="{Binding DataContext.EditSessionCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext.Model, ElementName=Root}"/>
+                                              IsVisible="{Binding DataContext?.CanManage, ElementName=Root, TargetNullValue=False}"
+                                              Command="{Binding DataContext?.EditSessionCommand, ElementName=Root}"
+                                              CommandParameter="{Binding DataContext?.Model, ElementName=Root}"/>
                         <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text sessionPermissions.title}"
                                               menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext.CanEditPermissions, ElementName=Root}"
-                                              Command="{Binding DataContext.EditPermissionsCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext.Model, ElementName=Root}"/>
+                                              IsVisible="{Binding DataContext?.CanEditPermissions, ElementName=Root, TargetNullValue=False}"
+                                              Command="{Binding DataContext?.EditPermissionsCommand, ElementName=Root}"
+                                              CommandParameter="{Binding DataContext?.Model, ElementName=Root}"/>
                         <menus:MenuItemButton Icon="{StaticResource ExpandIcon}" Content="{l:Text sessions.moveTo}"
-                                              IsVisible="{Binding DataContext.CanArrange, ElementName=Root}">
+                                              IsVisible="{Binding DataContext?.CanArrange, ElementName=Root, TargetNullValue=False}">
                             <menus:MenuItemButton.Flyout>
                                 <Flyout Placement="RightEdgeAlignedTop">
                                     <!-- The session goes along as the parameter, the template cannot name the view -->
-                                    <ItemsControl ItemsSource="{Binding DataContext.MoveTargets, ElementName=Root}"
+                                    <ItemsControl ItemsSource="{Binding DataContext?.MoveTargets, ElementName=Root}"
                                                   Tag="{Binding DataContext, ElementName=Root}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -107,12 +107,12 @@
                                 </Flyout>
                             </menus:MenuItemButton.Flyout>
                         </menus:MenuItemButton>
-                        <Separator IsVisible="{Binding DataContext.CanManage, ElementName=Root}"/>
+                        <Separator IsVisible="{Binding DataContext?.CanManage, ElementName=Root, TargetNullValue=False}"/>
                         <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
                                               menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext.CanManage, ElementName=Root}"
-                                              Command="{Binding DataContext.DeleteSessionCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext.Model.Id, ElementName=Root}"/>
+                                              IsVisible="{Binding DataContext?.CanManage, ElementName=Root, TargetNullValue=False}"
+                                              Command="{Binding DataContext?.DeleteSessionCommand, ElementName=Root}"
+                                              CommandParameter="{Binding DataContext?.Model.Id, ElementName=Root, TargetNullValue=0}"/>
                     </StackPanel>
                 </Flyout>
             </Border.ContextFlyout>

@@ -62,7 +62,7 @@
         <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="20" Margin="16,20" x:DataType="hybridVm:HybridSessionStatsVM"
-                        DataContext="{Binding $parent[UserControl].((hybridVm:HybridSessionStatusBarVM)DataContext).Stats}">
+                        DataContext="{Binding $parent[UserControl].((hybridVm:HybridSessionStatusBarVM)DataContext)?.Stats}">
 
                 <!-- The verdict, then the figures it comes from -->
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">

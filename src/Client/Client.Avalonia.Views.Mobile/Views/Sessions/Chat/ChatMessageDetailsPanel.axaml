@@ -25,19 +25,19 @@
                 <StackPanel x:Name="ReadersState" Margin="6,0" Spacing="2">
                     <TextBlock Text="{l:Text chat.readers.loading}" FontSize="13"
                                Foreground="{DynamicResource SecondaryTextBrush}"
-                               IsVisible="{Binding Readers.IsLoading, FallbackValue=False}"/>
-                    <TextBlock Text="{Binding Readers.Error, FallbackValue={x:Null}}" FontSize="13" TextWrapping="Wrap"
+                               IsVisible="{Binding Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
+                    <TextBlock Text="{Binding Readers?.Error, FallbackValue={x:Null}}" FontSize="13" TextWrapping="Wrap"
                                Foreground="{DynamicResource ErrorBrush}"
-                               IsVisible="{Binding Readers.HasError, FallbackValue=False}"/>
+                               IsVisible="{Binding Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
                     <TextBlock Text="{l:Text chat.readers.empty}" FontSize="13"
                                Foreground="{DynamicResource SecondaryTextBrush}"
-                               IsVisible="{Binding Readers.IsEmpty, FallbackValue=False}"/>
+                               IsVisible="{Binding Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
                 </StackPanel>
             </StackPanel>
 
             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <Panel>
-                    <ItemsControl x:Name="ReadersList" ItemsSource="{Binding Readers.Items, FallbackValue={x:Null}}">
+                    <ItemsControl x:Name="ReadersList" ItemsSource="{Binding Readers?.Items, FallbackValue={x:Null}}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="chatVm:ChatMessageReaderVM">
                                 <!-- Any press on a user opens the same menu as an author in the chat -->

@@ -164,7 +164,7 @@
 
         <controls:SettingsHeader services:SettingText.Section="about.releaseNotes"/>
         <StackPanel ui:SettingsPage.SearchKey="about.releaseNotes" Spacing="10"
-                    DataContext="{Binding $parent[UserControl].((pagesVm:AboutControlVM)DataContext).ReleaseHistory}" x:DataType="pagesVm:ReleaseHistoryVM">
+                    DataContext="{Binding $parent[UserControl].((pagesVm:AboutControlVM)DataContext)?.ReleaseHistory}" x:DataType="pagesVm:ReleaseHistoryVM">
             <TextBlock Text="{l:Text settings.about.releaseNotes.description}"
                        TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
             <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">

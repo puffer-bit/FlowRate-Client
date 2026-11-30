@@ -112,7 +112,7 @@
         <common:SidePanelHost Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" PanelKey="chat"
                               IsOpen="{Binding StatusBar.IsSidePanelOpen}">
             <Grid>
-                <Panel IsVisible="{Binding StatusBar.Viewers.IsOpen}">
+                <Panel IsVisible="{Binding StatusBar.Viewers?.IsOpen, TargetNullValue=False}">
                     <chatViews:ChatViewersPanel DataContext="{Binding StatusBar.Viewers}"/>
                 </Panel>
                 <chatViews:ChatPinnedMessagesPanel IsVisible="{Binding StatusBar.IsPinsOpen}"/>

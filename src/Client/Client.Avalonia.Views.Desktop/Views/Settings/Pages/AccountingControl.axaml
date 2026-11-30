@@ -102,7 +102,7 @@
                             
                             <Button Grid.Row="0" Grid.Column="2" VerticalAlignment="Center"
                                     ToolTip.Tip="{l:Text settings.accounting.forgetServer.tooltip}"
-                                    Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext).DeleteCoordinatorCommand}"
+                                    Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.DeleteCoordinatorCommand}"
                                     CommandParameter="{Binding}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>
@@ -146,13 +146,13 @@
                                                         <StackPanel Spacing="2" x:DataType="models:SavedUserModel">
                                                             <menus:MenuItemButton Icon="{StaticResource KeyIcon}"
                                                                                   Content="{l:Text settings.backup.export}"
-                                                                                  IsVisible="{Binding #Root.((pagesVm:AccountingControlVM)DataContext).AreBackupsAvailable}"
-                                                                                  Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext).ExportBackupCommand}"
+                                                                                  IsVisible="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.AreBackupsAvailable, TargetNullValue=False}"
+                                                                                  Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.ExportBackupCommand}"
                                                                                   CommandParameter="{Binding}"
                                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
                                                             <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
                                                                                   Content="{l:Text common.delete}"
-                                                                                  Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext).DeleteIdentityCommand}"
+                                                                                  Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.DeleteIdentityCommand}"
                                                                                   CommandParameter="{Binding}"
                                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
                                                         </StackPanel>
@@ -238,7 +238,7 @@
                             
                             <Button Grid.Row="0" Grid.Column="2" VerticalAlignment="Center"
                                     ToolTip.Tip="{l:Text settings.accounting.forgetCertificate.tooltip}"
-                                    Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext).ForgetCertificateCommand}"
+                                    Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.ForgetCertificateCommand}"
                                     CommandParameter="{Binding}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>

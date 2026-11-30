@@ -939,7 +939,7 @@
                                 </StackPanel>
 
                                 <Button Grid.Row="0" Grid.Column="2" Classes="borderless forget"
-                                        Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext).DeleteCoordinatorCommand}"
+                                        Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.DeleteCoordinatorCommand}"
                                         CommandParameter="{Binding}">
                                     <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
                                 </Button>
@@ -1039,7 +1039,7 @@
                                 </StackPanel>
 
                                 <Button Grid.Row="0" Grid.Column="2" Classes="borderless forget"
-                                        Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext).ForgetCertificateCommand}"
+                                        Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.ForgetCertificateCommand}"
                                         CommandParameter="{Binding}">
                                     <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
                                 </Button>
@@ -1143,7 +1143,7 @@
 
             <controls:SettingsHeader services:SettingText.Section="about.releaseNotes"/>
             <StackPanel ui:SettingsPage.SearchKey="about.releaseNotes" Spacing="10"
-                        DataContext="{Binding #AboutPage.((pagesVm:AboutControlVM)DataContext).ReleaseHistory}" x:DataType="pagesVm:ReleaseHistoryVM">
+                        DataContext="{Binding #AboutPage.((pagesVm:AboutControlVM)DataContext)?.ReleaseHistory}" x:DataType="pagesVm:ReleaseHistoryVM">
                 <TextBlock Text="{l:Text settings.about.releaseNotes.description}"
                            TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">

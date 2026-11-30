@@ -117,20 +117,20 @@
             <Button.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="IsReady"/>
-                    <Binding Path="SessionList.Access.CanViewServerChannels"/>
+                    <Binding Path="SessionList?.Access.CanViewServerChannels" TargetNullValue="False"/>
                 </MultiBinding>
             </Button.IsVisible>
             <Panel>
                 <Image Width="20" Height="20" Source="{StaticResource HashIcon}"
-                       IsVisible="{Binding SessionList.IsPrivateMode}"
+                       IsVisible="{Binding SessionList?.IsPrivateMode, TargetNullValue=False}"
                        ToolTip.Tip="{l:Text privateChats.showChannels}"/>
                 <Image Width="20" Height="20" Source="{StaticResource SendIcon}"
-                       IsVisible="{Binding !SessionList.IsPrivateMode}"
+                       IsVisible="{Binding !SessionList?.IsPrivateMode, TargetNullValue=False}"
                        ToolTip.Tip="{l:Text privateChats.showPrivate}"/>
                 <Ellipse Classes="unread-dot" HorizontalAlignment="Right" VerticalAlignment="Top"
                          Margin="0,-2,-4,0"
-                         Classes.mention="{Binding SessionList.SwitchTargetHasMentions}"
-                         IsVisible="{Binding SessionList.SwitchTargetHasUnread}"/>
+                         Classes.mention="{Binding SessionList?.SwitchTargetHasMentions, TargetNullValue=False}"
+                         IsVisible="{Binding SessionList?.SwitchTargetHasUnread, TargetNullValue=False}"/>
             </Panel>
         </Button>
     </Grid>

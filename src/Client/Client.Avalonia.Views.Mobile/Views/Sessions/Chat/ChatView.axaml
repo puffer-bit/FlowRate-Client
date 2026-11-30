@@ -441,11 +441,11 @@
                     </Grid.Styles>
                     <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
                            VerticalAlignment="Center"
-                           IsVisible="{Binding !Composer.ReplyBarPreview.IsEdit, FallbackValue=False}"
+                           IsVisible="{Binding !Composer.ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
                            Source="{StaticResource ReplyIcon}"/>
                     <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
                            VerticalAlignment="Center"
-                           IsVisible="{Binding Composer.ReplyBarPreview.IsEdit, FallbackValue=False}"
+                           IsVisible="{Binding Composer.ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
                            Source="{StaticResource PencilIcon}"/>
 
                     <!-- A tap goes to the message being answered -->
@@ -459,14 +459,14 @@
                         <Border Classes="msg-reply-body">
                             <StackPanel>
                                 <TextBlock Classes="msg-reply-username"
-                                           Text="{Binding Composer.ReplyBarPreview.ReplyTitle}"/>
+                                           Text="{Binding Composer.ReplyBarPreview?.ReplyTitle}"/>
                                 <Grid ColumnDefinitions="Auto,*">
                                         <Image Width="14" Height="14" Margin="0,0,5,0"
                                                Source="{StaticResource ClipIcon}"
-                                               IsVisible="{Binding Composer.ReplyBarPreview.HasAttachments, FallbackValue=False}"/>
+                                               IsVisible="{Binding Composer.ReplyBarPreview?.HasAttachments, FallbackValue=False, TargetNullValue=False}"/>
                                         <TextBlock Grid.Column="1" FontSize="13"
                                            Foreground="{DynamicResource PrimaryTextBrush}"
-                                           Text="{Binding Composer.ReplyBarPreview.Text}"
+                                           Text="{Binding Composer.ReplyBarPreview?.Text}"
                                            MaxLines="1"
                                            TextTrimming="CharacterEllipsis"/>
                                     </Grid>
@@ -600,7 +600,7 @@
                                                 VerticalAlignment="Center"
                                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                 Focusable="False"
-                                                Command="{Binding $parent[ItemsControl].((chatVm:ActiveChatSessionVM)DataContext).Composer.RemoveAttachmentCommand}"
+                                                Command="{Binding $parent[ItemsControl].((chatVm:ActiveChatSessionVM)DataContext)?.Composer.RemoveAttachmentCommand}"
                                                 CommandParameter="{Binding}">
                                             <Image Width="14" Height="14" Source="{StaticResource CloseIcon}"/>
                                         </Button>
@@ -826,15 +826,15 @@
                         </Button>
                         <TextBlock Text="{l:Text chat.readers.loading}" FontSize="13"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
-                                   IsVisible="{Binding Readers.IsLoading, FallbackValue=False}"/>
-                        <TextBlock Text="{Binding Readers.Error, FallbackValue={x:Null}}" FontSize="13" TextWrapping="Wrap"
+                                   IsVisible="{Binding Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
+                        <TextBlock Text="{Binding Readers?.Error, FallbackValue={x:Null}}" FontSize="13" TextWrapping="Wrap"
                                    Foreground="{DynamicResource ErrorBrush}"
-                                   IsVisible="{Binding Readers.HasError, FallbackValue=False}"/>
+                                   IsVisible="{Binding Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
                         <TextBlock Text="{l:Text chat.readers.empty}" FontSize="13"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
-                                   IsVisible="{Binding Readers.IsEmpty, FallbackValue=False}"/>
+                                   IsVisible="{Binding Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
                         <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl ItemsSource="{Binding Readers.Items, FallbackValue={x:Null}}">
+                            <ItemsControl ItemsSource="{Binding Readers?.Items, FallbackValue={x:Null}}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="chatVm:ChatMessageReaderVM">
                                         <!-- Any press on a reader opens the same menu as an author in the chat -->
@@ -927,7 +927,7 @@
                                                   Command="{Binding SaveImageAs}"/>
                             <menus:MenuItemButton Icon="{StaticResource DownloadIcon}" Content="{l:Text chat.menu.saveFileAs}"
                                                   IsVisible="{Binding HasContextFile}"
-                                                  IsEnabled="{Binding !ContextFile.IsDownloading, FallbackValue=False}"
+                                                  IsEnabled="{Binding !ContextFile?.IsDownloading, FallbackValue=False, TargetNullValue=False}"
                                                   Command="{Binding SaveFileAs}"/>
                             <menus:MenuItemButton Icon="{StaticResource SendIcon}" Content="{l:Text privateChats.write}"
                                                   IsVisible="{Binding CanWriteToSender}"
@@ -950,7 +950,7 @@
                 </Border>
             </DockPanel>
         </common:MessageMenu>
-        <Border Grid.RowSpan="4" IsVisible="{Binding StatusBar.Viewers.IsOpen, FallbackValue=False}">
+        <Border Grid.RowSpan="4" IsVisible="{Binding StatusBar.Viewers?.IsOpen, FallbackValue=False, TargetNullValue=False}">
             <views:ChatViewersPanel x:Name="ViewersPanel" DataContext="{Binding StatusBar.Viewers}"/>
         </Border>
         <!-- Who read a message or reacted to it, opened to the whole chat from the message menu -->

@@ -47,7 +47,7 @@
     </UserControl.Styles>
 
     <StackPanel Spacing="10" Margin="4" x:DataType="hybridVm:HybridSessionStatsVM"
-                DataContext="{Binding $parent[UserControl].((hybridVm:HybridSessionStatusBarVM)DataContext).Stats}">
+                DataContext="{Binding $parent[UserControl].((hybridVm:HybridSessionStatusBarVM)DataContext)?.Stats}">
 
         <!-- The verdict, then the figures it comes from -->
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">

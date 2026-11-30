@@ -34,7 +34,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="chatVm:ChatVideoSideOptionVM">
                                     <menus:MenuItemButton Focusable="False" Content="{Binding Label}"
-                                                          Command="{Binding $parent[ItemsControl].((chatVm:ChatComposerVM)DataContext).ChooseDefaultVideoSideCommand}"
+                                                          Command="{Binding $parent[ItemsControl].((chatVm:ChatComposerVM)DataContext)?.ChooseDefaultVideoSideCommand}"
                                                           CommandParameter="{Binding Side}" IsChecked="{Binding IsSelected}">
 
                                     </menus:MenuItemButton>
@@ -95,7 +95,7 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="chatVm:ChatVideoSideOptionVM">
                                                 <menus:MenuItemButton Focusable="False" Content="{Binding Label}"
-                                                                      Command="{Binding $parent[ItemsControl].((chatVm:ChatAttachmentVM)DataContext).ChooseVideoSideCommand}"
+                                                                      Command="{Binding $parent[ItemsControl].((chatVm:ChatAttachmentVM)DataContext)?.ChooseVideoSideCommand}"
                                                                       CommandParameter="{Binding Side}" IsChecked="{Binding IsSelected}">
 
                                                 </menus:MenuItemButton>
@@ -133,7 +133,7 @@
                                     Width="20" Height="20"
                                     VerticalAlignment="Top"
                                     ToolTip.Tip="{l:Text common.remove}"
-                                    Command="{Binding $parent[ItemsControl].((chatVm:ChatComposerVM)DataContext).RemoveAttachmentCommand}"
+                                    Command="{Binding $parent[ItemsControl].((chatVm:ChatComposerVM)DataContext)?.RemoveAttachmentCommand}"
                                     CommandParameter="{Binding}"
                                     AutomationProperties.Name="{l:Text common.remove}">
                                 <Image Width="12" Height="12" Source="{StaticResource CloseIcon}"/>

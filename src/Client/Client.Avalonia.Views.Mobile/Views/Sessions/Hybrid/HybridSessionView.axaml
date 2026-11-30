@@ -203,8 +203,8 @@
                                   Classes.afk="{Binding IsAfk}"
                                   Background="Transparent" Tapped="OnParticipantTapped">
                                 <Panel Grid.Column="0" Classes="afkDim" Width="40" Height="40">
-                                    <avatars:UserAvatar UserName="{Binding UserData.Username, FallbackValue={x:Null}}"
-                                                        AvatarUrl="{Binding UserData.AvatarUrl, FallbackValue={x:Null}}"
+                                    <avatars:UserAvatar UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
+                                                        AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"
                                                         IsAnimated="True"
                                                         IsSpeaking="{Binding IsSpeaking}"
                                                         IsWaiting="{Binding IsWaiting}">
@@ -284,8 +284,8 @@
                         <DataTemplate x:DataType="hybridVm:HybridSessionParticipantVM">
                             <Grid ColumnDefinitions="40, *, Auto" ColumnSpacing="12" Margin="8,6">
                                 <Panel Grid.Column="0" Width="40" Height="40">
-                                    <avatars:UserAvatar UserName="{Binding UserData.Username, FallbackValue={x:Null}}"
-                                                        AvatarUrl="{Binding UserData.AvatarUrl, FallbackValue={x:Null}}"
+                                    <avatars:UserAvatar UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
+                                                        AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"
                                                         IsAnimated="True"
                                                         IsSpeaking="{Binding IsSpeaking}"
                                                         IsWaiting="{Binding IsWaiting}">

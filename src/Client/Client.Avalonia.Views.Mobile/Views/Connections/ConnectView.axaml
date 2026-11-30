@@ -181,7 +181,7 @@
                     <TextBlock Classes="fieldLabel" HorizontalAlignment="Center" Text="{l:Text connect.link.title}"/>
                     <images:QrCode Width="220" Height="220" HorizontalAlignment="Center" Text="{Binding DeviceLinkQrText}"/>
                     <SelectableTextBlock HorizontalAlignment="Center" FontSize="28" FontWeight="SemiBold"
-                                         Text="{Binding DeviceLinkCode.Code}"/>
+                                         Text="{Binding DeviceLinkCode?.Code}"/>
                     <TextBlock Classes="hint" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Text connect.link.hint}"/>
                     <Button HorizontalAlignment="Center" MinHeight="44" Command="{Binding CancelDeviceLinkCommand}"
                             Content="{l:Text common.cancel}"/>

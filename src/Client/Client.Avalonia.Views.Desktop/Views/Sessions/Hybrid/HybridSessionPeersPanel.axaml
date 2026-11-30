@@ -22,8 +22,8 @@
             <TextBlock Margin="4,0" Text="{l:Text privateChats.members}"
                        Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12"/>
             <ListBox Classes="peersList"
-                     ItemsSource="{Binding PeerList.Peers}"
-                     SelectedItem="{Binding PeerList.SelectedPeer}">
+                     ItemsSource="{Binding PeerList?.Peers}"
+                     SelectedItem="{Binding PeerList?.SelectedPeer}">
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type listVm:PeerVM}">
                         <listViews:HybridSessionPeer/>
@@ -78,8 +78,8 @@
                                     </Grid.Styles>
                                     <avatars:UserAvatar Width="28" Height="28"
                                                         Classes="notRung" Classes.dim="{Binding !IsRinging}"
-                                                        UserName="{Binding UserData.Username}"
-                                                        AvatarUrl="{Binding UserData.AvatarUrl}"/>
+                                                        UserName="{Binding UserData?.Username}"
+                                                        AvatarUrl="{Binding UserData?.AvatarUrl}"/>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center"
                                                 Classes="notRung" Classes.dim="{Binding !IsRinging}">
                                         <StackPanel Orientation="Horizontal" Spacing="4">

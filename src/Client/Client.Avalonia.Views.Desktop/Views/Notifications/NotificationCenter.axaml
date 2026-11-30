@@ -123,7 +123,7 @@
                                     <Button Classes="borderless remove"
                                             Width="16" Height="16"
                                             HorizontalAlignment="Right"
-                                            Command="{Binding $parent[ItemsControl].((notificationVm:NotificationCenterVM)DataContext).RemoveCommand}"
+                                            Command="{Binding $parent[ItemsControl].((notificationVm:NotificationCenterVM)DataContext)?.RemoveCommand}"
                                             CommandParameter="{Binding}">
                                         <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
                                     </Button>

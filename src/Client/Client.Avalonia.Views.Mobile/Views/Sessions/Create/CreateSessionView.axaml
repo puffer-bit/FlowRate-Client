@@ -129,9 +129,9 @@
                         <avatars:UserAvatar Width="96" Height="96" HorizontalAlignment="Center"
                                             UserName="{Binding Name}"
                                             AvatarUrl="{Binding ShownAvatarUrl}"
-                                            Source="{Binding AvatarPicker.Avatar, FallbackValue={x:Null}}">
+                                            Source="{Binding AvatarPicker?.Avatar, FallbackValue={x:Null}}">
                             <avatars:UserAvatar.Overlay>
-                                <avatars:AvatarEditButton Command="{Binding AvatarPicker.ChooseAvatarCommand, FallbackValue={x:Null}}"/>
+                                <avatars:AvatarEditButton Command="{Binding AvatarPicker?.ChooseAvatarCommand, FallbackValue={x:Null}}"/>
                             </avatars:UserAvatar.Overlay>
                         </avatars:UserAvatar>
                         <Button HorizontalAlignment="Center" Command="{Binding RemoveAvatarCommand}">
@@ -141,8 +141,8 @@
                             </StackPanel>
                         </Button>
                         <TextBlock Classes="fieldError" TextAlignment="Center" TextWrapping="Wrap"
-                                   Text="{Binding AvatarPicker.AvatarError, FallbackValue={x:Null}}"
-                                   IsVisible="{Binding AvatarPicker.AvatarError, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"/>
+                                   Text="{Binding AvatarPicker?.AvatarError, FallbackValue={x:Null}}"
+                                   IsVisible="{Binding AvatarPicker?.AvatarError, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"/>
                     </StackPanel>
 
                     <!-- Name -->
@@ -169,7 +169,7 @@
                                     <DataTemplate x:DataType="createVm:ChatMemberChoiceVM">
                                         <Button Classes="choiceCard memberChip" Margin="0,0,6,6"
                                                 ToolTip.Tip="{l:Text common.remove}"
-                                                Command="{Binding $parent[UserControl].((createVm:CreateSessionWindowVM)DataContext).ToggleMemberCommand}"
+                                                Command="{Binding $parent[UserControl].((createVm:CreateSessionWindowVM)DataContext)?.ToggleMemberCommand}"
                                                 CommandParameter="{Binding}">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                 <TextBlock Text="{Binding Name}" MaxWidth="150" TextTrimming="CharacterEllipsis"/>
@@ -192,7 +192,7 @@
                                             <DataTemplate x:DataType="createVm:ChatMemberChoiceVM">
                                                 <Button Classes="choiceCard memberRow" Margin="2" Classes.selected="{Binding IsSelected}"
                                                         IsEnabled="{Binding CanToggle}"
-                                                        Command="{Binding $parent[UserControl].((createVm:CreateSessionWindowVM)DataContext).ToggleMemberCommand}"
+                                                        Command="{Binding $parent[UserControl].((createVm:CreateSessionWindowVM)DataContext)?.ToggleMemberCommand}"
                                                         CommandParameter="{Binding}">
                                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                                                         <avatars:UserAvatar Width="32" Height="32" UserName="{Binding Name}" AvatarUrl="{Binding AvatarUrl}"/>

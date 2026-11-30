@@ -115,7 +115,7 @@
                 <ToggleButton Classes="viewersToggle" Width="36" Height="36" Padding="8"
                               VerticalAlignment="Center" ToolTip.Tip="{l:Text chat.viewers.title}"
                               IsVisible="{Binding HasViewers}"
-                              IsChecked="{Binding Viewers.IsOpen, Mode=TwoWay}">
+                              IsChecked="{Binding Viewers?.IsOpen, Mode=TwoWay, TargetNullValue=False}">
                     <Image Source="{StaticResource BaseUsersIcon}"/>
                 </ToggleButton>
             </StackPanel>

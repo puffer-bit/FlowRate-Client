@@ -69,11 +69,11 @@
 
         <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text main.createSession}"
                               menus:FlyoutMenu.CloseOnClick="True"
-                              IsVisible="{Binding SessionList.CanCreateSession}"
+                              IsVisible="{Binding SessionList?.CanCreateSession, TargetNullValue=False}"
                               Command="{Binding CreateSessionCommand}"/>
         <menus:MenuItemButton Icon="{StaticResource FolderPlusIcon}" Content="{l:Text main.createCategory}"
                               menus:FlyoutMenu.CloseOnClick="True"
-                              IsVisible="{Binding SessionList.CanCreateCategory}"
+                              IsVisible="{Binding SessionList?.CanCreateCategory, TargetNullValue=False}"
                               Command="{Binding CreateCategoryCommand}"/>
 
         <Separator/>

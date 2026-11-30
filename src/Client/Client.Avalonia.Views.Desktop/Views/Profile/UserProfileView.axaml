@@ -222,7 +222,7 @@
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="profileVm:UserRoleVM">
                                                             <menus:MenuItemButton
-                                                                Command="{Binding $parent[ItemsControl].((profileVm:UserProfileWindowVM)DataContext).ToggleRoleCommand}"
+                                                                Command="{Binding $parent[ItemsControl].((profileVm:UserProfileWindowVM)DataContext)?.ToggleRoleCommand}"
                                                                 CommandParameter="{Binding}" IsChecked="{Binding IsAssigned}">
 
                                                                 <StackPanel Orientation="Horizontal" Spacing="8">

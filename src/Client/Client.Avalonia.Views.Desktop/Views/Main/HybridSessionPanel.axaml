@@ -20,7 +20,7 @@
          not there yet (no server, no session) warns, one with no data context does not -->
     <Border Classes="hybridPanel" Margin="0,1,0,0" Padding="8,8,8,8"
             x:DataType="sessionsVm:OpenedSessions"
-            DataContext="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext).OpenedSessions}"
+            DataContext="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.OpenedSessions}"
             Background="{DynamicResource BackgroundBrush}"
             anim:Presence.Appear="Unfold"
             anim:Presence.Leave="Fold"
@@ -66,7 +66,7 @@
 
         <Grid RowDefinitions="Auto,Auto" RowSpacing="8"
               x:DataType="hybridVm:ActiveHybridSessionVM"
-              DataContext="{Binding $parent[Border].((sessionsVm:OpenedSessions)DataContext).HybridPanelSession}">
+              DataContext="{Binding $parent[Border].((sessionsVm:OpenedSessions)DataContext)?.HybridPanelSession}">
 
             <!-- Connection statistics, the session name and status, and the way out of the session. -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
@@ -103,7 +103,7 @@
 
             <Button Grid.Column="1" Classes="ghost" Padding="8,6,6,6"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                    Command="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext).ShowHybridSessionCommand}"
+                    Command="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.ShowHybridSessionCommand}"
                     ToolTip.Tip="{l:Text sessions.return}"
                     AutomationProperties.Name="{l:Text sessions.return}">
                 <StackPanel Spacing="2" VerticalAlignment="Center">

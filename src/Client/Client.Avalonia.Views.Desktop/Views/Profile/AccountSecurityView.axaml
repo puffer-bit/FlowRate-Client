@@ -186,7 +186,7 @@
                                                 <Button Grid.Column="2" Classes="borderless" VerticalAlignment="Center"
                                                         MinHeight="32" Padding="10,0" Margin="0,0,-6,0"
                                                         IsVisible="{Binding IsOther}"
-                                                        Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext).EndSessionCommand}"
+                                                        Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.EndSessionCommand}"
                                                         CommandParameter="{Binding}">
                                                     <TextBlock Classes="danger" FontWeight="SemiBold"
                                                                Text="{l:Text accountSecurity.sessions.endConfirm}"/>
@@ -318,7 +318,7 @@
                                             <Button Grid.Column="1" Classes="borderless" Width="32" Height="32" CornerRadius="16"
                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                     AutomationProperties.Name="{l:Text common.delete}"
-                                                    Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext).DeletePasskeyCommand}"
+                                                    Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.DeletePasskeyCommand}"
                                                     CommandParameter="{Binding}">
                                                 <Image Width="16" Height="16" Source="{StaticResource TrashIcon}" Opacity="0.8"/>
                                             </Button>
@@ -437,12 +437,12 @@
                     <TextBlock TextWrapping="Wrap" Text="{l:Text accountSecurity.codes.setup}"/>
                     <!-- Scanned by the authenticator app; the key below is for typing it in by hand -->
                     <images:QrCode Width="200" Height="200" Margin="0,6" HorizontalAlignment="Center"
-                                   Text="{Binding Setup.Uri, FallbackValue={x:Null}}"/>
+                                   Text="{Binding Setup?.Uri, FallbackValue={x:Null}}"/>
                     <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.secret}"/>
                     <SelectableTextBlock FontFamily="monospace" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
-                                         Text="{Binding Setup.Secret, FallbackValue=''}"/>
+                                         Text="{Binding Setup?.Secret, FallbackValue=''}"/>
                     <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.uri}"/>
-                    <SelectableTextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Setup.Uri, FallbackValue=''}"/>
+                    <SelectableTextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Setup?.Uri, FallbackValue=''}"/>
                     <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.firstCode}"/>
                     <TextBox Text="{Binding SetupCode}" MaxLength="12" PlaceholderText="000000"/>
                 </StackPanel>
