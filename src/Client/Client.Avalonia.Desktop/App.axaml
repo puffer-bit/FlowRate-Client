@@ -49,7 +49,8 @@
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CheckBoxes/CheckBoxStyle.axaml"/> 
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBoxes/TextBoxStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextBlockStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageViewStyle.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ImageViewerStyle.axaml"/>
+        <!-- The styles of chat messages are included by the chat views (ChatMessageViewStyle) -->
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Notifications/NotificationStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Windows/PopupStyle.axaml"/>
@@ -73,8 +74,6 @@
         <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/Dialogs.axaml"/>
         <!-- Styles the rows of lists carried each; last, as they were the nearest to their controls -->
         <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Sessions/List/SessionsListStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Sessions/Chat/ChatMessageControlStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageMetaStyle.axaml"/>
     </Application.Styles>
              
 

@@ -62,8 +62,6 @@ public partial class AudioControl : ViewControl<AudioControlVM>
     private void OnSoundListToggled(object? sender, RoutedEventArgs e)
     {
         var isExpanded = SoundListToggle.IsChecked == true;
-        SoundListRow.IsExpanded = isExpanded;
-
         if (_isLoadingSoundList || SettingsPage.GetCollapsedSections(this) is not { } collapsed)
             return;
 

@@ -22,6 +22,11 @@
              Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
+        <!-- The styles of messages, here rather than in the application: their selectors look through
+             the ancestors of the controls they could style, which every control elsewhere would pay for -->
+        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageViewStyle.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageMetaStyle.axaml"/>
+
         <!-- Round buttons of the header, list and composer, sized for a finger -->
         <Style Selector="Button.chat-round">
             <Setter Property="Width" Value="44"/>
@@ -275,10 +280,10 @@
         <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <!-- An ItemsControl rather than a ListBox: messages are not selectable items -->
-        <!-- "bubbles": the messages are drawn as in Telegram, chosen in the settings -->
+        <!-- Bubbles: the messages are drawn as in Telegram, chosen in the settings -->
         <ItemsControl Grid.Row="2"
                       x:Name="MessagesList"
-                      Classes.bubbles="{Binding IsBubbleLayout}"
+                      sharedChat:ChatBubble.IsLayout="{Binding IsBubbleLayout}"
                       IsVisible="{Binding HasMessages}"
                       ItemsSource="{Binding Messages}"
                       Margin="4,0">
@@ -303,7 +308,8 @@
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type chatVm:ChatDateSeparatorVM}">
-                    <Panel>
+                    <!-- "msg-date": the root the bubble styles start from (ChatBubble) -->
+                    <Panel Classes="msg-date">
                         <!-- The date between two thin lines across the chat, as on desktop -->
                         <Grid Classes="date-lines" ColumnDefinitions="*, Auto, *" ColumnSpacing="10" Margin="12,10">
                             <Border Grid.Column="0" Height="1" VerticalAlignment="Center"
@@ -789,7 +795,7 @@
             </Border>
 
             <!-- The message itself, only to show what the menu is about: a tap on it closes the menu. It is not
-                 in the list, so it carries the class "bubbles" of the list itself, set when the menu opens -->
+                 in the list, so it is drawn as a bubble or not on its own, set when the menu opens -->
             <Border x:Name="MenuMessage" common:MessageMenu.Part="Message" Classes="message-menu-part"
                     Background="{DynamicResource BackgroundBrush}" CornerRadius="14" Padding="4,6"
                     ClipToBounds="True" IsHitTestVisible="False">

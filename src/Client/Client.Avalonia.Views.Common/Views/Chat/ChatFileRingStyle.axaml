@@ -9,7 +9,7 @@
         <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine loadingIndicators|ProgressRing.file-ring">
+    <Style Selector="Border.msg-root.bubble.mine loadingIndicators|ProgressRing.file-ring">
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="Background" Value="#40FFFFFF"/>
     </Style>

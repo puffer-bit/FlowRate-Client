@@ -16,7 +16,7 @@
         <Setter Property="StatusSize" Value="16"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
-    <Style Selector=".bubbles chat|ChatMessageMeta.msg-status-column">
+    <Style Selector="Border.msg-root.bubble chat|ChatMessageMeta.msg-status-column">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
 
@@ -24,7 +24,7 @@
     <Style Selector="chat|ChatMessageMeta.msg-meta">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles chat|ChatMessageMeta.msg-meta">
+    <Style Selector="Border.msg-root.bubble chat|ChatMessageMeta.msg-meta">
         <Setter Property="IsVisible" Value="True"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
         <Setter Property="Margin" Value="4,0,0,-1"/>
@@ -34,29 +34,29 @@
         <Setter Property="Spacing" Value="3"/>
         <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
     </Style>
-    <Style Selector=".bubbles chat|ChatMessageMeta.msg-meta-row">
+    <Style Selector="Border.msg-root.bubble chat|ChatMessageMeta.msg-meta-row">
         <Setter Property="HorizontalAlignment" Value="Right"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.has-text chat|ChatMessageMeta.msg-meta-row">
+    <Style Selector="Border.msg-root.bubble.has-text chat|ChatMessageMeta.msg-meta-row">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
     <!-- A link card closes the bubble: the time and mark go under it, not after the text above it -->
-    <Style Selector=".bubbles Border.msg-root.has-link-preview chat|ChatMessageMeta.msg-meta-row, .bubbles Border.msg-root.has-app-link chat|ChatMessageMeta.msg-meta-row">
+    <Style Selector="Border.msg-root.bubble.has-link-preview chat|ChatMessageMeta.msg-meta-row, Border.msg-root.bubble.has-app-link chat|ChatMessageMeta.msg-meta-row">
         <Setter Property="IsVisible" Value="True"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.has-link-preview StackPanel.msg-trailing chat|ChatMessageMeta.msg-meta, .bubbles Border.msg-root.has-app-link StackPanel.msg-trailing chat|ChatMessageMeta.msg-meta">
+    <Style Selector="Border.msg-root.bubble.has-link-preview StackPanel.msg-trailing chat|ChatMessageMeta.msg-meta, Border.msg-root.bubble.has-app-link StackPanel.msg-trailing chat|ChatMessageMeta.msg-meta">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
     <!-- Nothing after the pictures: the time and mark lie on them instead of a line of their own -->
-    <Style Selector=".bubbles Border.msg-root.media-end chat|ChatMessageMeta.msg-meta-row">
+    <Style Selector="Border.msg-root.bubble.media-end chat|ChatMessageMeta.msg-meta-row">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine chat|ChatMessageMeta.msg-meta">
+    <Style Selector="Border.msg-root.bubble.mine chat|ChatMessageMeta.msg-meta">
         <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
         <!-- Read: the checks in full white on the own bubble -->
         <Setter Property="ReadBrush" Value="White"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-media-meta chat|ChatMessageMeta.msg-meta">
+    <Style Selector="Border.msg-root.bubble Border.msg-media-meta chat|ChatMessageMeta.msg-meta">
         <Setter Property="Margin" Value="0"/>
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="ReadBrush" Value="White"/>
