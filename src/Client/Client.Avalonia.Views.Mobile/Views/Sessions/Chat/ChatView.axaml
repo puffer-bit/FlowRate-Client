@@ -788,8 +788,9 @@
                 </Grid>
             </Border>
 
-            <!-- The message itself, only to show what the menu is about: a tap on it closes the menu -->
-            <Border common:MessageMenu.Part="Message" Classes="message-menu-part"
+            <!-- The message itself, only to show what the menu is about: a tap on it closes the menu. It is not
+                 in the list, so it carries the class "bubbles" of the list itself, set when the menu opens -->
+            <Border x:Name="MenuMessage" common:MessageMenu.Part="Message" Classes="message-menu-part"
                     Background="{DynamicResource BackgroundBrush}" CornerRadius="14" Padding="4,6"
                     ClipToBounds="True" IsHitTestVisible="False">
                 <views:ChatMessageView/>
