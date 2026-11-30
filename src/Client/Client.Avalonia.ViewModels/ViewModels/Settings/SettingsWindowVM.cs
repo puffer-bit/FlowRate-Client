@@ -189,7 +189,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         SettingList.Add(behavior);
         SettingList.Add(new AudioControlVM(audioService, microphoneTester, soundService, soundPackCatalog));
         SettingList.Add(new VideoControlVM(videoService, mediaCapabilities));
-        SettingList.Add(new AppearanceControlVM(appearanceService, themeService, languageService));
+        SettingList.Add(new AppearanceControlVM(appearanceService, themeService));
         SettingList.Add(new StorageControlVM(storageService, debugAndLogService));
         SettingList.Add(new HotKeysControlVM(hotKeysService));
         SettingList.Add(new PlatformSpecificControlVM(platformSpecificService));

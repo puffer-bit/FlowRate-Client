@@ -6,20 +6,20 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderDark}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorSecondary}"/>
         <Setter Property="Padding" Value="10 6"/>
     </Style>
     
     <Style Selector="Button:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderDark}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorSecondary}"/>
     </Style>
 
     <Style Selector="Button:pressed /template/ ContentPresenter">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderLight}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorSecondaryPressed}"/>
     </Style>
     
     <!-- The outline color is a setting of its own; filled buttons keep the neutral outline -->
@@ -37,7 +37,7 @@
 
     <Style Selector="Button:checked /template/ ContentPresenter">
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Opacity" Value="0.6"/>
     </Style>
     

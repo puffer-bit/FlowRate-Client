@@ -21,7 +21,7 @@
     <Border Margin="20"
             MaxWidth="480"
             VerticalAlignment="Center"
-            Background="{DynamicResource GeneralBrush}"
+            Background="{DynamicResource BackgroundBrush}"
             BorderBrush="{DynamicResource DialogBorderBrush}"
             BorderThickness="1"
             CornerRadius="8"

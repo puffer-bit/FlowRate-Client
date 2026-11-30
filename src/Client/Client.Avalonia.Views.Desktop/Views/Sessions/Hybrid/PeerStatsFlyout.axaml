@@ -57,7 +57,7 @@
         <StackPanel Spacing="4">
             <TextBlock Text="{l:Text hybrid.stats.peer.jitterGraph}" Classes="caption"/>
             <indicators:LineChart Values="{Binding JitterHistory}"
-                                  Stroke="{DynamicResource ButtonMainBrush}"
+                                  Stroke="{DynamicResource AccentBrush}"
                                   MinimumMaximum="50" Unit="ms"/>
         </StackPanel>
 

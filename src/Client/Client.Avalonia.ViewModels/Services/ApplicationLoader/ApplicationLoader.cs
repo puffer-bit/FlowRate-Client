@@ -141,21 +141,9 @@ public partial class ApplicationLoader
             await _videoService.ApplyAsync();
             await LetFrameThroughAsync();
 
-            var language = await _appearanceService.GetLanguageAsync();
-            var theme = await _appearanceService.GetCurrentThemeTypeAsync();
-            var colors = await _appearanceService.GetCustomColorsAsync();
-            var animations = await _appearanceService.GetAnimationSettingsAsync();
-            var scale = await _appearanceService.GetInterfaceScaleAsync();
-            var experimental = await _appearanceService.GetIsExperimentalEnabledAsync();
-            var customTitleBar = await _appearanceService.GetUseCustomTitleBarAsync();
-
-            // Apply the complete appearance together, without rendering intermediate settings.
-            _languageService.Apply(language);
-            _themeService.ApplyAnimations(animations);
-            _themeService.ApplyTheme(theme);
-            _themeService.ApplyCustomColors(colors);
-            _themeService.ApplyInterfaceScale(scale);
-            ExperimentalFeatures.Apply(experimental, customTitleBar);
+            // Applied as a whole, without rendering intermediate settings; later changes follow by themselves
+            var appearance = await _appearanceService.GetAsync();
+            new AppearanceApplier(_appearanceService, _themeService, _languageService).Start(appearance);
             await LetFrameThroughAsync();
         }
         catch (Exception exception)

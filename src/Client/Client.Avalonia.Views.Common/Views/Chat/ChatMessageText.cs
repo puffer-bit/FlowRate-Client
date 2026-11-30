@@ -152,7 +152,7 @@ public static class ChatMessageText
         {
             state = new LinkState();
             textBlock.SetValue(StateProperty, state);
-            textBlock.Bind(CodeBlockBackgroundProperty, new DynamicResourceExtension("ColorOverlayMedium"));
+            textBlock.Bind(CodeBlockBackgroundProperty, new DynamicResourceExtension("ColorOverlaySubtle"));
             Watch(textBlock);
         }
         var inlines = BuildInlines(document, out var runs);

@@ -16,6 +16,8 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Client.Avalonia.Assets\Client.Avalonia.Assets.csproj" />
+        <!-- The colors of a theme and how they are derived -->
+        <ProjectReference Include="..\Client.Core\Client.Core.csproj" />
     </ItemGroup>
 
 </Project>

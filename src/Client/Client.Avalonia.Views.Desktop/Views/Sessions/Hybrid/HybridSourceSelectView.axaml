@@ -13,7 +13,7 @@
         x:Class="Client.Views.Sessions.Hybrid.HybridSourceSelectView"
         x:DataType="hybridVm:VideoSourceSelectWindowVM"
         x:CompileBindings="True"
-        Background="{DynamicResource GeneralBrush}"
+        Background="{DynamicResource BackgroundBrush}"
         MaxWidth="440" HorizontalAlignment="Stretch"
         MaxHeight="560">
 
@@ -27,7 +27,7 @@
             <Setter Property="Height" Value="120"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="ClipToBounds" Value="True"/>
-            <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
         </Style>
         <Style Selector="Border.sources ListBox">
             <Setter Property="Background" Value="Transparent"/>
@@ -108,7 +108,7 @@
                 <!-- The source, picked in the dialog of the system, which is called from here -->
                 <StackPanel Spacing="6" IsVisible="{Binding UsesSystemPicker}">
                     <TextBlock Classes="fieldLabel" Text="{l:Text source.field.source}"/>
-                    <Border Padding="10,8" CornerRadius="{StaticResource SurfaceCornerRadius}" Background="{DynamicResource DarkBackgroundBrush}">
+                    <Border Padding="10,8" CornerRadius="{StaticResource SurfaceCornerRadius}" Background="{DynamicResource SurfaceRaisedBrush}">
                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                             <Panel Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center">
                                 <Image Source="{StaticResource ScreenShareIcon}" IsVisible="{Binding !HasSystemInput}"/>

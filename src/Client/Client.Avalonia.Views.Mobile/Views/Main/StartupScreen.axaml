@@ -6,7 +6,7 @@
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              x:DataType="mainVm:MainWindowVM"
              x:Class="Client.Mobile.Views.Main.StartupScreen"
-             Background="{DynamicResource GeneralBrush}"
+             Background="{DynamicResource BackgroundBrush}"
              IsVisible="{Binding IsStartupScreenShown}"
              IsHitTestVisible="{Binding !IsStartupScreenLeaving}">
 

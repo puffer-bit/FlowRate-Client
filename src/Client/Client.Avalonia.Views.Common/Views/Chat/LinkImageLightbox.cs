@@ -29,7 +29,7 @@ internal static class LinkImageLightbox
             Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(8), Spacing = 8
         };
-        toolbar.Bind(Panel.BackgroundProperty, new global::Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("GeneralBrush"));
+        toolbar.Bind(Panel.BackgroundProperty, new global::Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("BackgroundBrush"));
         var rotate = IconButton("RotateImageIcon", "chat.image.rotate");
         var close = IconButton("CloseIcon", "common.close");
         toolbar.Children.Add(rotate);

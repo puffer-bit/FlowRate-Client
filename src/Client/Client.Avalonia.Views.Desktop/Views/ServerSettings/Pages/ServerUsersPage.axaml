@@ -27,7 +27,7 @@
             <Setter Property="Background" Value="Transparent"/>
         </Style>
         <Style Selector="Button.userCard:pointerover ui|SettingsCard">
-            <Setter Property="BorderBrush" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <!-- A role without a color shows a plain dot -->
         <Style Selector="Ellipse.roleDot">

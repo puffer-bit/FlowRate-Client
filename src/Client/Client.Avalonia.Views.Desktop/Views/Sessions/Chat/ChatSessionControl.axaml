@@ -82,7 +82,7 @@
         <loadingIndicators:ChatSkeleton Grid.Row="1"
                                         Margin="6"
                                         VerticalAlignment="Top"
-                                        Background="{DynamicResource GeneralBrush}"
+                                        Background="{DynamicResource BackgroundBrush}"
                                         IsCompact="True"
                                         IsBubbles="{Binding IsBubbleLayout}"
                                         IsVisible="{Binding IsLoadingOlder}"/>

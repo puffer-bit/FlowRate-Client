@@ -19,7 +19,7 @@
              xmlns:views="clr-namespace:Client.Mobile.Views.Settings.Components"
              xmlns:media="clr-namespace:Client.Mobile.Views.Common.Media"
              x:Class="Client.Mobile.Views.Settings.SettingsView"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Resources>
         <converters:MaskedIdentityConverter x:Key="MaskedIdentityConverter"/>
@@ -52,7 +52,7 @@
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="40"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
         <Style Selector="Border.category-icon > Image">
@@ -208,7 +208,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         </Style>
         <Style Selector="Border.releaseCard.expanded.latest">
-            <Setter Property="BorderBrush" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Ellipse.releaseDot">
             <Setter Property="Fill" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
@@ -228,11 +228,11 @@
             <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
         <Style Selector="Ellipse.releaseDot.latest">
-            <Setter Property="Fill" Value="{DynamicResource ButtonMainBrush}"/>
-            <Setter Property="Stroke" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Border.latestBadge">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="CornerRadius" Value="5"/>
             <Setter Property="Padding" Value="6,1"/>
         </Style>
@@ -309,7 +309,7 @@
             </Panel>
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <!-- ====== The list of categories ====== -->
         <ScrollViewer Grid.Row="2" x:Name="Categories" HorizontalScrollBarVisibility="Disabled">
@@ -1173,7 +1173,7 @@
                                         <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
                                     </Style>
                                     <Style Selector="^:selected /template/ Border#ChannelBorder">
-                                        <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                                         <Setter Property="TextElement.Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                                     </Style>
                                     <Style Selector="^:focus-visible /template/ Border#ChannelBorder">

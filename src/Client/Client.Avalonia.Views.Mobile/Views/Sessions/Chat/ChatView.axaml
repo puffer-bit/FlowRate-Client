@@ -19,7 +19,7 @@
              xmlns:emoji="clr-namespace:Client.Avalonia.Controls.Emoji;assembly=Client.Avalonia.Controls"
              x:Class="Client.Mobile.Views.Sessions.Chat.ChatView"
              x:DataType="chatVm:ActiveChatSessionVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- Round buttons of the header, list and composer, sized for a finger -->
@@ -47,11 +47,11 @@
             <Setter Property="IsHitTestVisible" Value="True"/>
         </Style>
         <Style Selector="Button.chat-scroll-down-button /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource BackgroundGeneralBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Border.chat-unread-badge">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="CornerRadius" Value="9"/>
             <Setter Property="MinWidth" Value="18"/>
             <Setter Property="Height" Value="18"/>
@@ -72,7 +72,7 @@
         <!-- ====== Mention list ====== -->
         <Style Selector="Border.mention-list">
             <Setter Property="Background" Value="{DynamicResource FlyoutBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlayMedium}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="4"/>
@@ -88,7 +88,7 @@
             <Setter Property="Focusable" Value="False"/>
         </Style>
         <Style Selector="Button.mention-item.selected, Button.mention-item:pressed">
-            <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+            <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
         </Style>
         <Style Selector="Button.mention-item TextBlock.mention-hint">
             <Setter Property="FontSize" Value="12"/>
@@ -97,8 +97,8 @@
 
         <!-- ====== Composer ====== -->
         <Style Selector="Border.composer-box">
-            <Setter Property="Background" Value="{DynamicResource BackgroundGeneralBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlayMedium}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="22"/>
             <Setter Property="Transitions">
@@ -108,7 +108,7 @@
             </Setter>
         </Style>
         <Style Selector="Border.composer-box:focus-within">
-            <Setter Property="BorderBrush" Value="{DynamicResource ColorPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
         </Style>
         <!-- A notice colors the frame, focused or not -->
         <Style Selector="Border.composer-box.warning, Border.composer-box.warning:focus-within">
@@ -166,7 +166,7 @@
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.composer-send /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Transitions">
                 <Transitions>
@@ -175,7 +175,7 @@
             </Setter>
         </Style>
         <Style Selector="Button.composer-send:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ButtonHoveredPressedBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.composer-send:disabled /template/ ContentPresenter#PART_ContentPresenter">
@@ -184,7 +184,7 @@
         </Style>
         <!-- The circle stays while the message is on its way -->
         <Style Selector="Button.composer-send.sending:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         </Style>
 
         <Style Selector="Path.composer-send-plane">
@@ -272,7 +272,7 @@
             </StackPanel>
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <!-- An ItemsControl rather than a ListBox: messages are not selectable items -->
         <!-- "bubbles": the messages are drawn as in Telegram, chosen in the settings -->
@@ -307,12 +307,12 @@
                         <!-- The date between two thin lines across the chat, as on desktop -->
                         <Grid Classes="date-lines" ColumnDefinitions="*, Auto, *" ColumnSpacing="10" Margin="12,10">
                             <Border Grid.Column="0" Height="1" VerticalAlignment="Center"
-                                    Background="{DynamicResource DarkBackgroundBrush}"/>
+                                    Background="{DynamicResource SurfaceRaisedBrush}"/>
                             <TextBlock Grid.Column="1" Text="{Binding DateText}"
                                        FontSize="12" FontWeight="Medium"
-                                       Foreground="{DynamicResource ColorOverlayGray}"/>
+                                       Foreground="{DynamicResource ColorTextTertiary}"/>
                             <Border Grid.Column="2" Height="1" VerticalAlignment="Center"
-                                    Background="{DynamicResource DarkBackgroundBrush}"/>
+                                    Background="{DynamicResource SurfaceRaisedBrush}"/>
                         </Grid>
                         <!-- Among bubbles: the date on a pill in the middle -->
                         <Border Classes="date-pill">
@@ -336,7 +336,7 @@
         <Border Grid.Row="2" x:Name="ReplySwipeIcon"
                 Width="36" Height="36" CornerRadius="18" Margin="0,0,12,0"
                 HorizontalAlignment="Right" VerticalAlignment="Top"
-                Background="{DynamicResource BackgroundGeneralBrush}"
+                Background="{DynamicResource SurfaceBrush}"
                 IsHitTestVisible="False" Opacity="0">
             <Image Width="20" Height="20" Source="{StaticResource ReplyIcon}"/>
         </Border>
@@ -351,7 +351,7 @@
         <loadingIndicators:ChatSkeleton Grid.Row="2"
                                         Margin="4,0"
                                         VerticalAlignment="Top"
-                                        Background="{DynamicResource GeneralBrush}"
+                                        Background="{DynamicResource BackgroundBrush}"
                                         IsCompact="True"
                                         IsBubbles="{Binding IsBubbleLayout}"
                                         IsVisible="{Binding IsLoadingOlder}"/>
@@ -790,7 +790,7 @@
 
             <!-- The message itself, only to show what the menu is about: a tap on it closes the menu -->
             <Border common:MessageMenu.Part="Message" Classes="message-menu-part"
-                    Background="{DynamicResource GeneralBrush}" CornerRadius="14" Padding="4,6"
+                    Background="{DynamicResource BackgroundBrush}" CornerRadius="14" Padding="4,6"
                     ClipToBounds="True" IsHitTestVisible="False">
                 <views:ChatMessageView/>
             </Border>

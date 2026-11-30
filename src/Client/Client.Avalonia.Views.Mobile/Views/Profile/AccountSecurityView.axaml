@@ -8,7 +8,7 @@
              xmlns:profileVm="clr-namespace:Client.ViewModels.Profile;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Mobile.Views.Profile.AccountSecurityView"
              x:DataType="profileVm:AccountSecurityVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- The title over a card -->
@@ -53,7 +53,7 @@
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.row:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
 
@@ -81,10 +81,10 @@
         <Style Selector="TextBlock.rowAction">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.accent">
-            <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.danger">
             <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
@@ -129,7 +129,7 @@
                        Text="{l:Text accountSecurity.title}"/>
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
             <Panel Margin="16,16,16,28">

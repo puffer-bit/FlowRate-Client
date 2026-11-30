@@ -8,7 +8,7 @@
              x:DataType="chatVm:ChatMessageVM">
     <!-- Who read a message, or who reacted to it, on a page of its own, as the islands of the message menu open
          to the whole screen. The data context is the message -->
-    <Border Background="{DynamicResource GeneralBrush}" Padding="8,8,8,6">
+    <Border Background="{DynamicResource BackgroundBrush}" Padding="8,8,8,6">
         <Grid RowDefinitions="Auto,*" RowSpacing="6">
             <StackPanel Spacing="4">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">

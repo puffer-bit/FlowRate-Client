@@ -47,7 +47,7 @@
     </UserControl.Resources>
 
     <DockPanel LastChildFill="True">
-    <Grid x:Name="ListArea" Background="{DynamicResource GeneralBrush}">
+    <Grid x:Name="ListArea" Background="{DynamicResource BackgroundBrush}">
         <common:StatePanel IsVisible="{Binding IsOffline}" Icon="{StaticResource PlugIcon}"
                            Title="{l:Text sessions.notConnected.title}" Text="{l:Text sessions.notConnected.text}">
             <Button Classes="primary" Command="{Binding ConnectCommand}" HorizontalAlignment="Center"

@@ -68,7 +68,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         </Style>
         <Style Selector="Border.releaseCard.expanded.latest">
-            <Setter Property="BorderBrush" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Ellipse.releaseDot">
             <Setter Property="Fill" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
@@ -88,11 +88,11 @@
             <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
         <Style Selector="Ellipse.releaseDot.latest">
-            <Setter Property="Fill" Value="{DynamicResource ButtonMainBrush}"/>
-            <Setter Property="Stroke" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Border.latestBadge">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="CornerRadius" Value="5"/>
             <Setter Property="Padding" Value="6,1"/>
         </Style>
@@ -194,7 +194,7 @@
                                     <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
                                 </Style>
                                 <Style Selector="^:selected /template/ Border#ChannelBorder">
-                                    <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                                     <Setter Property="TextElement.Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                                 </Style>
                                 <Style Selector="^:focus-visible /template/ Border#ChannelBorder">

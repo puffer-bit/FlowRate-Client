@@ -12,7 +12,7 @@
         mc:Ignorable="d" d:DesignWidth="440" d:DesignHeight="740"
         x:Class="Client.Views.Sessions.Hybrid.HybridSessionSettingsView"
         x:DataType="hybridVm:HybridSessionSettingsWindowVM"
-        Background="{DynamicResource GeneralBrush}"
+        Background="{DynamicResource BackgroundBrush}"
         MaxWidth="440" HorizontalAlignment="Stretch"
         MaxHeight="760">
 

@@ -176,16 +176,20 @@ public partial class ActiveChatSessionVM
         if (appearance == null)
             return;
 
-        // Raised by the settings page, maybe off the UI thread
-        void OnLayoutChanged(ChatMessageLayout layout) => Dispatcher.UIThread.Post(() =>
+        // Raised by whoever changes the settings, maybe off the UI thread
+        void OnSettingsChanged(Client.Core.Settings.AppearanceSettings old, Client.Core.Settings.AppearanceSettings updated)
         {
-            _messageLayout = layout;
-            ApplyMessageLayout();
-        });
+            if (old.ChatMessageLayout == updated.ChatMessageLayout)
+                return;
+            Dispatcher.UIThread.Post(() =>
+            {
+                _messageLayout = appearance.Current.ChatMessageLayout;
+                ApplyMessageLayout();
+            });
+        }
         void OnExperimentalChanged() => Dispatcher.UIThread.Post(ApplyMessageLayout);
         _subscriptions
-            .Add(() => appearance.ChatMessageLayoutChanged += OnLayoutChanged,
-                () => appearance.ChatMessageLayoutChanged -= OnLayoutChanged)
+            .Add(() => appearance.Changed += OnSettingsChanged, () => appearance.Changed -= OnSettingsChanged)
             .Add(() => Client.Services.ExperimentalFeatures.Changed += OnExperimentalChanged,
                 () => Client.Services.ExperimentalFeatures.Changed -= OnExperimentalChanged);
         _ = LoadMessageLayoutAsync(appearance);
@@ -201,7 +205,7 @@ public partial class ActiveChatSessionVM
     {
         try
         {
-            _messageLayout = await appearance.GetChatMessageLayoutAsync();
+            _messageLayout = (await appearance.GetAsync()).ChatMessageLayout;
             ApplyMessageLayout();
         }
         catch (Exception)

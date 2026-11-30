@@ -26,7 +26,7 @@
                                       VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     <Border Name="pill" Width="3" Height="16" CornerRadius="1.5"
                             HorizontalAlignment="Left" VerticalAlignment="Center"
-                            Background="{DynamicResource ButtonMainBrush}"/>
+                            Background="{DynamicResource AccentBrush}"/>
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -202,7 +202,7 @@
 
         <!-- Open, typed into, or reached with Tab: same accent border as a focused text box -->
         <Style Selector="^:dropdownopen, ^:focus-visible, ^[IsEditable=True]:focus-within">
-            <Setter Property="BorderBrush" Value="{DynamicResource ButtonHoveredBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
         </Style>
         <Style Selector="^:dropdownopen /template/ Path#chevron">
             <Setter Property="RenderTransform" Value="rotate(180deg)"/>

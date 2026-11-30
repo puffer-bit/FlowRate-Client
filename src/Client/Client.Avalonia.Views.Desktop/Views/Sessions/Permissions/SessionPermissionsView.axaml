@@ -12,7 +12,7 @@
         mc:Ignorable="d" d:DesignWidth="780" d:DesignHeight="560"
         x:Class="Client.Views.Sessions.Permissions.SessionPermissionsView"
         x:DataType="permissionsVm:SessionPermissionsWindowVM"
-        Background="{DynamicResource GeneralBrush}"
+        Background="{DynamicResource BackgroundBrush}"
         MaxWidth="780" HorizontalAlignment="Stretch"
         MaxHeight="560">
 
@@ -42,7 +42,7 @@
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
         <Style Selector="RadioButton.permissionState:checked">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         </Style>
         <Style Selector="RadioButton.permissionState.deny:checked">
@@ -128,7 +128,7 @@
                                           IsEnabled="{Binding IsEditable}">
                                         <TextBlock FontWeight="Medium" TextWrapping="Wrap" Text="{Binding Title}"/>
                                         <Border Grid.Row="1" Padding="3" CornerRadius="{StaticResource SurfaceCornerRadius}" HorizontalAlignment="Left"
-                                                Background="{DynamicResource GeneralBrush}">
+                                                Background="{DynamicResource BackgroundBrush}">
                                             <StackPanel Orientation="Horizontal" Spacing="3">
                                                 <RadioButton Classes="permissionState deny" Content="{l:Text sessionPermissions.deny}" IsChecked="{Binding IsDenied}"/>
                                                 <RadioButton Classes="permissionState" Content="{l:Text sessionPermissions.inherit}" IsChecked="{Binding IsInherited}"/>

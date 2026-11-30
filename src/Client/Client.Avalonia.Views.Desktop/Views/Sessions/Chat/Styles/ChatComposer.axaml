@@ -14,8 +14,8 @@
         </Style>
         <!-- ====== Composer ====== -->
         <Style Selector="Border.composer-box">
-            <Setter Property="Background" Value="{DynamicResource BackgroundGeneralBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlayMedium}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Transitions">
@@ -25,7 +25,7 @@
             </Setter>
         </Style>
         <Style Selector="Border.composer-box:focus-within">
-            <Setter Property="BorderBrush" Value="{DynamicResource ColorPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
         </Style>
         <!-- A notice colors the frame, focused or not -->
         <Style Selector="Border.composer-box.warning, Border.composer-box.warning:focus-within">
@@ -108,7 +108,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style Selector="Button.composer-send /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Transitions">
                 <Transitions>
@@ -117,11 +117,11 @@
             </Setter>
         </Style>
         <Style Selector="Button.composer-send:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ButtonHoveredBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.composer-send:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ButtonHoveredPressedBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.composer-send:disabled /template/ ContentPresenter#PART_ContentPresenter">
@@ -130,7 +130,7 @@
         </Style>
         <!-- The circle stays while the message is on its way -->
         <Style Selector="Button.composer-send.sending:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Button.composer-send:disabled">
             <Setter Property="Cursor" Value="Arrow"/>
@@ -151,7 +151,7 @@
         <!-- ====== Mention list ====== -->
         <Style Selector="Border.mention-list">
             <Setter Property="Background" Value="{DynamicResource FlyoutBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlayMedium}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="4"/>
@@ -168,7 +168,7 @@
             <Setter Property="Focusable" Value="False"/>
         </Style>
         <Style Selector="Button.mention-item.selected, Button.mention-item:pointerover">
-            <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+            <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
         </Style>
         <Style Selector="Button.mention-item TextBlock.mention-hint">
             <Setter Property="FontSize" Value="12"/>

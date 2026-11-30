@@ -81,7 +81,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.inputLevel" ContentPlacement="Below">
                 <StackPanel Spacing="10">
-                    <Border Background="{DynamicResource BackgroundGeneralBrush}" CornerRadius="{StaticResource SurfaceCornerRadius}" Padding="14">
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{StaticResource SurfaceCornerRadius}" Padding="14">
                         <StackPanel Spacing="12">
                             <StackPanel IsVisible="{Binding !IsTestRunning}" Spacing="4">
                                 <TextBlock FontWeight="Medium" TextWrapping="Wrap"

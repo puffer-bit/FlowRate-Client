@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theming="clr-namespace:Client.Avalonia.Styles.Theming;assembly=Client.Avalonia.Styles"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:platform="clr-namespace:Client.Droid.Platform"
              x:Class="Client.Droid.App">
@@ -51,8 +52,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Theme/DarkTheme.axaml"/>
-                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Theme/LightTheme.axaml"/>
+                <!-- The colors of the theme; replaced as a whole by the theme service once the settings are read -->
+                <theming:ThemeResources/>
                 <ResourceInclude Source="avares://Client.Avalonia.Assets/IconImages.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Sliders/SliderTheme.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ScrollBars/ScrollBarTheme.axaml"/>

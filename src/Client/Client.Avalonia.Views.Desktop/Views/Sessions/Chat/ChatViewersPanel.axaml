@@ -8,7 +8,7 @@
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Views.Sessions.Chat.ChatViewersPanel"
              x:DataType="chatVm:ChatViewersVM">
-    <Border Background="{DynamicResource GeneralBrush}" Padding="8,8,8,6">
+    <Border Background="{DynamicResource BackgroundBrush}" Padding="8,8,8,6">
         <Grid RowDefinitions="Auto,*" RowSpacing="6">
             <StackPanel Spacing="4">
                 <Grid ColumnDefinitions="14,*,Auto" ColumnSpacing="6" Margin="6,0"
