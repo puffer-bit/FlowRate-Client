@@ -21,21 +21,6 @@
         <converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter"/>
     </Control.Resources>
 
-    <UserControl.Styles>
-        <!-- The mark of the settings tabs: points down while the call's peers are in, turns up when they are out -->
-        <Style Selector="Button.callPeersToggle Path.chevron">
-            <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="RenderTransform" Value="rotate(0deg)"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Button.callPeersToggle.expanded Path.chevron">
-            <Setter Property="RenderTransform" Value="rotate(180deg)"/>
-        </Style>
-    </UserControl.Styles>
     
     <Grid RowDefinitions="Auto, *" RowSpacing="2" IsVisible="{Binding CanView}"
           anim:Presence.Leave="Fold"
@@ -47,134 +32,139 @@
             Tag="{Binding}">
             <Border.ContextFlyout>
                 <Flyout Placement="BottomEdgeAlignedRight">
-                    <StackPanel Spacing="2">
-                        <menus:MenuItemButton Icon="{StaticResource HashIcon}" Content="{l:Text sessions.openChat}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding !DataContext?.IsShown, ElementName=Root, TargetNullValue=False}"
-                                              Command="{Binding DataContext?.ShowSessionCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext?.Model, ElementName=Root}"/>
-                        <menus:MenuItemButton Icon="{StaticResource CollapseChatIcon}" Content="{l:Text sessions.collapseChat}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext?.IsShown, ElementName=Root, TargetNullValue=False}"
-                                              Command="{Binding DataContext?.LeaveChatCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext?.Model.Id, ElementName=Root, TargetNullValue=0}"/>
-                        <!-- The call of the chat: start it, join it, or show it when we are in it -->
-                        <menus:MenuItemButton Icon="{StaticResource ChatCallStartedIcon}"
-                                              Content="{Binding DataContext?.CallText, ElementName=Root}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              Command="{Binding DataContext?.CallCommand, ElementName=Root}">
-                            <menus:MenuItemButton.IsVisible>
-                                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                    <Binding Path="DataContext?.CanCall" ElementName="Root" TargetNullValue="False"/>
-                                    <Binding Path="!DataContext?.HasActiveCall" ElementName="Root" TargetNullValue="False"/>
-                                </MultiBinding>
-                            </menus:MenuItemButton.IsVisible>
-                        </menus:MenuItemButton>
-                        <menus:MenuItemButton Icon="{StaticResource DoorEnterIcon}"
-                                              Content="{Binding DataContext?.CallText, ElementName=Root}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              Command="{Binding DataContext?.CallCommand, ElementName=Root}">
-                            <menus:MenuItemButton.IsVisible>
-                                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                    <Binding Path="DataContext?.CanCall" ElementName="Root" TargetNullValue="False"/>
-                                    <Binding Path="DataContext?.HasActiveCall" ElementName="Root" TargetNullValue="False"/>
-                                </MultiBinding>
-                            </menus:MenuItemButton.IsVisible>
-                        </menus:MenuItemButton>
-                        <menus:MenuItemButton Icon="{StaticResource DoorWithRedArrowIcon}" Content="{l:Text privateChats.leaveGroup}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext?.CanLeaveGroup, ElementName=Root, TargetNullValue=False}"
-                                              Command="{Binding DataContext?.LeaveGroupCommand, ElementName=Root}"/>
-                        <Separator/>
-                        <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text privateChats.editGroup}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext?.CanEditGroup, ElementName=Root, TargetNullValue=False}"
-                                              Command="{Binding DataContext?.EditGroupCommand, ElementName=Root}"/>
-                        <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text sessionSettings.title}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext?.CanEditSession, ElementName=Root, TargetNullValue=False}"
-                                              Command="{Binding DataContext?.EditSessionCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext?.Model, ElementName=Root}"/>
-                        <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text sessionPermissions.title}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext?.CanEditPermissions, ElementName=Root, TargetNullValue=False}"
-                                              Command="{Binding DataContext?.EditPermissionsCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext?.Model, ElementName=Root}"/>
-                        <menus:MenuItemButton Icon="{StaticResource ExpandIcon}" Content="{l:Text sessions.moveTo}"
-                                              IsVisible="{Binding DataContext?.CanArrange, ElementName=Root, TargetNullValue=False}">
-                            <menus:MenuItemButton.Flyout>
-                                <Flyout Placement="RightEdgeAlignedTop">
-                                    <!-- The session goes along as the parameter, the template cannot name the view -->
-                                    <ItemsControl ItemsSource="{Binding DataContext?.MoveTargets, ElementName=Root}"
-                                                  Tag="{Binding DataContext, ElementName=Root}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel Spacing="2"/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="listVm:MoveTargetVM">
-                                                <StackPanel>
-                                                    <menus:MenuItemButton Content="{l:Text sessions.category.none}"
-                                                                          Icon="{StaticResource DashInCircleIcon}"
-                                                                          IsVisible="{Binding IsUncategorized}"
-                                                                          menus:FlyoutMenu.CloseOnClick="True"
-                                                                          Command="{Binding MoveHereCommand}"
-                                                                          CommandParameter="{Binding $parent[ItemsControl].Tag}"/>
-                                                    <menus:MenuItemButton Content="{Binding Name}"
-                                                                          IsVisible="{Binding !IsUncategorized}"
-                                                                          menus:FlyoutMenu.CloseOnClick="True"
-                                                                          Command="{Binding MoveHereCommand}"
-                                                                          CommandParameter="{Binding $parent[ItemsControl].Tag}"/>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </Flyout>
-                            </menus:MenuItemButton.Flyout>
-                        </menus:MenuItemButton>
-                        <!-- One item, shown by the state it would change -->
-                        <menus:MenuItemButton Icon="{StaticResource CrossedBellIcon}" Content="{l:Text sessions.muteNotifications}"
-                                              IsVisible="{Binding !DataContext?.IsMuted, ElementName=Root, TargetNullValue=False}">
-                            <menus:MenuItemButton.Flyout>
-                                <Flyout Placement="RightEdgeAlignedTop">
-                                    <StackPanel Spacing="2">
-                                        <menus:MenuItemButton Content="{l:Text sessions.mute.for15Minutes}"
-                                                              menus:FlyoutMenu.CloseOnClick="True"
-                                                              Command="{Binding DataContext?.MuteForCommand, ElementName=Root}"
-                                                              CommandParameter="15"/>
-                                        <menus:MenuItemButton Content="{l:Text sessions.mute.for1Hour}"
-                                                              menus:FlyoutMenu.CloseOnClick="True"
-                                                              Command="{Binding DataContext?.MuteForCommand, ElementName=Root}"
-                                                              CommandParameter="60"/>
-                                        <menus:MenuItemButton Content="{l:Text sessions.mute.for8Hours}"
-                                                              menus:FlyoutMenu.CloseOnClick="True"
-                                                              Command="{Binding DataContext?.MuteForCommand, ElementName=Root}"
-                                                              CommandParameter="480"/>
-                                        <menus:MenuItemButton Content="{l:Text sessions.mute.for24Hours}"
-                                                              menus:FlyoutMenu.CloseOnClick="True"
-                                                              Command="{Binding DataContext?.MuteForCommand, ElementName=Root}"
-                                                              CommandParameter="1440"/>
-                                        <menus:MenuItemButton Content="{l:Text sessions.mute.untilTurnedOn}"
-                                                              menus:FlyoutMenu.CloseOnClick="True"
-                                                              Command="{Binding DataContext?.MuteForCommand, ElementName=Root}"
-                                                              CommandParameter=""/>
-                                    </StackPanel>
-                                </Flyout>
-                            </menus:MenuItemButton.Flyout>
-                        </menus:MenuItemButton>
-                        <menus:MenuItemButton Icon="{StaticResource BellIcon}" Content="{l:Text sessions.unmuteNotifications}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext?.IsMuted, ElementName=Root, TargetNullValue=False}"
-                                              Command="{Binding DataContext?.ToggleMuteCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext?.Model.Id, ElementName=Root, TargetNullValue=0}"/>
-                        <Separator IsVisible="{Binding DataContext?.CanManage, ElementName=Root, TargetNullValue=False}"/>
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
-                                              menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding DataContext?.CanManage, ElementName=Root, TargetNullValue=False}"
-                                              Command="{Binding DataContext?.DeleteSessionCommand, ElementName=Root}"
-                                              CommandParameter="{Binding DataContext?.Model.Id, ElementName=Root, TargetNullValue=0}"/>
-                    </StackPanel>
+                    <!-- Built when the menu first opens, not with every row -->
+                    <menus:LazyFlyout.ContentTemplate>
+                        <DataTemplate x:DataType="listVm:ChatSessionVM">
+                            <StackPanel Spacing="2">
+                                <menus:MenuItemButton Icon="{StaticResource HashIcon}" Content="{l:Text sessions.openChat}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      IsVisible="{Binding !IsShown, TargetNullValue=False}"
+                                                      Command="{Binding ShowSessionCommand}"
+                                                      CommandParameter="{Binding Model}"/>
+                                <menus:MenuItemButton Icon="{StaticResource CollapseChatIcon}" Content="{l:Text sessions.collapseChat}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      IsVisible="{Binding IsShown, TargetNullValue=False}"
+                                                      Command="{Binding LeaveChatCommand}"
+                                                      CommandParameter="{Binding Model.Id, TargetNullValue=0}"/>
+                                <!-- The call of the chat: start it, join it, or show it when we are in it -->
+                                <menus:MenuItemButton Icon="{StaticResource ChatCallStartedIcon}"
+                                                      Content="{Binding CallText}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      Command="{Binding CallCommand}">
+                                    <menus:MenuItemButton.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="CanCall" TargetNullValue="False"/>
+                                            <Binding Path="!HasActiveCall" TargetNullValue="False"/>
+                                        </MultiBinding>
+                                    </menus:MenuItemButton.IsVisible>
+                                </menus:MenuItemButton>
+                                <menus:MenuItemButton Icon="{StaticResource DoorEnterIcon}"
+                                                      Content="{Binding CallText}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      Command="{Binding CallCommand}">
+                                    <menus:MenuItemButton.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="CanCall" TargetNullValue="False"/>
+                                            <Binding Path="HasActiveCall" TargetNullValue="False"/>
+                                        </MultiBinding>
+                                    </menus:MenuItemButton.IsVisible>
+                                </menus:MenuItemButton>
+                                <menus:MenuItemButton Icon="{StaticResource DoorWithRedArrowIcon}" Content="{l:Text privateChats.leaveGroup}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      IsVisible="{Binding CanLeaveGroup, TargetNullValue=False}"
+                                                      Command="{Binding LeaveGroupCommand}"/>
+                                <Separator/>
+                                <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text privateChats.editGroup}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      IsVisible="{Binding CanEditGroup, TargetNullValue=False}"
+                                                      Command="{Binding EditGroupCommand}"/>
+                                <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text sessionSettings.title}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      IsVisible="{Binding CanEditSession, TargetNullValue=False}"
+                                                      Command="{Binding EditSessionCommand}"
+                                                      CommandParameter="{Binding Model}"/>
+                                <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text sessionPermissions.title}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      IsVisible="{Binding CanEditPermissions, TargetNullValue=False}"
+                                                      Command="{Binding EditPermissionsCommand}"
+                                                      CommandParameter="{Binding Model}"/>
+                                <menus:MenuItemButton Icon="{StaticResource ExpandIcon}" Content="{l:Text sessions.moveTo}"
+                                                      IsVisible="{Binding CanArrange, TargetNullValue=False}">
+                                    <menus:MenuItemButton.Flyout>
+                                        <Flyout Placement="RightEdgeAlignedTop">
+                                            <!-- The session goes along as the parameter, the template cannot name the view -->
+                                            <ItemsControl ItemsSource="{Binding MoveTargets}"
+                                                          Tag="{Binding}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Spacing="2"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="listVm:MoveTargetVM">
+                                                        <StackPanel>
+                                                            <menus:MenuItemButton Content="{l:Text sessions.category.none}"
+                                                                                  Icon="{StaticResource DashInCircleIcon}"
+                                                                                  IsVisible="{Binding IsUncategorized}"
+                                                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                                                  Command="{Binding MoveHereCommand}"
+                                                                                  CommandParameter="{Binding $parent[ItemsControl].Tag}"/>
+                                                            <menus:MenuItemButton Content="{Binding Name}"
+                                                                                  IsVisible="{Binding !IsUncategorized}"
+                                                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                                                  Command="{Binding MoveHereCommand}"
+                                                                                  CommandParameter="{Binding $parent[ItemsControl].Tag}"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Flyout>
+                                    </menus:MenuItemButton.Flyout>
+                                </menus:MenuItemButton>
+                                <!-- One item, shown by the state it would change -->
+                                <menus:MenuItemButton Icon="{StaticResource CrossedBellIcon}" Content="{l:Text sessions.muteNotifications}"
+                                                      IsVisible="{Binding !IsMuted, TargetNullValue=False}">
+                                    <menus:MenuItemButton.Flyout>
+                                        <Flyout Placement="RightEdgeAlignedTop">
+                                            <StackPanel Spacing="2">
+                                                <menus:MenuItemButton Content="{l:Text sessions.mute.for15Minutes}"
+                                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                                      Command="{Binding MuteForCommand}"
+                                                                      CommandParameter="15"/>
+                                                <menus:MenuItemButton Content="{l:Text sessions.mute.for1Hour}"
+                                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                                      Command="{Binding MuteForCommand}"
+                                                                      CommandParameter="60"/>
+                                                <menus:MenuItemButton Content="{l:Text sessions.mute.for8Hours}"
+                                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                                      Command="{Binding MuteForCommand}"
+                                                                      CommandParameter="480"/>
+                                                <menus:MenuItemButton Content="{l:Text sessions.mute.for24Hours}"
+                                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                                      Command="{Binding MuteForCommand}"
+                                                                      CommandParameter="1440"/>
+                                                <menus:MenuItemButton Content="{l:Text sessions.mute.untilTurnedOn}"
+                                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                                      Command="{Binding MuteForCommand}"
+                                                                      CommandParameter=""/>
+                                            </StackPanel>
+                                        </Flyout>
+                                    </menus:MenuItemButton.Flyout>
+                                </menus:MenuItemButton>
+                                <menus:MenuItemButton Icon="{StaticResource BellIcon}" Content="{l:Text sessions.unmuteNotifications}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      IsVisible="{Binding IsMuted, TargetNullValue=False}"
+                                                      Command="{Binding ToggleMuteCommand}"
+                                                      CommandParameter="{Binding Model.Id, TargetNullValue=0}"/>
+                                <Separator IsVisible="{Binding CanManage, TargetNullValue=False}"/>
+                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      IsVisible="{Binding CanManage, TargetNullValue=False}"
+                                                      Command="{Binding DeleteSessionCommand}"
+                                                      CommandParameter="{Binding Model.Id, TargetNullValue=0}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </menus:LazyFlyout.ContentTemplate>
                 </Flyout>
             </Border.ContextFlyout>
             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">

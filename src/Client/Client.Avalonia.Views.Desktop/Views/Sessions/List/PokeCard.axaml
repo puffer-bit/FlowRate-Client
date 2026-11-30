@@ -9,12 +9,6 @@
              x:Class="Client.Views.Sessions.List.PokeCard">
 
     <!-- Poking a peer, laid out as going away from the keyboard is: who, an optional message and the send -->
-    <UserControl.Styles>
-        <Style Selector="TextBlock.pokeCaption">
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
 
     <StackPanel Width="300" Margin="10" Spacing="14">
 

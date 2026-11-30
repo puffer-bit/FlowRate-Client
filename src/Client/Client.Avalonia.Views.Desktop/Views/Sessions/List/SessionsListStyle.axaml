@@ -1,0 +1,75 @@
+<!-- The styles of the rows of the sessions list, included once by the application instead of by every row:
+     styles of a control instance are applied again for each row -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+        xmlns:listViews="clr-namespace:Client.Views.Sessions.List">
+
+    <!-- ===== The peer row (HybridSessionPeer) ===== -->
+    <!-- A user away from the keyboard fades out, except the AFK mark and screen watch button -->
+    <Style Selector="listViews|HybridSessionPeer :is(Control).afkDim">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="listViews|HybridSessionPeer.afk :is(Control).afkDim">
+        <Setter Property="Opacity" Value="0.35"/>
+    </Style>
+    <Style Selector="Button.screenWatch">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Padding" Value="2"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.screenWatch:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PeerItemSelectedBrush}"/>
+    </Style>
+    <!-- A screen that is being watched stays visible at a glance -->
+    <Style Selector="Button.screenWatch.watching /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
+    </Style>
+
+    <!-- ===== The voice session row (SessionListItemHybridView) ===== -->
+    <Style Selector="ToggleButton.peersToggle, ToggleButton.peersToggle:checked">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="ToggleButton.peersToggle /template/ ContentPresenter, ToggleButton.peersToggle:checked /template/ ContentPresenter, ToggleButton.peersToggle:pressed /template/ ContentPresenter, ToggleButton.peersToggle:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </Style>
+    <Style Selector="ToggleButton.peersToggle Path.chevron">
+        <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+    </Style>
+    <Style Selector="ToggleButton.peersToggle:checked Path.chevron">
+        <Setter Property="RenderTransform" Value="rotate(180deg)"/>
+    </Style>
+
+    <!-- ===== The chat row (SessionListChatItemView) ===== -->
+    <!-- The mark of the settings tabs: points down while the call's peers are in, turns up when they are out -->
+    <Style Selector="Button.callPeersToggle Path.chevron">
+        <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.callPeersToggle.expanded Path.chevron">
+        <Setter Property="RenderTransform" Value="rotate(180deg)"/>
+    </Style>
+
+    <!-- ===== The poke card (PokeCard) ===== -->
+    <Style Selector="TextBlock.pokeCaption">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </Style>
+
+</Styles>
