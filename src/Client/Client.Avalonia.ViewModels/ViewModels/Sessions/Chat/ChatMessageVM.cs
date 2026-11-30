@@ -418,6 +418,7 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
         this.RaisePropertyChanged(nameof(IsSending));
         this.RaisePropertyChanged(nameof(IsSendFailed));
         this.RaisePropertyChanged(nameof(OutgoingStatusText));
+        this.RaisePropertyChanged(nameof(StatusTooltip));
         this.RaisePropertyChanged(nameof(CanRetrySend));
         this.RaisePropertyChanged(nameof(CanTakeBack));
         this.RaisePropertyChanged(nameof(CanDelete));
@@ -761,6 +762,7 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
             this.RaisePropertyChanged(nameof(IsDelivered));
             this.RaisePropertyChanged(nameof(IsRead));
             this.RaisePropertyChanged(nameof(DeliveryTooltip));
+            this.RaisePropertyChanged(nameof(StatusTooltip));
         }
     }
 
@@ -780,6 +782,9 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
         _ => ""
     };
 
+    /// <summary>What the mark next to an own message means: how it goes while on its way, then its receipt.</summary>
+    public string? StatusTooltip => IsOutgoing ? OutgoingStatusText : HasDeliveryStatus ? DeliveryTooltip : null;
+
     /// <summary>Creates the readers list of this message; null where the user may not see one.</summary>
     public Func<ChatMessageReadersVM>? CreateReaders { get; init; }
 
@@ -795,7 +800,11 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
             if (_readers == null && CanShowReaders)
             {
                 _readers = CreateReaders!();
-                _readers.ReadersChanged += () => this.RaisePropertyChanged(nameof(DeliveryTooltip));
+                _readers.ReadersChanged += () =>
+                {
+                    this.RaisePropertyChanged(nameof(DeliveryTooltip));
+                    this.RaisePropertyChanged(nameof(StatusTooltip));
+                };
                 _ = _readers.LoadAsync();
             }
             return _readers;
