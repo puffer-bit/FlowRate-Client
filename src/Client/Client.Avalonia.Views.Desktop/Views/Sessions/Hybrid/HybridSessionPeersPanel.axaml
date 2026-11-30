@@ -49,17 +49,22 @@
                             <Border Background="Transparent" CornerRadius="6" Padding="4,3">
                                 <Border.ContextFlyout>
                                     <Flyout Placement="BottomEdgeAlignedRight">
-                                        <StackPanel Spacing="2">
-                                            <menus:MenuItemButton Icon="{StaticResource ChatCallStartedIcon}" Content="{l:Text calls.ringAgain}"
-                                                                  menus:FlyoutMenu.CloseOnClick="True"
-                                                                  IsEnabled="{Binding !IsRinging}"
-                                                                  Command="{Binding Ring}"/>
-                                            <Separator IsVisible="{Binding CanRemoveFromGroup}"/>
-                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
-                                                                  menus:FlyoutMenu.CloseOnClick="True"
-                                                                  IsVisible="{Binding CanRemoveFromGroup}"
-                                                                  Command="{Binding RemoveFromGroup}"/>
-                                        </StackPanel>
+                                        <!-- Built when the menu first opens, not with every row -->
+                                        <menus:LazyFlyout.ContentTemplate>
+                                            <DataTemplate x:DataType="hybridVm:CallMemberVM">
+                                                <StackPanel Spacing="2">
+                                                    <menus:MenuItemButton Icon="{StaticResource ChatCallStartedIcon}" Content="{l:Text calls.ringAgain}"
+                                                                          menus:FlyoutMenu.CloseOnClick="True"
+                                                                          IsEnabled="{Binding !IsRinging}"
+                                                                          Command="{Binding Ring}"/>
+                                                    <Separator IsVisible="{Binding CanRemoveFromGroup}"/>
+                                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
+                                                                          menus:FlyoutMenu.CloseOnClick="True"
+                                                                          IsVisible="{Binding CanRemoveFromGroup}"
+                                                                          Command="{Binding RemoveFromGroup}"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </menus:LazyFlyout.ContentTemplate>
                                     </Flyout>
                                 </Border.ContextFlyout>
                                 <Grid ColumnDefinitions="28,*,Auto" ColumnSpacing="8">

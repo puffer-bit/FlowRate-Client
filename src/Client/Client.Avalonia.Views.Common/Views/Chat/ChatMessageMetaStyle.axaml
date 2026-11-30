@@ -1,0 +1,65 @@
+<!-- The time, receipt and send mark of a message (ChatMessageMeta) in the message rows of the desktop and of the
+     phone; the rows place them with the classes of ChatMessageViewStyle -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chat="clr-namespace:Client.Avalonia.Controls.Chat;assembly=Client.Avalonia.Controls">
+
+    <Style Selector="chat|ChatMessageMeta">
+        <Setter Property="FailedBrush" Value="{DynamicResource ErrorBrush}"/>
+    </Style>
+
+    <!-- In the list: the receipt or send mark in a column of its own, after the message -->
+    <Style Selector="chat|ChatMessageMeta.msg-status-column">
+        <Setter Property="Padding" Value="8,2,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="ReceiptSize" Value="18"/>
+        <Setter Property="StatusSize" Value="16"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </Style>
+    <Style Selector=".bubbles chat|ChatMessageMeta.msg-status-column">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+
+    <!-- In a bubble: after the last word, on the pictures, or on a line of their own; not drawn in the list -->
+    <Style Selector="chat|ChatMessageMeta.msg-meta">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector=".bubbles chat|ChatMessageMeta.msg-meta">
+        <Setter Property="IsVisible" Value="True"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+        <Setter Property="Margin" Value="4,0,0,-1"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="ReceiptSize" Value="15"/>
+        <Setter Property="StatusSize" Value="14"/>
+        <Setter Property="Spacing" Value="3"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
+    </Style>
+    <Style Selector=".bubbles chat|ChatMessageMeta.msg-meta-row">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
+    <Style Selector=".bubbles Border.msg-root.has-text chat|ChatMessageMeta.msg-meta-row">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <!-- A link card closes the bubble: the time and mark go under it, not after the text above it -->
+    <Style Selector=".bubbles Border.msg-root.has-link-preview chat|ChatMessageMeta.msg-meta-row, .bubbles Border.msg-root.has-app-link chat|ChatMessageMeta.msg-meta-row">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector=".bubbles Border.msg-root.has-link-preview StackPanel.msg-trailing chat|ChatMessageMeta.msg-meta, .bubbles Border.msg-root.has-app-link StackPanel.msg-trailing chat|ChatMessageMeta.msg-meta">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <!-- Nothing after the pictures: the time and mark lie on them instead of a line of their own -->
+    <Style Selector=".bubbles Border.msg-root.media-end chat|ChatMessageMeta.msg-meta-row">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector=".bubbles Border.msg-root.mine chat|ChatMessageMeta.msg-meta">
+        <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
+        <!-- Read: the checks in full white on the own bubble -->
+        <Setter Property="ReadBrush" Value="White"/>
+    </Style>
+    <Style Selector=".bubbles Border.msg-media-meta chat|ChatMessageMeta.msg-meta">
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="ReadBrush" Value="White"/>
+    </Style>
+
+</Styles>

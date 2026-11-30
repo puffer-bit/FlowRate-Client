@@ -1,0 +1,42 @@
+<!-- The styles of the desktop message row (ChatMessageControl) that ChatMessageViewStyle, shared with mobile, does
+     not have. Included once by the application instead of by every row: styles of a control instance are applied
+     again for each row the list makes. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+        xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+        xmlns:chat="clr-namespace:Client.Avalonia.Controls.Chat;assembly=Client.Avalonia.Controls"
+        xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
+        xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
+        xmlns:panels="clr-namespace:Client.Avalonia.Controls.Panels;assembly=Client.Avalonia.Controls">
+
+    <!-- A bubble with an album is as wide as the album with the padding of the bubble, so its text wraps under
+         the pictures (ChatMessageViewStyle lets the album meet the edges) -->
+    <Style Selector=".bubbles Border.msg-root.has-album Border.msg-bubble" x:DataType="chatVm:ChatMessageVM">
+        <Setter Property="MaxWidth" Value="{Binding AlbumBubbleWidth, Converter={x:Static sharedChat:ChatBubble.WidthOfAlbum}}"/>
+    </Style>
+    <!-- In a bubble the name, the quote and the pictures and files come first, the text under them as their
+         caption; the list keeps the order of the markup -->
+    <Style Selector=".bubbles :is(Control).msg-top">
+        <Setter Property="panels:OrderedStackPanel.Order" Value="-2"/>
+    </Style>
+    <Style Selector=".bubbles :is(Control).msg-attachments">
+        <Setter Property="panels:OrderedStackPanel.Order" Value="-1"/>
+    </Style>
+
+    <!-- The avatar is built inside its part (only where it is shown) and takes the size the styles give the part -->
+    <Style Selector="chat|MessagePart.msg-avatar > avatars|UserAvatar">
+        <Setter Property="Width" Value="NaN"/>
+        <Setter Property="Height" Value="NaN"/>
+    </Style>
+
+    <!-- The color of the author's role; a local value would hide the usual color of the style whenever the
+         author has no colored role -->
+    <Style Selector="Border.msg-root SelectableTextBlock.msg-username.role-colored" x:DataType="chatVm:ChatMessageVM">
+        <Setter Property="Foreground" Value="{Binding SenderColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
+    </Style>
+    <Style Selector="Button.msg-reply TextBlock.msg-reply-username.role-colored" x:DataType="chatVm:ChatMessageVM">
+        <Setter Property="Foreground" Value="{Binding Reply?.SenderColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
+    </Style>
+
+</Styles>

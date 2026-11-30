@@ -18,21 +18,26 @@
             Tapped="OnHeaderTapped">
         <Border.ContextFlyout>
             <Flyout Placement="BottomEdgeAlignedRight">
-                <StackPanel Spacing="2">
-                    <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text sessions.category.createSession}"
-                                          menus:FlyoutMenu.CloseOnClick="True"
-                                          IsVisible="{Binding CanCreateSessions}"
-                                          Command="{Binding CreateSessionCommand}"/>
-                    <menus:MenuItemButton Icon="{StaticResource PencilIcon}" Content="{l:Text sessions.category.rename}"
-                                          menus:FlyoutMenu.CloseOnClick="True"
-                                          IsVisible="{Binding CanManage}"
-                                          Command="{Binding BeginRenameCommand}"/>
-                    <Separator IsVisible="{Binding CanManage}"/>
-                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text sessions.category.delete}"
-                                          menus:FlyoutMenu.CloseOnClick="True"
-                                          IsVisible="{Binding CanManage}"
-                                          Command="{Binding DeleteCommand}"/>
-                </StackPanel>
+                <!-- Built when the menu first opens, not with every row -->
+                <menus:LazyFlyout.ContentTemplate>
+                    <DataTemplate x:DataType="listVm:SessionCategoryVM">
+                        <StackPanel Spacing="2">
+                            <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text sessions.category.createSession}"
+                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                  IsVisible="{Binding CanCreateSessions}"
+                                                  Command="{Binding CreateSessionCommand}"/>
+                            <menus:MenuItemButton Icon="{StaticResource PencilIcon}" Content="{l:Text sessions.category.rename}"
+                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                  IsVisible="{Binding CanManage}"
+                                                  Command="{Binding BeginRenameCommand}"/>
+                            <Separator IsVisible="{Binding CanManage}"/>
+                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text sessions.category.delete}"
+                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                  IsVisible="{Binding CanManage}"
+                                                  Command="{Binding DeleteCommand}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </menus:LazyFlyout.ContentTemplate>
             </Flyout>
         </Border.ContextFlyout>
 

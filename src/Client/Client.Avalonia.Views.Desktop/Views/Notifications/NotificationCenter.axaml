@@ -75,20 +75,27 @@
                    Foreground="{DynamicResource SecondaryTextBrush}"
                    IsVisible="{Binding !HasHistory}"/>
 
-        <ScrollViewer Grid.Row="1"
+        <!-- Up to a hundred entries: only those in view are built -->
+        <ItemsControl Grid.Row="1"
                       MaxHeight="360"
-                      HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto"
-                      IsVisible="{Binding HasHistory}">
-            <ItemsControl ItemsSource="{Binding History}">
+                      IsVisible="{Binding HasHistory}"
+                      ItemsSource="{Binding History}">
+                <ItemsControl.Template>
+                    <ControlTemplate>
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </ItemsControl.Template>
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Spacing="2"/>
+                        <VirtualizingStackPanel/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="notificationVm:ToastVM">
-                        <Border Classes="entry" CornerRadius="4" ClipToBounds="True">
+                        <Border Classes="entry" CornerRadius="4" ClipToBounds="True" Margin="0,0,0,2">
                             <Grid ColumnDefinitions="3, Auto, *, Auto">
                                 <Border Grid.Column="0" Classes="stripe"
                                         Classes.success="{Binding IsSuccess}"
@@ -132,7 +139,6 @@
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+        </ItemsControl>
     </Grid>
 </UserControl>

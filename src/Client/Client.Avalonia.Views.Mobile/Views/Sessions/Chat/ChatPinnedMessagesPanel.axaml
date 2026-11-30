@@ -25,7 +25,8 @@
                            Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding VisiblePinnedMessages}">
+                <!-- Drawn as in the chat: bubbles when the chat shows bubbles -->
+                <ItemsControl ItemsSource="{Binding VisiblePinnedMessages}" Classes.bubbles="{Binding IsBubbleLayout}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><StackPanel Spacing="2"/></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>

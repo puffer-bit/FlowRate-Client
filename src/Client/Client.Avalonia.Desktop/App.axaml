@@ -71,6 +71,10 @@
         <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/UiControls.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Settings/Styles/ResponsiveSettings.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/Dialogs.axaml"/>
+        <!-- Styles the rows of lists carried each; last, as they were the nearest to their controls -->
+        <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Sessions/List/SessionsListStyle.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Sessions/Chat/ChatMessageControlStyle.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageMetaStyle.axaml"/>
     </Application.Styles>
              
 

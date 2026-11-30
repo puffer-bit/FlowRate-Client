@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Disposables;
 using Avalonia;
@@ -8,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Client.Avalonia.Controls.Chat;
 using Client.Avalonia.Styles.Animation;
 using ReactiveUI;
 using ReactiveUI.Primitives;
@@ -22,6 +25,38 @@ namespace Client.Views.Sessions.Chat;
 
 public partial class ChatMessageControl : ViewControl<ChatMessageVM>
 {
+    // The classes of the row's root and what each one follows; the styles of ChatMessageViewStyle place the parts
+    // from them. One handler of the message sets them instead of a binding for each class
+    private static readonly (string Class, string Property, Func<ChatMessageVM, bool> Has)[] RootClasses =
+    [
+        ("pending", nameof(ChatMessageVM.IsOutgoing), vm => vm.IsOutgoing),
+        ("mine", nameof(ChatMessageVM.Message), vm => vm.Message.IsMine),
+        ("seq-start", nameof(ChatMessageVM.IsSequenceStart), vm => vm.IsSequenceStart),
+        ("seq-end", nameof(ChatMessageVM.IsSequenceEnd), vm => vm.IsSequenceEnd),
+        ("direct", nameof(ChatMessageVM.IsDirectChat), vm => vm.IsDirectChat),
+        ("has-text", nameof(ChatMessageVM.HasPlainText), vm => vm.HasPlainText),
+        ("has-link-preview", nameof(ChatMessageVM.HasLinkPreview), vm => vm.HasLinkPreview),
+        ("has-app-link", nameof(ChatMessageVM.HasAppLink), vm => vm.HasAppLink),
+        ("has-opened-flyout", nameof(ChatMessageVM.IsFlyoutOpen), vm => vm.IsFlyoutOpen),
+        ("highlighted", nameof(ChatMessageVM.IsHighlighted), vm => vm.IsHighlighted),
+        ("system", nameof(ChatMessageVM.IsSystem), vm => vm.IsSystem),
+        ("mentioned", nameof(ChatMessageVM.IsMentioningMe), vm => vm.IsMentioningMe),
+        ("has-album", nameof(ChatMessageVM.HasAlbum), vm => vm.HasAlbum),
+        ("media-lead", nameof(ChatMessageVM.IsMediaLead), vm => vm.IsMediaLead),
+        ("media-end", nameof(ChatMessageVM.IsMediaEnd), vm => vm.IsMediaEnd),
+        ("media-only", nameof(ChatMessageVM.IsMediaOnly), vm => vm.IsMediaOnly),
+        ("has-reactions", nameof(ChatMessageVM.HasReactions), vm => vm.HasReactions),
+        ("pinned", nameof(ChatMessageVM.IsPinned), vm => vm.IsPinned),
+    ];
+
+    private static readonly Dictionary<string, int[]> RootClassesByProperty = RootClasses
+        .Select((entry, index) => (entry.Property, index))
+        .GroupBy(entry => entry.Property)
+        .ToDictionary(group => group.Key, group => group.Select(entry => entry.index).ToArray());
+
+    // The message whose changes the classes follow: only while the row is in the visual tree
+    private ChatMessageVM? _followed;
+
     public ChatMessageControl()
     {
         InitializeComponent();
@@ -29,8 +64,8 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
         // On the way down, so the link under the pointer is known before the flyout opens
         AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
         NameTextBlock.AddHandler(TappedEvent, OnNameTapped, handledEventsToo: true);
-        // The marks of a message on its way, also the one built with the album, are heard here
-        AddHandler(Button.ClickEvent, OnSendStatusClick);
+        // The marks of a message on its way, also the one drawn on the album, are heard here
+        AddHandler(ChatMessageMeta.SendStatusClickEvent, OnSendStatusClick);
 
         this.WhenActivated(disposables =>
         {
@@ -104,11 +139,65 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
     {
         base.OnDataContextChanged(e);
 
+        if (this.IsAttachedToVisualTree())
+            Follow(DataContext as ChatMessageVM);
+
         if (DataContext is ChatMessageVM vm && vm.TakeLiveArrival())
         {
             // A new message fades in while rising into its place from slightly below
             Presence.Play(this, AppearEffect.Rise);
         }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Follow(DataContext as ChatMessageVM);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Follow(null);
+    }
+
+    private void Follow(ChatMessageVM? vm)
+    {
+        if (_followed != vm)
+        {
+            if (_followed != null)
+                _followed.PropertyChanged -= OnMessagePropertyChanged;
+            _followed = vm;
+            if (vm != null)
+                vm.PropertyChanged += OnMessagePropertyChanged;
+        }
+
+        if (vm != null)
+            for (int i = 0; i < RootClasses.Length; i++)
+                ApplyRootClass(vm, i);
+    }
+
+    private void OnMessagePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not ChatMessageVM vm || vm != _followed)
+            return;
+
+        if (string.IsNullOrEmpty(e.PropertyName))
+        {
+            for (int i = 0; i < RootClasses.Length; i++)
+                ApplyRootClass(vm, i);
+        }
+        else if (RootClassesByProperty.TryGetValue(e.PropertyName, out var indices))
+        {
+            foreach (var i in indices)
+                ApplyRootClass(vm, i);
+        }
+    }
+
+    private void ApplyRootClass(ChatMessageVM vm, int index)
+    {
+        var (name, _, has) = RootClasses[index];
+        Root.Classes.Set(name, has(vm));
     }
 
     private void OnAvatarTapped(object? sender, TappedEventArgs e)
@@ -158,9 +247,6 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
     // The red mark of a message that did not go opens its menu, with what can be done about it
     private void OnSendStatusClick(object? sender, RoutedEventArgs e)
     {
-        if (e.Source is not Button button || !button.Classes.Contains("msg-send-status"))
-            return;
-
         if (DataContext is ChatMessageVM { IsSendFailed: true })
             ContextFlyout?.ShowAt(this);
         e.Handled = true;
