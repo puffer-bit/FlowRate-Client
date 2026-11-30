@@ -17,7 +17,7 @@ namespace Client.Avalonia.Controls.Chat;
 /// fifteen controls. Laid out from left to right: the time, one or two checks (or the icons
 /// <see cref="SentIcon"/> and <see cref="ReadIcon"/> when given), then a clock while the message goes or a red
 /// mark once it did not; the parts that are off take no room. A click on the red mark raises
-/// <see cref="SendStatusClickEvent"/>.
+/// <see cref="SendStatusClickEvent"/>. Its styles are in ChatMessageMetaStyle (Views.Common).
 /// </summary>
 public class ChatMessageMeta : Control, ICustomHitTest
 {
@@ -247,7 +247,9 @@ public class ChatMessageMeta : Control, ICustomHitTest
             || !_statusRect.Inflate(2).Contains(e.GetPosition(this)))
             return;
 
-        RaiseEvent(new RoutedEventArgs(SendStatusClickEvent, this));
-        e.Handled = true;
+        var click = new RoutedEventArgs(SendStatusClickEvent, this);
+        RaiseEvent(click);
+        // Where nobody takes the click (the mobile row opens its menu on any tap) the tap goes on
+        e.Handled = click.Handled;
     }
 }
