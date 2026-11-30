@@ -54,6 +54,9 @@ public static class ThemeTokens
     private const double DisabledShade = 0.38;
     private static readonly ThemeColor DisabledGray = new(0xBD, 0xBD, 0xBD);
 
+    // Derivations run only after all the fields are set, so a color declared further down is never null there:
+    // the "!" on such references only tells that to the compiler.
+
     // --- Surfaces ---
     /// <summary>The page behind everything: lists, panels of the main window, mobile pages.</summary>
     public static readonly ThemeToken Background = new("Background", ThemeTokenGroup.Surfaces);
@@ -67,7 +70,7 @@ public static class ThemeTokens
     public static readonly ThemeToken Flyout = new("Flyout", ThemeTokenGroup.Surfaces);
     /// <summary>The border of menus and flyouts.</summary>
     public static readonly ThemeToken FlyoutBorder = new("FlyoutBorder", ThemeTokenGroup.Surfaces,
-        (get, brightness) => brightness == ThemeBrightness.Dark ? get(SurfaceAlt) : get(Border));
+        (get, brightness) => brightness == ThemeBrightness.Dark ? get(SurfaceAlt) : get(Border!));
 
     // --- Text ---
     public static readonly ThemeToken TextPrimary = new("TextPrimary", ThemeTokenGroup.Text);
@@ -76,11 +79,11 @@ public static class ThemeTokens
     public static readonly ThemeToken TextTertiary = new("TextTertiary", ThemeTokenGroup.Text);
     /// <summary>Text on filled accent, danger and save buttons and on selected items.</summary>
     public static readonly ThemeToken TextOnAccent = new("TextOnAccent", ThemeTokenGroup.Text);
-    public static readonly ThemeToken Link = new("Link", ThemeTokenGroup.Text, (get, _) => get(AccentHover));
+    public static readonly ThemeToken Link = new("Link", ThemeTokenGroup.Text, (get, _) => get(AccentHover!));
     /// <summary>A name mentioned in a message.</summary>
-    public static readonly ThemeToken Mention = new("Mention", ThemeTokenGroup.Text, (get, _) => get(AccentHover));
+    public static readonly ThemeToken Mention = new("Mention", ThemeTokenGroup.Text, (get, _) => get(AccentHover!));
     /// <summary>Behind selected text.</summary>
-    public static readonly ThemeToken Selection = new("Selection", ThemeTokenGroup.Text, (get, _) => get(Accent));
+    public static readonly ThemeToken Selection = new("Selection", ThemeTokenGroup.Text, (get, _) => get(Accent!));
 
     // --- Accent ---
     public static readonly ThemeToken Accent = new("Accent", ThemeTokenGroup.Accent);
