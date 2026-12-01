@@ -35,12 +35,12 @@
                        HorizontalAlignment="Stretch"
                        AutomationProperties.Name="FlowRate"/>
 
-                <!-- Turned by the compositor: the end of the start holds the UI thread for a while -->
-                <loadingIndicators:SpinnerRing IsVisible="{Binding !IsDevelopmentWarningShown}" Width="32" Height="32"
-                                               HorizontalAlignment="Center"
-                                               Thickness="3"
-                                               TrackBrush="{DynamicResource SystemControlBackgroundBaseLowBrush}"
-                                               Foreground="{DynamicResource ProgressRingBrush}"/>
+                <!-- Turned on the render thread: the end of the start holds the UI thread for a while -->
+                <loadingIndicators:ProgressRing IsVisible="{Binding !IsDevelopmentWarningShown}" Width="32" Height="32"
+                                                HorizontalAlignment="Center"
+                                                IsIndeterminate="True"
+                                                BorderThickness="3"
+                                                Foreground="{DynamicResource ProgressRingBrush}"/>
 
                 <!-- The stage the start is at; a line of its own height even before the first one is told -->
                 <TextBlock IsVisible="{Binding !IsDevelopmentWarningShown}" Text="{Binding StartupStage}"

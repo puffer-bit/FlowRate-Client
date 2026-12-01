@@ -10,6 +10,8 @@
 
     <ItemGroup>
       <PackageReference Include="Avalonia" Version="12.1.2" />
+      <!-- ProgressRing draws its arc with Skia on the render thread -->
+      <PackageReference Include="Avalonia.Skia" Version="12.1.2" />
       <PackageReference Include="Avalonia.BuildServices" Version="11.3.2">
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         <PrivateAssets>all</PrivateAssets>
