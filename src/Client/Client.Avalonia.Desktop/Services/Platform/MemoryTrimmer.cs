@@ -62,7 +62,7 @@ internal sealed class MemoryTrimmer : IDisposable
 
     private void OnVideoChanged()
     {
-        var hasVideo = _video.Duration > 0;
+        var hasVideo = _video.HasPlayer;
 
         if (_hadVideo && !hasVideo)
             Request();
