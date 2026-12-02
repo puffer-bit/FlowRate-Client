@@ -484,38 +484,6 @@
         <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
 
-    <!-- ====== An image opened over the chat ====== -->
-    <Style Selector="Grid.image-viewer">
-        <Setter Property="Background" Value="{DynamicResource DialogBackdropBrush}"/>
-    </Style>
-    <!-- The whole backdrop is a button that closes the viewer; it shows nothing of its own -->
-    <Style Selector="Button.image-viewer-backdrop">
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="VerticalAlignment" Value="Stretch"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border Background="Transparent"/>
-            </ControlTemplate>
-        </Setter>
-    </Style>
-    <Style Selector="Border.image-viewer-bar">
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-        <Setter Property="Padding" Value="12,6,6,6"/>
-    </Style>
-    <Style Selector="Border.image-viewer-bar ProgressBar">
-        <Setter Property="Height" Value="3"/>
-        <Setter Property="MinHeight" Value="3"/>
-        <Setter Property="MinWidth" Value="0"/>
-        <Setter Property="Minimum" Value="0"/>
-        <Setter Property="Maximum" Value="1"/>
-        <Setter Property="Foreground" Value="{DynamicResource ColorAccent}"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
-    </Style>
-    <Style Selector="Border.image-viewer-bar TextBlock.image-viewer-error">
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-    </Style>
-
     <!-- An own message on its way is dimmed until the server has it; the rings of its files stay clear -->
     <Style Selector="Border.msg-root.pending :is(TextBlock).msg-body">
         <Setter Property="Opacity" Value="0.6"/>
@@ -586,38 +554,39 @@
         <Setter Property="IsVisible" Value="False"/>
     </Style>
 
-    <!-- ===== Bubbles, as in Telegram: the list of the chat carries the class "bubbles" ===== -->
-    <Style Selector=".bubbles Border.msg-root">
+    <!-- ===== Bubbles, as in Telegram: a message in bubbles has the class "bubble" on its root, Border.msg-root,
+         and a date on its root, Panel.msg-date (ChatBubble) ===== -->
+    <Style Selector="Border.msg-root.bubble">
         <Setter Property="Padding" Value="6,1,14,1"/>
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.seq-start">
+    <Style Selector="Border.msg-root.bubble.seq-start">
         <Setter Property="Padding" Value="6,6,14,1"/>
     </Style>
     <!-- A bubble needs no row highlight under the pointer or the menu; a jump to it still shows where it is -->
-    <Style Selector=".bubbles Border.msg-root, .bubbles Border.msg-root:pointerover, .bubbles Border.msg-root:pressed, .bubbles Border.msg-root.has-opened-flyout, .bubbles Border.msg-root.mentioned">
+    <Style Selector="Border.msg-root.bubble, Border.msg-root.bubble:pointerover, Border.msg-root.bubble:pressed, Border.msg-root.bubble.has-opened-flyout, Border.msg-root.bubble.mentioned">
         <Setter Property="Background" Value="Transparent"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.highlighted">
+    <Style Selector="Border.msg-root.bubble.highlighted">
         <Setter Property="Background" Value="{DynamicResource MsgHighlightBrush}"/>
     </Style>
 
     <!-- The avatar of the others stands at the last bubble of their run; a direct chat has none -->
-    <Style Selector=".bubbles Border.msg-root :is(Control).msg-avatar">
+    <Style Selector="Border.msg-root.bubble :is(Control).msg-avatar">
         <Setter Property="IsVisible" Value="False"/>
         <Setter Property="Width" Value="30"/>
         <Setter Property="Height" Value="30"/>
         <Setter Property="Margin" Value="0,0,8,0"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.seq-end:not(.mine):not(.direct) :is(Control).msg-avatar">
+    <Style Selector="Border.msg-root.bubble.seq-end:not(.mine):not(.direct) :is(Control).msg-avatar">
         <Setter Property="IsVisible" Value="True"/>
     </Style>
     <!-- Keeps the room of the avatar under the bubbles of a run of the others, unseen -->
-    <Style Selector=".bubbles Border.msg-root Panel.msg-continuation-time">
+    <Style Selector="Border.msg-root.bubble Panel.msg-continuation-time">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root:not(.mine):not(.direct) Panel.msg-continuation-time">
+    <Style Selector="Border.msg-root.bubble:not(.mine):not(.direct) Panel.msg-continuation-time">
         <Setter Property="IsVisible" Value="True"/>
         <Setter Property="Opacity" Value="0"/>
         <Setter Property="Width" Value="30"/>
@@ -626,84 +595,84 @@
     </Style>
 
     <!-- The name of the others opens their run, in groups and channels; the time is in the bubble -->
-    <Style Selector=".bubbles Border.msg-root StackPanel.msg-header">
+    <Style Selector="Border.msg-root.bubble StackPanel.msg-header">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.seq-start:not(.mine):not(.direct) StackPanel.msg-header">
+    <Style Selector="Border.msg-root.bubble.seq-start:not(.mine):not(.direct) StackPanel.msg-header">
         <Setter Property="IsVisible" Value="True"/>
     </Style>
-    <Style Selector=".bubbles StackPanel.msg-header TextBlock.msg-time">
+    <Style Selector="Border.msg-root.bubble StackPanel.msg-header TextBlock.msg-time">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Panel.msg-status-column">
+    <Style Selector="Border.msg-root.bubble Panel.msg-status-column">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
 
     <!-- The bubble: the user's own on the right -->
-    <Style Selector=".bubbles Panel.msg-bubble-host">
+    <Style Selector="Border.msg-root.bubble Panel.msg-bubble-host">
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="MaxWidth" Value="560"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Panel.msg-bubble-host">
+    <Style Selector="Border.msg-root.bubble.mine Panel.msg-bubble-host">
         <Setter Property="HorizontalAlignment" Value="Right"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble Border.msg-bubble">
         <Setter Property="Padding" Value="10,6,10,5"/>
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
         <Setter Property="CornerRadius" Value="6,16,16,6"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.seq-start Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.seq-start Border.msg-bubble">
         <Setter Property="CornerRadius" Value="16,16,16,6"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.seq-end Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.seq-end Border.msg-bubble">
         <Setter Property="CornerRadius" Value="6,16,16,0"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.seq-start.seq-end Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.seq-start.seq-end Border.msg-bubble">
         <Setter Property="CornerRadius" Value="16,16,16,0"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.mine Border.msg-bubble">
         <Setter Property="Background" Value="{DynamicResource MsgBubbleMineBrush}"/>
         <Setter Property="CornerRadius" Value="16,6,6,16"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine.seq-start Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.mine.seq-start Border.msg-bubble">
         <Setter Property="CornerRadius" Value="16,16,6,16"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine.seq-end Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.mine.seq-end Border.msg-bubble">
         <Setter Property="CornerRadius" Value="16,6,0,16"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine.seq-start.seq-end Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.mine.seq-start.seq-end Border.msg-bubble">
         <Setter Property="CornerRadius" Value="16,16,0,16"/>
     </Style>
     <!-- On its way: the bubble is dimmed, its text a little less -->
-    <Style Selector=".bubbles Border.msg-root.mine.pending Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.mine.pending Border.msg-bubble">
         <Setter Property="Background" Value="{DynamicResource MsgBubbleMinePendingBrush}"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.pending :is(TextBlock).msg-body">
+    <Style Selector="Border.msg-root.bubble.pending :is(TextBlock).msg-body">
         <Setter Property="Opacity" Value="0.8"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine :is(TextBlock).msg-body">
+    <Style Selector="Border.msg-root.bubble.mine :is(TextBlock).msg-body">
         <Setter Property="Foreground" Value="White"/>
     </Style>
 
     <!-- A quote in the own bubble: a light plate with a white bar, as the accent bar would vanish in the accent bubble -->
-    <Style Selector=".bubbles Border.msg-root.mine Button.msg-reply /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Border.msg-root.bubble.mine Button.msg-reply /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="#26FFFFFF"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Button.msg-reply:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Border.msg-root.bubble.mine Button.msg-reply:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="#38FFFFFF"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Button.msg-reply:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Border.msg-root.bubble.mine Button.msg-reply:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="#1AFFFFFF"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Border.msg-reply-body">
+    <Style Selector="Border.msg-root.bubble.mine Border.msg-reply-body">
         <Setter Property="BorderBrush" Value="White"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Button.msg-reply TextBlock.msg-reply-username, .bubbles Border.msg-root.mine Button.msg-reply TextBlock.msg-reply-text">
+    <Style Selector="Border.msg-root.bubble.mine Button.msg-reply TextBlock.msg-reply-username, Border.msg-root.bubble.mine Button.msg-reply TextBlock.msg-reply-text">
         <Setter Property="Foreground" Value="White"/>
     </Style>
 
     <!-- The tail of the last bubble of a run, on the side of its author -->
-    <Style Selector=".bubbles Border.msg-root.seq-end Path.msg-tail">
+    <Style Selector="Border.msg-root.bubble.seq-end Path.msg-tail">
         <Setter Property="IsVisible" Value="True"/>
         <Setter Property="Width" Value="9"/>
         <Setter Property="Height" Value="14"/>
@@ -715,35 +684,35 @@
         <Setter Property="Fill" Value="{DynamicResource SurfaceRaisedBrush}"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine.seq-end Path.msg-tail">
+    <Style Selector="Border.msg-root.bubble.mine.seq-end Path.msg-tail">
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="Margin" Value="0,0,-8,0"/>
         <Setter Property="RenderTransform" Value="none"/>
         <Setter Property="Fill" Value="{DynamicResource MsgBubbleMineBrush}"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine.pending.seq-end Path.msg-tail">
+    <Style Selector="Border.msg-root.bubble.mine.pending.seq-end Path.msg-tail">
         <Setter Property="Fill" Value="{DynamicResource MsgBubbleMinePendingBrush}"/>
     </Style>
 
     <!-- The time and mark inside the bubble: after the last word, or on a line of their own without text -->
-    <Style Selector=".bubbles StackPanel.msg-bubble-meta">
+    <Style Selector="Border.msg-root.bubble StackPanel.msg-bubble-meta">
         <Setter Property="IsVisible" Value="True"/>
         <Setter Property="Orientation" Value="Horizontal"/>
         <Setter Property="Spacing" Value="3"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
         <Setter Property="Margin" Value="4,0,0,-1"/>
     </Style>
-    <Style Selector=".bubbles StackPanel.msg-meta-row">
+    <Style Selector="Border.msg-root.bubble StackPanel.msg-meta-row">
         <Setter Property="HorizontalAlignment" Value="Right"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.has-text StackPanel.msg-meta-row">
+    <Style Selector="Border.msg-root.bubble.has-text StackPanel.msg-meta-row">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
     <!-- A link card closes the bubble: the time and mark go under it, not after the text above it -->
-    <Style Selector=".bubbles Border.msg-root.has-link-preview StackPanel.msg-meta-row, .bubbles Border.msg-root.has-app-link StackPanel.msg-meta-row">
+    <Style Selector="Border.msg-root.bubble.has-link-preview StackPanel.msg-meta-row, Border.msg-root.bubble.has-app-link StackPanel.msg-meta-row">
         <Setter Property="IsVisible" Value="True"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.has-link-preview StackPanel.msg-trailing StackPanel.msg-bubble-meta, .bubbles Border.msg-root.has-app-link StackPanel.msg-trailing StackPanel.msg-bubble-meta">
+    <Style Selector="Border.msg-root.bubble.has-link-preview StackPanel.msg-trailing StackPanel.msg-bubble-meta, Border.msg-root.bubble.has-app-link StackPanel.msg-trailing StackPanel.msg-bubble-meta">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
     <Style Selector="StackPanel.msg-bubble-meta TextBlock.msg-bubble-time">
@@ -775,17 +744,17 @@
         <Setter Property="Height" Value="14"/>
         <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine StackPanel.msg-bubble-meta TextBlock.msg-bubble-time">
+    <Style Selector="Border.msg-root.bubble.mine StackPanel.msg-bubble-meta TextBlock.msg-bubble-time">
         <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine StackPanel.msg-bubble-meta Path.msg-bubble-check, .bubbles Border.msg-root.mine Path.msg-edited">
+    <Style Selector="Border.msg-root.bubble.mine StackPanel.msg-bubble-meta Path.msg-bubble-check, Border.msg-root.bubble.mine Path.msg-edited">
         <Setter Property="Stroke" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine StackPanel.msg-bubble-meta :is(UserControl).msg-bubble-status">
+    <Style Selector="Border.msg-root.bubble.mine StackPanel.msg-bubble-meta :is(UserControl).msg-bubble-status">
         <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
     </Style>
     <!-- Read: the second check in full white on the own bubble -->
-    <Style Selector=".bubbles Border.msg-root.mine StackPanel.msg-bubble-meta Viewbox.msg-bubble-receipt:nth-child(3) Path.msg-bubble-check">
+    <Style Selector="Border.msg-root.bubble.mine StackPanel.msg-bubble-meta Viewbox.msg-bubble-receipt:nth-child(3) Path.msg-bubble-check">
         <Setter Property="Stroke" Value="White"/>
     </Style>
 
@@ -798,57 +767,57 @@
         <Setter Property="CornerRadius" Value="11"/>
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
     </Style>
-    <Style Selector=".bubbles Border.date-pill">
+    <Style Selector="Panel.msg-date.bubble Border.date-pill">
         <Setter Property="IsVisible" Value="True"/>
     </Style>
-    <Style Selector=".bubbles Grid.date-lines">
+    <Style Selector="Panel.msg-date.bubble Grid.date-lines">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
 
     <!-- ===== Pictures, files and players in a bubble ===== -->
     <!-- The album meets the side edges of the bubble, and its top edge when nothing stands above it: no quote,
          and no name, which only the first bubble of a run of the others in a group has -->
-    <Style Selector=".bubbles Border.msg-media-frame">
+    <Style Selector="Border.msg-root.bubble Border.msg-media-frame">
         <Setter Property="Margin" Value="-10,0,-10,0"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.media-lead.mine Border.msg-media-frame, .bubbles Border.msg-root.media-lead.direct Border.msg-media-frame, .bubbles Border.msg-root.media-lead:not(.seq-start) Border.msg-media-frame">
+    <Style Selector="Border.msg-root.bubble.media-lead.mine Border.msg-media-frame, Border.msg-root.bubble.media-lead.direct Border.msg-media-frame, Border.msg-root.bubble.media-lead:not(.seq-start) Border.msg-media-frame">
         <Setter Property="Margin" Value="-10,-6,-10,0"/>
     </Style>
     <!-- ... and its bottom edge when nothing follows it -->
-    <Style Selector=".bubbles Border.msg-root.media-end:not(.has-reactions):not(.pinned) Panel.msg-media">
+    <Style Selector="Border.msg-root.bubble.media-end:not(.has-reactions):not(.pinned) Panel.msg-media">
         <Setter Property="Margin" Value="0,0,0,-5"/>
     </Style>
     <!-- The bubble rounds the album with its own corners -->
-    <Style Selector=".bubbles Border.msg-root.has-album Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.has-album Border.msg-bubble">
         <Setter Property="ClipToBounds" Value="True"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-album">
+    <Style Selector="Border.msg-root.bubble Border.msg-album">
         <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <!-- Only pictures or videos: no tail, and the corner it grew from is rounded as the others -->
-    <Style Selector=".bubbles Border.msg-root.media-only Path.msg-tail">
+    <Style Selector="Border.msg-root.bubble.media-only Path.msg-tail">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.media-only.seq-end Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.media-only.seq-end Border.msg-bubble">
         <Setter Property="CornerRadius" Value="6,16,16,16"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.media-only.seq-start.seq-end Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.media-only.seq-start.seq-end Border.msg-bubble">
         <Setter Property="CornerRadius" Value="16"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.media-only.mine.seq-end Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.media-only.mine.seq-end Border.msg-bubble">
         <Setter Property="CornerRadius" Value="16,6,16,16"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.media-only.mine.seq-start.seq-end Border.msg-bubble">
+    <Style Selector="Border.msg-root.bubble.media-only.mine.seq-start.seq-end Border.msg-bubble">
         <Setter Property="CornerRadius" Value="16"/>
     </Style>
 
     <!-- Nothing after the pictures: the time and mark lie on them, white on a dark plate, instead of a line
          of their own -->
-    <Style Selector=".bubbles Border.msg-root.media-end :is(Control).msg-meta-row">
+    <Style Selector="Border.msg-root.bubble.media-end :is(Control).msg-meta-row">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.media-end Border.msg-media-meta">
+    <Style Selector="Border.msg-root.bubble.media-end Border.msg-media-meta">
         <Setter Property="IsVisible" Value="True"/>
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
@@ -857,21 +826,21 @@
         <Setter Property="CornerRadius" Value="9"/>
         <Setter Property="Background" Value="#80000000"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-media-meta StackPanel.msg-bubble-meta">
+    <Style Selector="Border.msg-root.bubble Border.msg-media-meta StackPanel.msg-bubble-meta">
         <Setter Property="Margin" Value="0"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-media-meta TextBlock.msg-bubble-time">
+    <Style Selector="Border.msg-root.bubble Border.msg-media-meta TextBlock.msg-bubble-time">
         <Setter Property="Foreground" Value="White"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-media-meta Path.msg-bubble-check">
+    <Style Selector="Border.msg-root.bubble Border.msg-media-meta Path.msg-bubble-check">
         <Setter Property="Stroke" Value="White"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-media-meta :is(UserControl).msg-bubble-status">
+    <Style Selector="Border.msg-root.bubble Border.msg-media-meta :is(UserControl).msg-bubble-status">
         <Setter Property="Foreground" Value="White"/>
     </Style>
 
     <!-- Files: no plate of their own on the bubble, a round icon in the accent; on the own bubble in white -->
-    <Style Selector=".bubbles Button.msg-file">
+    <Style Selector="Border.msg-root.bubble Button.msg-file">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="0,2"/>
@@ -879,34 +848,34 @@
         <Setter Property="MinWidth" Value="220"/>
         <Setter Property="MaxWidth" Value="320"/>
     </Style>
-    <Style Selector=".bubbles Button.msg-file:pointerover">
+    <Style Selector="Border.msg-root.bubble Button.msg-file:pointerover">
         <Setter Property="Background" Value="Transparent"/>
     </Style>
-    <Style Selector=".bubbles Button.msg-file:pointerover TextBlock.msg-file-name">
+    <Style Selector="Border.msg-root.bubble Button.msg-file:pointerover TextBlock.msg-file-name">
         <Setter Property="TextDecorations" Value="Underline"/>
     </Style>
-    <Style Selector=".bubbles Button.msg-file Border.msg-file-icon">
+    <Style Selector="Border.msg-root.bubble Button.msg-file Border.msg-file-icon">
         <Setter Property="Background" Value="{DynamicResource ColorAccent}"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Button.msg-file Border.msg-file-icon">
+    <Style Selector="Border.msg-root.bubble.mine Button.msg-file Border.msg-file-icon">
         <Setter Property="Background" Value="#33FFFFFF"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Button.msg-file TextBlock.msg-file-name">
+    <Style Selector="Border.msg-root.bubble.mine Button.msg-file TextBlock.msg-file-name">
         <Setter Property="Foreground" Value="White"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Button.msg-file TextBlock.msg-file-size">
+    <Style Selector="Border.msg-root.bubble.mine Button.msg-file TextBlock.msg-file-size">
         <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
     </Style>
 
     <!-- Players: the bubble is their plate, and a video goes without its name, as a picture does -->
-    <Style Selector=".bubbles Border.msg-audio-card, .bubbles Border.msg-video-card">
+    <Style Selector="Border.msg-root.bubble Border.msg-audio-card, Border.msg-root.bubble Border.msg-video-card">
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Background" Value="Transparent"/>
     </Style>
-    <Style Selector=".bubbles Grid.msg-video-title">
+    <Style Selector="Border.msg-root.bubble Grid.msg-video-title">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine Border.msg-audio-card TextBlock, .bubbles Border.msg-root.mine Border.msg-video-card TextBlock">
+    <Style Selector="Border.msg-root.bubble.mine Border.msg-audio-card TextBlock, Border.msg-root.bubble.mine Border.msg-video-card TextBlock">
         <Setter Property="Foreground" Value="White"/>
     </Style>
 </Styles>

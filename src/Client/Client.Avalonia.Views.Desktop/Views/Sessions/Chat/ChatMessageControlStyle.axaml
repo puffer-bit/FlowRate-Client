@@ -12,15 +12,15 @@
 
     <!-- A bubble with an album is as wide as the album with the padding of the bubble, so its text wraps under
          the pictures (ChatMessageViewStyle lets the album meet the edges) -->
-    <Style Selector=".bubbles Border.msg-root.has-album Border.msg-bubble" x:DataType="chatVm:ChatMessageVM">
+    <Style Selector="Border.msg-root.bubble.has-album Border.msg-bubble" x:DataType="chatVm:ChatMessageVM">
         <Setter Property="MaxWidth" Value="{Binding AlbumBubbleWidth, Converter={x:Static sharedChat:ChatBubble.WidthOfAlbum}}"/>
     </Style>
     <!-- In a bubble the name, the quote and the pictures and files come first, the text under them as their
          caption; the list keeps the order of the markup -->
-    <Style Selector=".bubbles :is(Control).msg-top">
+    <Style Selector="Border.msg-root.bubble :is(Control).msg-top">
         <Setter Property="panels:OrderedStackPanel.Order" Value="-2"/>
     </Style>
-    <Style Selector=".bubbles :is(Control).msg-attachments">
+    <Style Selector="Border.msg-root.bubble :is(Control).msg-attachments">
         <Setter Property="panels:OrderedStackPanel.Order" Value="-1"/>
     </Style>
 

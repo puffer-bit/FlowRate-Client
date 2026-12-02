@@ -154,7 +154,10 @@ public class SettingsRow : ContentControl
         Presence.SetIsLeaving(this, false);
 
         SetCurrentValue(IsVisibleProperty, true);
-        Presence.Play(this, AppearEffect.Unfold);
+
+        // A row that is not on the screen yet has nothing to unfold, as one being loaded
+        if (IsLoaded)
+            Presence.Play(this, AppearEffect.Unfold);
     }
 
     private void Collapse()

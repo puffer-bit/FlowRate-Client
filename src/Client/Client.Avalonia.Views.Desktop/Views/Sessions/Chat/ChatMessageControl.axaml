@@ -28,7 +28,7 @@
                 Closed="FlyoutBase_OnClosed"/>
     </UserControl.ContextFlyout>
     
-    <!-- The same row draws a list item or a bubble: the list of a chat in bubbles carries the class "bubbles",
+    <!-- The same row draws a list item or a bubble: in bubbles the root carries the class "bubble" (ChatBubble),
          and the styles of ChatMessageViewStyle place the parts from the classes below -->
     <!-- Its classes (pending, mine, seq-start, has-album and the others) are set by the code of the row: one
          handler for the message instead of a binding for each class -->

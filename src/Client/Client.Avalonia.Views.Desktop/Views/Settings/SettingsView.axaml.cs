@@ -19,6 +19,7 @@ internal partial class SettingsView : ViewControl<SettingsWindowVM>
     public SettingsView()
     {
         InitializeComponent();
+        Navigation.TabPointedAt += OnTabPointedAt;
         
         if (!Design.IsDesignMode)
         {
@@ -33,7 +34,7 @@ internal partial class SettingsView : ViewControl<SettingsWindowVM>
                     // The view of the tab that has just been selected is created and laid out later in this
                     // turn of the dispatcher; the setting can only be scrolled to after that
                     Dispatcher.UIThread.Post(
-                        () => SettingContent.GetVisualDescendants().OfType<SettingsPage>().FirstOrDefault()?.ScrollTo(key),
+                        () => SettingContent.CurrentView?.GetVisualDescendants().OfType<SettingsPage>().FirstOrDefault()?.ScrollTo(key),
                         DispatcherPriority.Loaded);
 
                     interaction.SetOutput(RxVoid.Default);
@@ -42,6 +43,22 @@ internal partial class SettingsView : ViewControl<SettingsWindowVM>
                 ViewModel!.CloseWindow.RegisterCloseHandler(this).DisposeWith(disposables);
             });
         }
+    }
+
+    // Building a page and laying it out takes a moment the first time. It is done while the pointer is
+    // over the line of its tab, the moment before the click, so that the click finds it ready. Done for
+    // every tab as soon as the window opens, it would hold up whatever the user does meanwhile
+    private void OnTabPointedAt(ISettingVM setting)
+    {
+        if (ViewModel is not { IsLoaded: true } viewModel || !viewModel.WhenLoaded(setting).IsCompleted)
+            return;
+
+        // After the line has drawn its hover state
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (TopLevel.GetTopLevel(this) != null)
+                SettingContent.Prepare(setting);
+        }, DispatcherPriority.Background);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

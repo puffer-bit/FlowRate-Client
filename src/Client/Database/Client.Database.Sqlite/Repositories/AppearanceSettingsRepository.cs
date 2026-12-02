@@ -44,8 +44,7 @@ internal sealed class AppearanceSettingsRepository : IAppearanceSettingsReposito
 
     public async Task SaveAsync(AppearanceSettings settings)
     {
-        var snapshot = JsonSerializer.Serialize(AppearanceSnapshot.From(settings),
-            AppearanceJsonContext.Default.AppearanceSnapshot);
+        var snapshot = Write(settings);
 
         await using var connection = await _database.OpenAsync();
         await connection.ExecuteAsync("""
@@ -53,6 +52,12 @@ internal sealed class AppearanceSettingsRepository : IAppearanceSettingsReposito
             ON CONFLICT (Id) DO UPDATE SET Snapshot = excluded.Snapshot
             """, new { snapshot });
     }
+
+    // The generated JSON context stays out of the methods with Dapper calls: Dapper.AOT does not see what the
+    // JSON generator adds, takes such a method for broken and leaves its calls to Reflection.Emit, without a
+    // warning. Under NativeAOT that call then crashes the app.
+    private static string Write(AppearanceSettings settings) =>
+        JsonSerializer.Serialize(AppearanceSnapshot.From(settings), AppearanceJsonContext.Default.AppearanceSnapshot);
 
     private static AppearanceSettings? TryRead(string snapshot)
     {
