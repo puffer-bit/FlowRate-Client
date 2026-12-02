@@ -10,7 +10,9 @@
         <Setter Property="TextWrapping" Value="Wrap"></Setter>
     </Style>
     
-    <Style Selector="TextBlock.SettingText:disabled, :disabled TextBlock.SettingText">
+    <!-- :disabled follows IsEffectivelyEnabled, so a text in a disabled container has it too; a ":disabled"
+         ancestor in the selector would make every TextBlock follow the classes of all its ancestors -->
+    <Style Selector="TextBlock.SettingText:disabled">
         <Setter Property="Opacity" Value="0.4"/>
     </Style>
 

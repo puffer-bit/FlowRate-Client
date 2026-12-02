@@ -8,6 +8,9 @@ namespace Client.Views.Settings;
 /// <summary>Stacks wide editors under their labels in narrow Desktop settings pages.</summary>
 public sealed class SettingsRowLayout : AvaloniaObject
 {
+    // Narrower than this, an editor on the right leaves the title too little room
+    private const double StackedWidth = 600;
+
     public static readonly AttachedProperty<bool> IsAdaptiveProperty =
         AvaloniaProperty.RegisterAttached<SettingsRowLayout, SettingsRow, bool>("IsAdaptive");
 
@@ -15,27 +18,30 @@ public sealed class SettingsRowLayout : AvaloniaObject
     {
         IsAdaptiveProperty.Changed.AddClassHandler<SettingsRow>((row, change) =>
         {
+            // Only the width matters: rows that are moved by a fold above them change their place
+            // on every frame, not their size
             if (change.GetNewValue<bool>())
-                row.PropertyChanged += OnRowChanged;
+                row.SizeChanged += OnRowSizeChanged;
             else
-                row.PropertyChanged -= OnRowChanged;
+                row.SizeChanged -= OnRowSizeChanged;
             Update(row);
         });
+
+        ContentControl.ContentProperty.Changed.AddClassHandler<SettingsRow>((row, _) => Update(row));
+        SettingsRow.ContentPlacementProperty.Changed.AddClassHandler<SettingsRow>((row, _) => Update(row));
     }
 
     public static bool GetIsAdaptive(SettingsRow row) => row.GetValue(IsAdaptiveProperty);
     public static void SetIsAdaptive(SettingsRow row, bool value) => row.SetValue(IsAdaptiveProperty, value);
 
-    private static void OnRowChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    private static void OnRowSizeChanged(object? sender, SizeChangedEventArgs e)
     {
-        if (sender is SettingsRow row &&
-            (e.Property == Visual.BoundsProperty || e.Property == ContentControl.ContentProperty ||
-             e.Property == SettingsRow.ContentPlacementProperty))
+        if (e.WidthChanged && sender is SettingsRow row)
             Update(row);
     }
 
     private static void Update(SettingsRow row) => row.Classes.Set("stackedEditor",
         GetIsAdaptive(row) && row.ContentPlacement == SettingsRowContentPlacement.Right &&
         row.Content is Control and not (ToggleSwitch or ToggleButton) &&
-        row.Bounds.Width is > 0 and < 600);
+        row.Bounds.Width is > 0 and < StackedWidth);
 }

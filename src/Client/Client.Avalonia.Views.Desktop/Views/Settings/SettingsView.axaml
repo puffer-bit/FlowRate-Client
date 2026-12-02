@@ -29,7 +29,7 @@
             <!-- The loading indicator on the title row; the launch modes are in the status bar of the main window -->
             <dialogs:DialogHeader.InlineContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="12">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" IsVisible="{Binding !IsLoaded}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" IsVisible="{Binding IsSettingLoading}">
                         <loadingIndicators:ProgressRing Width="18" Height="18" MinWidth="18" MinHeight="18"
                                                         IsIndeterminate="True" BorderThickness="2"
                                                         Foreground="{DynamicResource ProgressRingBrush}"/>
@@ -44,7 +44,7 @@
         <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Height="1" Classes="dialogSeparator"/>
         
         <!-- The search and the list of sections -->
-        <settingsViews:SettingsNavigation Grid.Column="0" Grid.Row="2"/>
+        <settingsViews:SettingsNavigation x:Name="Navigation" Grid.Column="0" Grid.Row="2"/>
         
         <Grid Column="1" Row="2" Margin="12"
               VerticalAlignment="Stretch"
@@ -57,45 +57,42 @@
                 </Transitions>
             </Grid.Transitions>
             
-            <!-- The pages take the collapsed sections from here. Each tab is built once while the window
-                 is open: switching back to it reuses its view instead of building it again -->
-            <ContentControl x:Name="SettingContent" Content="{Binding SelectedSetting}"
-                            ui:SettingsPage.CollapsedSections="{Binding CollapsedSections}">
-                <ContentControl.ContentTemplate>
-                    <settingsViews:CachedPageTemplate>
-                        <DataTemplate DataType="pagesVm:AccountingControlVM">
-                            <settingsPages:AccountingControl/>
-                        </DataTemplate>
-                        <DataTemplate DataType="pagesVm:BehaviorControlVM">
-                            <settingsPages:BehaviorControl/>
-                        </DataTemplate>
-                        <DataTemplate DataType="pagesVm:AudioControlVM">
-                            <settingsPages:AudioControl/>
-                        </DataTemplate>
-                        <DataTemplate DataType="pagesVm:ExperimentalControlVM">
-                            <settingsPages:ExperimentalControl/>
-                        </DataTemplate>
-                        <DataTemplate DataType="pagesVm:AppearanceControlVM">
-                            <settingsPages:AppearanceControl/>
-                        </DataTemplate>
-                        <DataTemplate DataType="pagesVm:StorageControlVM">
-                            <settingsPages:StorageControl/>
-                        </DataTemplate>
-                        <DataTemplate DataType="pagesVm:DebugAndLogsControlVM">
-                            <settingsPages:DebugAndLogsControl/>
-                        </DataTemplate>
-                        <DataTemplate DataType="pagesVm:VideoControlVM">
-                            <settingsPages:VideoControl/>
-                        </DataTemplate>
-                        <DataTemplate DataType="pagesVm:HotKeysControlVM">
-                            <settingsPages:HotKeysControl/>
-                        </DataTemplate>
-                        <DataTemplate DataType="pagesVm:AboutControlVM">
-                            <settingsPages:AboutControl/>
-                        </DataTemplate>
-                    </settingsViews:CachedPageTemplate>
-                </ContentControl.ContentTemplate>
-            </ContentControl>
+            <!-- The pages take the collapsed sections from here. A tab is shown once it has loaded; until
+                 then the page before it stays. Each page is built once while the window is open and then
+                 kept, hidden while another tab is open -->
+            <settingsViews:SettingsPageHost x:Name="SettingContent" Page="{Binding DisplayedSetting}"
+                                            ui:SettingsPage.CollapsedSections="{Binding CollapsedSections}">
+                <DataTemplate DataType="pagesVm:AccountingControlVM">
+                    <settingsPages:AccountingControl/>
+                </DataTemplate>
+                <DataTemplate DataType="pagesVm:BehaviorControlVM">
+                    <settingsPages:BehaviorControl/>
+                </DataTemplate>
+                <DataTemplate DataType="pagesVm:AudioControlVM">
+                    <settingsPages:AudioControl/>
+                </DataTemplate>
+                <DataTemplate DataType="pagesVm:ExperimentalControlVM">
+                    <settingsPages:ExperimentalControl/>
+                </DataTemplate>
+                <DataTemplate DataType="pagesVm:AppearanceControlVM">
+                    <settingsPages:AppearanceControl/>
+                </DataTemplate>
+                <DataTemplate DataType="pagesVm:StorageControlVM">
+                    <settingsPages:StorageControl/>
+                </DataTemplate>
+                <DataTemplate DataType="pagesVm:DebugAndLogsControlVM">
+                    <settingsPages:DebugAndLogsControl/>
+                </DataTemplate>
+                <DataTemplate DataType="pagesVm:VideoControlVM">
+                    <settingsPages:VideoControl/>
+                </DataTemplate>
+                <DataTemplate DataType="pagesVm:HotKeysControlVM">
+                    <settingsPages:HotKeysControl/>
+                </DataTemplate>
+                <DataTemplate DataType="pagesVm:AboutControlVM">
+                    <settingsPages:AboutControl/>
+                </DataTemplate>
+            </settingsViews:SettingsPageHost>
         </Grid>
         
         <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="3" Height="1" Classes="dialogSeparator"/>

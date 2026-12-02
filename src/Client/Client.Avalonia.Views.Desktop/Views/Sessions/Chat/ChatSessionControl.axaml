@@ -7,6 +7,7 @@
              xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
@@ -15,6 +16,14 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:DataType="chatVm:ActiveChatSessionVM"
              x:Class="Client.Views.Sessions.Chat.ChatSessionControl">
+
+    <UserControl.Styles>
+        <!-- The styles of messages, here rather than in the application: their selectors look through
+             the ancestors of the controls they could style, which every control elsewhere would pay for -->
+        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageViewStyle.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Sessions/Chat/ChatMessageControlStyle.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageMetaStyle.axaml"/>
+    </UserControl.Styles>
 
     <Control.DataTemplates>
         <DataTemplate DataType="chatVm:ChatStatusBarVM">
@@ -30,10 +39,10 @@
         
         <!-- An ItemsControl rather than a ListBox: messages are not selectable items,
              only the text inside a message can be selected for copying -->
-        <!-- "bubbles": the messages are drawn as in Telegram, chosen in the settings -->
+        <!-- Bubbles: the messages are drawn as in Telegram, chosen in the settings -->
         <ItemsControl Grid.Row="1"
                       x:Name="MessagesList"
-                      Classes.bubbles="{Binding IsBubbleLayout}"
+                      sharedChat:ChatBubble.IsLayout="{Binding IsBubbleLayout}"
                       IsVisible="{Binding HasMessages}"
                       ItemsSource="{Binding Messages}"
                       Margin="6">

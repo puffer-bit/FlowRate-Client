@@ -24,7 +24,8 @@
             <Setter Property="ContextFlyout" Value="{x:Null}"/>
         </Style>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextBlockStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageViewStyle.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ImageViewerStyle.axaml"/>
+        <!-- The styles of chat messages are included by the chat views (ChatMessageViewStyle) -->
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Hints/HintBlock.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/EmptyStates/EmptyState.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Avatars/UserAvatar.axaml"/>
@@ -48,7 +49,6 @@
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsCard.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
         <!-- Last, as the styles the message row carried itself -->
-        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageMetaStyle.axaml"/>
     </Application.Styles>
 
     <Application.Resources>

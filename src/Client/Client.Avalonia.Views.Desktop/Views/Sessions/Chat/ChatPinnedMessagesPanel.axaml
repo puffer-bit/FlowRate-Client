@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:chatViews="clr-namespace:Client.Views.Sessions.Chat"
@@ -22,7 +23,7 @@
             </StackPanel>
             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <!-- Drawn as in the chat: bubbles when the chat shows bubbles -->
-                <ItemsControl ItemsSource="{Binding VisiblePinnedMessages}" Classes.bubbles="{Binding IsBubbleLayout}">
+                <ItemsControl ItemsSource="{Binding VisiblePinnedMessages}" sharedChat:ChatBubble.IsLayout="{Binding IsBubbleLayout}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><StackPanel Spacing="2"/></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>

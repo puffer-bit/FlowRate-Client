@@ -7,7 +7,8 @@
              x:DataType="chatVm:ChatDateSeparatorVM"
              x:Class="Client.Views.Sessions.Chat.ChatDateSeparatorControl">
     
-    <Panel>
+    <!-- "msg-date": the root the bubble styles start from (ChatBubble) -->
+    <Panel Classes="msg-date">
         <!-- The date between two thin lines across the chat -->
         <Grid Classes="date-lines" ColumnDefinitions="*, Auto, *" ColumnSpacing="10" Margin="16,10">
             <Border Grid.Column="0" Height="1" VerticalAlignment="Center"
