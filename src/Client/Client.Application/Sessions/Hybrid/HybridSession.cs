@@ -83,6 +83,9 @@ public partial class HybridSession : IHybridSession
     // The producer the sound of our screen is sent to, or null while it is not shown or shown silent
     private OutboundTrack? _screenAudioOutbound;
 
+    // What the picture of the running share was offered as: asking to add its sound repeats it
+    private OutboundOffer? _screenOffer;
+
     public event Action<int, bool>? ScreenShareChanged;
 
     // Users whose screen we watch, ourselves included; read for every frame on the threads of the tracks
@@ -389,6 +392,7 @@ public partial class HybridSession : IHybridSession
                 return null;
 
             isPublished = true;
+            _screenOffer = offer;
             return [outbounds.Video, outbounds.Audio];
         });
 
@@ -502,12 +506,55 @@ public partial class HybridSession : IHybridSession
 
             transport.SetOutboundMuted(audioOutbound.Id, audioInput == null);
         }
-        // A server takes no sound for a running share: the share goes on without it rather than restarting
-        // under its viewers
         else if (audioInput != null)
-            LogScreenAudioStartFailed(Model.Id, audioInput);
+            await AddScreenAudioAsync(outbound, audioInput);
 
         return RequestResult.Success;
+    }
+
+    /// <summary>
+    /// Gives a running share the sound it was started without: offered in a section of its own, the server
+    /// adds it to the share and hands it to those who watch, so the picture goes on meanwhile.
+    /// </summary>
+    private async Task AddScreenAudioAsync(OutboundTrack outbound, AudioInput audioInput)
+    {
+        var transport = _webRTCService;
+
+        if (_screenOffer is not { } screenOffer)
+        {
+            LogScreenAudioStartFailed(Model.Id, audioInput);
+            return;
+        }
+
+        var tracks = await transport.StartOutboundsAsync([new AudioOutboundStart(MediaSourceType.Screen, audioInput)],
+            async offers =>
+            {
+                // Stopped, or moved to a new transport that starts it anew, in the meantime
+                if (offers[0] is not { } offer || _screenOutbound != outbound || transport != _webRTCService)
+                    return null;
+
+                var (result, outbounds) = await _coordinatorSession.StartScreenShareInHybridSession(Model.Id,
+                    screenOffer, offer);
+
+                // A server that cannot add it leaves the share silent rather than restarting it under its viewers
+                return result.IsSuccess && outbounds?.Audio is { } audio ? [audio] : null;
+            });
+
+        if (tracks[0] is not { } audioOutbound)
+        {
+            LogScreenAudioStartFailed(Model.Id, audioInput);
+            return;
+        }
+
+        // Stopped meanwhile: the sound goes with the share
+        if (_screenOutbound != outbound || transport != _webRTCService)
+        {
+            transport.StopOutbound(audioOutbound.Id);
+            return;
+        }
+
+        _screenAudioOutbound = audioOutbound;
+        LogScreenAudioStarted(Model.Id, audioOutbound.SSRC);
     }
 
     public async Task<RequestResult> StopScreenShareAsync()
@@ -1021,6 +1068,7 @@ public partial class HybridSession : IHybridSession
 
         // Same for the screen: the owner shows it again once connected
         _screenAudioOutbound = null;
+        _screenOffer = null;
         _cameraOutbound = null;
         foreach (var userId in _cameraUsers.Keys)
             SetCameraActive(userId, false);
