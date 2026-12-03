@@ -15,12 +15,14 @@ namespace Client.ViewModels.Main;
 public partial class MainWindowVM
 {
     public bool IsSafeMode => LaunchOptions.Current.SafeMode;
+    public bool IsBrowserMode => Client.Core.ApplicationRuntime.IsBrowser;
 
-    // Safe mode turns the media off too and says so itself
-    public bool IsMediaDisabled => !IsSafeMode && !Client.Core.Media.MediaRuntime.IsEnabled;
+    // Safe mode and the browser turn the media off too and say so themselves
+    public bool IsMediaDisabled => !IsBrowserMode && !IsSafeMode && !Client.Core.Media.MediaRuntime.IsEnabled;
     public bool IsSoftwareRendering => !HardwareAcceleration.IsEnabled;
 
     public string SafeModeText => Strings.Get("settings.mode.safe.description");
+    public string BrowserModeText => Strings.Get("settings.mode.browser.description");
     public string MediaDisabledText => Strings.Get("media.disabled.startup");
 
     /// <summary>Forced by the command line for this launch, or turned off in the video settings.</summary>
@@ -29,6 +31,7 @@ public partial class MainWindowVM
         : "settings.mode.software.saved");
 
     public ReactiveCommand<RxVoid, RxVoid> ExplainSafeModeCommand { get; private set; } = null!;
+    public ReactiveCommand<RxVoid, RxVoid> ExplainBrowserModeCommand { get; private set; } = null!;
     public ReactiveCommand<RxVoid, RxVoid> ExplainMediaDisabledCommand { get; private set; } = null!;
     public ReactiveCommand<RxVoid, RxVoid> ExplainSoftwareRenderingCommand { get; private set; } = null!;
 
@@ -36,12 +39,14 @@ public partial class MainWindowVM
     {
         ExplainSafeModeCommand = ReactiveCommand.CreateFromTask(() =>
             ExplainLaunchModeAsync("settings.mode.safe.title", SafeModeText));
+        ExplainBrowserModeCommand = ReactiveCommand.CreateFromTask(() =>
+            ExplainLaunchModeAsync("settings.mode.browser.title", BrowserModeText, Icon.Info));
         ExplainMediaDisabledCommand = ReactiveCommand.CreateFromTask(() =>
             ExplainLaunchModeAsync("media.disabled.title", MediaDisabledText));
         ExplainSoftwareRenderingCommand = ReactiveCommand.CreateFromTask(() =>
             ExplainLaunchModeAsync("settings.mode.software.title", SoftwareRenderingText));
     }
 
-    private async Task ExplainLaunchModeAsync(string titleKey, string text) =>
-        await ShowMessageBox.Handle(new MessageBoxVM(Icon.Warning, Buttons.Ok, text, Strings.Get(titleKey)));
+    private async Task ExplainLaunchModeAsync(string titleKey, string text, Icon icon = Icon.Warning) =>
+        await ShowMessageBox.Handle(new MessageBoxVM(icon, Buttons.Ok, text, Strings.Get(titleKey)));
 }

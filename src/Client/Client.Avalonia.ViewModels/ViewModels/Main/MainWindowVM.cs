@@ -145,7 +145,9 @@ public partial class MainWindowVM : ReactiveObject
     public UserCardVM UserCard { get; }
 
     /// <summary>The updater menu of the top bar.</summary>
-    public UpdaterVM Updater { get; }
+    public UpdaterVM? Updater { get; }
+
+    public bool CanUpdate => Client.Core.ApplicationRuntime.SupportsUpdates;
 
     public bool IsConnected
     {
@@ -315,14 +317,14 @@ public partial class MainWindowVM : ReactiveObject
         ChatSessionServices chatServices,
         Func<HybridSessionServices> hybridServices,
         LastSessionKeeper lastSession,
-        UpdaterVM updater,
         ILoggerFactory loggerFactory,
         Func<ConnectWindowVM> createConnectWindow,
         Func<SettingsWindowVM> createSettings,
         Client.Application.Sounds.ISoundService? callSounds = null,
         AutoIdleService? autoIdle = null,
         Client.Application.Tasks.ITaskTracker? taskTracker = null,
-        Client.Application.Settings.IAppearanceService? appearance = null)
+        Client.Application.Settings.IAppearanceService? appearance = null,
+        UpdaterVM? updater = null)
     {
         _appearance = appearance;
         _autoIdle = autoIdle;
@@ -643,7 +645,8 @@ public partial class MainWindowVM : ReactiveObject
         _revealStartup = null;
 
         // Not awaited: a slow network must not hold anything back
-        _ = Updater.CheckOnStartupAsync();
+        if (CanUpdate && Updater is { } updater)
+            _ = updater.CheckOnStartupAsync();
 
         // Not awaited either: the start is not over until the user is done with the form the link opens. A link to
         // approve a device waits for the saved server, which it needs

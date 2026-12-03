@@ -110,6 +110,19 @@
                     <!-- The modes of this launch, moved here from the title of the settings: the hover tells what each
                          means, a click explains it in a message box -->
                     <Button Classes="segment mode"
+                            IsVisible="{Binding IsBrowserMode}"
+                            Command="{Binding ExplainBrowserModeCommand}"
+                            AutomationProperties.Name="{l:Text settings.mode.browser.title}">
+                        <ToolTip.Tip>
+                            <TextBlock MaxWidth="320" TextWrapping="Wrap" Text="{Binding BrowserModeText}"/>
+                        </ToolTip.Tip>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Image Width="14" Height="14" VerticalAlignment="Center" Source="{StaticResource BrowserIcon}"/>
+                            <TextBlock Classes="segmentText" Foreground="{DynamicResource InfoBrush}"
+                                       Text="{l:Text settings.mode.browser.title}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="segment mode"
                             IsVisible="{Binding IsSafeMode}"
                             Command="{Binding ExplainSafeModeCommand}"
                             AutomationProperties.Name="{l:Text settings.mode.safe.title}">

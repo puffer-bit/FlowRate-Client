@@ -28,8 +28,8 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
 {
     public string Name => SettingText.TabName("appearance");
     public SettingTabType Type => SettingTabType.AppAppearance;
-    public IReadOnlyList<SettingAnchor> Anchors =>
-    [
+    public IReadOnlyList<SettingAnchor> Anchors => new SettingAnchor[]
+    {
         new("appearance.language", "settings.appearance.section.language"),
         new("appearance.theme", "settings.appearance.section.theme"),
         new("appearance.themeEditor", "settings.appearance.section.themeEditor"),
@@ -37,7 +37,9 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
         new("appearance.scale", "settings.appearance.section.scale"),
         new("appearance.animations", "settings.appearance.section.animations"),
         new("appearance.window", "settings.appearance.section.window")
-    ];
+    }.Where(anchor => SupportsCustomTitleBar || anchor.SectionKey != "appearance.window").ToArray();
+
+    public bool SupportsCustomTitleBar => Client.Core.ApplicationRuntime.SupportsCustomTitleBar;
 
     public bool IsEnabled => true;
 
@@ -47,7 +49,8 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
         ("themeEditor", ["themeName", "themeBrightness", "advancedColors", "resetColors"]),
         ("scale", ["scale"]),
         ("window", ["customTitleBar"]),
-        ("animations", ["animations", "animationSpeed"]));
+        ("animations", ["animations", "animationSpeed"]))
+        .Where(entry => SupportsCustomTitleBar || entry.Key != "appearance.customTitleBar").ToArray();
 
     /// <summary>
     /// The operating system first, then every language the application has a translation for.
@@ -306,7 +309,7 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
         // A combo box reports no selection while its items are rebuilt
         Save(Chosen(nameof(SelectedLanguage), vm => vm.SelectedLanguage).Where(language => language != null),
             (settings, language) => settings with { Language = language.Code });
-        Save(Chosen(nameof(UseCustomTitleBar), vm => vm.UseCustomTitleBar),
+        Save(Chosen(nameof(UseCustomTitleBar), vm => vm.UseCustomTitleBar).Where(_ => SupportsCustomTitleBar),
             (settings, value) => settings with { UseCustomTitleBar = value });
         Save(Chosen(nameof(IsAnimationEnabled), vm => vm.IsAnimationEnabled),
             (settings, value) => settings with { Animations = settings.Animations with { IsEnabled = value } });
