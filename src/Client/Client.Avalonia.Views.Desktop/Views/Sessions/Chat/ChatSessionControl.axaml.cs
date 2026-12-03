@@ -15,6 +15,7 @@ using Client.Views.Dialogs;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using Client.ViewModels.Sessions.Chat;
+using Client.Views.Shared.Chat;
 
 namespace Client.Views.Sessions.Chat;
 

@@ -3,6 +3,7 @@
              xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
@@ -53,7 +54,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Background="{DynamicResource GeneralBrush}" ColumnDefinitions="*, Auto" ColumnSpacing="12">
+    <Grid Background="{DynamicResource BackgroundBrush}" ColumnDefinitions="*, Auto" ColumnSpacing="12">
 
         <!-- The session and the state of its connection -->
         <Grid Grid.Column="0" ColumnDefinitions="Auto, *" ColumnSpacing="6" Margin="8,0,0,0">
@@ -104,7 +105,7 @@
                     Command="{Binding ToggleMicrophoneCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleMicrophone}"
                     AutomationProperties.Name="{l:Text main.voice.toggleMicrophone}">
-                <Image Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                <Image anim:IconSwap.Animate="True" Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             </Button>
 
             <!-- What we hear -->
@@ -113,8 +114,8 @@
                     ToolTip.Tip="{l:Text main.voice.toggleSound}"
                     AutomationProperties.Name="{l:Text main.voice.toggleSound}">
                 <Panel>
-                    <Image Source="{StaticResource HeadphonesIcon}" IsVisible="{Binding IsSoundOn}"/>
-                    <Image Source="{StaticResource CrossedHeadphonesIcon}" IsVisible="{Binding !IsSoundOn}"/>
+                    <Image anim:IconSwap.Animate="True" Source="{StaticResource HeadphonesIcon}" IsVisible="{Binding IsSoundOn}"/>
+                    <Image anim:IconSwap.Animate="True" Source="{StaticResource CrossedHeadphonesIcon}" IsVisible="{Binding !IsSoundOn}"/>
                 </Panel>
             </Button>
 

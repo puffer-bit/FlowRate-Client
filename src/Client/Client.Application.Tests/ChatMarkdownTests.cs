@@ -8,6 +8,7 @@ using Client.Avalonia.Controls.Text;
 using Client.Core.Chat;
 using Client.ViewModels.Sessions.Chat;
 using Xunit;
+using Client.Views.Shared.Chat;
 
 namespace Client.Application.Tests;
 
@@ -167,13 +168,13 @@ public class ChatMarkdownTests
         {
             ["PrimaryTextBrush"] = Brushes.DimGray, ["LinkTextBrush"] = Brushes.Blue,
             ["ColorOverlay"] = Color.Parse("#15000000"),
-            ["ColorOverlayMedium"] = Color.Parse("#15000000")
+            ["ColorOverlaySubtle"] = Color.Parse("#15000000")
         };
         scope.Resources.ThemeDictionaries[ThemeVariant.Dark] = new ResourceDictionary
         {
             ["PrimaryTextBrush"] = Brushes.LightGray, ["LinkTextBrush"] = Brushes.LightBlue,
             ["ColorOverlay"] = Color.Parse("#15FFFFFF"),
-            ["ColorOverlayMedium"] = Color.Parse("#15FFFFFF")
+            ["ColorOverlaySubtle"] = Color.Parse("#15FFFFFF")
         };
         scope.Styles.Add(new StyleInclude(new Uri("avares://Client.Avalonia.Styles/"))
         {

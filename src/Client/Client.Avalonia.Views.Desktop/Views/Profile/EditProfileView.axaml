@@ -12,7 +12,7 @@
              mc:Ignorable="d" d:DesignWidth="460" d:DesignHeight="340"
              x:Class="Client.Views.Profile.EditProfileView"
              x:DataType="profileVm:EditProfileWindowVM"
-             Background="{DynamicResource GeneralBrush}"
+             Background="{DynamicResource BackgroundBrush}"
              MaxWidth="460"
              HorizontalAlignment="Stretch">
 

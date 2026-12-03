@@ -1,0 +1,77 @@
+<!-- The keys of one action of the hotkeys page: the field that shows and records them, the button that clears
+     them and the warning for a key that types. Its styles are those of the page (HotKeysControl) -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pagesVm="clr-namespace:Client.ViewModels.Settings.Pages;assembly=Client.Avalonia.ViewModels"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             x:Class="Client.Views.Settings.Components.HotKeyField"
+             x:DataType="pagesVm:HotKeyItemVM"
+             HorizontalAlignment="Right">
+    <StackPanel Spacing="6" HorizontalAlignment="Right">
+        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+            <!-- Its place is kept while nothing is assigned, so the field does not move -->
+            <Panel Width="28" VerticalAlignment="Center">
+                <Button Classes="ghost" IsVisible="{Binding HasGesture}"
+                        Command="{Binding ClearCommand}" ToolTip.Tip="{l:Text common.clear}"
+                        AutomationProperties.Name="{l:Text common.clear}">
+                    <Image Width="14" Height="14" Source="{StaticResource CloseIcon}"/>
+                </Button>
+            </Panel>
+            <!-- The field shows the keys; a click on it records new ones, another click cancels -->
+            <Button Classes="hotKeyField" Classes.recording="{Binding IsRecording}"
+                    Command="{Binding RecordCommand}"
+                    ToolTip.Tip="{l:Text settings.hotKeys.recordTip}">
+                <Panel>
+                    <ItemsControl ItemsSource="{Binding Keycaps}" HorizontalAlignment="Center">
+                        <ItemsControl.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="HasGesture"/>
+                                <Binding Path="!IsRecording"/>
+                            </MultiBinding>
+                        </ItemsControl.IsVisible>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="menus:GestureKey">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="+" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               IsVisible="{Binding !IsFirst}"/>
+                                    <Border MinWidth="26" Padding="6,1" CornerRadius="4" BorderThickness="1,1,1,2"
+                                            BorderBrush="{DynamicResource KeycapBorderBrush}"
+                                            Background="{DynamicResource KeycapBackgroundBrush}">
+                                        <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="placeholder" Text="{l:Text settings.hotKeys.notAssigned}">
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!HasGesture"/>
+                                <Binding Path="!IsRecording"/>
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
+                    <TextBlock Classes="placeholder recording" IsVisible="{Binding IsRecording}"
+                               Text="{l:Text settings.hotKeys.pressKeys}"/>
+                </Panel>
+            </Button>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" MaxWidth="380"
+                    IsVisible="{Binding IsTypingKey}">
+            <Image Width="14" Height="14" VerticalAlignment="Top" Margin="0,1,0,0"
+                   Source="{StaticResource WarningIcon}"/>
+            <TextBlock FontSize="12" TextWrapping="Wrap" MaxWidth="360"
+                       Foreground="{DynamicResource WarningBrush}"
+                       Text="{l:Text settings.hotKeys.typingWarning}"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

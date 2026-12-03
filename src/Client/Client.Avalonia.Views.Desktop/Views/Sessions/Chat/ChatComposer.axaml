@@ -126,7 +126,7 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate DataType="chatVm:ChatVideoSideOptionVM">
                                                         <menus:MenuItemButton Focusable="False" Content="{Binding Label}"
-                                                                              Command="{Binding $parent[ItemsControl].((chatVm:ChatComposerVM)DataContext).ChooseDefaultVideoSideCommand}"
+                                                                              Command="{Binding $parent[ItemsControl].((chatVm:ChatComposerVM)DataContext)?.ChooseDefaultVideoSideCommand}"
                                                                               CommandParameter="{Binding Side}" IsChecked="{Binding IsSelected}">
 
                                                         </menus:MenuItemButton>

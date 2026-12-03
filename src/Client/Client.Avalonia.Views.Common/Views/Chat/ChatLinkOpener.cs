@@ -4,8 +4,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Client.ViewModels.Sessions.Chat;
 
-namespace Client.ViewModels.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
 /// <summary>
 /// Opens a link in the browser when the control is tapped or clicked, after the confirmation agreed,

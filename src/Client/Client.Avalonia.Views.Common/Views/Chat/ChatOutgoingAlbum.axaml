@@ -47,13 +47,13 @@
             <DataTemplate DataType="vm:ChatAttachmentVM">
                 <Border Width="{Binding TileWidth}" Height="{Binding TileHeight}" Margin="{Binding TileMargin}"
                         HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="True"
-                        Background="{DynamicResource ColorOverlayMedium}"
+                        Background="{DynamicResource ColorOverlaySubtle}"
                         ToolTip.Tip="{Binding FileName}">
                     <Panel>
                         <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
                         <Border Background="#40000000"/>
                         <Button Classes="outgoing-ring on-picture" Width="48" Height="48"
-                                Command="{Binding $parent[ItemsControl].((vm:ChatMessageVM)DataContext).Delete}"
+                                Command="{Binding $parent[ItemsControl].((vm:ChatMessageVM)DataContext)?.Delete}"
                                 ToolTip.Tip="{l:Text chat.outgoing.cancel}"
                                 AutomationProperties.Name="{l:Text chat.outgoing.cancel}">
                             <Panel>

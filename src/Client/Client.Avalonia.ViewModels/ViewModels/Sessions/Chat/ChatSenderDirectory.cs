@@ -168,7 +168,8 @@ public sealed class ChatSenderDirectory : IDisposable
         _kinds.Remove(userId);
     }
 
-    public void Apply(ChatMessageVM messageVm)
+    /// <param name="changedUserIds">The users whose change is applied; null when any of them may have changed.</param>
+    public void Apply(ChatMessageVM messageVm, IReadOnlyCollection<int>? changedUserIds = null)
     {
         var senderId = messageVm.Message.SenderUserId;
         messageVm.SenderName = GetName(senderId);
@@ -180,7 +181,8 @@ public sealed class ChatSenderDirectory : IDisposable
             id => _deleted.Contains(id) ? DeletedName : _displayNames.GetValueOrDefault(id) ?? GetName(id),
             id => _displayNames.ContainsKey(id) && !_deleted.Contains(id));
         messageVm.Body = messageVm.Message.TextContent is { } text ? RenderBody(text.Text) : null;
-        messageVm.ApplyUserNames(id => _deleted.Contains(id) ? DeletedName : GetName(id) ?? UnknownName, this);
+        messageVm.ApplyUserNames(id => _deleted.Contains(id) ? DeletedName : GetName(id) ?? UnknownName, this,
+            changedUserIds);
 
         if (messageVm.Reply != null)
             Apply(messageVm.Reply);

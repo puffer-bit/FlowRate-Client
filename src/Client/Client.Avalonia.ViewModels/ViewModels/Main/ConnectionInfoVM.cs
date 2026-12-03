@@ -18,7 +18,8 @@ public sealed class ConnectionInfoVM : ReactiveObject
     public ConnectionInfoVM()
     {
         // Only the duration and the time move; ticks while connected
-        _clock = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => RaiseTimes());
+        _clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
+        _clock.Tick += (_, _) => RaiseTimes();
     }
 
     /// <summary>

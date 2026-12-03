@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Specialized;
 using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -18,35 +17,38 @@ internal sealed class BackdropGlows : IDisposable
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(50);
 
-    private readonly Control _backdrop;
     private readonly Glow[] _glows;
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _clock = new();
+    private readonly IDisposable _shown;
+    private bool _isShown;
 
-    /// <param name="backdrop">Tracked by <see cref="ShownState"/>.</param>
+    /// <param name="backdrop">Watched by <see cref="ShownState"/>.</param>
     public BackdropGlows(Control backdrop, params Glow[] glows)
     {
-        _backdrop = backdrop;
         _glows = glows;
-        _timer = new DispatcherTimer(Interval, DispatcherPriority.Background, (_, _) => Move());
+        // Not the constructor with a handler: it starts the timer, and Update would then never start the clock
+        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = Interval };
+        _timer.Tick += (_, _) => Move();
 
-        _backdrop.Classes.CollectionChanged += OnClassesChanged;
         Motion.Changed += Update;
-        Update();
+        _shown = ShownState.Watch(backdrop, isShown =>
+        {
+            _isShown = isShown;
+            Update();
+        });
     }
 
     public void Dispose()
     {
-        _backdrop.Classes.CollectionChanged -= OnClassesChanged;
+        _shown.Dispose();
         Motion.Changed -= Update;
         _timer.Stop();
     }
 
-    private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e) => Update();
-
     private void Update()
     {
-        var isMoving = Motion.IsEnabled && _backdrop.Classes.Contains(ShownState.PseudoClass);
+        var isMoving = Motion.IsEnabled && _isShown;
 
         if (isMoving == _timer.IsEnabled)
             return;

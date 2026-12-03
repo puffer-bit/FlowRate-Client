@@ -5,7 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.VisualTree;
 
-namespace Client.ViewModels.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
 /// <summary>Paints code panels behind a sibling text control without interrupting selection.</summary>
 public sealed class ChatCodeBlockBackground : Control

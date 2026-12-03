@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 
-namespace Client.ViewModels.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
 /// <summary>Opens a cached attachment with the application's platform file launcher.</summary>
 public static class ChatFileLauncher

@@ -26,11 +26,36 @@ namespace Client.ViewModels.Settings;
 
 public class SettingsWindowVM : ReactiveObject, IDisposable
 {
+    /// <summary>
+    /// The first tab is shown: the window has its list of tabs and stops showing that it loads.
+    /// The other tabs may still be loading.
+    /// </summary>
     public bool IsLoaded
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsSettingLoading));
+        }
     }
+
+    /// <summary>
+    /// The tab whose page is shown: <see cref="SelectedSetting"/> once it has loaded. A page never
+    /// sees its view model before that, so it does not write the defaults back into it.
+    /// </summary>
+    public ISettingVM? DisplayedSetting
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsSettingLoading));
+        }
+    }
+
+    /// <summary>The picked tab is still loading, or nothing is shown yet.</summary>
+    public bool IsSettingLoading => !IsLoaded || !ReferenceEquals(SelectedSetting, DisplayedSetting);
 
     public ObservableCollection<ISettingVM> SettingList { get; } = new();
 
@@ -56,6 +81,8 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
                 return;
 
             this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsSettingLoading));
+            _displaying = DisplayWhenLoadedAsync(value);
 
             // The line of the tab, unless one of its sub-items is picked already
             if (SelectedNavigationItem?.Setting != value)
@@ -96,7 +123,15 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
     public void ShowSection(SettingNavItemVM item)
     {
         if (item.Anchor is { } anchor)
-            _ = TaskObservableExtensions.ToTask(ShowSetting.Handle(anchor.SectionKey));
+            _ = ShowOnPageAsync(item.Setting, anchor.SectionKey);
+    }
+
+    // Scrolls once the page of the tab is shown, unless another tab has been picked meanwhile
+    private async Task ShowOnPageAsync(ISettingVM setting, string key)
+    {
+        await _displaying;
+        if (ReferenceEquals(DisplayedSetting, setting))
+            await ShowSetting.Handle(key);
     }
 
     /// <summary>
@@ -144,6 +179,12 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
 
     private readonly ICollapsedSectionsRepository _collapsedSectionsRepository;
 
+    // The loading of each tab, started together when the window opens
+    private readonly Dictionary<ISettingVM, Task> _loads = new();
+
+    // Waits for the picked tab to load and then shows it
+    private Task _displaying = Task.CompletedTask;
+
     // The last save of a collapsed section. The next one waits for it, so they land in the order they were made
     private Task _collapsedSectionSaving = Task.CompletedTask;
 
@@ -189,7 +230,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         SettingList.Add(behavior);
         SettingList.Add(new AudioControlVM(audioService, microphoneTester, soundService, soundPackCatalog));
         SettingList.Add(new VideoControlVM(videoService, mediaCapabilities));
-        SettingList.Add(new AppearanceControlVM(appearanceService, themeService, languageService));
+        SettingList.Add(new AppearanceControlVM(appearanceService, themeService));
         SettingList.Add(new StorageControlVM(storageService, debugAndLogService));
         SettingList.Add(new HotKeysControlVM(hotKeysService));
         SettingList.Add(new PlatformSpecificControlVM(platformSpecificService));
@@ -238,22 +279,22 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
     /// <summary>Opens a tab, as a link into the settings asks; once loaded if they are not yet.</summary>
     public void ShowTab(SettingTabType type)
     {
-        if (!IsLoaded)
-        {
-            _tabToShow = type;
+        // Taken by the loading when it has not picked the first tab yet. It may have already: the
+        // collapsed sections it reads before can be there at once, while the window is being created
+        _tabToShow = type;
+        if (SelectedSetting == null)
             return;
-        }
 
         if (SettingList.FirstOrDefault(tab => tab.Type == type && tab.IsEnabled) is { } setting)
             SelectedSetting = setting;
     }
 
+    // The window opens as soon as the tab it shows first has loaded; a slow tab, as the audio one
+    // reaching the sound server, holds up only itself
     private async Task LoadAllSettings()
     {
-        var loadTasks = SettingList
-            .Select(setting => TaskObservableExtensions.ToTask(setting.LoadCommand.Execute()));
-
-        await Task.WhenAll(loadTasks);
+        foreach (var setting in SettingList)
+            _loads[setting] = TaskObservableExtensions.ToTask(setting.LoadCommand.Execute());
 
         // Before the first tab is shown, so that it opens with its sections as they were left
         foreach (var key in await _collapsedSectionsRepository.GetAsync())
@@ -262,9 +303,30 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
 
         SelectedSetting = SettingList.FirstOrDefault(c => c.IsEnabled && (_tabToShow == null || c.Type == _tabToShow))
                           ?? SettingList.FirstOrDefault(c => c.IsEnabled);
+        await _displaying;
 
         IsLoaded = true;
     }
+
+    // A tab that failed to load is shown all the same, with what it has, rather than never
+    private async Task DisplayWhenLoadedAsync(ISettingVM? setting)
+    {
+        if (setting != null && _loads.TryGetValue(setting, out var load) && !load.IsCompleted)
+            await load.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+
+        if (ReferenceEquals(SelectedSetting, setting))
+            DisplayedSetting = setting;
+    }
+
+    /// <summary>
+    /// Completes once the tab has loaded, whether or not that went well; at once for a tab that has.
+    /// </summary>
+    public Task WhenLoaded(ISettingVM setting) => _loads.TryGetValue(setting, out var load)
+        ? load.ContinueWith(_ => { }, TaskContinuationOptions.ExecuteSynchronously)
+        : Task.CompletedTask;
+
+    private Task WhenAllLoaded() => Task.WhenAll(_loads.Values)
+        .ContinueWith(_ => { }, TaskContinuationOptions.ExecuteSynchronously);
 
     private void OnCollapsedSectionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -308,7 +370,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
     private async Task ShowSearchResult(SettingSearchResultVM result)
     {
         SelectedSetting = result.Tab;
-        await ShowSetting.Handle(result.Entry.Key);
+        await ShowOnPageAsync(result.Tab, result.Entry.Key);
     }
 
     private async Task CloseAsync()
@@ -321,6 +383,8 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         if (await ShowMessageBox.Handle(new MessageBoxVM(Icon.Warning, Buttons.YesNo,
                 Strings.Get("settings.reset.question"), Strings.Get("common.warning"))) == Result.Yes)
         {
+            // A tab still loading would put back what it read over the defaults
+            await WhenAllLoaded();
             foreach (var setting in SettingList)
             {
                 await setting.ResetAllAsync();

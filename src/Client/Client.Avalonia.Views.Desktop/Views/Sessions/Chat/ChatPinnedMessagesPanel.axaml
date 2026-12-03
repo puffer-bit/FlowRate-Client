@@ -1,12 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:chatViews="clr-namespace:Client.Views.Sessions.Chat"
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Views.Sessions.Chat.ChatPinnedMessagesPanel"
              x:DataType="chatVm:ActiveChatSessionVM">
-    <Border Background="{DynamicResource GeneralBrush}" Padding="8,8,8,6">
+    <Border Background="{DynamicResource BackgroundBrush}" Padding="8,8,8,6">
         <Grid RowDefinitions="Auto,*" RowSpacing="6">
             <StackPanel Spacing="4">
                 <Grid ColumnDefinitions="14,*" ColumnSpacing="6" Margin="6,0"
@@ -21,7 +22,8 @@
                            Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding VisiblePinnedMessages}">
+                <!-- Drawn as in the chat: bubbles when the chat shows bubbles -->
+                <ItemsControl ItemsSource="{Binding VisiblePinnedMessages}" sharedChat:ChatBubble.IsLayout="{Binding IsBubbleLayout}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><StackPanel Spacing="2"/></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>

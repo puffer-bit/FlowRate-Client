@@ -4,11 +4,13 @@ using Client.Core.Media;
 using Client.Avalonia.Icons;
 using Client.GStreamer;
 using Client.GStreamer.Loader;
+using Client.Platform;
 using Client.Tools.AppInfo;
 using Client.Services.Logging;
 using Client.Tools.Logging;
 using ReactiveUI.Avalonia;
 using Serilog;
+using SkiaSharp;
 using Velopack;
 
 namespace Client;
@@ -23,6 +25,9 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // Before any native library starts its threads
+        NativeMemory.LimitArenas();
+
         AppRestart.WaitForPreviousProcess();
 
         // First of all: the installer and the updater start the application to run its hooks, and it
@@ -170,8 +175,10 @@ sealed class Program
                 RenderingMode = !HardwareAcceleration.IsEnabled ? [Win32RenderingMode.Software]
                     : [Win32RenderingMode.AngleEgl, Win32RenderingMode.Software]
             })
-            .With(new SkiaOptions { MaxGpuResourceSizeBytes = 256 * 1024 * 1024 })
+            .With(new SkiaOptions { MaxGpuResourceSizeBytes = 64 * 1024 * 1024 })
             .UseSkia()
+            // The pictures Skia scales on the processor; the default is 32 MB
+            .AfterSetup(_ => SKGraphics.SetResourceCacheTotalByteLimit(16 * 1024 * 1024))
             .UseReactiveUI(_ => { })
 #if DEBUG
             .WithDeveloperTools()

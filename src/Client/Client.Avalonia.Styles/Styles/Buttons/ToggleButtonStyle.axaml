@@ -6,40 +6,40 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderDark}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorSecondary}"/>
         <Setter Property="Padding" Value="10 6"/>
     </Style>
     
     <Style Selector="ToggleButton:checked /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderDark}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorSecondary}"/>
     </Style>
     
     <Style Selector="ToggleButton:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderDark}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorSecondary}"/>
     </Style>
 
     <Style Selector="ToggleButton:pressed /template/ ContentPresenter">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderLight}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorSecondaryPressed}"/>
     </Style>
     
     <Style Selector="ToggleButton:disabled /template/ ContentPresenter">
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderMedium}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorder}"/>
         <Setter Property="Opacity" Value="0.6"/>
     </Style>
     
     <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderDark}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorSecondary}"/>
     </Style>
     
     <!-- On the base state, not only while hovered: leaving the pointer and turning disabled animate as well -->

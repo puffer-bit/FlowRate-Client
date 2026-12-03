@@ -21,7 +21,7 @@
              x:Class="Client.Mobile.Views.Main.MainView"
              x:DataType="mainVm:MainWindowVM"
              FontFamily="{DynamicResource ContentControlThemeFontFamily}"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- The volume of a peer, in the color of overdrive once it is louder than the original -->
@@ -60,11 +60,11 @@
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.new-chat-button /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.new-chat-button:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ButtonHoveredPressedBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
         </Style>
         <Style Selector="Path.new-chat-plus">
             <Setter Property="Width" Value="22"/>
@@ -107,7 +107,7 @@
                         Click="OnServerTitleClick">
                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
                         <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10"
-                                Background="{DynamicResource DarkBackgroundBrush}"
+                                Background="{DynamicResource SurfaceRaisedBrush}"
                                 VerticalAlignment="Center">
                             <Panel>
                                 <Image Width="22" Height="22" Source="{StaticResource ServerIcon}"
@@ -222,7 +222,7 @@
                 </Button>
             </Grid>
 
-            <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
             <!-- What plays from a chat goes on while the chats are browsed -->
             <chat:GlobalChatPlayer Grid.Row="2"/>
@@ -268,7 +268,7 @@
 
         <!-- The session that is open. The chat view stays in it, hidden, while its chat is open, so that
              the chat comes back at once; another chat gets a new chat view -->
-        <Panel Grid.Row="0" x:Name="Screen" IsVisible="False" Background="{DynamicResource GeneralBrush}"/>
+        <Panel Grid.Row="0" x:Name="Screen" IsVisible="False" Background="{DynamicResource BackgroundBrush}"/>
 
         <!-- The connect form, the profile, the settings and the form of a new session take the whole screen, over the session and
              the menu. They slide in from the right and back out to it -->
@@ -292,7 +292,7 @@
                     <!-- Who we are connected to -->
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12" Margin="12,8,12,10">
                         <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10"
-                                Background="{DynamicResource DarkBackgroundBrush}"
+                                Background="{DynamicResource SurfaceRaisedBrush}"
                                 VerticalAlignment="Center">
                             <Image Width="24" Height="24" Source="{StaticResource ServerIcon}"/>
                         </Border>
@@ -444,8 +444,8 @@
                 <StackPanel Spacing="2">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12" Margin="12,8,12,10">
                         <avatars:UserAvatar Grid.Column="0" Width="32" Height="32"
-                                            UserName="{Binding UserData.Username, FallbackValue={x:Null}}"
-                                            AvatarUrl="{Binding UserData.AvatarUrl, FallbackValue={x:Null}}"/>
+                                            UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
+                                            AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"/>
                         <TextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                    Text="{Binding DisplayedName}"/>
@@ -497,37 +497,37 @@
 
                     <StackPanel Spacing="2" IsVisible="{Binding SelfSession, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
-                                              Command="{Binding SelfSession.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding !SelfSession.IsCameraOn}" IsEnabled="{Binding SelfSession.CanUseCamera}"/>
+                                              Command="{Binding SelfSession?.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
+                                              IsVisible="{Binding !SelfSession?.IsCameraOn, TargetNullValue=False}" IsEnabled="{Binding SelfSession?.CanUseCamera, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
-                                              Command="{Binding SelfSession.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding SelfSession.IsCameraOn}"/>
+                                              Command="{Binding SelfSession?.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
+                                              IsVisible="{Binding SelfSession?.IsCameraOn, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource CrossedMicrophoneIcon}" Content="{l:Text call.microphoneOff}"
-                                              Command="{Binding SelfSession.ToggleMicrophoneCommand}"
-                                              IsVisible="{Binding SelfSession.IsMicrophoneOn}"/>
+                                              Command="{Binding SelfSession?.ToggleMicrophoneCommand}"
+                                              IsVisible="{Binding SelfSession?.IsMicrophoneOn, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource MicrophoneIcon}" Content="{l:Text call.microphoneOn}"
-                                              Command="{Binding SelfSession.ToggleMicrophoneCommand}"
-                                              IsVisible="{Binding !SelfSession.IsMicrophoneOn}"/>
+                                              Command="{Binding SelfSession?.ToggleMicrophoneCommand}"
+                                              IsVisible="{Binding !SelfSession?.IsMicrophoneOn, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource CrossedHeadphonesIcon}" Content="{l:Text peer.muteSound}"
-                                              Command="{Binding SelfSession.ToggleSoundCommand}"
-                                              IsVisible="{Binding SelfSession.IsSoundOn}"/>
+                                              Command="{Binding SelfSession?.ToggleSoundCommand}"
+                                              IsVisible="{Binding SelfSession?.IsSoundOn, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource HeadphonesIcon}" Content="{l:Text peer.unmuteSound}"
-                                              Command="{Binding SelfSession.ToggleSoundCommand}"
-                                              IsVisible="{Binding !SelfSession.IsSoundOn}"/>
+                                              Command="{Binding SelfSession?.ToggleSoundCommand}"
+                                              IsVisible="{Binding !SelfSession?.IsSoundOn, TargetNullValue=False}"/>
                         <!-- Going away takes the last reason at once; another one is chosen apart -->
                         <menus:MenuItemButton Icon="{StaticResource AfkIcon}" Content="{l:Text hybrid.afk.go}"
-                                              Command="{Binding SelfSession.ToggleAfkCommand}"
-                                              Click="OnPeerMenuClick" IsVisible="{Binding !SelfSession.IsAfk}"/>
+                                              Command="{Binding SelfSession?.ToggleAfkCommand}"
+                                              Click="OnPeerMenuClick" IsVisible="{Binding !SelfSession?.IsAfk, TargetNullValue=False}"/>
                         <menus:MenuItemButton Content="{l:Text hybrid.afk.withReason}"
-                                              Click="OnPeerAfkClick" IsVisible="{Binding !SelfSession.IsAfk}"/>
+                                              Click="OnPeerAfkClick" IsVisible="{Binding !SelfSession?.IsAfk, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource AfkIcon}" Content="{l:Text hybrid.afk.back}"
-                                              Command="{Binding SelfSession.ToggleAfkCommand}"
-                                              Click="OnPeerMenuClick" IsVisible="{Binding SelfSession.IsAfk}"/>
+                                              Command="{Binding SelfSession?.ToggleAfkCommand}"
+                                              Click="OnPeerMenuClick" IsVisible="{Binding SelfSession?.IsAfk, TargetNullValue=False}"/>
                         <!-- Lit by how well we reach the server, as on the desktop -->
                         <menus:MenuItemButton Content="{l:Text hybrid.stats.open}"
                                               Click="OnPeerSelfStatsClick">
                             <menus:MenuItemButton.IconContent>
-                                <indicators:SignalIndicator Level="{Binding SelfSession.Stats.SignalLevel, FallbackValue=0}"/>
+                                <indicators:SignalIndicator Level="{Binding SelfSession?.Stats.SignalLevel, FallbackValue=0, TargetNullValue=0}"/>
                             </menus:MenuItemButton.IconContent>
                         </menus:MenuItemButton>
                     </StackPanel>
@@ -543,7 +543,7 @@
                         <menus:MenuItemButton Content="{l:Text hybrid.stats.open}"
                                               IsVisible="{Binding CanShowConnectionStats}" Click="OnPeerStatsClick">
                             <menus:MenuItemButton.IconContent>
-                                <indicators:SignalIndicator Level="{Binding ConnectionStats.SignalLevel, FallbackValue=0}"/>
+                                <indicators:SignalIndicator Level="{Binding ConnectionStats?.SignalLevel, FallbackValue=0, TargetNullValue=0}"/>
                             </menus:MenuItemButton.IconContent>
                         </menus:MenuItemButton>
                         <Grid ColumnDefinitions="*, Auto" Margin="12,6,12,0">
@@ -615,7 +615,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
                                 <menus:MenuItemButton Content="{Binding}"
-                                                      Command="{Binding $parent[ItemsControl].((hybridVm:HybridSessionStatusBarVM)DataContext).GoAfkWithPresetCommand}"
+                                                      Command="{Binding $parent[ItemsControl].((hybridVm:HybridSessionStatusBarVM)DataContext)?.GoAfkWithPresetCommand}"
                                                       CommandParameter="{Binding}" Click="OnAfkConfirmClick"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

@@ -74,7 +74,7 @@ public class SidePanelHost : Control
             Opacity = 0,
             IsHitTestVisible = false
         };
-        _gripLine.Bind(Border.BackgroundProperty, this.GetResourceObservable("ButtonMainBrush"));
+        _gripLine.Bind(Border.BackgroundProperty, this.GetResourceObservable("AccentBrush"));
 
         _grip = new Border
         {

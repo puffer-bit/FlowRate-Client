@@ -47,6 +47,17 @@ public partial class HotKeysControl : ViewControl<HotKeysControlVM>
         base.OnDetachedFromVisualTree(e);
     }
 
+    // A key is not recorded into a page that has been left for another tab
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty && !IsVisible)
+        {
+            _pendingModifier = null;
+            Recording?.CancelRecording();
+        }
+    }
+
     private HotKeyItemVM? Recording => ViewModel?.Items.FirstOrDefault(item => item.IsRecording);
 
     private void OnKeyDown(object? sender, KeyEventArgs e)

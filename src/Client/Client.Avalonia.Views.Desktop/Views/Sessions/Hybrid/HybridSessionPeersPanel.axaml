@@ -14,7 +14,7 @@
              x:DataType="hybridVm:ActiveHybridSessionVM"
              x:Class="Client.Views.Sessions.Hybrid.HybridSessionPeersPanel"
              x:Name="Root"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <!-- The peers have the same rows and menus as under the session in the sessions list -->
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -22,8 +22,8 @@
             <TextBlock Margin="4,0" Text="{l:Text privateChats.members}"
                        Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12"/>
             <ListBox Classes="peersList"
-                     ItemsSource="{Binding PeerList.Peers}"
-                     SelectedItem="{Binding PeerList.SelectedPeer}">
+                     ItemsSource="{Binding PeerList?.Peers}"
+                     SelectedItem="{Binding PeerList?.SelectedPeer}">
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type listVm:PeerVM}">
                         <listViews:HybridSessionPeer/>
@@ -49,17 +49,22 @@
                             <Border Background="Transparent" CornerRadius="6" Padding="4,3">
                                 <Border.ContextFlyout>
                                     <Flyout Placement="BottomEdgeAlignedRight">
-                                        <StackPanel Spacing="2">
-                                            <menus:MenuItemButton Icon="{StaticResource ChatCallStartedIcon}" Content="{l:Text calls.ringAgain}"
-                                                                  menus:FlyoutMenu.CloseOnClick="True"
-                                                                  IsEnabled="{Binding !IsRinging}"
-                                                                  Command="{Binding Ring}"/>
-                                            <Separator IsVisible="{Binding CanRemoveFromGroup}"/>
-                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
-                                                                  menus:FlyoutMenu.CloseOnClick="True"
-                                                                  IsVisible="{Binding CanRemoveFromGroup}"
-                                                                  Command="{Binding RemoveFromGroup}"/>
-                                        </StackPanel>
+                                        <!-- Built when the menu first opens, not with every row -->
+                                        <menus:LazyFlyout.ContentTemplate>
+                                            <DataTemplate x:DataType="hybridVm:CallMemberVM">
+                                                <StackPanel Spacing="2">
+                                                    <menus:MenuItemButton Icon="{StaticResource ChatCallStartedIcon}" Content="{l:Text calls.ringAgain}"
+                                                                          menus:FlyoutMenu.CloseOnClick="True"
+                                                                          IsEnabled="{Binding !IsRinging}"
+                                                                          Command="{Binding Ring}"/>
+                                                    <Separator IsVisible="{Binding CanRemoveFromGroup}"/>
+                                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
+                                                                          menus:FlyoutMenu.CloseOnClick="True"
+                                                                          IsVisible="{Binding CanRemoveFromGroup}"
+                                                                          Command="{Binding RemoveFromGroup}"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </menus:LazyFlyout.ContentTemplate>
                                     </Flyout>
                                 </Border.ContextFlyout>
                                 <Grid ColumnDefinitions="28,*,Auto" ColumnSpacing="8">
@@ -78,8 +83,8 @@
                                     </Grid.Styles>
                                     <avatars:UserAvatar Width="28" Height="28"
                                                         Classes="notRung" Classes.dim="{Binding !IsRinging}"
-                                                        UserName="{Binding UserData.Username}"
-                                                        AvatarUrl="{Binding UserData.AvatarUrl}"/>
+                                                        UserName="{Binding UserData?.Username}"
+                                                        AvatarUrl="{Binding UserData?.AvatarUrl}"/>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center"
                                                 Classes="notRung" Classes.dim="{Binding !IsRinging}">
                                         <StackPanel Orientation="Horizontal" Spacing="4">

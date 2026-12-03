@@ -7,6 +7,7 @@
              xmlns:tasksVm="clr-namespace:Client.ViewModels.Tasks;assembly=Client.Avalonia.ViewModels"
              xmlns:notificationViews="clr-namespace:Client.Views.Notifications"
              xmlns:mainViews="clr-namespace:Client.Views.Main"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              x:DataType="mainVm:MainWindowVM"
@@ -80,8 +81,8 @@
     </UserControl.Styles>
 
     <Border Height="30"
-            Background="{DynamicResource GeneralBrush}"
-            BorderBrush="{DynamicResource DarkBackgroundBrush}" BorderThickness="0,1,0,0"
+            Background="{DynamicResource BackgroundBrush}"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0,1,0,0"
             IsVisible="{Binding !IsContentFullScreen}">
         <Panel>
             <!-- The mark of the build on the left, the segments on the right -->
@@ -158,7 +159,12 @@
                             AutomationProperties.Name="{l:Text tasks.open}">
                         <Button.Flyout>
                             <Flyout Placement="TopEdgeAlignedRight">
-                                <mainViews:TasksFlyout/>
+                                <!-- Built when it first opens, not with the window -->
+                                <menus:LazyFlyout.ContentTemplate>
+                                    <DataTemplate x:DataType="tasksVm:TasksVM">
+                                        <mainViews:TasksFlyout/>
+                                    </DataTemplate>
+                                </menus:LazyFlyout.ContentTemplate>
                             </Flyout>
                         </Button.Flyout>
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -193,7 +199,12 @@
                         AutomationProperties.Name="{l:Text main.connection.open}">
                     <Button.Flyout>
                         <Flyout Placement="TopEdgeAlignedRight">
-                            <mainViews:ConnectionInfoFlyout DataContext="{Binding ConnectionInfo}"/>
+                            <!-- Built when it first opens, not with the window -->
+                            <menus:LazyFlyout.ContentTemplate>
+                                <DataTemplate x:DataType="mainVm:MainWindowVM">
+                                    <Panel><mainViews:ConnectionInfoFlyout DataContext="{Binding ConnectionInfo}"/></Panel>
+                                </DataTemplate>
+                            </menus:LazyFlyout.ContentTemplate>
                         </Flyout>
                     </Button.Flyout>
                     <indicators:PingIndicator FontSize="12"
@@ -209,7 +220,12 @@
                         AutomationProperties.Name="{l:Text notification.center.title}">
                     <Button.Flyout>
                         <Flyout Placement="TopEdgeAlignedRight">
-                            <notificationViews:NotificationCenter/>
+                            <!-- Built when it first opens, not with the window -->
+                            <menus:LazyFlyout.ContentTemplate>
+                                <DataTemplate x:DataType="notificationVm:NotificationCenterVM">
+                                    <notificationViews:NotificationCenter/>
+                                </DataTemplate>
+                            </menus:LazyFlyout.ContentTemplate>
                         </Flyout>
                     </Button.Flyout>
                     <!-- The bell is drawn in the lower part of its icon, so it is lifted to sit in the middle of the bar -->
@@ -219,7 +235,7 @@
                         <Ellipse Width="7" Height="7"
                                  HorizontalAlignment="Right" VerticalAlignment="Top"
                                  Margin="0,2,2,0"
-                                 Fill="{DynamicResource ButtonMainBrush}"
+                                 Fill="{DynamicResource AccentBrush}"
                                  IsVisible="{Binding HasUnread}"/>
                     </Panel>
                 </Button>

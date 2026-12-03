@@ -37,6 +37,13 @@ internal partial class SettingsNavigation : ViewControl<SettingsWindowVM>
                                     !(line is { IsSubItem: true } && SettingsNavigationLayout.IsCollapsed(TabList));
         };
 
+        // A tab that is pointed at is likely to be opened next
+        TabList.AddHandler(PointerEnteredEvent, (_, e) =>
+        {
+            if ((e.Source as Control)?.DataContext is SettingNavItemVM line)
+                TabPointedAt?.Invoke(line.Setting);
+        }, handledEventsToo: true);
+
         this.WhenActivated(disposables =>
         {
             foreach (var line in ViewModel!.NavigationItems.Where(line => line.HasSubItems))
@@ -46,6 +53,9 @@ internal partial class SettingsNavigation : ViewControl<SettingsWindowVM>
             }
         });
     }
+
+    /// <summary>The pointer has come over the line of a tab or of one of its sub-items.</summary>
+    public event Action<ISettingVM>? TabPointedAt;
 
     // The last folding of each line of a sub-item, cancelled when the next folding starts.
     private readonly Dictionary<Control, CancellationTokenSource> _folds = new();

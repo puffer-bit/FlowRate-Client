@@ -12,8 +12,9 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Client.Avalonia.Icons;
 using Client.Core.Chat;
+using Client.ViewModels.Sessions.Chat;
 
-namespace Client.ViewModels.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
 /// <summary>
 /// Gives a <see cref="TextBlock"/> the text of a message with its web addresses shown as links:
@@ -151,7 +152,7 @@ public static class ChatMessageText
         {
             state = new LinkState();
             textBlock.SetValue(StateProperty, state);
-            textBlock.Bind(CodeBlockBackgroundProperty, new DynamicResourceExtension("ColorOverlayMedium"));
+            textBlock.Bind(CodeBlockBackgroundProperty, new DynamicResourceExtension("ColorOverlaySubtle"));
             Watch(textBlock);
         }
         var inlines = BuildInlines(document, out var runs);

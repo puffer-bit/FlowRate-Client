@@ -15,7 +15,7 @@
              mc:Ignorable="d" d:DesignWidth="460" d:DesignHeight="640"
              x:Class="Client.Views.Profile.UserProfileView"
              x:DataType="profileVm:UserProfileWindowVM"
-             Background="{DynamicResource GeneralBrush}"
+             Background="{DynamicResource BackgroundBrush}"
              MaxWidth="460"
              HorizontalAlignment="Stretch">
 
@@ -222,7 +222,7 @@
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="profileVm:UserRoleVM">
                                                             <menus:MenuItemButton
-                                                                Command="{Binding $parent[ItemsControl].((profileVm:UserProfileWindowVM)DataContext).ToggleRoleCommand}"
+                                                                Command="{Binding $parent[ItemsControl].((profileVm:UserProfileWindowVM)DataContext)?.ToggleRoleCommand}"
                                                                 CommandParameter="{Binding}" IsChecked="{Binding IsAssigned}">
 
                                                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -254,7 +254,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="profileVm:UserRoleVM">
-                                    <Border Padding="10,5" CornerRadius="14" Background="{DynamicResource DarkBackgroundBrush}">
+                                    <Border Padding="10,5" CornerRadius="14" Background="{DynamicResource SurfaceRaisedBrush}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                                                      Fill="{DynamicResource PrimaryTextBrush}"

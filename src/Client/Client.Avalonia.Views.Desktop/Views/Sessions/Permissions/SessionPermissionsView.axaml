@@ -12,7 +12,7 @@
         mc:Ignorable="d" d:DesignWidth="780" d:DesignHeight="560"
         x:Class="Client.Views.Sessions.Permissions.SessionPermissionsView"
         x:DataType="permissionsVm:SessionPermissionsWindowVM"
-        Background="{DynamicResource GeneralBrush}"
+        Background="{DynamicResource BackgroundBrush}"
         MaxWidth="780" HorizontalAlignment="Stretch"
         MaxHeight="560">
 
@@ -42,7 +42,7 @@
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
         <Style Selector="RadioButton.permissionState:checked">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         </Style>
         <Style Selector="RadioButton.permissionState.deny:checked">
@@ -109,16 +109,16 @@
             <Border Grid.Column="1" Background="{DynamicResource SettingsCardBorderBrush}"/>
 
             <Grid Grid.Column="2" Margin="20,16,20,12" RowDefinitions="Auto,Auto,*" RowSpacing="12">
-                <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding SelectedRole.Name}"
+                <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding SelectedRole?.Name}"
                            TextTrimming="CharacterEllipsis"/>
                 <Border Grid.Row="1" Padding="10,8" CornerRadius="6"
                         Background="{DynamicResource SettingsCardBackgroundBrush}"
-                        IsVisible="{Binding !SelectedRole.IsEditable}">
+                        IsVisible="{Binding !SelectedRole?.IsEditable, TargetNullValue=False}">
                     <TextBlock Classes="hint" TextWrapping="Wrap" FontSize="12"
                                Text="{l:Text serverSettings.roles.cannotEdit}"/>
                 </Border>
                 <common:StableScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding SelectedRole.Permissions, FallbackValue={x:Null}}">
+                    <ItemsControl ItemsSource="{Binding SelectedRole?.Permissions, FallbackValue={x:Null}}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="permissionsVm:SessionPermissionStateVM">
                                 <Border Margin="0,0,0,8" Padding="12" CornerRadius="{StaticResource SurfaceCornerRadius}" BorderThickness="1"
@@ -128,7 +128,7 @@
                                           IsEnabled="{Binding IsEditable}">
                                         <TextBlock FontWeight="Medium" TextWrapping="Wrap" Text="{Binding Title}"/>
                                         <Border Grid.Row="1" Padding="3" CornerRadius="{StaticResource SurfaceCornerRadius}" HorizontalAlignment="Left"
-                                                Background="{DynamicResource GeneralBrush}">
+                                                Background="{DynamicResource BackgroundBrush}">
                                             <StackPanel Orientation="Horizontal" Spacing="3">
                                                 <RadioButton Classes="permissionState deny" Content="{l:Text sessionPermissions.deny}" IsChecked="{Binding IsDenied}"/>
                                                 <RadioButton Classes="permissionState" Content="{l:Text sessionPermissions.inherit}" IsChecked="{Binding IsInherited}"/>

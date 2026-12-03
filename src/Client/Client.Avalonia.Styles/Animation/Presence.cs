@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using KeyframeAnimation = global::Avalonia.Animation.Animation;
 
 namespace Client.Avalonia.Styles.Animation;
@@ -314,12 +315,21 @@ public static class Presence
         };
     }
 
-    // The height the row is going to take, without its margin. It has not been laid out yet
+    // The height the row is going to take, without its margin. It has not been laid out yet.
+    // Measured at the width it is going to get: at an unlimited one wrapped text would take a
+    // single line, the unfold would end short of the real height and jump, and the next layout
+    // would have to measure the whole row again at its real width
     private static double MeasureHeight(Control control)
     {
-        control.Measure(Size.Infinity);
-
+        // The width the parent gave it last, which a hidden control is measured with as well
         var margin = control.Margin;
+        var width = LayoutInformation.GetPreviousMeasureConstraint(control) is { Width: > 0 } constraint
+            ? constraint.Width
+            : control.GetVisualParent() is Layoutable { Bounds.Width: > 0 } parent
+                ? parent.Bounds.Width
+                : double.PositiveInfinity;
+
+        control.Measure(new Size(width, double.PositiveInfinity));
         return control.DesiredSize.Height - margin.Top - margin.Bottom;
     }
 

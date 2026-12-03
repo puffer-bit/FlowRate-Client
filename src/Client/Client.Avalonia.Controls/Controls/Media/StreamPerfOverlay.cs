@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Client.Avalonia.Localization;
+using Client.Avalonia.Styles.Animation;
 using Client.Core.Media;
 using Client.Core.Settings;
 
@@ -12,8 +13,8 @@ namespace Client.Avalonia.Controls.Media;
 
 /// <summary>
 /// The statistics of one screen drawn over its picture: a line of the main values, which a click
-/// expands into the network, the transport, the encoder or decoder, the drawing and the sound, with
-/// graphs of the last half minute. Only what this device measured is shown.
+/// expands into the network, the transport, the encoder or decoder, the drawing, the sound and the memory of
+/// the process, with graphs of the last half minute. Only what this device measured is shown.
 /// </summary>
 /// <remarks>
 /// Whether the statistics are expanded is one choice for every screen, which starts as the setting
@@ -53,6 +54,7 @@ public sealed class StreamPerfOverlay : Control
     private static event Action? ExpandedChanged;
 
     private readonly DispatcherTimer _timer;
+    private IDisposable? _shownWatch;
     // The lines being built, and the ones drawn: formatted and measured, swapped in whole, so a render
     // that comes before the next measure still finds every line ready
     private readonly List<Line> _lines = [];
@@ -123,7 +125,8 @@ public sealed class StreamPerfOverlay : Control
         base.OnAttachedToVisualTree(e);
         ExpandedChanged += Refresh;
         DebugSettings.Changed += OnSettingsChanged;
-        _timer.Start();
+        // The overlay hides itself while the settings leave it out, so it reads only while it is on and shown
+        _shownWatch = ShownState.Watch(this, OnShownChanged);
         Refresh();
     }
 
@@ -132,7 +135,21 @@ public sealed class StreamPerfOverlay : Control
         base.OnDetachedFromVisualTree(e);
         ExpandedChanged -= Refresh;
         DebugSettings.Changed -= OnSettingsChanged;
+        _shownWatch?.Dispose();
+        _shownWatch = null;
         _timer.Stop();
+    }
+
+    private void OnShownChanged(bool isShown)
+    {
+        if (!isShown)
+        {
+            _timer.Stop();
+            return;
+        }
+
+        _timer.Start();
+        Refresh();
     }
 
     private void OnSettingsChanged() => Dispatcher.UIThread.Post(() =>
@@ -246,6 +263,8 @@ public sealed class StreamPerfOverlay : Control
 
         if (sections.HasFlag(MediaPerfSections.Audio) && stream?.Audio is { } audio)
             AddAudio(audio);
+
+        AddMemory();
 
         if (settings.ShowMediaPerfGraphs && _history.Count > 1)
             AddGraphs();
@@ -489,6 +508,17 @@ public sealed class StreamPerfOverlay : Control
         Pair("fec", audio.FecPackets.ToString(CultureInfo.InvariantCulture));
     }
 
+    // Of the whole process, not of the stream
+    private void AddMemory()
+    {
+        var memory = ProcessMemory.Read();
+
+        Header("hybrid.screen.perf.memory");
+        Pair("resident", FormatMegabytes(memory.ResidentBytes));
+        Pair("gcHeap", $"{FormatMegabytes(memory.HeapBytes)} / {FormatMegabytes(memory.CommittedBytes)}");
+        Pair("threads", memory.Threads.ToString(CultureInfo.InvariantCulture));
+    }
+
     private void AddGraphs()
     {
         Header("hybrid.screen.perf.graphs");
@@ -537,6 +567,8 @@ public sealed class StreamPerfOverlay : Control
         ? Invariant($"{kbps / 1000:F1} Mbit/s")
         : Invariant($"{kbps:F0} kbit/s");
 
+    private static string FormatMegabytes(long bytes) => Invariant($"{bytes / 1024.0 / 1024:F0} MB");
+
     private static string Invariant(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
 
     // ---- Layout and drawing ----
@@ -581,7 +613,7 @@ public sealed class StreamPerfOverlay : Control
         if (lines.Count == 0)
             return;
 
-        var background = Brush("GeneralBrush") is ISolidColorBrush solid
+        var background = Brush("BackgroundBrush") is ISolidColorBrush solid
             ? new SolidColorBrush(solid.Color, 0.86)
             : (IBrush)Brushes.Black;
         context.DrawRectangle(background, null, new Rect(Bounds.Size), 4, 4);

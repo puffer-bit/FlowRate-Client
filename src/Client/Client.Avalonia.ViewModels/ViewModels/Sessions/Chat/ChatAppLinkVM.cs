@@ -34,6 +34,7 @@ public sealed class ChatAppLinkVM
     {
         ConnectLink => Strings.Get("chat.appLink.connect.title"),
         LoginLink => Strings.Get("chat.appLink.login.title"),
+        ThemeLink => Strings.Get("chat.appLink.theme.title"),
         _ => Strings.Get("chat.appLink.device.title")
     };
 
@@ -43,6 +44,8 @@ public sealed class ChatAppLinkVM
         ConnectLink connect => ServerName(connect.Host, connect.Port),
         LoginLink login => ServerName(login.Host, login.Port),
         DeviceLinkApproval { Host: { } host } approval => ServerName(host, approval.Port),
+        // The name of a theme stands where a server would
+        ThemeLink theme => theme.Theme.Name.Length > 0 ? theme.Theme.Name : Strings.Get("settings.appearance.theme.unnamed"),
         _ => ""
     };
 
@@ -54,6 +57,9 @@ public sealed class ChatAppLinkVM
             Strings.Get("chat.appLink.certificate"),
         LoginLink => Strings.Get("chat.appLink.login.description"),
         DeviceLinkApproval => Strings.Get("chat.appLink.device.warning"),
+        ThemeLink { Theme.Brightness: Client.Core.Settings.Themes.ThemeBrightness.Light } =>
+            Strings.Get("chat.appLink.theme.light"),
+        ThemeLink => Strings.Get("chat.appLink.theme.dark"),
         _ => null
     };
 
@@ -69,9 +75,12 @@ public sealed class ChatAppLinkVM
 
     public string CodeLabel => Strings.Get("chat.appLink.device.code");
 
-    public string ActionText => Link is LoginLink
-        ? Strings.Get("chat.appLink.login.action")
-        : Strings.Get("chat.appLink.connect.action");
+    public string ActionText => Link switch
+    {
+        LoginLink => Strings.Get("chat.appLink.login.action"),
+        ThemeLink => Strings.Get("chat.appLink.theme.action"),
+        _ => Strings.Get("chat.appLink.connect.action")
+    };
 
     /// <summary>Does what the link asks, up to the form the user confirms.</summary>
     public void Open()

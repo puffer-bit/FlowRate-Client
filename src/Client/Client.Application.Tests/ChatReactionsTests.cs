@@ -78,4 +78,78 @@ public sealed class ChatReactionsTests
         Assert.False(string.IsNullOrWhiteSpace(vm.ReactionError));
         Assert.Empty(vm.Reactions);
     });
+
+    private static ChatMessageVM View(ChatMessageModel message)
+    {
+        var messages = ReactiveCommand.Create<ChatMessageModel>(_ => { });
+        var users = ReactiveCommand.Create<int>(_ => { });
+        return new ChatMessageVM(message, 1, messages, users, messages, messages, users, _ => Task.FromResult(true));
+    }
+
+    private static List<string?> RaisedBy(ChatMessageVM vm)
+    {
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        return raised;
+    }
+
+    [Fact]
+    public Task ANewRevisionRaisesOnlyWhatItChanged() => TestUiThread.RunAsync(() =>
+    {
+        var reaction = new ChatReaction { Emoji = "👍", UserId = 2 };
+        var vm = View(Message(reaction));
+        var raised = RaisedBy(vm);
+
+        var pinned = Message(new ChatReaction { Emoji = "👍", UserId = 2 });
+        vm.Message = new ChatMessageModel
+        {
+            Id = pinned.Id, ChatId = pinned.ChatId, SenderUserId = pinned.SenderUserId, SentTime = pinned.SentTime,
+            Images = [], Files = [], Reactions = pinned.Reactions, Revision = 2, PinnedAt = DateTimeOffset.UtcNow
+        };
+
+        Assert.Contains(nameof(ChatMessageVM.IsPinned), raised);
+        Assert.Contains(nameof(ChatMessageVM.ShowsUnpinItem), raised);
+        Assert.DoesNotContain(nameof(ChatMessageVM.ReactionDetails), raised);
+        Assert.DoesNotContain(nameof(ChatMessageVM.ReactionChoices), raised);
+        Assert.DoesNotContain(nameof(ChatMessageVM.HasText), raised);
+        Assert.DoesNotContain(nameof(ChatMessageVM.CanEdit), raised);
+        Assert.DoesNotContain(nameof(ChatMessageVM.LinkPreview), raised);
+    });
+
+    [Fact]
+    public Task ReadingTheReactionsChangesNothing() => TestUiThread.RunAsync(() =>
+    {
+        var vm = View(Message(new ChatReaction { Emoji = "👍", UserId = 2 }, new ChatReaction { Emoji = "🔥", UserId = 3 }));
+        var raised = RaisedBy(vm);
+        var collectionChanges = 0;
+        ((System.Collections.Specialized.INotifyCollectionChanged)vm.Reactions).CollectionChanged += (_, _) => collectionChanges++;
+
+        var details = vm.ReactionDetails;
+        Assert.Equal(2, vm.Reactions.Count);
+        Assert.Equal(2, vm.Reactions.Count);
+        Assert.Same(details, vm.ReactionDetails);
+
+        Assert.Empty(raised);
+        Assert.Equal(0, collectionChanges);
+    });
+
+    [Fact]
+    public Task OnlyAChangeOfAReactingUserRebuildsTheReactions() => TestUiThread.RunAsync(() =>
+    {
+        var vm = View(Message(new ChatReaction { Emoji = "👍", UserId = 2 }));
+        var names = new Dictionary<int, string> { [2] = "anna", [3] = "boris" };
+        vm.ApplyUserNames(id => names[id]);
+        Assert.Contains("anna", vm.Reactions[0].Details);
+        var raised = RaisedBy(vm);
+
+        names[3] = "boris2";
+        vm.ApplyUserNames(id => names[id], changedUserIds: [3]);
+        Assert.Empty(raised);
+
+        names[2] = "anna2";
+        vm.ApplyUserNames(id => names[id], changedUserIds: [2]);
+        Assert.Contains("anna2", vm.Reactions[0].Details);
+        Assert.Contains("anna2", Assert.Single(vm.ReactionDetails).Name);
+        Assert.Contains(nameof(ChatMessageVM.ReactionDetails), raised);
+    });
 }

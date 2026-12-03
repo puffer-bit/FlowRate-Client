@@ -6,10 +6,10 @@
         xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls">
     <Style Selector="loadingIndicators|ProgressRing.file-ring">
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        <Setter Property="Background" Value="{DynamicResource ColorOverlayMedium}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
-    <Style Selector=".bubbles Border.msg-root.mine loadingIndicators|ProgressRing.file-ring">
+    <Style Selector="Border.msg-root.bubble.mine loadingIndicators|ProgressRing.file-ring">
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="Background" Value="#40FFFFFF"/>
     </Style>

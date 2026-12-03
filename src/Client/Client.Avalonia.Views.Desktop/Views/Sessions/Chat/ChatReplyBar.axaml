@@ -22,11 +22,11 @@
         </Grid.Styles>
         <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
                VerticalAlignment="Center" Opacity="0.8"
-               IsVisible="{Binding !ReplyBarPreview.IsEdit, FallbackValue=False}"
+               IsVisible="{Binding !ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
                Source="{StaticResource ReplyIcon}"/>
         <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
                VerticalAlignment="Center" Opacity="0.8"
-               IsVisible="{Binding ReplyBarPreview.IsEdit, FallbackValue=False}"
+               IsVisible="{Binding ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
                Source="{StaticResource PencilIcon}"/>
 
         <Button Grid.Column="1"
@@ -39,14 +39,14 @@
             <Border Classes="msg-reply-body">
                 <StackPanel>
                     <TextBlock Classes="msg-reply-username"
-                               Text="{Binding ReplyBarPreview.ReplyTitle}"/>
+                               Text="{Binding ReplyBarPreview?.ReplyTitle}"/>
                     <Grid ColumnDefinitions="Auto,*">
                         <Image Width="14" Height="14" Margin="0,0,5,0"
                                Source="{StaticResource ClipIcon}"
-                               IsVisible="{Binding ReplyBarPreview.HasAttachments, FallbackValue=False}"/>
+                               IsVisible="{Binding ReplyBarPreview?.HasAttachments, FallbackValue=False, TargetNullValue=False}"/>
                         <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="1" FontSize="13"
                                            Foreground="{DynamicResource PrimaryTextBrush}"
-                                           Text="{Binding ReplyBarPreview.Text}"
+                                           Text="{Binding ReplyBarPreview?.Text}"
                                            MaxLines="1"
                                            TextTrimming="CharacterEllipsis"/>
                     </Grid>

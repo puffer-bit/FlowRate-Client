@@ -293,6 +293,8 @@ public partial class MainWindowVM : ReactiveObject
     private readonly Func<ConnectWindowVM> _createConnectWindow;
     private readonly Func<SettingsWindowVM> _createSettings;
     private readonly ILogger<MainWindowVM> _logger;
+    // Where a shared theme is installed; absent in tests
+    private readonly Client.Application.Settings.IAppearanceService? _appearance;
 
     public MainWindowVM(
         IBehaviorService behaviorService,
@@ -319,8 +321,10 @@ public partial class MainWindowVM : ReactiveObject
         Func<SettingsWindowVM> createSettings,
         Client.Application.Sounds.ISoundService? callSounds = null,
         AutoIdleService? autoIdle = null,
-        Client.Application.Tasks.ITaskTracker? taskTracker = null)
+        Client.Application.Tasks.ITaskTracker? taskTracker = null,
+        Client.Application.Settings.IAppearanceService? appearance = null)
     {
+        _appearance = appearance;
         _autoIdle = autoIdle;
         ChatReads = new ChatReadTracker(chatReads, loggerFactory.CreateLogger<ChatReadTracker>());
         _behaviorService = behaviorService;

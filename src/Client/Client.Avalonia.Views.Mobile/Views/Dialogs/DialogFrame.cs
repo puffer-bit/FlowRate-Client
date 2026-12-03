@@ -36,7 +36,7 @@ public sealed class DialogFrame : UserControl
             CornerRadius = new CornerRadius(8),
             Child = content
         };
-        _card.Bind(Border.BackgroundProperty, _card.GetResourceObservable("GeneralBrush"));
+        _card.Bind(Border.BackgroundProperty, _card.GetResourceObservable("BackgroundBrush"));
         _card.Bind(Border.BorderBrushProperty, _card.GetResourceObservable("DialogBorderBrush"));
         _card.Bind(Border.BoxShadowProperty, _card.GetResourceObservable("DialogShadow"));
         Presence.SetAppear(_card, AppearEffect.Grow);

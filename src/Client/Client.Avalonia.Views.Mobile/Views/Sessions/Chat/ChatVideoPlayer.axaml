@@ -4,12 +4,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:vm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
              xmlns:views="clr-namespace:Client.Mobile.Views.Common.Media"
              x:Class="Client.Mobile.Views.Sessions.Chat.ChatVideoPlayer"
              x:DataType="vm:ChatFileVM">
     <!-- A plate in the list; in a bubble the bubble is its plate and the name is left out (ChatMessageViewStyle) -->
     <Border Classes="msg-video-card" MaxWidth="320" HorizontalAlignment="Stretch" Margin="0,0,0,4" CornerRadius="6"
-            vm:ChatImagePresence.Image="{Binding}">
+            sharedChat:ChatImagePresence.Image="{Binding}">
         <StackPanel Spacing="2">
             <images:MediaFrame MediaWidth="{Binding PlayerWidth}" MediaHeight="{Binding PlayerHeight}">
                 <Border Background="Transparent" Tapped="OnVideoTapped" Margin="0,0,0,2">

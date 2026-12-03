@@ -5,6 +5,7 @@
              xmlns:services="clr-namespace:Client.Services;assembly=Client.Avalonia.ViewModels"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:parts="clr-namespace:Client.Avalonia.Controls.Chat;assembly=Client.Avalonia.Controls"
              xmlns:releaseText="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:pagesVm="clr-namespace:Client.ViewModels.Settings.Pages;assembly=Client.Avalonia.ViewModels"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
@@ -68,7 +69,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         </Style>
         <Style Selector="Border.releaseCard.expanded.latest">
-            <Setter Property="BorderBrush" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Ellipse.releaseDot">
             <Setter Property="Fill" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
@@ -88,11 +89,11 @@
             <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
         <Style Selector="Ellipse.releaseDot.latest">
-            <Setter Property="Fill" Value="{DynamicResource ButtonMainBrush}"/>
-            <Setter Property="Stroke" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Border.latestBadge">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="CornerRadius" Value="5"/>
             <Setter Property="Padding" Value="6,1"/>
         </Style>
@@ -164,7 +165,7 @@
 
         <controls:SettingsHeader services:SettingText.Section="about.releaseNotes"/>
         <StackPanel ui:SettingsPage.SearchKey="about.releaseNotes" Spacing="10"
-                    DataContext="{Binding $parent[UserControl].((pagesVm:AboutControlVM)DataContext).ReleaseHistory}" x:DataType="pagesVm:ReleaseHistoryVM">
+                    DataContext="{Binding $parent[UserControl].((pagesVm:AboutControlVM)DataContext)?.ReleaseHistory}" x:DataType="pagesVm:ReleaseHistoryVM">
             <TextBlock Text="{l:Text settings.about.releaseNotes.description}"
                        TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
             <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
@@ -194,7 +195,7 @@
                                     <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
                                 </Style>
                                 <Style Selector="^:selected /template/ Border#ChannelBorder">
-                                    <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                                     <Setter Property="TextElement.Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                                 </Style>
                                 <Style Selector="^:focus-visible /template/ Border#ChannelBorder">
@@ -283,54 +284,61 @@
                                                 </ItemsControl>
                                             </StackPanel>
                                         </Expander.Header>
-                                        <StackPanel Spacing="14" Margin="8,0,8,0">
-                                            <ItemsControl ItemsSource="{Binding Sections}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate><StackPanel Spacing="14"/></ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="pagesVm:ReleaseNoteSection">
-                                                        <StackPanel Spacing="6">
-                                                            <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasHeading}">
-                                                                <Image Width="15" Height="15" VerticalAlignment="Center"
-                                                                       Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                                                                <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="13"
-                                                                           VerticalAlignment="Center" TextWrapping="Wrap"
-                                                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                                                <Border Classes="releaseChip" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
-                                                                    <TextBlock Classes="count" Text="{Binding ChangeCount}"/>
-                                                                </Border>
-                                                            </StackPanel>
-                                                            <ItemsControl ItemsSource="{Binding Blocks}">
-                                                                <ItemsControl.ItemsPanel>
-                                                                    <ItemsPanelTemplate><StackPanel Spacing="4"/></ItemsPanelTemplate>
-                                                                </ItemsControl.ItemsPanel>
-                                                                <ItemsControl.ItemTemplate>
-                                                                    <DataTemplate x:DataType="pagesVm:ReleaseNoteBlock">
-                                                                        <Grid ColumnDefinitions="Auto,*">
-                                                                            <TextBlock Text="{Binding Marker}" IsVisible="{Binding IsListItem}"
-                                                                                       Width="16" FontSize="13" LineHeight="18"
-                                                                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                                                            <releaseText:ReleaseNoteText Grid.Column="1" Markdown="{Binding Markdown}"
-                                                                                 TextWrapping="Wrap" FontSize="13" LineHeight="18"
-                                                                                 Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                                                        </Grid>
-                                                                    </DataTemplate>
-                                                                </ItemsControl.ItemTemplate>
-                                                            </ItemsControl>
+                                        <!-- The notes are built when the release is opened, not for every closed card -->
+                                        <parts:MessagePart Content="{Binding}">
+                                            <parts:MessagePart.ContentTemplate>
+                                                <DataTemplate x:DataType="pagesVm:ReleaseNote">
+                                                <StackPanel Spacing="14" Margin="8,0,8,0">
+                                                    <ItemsControl ItemsSource="{Binding Sections}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><StackPanel Spacing="14"/></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="pagesVm:ReleaseNoteSection">
+                                                                <StackPanel Spacing="6">
+                                                                    <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasHeading}">
+                                                                        <Image Width="15" Height="15" VerticalAlignment="Center"
+                                                                               Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                                                                        <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="13"
+                                                                                   VerticalAlignment="Center" TextWrapping="Wrap"
+                                                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                                                        <Border Classes="releaseChip" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
+                                                                            <TextBlock Classes="count" Text="{Binding ChangeCount}"/>
+                                                                        </Border>
+                                                                    </StackPanel>
+                                                                    <ItemsControl ItemsSource="{Binding Blocks}">
+                                                                        <ItemsControl.ItemsPanel>
+                                                                            <ItemsPanelTemplate><StackPanel Spacing="4"/></ItemsPanelTemplate>
+                                                                        </ItemsControl.ItemsPanel>
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate x:DataType="pagesVm:ReleaseNoteBlock">
+                                                                                <Grid ColumnDefinitions="Auto,*">
+                                                                                    <TextBlock Text="{Binding Marker}" IsVisible="{Binding IsListItem}"
+                                                                                               Width="16" FontSize="13" LineHeight="18"
+                                                                                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                                                    <releaseText:ReleaseNoteText Grid.Column="1" Markdown="{Binding Markdown}"
+                                                                                         TextWrapping="Wrap" FontSize="13" LineHeight="18"
+                                                                                         Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                                                                </Grid>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Button Classes="releaseAction" Click="OnReleaseClick" Tag="{Binding Url}" HorizontalAlignment="Left"
+                                                            Padding="8,5" FontSize="12" Background="Transparent"
+                                                            Foreground="{DynamicResource SecondaryTextBrush}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <Image Source="{StaticResource GitHubIcon}" Width="16" Height="16"/>
+                                                            <TextBlock Text="{l:Text settings.about.releaseNotes.open}"/>
                                                         </StackPanel>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                            <Button Classes="releaseAction" Click="OnReleaseClick" Tag="{Binding Url}" HorizontalAlignment="Left"
-                                                    Padding="8,5" FontSize="12" Background="Transparent"
-                                                    Foreground="{DynamicResource SecondaryTextBrush}">
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <Image Source="{StaticResource GitHubIcon}" Width="16" Height="16"/>
-                                                    <TextBlock Text="{l:Text settings.about.releaseNotes.open}"/>
+                                                    </Button>
                                                 </StackPanel>
-                                            </Button>
-                                        </StackPanel>
+                                                </DataTemplate>
+                                            </parts:MessagePart.ContentTemplate>
+                                        </parts:MessagePart>
                                     </Expander>
                                 </Border>
                             </Grid>

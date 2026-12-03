@@ -16,7 +16,7 @@
         mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="440"
         x:Class="Client.Views.Connections.ConnectView"
         x:DataType="connectVm:ConnectWindowVM"
-        Background="{DynamicResource GeneralBrush}"
+        Background="{DynamicResource BackgroundBrush}"
         MaxWidth="420"
         HorizontalAlignment="Stretch">
 
@@ -182,13 +182,13 @@
         </StackPanel>
 
         <!-- The code this device shows while another device of the account is to approve it -->
-        <Border Grid.Row="2" Background="{DynamicResource GeneralBrush}" IsVisible="{Binding IsDeviceLinkCodeShown}">
+        <Border Grid.Row="2" Background="{DynamicResource BackgroundBrush}" IsVisible="{Binding IsDeviceLinkCodeShown}">
             <StackPanel Margin="{StaticResource DialogBodyMargin}" Spacing="12" HorizontalAlignment="Center"
                         VerticalAlignment="Center">
                 <TextBlock Classes="fieldLabel" HorizontalAlignment="Center" Text="{l:Text connect.link.title}"/>
                 <images:QrCode Width="200" Height="200" HorizontalAlignment="Center" Text="{Binding DeviceLinkQrText}"/>
                 <SelectableTextBlock HorizontalAlignment="Center" FontSize="28" FontWeight="SemiBold"
-                                     Text="{Binding DeviceLinkCode.Code}"/>
+                                     Text="{Binding DeviceLinkCode?.Code}"/>
                 <TextBlock Classes="hint" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="340"
                            Text="{l:Text connect.link.hint}"/>
                 <Button HorizontalAlignment="Center" Command="{Binding CancelDeviceLinkCommand}"

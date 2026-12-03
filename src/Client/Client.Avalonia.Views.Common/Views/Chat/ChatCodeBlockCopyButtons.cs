@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Media.TextFormatting;
 using Client.Avalonia.Controls.Buttons;
 
-namespace Client.ViewModels.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
 /// <summary>Places a copy button over the upper right corner of each fenced code panel.</summary>
 public sealed class ChatCodeBlockCopyButtons : Canvas

@@ -3,7 +3,7 @@
 
     <!-- The stripe on the left of a notification tells its kind before it is read -->
     <Style Selector="Border.stripe">
-        <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
     </Style>
     <Style Selector="Border.stripe.success">
         <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>

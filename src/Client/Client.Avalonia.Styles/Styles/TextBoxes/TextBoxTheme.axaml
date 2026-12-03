@@ -92,7 +92,7 @@
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         <Setter Property="Background" Value="{DynamicResource TextControlBackground}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrush}"/>
-        <Setter Property="CaretBrush" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="SelectionBrush" Value="{DynamicResource TextSelectionBrush}"/>
         <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnAccentTextBrush}"/>
         <Setter Property="PlaceholderForeground" Value="{DynamicResource SecondaryTextBrush}"/>
@@ -224,7 +224,7 @@
 
         <Style Selector="^:focus /template/ Border#PART_BorderElement">
             <Setter Property="Background" Value="{DynamicResource TextControlBackgroundFocused}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ButtonHoveredBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
         </Style>
 
         <!-- Dimmed as a whole, like the ComboBox, so the two look the same side by side in a disabled form.

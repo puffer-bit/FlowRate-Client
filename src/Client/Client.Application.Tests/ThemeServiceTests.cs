@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Client.Avalonia.Styles.Theming;
+using Client.Core.Settings;
 using Client.Core.Settings.Themes;
 using Client.Services;
 using Xunit;
@@ -11,43 +13,58 @@ namespace Client.Application.Tests;
 public class ThemeServiceTests
 {
     [Fact]
-    public Task SystemColorsFollowActualThemeAndPreserveOverrides() => TestUiThread.RunAsync(() =>
+    public Task ThemeOfTheUserReplacesTheResourcesAndFixesTheVariant() => TestUiThread.RunAsync(() =>
     {
         var app = global::Avalonia.Application.Current!;
-        var previous = app.RequestedThemeVariant;
-        var resources = new ResourceDictionary();
-        string[] keys = ["ColorPrimary", "ColorSecondary", "ColorDangerBase", "ColorSaveBase",
-            "ColorSuccess", "ColorWarning", "ColorError"];
-        foreach (var (variant, color) in new[] { (ThemeVariant.Dark, Colors.Red), (ThemeVariant.Light, Colors.Blue) })
-        {
-            var dictionary = new ResourceDictionary();
-            foreach (var key in keys)
-                dictionary[key] = color;
-            resources.ThemeDictionaries[variant] = dictionary;
-        }
-        app.Resources.MergedDictionaries.Add(resources);
+        var previousVariant = app.RequestedThemeVariant;
+        var previous = app.Resources.MergedDictionaries.OfType<ThemeResources>().ToArray();
         try
         {
             var service = new ThemeService();
-            foreach (var theme in new[] { ThemeType.Light, ThemeType.Dark, ThemeType.Light })
-            {
-                // Simulate changes of the effective theme without depending on the test host OS.
-                service.ApplyTheme(theme);
-                var expected = theme == ThemeType.Light ? Colors.Blue : Colors.Red;
-                var colors = service.ResolveColors(new CustomColors { Primary = "#008000" }, ThemeType.System);
-                Assert.Equal(Colors.Green, colors.Primary);
-                Assert.Equal(expected, colors.Secondary);
-            }
+            var theme = ThemePresets.Light.CopyAs("Green").WithColor(ThemeTokens.Accent.Key, new ThemeColor(0, 0x80, 0));
+            var settings = new AppearanceSettings { CustomThemes = [theme], ThemeId = theme.Id };
 
-            service.ApplyTheme(ThemeType.System);
+            service.ApplyTheme(settings);
+
+            var resources = Assert.Single(app.Resources.MergedDictionaries.OfType<ThemeResources>());
+            Assert.Same(theme, resources.Theme);
+            Assert.Equal(ThemeVariant.Light, app.RequestedThemeVariant);
+            Assert.True(app.TryGetResource("ColorAccent", ThemeVariant.Light, out var accent));
+            Assert.Equal(Color.FromRgb(0, 0x80, 0), accent);
+            Assert.True(app.TryGetResource("AccentBrush", ThemeVariant.Light, out var brush));
+            Assert.Equal(Color.FromRgb(0, 0x80, 0), Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color);
+
+            // The same theme again changes nothing
+            service.ApplyTheme(settings);
+            Assert.Same(resources, app.Resources.MergedDictionaries.OfType<ThemeResources>().Single());
+
+            service.ApplyTheme(settings with { ThemeId = ThemeIds.System });
             Assert.Equal(ThemeVariant.Default, app.RequestedThemeVariant);
         }
         finally
         {
-            app.Resources.MergedDictionaries.Remove(resources);
-            app.RequestedThemeVariant = previous;
+            foreach (var added in app.Resources.MergedDictionaries.OfType<ThemeResources>().ToArray())
+                app.Resources.MergedDictionaries.Remove(added);
+            foreach (var resources in previous)
+                app.Resources.MergedDictionaries.Add(resources);
+            app.RequestedThemeVariant = previousVariant;
         }
     });
+
+    [Fact]
+    public void EveryTokenHasAColorResourceAndTheBrushesOfTheViews()
+    {
+        foreach (var preset in ThemePresets.All)
+        {
+            var resources = new ThemeResources(preset);
+            foreach (var token in ThemeTokens.All)
+                Assert.True(resources.ContainsKey(token.ResourceKey), token.ResourceKey);
+            foreach (var key in new[] { "PrimaryTextBrush", "SecondaryTextBrush", "AccentBrush", "BackgroundBrush",
+                         "SurfaceBrush", "SurfaceRaisedBrush", "SurfaceAltBrush", "ColorOverlaySubtle", "ColorOverlayStrong",
+                         "SessionGlowFarBrush", "MsgBubbleMineBrush", "SystemAccentColor", "DialogShadow" })
+                Assert.True(resources.ContainsKey(key), key);
+        }
+    }
 }
 
 [CollectionDefinition("Application theme", DisableParallelization = true)]

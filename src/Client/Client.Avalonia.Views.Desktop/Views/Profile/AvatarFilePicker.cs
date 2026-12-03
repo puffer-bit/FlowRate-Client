@@ -10,6 +10,7 @@ using Avalonia.Platform.Storage;
 using ReactiveUI;
 using Client.ViewModels.Profile;
 using Client.ViewModels.Sessions.Chat;
+using Client.Views.Shared.Chat;
 
 namespace Client.Views.Profile;
 

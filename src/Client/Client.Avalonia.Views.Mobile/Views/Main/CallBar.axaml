@@ -26,7 +26,7 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Background" Value="{DynamicResource BackgroundGeneralBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.callAction /template/ ContentPresenter">
@@ -42,11 +42,11 @@
          sound and the way out. A tap brings the session on screen, a long press offers the rest. It unfolds
          when we join and folds back when we leave, so the list above gives way smoothly -->
     <Border Classes="callBar"
-            Background="{DynamicResource GeneralBrush}"
-            BorderBrush="{DynamicResource DarkBackgroundBrush}" BorderThickness="0,1,0,0"
+            Background="{DynamicResource BackgroundBrush}"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0,1,0,0"
             anim:Presence.Appear="Unfold"
             anim:Presence.Leave="Fold"
-            anim:Presence.IsLeaving="{Binding OpenedSessions?.IsHybridPanelLeaving, FallbackValue=False}"
+            anim:Presence.IsLeaving="{Binding OpenedSessions?.IsHybridPanelLeaving, FallbackValue=False, TargetNullValue=False}"
             IsVisible="{Binding OpenedSessions?.HybridPanelSession, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
         <!-- The session is given on its own element, still in the scope of the main view model: the IDE
              reads a data context binding in the scope of x:DataType of the same element -->
