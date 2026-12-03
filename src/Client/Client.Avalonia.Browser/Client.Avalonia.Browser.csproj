@@ -19,7 +19,7 @@
         <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
         <InvariantGlobalization>true</InvariantGlobalization>
         <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
-        <Version>0.7.1</Version>
+        <Version>0.8.1</Version>
     </PropertyGroup>
 
     <ItemGroup>

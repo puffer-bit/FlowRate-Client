@@ -18,7 +18,7 @@ internal static class ApplicationDetails
         AppInformation.WithBuildNumber(PackageVersion, typeof(ApplicationDetails).Assembly);
 
     /// <summary>
-    /// The version name of the installed package alone, "0.7.1": what the server is told, as the desktop
+    /// The version name of the installed package alone, "0.8.1": what the server is told, as the desktop
     /// tells it. The shared helper reads the entry assembly, which Android does not have.
     /// </summary>
     public static string PackageVersion
