@@ -2,8 +2,9 @@ using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
 using Client.ViewModels.Settings;
+using Client.Services;
 
-namespace Client.Services;
+namespace Client.Views.Converters;
 
 public class SettingTypeToIconConverter : IValueConverter
 {

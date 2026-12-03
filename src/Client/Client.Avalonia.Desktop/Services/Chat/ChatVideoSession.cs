@@ -15,12 +15,21 @@ namespace Client.Services.Chat;
 /// <summary>Owns video playback independently of virtualized message cards. Accessed on the UI thread.</summary>
 public sealed class ChatVideoSession : IDisposable, IChatVideoSession
 {
+    // A paused video keeps its decoder this long, one played to the end a little
+    private static readonly TimeSpan PausedLifetime = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan EndedLifetime = TimeSpan.FromSeconds(5);
+
     private readonly IAudioSettingsRepository? _settings;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
     private readonly ILogger<ChatVideoSession>? _logger;
     private readonly DispatcherTimer _timer;
     private Task? _initialization;
     private ChatVideoPlayback? _playback;
+    // Where the video was when its player was released; the source and the last picture stay
+    private (double Position, bool Ended)? _parked;
+    // Kept for the player opened again, until it knows the duration itself
+    private double _knownDuration;
+    private long? _idleSince;
     private CancellationTokenSource? _loading;
     private (string Coordinator, int FileId)? _key;
     private bool _disposed;
@@ -32,11 +41,14 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
     /// <summary>True while a video that plays as it downloads waits for its bytes.</summary>
     public bool IsBuffering => _playback?.IsWaiting == true;
     /// <summary>The share of a video that plays as it downloads kept so far, or null for a cached one.</summary>
-    public double? StreamProgress => _playback != null ? _source?.Download?.Progress : null;
+    public double? StreamProgress => _source?.Download?.Progress;
+    /// <summary>False when nothing plays, and when a video paused or ended long ago let its player go.</summary>
+    public bool HasPlayer => _playback != null;
     public bool IsPlaying => _playback?.IsPlaying == true;
     public bool HasError { get; private set; }
-    public double Position => _playback is { HasEnded: true } ended ? ended.Duration : _playback?.Position ?? 0;
-    public double Duration => _playback?.Duration ?? 0;
+    public double Position => _parked is { } parked ? parked.Ended ? _knownDuration : parked.Position
+        : _playback is { HasEnded: true } ended ? ended.Duration : _playback?.Position ?? 0;
+    public double Duration => _playback is { Duration: > 0 } playback ? playback.Duration : _knownDuration;
 
     public event Action<RawVideoFrame>? FrameReady;
     private readonly object _frameLock = new();
@@ -108,7 +120,8 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
         {
             if (_disposed || _playback is not { DeliversYuv: true } playback || _source == null)
                 return;
-            var (position, playing) = (playback.Position, playback.IsPlaying);
+            // Without a duration the position is not reachable
+            var (position, playing) = (playback.Duration > 0 ? playback.Position : 0, playback.IsPlaying);
             _playback = null;
             playback.Dispose();
             ClearLastFrame();
@@ -189,6 +202,12 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
             catch (Exception exception) { Fail(exception); }
             return;
         }
+        if (IsCurrent(file) && _parked is { } parked)
+        {
+            try { Unpark(parked.Ended ? 0 : parked.Position); }
+            catch (Exception exception) { Fail(exception); }
+            return;
+        }
 
         Stop();
         if (_global != null && !_global.Begin(this, file))
@@ -242,7 +261,12 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
             return;
         try
         {
-            _playback?.Seek(position);
+            _idleSince = null;
+            // A paused player shows no new picture after a seek either, so it is opened on Play
+            if (_parked != null)
+                _parked = (Math.Clamp(position, 0, _knownDuration), false);
+            else
+                _playback?.Seek(position);
             Changed?.Invoke();
         }
         catch (Exception exception) { Fail(exception); }
@@ -252,7 +276,37 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
     {
         try { _playback?.Update(); }
         catch (Exception exception) { Fail(exception); }
+        ParkIfIdle();
         Changed?.Invoke();
+    }
+
+    private void ParkIfIdle()
+    {
+        if (_playback is not { IsPlaying: false, Duration: > 0 } playback)
+        {
+            _idleSince = null;
+            return;
+        }
+        _idleSince ??= Environment.TickCount64;
+        if (Environment.TickCount64 - _idleSince < (playback.HasEnded ? EndedLifetime : PausedLifetime).TotalMilliseconds)
+            return;
+
+        _timer.Stop();
+        _idleSince = null;
+        _knownDuration = playback.Duration;
+        _parked = (playback.Position, playback.HasEnded);
+        _playback = null;
+        playback.Dispose();
+    }
+
+    private void Unpark(double position)
+    {
+        if (_source == null)
+            return;
+        _parked = null;
+        _playback = Open(_source, Volume, position);
+        _timer.Start();
+        Refresh();
     }
 
     private ChatVideoPlayback Open(ChatPlaybackSource source, double volume, double startAt = 0, bool play = true) =>
@@ -277,6 +331,9 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
         _timer.Stop();
         _playback?.Dispose();
         _playback = null;
+        _parked = null;
+        _knownDuration = 0;
+        _idleSince = null;
         // After the player, which may still be reading from it
         _source?.Dispose();
         _source = null;

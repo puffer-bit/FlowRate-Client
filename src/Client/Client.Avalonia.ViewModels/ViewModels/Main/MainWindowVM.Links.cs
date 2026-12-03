@@ -79,6 +79,9 @@ public partial class MainWindowVM
                 case SettingsLink settings:
                     await OpenSettingsAsync(settings.Tab);
                     break;
+                case ThemeLink theme:
+                    await InstallThemeAsync(theme);
+                    break;
             }
         }
         catch (Exception exception)
@@ -106,6 +109,19 @@ public partial class MainWindowVM
             && type != Client.ViewModels.Settings.SettingTabType.Undefined)
             settings.ShowTab(type);
         await ShowSettings.Handle(settings);
+    }
+
+    // A theme is only installed once the user agrees: any message or page can open a link
+    private async Task InstallThemeAsync(ThemeLink link)
+    {
+        if (_appearance == null)
+            return;
+
+        var name = link.Theme.Name.Length > 0 ? link.Theme.Name : Strings.Get("settings.appearance.theme.unnamed");
+        var answer = await ShowMessageBox.Handle(new MessageBoxVM(Icon.Question, Buttons.YesNo,
+            Strings.Format("link.theme.install.text", ("name", name)), Strings.Get("link.theme.install.title")));
+        if (answer == Result.Yes)
+            await Client.Application.Settings.AppearanceThemes.InstallAsync(_appearance, link.Theme);
     }
 
     private async Task ApproveDeviceLinkAsync(DeviceLinkApproval approval)

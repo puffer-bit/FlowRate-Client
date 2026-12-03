@@ -21,9 +21,8 @@ public sealed class ChatViewersTests
     [Fact]
     public Task GroupingPreferenceIsRestoredAndSavedAcrossChatPanels() => TestUiThread.RunAsync(() =>
     {
-        var appearance = DispatchProxy.Create<IAppearanceService, GroupingSettings>();
-        var settings = (GroupingSettings)appearance;
-        settings.Enabled = true;
+        var settings = new GroupingSettings { Enabled = true };
+        IAppearanceService appearance = settings;
         var session = DispatchProxy.Create<ICoordinatorSession, AudienceSession>();
         using var profile = ReactiveCommand.Create<int>(_ => { });
         using (var first = new ChatViewersVM(7, session, profile, appearance: appearance))
@@ -48,23 +47,29 @@ public sealed class ChatViewersTests
         Assert.Equal(2, settings.Writes);
     });
 
-    public class GroupingSettings : DispatchProxy
+    public class GroupingSettings : IAppearanceService
     {
-        public bool Enabled { get; set; }
+        public bool Enabled
+        {
+            get => Current.GroupOnlineChatUsers;
+            set => Current = Current with { GroupOnlineChatUsers = value };
+        }
+
         public int Writes { get; private set; }
 
-        protected override object? Invoke(MethodInfo? method, object?[]? args)
+        public Client.Core.Settings.AppearanceSettings Current { get; private set; } = new();
+
+        public event Action<Client.Core.Settings.AppearanceSettings, Client.Core.Settings.AppearanceSettings>? Changed;
+
+        public Task<Client.Core.Settings.AppearanceSettings> GetAsync() => Task.FromResult(Current);
+
+        public Task UpdateAsync(Func<Client.Core.Settings.AppearanceSettings, Client.Core.Settings.AppearanceSettings> change)
         {
-            switch (method!.Name)
-            {
-                case nameof(IAppearanceService.GetGroupOnlineChatUsersAsync):
-                    return Task.FromResult(Enabled);
-                case nameof(IAppearanceService.UpdateGroupOnlineChatUsersAsync):
-                    Enabled = (bool)args![0]!;
-                    Writes++;
-                    return Task.CompletedTask;
-                default: throw new InvalidOperationException(method.Name);
-            }
+            var old = Current;
+            Current = change(old);
+            Writes++;
+            Changed?.Invoke(old, Current);
+            return Task.CompletedTask;
         }
     }
 

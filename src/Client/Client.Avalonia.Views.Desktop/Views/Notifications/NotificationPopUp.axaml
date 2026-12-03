@@ -5,7 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:notificationVm="clr-namespace:Client.ViewModels.Notifications;assembly=Client.Avalonia.ViewModels"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
-             xmlns:services="clr-namespace:Client.Services;assembly=Client.Avalonia.ViewModels"
+             xmlns:viewConverters="clr-namespace:Client.Views.Converters"
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="60"
              x:DataType="notificationVm:NotificationPopUpVM"
@@ -16,7 +16,7 @@
 
     <!-- A bar over the whole width of the video, filled with the color of its kind -->
     <Border MinHeight="42"
-            Background="{Binding Type, Converter={x:Static services:PopUpBackgroundConverter.Instance}}">
+            Background="{Binding Type, Converter={x:Static viewConverters:PopUpBackgroundConverter.Instance}}">
         <Grid ColumnDefinitions="Auto, *, Auto">
             <Panel Grid.Column="0" Width="20" Height="20" Margin="14,11,10,11" VerticalAlignment="Top">
                 <Image Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"

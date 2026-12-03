@@ -6,8 +6,9 @@ using Avalonia.VisualTree;
 using Avalonia.Media;
 using Client.Avalonia.Controls.Menus;
 using Client.Avalonia.Localization;
+using Client.ViewModels.Sessions.Chat;
 
-namespace Client.ViewModels.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
 /// <summary>The same user actions for authors and mentions on both clients.</summary>
 public static class ChatUserMenu

@@ -3,28 +3,28 @@
 
     <!-- The shared message box (Client.Avalonia.Views.Common) sized for a finger. The backdrop and the
          card around it are drawn by DialogFrame -->
-    <Style Selector=".messageBox TextBlock.dialogTitle">
+    <Style Selector=":is(UserControl).messageBox TextBlock.dialogTitle">
         <Setter Property="FontSize" Value="17"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
-    <Style Selector=".messageBox Image.dialogIcon">
+    <Style Selector=":is(UserControl).messageBox Image.dialogIcon">
         <Setter Property="Width" Value="40"/>
         <Setter Property="Height" Value="40"/>
     </Style>
-    <Style Selector=".messageBox StackPanel.dialogBody">
+    <Style Selector=":is(UserControl).messageBox StackPanel.dialogBody">
         <Setter Property="Margin" Value="16, 0, 0, 0"/>
     </Style>
     <!-- Selecting with a finger fights scrolling; what can be copied has its button -->
-    <Style Selector=".messageBox SelectableTextBlock.dialogText">
+    <Style Selector=":is(UserControl).messageBox SelectableTextBlock.dialogText">
         <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
-    <Style Selector=".messageBox Button.dialogCopy">
+    <Style Selector=":is(UserControl).messageBox Button.dialogCopy">
         <Setter Property="Width" Value="40"/>
         <Setter Property="Height" Value="40"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Margin" Value="0, -6, -6, -6"/>
     </Style>
-    <Style Selector=".messageBox Button.dialogCopy > Image">
+    <Style Selector=":is(UserControl).messageBox Button.dialogCopy > Image">
         <Setter Property="Width" Value="20"/>
         <Setter Property="Height" Value="20"/>
     </Style>

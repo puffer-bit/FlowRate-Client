@@ -11,7 +11,7 @@
         mc:Ignorable="d" d:DesignWidth="440" d:DesignHeight="340"
         x:Class="Client.Views.Sessions.Chat.ChatSessionSettingsView"
         x:DataType="chatVm:ChatSessionSettingsWindowVM"
-        Background="{DynamicResource GeneralBrush}"
+        Background="{DynamicResource BackgroundBrush}"
         MaxWidth="440" HorizontalAlignment="Stretch"
         MaxHeight="560">
 

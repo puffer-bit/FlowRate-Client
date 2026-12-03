@@ -31,6 +31,7 @@ using Client.Mobile.Views.Common;
 using ReactiveUI;
 using Shared.Models.DataTransferObjects.ChatSession.Messages.Reactions;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
+using Client.Views.Shared.Chat;
 
 namespace Client.Mobile.Views.Sessions.Chat;
 
@@ -506,6 +507,8 @@ public partial class ChatView : UserControl
         if (row?.TransformToVisual(MessageMenu) is { } transform)
             MessageMenu.MessageBounds = new Rect(row.Bounds.Size).TransformToAABB(transform);
 
+        // Drawn as in the list: a bubble when the chat shows bubbles
+        ChatBubble.SetIsLayout(MenuMessage, Chat?.IsBubbleLayout == true);
         MessageMenu.DataContext = message;
         MessageMenu.IsOpen = true;
         return true;

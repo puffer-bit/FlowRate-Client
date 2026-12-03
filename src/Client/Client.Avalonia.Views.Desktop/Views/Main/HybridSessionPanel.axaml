@@ -20,8 +20,8 @@
          not there yet (no server, no session) warns, one with no data context does not -->
     <Border Classes="hybridPanel" Margin="0,1,0,0" Padding="8,8,8,8"
             x:DataType="sessionsVm:OpenedSessions"
-            DataContext="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext).OpenedSessions}"
-            Background="{DynamicResource GeneralBrush}"
+            DataContext="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.OpenedSessions}"
+            Background="{DynamicResource BackgroundBrush}"
             anim:Presence.Appear="Unfold"
             anim:Presence.Leave="Fold"
             anim:Presence.IsLeaving="{Binding IsHybridPanelLeaving, FallbackValue=False}"
@@ -38,7 +38,7 @@
                 <Setter Property="HorizontalAlignment" Value="Stretch"/>
                 <Setter Property="HorizontalContentAlignment" Value="Center"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
-                <Setter Property="Background" Value="{DynamicResource BackgroundGeneralBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                 <Setter Property="BorderThickness" Value="0"/>
             </Style>
             <Style Selector="Button.hybridAction /template/ ContentPresenter">
@@ -56,7 +56,7 @@
                 <Setter Property="Background" Value="{DynamicResource AfkActiveBackgroundBrush}"/>
             </Style>
             <Style Selector="Button.hybridAction.leave:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource ColorDangerBase}"/>
+                <Setter Property="Background" Value="{DynamicResource ColorDanger}"/>
             </Style>
             <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
             <Style Selector="Button.hybridAction.mutedSpeech /template/ ContentPresenter">
@@ -66,7 +66,7 @@
 
         <Grid RowDefinitions="Auto,Auto" RowSpacing="8"
               x:DataType="hybridVm:ActiveHybridSessionVM"
-              DataContext="{Binding $parent[Border].((sessionsVm:OpenedSessions)DataContext).HybridPanelSession}">
+              DataContext="{Binding $parent[Border].((sessionsVm:OpenedSessions)DataContext)?.HybridPanelSession}">
 
             <!-- Connection statistics, the session name and status, and the way out of the session. -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
@@ -103,7 +103,7 @@
 
             <Button Grid.Column="1" Classes="ghost" Padding="8,6,6,6"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                    Command="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext).ShowHybridSessionCommand}"
+                    Command="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.ShowHybridSessionCommand}"
                     ToolTip.Tip="{l:Text sessions.return}"
                     AutomationProperties.Name="{l:Text sessions.return}">
                 <StackPanel Spacing="2" VerticalAlignment="Center">
@@ -132,7 +132,7 @@
                         Command="{Binding StatusBar.ToggleMicrophoneCommand, FallbackValue={x:Null}}"
                         ToolTip.Tip="{l:Text main.voice.toggleMicrophone}"
                         AutomationProperties.Name="{l:Text main.voice.toggleMicrophone}">
-                    <Image Width="20" Height="20" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                    <Image anim:IconSwap.Animate="True" Width="20" Height="20" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                 </Button>
 
                 <Button Classes="hybridAction"
@@ -140,9 +140,9 @@
                         ToolTip.Tip="{l:Text main.voice.toggleSound}"
                         AutomationProperties.Name="{l:Text main.voice.toggleSound}">
                     <Panel>
-                        <Image Width="20" Height="20" Source="{StaticResource HeadphonesIcon}"
+                        <Image anim:IconSwap.Animate="True" Width="20" Height="20" Source="{StaticResource HeadphonesIcon}"
                                IsVisible="{Binding StatusBar.IsSoundOn, FallbackValue=True}"/>
-                        <Image Width="20" Height="20" Source="{StaticResource CrossedHeadphonesIcon}"
+                        <Image anim:IconSwap.Animate="True" Width="20" Height="20" Source="{StaticResource CrossedHeadphonesIcon}"
                                IsVisible="{Binding !StatusBar.IsSoundOn, FallbackValue=False}"/>
                     </Panel>
                 </Button>

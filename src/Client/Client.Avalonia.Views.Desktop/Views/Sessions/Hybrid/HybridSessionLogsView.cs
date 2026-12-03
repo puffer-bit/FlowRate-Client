@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Client.Avalonia.Localization;
+using Client.Avalonia.Styles.Animation;
 using Client.Tools.Logging;
 using Client.Views.Dialogs;
 using Client.ViewModels.Sessions.Hybrid;
@@ -20,6 +21,7 @@ internal sealed class HybridSessionLogsView : UserControl
 {
     private readonly ObservableCollection<LogEntry> _entries = [];
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private IDisposable? _shown;
     private readonly ListBox _list;
     private readonly TextBlock _empty;
     private readonly CheckBox _follow;
@@ -88,8 +90,24 @@ internal sealed class HybridSessionLogsView : UserControl
         Content = layout;
 
         _timer.Tick += (_, _) => Refresh();
-        Loaded += (_, _) => { Refresh(); _timer.Start(); };
-        Unloaded += (_, _) => _timer.Stop();
+        // Reads the log only while the dialog is shown: not while its window is minimized
+        Loaded += (_, _) => _shown = ShownState.Watch(this, isShown =>
+        {
+            if (!isShown)
+            {
+                _timer.Stop();
+                return;
+            }
+
+            Refresh();
+            _timer.Start();
+        });
+        Unloaded += (_, _) =>
+        {
+            _shown?.Dispose();
+            _shown = null;
+            _timer.Stop();
+        };
     }
 
     private void Refresh()

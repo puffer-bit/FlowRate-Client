@@ -17,13 +17,22 @@ public sealed class ChatReactionVM(string emoji, int count, bool isMine, Func<st
 
     public void Update(int count, bool isMine, string? details)
     {
-        Count = count;
-        IsMine = isMine;
-        Details = details;
-        this.RaisePropertyChanged(nameof(Count));
-        this.RaisePropertyChanged(nameof(HasCount));
-        this.RaisePropertyChanged(nameof(IsMine));
-        this.RaisePropertyChanged(nameof(Details));
+        if (Count != count)
+        {
+            Count = count;
+            this.RaisePropertyChanged(nameof(Count));
+            this.RaisePropertyChanged(nameof(HasCount));
+        }
+        if (IsMine != isMine)
+        {
+            IsMine = isMine;
+            this.RaisePropertyChanged(nameof(IsMine));
+        }
+        if (Details != details)
+        {
+            Details = details;
+            this.RaisePropertyChanged(nameof(Details));
+        }
     }
 
     public void Toggle() => _ = react(Emoji, false);

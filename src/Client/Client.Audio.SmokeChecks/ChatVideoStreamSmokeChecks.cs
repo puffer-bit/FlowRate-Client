@@ -28,6 +28,7 @@ internal static class ChatVideoStreamSmokeChecks
                 rotate: false, tagged: false, interleaveAtEnd: indexAtEnd);
             Check(path, indexAtEnd);
         }
+        CheckResume(Path.Combine(Folder, "faststart.mp4"));
         CheckStopWhileWaiting(Path.Combine(Folder, "faststart.mp4"));
         CheckAudio(WriteWav(Path.Combine(Folder, "tone.wav"), seconds: 12));
         if (Gst.ElementFactory.Make("lamemp3enc", null) is { } lame)
@@ -89,6 +90,40 @@ internal static class ChatVideoStreamSmokeChecks
         }
         // Not everything between the start and the seek is fetched
         Require(!download.IsComplete || indexAtEnd, $"{what}: the skipped part was not downloaded");
+    }
+
+    // A player opened again where an earlier one was released
+    private static void CheckResume(string path)
+    {
+        foreach (var streamed in new[] { false, true })
+        {
+            var what = streamed ? "resume while downloading" : "resume from the cache";
+            var content = File.ReadAllBytes(path);
+            using var download = new StreamingDownload(new MemoryPartialFile(content.Length, 64 * 1024),
+                new SlowServer(content, bytesPerSecond: 4_000_000).FetchAsync);
+            foreach (var play in new[] { true, false })
+            {
+                long first = -1;
+                void OnFrame(Client.Core.Media.RawVideoFrame frame) => Interlocked.CompareExchange(ref first, frame.Timestamp, -1);
+                using var playback = streamed
+                    ? new ChatVideoPlayback(download, path, OnFrame, volume: 0, startAt: 6, play)
+                    : new ChatVideoPlayback(path, OnFrame, volume: 0, startAt: 6, play);
+                Require(playback.IsPlaying == play, $"{what}: says at once whether it plays");
+                if (play)
+                {
+                    WaitFor(playback, () => playback.Position > 6.5 && Volatile.Read(ref first) >= 0, $"{what}: plays on");
+                    // The timestamps are of the stream, in nanoseconds
+                    Require(Volatile.Read(ref first) >= 5_500_000_000,
+                        $"{what}: nothing before the position is shown ({Volatile.Read(ref first) / 1e9:0.00} s)");
+                    continue;
+                }
+                var clock = Stopwatch.StartNew();
+                WaitFor(playback, () => clock.Elapsed > TimeSpan.FromSeconds(2), $"{what}: opens paused");
+                Require(playback is { IsPlaying: false, Position: > 5.5 and < 6.5 },
+                    $"{what}: stays paused there ({playback.Position:0.00} s)");
+            }
+            Console.WriteLine($"  {what}: continues where it was");
+        }
     }
 
     private static void CheckStopWhileWaiting(string path)

@@ -13,6 +13,7 @@ using Client.Avalonia.Controls.Emoji;
 using Client.Core.Chat;
 using Client.Tools.AppInfo;
 using Client.Avalonia.Localization;
+using Client.Views.Shared.Chat;
 
 namespace Client.Views.Sessions.Chat;
 

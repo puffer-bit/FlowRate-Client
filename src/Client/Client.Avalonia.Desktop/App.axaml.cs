@@ -41,6 +41,7 @@ public partial class App : global::Avalonia.Application
     public static IServiceProvider? Services { get; private set; }
 
     private TrayService? _trayService;
+    private MemoryTrimmer? _memoryTrimmer;
     
     public override void Initialize()
     {
@@ -105,6 +106,7 @@ public partial class App : global::Avalonia.Application
                 Services.GetRequiredService<ChatAudioSession>().Dispose();
                 Services.GetRequiredService<ChatVideoSession>().Dispose();
                 _trayService?.Dispose();
+                _memoryTrimmer?.Dispose();
             };
 
             // Leave MainWindow unset while the lifetime starts, otherwise Avalonia shows it before
@@ -121,6 +123,8 @@ public partial class App : global::Avalonia.Application
                         _trayService ??= new TrayService(desktop, mainWindow,
                             Services.GetRequiredService<IBehaviorService>(),
                             Services.GetRequiredService<ILogger<TrayService>>());
+                        _memoryTrimmer ??= new MemoryTrimmer(mainWindow, (MainWindowVM)mainWindow.DataContext!,
+                            Services.GetRequiredService<ChatVideoSession>());
                     });
                     // Prompts during unlock must stay visible; minimize only once initialization completes.
                     if (LaunchOptions.Current.Minimized)

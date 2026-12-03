@@ -61,7 +61,7 @@
                         <Button Classes="afkPreset"
                                 Content="{Binding}"
                                 menus:FlyoutMenu.CloseOnClick="True"
-                                Command="{Binding $parent[ItemsControl].((hybridVm:HybridSessionStatusBarVM)DataContext).GoAfkWithPresetCommand}"
+                                Command="{Binding $parent[ItemsControl].((hybridVm:HybridSessionStatusBarVM)DataContext)?.GoAfkWithPresetCommand}"
                                 CommandParameter="{Binding}"/>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

@@ -10,7 +10,9 @@
         <Setter Property="TextWrapping" Value="Wrap"></Setter>
     </Style>
     
-    <Style Selector="TextBlock.SettingText:disabled, :disabled TextBlock.SettingText">
+    <!-- :disabled follows IsEffectivelyEnabled, so a text in a disabled container has it too; a ":disabled"
+         ancestor in the selector would make every TextBlock follow the classes of all its ancestors -->
+    <Style Selector="TextBlock.SettingText:disabled">
         <Setter Property="Opacity" Value="0.4"/>
     </Style>
 
@@ -25,7 +27,7 @@
     <Style Selector="TextBlock.fieldLabel">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource OverlayLightBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource OverlayStrongBrush}"/>
     </Style>
     <Style Selector="TextBlock.hint">
         <Setter Property="FontSize" Value="12"/>
@@ -42,7 +44,7 @@
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
     <Style Selector="TextBlock.chat-status.typing">
-        <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 

@@ -3,7 +3,7 @@
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:local="clr-namespace:Client.Avalonia.Controls.Avatars"
              x:Class="Client.Avalonia.Controls.Avatars.AvatarEditor"
-             MaxWidth="440" MaxHeight="620" Background="{DynamicResource GeneralBrush}">
+             MaxWidth="440" MaxHeight="620" Background="{DynamicResource BackgroundBrush}">
     <Grid RowDefinitions="Auto,1,*,1,Auto">
         <StackPanel Grid.Row="0" Margin="20,16,20,14" Spacing="4">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -12,7 +12,7 @@
             </StackPanel>
             <TextBlock Classes="hint" Text="{l:Text profile.avatar.editHint}" TextWrapping="Wrap"/>
         </StackPanel>
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="12" Margin="20,16">
                 <Viewbox Stretch="Uniform" MaxHeight="280">
@@ -27,7 +27,7 @@
                 </WrapPanel>
             </StackPanel>
         </ScrollViewer>
-        <Border Grid.Row="3" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="3" Background="{DynamicResource SurfaceRaisedBrush}"/>
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="20,12">
             <Button x:Name="CancelButton" IsCancel="True">
                 <StackPanel Orientation="Horizontal" Spacing="4">

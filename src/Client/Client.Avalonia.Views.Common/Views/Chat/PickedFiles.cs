@@ -5,8 +5,9 @@ using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using ReactiveUI;
+using Client.ViewModels.Sessions.Chat;
 
-namespace Client.ViewModels.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
 public static class PickedFiles
 {

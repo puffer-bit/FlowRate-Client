@@ -60,6 +60,10 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
         get;
         set
         {
+            ChatMessageModel? previous = field;
+            if (ReferenceEquals(previous, value))
+                return;
+
             var result = value.TextContent?.CommandResult;
             if (result != CommandResult?.Result)
             {
@@ -68,43 +72,87 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
                 this.RaisePropertyChanged(nameof(CommandResult));
                 this.RaisePropertyChanged(nameof(HasCommandResult));
                 this.RaisePropertyChanged(nameof(WithCommandResult));
-                this.RaisePropertyChanged(nameof(HasPlainText));
             }
             this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(IsSystem));
-            this.RaisePropertyChanged(nameof(AsSystem));
-            this.RaisePropertyChanged(nameof(SystemEventKind));
-            SystemParts = ChatSystemMessageText.Parts(value, _ => null);
-            this.RaisePropertyChanged(nameof(LocalSentTime));
-            this.RaisePropertyChanged(nameof(IsPinned));
-            this.RaisePropertyChanged(nameof(ShowsPinItem));
-            this.RaisePropertyChanged(nameof(ShowsUnpinItem));
-            this.RaisePropertyChanged(nameof(CanEdit));
-            this.RaisePropertyChanged(nameof(CanReact));
-            this.RaisePropertyChanged(nameof(Reactions));
-            this.RaisePropertyChanged(nameof(ReactionChoices));
-            this.RaisePropertyChanged(nameof(HasReactions));
-            this.RaisePropertyChanged(nameof(WithReactions));
-            this.RaisePropertyChanged(nameof(ReactionDetails));
-            this.RaisePropertyChanged(nameof(CanShowReaders));
-            this.RaisePropertyChanged(nameof(CanDelete));
-            this.RaisePropertyChanged(nameof(CanPin));
-            this.RaisePropertyChanged(nameof(HasText));
-            this.RaisePropertyChanged(nameof(HasPlainText));
-            this.RaisePropertyChanged(nameof(IsMediaEnd));
-            this.RaisePropertyChanged(nameof(IsMediaOnly));
-            this.RaisePropertyChanged(nameof(IsMediaLead));
-            this.RaisePropertyChanged(nameof(IsMentioningMe));
-            // The card is made anew only for another preview: the same one keeps its loaded picture
-            if (_linkPreview != null && _linkPreview.Preview.Id != value.LinkPreview?.Id)
-                _linkPreview = null;
-            this.RaisePropertyChanged(nameof(LinkPreview));
-            this.RaisePropertyChanged(nameof(HasLinkPreview));
-            _appLink = null;
-            _isAppLinkRead = false;
-            this.RaisePropertyChanged(nameof(AppLink));
-            this.RaisePropertyChanged(nameof(HasAppLink));
+
+            // The first model is read by the bindings as they attach; a later one raises only what it changed.
+            // What a message is (system or not, when it was sent) stays with it
+            if (previous == null)
+            {
+                SystemParts = ChatSystemMessageText.Parts(value, _ => null);
+                RefreshReactions();
+                return;
+            }
+
+            bool textChanged = previous.TextContent?.Text != value.TextContent?.Text
+                               || previous.TextContent?.CommandResult != value.TextContent?.CommandResult
+                               || !previous.MentionedUserIds.SequenceEqual(value.MentionedUserIds)
+                               || previous.MentionsEveryone != value.MentionsEveryone
+                               || previous.MentionsHere != value.MentionsHere;
+            bool accessChanged = previous.IsDeleted != value.IsDeleted || previous.IsReadOnly != value.IsReadOnly
+                                 || previous.IsMine != value.IsMine;
+
+            if (textChanged)
+            {
+                this.RaisePropertyChanged(nameof(HasText));
+                this.RaisePropertyChanged(nameof(HasPlainText));
+                this.RaisePropertyChanged(nameof(IsMediaEnd));
+                this.RaisePropertyChanged(nameof(IsMediaOnly));
+                this.RaisePropertyChanged(nameof(IsMediaLead));
+                this.RaisePropertyChanged(nameof(IsMentioningMe));
+            }
+            if (textChanged || accessChanged)
+            {
+                this.RaisePropertyChanged(nameof(CanEdit));
+                _appLink = null;
+                _isAppLinkRead = false;
+                this.RaisePropertyChanged(nameof(AppLink));
+                this.RaisePropertyChanged(nameof(HasAppLink));
+            }
+            if (accessChanged)
+            {
+                this.RaisePropertyChanged(nameof(CanReact));
+                this.RaisePropertyChanged(nameof(CanDelete));
+                this.RaisePropertyChanged(nameof(CanDeleteStored));
+                this.RaisePropertyChanged(nameof(CanCancelSend));
+                this.RaisePropertyChanged(nameof(CanPin));
+                this.RaisePropertyChanged(nameof(CanShowReaders));
+            }
+            if (previous.IsPinned != value.IsPinned)
+            {
+                this.RaisePropertyChanged(nameof(IsPinned));
+                this.RaisePropertyChanged(nameof(ShowsPinItem));
+                this.RaisePropertyChanged(nameof(ShowsUnpinItem));
+            }
+            if (!SameReactions(previous.Reactions, value.Reactions))
+            {
+                RefreshReactions();
+                this.RaisePropertyChanged(nameof(HasReactions));
+                this.RaisePropertyChanged(nameof(WithReactions));
+                this.RaisePropertyChanged(nameof(ReactionChoices));
+            }
+            if (accessChanged || previous.LinkPreview != value.LinkPreview)
+            {
+                // The card is made anew only for another preview: the same one keeps its loaded picture
+                if (_linkPreview != null && (value.IsDeleted || _linkPreview.Preview.Id != value.LinkPreview?.Id))
+                    _linkPreview = null;
+                this.RaisePropertyChanged(nameof(LinkPreview));
+                this.RaisePropertyChanged(nameof(HasLinkPreview));
+            }
         }
+    }
+
+    private static bool SameReactions(List<ChatReaction> previous, List<ChatReaction> current)
+    {
+        if (previous.Count != current.Count)
+            return false;
+        for (int index = 0; index < previous.Count; index++)
+        {
+            if (previous[index].UserId != current[index].UserId || previous[index].Emoji != current[index].Emoji
+                || previous[index].ReactedAt != current[index].ReactedAt)
+                return false;
+        }
+        return true;
     }
 
     private ChatAppLinkVM? _appLink;
@@ -148,6 +196,9 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
         get;
         set
         {
+            // Built anew with every name change: the same parts are no change for the view
+            if (field.SequenceEqual(value))
+                return;
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(SystemText));
         }
@@ -164,6 +215,9 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
         get;
         set
         {
+            // Compared by content: rendered again with the same names, it is no change for the view
+            if (Equals(field, value))
+                return;
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsJumboEmoji));
         }
@@ -364,6 +418,7 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
         this.RaisePropertyChanged(nameof(IsSending));
         this.RaisePropertyChanged(nameof(IsSendFailed));
         this.RaisePropertyChanged(nameof(OutgoingStatusText));
+        this.RaisePropertyChanged(nameof(StatusTooltip));
         this.RaisePropertyChanged(nameof(CanRetrySend));
         this.RaisePropertyChanged(nameof(CanTakeBack));
         this.RaisePropertyChanged(nameof(CanDelete));
@@ -624,38 +679,43 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
 
     private readonly System.Collections.ObjectModel.ObservableCollection<ChatReactionVM> _reactions = [];
 
-    public IReadOnlyList<ChatReactionVM> Reactions
-    {
-        get
-        {
-            var groups = Message.Reactions.GroupBy(reaction => reaction.Emoji).ToArray();
-            var emojis = groups.Select(group => group.Key).ToHashSet();
-            for (var index = _reactions.Count - 1; index >= 0; index--)
-                if (!emojis.Contains(_reactions[index].Emoji))
-                    _reactions.RemoveAt(index);
-            for (var index = 0; index < groups.Length; index++)
-            {
-                var group = groups[index];
-                var count = group.Select(reaction => reaction.UserId).Distinct().Count();
-                var mine = group.Any(reaction => reaction.UserId == _currentUserId);
-                var details = string.Join("\n", DetailsOf(group).Select(detail => $"{detail.Name} — {detail.TimeText}"));
-                var reaction = _reactions.FirstOrDefault(item => item.Emoji == group.Key);
-                if (reaction == null)
-                    _reactions.Insert(index, new ChatReactionVM(group.Key, count, mine, ReactAsync, details));
-                else
-                {
-                    var previous = _reactions.IndexOf(reaction);
-                    if (previous != index)
-                        _reactions.Move(previous, index);
-                    reaction.Update(count, mine, details);
-                }
-            }
-            return _reactions;
-        }
-    }
+    /// <summary>The reactions grouped by emoji, kept by <see cref="RefreshReactions"/>.</summary>
+    public IReadOnlyList<ChatReactionVM> Reactions => _reactions;
+
+    private IReadOnlyList<ChatReactionDetailVM>? _reactionDetails;
 
     /// <summary>Every reaction with who set it and when, the earliest first.</summary>
-    public IReadOnlyList<ChatReactionDetailVM> ReactionDetails => DetailsOf(Message.Reactions);
+    public IReadOnlyList<ChatReactionDetailVM> ReactionDetails => _reactionDetails ??= DetailsOf(Message.Reactions);
+
+    // The groups are updated in place, so the view keeps the reactions that stay
+    private void RefreshReactions()
+    {
+        var groups = Message.Reactions.GroupBy(reaction => reaction.Emoji).ToArray();
+        var emojis = groups.Select(group => group.Key).ToHashSet();
+        for (var index = _reactions.Count - 1; index >= 0; index--)
+            if (!emojis.Contains(_reactions[index].Emoji))
+                _reactions.RemoveAt(index);
+        for (var index = 0; index < groups.Length; index++)
+        {
+            var group = groups[index];
+            var count = group.Select(reaction => reaction.UserId).Distinct().Count();
+            var mine = group.Any(reaction => reaction.UserId == _currentUserId);
+            var details = string.Join("\n", DetailsOf(group).Select(detail => $"{detail.Name} — {detail.TimeText}"));
+            var reaction = _reactions.FirstOrDefault(item => item.Emoji == group.Key);
+            if (reaction == null)
+                _reactions.Insert(index, new ChatReactionVM(group.Key, count, mine, ReactAsync, details));
+            else
+            {
+                var previous = _reactions.IndexOf(reaction);
+                if (previous != index)
+                    _reactions.Move(previous, index);
+                reaction.Update(count, mine, details);
+            }
+        }
+
+        _reactionDetails = null;
+        this.RaisePropertyChanged(nameof(ReactionDetails));
+    }
 
     private List<ChatReactionDetailVM> DetailsOf(IEnumerable<ChatReaction> reactions) => reactions
         .OrderBy(reaction => reaction.ReactedAt ?? DateTimeOffset.MinValue)
@@ -670,17 +730,21 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
     private ChatSenderDirectory? _senders;
 
     /// <summary>
-    /// Names of the users who reacted, from the chat's directory, which also gives their avatars; called again
-    /// when they change.
+    /// Names of the users who reacted, from the chat's directory, which also gives their avatars and statuses;
+    /// called again when they change.
     /// </summary>
-    public void ApplyUserNames(Func<int, string> nameOf, ChatSenderDirectory? senders = null)
+    /// <param name="changedUserIds">The users that changed; null when any of them may have.</param>
+    public void ApplyUserNames(Func<int, string> nameOf, ChatSenderDirectory? senders = null,
+        IReadOnlyCollection<int>? changedUserIds = null)
     {
+        bool isFirst = _nameOf == null;
         _nameOf = nameOf;
         _senders = senders;
         if (Message.Reactions.Count == 0)
             return;
-        this.RaisePropertyChanged(nameof(Reactions));
-        this.RaisePropertyChanged(nameof(ReactionDetails));
+        if (isFirst || changedUserIds == null
+            || Message.Reactions.Any(reaction => changedUserIds.Contains(reaction.UserId)))
+            RefreshReactions();
     }
 
     // ----- Read receipts: own messages of direct chats and groups -----
@@ -698,6 +762,7 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
             this.RaisePropertyChanged(nameof(IsDelivered));
             this.RaisePropertyChanged(nameof(IsRead));
             this.RaisePropertyChanged(nameof(DeliveryTooltip));
+            this.RaisePropertyChanged(nameof(StatusTooltip));
         }
     }
 
@@ -717,6 +782,9 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
         _ => ""
     };
 
+    /// <summary>What the mark next to an own message means: how it goes while on its way, then its receipt.</summary>
+    public string? StatusTooltip => IsOutgoing ? OutgoingStatusText : HasDeliveryStatus ? DeliveryTooltip : null;
+
     /// <summary>Creates the readers list of this message; null where the user may not see one.</summary>
     public Func<ChatMessageReadersVM>? CreateReaders { get; init; }
 
@@ -732,7 +800,11 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
             if (_readers == null && CanShowReaders)
             {
                 _readers = CreateReaders!();
-                _readers.ReadersChanged += () => this.RaisePropertyChanged(nameof(DeliveryTooltip));
+                _readers.ReadersChanged += () =>
+                {
+                    this.RaisePropertyChanged(nameof(DeliveryTooltip));
+                    this.RaisePropertyChanged(nameof(StatusTooltip));
+                };
                 _ = _readers.LoadAsync();
             }
             return _readers;

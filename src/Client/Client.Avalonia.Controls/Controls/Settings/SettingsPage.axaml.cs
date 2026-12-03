@@ -51,8 +51,8 @@ public class SettingsPage : ItemsControl
     // Cleared to fold and unfold at once, when the result has to be there straight away
     private bool _isAnimated = true;
 
-    // The slide to a section that is under way
-    private DispatcherTimer? _slide;
+    // Counts the slides to a section: a step of one that has been followed by another does nothing
+    private int _slide;
 
     public static string? GetSearchKey(Control control) => control.GetValue(SearchKeyProperty);
 
@@ -126,16 +126,16 @@ public class SettingsPage : ItemsControl
     }
 
     // Slides the page so that the given place of its content is at the top, or as near as the end of
-    // the page lets it. The offset is set at every step, so it stays where the slide has ended
+    // the page lets it. One step a frame, as the screen draws them: a timer of its own would now and
+    // then move twice in a frame or skip one, and the slide would jerk
     private void SlideTo(ScrollViewer scroller, double y)
     {
-        _slide?.Stop();
-        _slide = null;
+        var slide = ++_slide;
 
         var from = scroller.Offset.Y;
         var to = Math.Clamp(y, 0, Math.Max(0, scroller.Extent.Height - scroller.Viewport.Height));
 
-        if (!Motion.IsEnabled || Math.Abs(to - from) < 1)
+        if (!Motion.IsEnabled || Math.Abs(to - from) < 1 || TopLevel.GetTopLevel(this) is not { } topLevel)
         {
             scroller.Offset = scroller.Offset.WithY(to);
             return;
@@ -145,20 +145,20 @@ public class SettingsPage : ItemsControl
         var easing = Motion.Ease(MotionEase.Standard);
         var clock = Stopwatch.StartNew();
 
-        var slide = _slide = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
-        slide.Tick += (_, _) =>
+        topLevel.RequestAnimationFrame(Step);
+
+        void Step(TimeSpan _)
         {
+            if (slide != _slide)
+                return;
+
+            // The offset is set at every step, so it stays where the slide has ended
             var progress = Math.Min(1, clock.Elapsed / duration);
             scroller.Offset = scroller.Offset.WithY(from + (to - from) * easing.Ease(progress));
 
             if (progress < 1)
-                return;
-
-            slide.Stop();
-            if (ReferenceEquals(_slide, slide))
-                _slide = null;
-        };
-        slide.Start();
+                topLevel.RequestAnimationFrame(Step);
+        }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

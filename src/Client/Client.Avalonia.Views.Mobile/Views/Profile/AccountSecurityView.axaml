@@ -8,7 +8,7 @@
              xmlns:profileVm="clr-namespace:Client.ViewModels.Profile;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Mobile.Views.Profile.AccountSecurityView"
              x:DataType="profileVm:AccountSecurityVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- The title over a card -->
@@ -53,7 +53,7 @@
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.row:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
 
@@ -81,10 +81,10 @@
         <Style Selector="TextBlock.rowAction">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.accent">
-            <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.danger">
             <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
@@ -129,7 +129,7 @@
                        Text="{l:Text accountSecurity.title}"/>
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
             <Panel Margin="16,16,16,28">
@@ -193,7 +193,7 @@
                                                 <Button Grid.Column="2" Classes="borderless" VerticalAlignment="Center"
                                                         MinHeight="40" Padding="10,0" Margin="0,0,-8,0"
                                                         IsVisible="{Binding IsOther}"
-                                                        Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext).EndSessionCommand}"
+                                                        Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.EndSessionCommand}"
                                                         CommandParameter="{Binding}">
                                                     <TextBlock Classes="danger" FontWeight="SemiBold"
                                                                Text="{l:Text accountSecurity.sessions.endConfirm}"/>
@@ -325,7 +325,7 @@
                                             <Button Grid.Column="1" Classes="borderless" Width="44" Height="44" CornerRadius="22"
                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                     AutomationProperties.Name="{l:Text common.delete}"
-                                                    Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext).DeletePasskeyCommand}"
+                                                    Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.DeletePasskeyCommand}"
                                                     CommandParameter="{Binding}">
                                                 <Image Width="20" Height="20" Source="{StaticResource TrashIcon}" Opacity="0.8"/>
                                             </Button>
@@ -466,12 +466,12 @@
                         <TextBlock TextWrapping="Wrap" Text="{l:Text accountSecurity.codes.setup}"/>
                         <!-- Scanned by the authenticator app; the key below is for typing it in by hand -->
                         <images:QrCode Width="240" Height="240" Margin="0,6" HorizontalAlignment="Center"
-                                       Text="{Binding Setup.Uri, FallbackValue={x:Null}}"/>
+                                       Text="{Binding Setup?.Uri, FallbackValue={x:Null}}"/>
                         <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.secret}"/>
                         <SelectableTextBlock FontFamily="monospace" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
-                                             Text="{Binding Setup.Secret, FallbackValue=''}"/>
+                                             Text="{Binding Setup?.Secret, FallbackValue=''}"/>
                         <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.uri}"/>
-                        <SelectableTextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Setup.Uri, FallbackValue=''}"/>
+                        <SelectableTextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Setup?.Uri, FallbackValue=''}"/>
                         <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.firstCode}"/>
                         <TextBox Text="{Binding SetupCode}" MaxLength="12" PlaceholderText="000000"
                                  TextInputOptions.ContentType="Digits"/>

@@ -9,20 +9,14 @@
              x:Class="Client.Views.Sessions.List.PokeCard">
 
     <!-- Poking a peer, laid out as going away from the keyboard is: who, an optional message and the send -->
-    <UserControl.Styles>
-        <Style Selector="TextBlock.pokeCaption">
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
 
     <StackPanel Width="300" Margin="10" Spacing="14">
 
         <!-- Who is poked -->
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Panel Width="44" Height="44" VerticalAlignment="Top">
-                <Ellipse Fill="{DynamicResource ButtonMainBrush}" Opacity="0.18"/>
-                <Ellipse Stroke="{DynamicResource ButtonMainBrush}" StrokeThickness="1.5" Opacity="0.6"/>
+                <Ellipse Fill="{DynamicResource AccentBrush}" Opacity="0.18"/>
+                <Ellipse Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Opacity="0.6"/>
                 <Image Width="24" Height="24" Source="{StaticResource PokeIcon}"/>
             </Panel>
             <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">

@@ -53,50 +53,50 @@
 
         <StackPanel Spacing="2" IsVisible="{Binding SelfSession, Converter={x:Static ObjectConverters.IsNotNull}}">
             <menus:MenuItemButton Icon="{StaticResource CrossedMicrophoneIcon}" Content="{l:Text call.microphoneOff}"
-                                  Command="{Binding SelfSession.ToggleMicrophoneCommand}"
-                                  IsVisible="{Binding SelfSession.IsMicrophoneOn}"/>
+                                  Command="{Binding SelfSession?.ToggleMicrophoneCommand}"
+                                  IsVisible="{Binding SelfSession?.IsMicrophoneOn, TargetNullValue=False}"/>
             <menus:MenuItemButton Icon="{StaticResource MicrophoneIcon}" Content="{l:Text call.microphoneOn}"
-                                  Command="{Binding SelfSession.ToggleMicrophoneCommand}"
-                                  IsVisible="{Binding !SelfSession.IsMicrophoneOn}"/>
+                                  Command="{Binding SelfSession?.ToggleMicrophoneCommand}"
+                                  IsVisible="{Binding !SelfSession?.IsMicrophoneOn, TargetNullValue=False}"/>
             <menus:MenuItemButton Icon="{StaticResource CrossedHeadphonesIcon}" Content="{l:Text peer.muteSound}"
-                                  Command="{Binding SelfSession.ToggleSoundCommand}"
-                                  IsVisible="{Binding SelfSession.IsSoundOn}"/>
+                                  Command="{Binding SelfSession?.ToggleSoundCommand}"
+                                  IsVisible="{Binding SelfSession?.IsSoundOn, TargetNullValue=False}"/>
             <menus:MenuItemButton Icon="{StaticResource HeadphonesIcon}" Content="{l:Text peer.unmuteSound}"
-                                  Command="{Binding SelfSession.ToggleSoundCommand}"
-                                  IsVisible="{Binding !SelfSession.IsSoundOn}"/>
+                                  Command="{Binding SelfSession?.ToggleSoundCommand}"
+                                  IsVisible="{Binding !SelfSession?.IsSoundOn, TargetNullValue=False}"/>
             <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
                                   menus:FlyoutMenu.CloseOnClick="True"
-                                  Command="{Binding SelfSession.ToggleCameraCommand}"
-                                  IsVisible="{Binding !SelfSession.IsCameraOn}" IsEnabled="{Binding SelfSession.CanUseCamera}"/>
+                                  Command="{Binding SelfSession?.ToggleCameraCommand}"
+                                  IsVisible="{Binding !SelfSession?.IsCameraOn, TargetNullValue=False}" IsEnabled="{Binding SelfSession?.CanUseCamera, TargetNullValue=False}"/>
             <menus:MenuItemButton Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
                                   menus:FlyoutMenu.CloseOnClick="True"
-                                  Command="{Binding SelfSession.ToggleCameraCommand}"
-                                  IsVisible="{Binding SelfSession.IsCameraOn}"/>
+                                  Command="{Binding SelfSession?.ToggleCameraCommand}"
+                                  IsVisible="{Binding SelfSession?.IsCameraOn, TargetNullValue=False}"/>
             <menus:MenuItemButton Icon="{StaticResource AfkIcon}" Content="{l:Text hybrid.afk.go}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Click="OnAfkClick"
-                                  IsVisible="{Binding !SelfSession.IsAfk}"/>
+                                  IsVisible="{Binding !SelfSession?.IsAfk, TargetNullValue=False}"/>
             <menus:MenuItemButton Icon="{StaticResource AfkIcon}" Content="{l:Text hybrid.afk.back}"
                                   menus:FlyoutMenu.CloseOnClick="True"
-                                  Command="{Binding SelfSession.ToggleAfkCommand}"
-                                  IsVisible="{Binding SelfSession.IsAfk}"/>
+                                  Command="{Binding SelfSession?.ToggleAfkCommand}"
+                                  IsVisible="{Binding SelfSession?.IsAfk, TargetNullValue=False}"/>
             <menus:MenuItemButton Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.start}"
                                   menus:FlyoutMenu.CloseOnClick="True"
-                                  Command="{Binding SelfSession.ToggleScreenShareCommand}"
-                                  IsVisible="{Binding !SelfSession.IsScreenShareOn}"/>
+                                  Command="{Binding SelfSession?.ToggleScreenShareCommand}"
+                                  IsVisible="{Binding !SelfSession?.IsScreenShareOn, TargetNullValue=False}"/>
             <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text hybrid.screen.change}"
                                   menus:FlyoutMenu.CloseOnClick="True"
-                                  Command="{Binding SelfSession.ChangeScreenShareCommand}"
-                                  IsVisible="{Binding SelfSession.IsScreenShareOn}"/>
+                                  Command="{Binding SelfSession?.ChangeScreenShareCommand}"
+                                  IsVisible="{Binding SelfSession?.IsScreenShareOn, TargetNullValue=False}"/>
             <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
                                   menus:FlyoutMenu.CloseOnClick="True"
-                                  Command="{Binding SelfSession.ToggleScreenShareCommand}"
-                                  IsVisible="{Binding SelfSession.IsScreenShareOn}"/>
+                                  Command="{Binding SelfSession?.ToggleScreenShareCommand}"
+                                  IsVisible="{Binding SelfSession?.IsScreenShareOn, TargetNullValue=False}"/>
             <menus:MenuItemButton Content="{l:Text hybrid.stats.open}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Click="OnSelfStatsClick">
                 <menus:MenuItemButton.IconContent>
-                    <indicators:SignalIndicator Level="{Binding SelfSession.Stats.SignalLevel, FallbackValue=0}"/>
+                    <indicators:SignalIndicator Level="{Binding SelfSession?.Stats.SignalLevel, FallbackValue=0, TargetNullValue=0}"/>
                 </menus:MenuItemButton.IconContent>
             </menus:MenuItemButton>
             <Separator/>
@@ -125,7 +125,7 @@
                                       menus:FlyoutMenu.CloseOnClick="True"
                                       Click="OnStatsClick">
                     <menus:MenuItemButton.IconContent>
-                        <indicators:SignalIndicator Level="{Binding ConnectionStats.SignalLevel, FallbackValue=0}"/>
+                        <indicators:SignalIndicator Level="{Binding ConnectionStats?.SignalLevel, FallbackValue=0, TargetNullValue=0}"/>
                     </menus:MenuItemButton.IconContent>
                 </menus:MenuItemButton>
 

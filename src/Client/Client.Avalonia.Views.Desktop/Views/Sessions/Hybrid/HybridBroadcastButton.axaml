@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:vm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
@@ -25,7 +26,7 @@
         <Button Grid.Column="0" Classes="broadcast hybridAction barAction" Classes.sharing="{Binding IsBroadcastOn}"
                 Command="{Binding ToggleBroadcastCommand}"
                 ToolTip.Tip="{l:Text broadcast.toggle}" AutomationProperties.Name="{l:Text broadcast.toggle}">
-            <Image Classes="broadcastIcon" Source="{Binding BroadcastIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+            <Image Classes="broadcastIcon" anim:IconSwap.Animate="True" Source="{Binding BroadcastIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
         </Button>
         <Button Grid.Column="1" Classes="broadcast arrow hybridAction barAction" ToolTip.Tip="{l:Text broadcast.choose}"
                 AutomationProperties.Name="{l:Text broadcast.choose}">

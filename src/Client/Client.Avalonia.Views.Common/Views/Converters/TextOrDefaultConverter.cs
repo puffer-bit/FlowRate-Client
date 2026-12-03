@@ -3,7 +3,7 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using Client.Avalonia.Localization;
 
-namespace Client.Services;
+namespace Client.Views.Shared.Converters;
 
 /// <summary>
 /// Shows a text of the string table in place of a missing value: the converter parameter is its key.

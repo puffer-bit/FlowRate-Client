@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style Selector="Button.save">
-        <Setter Property="Background" Value="{DynamicResource ColorSaveBase}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorSave}"/>
         <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="10 6"/>
     </Style>
@@ -13,7 +13,7 @@
     </Style>
 
     <Style Selector="Button.save:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource ColorSaveHovered}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorSaveHover}"/>
     </Style>
 
     <Style Selector="Button.save:pressed /template/ ContentPresenter">
@@ -22,7 +22,7 @@
 
     <Style Selector="Button.save:disabled /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource ColorSaveDisabled}"/>
-        <Setter Property="Foreground" Value="{DynamicResource OverlayLightBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource OverlayStrongBrush}"/>
         <Setter Property="Opacity" Value="0.6"/>
     </Style>
 </Styles>

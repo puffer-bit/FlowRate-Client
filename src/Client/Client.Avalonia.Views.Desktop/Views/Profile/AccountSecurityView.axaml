@@ -13,7 +13,7 @@
              mc:Ignorable="d" d:DesignWidth="480" d:DesignHeight="420"
              x:Class="Client.Views.Profile.AccountSecurityView"
              x:DataType="profileVm:AccountSecurityVM"
-             Background="{DynamicResource GeneralBrush}"
+             Background="{DynamicResource BackgroundBrush}"
              MaxWidth="560"
              HorizontalAlignment="Stretch">
 
@@ -58,7 +58,7 @@
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.row:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
 
@@ -74,7 +74,7 @@
         </Style>
         <Style Selector="Ellipse.kind-tint">
             <Setter Property="Opacity" Value="0.16"/>
-            <Setter Property="Fill" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Ellipse.kind-tint.success">
             <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
@@ -99,10 +99,10 @@
         <Style Selector="TextBlock.rowAction">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.accent">
-            <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.danger">
             <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
@@ -186,7 +186,7 @@
                                                 <Button Grid.Column="2" Classes="borderless" VerticalAlignment="Center"
                                                         MinHeight="32" Padding="10,0" Margin="0,0,-6,0"
                                                         IsVisible="{Binding IsOther}"
-                                                        Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext).EndSessionCommand}"
+                                                        Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.EndSessionCommand}"
                                                         CommandParameter="{Binding}">
                                                     <TextBlock Classes="danger" FontWeight="SemiBold"
                                                                Text="{l:Text accountSecurity.sessions.endConfirm}"/>
@@ -318,7 +318,7 @@
                                             <Button Grid.Column="1" Classes="borderless" Width="32" Height="32" CornerRadius="16"
                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                     AutomationProperties.Name="{l:Text common.delete}"
-                                                    Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext).DeletePasskeyCommand}"
+                                                    Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.DeletePasskeyCommand}"
                                                     CommandParameter="{Binding}">
                                                 <Image Width="16" Height="16" Source="{StaticResource TrashIcon}" Opacity="0.8"/>
                                             </Button>
@@ -437,12 +437,12 @@
                     <TextBlock TextWrapping="Wrap" Text="{l:Text accountSecurity.codes.setup}"/>
                     <!-- Scanned by the authenticator app; the key below is for typing it in by hand -->
                     <images:QrCode Width="200" Height="200" Margin="0,6" HorizontalAlignment="Center"
-                                   Text="{Binding Setup.Uri, FallbackValue={x:Null}}"/>
+                                   Text="{Binding Setup?.Uri, FallbackValue={x:Null}}"/>
                     <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.secret}"/>
                     <SelectableTextBlock FontFamily="monospace" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
-                                         Text="{Binding Setup.Secret, FallbackValue=''}"/>
+                                         Text="{Binding Setup?.Secret, FallbackValue=''}"/>
                     <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.uri}"/>
-                    <SelectableTextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Setup.Uri, FallbackValue=''}"/>
+                    <SelectableTextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Setup?.Uri, FallbackValue=''}"/>
                     <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.firstCode}"/>
                     <TextBox Text="{Binding SetupCode}" MaxLength="12" PlaceholderText="000000"/>
                 </StackPanel>

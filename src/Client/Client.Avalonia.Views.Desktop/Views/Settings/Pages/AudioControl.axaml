@@ -81,7 +81,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.inputLevel" ContentPlacement="Below">
                 <StackPanel Spacing="10">
-                    <Border Background="{DynamicResource BackgroundGeneralBrush}" CornerRadius="{StaticResource SurfaceCornerRadius}" Padding="14">
+                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{StaticResource SurfaceCornerRadius}" Padding="14">
                         <StackPanel Spacing="12">
                             <StackPanel IsVisible="{Binding !IsTestRunning}" Spacing="4">
                                 <TextBlock FontWeight="Medium" TextWrapping="Wrap"
@@ -238,9 +238,15 @@
                 <ToggleButton Name="SoundListToggle" Classes="expander"
                               IsCheckedChanged="OnSoundListToggled"/>
             </ui:SettingsRow>
-            <!-- Folded and unfolded by the arrow of the row above; the page remembers which it was -->
-            <ui:SettingsRow Name="SoundListRow" ContentPlacement="Below"
-                            IsExpanded="{Binding AreSoundsEnabled}">
+            <!-- Folded and unfolded by the arrow of the row above, which the page remembers, and folded
+                 with the rows above while the sounds are off -->
+            <ui:SettingsRow ContentPlacement="Below">
+                <ui:SettingsRow.IsExpanded>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="AreSoundsEnabled"/>
+                        <Binding ElementName="SoundListToggle" Path="IsChecked"/>
+                    </MultiBinding>
+                </ui:SettingsRow.IsExpanded>
                 <ItemsControl ItemsSource="{Binding Sounds}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="pagesVm:SoundItemVM">

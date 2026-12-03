@@ -10,6 +10,7 @@
              xmlns:pagesVm="clr-namespace:Client.ViewModels.Settings.Pages;assembly=Client.Avalonia.ViewModels"
              xmlns:settingsVm="clr-namespace:Client.ViewModels.Settings;assembly=Client.Avalonia.ViewModels"
              xmlns:services="clr-namespace:Client.Services;assembly=Client.Avalonia.ViewModels"
+             xmlns:viewConverters="clr-namespace:Client.Views.Shared.Converters;assembly=Client.Avalonia.Views.Common"
              xmlns:models="clr-namespace:Client.Core.Settings;assembly=Client.Core"
              xmlns:controls="clr-namespace:Client.Avalonia.Controls;assembly=Client.Avalonia.Controls"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
@@ -18,7 +19,7 @@
              xmlns:views="clr-namespace:Client.Mobile.Views.Settings.Components"
              xmlns:media="clr-namespace:Client.Mobile.Views.Common.Media"
              x:Class="Client.Mobile.Views.Settings.SettingsView"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Resources>
         <converters:MaskedIdentityConverter x:Key="MaskedIdentityConverter"/>
@@ -51,7 +52,7 @@
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="40"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Background" Value="{DynamicResource DarkBackgroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
         <Style Selector="Border.category-icon > Image">
@@ -207,7 +208,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         </Style>
         <Style Selector="Border.releaseCard.expanded.latest">
-            <Setter Property="BorderBrush" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Ellipse.releaseDot">
             <Setter Property="Fill" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
@@ -227,11 +228,11 @@
             <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
         <Style Selector="Ellipse.releaseDot.latest">
-            <Setter Property="Fill" Value="{DynamicResource ButtonMainBrush}"/>
-            <Setter Property="Stroke" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="Border.latestBadge">
-            <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="CornerRadius" Value="5"/>
             <Setter Property="Padding" Value="6,1"/>
         </Style>
@@ -308,7 +309,7 @@
             </Panel>
         </Grid>
 
-        <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <!-- ====== The list of categories ====== -->
         <ScrollViewer Grid.Row="2" x:Name="Categories" HorizontalScrollBarVisibility="Disabled">
@@ -926,7 +927,7 @@
 
                                 <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                     <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                               Text="{Binding Name, Converter={x:Static services:TextOrDefaultConverter.Instance}, ConverterParameter=settings.accounting.unnamedServer}"/>
+                                               Text="{Binding Name, Converter={x:Static viewConverters:TextOrDefaultConverter.Instance}, ConverterParameter=settings.accounting.unnamedServer}"/>
                                     <TextBlock Classes="detail label" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
                                         <TextBlock.Text>
                                             <MultiBinding StringFormat="{}{0}:{1}">
@@ -938,7 +939,7 @@
                                 </StackPanel>
 
                                 <Button Grid.Row="0" Grid.Column="2" Classes="borderless forget"
-                                        Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext).DeleteCoordinatorCommand}"
+                                        Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.DeleteCoordinatorCommand}"
                                         CommandParameter="{Binding}">
                                     <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
                                 </Button>
@@ -1038,7 +1039,7 @@
                                 </StackPanel>
 
                                 <Button Grid.Row="0" Grid.Column="2" Classes="borderless forget"
-                                        Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext).ForgetCertificateCommand}"
+                                        Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.ForgetCertificateCommand}"
                                         CommandParameter="{Binding}">
                                     <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
                                 </Button>
@@ -1142,7 +1143,7 @@
 
             <controls:SettingsHeader services:SettingText.Section="about.releaseNotes"/>
             <StackPanel ui:SettingsPage.SearchKey="about.releaseNotes" Spacing="10"
-                        DataContext="{Binding #AboutPage.((pagesVm:AboutControlVM)DataContext).ReleaseHistory}" x:DataType="pagesVm:ReleaseHistoryVM">
+                        DataContext="{Binding #AboutPage.((pagesVm:AboutControlVM)DataContext)?.ReleaseHistory}" x:DataType="pagesVm:ReleaseHistoryVM">
                 <TextBlock Text="{l:Text settings.about.releaseNotes.description}"
                            TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
@@ -1172,7 +1173,7 @@
                                         <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
                                     </Style>
                                     <Style Selector="^:selected /template/ Border#ChannelBorder">
-                                        <Setter Property="Background" Value="{DynamicResource ButtonMainBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                                         <Setter Property="TextElement.Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
                                     </Style>
                                     <Style Selector="^:focus-visible /template/ Border#ChannelBorder">

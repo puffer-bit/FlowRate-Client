@@ -121,7 +121,11 @@ public sealed class TasksVM : ReactiveObject
         // Tests see a row gone at once
         _leave = now == null ? LeaveDuration : TimeSpan.Zero;
         if (now == null)
-            _timer = new DispatcherTimer(RefreshInterval, DispatcherPriority.Background, (_, _) => Tick());
+        {
+            // Started by the first task
+            _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = RefreshInterval };
+            _timer.Tick += (_, _) => Tick();
+        }
 
         // Lives as long as the application, as the tracker does
         tracker.Started += task => OnUiThread(() => Add(task));

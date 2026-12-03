@@ -10,7 +10,7 @@
              xmlns:images="clr-namespace:Client.Avalonia.Controls.Images;assembly=Client.Avalonia.Controls"
              x:Class="Client.Mobile.Views.Connections.ConnectView"
              x:DataType="connectVm:ConnectWindowVM"
-             Background="{DynamicResource GeneralBrush}">
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
         <!-- Fields tall enough for a finger; the desktop form keeps its own height -->
@@ -35,7 +35,7 @@
                 <TextBlock Classes="hint" Text="{l:Text connect.subtitle}"/>
             </StackPanel>
 
-            <Border Grid.Row="1" Background="{DynamicResource DarkBackgroundBrush}"/>
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
             <StackPanel Grid.Row="2" Margin="20,20" Spacing="20">
 
@@ -181,7 +181,7 @@
                     <TextBlock Classes="fieldLabel" HorizontalAlignment="Center" Text="{l:Text connect.link.title}"/>
                     <images:QrCode Width="220" Height="220" HorizontalAlignment="Center" Text="{Binding DeviceLinkQrText}"/>
                     <SelectableTextBlock HorizontalAlignment="Center" FontSize="28" FontWeight="SemiBold"
-                                         Text="{Binding DeviceLinkCode.Code}"/>
+                                         Text="{Binding DeviceLinkCode?.Code}"/>
                     <TextBlock Classes="hint" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Text connect.link.hint}"/>
                     <Button HorizontalAlignment="Center" MinHeight="44" Command="{Binding CancelDeviceLinkCommand}"
                             Content="{l:Text common.cancel}"/>

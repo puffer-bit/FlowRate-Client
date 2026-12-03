@@ -19,7 +19,8 @@ public sealed class ChatVideoPlayback : IDisposable
     private readonly VideoFramePump _pump;
     private bool _disposed;
 
-    // A position to go to once the stream knows its duration, for a pipeline rebuilt mid-playback
+    // A position to go to once the stream knows its duration, for a pipeline rebuilt mid-playback. Until then
+    // the pipeline is paused and its frames, of the start of the video, are not shown.
     private double _pendingSeek;
 
     /// <summary>
@@ -66,8 +67,13 @@ public sealed class ChatVideoPlayback : IDisposable
         _pipeline.SetProperty("video-sink", output);
         // The pump owns the sink wrapper until it stops.
         var sink = output.GetByName("frames")!;
+        _pendingSeek = startAt;
         _pump = new VideoFramePump(sink, DeliversYuv ? VideoOutputKind.MemoryYuv : VideoOutputKind.Memory, "chat_video",
-            onFrame, exception => Interlocked.Exchange(ref _frameError, exception));
+            frame =>
+            {
+                if (Volatile.Read(ref _pendingSeek) <= 0)
+                    onFrame(frame);
+            }, exception => Interlocked.Exchange(ref _frameError, exception));
         _bus = _pipeline.GetBus();
         try
         {
@@ -85,7 +91,6 @@ public sealed class ChatVideoPlayback : IDisposable
             else
                 _pipeline.SetProperty("uri", new System.Uri(Path.GetFullPath(path!)).AbsoluteUri);
             SetVolume(volume);
-            _pendingSeek = startAt;
             Position = startAt;
             SetPlaying(play);
         }
@@ -110,13 +115,20 @@ public sealed class ChatVideoPlayback : IDisposable
             Seek(0);
             HasEnded = false;
         }
-        if (_pipeline.SetState(playing ? State.Playing : State.Paused) == StateChangeReturn.Failure)
+        if (_pipeline.SetState(playing && _pendingSeek <= 0 ? State.Playing : State.Paused) == StateChangeReturn.Failure)
             throw new InvalidOperationException("Video pipeline could not change state.");
         IsPlaying = playing;
     }
 
     public void Seek(double seconds)
     {
+        if (_pendingSeek > 0)
+        {
+            // Not there yet: goes to the newer position instead
+            Volatile.Write(ref _pendingSeek, Math.Max(seconds, 0.001));
+            Position = Math.Max(seconds, 0);
+            return;
+        }
         seconds = Math.Clamp(seconds, 0, Duration);
         // A read waiting for bytes elsewhere would hold the seek until they arrive
         _streaming?.InterruptReads();
@@ -143,11 +155,14 @@ public sealed class ChatVideoPlayback : IDisposable
         }
         if (_pipeline.QueryDuration(Format.Time, out var duration) && duration > 0)
             Duration = duration / 1_000_000_000d;
-        if (_pendingSeek > 0 && Duration > 0)
+        if (_pendingSeek > 0 && Duration > 0 &&
+            _pipeline.GetState(out _, out _, new ClockTime(0)) == StateChangeReturn.Success)
         {
             var target = _pendingSeek;
-            _pendingSeek = 0;
+            Volatile.Write(ref _pendingSeek, 0);
             Seek(target);
+            if (IsPlaying)
+                SetPlaying(true);
             return;
         }
         if (_pendingSeek > 0)

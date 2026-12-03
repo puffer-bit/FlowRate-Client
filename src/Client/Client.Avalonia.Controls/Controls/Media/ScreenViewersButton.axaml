@@ -51,8 +51,8 @@
                     <DataTemplate x:DataType="media:ScreenViewerItem">
                         <Border Width="28" Height="28" CornerRadius="14" BorderThickness="2"
                                 anim:Presence.Appear="None" anim:Presence.Leave="None"
-                                BorderBrush="{DynamicResource GeneralBrush}"
-                                Background="{DynamicResource GeneralBrush}">
+                                BorderBrush="{DynamicResource BackgroundBrush}"
+                                Background="{DynamicResource BackgroundBrush}">
                             <avatars:UserAvatar Width="24" Height="24"
                                                 UserName="{Binding Username}" AvatarUrl="{Binding AvatarUrl}"/>
                         </Border>

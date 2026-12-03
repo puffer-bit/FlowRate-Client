@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Application.Ports;
@@ -463,15 +464,24 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         _ => Strings.Get("settings.audio.test.unexpected")
     };
 
+    // The latest level the tester has reported, and whether a post to show it is still pending.
+    // The tester reports far more often than the meter is drawn: the levels in between are dropped
+    // rather than queued one post each on the UI thread
+    private double _reportedLevel;
+    private int _isLevelPosted;
+
     private void OnInputLevelChanged(double level)
     {
+        Interlocked.Exchange(ref _reportedLevel, level);
+        if (Interlocked.Exchange(ref _isLevelPosted, 1) == 1)
+            return;
+
         Dispatcher.UIThread.Post(() =>
         {
-            if (!IsTestRunning)
-                return;
-
-            InputLevel = level;
-        });
+            Interlocked.Exchange(ref _isLevelPosted, 0);
+            if (IsTestRunning)
+                InputLevel = Interlocked.CompareExchange(ref _reportedLevel, 0, 0);
+        }, DispatcherPriority.Render);
     }
 
     private void OnTestGateChanged(bool isOpen)
@@ -516,10 +526,13 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         Apply(settings);
         RefreshSoundPacks();
 
-        // The first call starts the device monitor, which may take a while to reach the sound server
-        var devices = IsMediaEnabled ? await Task.Run(_audioService.GetInputDevices) : [];
-        RebuildInputDevices(devices);
-        RebuildOutputDevices(IsMediaEnabled ? await Task.Run(_audioService.GetOutputDevices) : []);
+        // The first call starts the device monitor, which may take a while to reach the sound server;
+        // the second one reads what it has found. Both in one trip off the UI thread
+        var (inputs, outputs) = IsMediaEnabled
+            ? await Task.Run(() => (_audioService.GetInputDevices(), _audioService.GetOutputDevices()))
+            : ([], []);
+        RebuildInputDevices(inputs);
+        RebuildOutputDevices(outputs);
 
         _isUpdating = false;
     }
@@ -562,44 +575,8 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         });
     }
 
-    private void RebuildInputDevices(IReadOnlyList<AudioDeviceInfo> devices)
-    {
-        var defaultDevice = devices.FirstOrDefault(d => d.IsDefault);
-
-        InputDevices.Clear();
-
-        var systemDefault = new AudioInputDeviceItem(null,
-            defaultDevice == null
-                ? Strings.Get("settings.audio.device.systemDefault")
-                : Strings.Format("settings.audio.device.systemDefaultNamed", ("device", defaultDevice.Name)), true);
-        InputDevices.Add(systemDefault);
-
-        foreach (var device in devices)
-        {
-            InputDevices.Add(new AudioInputDeviceItem(device, device.Name, true));
-        }
-
-        if (_savedInputDevice == null)
-        {
-            SelectedInputDevice = systemDefault;
-            return;
-        }
-
-        var (savedId, savedName) = _savedInputDevice.Value;
-        var selected = InputDevices.FirstOrDefault(i => i.Device?.Id == savedId)
-                       ?? InputDevices.FirstOrDefault(i => i.Device?.Name == savedName);
-
-        if (selected == null)
-        {
-            // Keep the choice visible while the device is unplugged instead of silently switching
-            // to another one
-            selected = new AudioInputDeviceItem(new AudioDeviceInfo(savedId, savedName, false),
-                Strings.Format("settings.audio.device.disconnected", ("device", savedName)), false);
-            InputDevices.Add(selected);
-        }
-
-        SelectedInputDevice = selected;
-    }
+    private void RebuildInputDevices(IReadOnlyList<AudioDeviceInfo> devices) =>
+        SelectedInputDevice = RebuildDevices(InputDevices, devices, _savedInputDevice);
 
     private void OnOutputDevicesChanged()
     {
@@ -616,43 +593,42 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         });
     }
 
-    private void RebuildOutputDevices(IReadOnlyList<AudioDeviceInfo> devices)
+    private void RebuildOutputDevices(IReadOnlyList<AudioDeviceInfo> devices) =>
+        SelectedOutputDevice = RebuildDevices(OutputDevices, devices, _savedOutputDevice);
+
+    // Fills a device list, the system default first, and gives the item of the saved device
+    private static AudioInputDeviceItem RebuildDevices(ObservableCollection<AudioInputDeviceItem> items,
+        IReadOnlyList<AudioDeviceInfo> devices, (string Id, string Name)? saved)
     {
         var defaultDevice = devices.FirstOrDefault(d => d.IsDefault);
 
-        OutputDevices.Clear();
+        items.Clear();
 
         var systemDefault = new AudioInputDeviceItem(null,
             defaultDevice == null
                 ? Strings.Get("settings.audio.device.systemDefault")
                 : Strings.Format("settings.audio.device.systemDefaultNamed", ("device", defaultDevice.Name)), true);
-        OutputDevices.Add(systemDefault);
+        items.Add(systemDefault);
 
         foreach (var device in devices)
-        {
-            OutputDevices.Add(new AudioInputDeviceItem(device, device.Name, true));
-        }
+            items.Add(new AudioInputDeviceItem(device, device.Name, true));
 
-        if (_savedOutputDevice == null)
-        {
-            SelectedOutputDevice = systemDefault;
-            return;
-        }
+        if (saved is not { } savedDevice)
+            return systemDefault;
 
-        var (savedId, savedName) = _savedOutputDevice.Value;
-        var selected = OutputDevices.FirstOrDefault(i => i.Device?.Id == savedId)
-                       ?? OutputDevices.FirstOrDefault(i => i.Device?.Name == savedName);
+        var (savedId, savedName) = savedDevice;
 
-        if (selected == null)
-        {
-            // Keep the choice visible while the device is unplugged instead of silently switching
-            // to another one
-            selected = new AudioInputDeviceItem(new AudioDeviceInfo(savedId, savedName, false),
-                Strings.Format("settings.audio.device.disconnected", ("device", savedName)), false);
-            OutputDevices.Add(selected);
-        }
+        var selected = items.FirstOrDefault(i => i.Device?.Id == savedId)
+                       ?? items.FirstOrDefault(i => i.Device?.Name == savedName);
+        if (selected != null)
+            return selected;
 
-        SelectedOutputDevice = selected;
+        // Keep the choice visible while the device is unplugged instead of silently switching
+        // to another one
+        selected = new AudioInputDeviceItem(new AudioDeviceInfo(savedId, savedName, false),
+            Strings.Format("settings.audio.device.disconnected", ("device", savedName)), false);
+        items.Add(selected);
+        return selected;
     }
 
     private NoiseSuppressionLevel NoiseSuppression => (NoiseSuppressionLevel)NoiseSuppressionIndex;

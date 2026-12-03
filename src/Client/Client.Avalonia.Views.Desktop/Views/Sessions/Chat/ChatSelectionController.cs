@@ -12,6 +12,7 @@ using Avalonia.VisualTree;
 using Client.Avalonia.Controls.Menus;
 using Client.ViewModels.Sessions.Chat;
 using Client.Views.Common;
+using Client.Views.Shared.Chat;
 
 namespace Client.Views.Sessions.Chat;
 
@@ -380,7 +381,7 @@ internal sealed class ChatSelectionController
             if (local.Y < 0)
                 return hit;
 
-            Client.ViewModels.Sessions.Chat.ChatMessageText.EnsureLayout(block);
+            ChatMessageText.EnsureLayout(block);
             var padding = block.Padding;
             var inText = new Point(local.X - padding.Left, Math.Min(local.Y, block.Bounds.Height) - padding.Top);
             var textHit = block.TextLayout.HitTestPoint(inText);

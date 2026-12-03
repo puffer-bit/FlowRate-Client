@@ -11,8 +11,8 @@
 
     <!-- The bar is the title bar of the window as well: its free space drags the window -->
     <Border Height="36" Padding="6,0"
-            Background="{DynamicResource GeneralBrush}"
-            BorderBrush="{DynamicResource DarkBackgroundBrush}" BorderThickness="0,0,0,1"
+            Background="{DynamicResource BackgroundBrush}"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0,0,0,1"
             IsVisible="{Binding !IsContentFullScreen}"
             common:WindowDragArea.IsEnabled="True">
         <Border.Styles>
@@ -80,7 +80,7 @@
                         <Ellipse Width="6" Height="6"
                                  HorizontalAlignment="Right" VerticalAlignment="Top"
                                  Margin="0,-1,-2,0"
-                                 Fill="{DynamicResource ButtonMainBrush}"
+                                 Fill="{DynamicResource AccentBrush}"
                                  IsVisible="{Binding HasUpdate}"/>
                     </Panel>
                     <AccessText Text="{l:Text main.menu.updater}"/>

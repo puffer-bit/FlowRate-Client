@@ -85,8 +85,7 @@ public partial class SettingsView : UserControl
 
         _appearance = new AppearanceControlVM(
             services.GetRequiredService<IAppearanceService>(),
-            services.GetRequiredService<IThemeService>(),
-            services.GetRequiredService<ILanguageService>());
+            services.GetRequiredService<IThemeService>());
         _behavior = new BehaviorControlVM(services.GetRequiredService<IBehaviorService>(), services.GetRequiredService<IAccountingService>());
         _audio = new AudioControlVM(
             services.GetRequiredService<IAudioService>(),
@@ -166,6 +165,7 @@ public partial class SettingsView : UserControl
         _audio?.Dispose();
         _about?.Dispose();
         _experimental?.Dispose();
+        _appearance?.Dispose();
     }
 
     /// <summary>

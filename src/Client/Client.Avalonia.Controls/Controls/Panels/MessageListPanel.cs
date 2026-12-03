@@ -81,6 +81,9 @@ public class MessageListPanel : VirtualizingPanel, ILogicalScrollable, IPixelScr
     private double _width;
 
     private long _measureStart;
+    // Rows that change their height once laid out make Avalonia measure the list again in the same pass;
+    // the budget is the pass's, so those measures do not each make another batch of rows
+    private bool _isPassBudgetStarted;
     private bool _isBudgeted;
     private bool _hasDeferredRows;
     private bool _isContinuationScheduled;
@@ -96,6 +99,11 @@ public class MessageListPanel : VirtualizingPanel, ILogicalScrollable, IPixelScr
     {
         add => AddHandler(ScrollStateChangedEvent, value);
         remove => RemoveHandler(ScrollStateChangedEvent, value);
+    }
+
+    public MessageListPanel()
+    {
+        LayoutUpdated += (_, _) => _isPassBudgetStarted = false;
     }
 
     public double ViewportHeight => _viewport;
@@ -150,7 +158,11 @@ public class MessageListPanel : VirtualizingPanel, ILogicalScrollable, IPixelScr
             return new Size(FiniteOrZero(availableSize.Width), 0);
         }
 
-        _measureStart = Stopwatch.GetTimestamp();
+        if (!_isPassBudgetStarted)
+        {
+            _isPassBudgetStarted = true;
+            _measureStart = Stopwatch.GetTimestamp();
+        }
         // Without a height limit every row has to be laid out, so there is nothing to defer
         _isBudgeted = isViewportFinite;
         _hasDeferredRows = false;

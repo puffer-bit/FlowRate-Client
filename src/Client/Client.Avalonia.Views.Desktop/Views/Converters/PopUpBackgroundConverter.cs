@@ -4,7 +4,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Client.ViewModels.Notifications;
 
-namespace Client.Services;
+namespace Client.Views.Converters;
 
 /// <summary>
 /// The background brush of a notification inside a hybrid session, by its kind.

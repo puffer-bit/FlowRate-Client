@@ -32,7 +32,7 @@
            anim:Presence.Leave="Shrink"
            anim:Presence.Duration="Short">
 
-        <Border Background="{DynamicResource GeneralBrush}"
+        <Border Background="{DynamicResource BackgroundBrush}"
                 CornerRadius="{StaticResource SurfaceCornerRadius}"
                 Padding="1"
                 BoxShadow="{DynamicResource DialogShadow}"

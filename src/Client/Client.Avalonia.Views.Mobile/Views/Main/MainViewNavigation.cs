@@ -27,6 +27,7 @@ using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Create;
 using Client.ViewModels.Sessions.Hybrid;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
+using Client.Views.Shared.Chat;
 
 namespace Client.Mobile.Views.Main;
 
@@ -327,7 +328,7 @@ internal sealed class MainViewNavigation
                 Background = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.FromArgb(180, 0, 0, 0)),
                 Child = new Border
                 {
-                    Background = view.FindResource("GeneralBrush") as global::Avalonia.Media.IBrush,
+                    Background = view.FindResource("BackgroundBrush") as global::Avalonia.Media.IBrush,
                     CornerRadius = new CornerRadius(8),
                     Margin = new Thickness(16),
                     HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center,
