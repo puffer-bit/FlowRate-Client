@@ -28,7 +28,9 @@ internal sealed class BackdropGlows : IDisposable
     {
         _backdrop = backdrop;
         _glows = glows;
-        _timer = new DispatcherTimer(Interval, DispatcherPriority.Background, (_, _) => Move());
+        // Not the constructor with a handler: it starts the timer, and Update would then never start the clock
+        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = Interval };
+        _timer.Tick += (_, _) => Move();
 
         _backdrop.Classes.CollectionChanged += OnClassesChanged;
         Motion.Changed += Update;
