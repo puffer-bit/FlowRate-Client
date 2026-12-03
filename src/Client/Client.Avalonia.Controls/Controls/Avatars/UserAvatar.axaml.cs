@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Client.Avalonia.Controls.Icons;
 using Client.Avalonia.Controls.Images;
+using Client.Avalonia.Styles.Animation;
 
 namespace Client.Avalonia.Controls.Avatars;
 
@@ -288,8 +289,15 @@ public class UserAvatar : TemplatedControl
     // The snore runs together below this size
     private const double SnoreMinSize = 28;
 
-    private void UpdateSnore() => PseudoClasses.Set(SnoringPseudoClass,
-        Badge == null && Status?.ToString() is "Idle" or "Sleeping" && Math.Min(Bounds.Width, Bounds.Height) >= SnoreMinSize);
+    private void UpdateSnore()
+    {
+        var isSnoring = Badge == null && Status?.ToString() is "Idle" or "Sleeping" &&
+                        Math.Min(Bounds.Width, Bounds.Height) >= SnoreMinSize;
+        PseudoClasses.Set(SnoringPseudoClass, isSnoring);
+        // Only a snoring avatar is tracked: lists hold many avatars, and each tracked one costs a little on
+        // every visibility change of the application
+        ShownState.SetTrack(this, isSnoring);
+    }
 
     private async Task LoadAsync()
     {

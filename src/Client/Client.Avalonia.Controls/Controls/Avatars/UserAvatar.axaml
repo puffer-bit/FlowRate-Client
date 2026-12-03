@@ -159,11 +159,12 @@
         <Setter Property="SnoreBrush" Value="{DynamicResource StatusSleepingBrush}"/>
     </Style>
 
-    <!-- Idle or sleeping: the snore goes round once every three seconds, one z after another -->
+    <!-- Idle or sleeping: the snore goes round once every three seconds, one z after another, while the
+         avatar is shown (it is tracked only while it snores) -->
     <Style Selector="avatars|UserAvatar:snoring /template/ Canvas#PART_Snore">
         <Setter Property="IsVisible" Value="True"/>
     </Style>
-    <Style Selector="avatars|UserAvatar:snoring /template/ Panel#PART_Z1">
+    <Style Selector="avatars|UserAvatar:snoring:shown /template/ Panel#PART_Z1">
         <Style.Animations>
             <Animation Duration="0:0:3" IterationCount="INFINITE">
                 <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
@@ -175,7 +176,7 @@
             </Animation>
         </Style.Animations>
     </Style>
-    <Style Selector="avatars|UserAvatar:snoring /template/ Panel#PART_Z2">
+    <Style Selector="avatars|UserAvatar:snoring:shown /template/ Panel#PART_Z2">
         <Style.Animations>
             <Animation Duration="0:0:3" IterationCount="INFINITE">
                 <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
@@ -187,7 +188,7 @@
             </Animation>
         </Style.Animations>
     </Style>
-    <Style Selector="avatars|UserAvatar:snoring /template/ Panel#PART_Z3">
+    <Style Selector="avatars|UserAvatar:snoring:shown /template/ Panel#PART_Z3">
         <Style.Animations>
             <Animation Duration="0:0:3" IterationCount="INFINITE">
                 <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>

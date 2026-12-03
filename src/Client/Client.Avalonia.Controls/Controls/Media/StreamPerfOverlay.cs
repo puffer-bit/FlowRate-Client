@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Client.Avalonia.Localization;
+using Client.Avalonia.Styles.Animation;
 using Client.Core.Media;
 using Client.Core.Settings;
 
@@ -53,6 +54,7 @@ public sealed class StreamPerfOverlay : Control
     private static event Action? ExpandedChanged;
 
     private readonly DispatcherTimer _timer;
+    private IDisposable? _shownWatch;
     // The lines being built, and the ones drawn: formatted and measured, swapped in whole, so a render
     // that comes before the next measure still finds every line ready
     private readonly List<Line> _lines = [];
@@ -123,7 +125,8 @@ public sealed class StreamPerfOverlay : Control
         base.OnAttachedToVisualTree(e);
         ExpandedChanged += Refresh;
         DebugSettings.Changed += OnSettingsChanged;
-        _timer.Start();
+        // The overlay hides itself while the settings leave it out, so it reads only while it is on and shown
+        _shownWatch = ShownState.Watch(this, OnShownChanged);
         Refresh();
     }
 
@@ -132,7 +135,21 @@ public sealed class StreamPerfOverlay : Control
         base.OnDetachedFromVisualTree(e);
         ExpandedChanged -= Refresh;
         DebugSettings.Changed -= OnSettingsChanged;
+        _shownWatch?.Dispose();
+        _shownWatch = null;
         _timer.Stop();
+    }
+
+    private void OnShownChanged(bool isShown)
+    {
+        if (!isShown)
+        {
+            _timer.Stop();
+            return;
+        }
+
+        _timer.Start();
+        Refresh();
     }
 
     private void OnSettingsChanged() => Dispatcher.UIThread.Post(() =>
