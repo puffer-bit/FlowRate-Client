@@ -28,6 +28,8 @@ public static class SoundFiles
         SoundEvent.UserKicked => "user_kicked",
         SoundEvent.Poke => "poke",
         SoundEvent.Afk => "afk",
+        SoundEvent.PushToTalkStart => "push_to_talk_start",
+        SoundEvent.PushToTalkStop => "push_to_talk_stop",
         _ => throw new ArgumentOutOfRangeException(nameof(soundEvent), soundEvent, null),
     };
 

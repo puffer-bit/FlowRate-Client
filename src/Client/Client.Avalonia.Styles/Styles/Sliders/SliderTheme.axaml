@@ -60,7 +60,7 @@
          Background the rest of the track, so a single slider can be recolored by setting Foreground.
          Tick marks are not drawn; TickFrequency still snaps the value -->
     <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
-        <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Background" Value="{DynamicResource SliderTrackBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
 

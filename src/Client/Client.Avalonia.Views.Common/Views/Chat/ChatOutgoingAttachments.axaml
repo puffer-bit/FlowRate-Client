@@ -1,0 +1,49 @@
+<!-- The files of an own message on its way, shown from the device until the server has them, as the cards of
+     a stored message; its pictures and videos are tiles of ChatOutgoingAlbum. Each shows its compression and upload
+     on a ring, which gives the message up when pressed -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
+             x:Class="Client.Views.Shared.Chat.ChatOutgoingAttachments"
+             x:CompileBindings="True" x:DataType="vm:ChatMessageVM"
+             x:Name="Root"
+             HorizontalAlignment="Left">
+    <!-- The same card as a file the server has (Button.msg-file), with the upload on a ring around its icon;
+         pressed, it gives the message up as the cross of a download stops that -->
+    <ItemsControl Classes="msg-files" ItemsSource="{Binding OutgoingFiles}">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ChatAttachmentVM">
+                <!-- As wide as the row at most: the width of the list follows the card, and in a bubble the
+                     width of the bubble does too -->
+                <Button Classes="msg-file" Classes.error="{Binding HasError}"
+                        MaxWidth="{Binding $parent[Grid].Bounds.Width}"
+                        Command="{Binding $parent[ItemsControl].((vm:ChatMessageVM)DataContext)?.Delete}"
+                        ToolTip.Tip="{l:Text chat.outgoing.cancel}"
+                        AutomationProperties.Name="{l:Text chat.outgoing.cancel}">
+                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                        <Border Grid.Column="0" Classes="msg-file-icon">
+                            <Panel>
+                                <loadingIndicators:ProgressRing Classes="smooth file-ring" Width="36" Height="36"
+                                                                MinWidth="0" MinHeight="0"
+                                                                Maximum="1" Value="{Binding Progress}"
+                                                                IsIndeterminate="{Binding IsPreparing}"
+                                                                IsVisible="{Binding !HasError}"
+                                                                BorderThickness="2.5"/>
+                                <Image Source="{StaticResource CloseIcon}"/>
+                            </Panel>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Classes="msg-file-name" Text="{Binding FileName}"/>
+                            <TextBlock Classes="msg-file-size" Text="{Binding OutgoingStatusText}"
+                                       IsVisible="{Binding !HasError}"/>
+                            <TextBlock Classes="msg-file-error" Text="{Binding Error}"
+                                       IsVisible="{Binding HasError}"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

@@ -3,7 +3,7 @@
 
     <!-- Основной стиль danger -->
     <Style Selector="Button.danger">
-        <Setter Property="Background" Value="{DynamicResource ColorDangerBase}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorDanger}"/>
         <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="10 6"/>
     </Style>
@@ -15,7 +15,7 @@
 
     <!-- Hover -->
     <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource ColorDangerHovered}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorDangerHover}"/>
     </Style>
 
     <!-- Pressed -->
@@ -26,7 +26,7 @@
     <!-- Disabled -->
     <Style Selector="Button.danger:disabled /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource ColorDangerDisabled}"/>
-        <Setter Property="Foreground" Value="{DynamicResource OverlayLightBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource OverlayStrongBrush}"/>
         <Setter Property="Opacity" Value="0.6"/>
     </Style>
 

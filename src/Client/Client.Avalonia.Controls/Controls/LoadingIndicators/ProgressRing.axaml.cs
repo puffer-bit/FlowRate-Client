@@ -5,12 +5,18 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Media;
+using Avalonia.Rendering.Composition;
 using Client.Avalonia.Styles.Animation;
 
 namespace Client.Avalonia.Controls.LoadingIndicators
 {
     /// <summary>
-    /// A control used to indicate the progress of an operation.
+    /// A control used to indicate the progress of an operation. It is drawn by <see cref="ProgressRingRenderer"/> on
+    /// the render thread: an indeterminate ring keeps turning while the UI thread is busy, and turning costs the UI
+    /// thread nothing. The track is drawn with <see cref="TemplatedControl.Background"/>, the arc with
+    /// <see cref="TemplatedControl.Foreground"/>, both solid colors only, as wide as the left
+    /// <see cref="TemplatedControl.BorderThickness"/>.
     /// </summary>
     [PseudoClasses(":preserveaspect", ":indeterminate", ShownState.PseudoClass)]
     public class ProgressRing : RangeBase
@@ -30,20 +36,15 @@ namespace Client.Avalonia.Controls.LoadingIndicators
         public static readonly StyledProperty<double> EndAngleProperty =
             AvaloniaProperty.Register<ProgressRing, double>(nameof(EndAngle), 360);
 
-        static ProgressRing()
-        {
-            MinimumProperty.Changed.AddClassHandler<ProgressRing>(OnMinimumPropertyChanged);
-            MaximumProperty.Changed.AddClassHandler<ProgressRing>(OnMaximumPropertyChanged);
-            ValueProperty.Changed.AddClassHandler<ProgressRing>(OnValuePropertyChanged);
-            MaximumProperty.Changed.AddClassHandler<ProgressRing>(OnStartAnglePropertyChanged);
-            MaximumProperty.Changed.AddClassHandler<ProgressRing>(OnEndAnglePropertyChanged);
-        }
+        private CompositionCustomVisual? _visual;
+        private ProgressRingRenderer.State? _sentState;
 
         public ProgressRing()
         {
             UpdatePseudoClasses(IsIndeterminate, PreserveAspect);
-            // The template animates only under :shown, so a hidden ring costs nothing
+            // Turns only while :shown, so a hidden ring costs nothing
             ShownState.SetTrack(this, true);
+            Classes.CollectionChanged += (_, _) => SendState();
         }
 
         public bool IsIndeterminate
@@ -76,19 +77,57 @@ namespace Client.Avalonia.Controls.LoadingIndicators
             set => SetValue(EndAngleProperty, value);
         }
 
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+
+            if (ElementComposition.GetElementVisual(this)?.Compositor is not { } compositor)
+                return;
+
+            _visual = compositor.CreateCustomVisual(new ProgressRingRenderer());
+            _visual.Size = new Vector(Bounds.Width, Bounds.Height);
+            ElementComposition.SetElementChildVisual(this, _visual);
+            _sentState = null;
+            SendState();
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+
+            ElementComposition.SetElementChildVisual(this, null);
+            _visual = null;
+            _sentState = null;
+        }
+
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
-            var e = change as AvaloniaPropertyChangedEventArgs<bool>;
-            if (e is null) return;
-
-            if (e.Property == IsIndeterminateProperty)
+            if (change.Property == IsIndeterminateProperty || change.Property == PreserveAspectProperty)
             {
-                UpdatePseudoClasses(e.NewValue.GetValueOrDefault(), null);
+                UpdatePseudoClasses(IsIndeterminate, PreserveAspect);
+                SendState();
             }
-            else if (e.Property == PreserveAspectProperty)
+            else if (change.Property == MinimumProperty || change.Property == MaximumProperty
+                     || change.Property == ValueProperty || change.Property == EndAngleProperty)
             {
-                UpdatePseudoClasses(null, e.NewValue.GetValueOrDefault());
+                UpdateValueAngle();
+            }
+            else if (change.Property == StartAngleProperty)
+            {
+                UpdateValueAngle();
+                SendState();
+            }
+            else if (change.Property == BoundsProperty)
+            {
+                if (_visual != null)
+                    _visual.Size = new Vector(Bounds.Width, Bounds.Height);
+            }
+            else if (change.Property == ValueAngleProperty || change.Property == ForegroundProperty
+                     || change.Property == BackgroundProperty || change.Property == BorderThicknessProperty
+                     || change.Property == IsEffectivelyEnabledProperty)
+            {
+                SendState();
             }
         }
 
@@ -107,29 +146,44 @@ namespace Client.Avalonia.Controls.LoadingIndicators
             }
         }
 
-        static void OnMinimumPropertyChanged(ProgressRing sender, AvaloniaPropertyChangedEventArgs e)
+        private void UpdateValueAngle()
         {
-            sender.Minimum = (double)e.NewValue;
+            var range = Maximum - Minimum;
+            ValueAngle = range > 0 ? (Value - Minimum) * (EndAngle - StartAngle) / range : 0;
         }
 
-        static void OnMaximumPropertyChanged(ProgressRing sender, AvaloniaPropertyChangedEventArgs e)
+        // Tells the renderer what to draw, once per change: the class handler fires on every pseudo-class,
+        // :pointerover included
+        private void SendState()
         {
-            sender.Maximum = (double)e.NewValue;
+            if (_visual == null)
+                return;
+
+            var isIndeterminate = IsIndeterminate;
+            var state = new ProgressRingRenderer.State(
+                ColorOf(Background),
+                ColorOf(Foreground),
+                BorderThickness.Left,
+                PreserveAspect,
+                isIndeterminate && IsEffectivelyEnabled && Classes.Contains(ShownState.PseudoClass),
+                StartAngle,
+                // An indeterminate ring that does not turn shows its track only
+                isIndeterminate ? 0 : ValueAngle);
+
+            if (_sentState == state)
+                return;
+
+            _sentState = state;
+            _visual.SendHandlerMessage(state);
         }
 
-        static void OnValuePropertyChanged(ProgressRing sender, AvaloniaPropertyChangedEventArgs e)
+        private static Color? ColorOf(IBrush? brush)
         {
-            sender.ValueAngle = ((double)e.NewValue - sender.Minimum) * (sender.EndAngle - sender.StartAngle) / (sender.Maximum - sender.Minimum);
-        }
+            if (brush is not ISolidColorBrush solid)
+                return null;
 
-        static void OnStartAnglePropertyChanged(ProgressRing sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            sender.StartAngle = (double)e.NewValue;
-        }
-
-        static void OnEndAnglePropertyChanged(ProgressRing sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            sender.EndAngle = (double)e.NewValue;
+            var color = solid.Color;
+            return Color.FromArgb((byte)(color.A * solid.Opacity), color.R, color.G, color.B);
         }
     }
 }

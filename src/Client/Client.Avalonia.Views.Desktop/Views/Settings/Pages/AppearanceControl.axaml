@@ -1,0 +1,210 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pickers="clr-namespace:Client.Avalonia.Controls.Pickers;assembly=Client.Avalonia.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:pagesVm="clr-namespace:Client.ViewModels.Settings.Pages;assembly=Client.Avalonia.ViewModels"
+             xmlns:settingsPages="clr-namespace:Client.Views.Settings.Components"
+             xmlns:controls="clr-namespace:Client.Avalonia.Controls;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:services="clr-namespace:Client.Services;assembly=Client.Avalonia.ViewModels"
+             xmlns:ui="clr-namespace:Client.Avalonia.Controls.Settings;assembly=Client.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Client.Views.Settings.Pages.AppearanceControl"
+             x:DataType="pagesVm:AppearanceControlVM"
+             d:DataContext="{d:DesignInstance Type=pagesVm:AppearanceControlVM, IsDesignTimeCreatable=True}">
+
+    <ui:SettingsPage>
+        <controls:SettingsHeader services:SettingText.Section="appearance.language"/>
+        <ui:SettingsCard>
+            <ui:SettingsRow services:SettingText.Key="appearance.language" IsEnabled="{x:Static services:LaunchSettings.CanChangeLanguage}">
+                <ComboBox MinWidth="180" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="pagesVm:LanguageOption">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Name^}" VerticalAlignment="Center"/>
+                                <!-- Tells that no speaker of the language has checked the texts -->
+                                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
+                                            IsVisible="{Binding IsMachineTranslated}">
+                                    <Image Width="14" Height="14" Source="{StaticResource SparklesIcon}"/>
+                                    <TextBlock Text="{l:Text settings.appearance.language.aiTranslated}"
+                                               FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+
+        <controls:SettingsHeader services:SettingText.Section="appearance.theme"/>
+        <!-- The built-in themes, following the system, the themes of the user, and a card that makes a new one -->
+        <settingsPages:ThemePresetPicker ui:SettingsPage.SearchKey="appearance.theme"/>
+        <ui:SettingsCard>
+            <!-- While following the system: which theme each of its modes shows -->
+            <ui:SettingsRow services:SettingText.Key="appearance.systemDarkTheme" IsExpanded="{Binding IsSystemTheme}">
+                <ComboBox MinWidth="180" ItemsSource="{Binding SystemDarkThemes}"
+                          SelectedItem="{Binding SelectedSystemDarkTheme}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="pagesVm:ThemeOption">
+                            <TextBlock Text="{Binding Name^}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="appearance.systemLightTheme" IsExpanded="{Binding IsSystemTheme}">
+                <ComboBox MinWidth="180" ItemsSource="{Binding SystemLightThemes}"
+                          SelectedItem="{Binding SelectedSystemLightTheme}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="pagesVm:ThemeOption">
+                            <TextBlock Text="{Binding Name^}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:SettingsRow>
+            <!-- A theme travels whole inside a link or a file: sharing needs nothing on the server -->
+            <ui:SettingsRow services:SettingText.Key="appearance.shareTheme" IsEnabled="{Binding HasEditor}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="{l:Text settings.appearance.shareTheme.copyLink}"
+                            Command="{Binding CopyThemeLinkCommand}"/>
+                    <Button Content="{l:Text settings.appearance.shareTheme.saveFile}"
+                            Command="{Binding SaveThemeFileCommand}"/>
+                </StackPanel>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="appearance.importTheme">
+                <StackPanel Spacing="4" HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Content="{l:Text settings.appearance.importTheme.paste}"
+                                Command="{Binding PasteThemeCommand}"/>
+                        <Button Content="{l:Text settings.appearance.importTheme.openFile}"
+                                Command="{Binding OpenThemeFileCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding ImportError}" IsVisible="{Binding HasImportError}"
+                               Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap"
+                               HorizontalAlignment="Right"/>
+                </StackPanel>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+
+        <controls:SettingsHeader services:SettingText.Section="appearance.themeEditor"/>
+        <!-- A built-in theme is not changed: it is copied, and the copy is the user's to change -->
+        <ui:SettingsCard IsVisible="{Binding !HasEditor}">
+            <ui:SettingsRow services:SettingText.Key="appearance.builtInTheme">
+                <Button Content="{l:Text settings.appearance.theme.create}" Command="{Binding CreateThemeCommand}"/>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+        <StackPanel Spacing="12" IsVisible="{Binding HasEditor}">
+            <ui:SettingsCard DataContext="{Binding Editor}" x:DataType="pagesVm:ThemeEditorVM">
+                <ui:SettingsRow services:SettingText.Key="appearance.themeName">
+                    <TextBox MinWidth="220" Text="{Binding Name}" MaxLength="64"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="appearance.themeBrightness">
+                    <!-- Items are in the order of ThemeBrightness -->
+                    <ComboBox MinWidth="180" SelectedIndex="{Binding BrightnessIndex}">
+                        <ComboBoxItem Content="{l:Text settings.appearance.theme.dark}"/>
+                        <ComboBoxItem Content="{l:Text settings.appearance.theme.light}"/>
+                    </ComboBox>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="appearance.advancedColors">
+                    <CheckBox IsChecked="{Binding ShowAdvancedColors}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="appearance.resetColors">
+                    <Button Content="{l:Text common.reset}" Command="{Binding ResetColorsCommand}"/>
+                </ui:SettingsRow>
+            </ui:SettingsCard>
+
+            <!-- The colors by group; the rows follow the theme as it is edited. The groups are added by the view
+                 one at a time, so the page is not held up while dozens of color rows are built -->
+            <ItemsControl x:Name="ColorGroups">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="12"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pagesVm:ThemeTokenGroupVM">
+                        <StackPanel Spacing="6" IsVisible="{Binding HasVisibleTokens}">
+                            <TextBlock Text="{Binding Title^}" FontWeight="SemiBold" Margin="4,0,0,0"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            <ui:SettingsCard>
+                                <ItemsControl ItemsSource="{Binding VisibleTokens}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="pagesVm:ThemeTokenVM">
+                                            <ui:SettingsRow Title="{Binding Title^}" Description="{Binding Description^}">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <!-- A color that follows the others says so; a set one can be
+                                                         taken back -->
+                                                    <TextBlock Text="{l:Text settings.appearance.token.auto}"
+                                                               VerticalAlignment="Center" FontSize="12"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}">
+                                                        <TextBlock.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="IsDerived"/>
+                                                                <Binding Path="!IsSet"/>
+                                                            </MultiBinding>
+                                                        </TextBlock.IsVisible>
+                                                    </TextBlock>
+                                                    <Button Content="↺" Padding="8,2" IsVisible="{Binding IsSet}"
+                                                            Command="{Binding ResetCommand}"
+                                                            ToolTip.Tip="{l:Text settings.appearance.token.reset}"
+                                                            AutomationProperties.Name="{l:Text settings.appearance.token.reset}"/>
+                                                    <pickers:ColorPicker Color="{Binding Color}"/>
+                                                </StackPanel>
+                                            </ui:SettingsRow>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ui:SettingsCard>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <controls:SettingsHeader services:SettingText.Section="appearance.preview"/>
+        <!-- A piece of a chat built from the styles of the real one, so it changes with the theme and
+             the colors above; the messages are texts of the interface, not view models -->
+        <settingsPages:ChatPreview/>
+        
+        <hints:HintBlock Text="{l:Text settings.appearance.preview.hint}"/>
+
+        <controls:SettingsHeader services:SettingText.Section="appearance.scale"/>
+        <ui:SettingsCard>
+            <ui:SettingsRow services:SettingText.Key="appearance.scale">
+                <ComboBox MinWidth="180" ItemsSource="{Binding InterfaceScales}"
+                          SelectedItem="{Binding SelectedInterfaceScale}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:Int32">
+                            <TextBlock Text="{Binding StringFormat='{}{0}%'}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+
+        <controls:SettingsHeader services:SettingText.Section="appearance.animations"/>
+        <ui:SettingsCard>
+            <ui:SettingsRow services:SettingText.Key="appearance.animations">
+                <CheckBox IsChecked="{Binding IsAnimationEnabled}"/>
+            </ui:SettingsRow>
+            <!-- The speed only matters while there is something to speed up -->
+            <ui:SettingsRow services:SettingText.Key="appearance.animationSpeed"
+                            IsExpanded="{Binding IsAnimationEnabled}">
+                <!-- Items are in the order of AnimationSpeed -->
+                <ComboBox MinWidth="180" SelectedIndex="{Binding AnimationSpeedIndex}">
+                    <ComboBoxItem Content="{l:Text settings.appearance.animationSpeed.slow}"/>
+                    <ComboBoxItem Content="{l:Text settings.appearance.animationSpeed.normal}"/>
+                    <ComboBoxItem Content="{l:Text settings.appearance.animationSpeed.fast}"/>
+                </ComboBox>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+        <controls:SettingsHeader services:SettingText.Section="appearance.window" IsVisible="{Binding SupportsCustomTitleBar}"/>
+        <ui:SettingsCard IsVisible="{Binding SupportsCustomTitleBar}">
+            <ui:SettingsRow services:SettingText.Key="appearance.customTitleBar">
+                <CheckBox IsChecked="{Binding UseCustomTitleBar}"/>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+    </ui:SettingsPage>
+</UserControl>

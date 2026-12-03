@@ -108,7 +108,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushPointerOver}"/>
     </Style>
     <Style Selector="pickers|ColorPicker:dropdownopen, pickers|ColorPicker:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource ButtonHoveredBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
     </Style>
     <Style Selector="pickers|ColorPicker:disabled">
         <Setter Property="Opacity" Value="0.5"/>
@@ -166,6 +166,6 @@
         <Setter Property="RenderTransform" Value="scale(1.12)"/>
     </Style>
     <Style Selector="Button.colorChip:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource ButtonHoveredBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
     </Style>
 </Styles>

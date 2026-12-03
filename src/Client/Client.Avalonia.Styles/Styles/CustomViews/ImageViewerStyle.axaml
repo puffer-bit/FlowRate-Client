@@ -1,0 +1,36 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- An image opened over a chat, or over the whole window for pictures from elsewhere; in the application
+         styles, as it is shown outside the chat views as well -->
+    <Style Selector="Grid.image-viewer">
+        <Setter Property="Background" Value="{DynamicResource DialogBackdropBrush}"/>
+    </Style>
+    <!-- The whole backdrop is a button that closes the viewer; it shows nothing of its own -->
+    <Style Selector="Button.image-viewer-backdrop">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent"/>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Border.image-viewer-bar">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="Padding" Value="12,6,6,6"/>
+    </Style>
+    <Style Selector="Border.image-viewer-bar ProgressBar">
+        <Setter Property="Height" Value="3"/>
+        <Setter Property="MinHeight" Value="3"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Minimum" Value="0"/>
+        <Setter Property="Maximum" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorAccent}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+    </Style>
+    <Style Selector="Border.image-viewer-bar TextBlock.image-viewer-error">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+    </Style>
+</Styles>

@@ -5,7 +5,7 @@
     <!-- Replaces the Fluent switch everywhere: a pill with a round knob and no "On"/"Off" words,
          what it switches is said by the label next to it. Foreground paints the pill while it is on -->
     <ControlTheme x:Key="{x:Type ToggleSwitch}" TargetType="ToggleSwitch">
-        <Setter Property="Foreground" Value="{DynamicResource ButtonMainBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Background" Value="{DynamicResource ToggleSwitchTrackBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource ToggleSwitchBorderBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>

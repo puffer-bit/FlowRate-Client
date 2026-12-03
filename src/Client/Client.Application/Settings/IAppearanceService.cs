@@ -1,33 +1,31 @@
-using Client.Core.Settings.Themes;
-
+using Client.Core.Settings;
 
 namespace Client.Application.Settings;
 
+/// <summary>
+/// The appearance settings as one snapshot: read once, changed as a whole, every change announced by
+/// <see cref="Changed"/>. Whoever shows a setting applies it from that event, not from the page that changed it.
+/// </summary>
 public interface IAppearanceService
 {
-    Task<ThemeType> GetCurrentThemeTypeAsync();
-    Task UpdateCurrentThemeTypeAsync(ThemeType themeType);
+    /// <summary>
+    /// The settings in effect; the defaults until <see cref="GetAsync"/> has read the saved ones.
+    /// </summary>
+    AppearanceSettings Current { get; }
 
-    /// <returns>Code of the interface language, or null to follow the operating system.</returns>
-    Task<string?> GetLanguageAsync();
-    Task UpdateLanguageAsync(string? language);
+    /// <returns>The settings, read from the storage the first time.</returns>
+    Task<AppearanceSettings> GetAsync();
 
-    /// <returns>Colors chosen instead of the ones of the theme.</returns>
-    Task<CustomColors> GetCustomColorsAsync();
-    Task UpdateCustomColorsAsync(CustomColors colors);
+    /// <summary>
+    /// Changes the settings: <see cref="Changed"/> is raised at once, the storage is written after. Changes that come
+    /// faster than the storage is written are saved together, the last one winning.
+    /// </summary>
+    /// <param name="change">Builds the new settings from the current ones.</param>
+    /// <returns>Done once the change is saved.</returns>
+    Task UpdateAsync(Func<AppearanceSettings, AppearanceSettings> change);
 
-    Task<AnimationSettings> GetAnimationSettingsAsync();
-    Task UpdateAnimationSettingsAsync(AnimationSettings settings);
-
-    /// <returns>Size of the interface in percent, one of <see cref="InterfaceScale.Choices"/>.</returns>
-    Task<int> GetInterfaceScaleAsync();
-    Task UpdateInterfaceScaleAsync(int percent);
-
-    /// <returns>Whether the main window draws its own title bar instead of the one of the system.</returns>
-    Task<bool> GetUseCustomTitleBarAsync();
-    Task UpdateUseCustomTitleBarAsync(bool useCustomTitleBar);
-
-    /// <returns>Whether the experimental features are enabled as a whole.</returns>
-    Task<bool> GetIsExperimentalEnabledAsync();
-    Task UpdateIsExperimentalEnabledAsync(bool isEnabled);
+    /// <summary>
+    /// The settings were changed: the old and the new ones. Maybe raised off the UI thread.
+    /// </summary>
+    event Action<AppearanceSettings, AppearanceSettings>? Changed;
 }

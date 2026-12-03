@@ -1,0 +1,202 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pagesVm="clr-namespace:Client.ViewModels.Settings.Pages;assembly=Client.Avalonia.ViewModels"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             x:DataType="pagesVm:AppearanceControlVM"
+             x:Class="Client.Mobile.Views.Settings.Components.ThemePresetPicker">
+
+    <UserControl.Resources>
+        <!-- A miniature of a chat on a phone for a theme card: the header with the menu button, two
+             messages, the composer and the status bar. It is drawn with the colors of the card's own
+             theme, not with resources, so every card shows its theme whatever theme the app is in -->
+        <DataTemplate x:Key="ThemeMiniature" x:DataType="pagesVm:ThemePreviewVM">
+            <Border Width="88" Height="148" CornerRadius="9" ClipToBounds="True"
+                    Background="{Binding Background}"
+                    BorderBrush="{Binding Border}"
+                    BorderThickness="1">
+                <Grid RowDefinitions="Auto, 1, *, Auto, 1, Auto">
+
+                    <!-- Header: the three lines of the menu button and the name of the chat -->
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto, *" ColumnSpacing="7" Margin="8,9,8,8">
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                            <Border Classes="line" Background="{Binding TextPrimary}"/>
+                            <Border Classes="line" Background="{Binding TextPrimary}"/>
+                            <Border Classes="line" Background="{Binding TextPrimary}"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="bar" Width="34" VerticalAlignment="Center"
+                                Background="{Binding TextPrimary}"/>
+                    </Grid>
+
+                    <Border Grid.Row="1" Background="{Binding SurfaceRaised}"/>
+
+                    <!-- Messages: an avatar, a name and lines of text -->
+                    <StackPanel Grid.Row="2" Margin="7,10,7,0" Spacing="10">
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="6">
+                            <Ellipse Grid.Column="0" Width="14" Height="14" VerticalAlignment="Top"
+                                     Fill="{Binding TextSecondary}"/>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <Border Classes="bar" Width="26" Background="{Binding TextPrimary}"/>
+                                <Border Classes="bar" Width="50" Background="{Binding TextSecondary}"/>
+                                <Border Classes="bar" Width="36" Background="{Binding TextSecondary}"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="6">
+                            <Ellipse Grid.Column="0" Width="14" Height="14" VerticalAlignment="Top"
+                                     Fill="{Binding Accent}"/>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <Border Classes="bar" Width="20" Background="{Binding Accent}"/>
+                                <Border Classes="bar" Width="44" Background="{Binding TextSecondary}"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Composer: the rounded box with the send button in it -->
+                    <Border Grid.Row="3" Margin="6,0,6,6" Height="18" CornerRadius="9"
+                            Background="{Binding Surface}">
+                        <Ellipse Width="12" Height="12" Margin="0,0,3,0"
+                                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                                 Fill="{Binding Accent}"/>
+                    </Border>
+
+                    <Border Grid.Row="4" Background="{Binding SurfaceRaised}"/>
+
+                    <!-- Status bar: the dot of the connection and what the application is doing -->
+                    <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="4" Margin="8,5,8,6">
+                        <Ellipse Width="5" Height="5" VerticalAlignment="Center"
+                                 Fill="{DynamicResource SuccessBrush}"/>
+                        <Border Classes="line" Width="28" VerticalAlignment="Center"
+                                Background="{Binding TextSecondary}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Theme presets are picked as cards: the list draws no selection of its own,
+             the card gets an accent frame and a filled mark instead -->
+        <Style Selector="ListBox.themeCards">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="ListBox.themeCards ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.themeCards ListBoxItem /template/ ContentPresenter,
+                         ListBox.themeCards ListBoxItem:pointerover /template/ ContentPresenter,
+                         ListBox.themeCards ListBoxItem:selected /template/ ContentPresenter,
+                         ListBox.themeCards ListBoxItem:selected:pointerover /template/ ContentPresenter,
+                         ListBox.themeCards ListBoxItem:selected:focus /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+
+        <!-- The card that cannot be picked yet keeps its real colors: a dimmed miniature would show a wrong theme -->
+        <Style Selector="ListBox.themeCards ListBoxItem:disabled /template/ ContentPresenter">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <!-- Only its label is dimmed -->
+        <Style Selector="ListBox.themeCards ListBoxItem:disabled TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+
+        <Style Selector="ListBox.themeCards Border.frame">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <anim:SmoothBrushTransition Property="BorderBrush" Duration="{anim:Motion Short}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ListBox.themeCards ListBoxItem:selected Border.frame">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+
+        <Style Selector="ListBox.themeCards Ellipse.ring">
+            <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+        </Style>
+        <Style Selector="ListBox.themeCards ListBoxItem:selected Ellipse.ring">
+            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style Selector="ListBox.themeCards Ellipse.dot">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="RenderTransform" Value="scale(0.4)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ListBox.themeCards ListBoxItem:selected Ellipse.dot">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+        </Style>
+        <Style Selector="ListBox.themeCards StackPanel.label">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Spacing" Value="6"/>
+            <Setter Property="Margin" Value="5,0,0,2"/>
+        </Style>
+        <Style Selector="ListBox.themeCards StackPanel.label > TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Lines of text in the miniature of a theme card, and the thinner ones of its menu button and status -->
+        <Style Selector="Border.bar">
+            <Setter Property="Height" Value="4"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+        <Style Selector="Border.line">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Height" Value="1.5"/>
+            <Setter Property="CornerRadius" Value="0.75"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ListBox Classes="themeCards"
+             ItemsSource="{Binding Themes}"
+             SelectedItem="{Binding SelectedTheme}"
+             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+        <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="8"/>
+            </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="pagesVm:ThemeCardVM">
+                <StackPanel Spacing="6">
+                    <Border Classes="frame">
+                        <!-- Following the system: dark on one side of the diagonal, light on the other -->
+                        <Panel>
+                            <ContentControl Content="{Binding Preview}" ContentTemplate="{StaticResource ThemeMiniature}"/>
+                            <ContentControl Content="{Binding SecondPreview}" IsVisible="{Binding HasSecondPreview}"
+                                            ContentTemplate="{StaticResource ThemeMiniature}" Clip="M88,0 V148 H0 Z"/>
+                        </Panel>
+                    </Border>
+                    <StackPanel Classes="label">
+                        <Panel Width="16" Height="16" VerticalAlignment="Center">
+                            <Ellipse Classes="ring"/>
+                            <Ellipse Classes="dot"/>
+                        </Panel>
+                        <TextBlock Text="{Binding Name^}" MaxWidth="70" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </StackPanel>
+            </DataTemplate>
+        </ListBox.ItemTemplate>
+    </ListBox>
+</UserControl>

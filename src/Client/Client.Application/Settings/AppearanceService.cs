@@ -1,84 +1,79 @@
-using Client.Core.Settings.Themes;
 using Client.Application.Ports.Repositories;
+using Client.Core.Settings;
 
 namespace Client.Application.Settings;
 
-public class AppearanceService : IAppearanceService
+public sealed class AppearanceService : IAppearanceService
 {
-    private readonly IAppearanceSettingsRepository _appearanceSettingsRepository;
-    
-    public AppearanceService(IAppearanceSettingsRepository appearanceSettingsRepository)
+    private readonly IAppearanceSettingsRepository _repository;
+    private readonly Lazy<Task<AppearanceSettings>> _loading;
+    private readonly Lock _lock = new();
+    private readonly SemaphoreSlim _saving = new(1, 1);
+
+    // Bumped by every change; a save that finds a newer one pending leaves the write to it
+    private long _version;
+
+    public AppearanceSettings Current { get; private set; } = new();
+
+    public event Action<AppearanceSettings, AppearanceSettings>? Changed;
+
+    public AppearanceService(IAppearanceSettingsRepository repository)
     {
-        _appearanceSettingsRepository = appearanceSettingsRepository;
-    }
-    
-    public async Task<ThemeType> GetCurrentThemeTypeAsync()
-    {
-        return await _appearanceSettingsRepository.GetCurrentThemeTypeAsync();
+        _repository = repository;
+        _loading = new Lazy<Task<AppearanceSettings>>(LoadAsync);
     }
 
-    public async Task UpdateCurrentThemeTypeAsync(ThemeType themeType)
+    public Task<AppearanceSettings> GetAsync() => _loading.Value;
+
+    private async Task<AppearanceSettings> LoadAsync()
     {
-        await _appearanceSettingsRepository.UpdateCurrentThemeTypeAsync(themeType);
+        var settings = await _repository.LoadAsync();
+        lock (_lock)
+        {
+            // A change made before the first read wins over what was saved
+            if (_version == 0)
+                Current = settings;
+            return Current;
+        }
     }
 
-    public async Task<string?> GetLanguageAsync()
+    public async Task UpdateAsync(Func<AppearanceSettings, AppearanceSettings> change)
     {
-        return await _appearanceSettingsRepository.GetLanguageAsync();
-    }
+        await GetAsync();
 
-    public async Task UpdateLanguageAsync(string? language)
-    {
-        await _appearanceSettingsRepository.UpdateLanguageAsync(language);
-    }
+        AppearanceSettings old, updated;
+        long version;
+        lock (_lock)
+        {
+            old = Current;
+            updated = change(old);
+            if (updated == old)
+                return;
+            Current = updated;
+            version = ++_version;
+        }
 
-    public async Task<CustomColors> GetCustomColorsAsync()
-    {
-        return await _appearanceSettingsRepository.GetCustomColorsAsync();
-    }
+        Changed?.Invoke(old, updated);
 
-    public async Task UpdateCustomColorsAsync(CustomColors colors)
-    {
-        await _appearanceSettingsRepository.UpdateCustomColorsAsync(colors);
-    }
-
-    public async Task<AnimationSettings> GetAnimationSettingsAsync()
-    {
-        return await _appearanceSettingsRepository.GetAnimationSettingsAsync();
-    }
-
-    public async Task UpdateAnimationSettingsAsync(AnimationSettings settings)
-    {
-        await _appearanceSettingsRepository.UpdateAnimationSettingsAsync(settings);
-    }
-
-    public async Task<int> GetInterfaceScaleAsync()
-    {
-        return await _appearanceSettingsRepository.GetInterfaceScaleAsync();
-    }
-
-    public async Task UpdateInterfaceScaleAsync(int percent)
-    {
-        await _appearanceSettingsRepository.UpdateInterfaceScaleAsync(InterfaceScale.Normalize(percent));
-    }
-
-    public async Task<bool> GetUseCustomTitleBarAsync()
-    {
-        return await _appearanceSettingsRepository.GetUseCustomTitleBarAsync();
-    }
-
-    public async Task UpdateUseCustomTitleBarAsync(bool useCustomTitleBar)
-    {
-        await _appearanceSettingsRepository.UpdateUseCustomTitleBarAsync(useCustomTitleBar);
-    }
-
-    public async Task<bool> GetIsExperimentalEnabledAsync()
-    {
-        return await _appearanceSettingsRepository.GetIsExperimentalEnabledAsync();
-    }
-
-    public async Task UpdateIsExperimentalEnabledAsync(bool isEnabled)
-    {
-        await _appearanceSettingsRepository.UpdateIsExperimentalEnabledAsync(isEnabled);
+        await _saving.WaitAsync();
+        try
+        {
+            AppearanceSettings toSave;
+            lock (_lock)
+            {
+                // A later change is saved by its own call, with this one in it
+                if (version != _version)
+                    return;
+                toSave = Current;
+            }
+            // The database driver writes synchronously behind its async methods: off the UI thread, so a theme
+            // or a color being dragged is shown without waiting for the disk. Steps of a drag that come while
+            // a write is under way are left to the last of them, see the version above
+            await Task.Run(() => _repository.SaveAsync(toSave));
+        }
+        finally
+        {
+            _saving.Release();
+        }
     }
 }

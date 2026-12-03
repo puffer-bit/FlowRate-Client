@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Client.Avalonia.Styles.Animation;
@@ -35,7 +38,7 @@ public class SettingsPage : ItemsControl
     {
         CollapsedSectionsProperty.Changed.AddClassHandler<SettingsPage>((page, _) => page.LoadCollapsedSections());
         SettingsHeader.IsCollapsedProperty.Changed.AddClassHandler<SettingsHeader>((header, _) =>
-            (header.Parent as SettingsPage)?.OnHeaderToggled(header));
+            header.FindLogicalAncestorOfType<SettingsPage>()?.OnHeaderToggled(header));
     }
 
     // What keeps each control of a collapsed section hidden. The control is hidden above its own
@@ -48,6 +51,9 @@ public class SettingsPage : ItemsControl
     // Cleared to fold and unfold at once, when the result has to be there straight away
     private bool _isAnimated = true;
 
+    // Counts the slides to a section: a step of one that has been followed by another does nothing
+    private int _slide;
+
     public static string? GetSearchKey(Control control) => control.GetValue(SearchKeyProperty);
 
     public static void SetSearchKey(Control control, string? value) => control.SetValue(SearchKeyProperty, value);
@@ -59,11 +65,21 @@ public class SettingsPage : ItemsControl
 
     /// <summary>
     /// Scrolls to the control marked with the key and, when it is a <see cref="SettingsRow"/>, flashes it.
-    /// A collapsed section the control is in is shown first.
+    /// A collapsed section the control is in is shown first. The key of a section brings its header
+    /// to the top of the page and unfolds the section.
     /// </summary>
     /// <returns>False when the page has no such control, e.g. it is not laid out yet.</returns>
     public bool ScrollTo(string key)
     {
+        foreach (var item in Items)
+        {
+            if (GetSectionHeader(item) is { } header && header.SectionKey == key)
+            {
+                ScrollToSection(header);
+                return true;
+            }
+        }
+
         foreach (var visual in this.GetVisualDescendants())
         {
             if (visual is not Control control || GetSearchKey(control) != key)
@@ -86,6 +102,65 @@ public class SettingsPage : ItemsControl
         return false;
     }
 
+    private void ScrollToSection(SettingsHeader header)
+    {
+        if (header.IsCollapsed)
+        {
+            _isAnimated = false;
+            header.SetCurrentValue(SettingsHeader.IsCollapsedProperty, false);
+            _isAnimated = true;
+        }
+
+        // Laid out as it is now, so that the place of the header is not one from before the last scroll
+        UpdateLayout();
+
+        if (this.FindDescendantOfType<ScrollViewer>() is not { Content: Control content } scroller ||
+            header.TranslatePoint(default, content) is not { } position)
+        {
+            header.BringIntoView();
+            return;
+        }
+
+        // Measured in the content and not in the view, so asking again for the same section changes nothing
+        SlideTo(scroller, position.Y - header.Margin.Top);
+    }
+
+    // Slides the page so that the given place of its content is at the top, or as near as the end of
+    // the page lets it. One step a frame, as the screen draws them: a timer of its own would now and
+    // then move twice in a frame or skip one, and the slide would jerk
+    private void SlideTo(ScrollViewer scroller, double y)
+    {
+        var slide = ++_slide;
+
+        var from = scroller.Offset.Y;
+        var to = Math.Clamp(y, 0, Math.Max(0, scroller.Extent.Height - scroller.Viewport.Height));
+
+        if (!Motion.IsEnabled || Math.Abs(to - from) < 1 || TopLevel.GetTopLevel(this) is not { } topLevel)
+        {
+            scroller.Offset = scroller.Offset.WithY(to);
+            return;
+        }
+
+        var duration = Motion.Get(MotionDuration.Medium);
+        var easing = Motion.Ease(MotionEase.Standard);
+        var clock = Stopwatch.StartNew();
+
+        topLevel.RequestAnimationFrame(Step);
+
+        void Step(TimeSpan _)
+        {
+            if (slide != _slide)
+                return;
+
+            // The offset is set at every step, so it stays where the slide has ended
+            var progress = Math.Min(1, clock.Elapsed / duration);
+            scroller.Offset = scroller.Offset.WithY(from + (to - from) * easing.Ease(progress));
+
+            if (progress < 1)
+                topLevel.RequestAnimationFrame(Step);
+        }
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -100,7 +175,7 @@ public class SettingsPage : ItemsControl
         _isLoadingSections = true;
         foreach (var item in Items)
         {
-            if (item is SettingsHeader { SectionKey: { } key } header)
+            if (GetSectionHeader(item) is { SectionKey: { } key } header)
                 header.SetCurrentValue(SettingsHeader.IsCollapsedProperty, collapsed.Contains(key));
         }
         _isLoadingSections = false;
@@ -130,12 +205,17 @@ public class SettingsPage : ItemsControl
         SettingsHeader? header = null;
         foreach (var item in Items)
         {
-            if (item is SettingsHeader next)
+            if (GetSectionHeader(item) is { } next)
                 header = next;
             else if (item is Control control)
                 SetFolded(control, header is { IsCollapsed: true }, isAnimated);
         }
     }
+
+    // A section header can share a top-level row with its search field and counter.
+    // That row stays visible while the section below it is folded.
+    private static SettingsHeader? GetSectionHeader(object? item) => item as SettingsHeader ??
+        (item as Panel)?.Children.OfType<SettingsHeader>().FirstOrDefault();
 
     private void SetFolded(Control control, bool isFolded, bool isAnimated)
     {
@@ -182,7 +262,7 @@ public class SettingsPage : ItemsControl
         SettingsHeader? header = null;
         foreach (var candidate in Items)
         {
-            if (candidate is SettingsHeader next)
+            if (GetSectionHeader(candidate) is { } next)
                 header = next;
             if (ReferenceEquals(candidate, item))
                 return header;

@@ -1,202 +1,103 @@
 using System;
-using Avalonia.Controls;
-using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Client.Avalonia.Styles.Animation;
 using Client.Avalonia.Styles.Scaling;
+using Client.Avalonia.Styles.Theming;
+using Client.Core.Settings;
 using Client.Core.Settings.Themes;
 
 namespace Client.Services;
 
 /// <summary>
-/// Implementation of theme service that manages application styling and colors
+/// Shows a theme by replacing the <see cref="ThemeResources"/> of the application with ones built from it, and sets
+/// the variant of the toolkit controls to its brightness.
 /// </summary>
 public class ThemeService : IThemeService
 {
-    public void ApplyTheme(ThemeType themeType)
-    {
-        SetThemeVariant(themeType == ThemeType.Light ? ThemeVariant.Light : ThemeVariant.Dark);
-    }
+    private IPlatformSettings? _platformSettings;
 
-    private static void SetThemeVariant(ThemeVariant variant)
-    {
-        // Theme dictionaries in DarkTheme/LightTheme.axaml are resolved by the application variant
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (global::Avalonia.Application.Current is not { } app || app.RequestedThemeVariant == variant)
-                return;
+    public event Action? SystemThemeChanged;
 
-            WindowCrossFade.Run(() => app.RequestedThemeVariant = variant);
-        });
-    }
+    public bool IsSystemDark =>
+        global::Avalonia.Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant
+            != PlatformThemeVariant.Light;
 
-    // Shares of white and black that turn a chosen color into its hovered, pressed and disabled shades;
-    // close to the shades the themes define for their own colors
-    private const double HoveredShade = 0.11;
-    private const double PressedShade = 0.15;
-    private const double DisabledShade = 0.38;
+    public ThemeDefinition ResolveTheme(AppearanceSettings settings) => settings.ResolveTheme(IsSystemDark);
 
-    // The last of the merged application dictionaries, so its colors are found before the ones of the themes
-    private ResourceDictionary? _customColors;
-
-    public void ApplyCustomColors(CustomColors colors, bool isAnimated = false)
+    public void ApplyTheme(AppearanceSettings settings, bool isAnimated = false)
     {
         if (!Dispatcher.UIThread.CheckAccess())
         {
-            Dispatcher.UIThread.Post(() => ApplyCustomColors(colors, isAnimated));
+            Dispatcher.UIThread.Post(() => ApplyTheme(settings, isAnimated));
             return;
         }
 
-        if (isAnimated)
-            WindowCrossFade.Run(() => SwapCustomColors(colors));
-        else
-            SwapCustomColors(colors);
-    }
-
-    private void SwapCustomColors(CustomColors colors)
-    {
         if (global::Avalonia.Application.Current is not { } app)
             return;
 
-        var customColors = new ResourceDictionary();
-        customColors.ThemeDictionaries[ThemeVariant.Dark] = BuildCustomColors(colors, ThemeVariant.Dark);
-        customColors.ThemeDictionaries[ThemeVariant.Light] = BuildCustomColors(colors, ThemeVariant.Light);
+        FollowSystemTheme(app);
 
-        // Filled before it is attached and swapped in one step: every change of the application
-        // resources makes all windows look their brushes up again
+        var theme = ResolveTheme(settings);
+        // While following the system the toolkit follows it too; a chosen theme fixes it to its brightness
+        var variant = settings.ThemeId == ThemeIds.System
+            ? ThemeVariant.Default
+            : theme.Brightness == ThemeBrightness.Light ? ThemeVariant.Light : ThemeVariant.Dark;
+
         var merged = app.Resources.MergedDictionaries;
-        var index = _customColors == null ? -1 : merged.IndexOf(_customColors);
-        if (index >= 0)
-            merged[index] = customColors;
-        else
-            merged.Add(customColors);
-
-        _customColors = customColors;
-    }
-
-    public ThemeColors ResolveColors(CustomColors colors, ThemeType themeType)
-    {
-        var variant = themeType == ThemeType.Light ? ThemeVariant.Light : ThemeVariant.Dark;
-
-        return new ThemeColors(
-            ParseColor(colors.Primary) ?? FindThemeColor("ColorPrimary", variant),
-            ParseColor(colors.Secondary) ?? FindThemeColor("ColorSecondary", variant),
-            ParseColor(colors.Danger) ?? FindThemeColor("ColorDangerBase", variant),
-            ParseColor(colors.Save) ?? FindThemeColor("ColorSaveBase", variant),
-            ParseColor(colors.Success) ?? FindThemeColor("ColorSuccess", variant),
-            ParseColor(colors.Warning) ?? FindThemeColor("ColorWarning", variant),
-            ParseColor(colors.Error) ?? FindThemeColor("ColorError", variant));
-    }
-
-    private ResourceDictionary BuildCustomColors(CustomColors colors, ThemeVariant variant)
-    {
-        var isDark = variant == ThemeVariant.Dark;
-        var resources = new ResourceDictionary();
-
-        if (ParseColor(colors.Primary) is { } primary)
+        var index = -1;
+        for (var i = 0; i < merged.Count; i++)
         {
-            resources["ColorPrimary"] = primary;
-            resources["ColorPrimaryLight"] = Mix(primary, Colors.White, HoveredShade);
-            resources["ColorPrimaryDark"] = Mix(primary, Colors.Black, PressedShade);
-            // The faint shade of disabled buttons and table headers: most of it is the surface it lies on
-            var surface = FindThemeColor("ColorDark2", variant);
-            resources["ColorPrimaryVeryDark"] = Mix(primary, surface, isDark ? 0.5 : 0.85);
-
-            // The glows of the session backdrop that the themes draw in shades of their primary color;
-            // the middle one is a color of its own and stays
-            var farGlow = isDark ? Mix(primary, surface, 0.5) : Mix(primary, Colors.White, 0.62);
-            var nearGlow = isDark ? Mix(primary, Colors.Black, PressedShade) : Mix(primary, Colors.White, HoveredShade);
-            AddGlow(resources, "ColorSessionGlowFar", farGlow, isDark ? (byte)0x80 : (byte)0x99);
-            AddGlow(resources, "ColorSessionGlowNear", nearGlow, isDark ? (byte)0x52 : (byte)0x4D);
-
-            // The accent of the Fluent controls the application does not restyle
-            resources["SystemAccentColor"] = primary;
-            resources["SystemAccentColorLight1"] = Mix(primary, Colors.White, HoveredShade);
-            resources["SystemAccentColorLight2"] = Mix(primary, Colors.White, 0.2);
-            resources["SystemAccentColorLight3"] = Mix(primary, Colors.White, 0.35);
-            resources["SystemAccentColorDark1"] = Mix(primary, Colors.Black, PressedShade);
-            resources["SystemAccentColorDark2"] = Mix(primary, Colors.Black, 0.3);
-            resources["SystemAccentColorDark3"] = Mix(primary, Colors.Black, 0.45);
-        }
-
-        if (ParseColor(colors.Secondary) is { } secondary)
-        {
-            resources["ColorSecondary"] = secondary;
-            // Pressed stands out against the window: lighter in the dark theme, darker in the light one
-            resources["ColorSecondaryPressed"] = Mix(secondary, isDark ? Colors.White : Colors.Black, 0.3);
-        }
-
-        if (ParseColor(colors.Danger) is { } danger)
-            AddButtonShades(resources, "ColorDanger", danger, isDark);
-
-        if (ParseColor(colors.Save) is { } save)
-            AddButtonShades(resources, "ColorSave", save, isDark);
-
-        if (ParseColor(colors.Success) is { } success)
-            resources["ColorSuccess"] = success;
-
-        if (ParseColor(colors.Warning) is { } warning)
-            resources["ColorWarning"] = warning;
-
-        if (ParseColor(colors.Error) is { } error)
-            resources["ColorError"] = error;
-
-        return resources;
-    }
-
-    private static void AddButtonShades(ResourceDictionary resources, string keyPrefix, Color color, bool isDark)
-    {
-        resources[keyPrefix + "Base"] = color;
-        resources[keyPrefix + "Hovered"] = Mix(color, Colors.White, HoveredShade);
-        resources[keyPrefix + "Pressed"] = Mix(color, Colors.Black, PressedShade);
-        // Disabled buttons of the light theme are gray whatever their color is
-        if (isDark)
-            resources[keyPrefix + "Disabled"] = Mix(color, Colors.Black, DisabledShade);
-    }
-
-    // A glow fades into its own color with no opacity left, as the ones of the themes do
-    private static void AddGlow(ResourceDictionary resources, string key, Color color, byte opacity)
-    {
-        resources[key] = Color.FromArgb(opacity, color.R, color.G, color.B);
-        resources[key + "Edge"] = Color.FromArgb(0, color.R, color.G, color.B);
-    }
-
-    /// <summary>
-    /// The color the theme itself defines for the key, whatever the user has chosen instead
-    /// </summary>
-    private Color FindThemeColor(string key, ThemeVariant variant)
-    {
-        if (global::Avalonia.Application.Current is { } app)
-        {
-            foreach (var dictionary in app.Resources.MergedDictionaries)
+            if (merged[i] is ThemeResources)
             {
-                if (!ReferenceEquals(dictionary, _customColors)
-                    && dictionary.TryGetResource(key, variant, out var value) && value is Color color)
-                    return color;
+                index = i;
+                break;
             }
         }
 
-        return Colors.Transparent;
+        var current = index >= 0 ? (ThemeResources)merged[index] : null;
+        var isSameTheme = current != null && ReferenceEquals(current.Theme, theme);
+        if (isSameTheme && app.RequestedThemeVariant == variant)
+            return;
+
+        void Swap()
+        {
+            app.RequestedThemeVariant = variant;
+            if (isSameTheme)
+                return;
+
+            // Built before it is attached and swapped in one step: every change of the application resources
+            // makes all windows look their brushes up again
+            var resources = new ThemeResources(theme);
+            if (index >= 0)
+                merged[index] = resources;
+            else
+                merged.Add(resources);
+        }
+
+        if (isAnimated)
+            WindowCrossFade.Run(Swap);
+        else
+            Swap();
     }
 
-    // A stored value that is not a color is ignored; chosen colors are opaque
-    private static Color? ParseColor(string? value)
+    private void FollowSystemTheme(global::Avalonia.Application app)
     {
-        return value != null && Color.TryParse(value, out var color)
-            ? Color.FromRgb(color.R, color.G, color.B)
-            : null;
-    }
+        if (_platformSettings != null || app.PlatformSettings is not { } platformSettings)
+            return;
 
-    private static Color Mix(Color color, Color other, double share)
-    {
-        return Color.FromRgb(MixChannel(color.R, other.R, share), MixChannel(color.G, other.G, share),
-            MixChannel(color.B, other.B, share));
-    }
-
-    private static byte MixChannel(byte channel, byte other, double share)
-    {
-        return (byte)Math.Round(channel + (other - channel) * share);
+        _platformSettings = platformSettings;
+        var lastIsDark = IsSystemDark;
+        platformSettings.ColorValuesChanged += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            // Accent and contrast changes of the system are reported the same way and change nothing here
+            var isDark = IsSystemDark;
+            if (isDark == lastIsDark)
+                return;
+            lastIsDark = isDark;
+            SystemThemeChanged?.Invoke();
+        });
     }
 
     // What the durations of Motion are multiplied by at each speed
