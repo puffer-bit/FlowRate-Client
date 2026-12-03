@@ -11,7 +11,7 @@ namespace Client.Browser;
 
 internal sealed class Program
 {
-    private static Task Main(string[] args)
+    private static async Task Main(string[] args)
     {
         // Logs go to the console of the browser; there are no log files
         Log.Logger = ClientLogging.CreateSerilogLogger(new LoggingOptions { WriteToFiles = false, UseConsoleColors = false });
@@ -23,7 +23,10 @@ internal sealed class Program
         Client.Application.Security.EcdsaKeys.Factory = () => new Platform.BouncyCastleECDsa();
         Client.Application.Security.AesGcmCiphers.Factory = (key, tagLength) => new Platform.BouncyCastleAesGcm(key, tagLength);
 
-        return BuildAvaloniaApp().StartBrowserAppAsync("out");
+        // The peer connection of the voice, see Platform/Media
+        await Platform.Media.BrowserMediaPeer.LoadModuleAsync();
+
+        await BuildAvaloniaApp().StartBrowserAppAsync("out");
     }
 
     public static AppBuilder BuildAvaloniaApp()

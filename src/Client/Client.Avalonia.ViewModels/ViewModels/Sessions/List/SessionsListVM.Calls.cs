@@ -27,7 +27,7 @@ public partial class SessionsListVM
     private async Task CallAsync(int chatId)
     {
         if (_coordinatorSession is not { ConnectionStatus: CoordinatorState.Connected } coordinator
-            || !Client.Core.Media.MediaRuntime.IsEnabled) return;
+            || !Client.Core.Media.MediaRuntime.IsVoiceEnabled) return;
         var running = coordinator.ChatCalls.GetValueOrDefault(chatId);
         if (running is { IsSelectedDevice: true })
         {

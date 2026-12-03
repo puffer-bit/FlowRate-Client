@@ -153,7 +153,7 @@ public partial class ApplicationLoader
 
         // Loaded at the start and not at the first session, as it opens the audio devices; a failure
         // is logged by the loader and fails the transport of every session
-        if (Client.Core.Media.MediaRuntime.IsEnabled)
+        if (Client.Core.Media.MediaRuntime.IsVoiceEnabled)
             _ = Task.Run(_libWebRTCLoader.Load);
 
         try

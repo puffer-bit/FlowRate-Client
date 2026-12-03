@@ -169,7 +169,7 @@ public sealed class UserProfileWindowVM : ReactiveObject, IDisposable
 
     /// <summary>Asked to call the user once the profile is closed.</summary>
     public bool WantsCall { get; private set; }
-    public bool CanCall => !IsCurrentUser && Client.Core.Media.MediaRuntime.IsEnabled;
+    public bool CanCall => !IsCurrentUser && Client.Core.Media.MediaRuntime.IsVoiceEnabled;
     public ReactiveCommand<RxVoid, RxVoid> CallCommand { get; }
 
     /// <summary>
