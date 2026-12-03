@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Avalonia;
 using Avalonia.Threading;
+using Client.Avalonia.Icons;
 using Xunit;
 
 [assembly: AssemblyFixture(typeof(Client.Application.Tests.TestUiThreadFixture))]
@@ -24,6 +25,7 @@ internal static class TestUiThread
                     .UseWindowingSubsystem(() => { }, "Tests")
                     .UseRenderingSubsystem(global::Avalonia.Skia.SkiaPlatform.Initialize, "Skia")
                     .UseHarfBuzz()
+                    .WithAppFonts()
                     .SetupWithoutStarting();
                 Dispatcher.UIThread.VerifyAccess();
                 Ready.SetResult();

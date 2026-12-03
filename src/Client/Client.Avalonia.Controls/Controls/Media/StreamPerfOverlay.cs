@@ -12,8 +12,8 @@ namespace Client.Avalonia.Controls.Media;
 
 /// <summary>
 /// The statistics of one screen drawn over its picture: a line of the main values, which a click
-/// expands into the network, the transport, the encoder or decoder, the drawing and the sound, with
-/// graphs of the last half minute. Only what this device measured is shown.
+/// expands into the network, the transport, the encoder or decoder, the drawing, the sound and the memory of
+/// the process, with graphs of the last half minute. Only what this device measured is shown.
 /// </summary>
 /// <remarks>
 /// Whether the statistics are expanded is one choice for every screen, which starts as the setting
@@ -246,6 +246,8 @@ public sealed class StreamPerfOverlay : Control
 
         if (sections.HasFlag(MediaPerfSections.Audio) && stream?.Audio is { } audio)
             AddAudio(audio);
+
+        AddMemory();
 
         if (settings.ShowMediaPerfGraphs && _history.Count > 1)
             AddGraphs();
@@ -489,6 +491,17 @@ public sealed class StreamPerfOverlay : Control
         Pair("fec", audio.FecPackets.ToString(CultureInfo.InvariantCulture));
     }
 
+    // Of the whole process, not of the stream
+    private void AddMemory()
+    {
+        var memory = ProcessMemory.Read();
+
+        Header("hybrid.screen.perf.memory");
+        Pair("resident", FormatMegabytes(memory.ResidentBytes));
+        Pair("gcHeap", $"{FormatMegabytes(memory.HeapBytes)} / {FormatMegabytes(memory.CommittedBytes)}");
+        Pair("threads", memory.Threads.ToString(CultureInfo.InvariantCulture));
+    }
+
     private void AddGraphs()
     {
         Header("hybrid.screen.perf.graphs");
@@ -536,6 +549,8 @@ public sealed class StreamPerfOverlay : Control
     private static string FormatKbps(double kbps) => kbps >= 1000
         ? Invariant($"{kbps / 1000:F1} Mbit/s")
         : Invariant($"{kbps:F0} kbit/s");
+
+    private static string FormatMegabytes(long bytes) => Invariant($"{bytes / 1024.0 / 1024:F0} MB");
 
     private static string Invariant(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
 

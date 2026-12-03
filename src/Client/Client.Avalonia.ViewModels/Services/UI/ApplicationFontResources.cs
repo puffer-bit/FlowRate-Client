@@ -8,7 +8,7 @@ public static class ApplicationFontResources
 {
     public static void Initialize(global::Avalonia.Application application)
     {
-        void Apply() => application.Resources["ContentControlThemeFontFamily"] = AppFonts.ForLanguage(Strings.Current.Code);
+        void Apply() => application.Resources["ContentControlThemeFontFamily"] = AppFonts.UseLanguage(Strings.Current.Code);
 
         Apply();
         // The subscription and the resource dictionary both live for the lifetime of the application.
