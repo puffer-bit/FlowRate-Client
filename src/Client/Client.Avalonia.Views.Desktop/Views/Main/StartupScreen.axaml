@@ -66,7 +66,20 @@
                         <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Exit}"/>
                     </Transitions>
                 </StackPanel.Transitions>
-                <TextBlock Text="{l:Text main.startup.development.title}" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
+                <!-- The mark of the dev build from the status bar -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" HorizontalAlignment="Center">
+                    <!-- The icon is white for a coloured badge; masked here so it takes the colour of the text -->
+                    <Border Width="34" Height="34" VerticalAlignment="Center" Background="{DynamicResource PrimaryTextBrush}">
+                        <Border.OpacityMask>
+                            <VisualBrush Stretch="Uniform">
+                                <VisualBrush.Visual>
+                                    <Image Width="24" Height="24" Source="{StaticResource DevBuildIcon}"/>
+                                </VisualBrush.Visual>
+                            </VisualBrush>
+                        </Border.OpacityMask>
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </Grid>
                 <TextBlock Text="{l:Text main.startup.development.message}" TextWrapping="Wrap" TextAlignment="Center"/>
                 <CheckBox Content="{l:Text main.startup.development.hide}" IsChecked="{Binding DoNotShowDevelopmentWarning, Mode=TwoWay}" HorizontalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
