@@ -1,3 +1,4 @@
+using Shared.Models.Media;
 using Shared.Permissions;
 using Shared.Enums;
 using Shared.Enums.User;
@@ -324,13 +325,14 @@ public interface ICoordinatorSession : IDisposable
     Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch);
 
     Task<RequestResult> ConnectHybridSessionTransport(int sessionId, DtlsParameters dtlsParameters);
-    Task<RequestResult<OutboundTrack>> StartVideoShareInHybridSession(int sessionId);
+    Task<RequestResult<OutboundTrack>> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);
     Task<RequestResult> StopVideoShareInHybridSession(int sessionId);
-    Task<RequestResult<OutboundTrack>> StartVoiceShareInHybridSession(int sessionId);
+    Task<RequestResult<OutboundTrack>> StartVoiceShareInHybridSession(int sessionId, OutboundOffer offer);
     Task<RequestResult> StopVoiceShareInHybridSession(int sessionId);
-    /// <param name="withAudio">Also ask for a producer of the sound of the shared application or system.</param>
+    /// <param name="offer">The picture as our offer has it; the producers take its SSRCs and payload types.</param>
+    /// <param name="audioOffer">The sound of the shared application or system, null for none.</param>
     Task<RequestResult<ScreenShareOutbounds>> StartScreenShareInHybridSession(int sessionId,
-        bool withAudio);
+        OutboundOffer offer, OutboundOffer? audioOffer);
     Task<RequestResult> StopScreenShareInHybridSession(int sessionId);
     Task<RequestResult<ScreenShareInbounds?>> SetScreenShareWatchInHybridSession(int sessionId,
         int userId, bool isWatching);

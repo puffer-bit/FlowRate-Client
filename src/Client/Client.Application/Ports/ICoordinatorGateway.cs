@@ -1,3 +1,4 @@
+using Shared.Models.Media;
 using Shared.Permissions;
 using Shared.Enums;
 using Shared.Enums.User;
@@ -203,13 +204,14 @@ public interface ICoordinatorGateway : IDisposable
 
     Task<TransportParameters?> JoinHybridSession(int sessionId,
         string clientEpoch);
-    Task<OutboundTrack> StartVideoShareInHybridSession(int sessionId);
+    Task<OutboundTrack> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);
     Task StopVideoShareInHybridSession(int sessionId);
-    Task<OutboundTrack> StartVoiceShareInHybridSession(int sessionId);
+    Task<OutboundTrack> StartVoiceShareInHybridSession(int sessionId, OutboundOffer offer);
     Task StopVoiceShareInHybridSession(int sessionId);
-    /// <param name="withAudio">Also ask for a producer of the sound of the shared application or system.</param>
+    /// <param name="offer">The picture as our offer has it; the producers take its SSRCs and payload types.</param>
+    /// <param name="audioOffer">The sound of the shared application or system, null for none.</param>
     Task<ScreenShareOutbounds> StartScreenShareInHybridSession(int sessionId,
-        bool withAudio);
+        OutboundOffer offer, OutboundOffer? audioOffer);
     Task StopScreenShareInHybridSession(int sessionId);
     Task<ScreenShareInbounds?> SetScreenShareWatchInHybridSession(int sessionId,
         int userId, bool isWatching);

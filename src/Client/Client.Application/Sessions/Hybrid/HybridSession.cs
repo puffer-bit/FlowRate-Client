@@ -308,8 +308,8 @@ public partial class HybridSession : IHybridSession
             isEchoCancellationEnabled, isAutoGainControlEnabled, isMuted);
 
     /// <summary>
-    /// Asks the SFU for a voice producer and starts sending <paramref name="input"/> to it. Besides the
-    /// microphone this takes a looped file or a tone, which is what the test bot sends.
+    /// Offers a voice, has the SFU make its producer and starts sending <paramref name="input"/> to it.
+    /// Besides the microphone this takes a looped file or a tone, which is what the test bot sends.
     /// </summary>
     public async Task<RequestResult> StartVoiceShareAsync(AudioInput input, double inputVolume,
         VoiceGateOptions? voiceGate = null, NoiseSuppressionLevel noiseSuppression = NoiseSuppressionLevel.Moderate,
@@ -319,24 +319,16 @@ public partial class HybridSession : IHybridSession
             return RequestResult.Success;
 
         var transport = _webRTCService;
-        var (result, outbound) = await _coordinatorSession.StartVoiceShareInHybridSession(Model.Id);
-
-        if (!result.IsSuccess)
-            return result;
+        var (result, outbound) = await StartOutboundAsync(transport,
+            new AudioOutboundStart(MediaSourceType.Microphone, input, inputVolume, voiceGate, noiseSuppression,
+                isEchoCancellationEnabled, isAutoGainControlEnabled),
+            offer => _coordinatorSession.StartVoiceShareInHybridSession(Model.Id, offer),
+            () => _coordinatorSession.StopVoiceShareInHybridSession(Model.Id));
 
         if (outbound == null)
-            return ErrorCode.Internal;
-
-        // The transport was rebuilt in the meantime, and the rejoin released the producer with it
-        if (transport != _webRTCService)
-            return ErrorCode.Internal;
-
-        if (!transport.StartOutbound(outbound, input, inputVolume, voiceGate, noiseSuppression,
-                isEchoCancellationEnabled, isAutoGainControlEnabled))
         {
             LogStartSendingFailed(Model.Id, input);
-            await _coordinatorSession.StopVoiceShareInHybridSession(Model.Id);
-            return ErrorCode.Internal;
+            return result.IsSuccess ? ErrorCode.Internal : result;
         }
 
         _voiceOutbound = outbound;
@@ -377,25 +369,38 @@ public partial class HybridSession : IHybridSession
             return RequestResult.Success;
 
         var transport = _webRTCService;
-        var (result, outbounds) = await _coordinatorSession.StartScreenShareInHybridSession(Model.Id, audioInput != null);
+        RequestResult result = ErrorCode.UnsupportedMedia;
+        var isPublished = false;
+        OutboundStart[] starts = audioInput != null
+            ? [ScreenStart(input, settings), new AudioOutboundStart(MediaSourceType.Screen, audioInput)]
+            : [ScreenStart(input, settings)];
 
-        if (!result.IsSuccess)
-            return result;
+        var tracks = await transport.StartOutboundsAsync(starts, async offers =>
+        {
+            // Without the picture there is no share; the sound alone goes out with it or not at all
+            if (offers[0] is not { } offer)
+                return null;
 
-        if (outbounds == null)
-            return ErrorCode.Internal;
+            var (requestResult, outbounds) = await _coordinatorSession.StartScreenShareInHybridSession(Model.Id, offer,
+                offers.Count > 1 ? offers[1] : null);
+            result = requestResult;
 
-        var outbound = outbounds.Video;
+            if (!requestResult.IsSuccess || outbounds == null)
+                return null;
+
+            isPublished = true;
+            return [outbounds.Video, outbounds.Audio];
+        });
 
         // The transport was rebuilt in the meantime, and the rejoin released the producer with it
-        if (transport != _webRTCService)
-            return ErrorCode.Internal;
-
-        if (!transport.StartOutbound(outbound, input, settings))
+        if (tracks[0] is not { } outbound || transport != _webRTCService)
         {
             LogScreenShareStartFailed(Model.Id, input);
-            await _coordinatorSession.StopScreenShareInHybridSession(Model.Id);
-            return ErrorCode.UnsupportedMedia;
+
+            if (isPublished)
+                await _coordinatorSession.StopScreenShareInHybridSession(Model.Id);
+
+            return result.IsSuccess ? ErrorCode.UnsupportedMedia : result;
         }
 
         _screenOutbound = outbound;
@@ -404,46 +409,66 @@ public partial class HybridSession : IHybridSession
         transport.SetOutboundPreviewHeight(outbound.Id, Volatile.Read(ref _screenPreviewHeight));
 
         // The picture goes out without the sound rather than not at all
-        if (outbounds.Audio is { } audioOutbound && audioInput != null)
-            StartScreenAudio(transport, audioOutbound, audioInput);
+        if (audioInput != null)
+        {
+            if (tracks.Count > 1 && tracks[1] is { } audioOutbound)
+            {
+                _screenAudioOutbound = audioOutbound;
+                LogScreenAudioStarted(Model.Id, audioOutbound.SSRC);
+            }
+            else
+                LogScreenAudioStartFailed(Model.Id, audioInput);
+        }
 
         ScreenShareChanged?.Invoke(outbound.UserId, true);
 
         return RequestResult.Success;
     }
 
-    private void StartScreenAudio(IWebRTCTransport transport, OutboundTrack audioOutbound, AudioInput audioInput)
+    private VideoOutboundStart ScreenStart(VideoInput input, ScreenShareSettings settings) =>
+        new(MediaSourceType.Screen, ToVideoCodec(Model.Media.ScreenCodec), input, settings);
+
+    /// <summary>The codec of the settings of the session, which the SFU takes a picture of its source in.</summary>
+    private static VideoCodec ToVideoCodec(WebRTCVideoCodecs codec) => codec switch
     {
-        if (transport.StartOutbound(audioOutbound, audioInput, 1.0, null, NoiseSuppressionLevel.Off, false, false))
-        {
-            _screenAudioOutbound = audioOutbound;
-            LogScreenAudioStarted(Model.Id, audioOutbound.SSRC);
-        }
-        else
-            LogScreenAudioStartFailed(Model.Id, audioInput);
-    }
+        WebRTCVideoCodecs.VP8 => VideoCodec.VP8,
+        WebRTCVideoCodecs.AV1 => VideoCodec.AV1,
+        _ => VideoCodec.H264
+    };
 
     /// <summary>
-    /// Gives a running share the sound it was started without. The server adds the producer to the
-    /// share and hands it to those who watch, so the picture goes on meanwhile.
+    /// Offers one track, has the SFU make its producer by <paramref name="request"/> and starts sending it.
+    /// A producer the transport then could not send to is stopped on the server.
     /// </summary>
-    private async Task AddScreenAudioAsync(OutboundTrack outbound, AudioInput audioInput)
+    private static async Task<(RequestResult Result, OutboundTrack? Outbound)> StartOutboundAsync(
+        IWebRTCTransport transport, OutboundStart start,
+        Func<OutboundOffer, Task<RequestResult<OutboundTrack>>> request, Func<Task<RequestResult>> stop)
     {
-        var transport = _webRTCService;
-        var (result, outbounds) = await _coordinatorSession.StartScreenShareInHybridSession(Model.Id, true);
+        RequestResult result = ErrorCode.UnsupportedMedia;
+        var isPublished = false;
 
-        // Stopped, or moved to a new transport that starts it anew, in the meantime
-        if (_screenOutbound != outbound || transport != _webRTCService || _screenAudioOutbound != null)
-            return;
-
-        // A server that cannot add it leaves the share silent rather than restarting it under its viewers
-        if (!result.IsSuccess || outbounds?.Audio is not { } audioOutbound)
+        var tracks = await transport.StartOutboundsAsync([start], async offers =>
         {
-            LogScreenAudioStartFailed(Model.Id, audioInput);
-            return;
-        }
+            if (offers[0] is not { } offer)
+                return null;
 
-        StartScreenAudio(transport, audioOutbound, audioInput);
+            var (requestResult, outbound) = await request(offer);
+            result = requestResult;
+
+            if (!requestResult.IsSuccess || outbound == null)
+                return null;
+
+            isPublished = true;
+            return [outbound];
+        });
+
+        if (tracks[0] is { } started)
+            return (RequestResult.Success, started);
+
+        if (isPublished)
+            await stop();
+
+        return (result.IsSuccess ? ErrorCode.UnsupportedMedia : result, null);
     }
 
     public async Task<RequestResult> ChangeScreenShareAsync(VideoInput input, ScreenShareSettings settings,
@@ -458,9 +483,7 @@ public partial class HybridSession : IHybridSession
         var transport = _webRTCService;
 
         // The branch is built anew on the same producer, so the viewers keep receiving it
-        transport.StopOutbound(outbound.Id);
-
-        if (!transport.StartOutbound(outbound, input, settings))
+        if (!transport.ReplaceOutbound(outbound, input, settings))
         {
             LogScreenShareStartFailed(Model.Id, input);
             await StopScreenShareAsync();
@@ -479,8 +502,10 @@ public partial class HybridSession : IHybridSession
 
             transport.SetOutboundMuted(audioOutbound.Id, audioInput == null);
         }
+        // A server takes no sound for a running share: the share goes on without it rather than restarting
+        // under its viewers
         else if (audioInput != null)
-            await AddScreenAudioAsync(outbound, audioInput);
+            LogScreenAudioStartFailed(Model.Id, audioInput);
 
         return RequestResult.Success;
     }

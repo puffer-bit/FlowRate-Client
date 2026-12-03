@@ -90,6 +90,14 @@ public sealed class MediaPeerWorker : IMediaPeer
         Enqueue(peer => peer.Negotiate(offer, copy));
     }
 
+    public void Offer(IReadOnlyList<SendSection> sends)
+    {
+        var copy = sends.ToArray();
+        Enqueue(peer => peer.Offer(copy));
+    }
+
+    public void Answer(string answer) => Enqueue(peer => peer.Answer(answer));
+
     /// <summary>
     /// Makes the pictures the platform captures and encodes itself, as the camera of a phone. Called at
     /// once on the caller's thread: such a capture needs nothing of the peer that is not made yet.
@@ -130,6 +138,7 @@ public sealed class MediaPeerWorker : IMediaPeer
         public void OnConnectionChanged(WebRTCConnectionState state) =>
             owner.Enqueue(_ => owner._listener.OnConnectionChanged(state));
         public void OnNegotiated(string localSdp) => owner.Enqueue(_ => owner._listener.OnNegotiated(localSdp));
+        public void OnOffered(string localSdp) => owner.Enqueue(_ => owner._listener.OnOffered(localSdp));
         public void OnFailed(string error) => owner.Enqueue(_ => owner._listener.OnFailed(error));
         public void OnStats(TransportStats stats) => owner.Enqueue(_ => owner._listener.OnStats(stats));
 

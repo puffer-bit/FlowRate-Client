@@ -23,9 +23,16 @@ Android watches them only, decoded by libwebrtc itself (see below).
 | `Build/` | The scripts that build libwebrtc with that interface into one library, the committed libraries (`prebuilt/<rid>/`) and `LibWebRTCRuntime.targets`, which copies them next to the executable |
 | `Client.Avalonia.Android/Platform/Media/WebRTC/AndroidMediaPeer.cs` | The peer of Android, over the Java bindings of libwebrtc (`MediaPeer.java`) |
 
-The SFU is described as a remote peer (`Client.WebRTC/Sdp`); libwebrtc answers, and the SSRC
-the SFU created each producer with is written into the answer, since mediasoup knows our streams by it
-alone. The format parameters of the sections we send in set FEC, DTX and the 64 kbit/s of the voice.
+The SFU is described as a remote peer (`Client.WebRTC/Sdp`), and one connection carries rounds of both
+sides (protocol 4). What we receive the SFU offers: libwebrtc answers (`fr_peer_negotiate`). What we start
+to send we offer: libwebrtc adds a section per start and makes the offer (`fr_peer_offer`), the transport
+reads it back (`LocalOffer`) and tells the server each new stream as it is (`OutboundOffer`: mid, SSRCs,
+codecs with their payload types, header extensions), the SFU makes its producer of exactly that and
+picks the codec, and the transport writes the answer of the SFU from it (`fr_peer_answer`). The streams
+keep the SSRCs and payload types of libwebrtc, so nothing of the local description is rewritten. Rounds
+take turns: one we offer waits for the round that runs, and goes before a round of the SFU asked for
+meanwhile. A send the server refuses is answered inactive and its section stays, emptied. The format
+parameters of the sections we send in set FEC, DTX and the 64 kbit/s of the voice.
 
 ## Screens
 
@@ -93,9 +100,8 @@ dotnet run --project src/Client/Client.Audio.SmokeChecks -- --video-negotiation
 This section selection fix is managed code and applies on both desktop platforms without a native
 ABI change. The viewer needs the updated client to apply it.
 
-Lost packets are resent as RTX, on the payload type and SSRC the SFU gave the producer: the section
-offers the RTX codec, and the answer gets the SSRC of the SFU in its group FID next to the one of the
-stream. Where the SFU reads the transport-wide sequence number (it says so with each outbound track),
+Lost packets are resent as RTX, on the RTX payload type and SSRC of our offer (its group FID), which the
+producer takes over; without them the SFU answers without NACK. Where the SFU reads the transport-wide sequence number (it says so with each outbound track),
 every section we send in carries it, and libwebrtc estimates the bandwidth by the delays of its
 transport-cc feedback; an SFU that reads none is offered none, as libwebrtc would take the missing
 feedback for a network that delivers nothing. A screen that starts after the voice is probed up to its
@@ -150,8 +156,7 @@ The C interface stays plain C for P/Invoke; behind it each handle is one class w
 | `flowrate_runtime.*` | `Runtime`: the field trials, the one factory of the process, the sender of WebRTC beneath one of the wrapper |
 | `flowrate_logging.*` | The log of WebRTC to `fr_set_log` and, by `FLOWRATE_WEBRTC_LOG`, to stderr |
 | `flowrate_callback_gate.h` | `CallbackGate`: lets callbacks of libwebrtc through until the peer or the source is closed |
-| `flowrate_peer.*` | `Peer`: the offer/answer rounds, what each section sends (`AttachTransceiver`), the statistics |
-| `flowrate_sdp.*` | `RewriteSsrcs`: the SSRCs of the SFU in the answer; a pure function, checked by `Native/tests/run.sh` |
+| `flowrate_peer.*` | `Peer`: the rounds the SFU offers and the ones we offer (`Offer`, `Answer`), what each section sends (`AttachTransceiver`), the statistics |
 | `flowrate_voices.*` | `Voices`: the voices a peer plays, their volumes and levels |
 | `flowrate_audio.*` | The audio device without hardware, pulled by `fr_pull_playout` |
 | `flowrate_audio_source.*` | `AudioSource`: a custom source, the microphone of a peer or the sound of a screen |

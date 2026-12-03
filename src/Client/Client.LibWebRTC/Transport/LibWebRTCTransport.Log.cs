@@ -62,6 +62,21 @@ public sealed partial class LibWebRTCTransport
         "[Session {SessionId}] Counters: available out {AvailableKbps:F0} kbit/s; sent {Sent}; received {Received}")]
     private partial void LogStatsCounters(int sessionId, double availableKbps, string sent, string received);
 
+    [LoggerMessage(LogLevel.Debug, "[Session {SessionId}] Local offer:\n{Sdp}")]
+    private partial void LogLocalOffer(int sessionId, string sdp);
+
+    [LoggerMessage(LogLevel.Warning, "[Session {SessionId}] Our offer has no {Codec} under payload type {PayloadType} in section {Mid}")]
+    private partial void LogAnswerCodecMissing(int sessionId, string mid, string codec, int payloadType);
+
+    [LoggerMessage(LogLevel.Error, "[Session {SessionId}] Our offer has {Found} new sections, {Expected} were added")]
+    private partial void LogOfferSectionsMismatch(int sessionId, int found, int expected);
+
+    [LoggerMessage(LogLevel.Warning, "[Session {SessionId}] The server took no {MediaType} of {SourceType} offered in section {Mid}")]
+    private partial void LogOutboundRefused(int sessionId, MediaType mediaType, MediaSourceType sourceType, string mid);
+
+    [LoggerMessage(LogLevel.Error, "[Session {SessionId}] Asking the server for the offered tracks failed")]
+    private partial void LogPublishFailed(Exception exception, int sessionId);
+
     [LoggerMessage(LogLevel.Error, "[Session {SessionId}] A callback of libwebrtc failed")]
     private partial void LogCallbackFailed(Exception exception, int sessionId);
 

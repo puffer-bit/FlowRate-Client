@@ -16,6 +16,7 @@ internal static unsafe partial class NativeMethods
         public delegate* unmanaged<nint, byte*, void> Negotiated;
         public delegate* unmanaged<nint, byte*, void> Failed;
         public delegate* unmanaged<nint, byte*, void> Stats;
+        public delegate* unmanaged<nint, byte*, void> Offered;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -28,9 +29,10 @@ internal static unsafe partial class NativeMethods
     [StructLayout(LayoutKind.Sequential)]
     public struct SendSection
     {
+        // Null for a new section of the offer
         public byte* Mid;
-        public uint Ssrc;
-        public uint RtxSsrc;
+        // 0 audio, 1 video
+        public int Kind;
         public nint Video;
         public nint Audio;
     }
@@ -71,6 +73,12 @@ internal static unsafe partial class NativeMethods
 
     [LibraryImport(Library, EntryPoint = "fr_peer_negotiate", StringMarshalling = StringMarshalling.Utf8)]
     public static partial void PeerNegotiate(nint peer, string offer, SendSection* sends, int sendCount);
+
+    [LibraryImport(Library, EntryPoint = "fr_peer_offer")]
+    public static partial void PeerOffer(nint peer, SendSection* sends, int sendCount);
+
+    [LibraryImport(Library, EntryPoint = "fr_peer_answer", StringMarshalling = StringMarshalling.Utf8)]
+    public static partial void PeerAnswer(nint peer, string answer);
 
     [LibraryImport(Library, EntryPoint = "fr_peer_set_microphone_enabled")]
     public static partial void PeerSetMicrophoneEnabled(nint peer, int isEnabled);

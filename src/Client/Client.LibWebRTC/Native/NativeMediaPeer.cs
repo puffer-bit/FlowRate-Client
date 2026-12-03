@@ -42,7 +42,8 @@ internal sealed unsafe class NativeMediaPeer : IMediaPeer
             State = &OnState,
             Negotiated = &OnNegotiated,
             Failed = &OnFailed,
-            Stats = &OnStats
+            Stats = &OnStats,
+            Offered = &OnOffered
         };
 
         // libwebrtc copies the callbacks, so they may live on the stack
@@ -64,13 +65,23 @@ internal sealed unsafe class NativeMediaPeer : IMediaPeer
         _listener.OnConnectionChanged(WebRTCConnectionState.Failed);
     }
 
-    public void Negotiate(string offer, IReadOnlyList<SendSection> sends)
+    public void Negotiate(string offer, IReadOnlyList<SendSection> sends) =>
+        WithSections(sends, (sections, count) => Run(peer => NativeMethods.PeerNegotiate(peer, offer, (NativeMethods.SendSection*)sections, count)));
+
+    public void Offer(IReadOnlyList<SendSection> sends) =>
+        WithSections(sends, (sections, count) => Run(peer => NativeMethods.PeerOffer(peer, (NativeMethods.SendSection*)sections, count)));
+
+    public void Answer(string answer) => Run(peer => NativeMethods.PeerAnswer(peer, answer));
+
+    /// <summary>
+    /// Passes the sections we send in to a call, holding their sources: a source disposed in the meantime
+    /// leaves its section empty until the next round.
+    /// </summary>
+    private static void WithSections(IReadOnlyList<SendSection> sends, Action<nint, int> call)
     {
-        var mids = sends.Select(send => Marshal.StringToCoTaskMemUTF8(send.Mid)).ToArray();
+        var mids = sends.Select(send => send.Mid != null ? Marshal.StringToCoTaskMemUTF8(send.Mid) : 0).ToArray();
         var videoSources = sends.Select(send => send.Video as NativeVideoSource).ToArray();
         var audioSources = sends.Select(send => send.Audio as NativeAudioSource).ToArray();
-
-        // A source disposed in the meantime leaves its section empty until the next round
         var videos = videoSources.Select(source => source?.Acquire() ?? 0).ToArray();
         var audios = audioSources.Select(source => source?.Acquire() ?? 0).ToArray();
 
@@ -83,22 +94,18 @@ internal sealed unsafe class NativeMediaPeer : IMediaPeer
                 sections[index] = new NativeMethods.SendSection
                 {
                     Mid = (byte*)mids[index],
-                    Ssrc = sends[index].Ssrc,
-                    RtxSsrc = sends[index].RtxSsrc,
+                    Kind = sends[index].Kind == "video" ? 1 : 0,
                     Video = videos[index],
                     Audio = audios[index]
                 };
             }
 
             fixed (NativeMethods.SendSection* sectionPointers = sections)
-            {
-                var sectionArray = sectionPointers;
-                Run(peer => NativeMethods.PeerNegotiate(peer, offer, sectionArray, sections.Length));
-            }
+                call((nint)sectionPointers, sections.Length);
         }
         finally
         {
-            foreach (var mid in mids)
+            foreach (var mid in mids.Where(mid => mid != 0))
                 Marshal.FreeCoTaskMem(mid);
 
             for (var index = 0; index < sends.Count; index++)
@@ -266,6 +273,10 @@ internal sealed unsafe class NativeMediaPeer : IMediaPeer
     [UnmanagedCallersOnly]
     private static void OnNegotiated(nint context, byte* localSdp) =>
         ListenerOf(context)?.OnNegotiated(Marshal.PtrToStringUTF8((nint)localSdp) ?? string.Empty);
+
+    [UnmanagedCallersOnly]
+    private static void OnOffered(nint context, byte* localSdp) =>
+        ListenerOf(context)?.OnOffered(Marshal.PtrToStringUTF8((nint)localSdp) ?? string.Empty);
 
     [UnmanagedCallersOnly]
     private static void OnFailed(nint context, byte* error) =>

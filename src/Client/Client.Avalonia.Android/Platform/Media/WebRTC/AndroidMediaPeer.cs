@@ -37,9 +37,14 @@ internal sealed class AndroidMediaPeer : IMediaPeer
 
     // The microphone and the camera: no screen is sent from here
     public void Negotiate(string offer, IReadOnlyList<SendSection> sends) =>
-        _peer.Negotiate(offer, sends.Select(send => send.Mid).ToArray(), sends.Select(send => (long)send.Ssrc).ToArray(),
-            sends.Select(send => (long)send.RtxSsrc).ToArray(),
+        _peer.Negotiate(offer, sends.Select(send => send.Mid).ToArray(),
             sends.Select(send => (send.Video as AndroidCameraCapture)?.Java).ToArray());
+
+    public void Offer(IReadOnlyList<SendSection> sends) =>
+        _peer.Offer(sends.Select(send => send.Mid).ToArray(), sends.Select(send => send.Kind == "video").ToArray(),
+            sends.Select(send => (send.Video as AndroidCameraCapture)?.Java).ToArray());
+
+    public void Answer(string answer) => _peer.Answer(answer);
 
     public IPeerVideoCapture? CreateVideoCapture(VideoInput input, ScreenShareSettings settings) =>
         AndroidCameraCapture.Create(input, settings);
@@ -87,6 +92,8 @@ internal sealed class AndroidMediaPeer : IMediaPeer
         });
 
         public void OnNegotiated(string? localSdp) => listener.OnNegotiated(localSdp ?? string.Empty);
+
+        public void OnOffered(string? localSdp) => listener.OnOffered(localSdp ?? string.Empty);
 
         public void OnFailed(string? error) => listener.OnFailed(error ?? "unknown");
 

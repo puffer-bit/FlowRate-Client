@@ -10,7 +10,7 @@ diff --git a/libwebrtc/BUILD.gn b/libwebrtc/BUILD.gn
    libs = []
    cflags = []
    include_dirs = [
-@@ -287,6 +289,37 @@
+@@ -287,6 +289,35 @@
      "//third_party/libyuv",
    ]
  
@@ -29,8 +29,6 @@ diff --git a/libwebrtc/BUILD.gn b/libwebrtc/BUILD.gn
 +    "flowrate/flowrate_peer.h",
 +    "flowrate/flowrate_runtime.cc",
 +    "flowrate/flowrate_runtime.h",
-+    "flowrate/flowrate_sdp.cc",
-+    "flowrate/flowrate_sdp.h",
 +    "flowrate/flowrate_timing.h",
 +    "flowrate/flowrate_video.cc",
 +    "flowrate/flowrate_video.h",
@@ -48,7 +46,7 @@ diff --git a/libwebrtc/BUILD.gn b/libwebrtc/BUILD.gn
    # screen capture device
    if (libwebrtc_desktop_capture) {
      sources += [
-@@ -325,6 +358,9 @@
+@@ -325,6 +356,9 @@
    }
  }
  
@@ -58,7 +56,7 @@ diff --git a/libwebrtc/BUILD.gn b/libwebrtc/BUILD.gn
  rtc_test("libwebrtc_cpp_api_unittests") {
    testonly = true
  
-@@ -347,3 +383,4 @@
+@@ -347,3 +381,4 @@
      "//test:test_main",
    ]
  }
