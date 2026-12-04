@@ -71,6 +71,7 @@ public sealed class StreamWindowsHost : IDisposable
             return;
 
         stream.PropertyChanged += OnStreamPropertyChanged;
+        stream.WindowActivationRequested += OnActivationRequested;
         Sync(stream);
     }
 
@@ -80,6 +81,7 @@ public sealed class StreamWindowsHost : IDisposable
             return;
 
         stream.PropertyChanged -= OnStreamPropertyChanged;
+        stream.WindowActivationRequested -= OnActivationRequested;
         CloseWindow(stream);
     }
 
@@ -87,6 +89,18 @@ public sealed class StreamWindowsHost : IDisposable
     {
         if (sender is ScreenStreamVM stream && e.PropertyName == nameof(ScreenStreamVM.Placement))
             Sync(stream);
+    }
+
+    // From the notice of the status bar: the window comes to the front, restored when minimized
+    private void OnActivationRequested(ScreenStreamVM stream)
+    {
+        if (!_windows.TryGetValue(stream, out var window))
+            return;
+
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+
+        window.Activate();
     }
 
     private void Sync(ScreenStreamVM stream)

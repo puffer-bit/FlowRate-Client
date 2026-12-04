@@ -1661,6 +1661,59 @@
         </DrawingGroup>
     </DrawingImage>
 
+    <!-- White exclamation mark in a yellow shield (safe mode). Source: Icons/SafeModeNoticeIcon.svg -->
+    <DrawingImage x:Key="SafeModeNoticeIcon">
+        <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
+            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
+            <GeometryDrawing Brush="#FFC107" Geometry="M12 2.5 L20 5.5 V11.5 C20 16.3 16.6 19.9 12 21.5 C7.4 19.9 4 16.3 4 11.5 V5.5 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FFC107" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M12 7.5 V12.5">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FFFFFF" Thickness="2" LineCap="Round" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#FFFFFF" Geometry="M11 16 A1 1 0 1 0 13 16 A1 1 0 1 0 11 16 Z"/>
+        </DrawingGroup>
+    </DrawingImage>
+
+    <!-- Yellow speaker with a cross (media switched off). Source: Icons/MediaDisabledNoticeIcon.svg -->
+    <DrawingImage x:Key="MediaDisabledNoticeIcon">
+        <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
+            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
+            <GeometryDrawing Brush="#FFC107" Geometry="M11 5 L6 9 H3 V15 H6 L11 19 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FFC107" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M15.5 9.5 L20.5 14.5 M20.5 9.5 L15.5 14.5">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FFC107" Thickness="2" LineCap="Round" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingGroup>
+    </DrawingImage>
+
+    <!-- Yellow processor chip (drawn without the video card). Source: Icons/SoftwareRenderingNoticeIcon.svg -->
+    <DrawingImage x:Key="SoftwareRenderingNoticeIcon">
+        <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
+            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
+            <GeometryDrawing Geometry="M9.5 3.5 V6.5 M14.5 3.5 V6.5 M9.5 17.5 V20.5 M14.5 17.5 V20.5 M3.5 9.5 H6.5 M3.5 14.5 H6.5 M17.5 9.5 H20.5 M17.5 14.5 H20.5">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FFC107" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#FFC107" Geometry="M8 6.5 H16 A1.5 1.5 0 0 1 17.5 8 V16 A1.5 1.5 0 0 1 16 17.5 H8 A1.5 1.5 0 0 1 6.5 16 V8 A1.5 1.5 0 0 1 8 6.5 Z"/>
+            <GeometryDrawing Geometry="M10 10 H14 V14 H10 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FFFFFF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingGroup>
+    </DrawingImage>
+
     <!-- Exclamation mark in yellow triangle (warning). Source: Icons/WarningIcon.svg -->
     <DrawingImage x:Key="WarningIcon">
         <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">

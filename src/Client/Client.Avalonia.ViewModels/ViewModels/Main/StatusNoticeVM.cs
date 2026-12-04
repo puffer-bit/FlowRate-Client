@@ -1,0 +1,100 @@
+using System;
+using System.Windows.Input;
+using Client.Avalonia.Localization;
+using ReactiveUI;
+
+namespace Client.ViewModels.Main;
+
+/// <summary>
+/// A special notice at the left of the status bar: the dev build, a mode of the launch, a stream in a window of
+/// its own. Shown on the bar while it fits there, else in the menu of the "…" button; clickable in both.
+/// </summary>
+public sealed class StatusNoticeVM : ReactiveObject
+{
+    private readonly Func<string> _title;
+    private readonly Func<string> _text;
+
+    public StatusNoticeVM(StatusNoticeLevel level, StatusNoticePriority priority, string iconKey, Func<string> title,
+        Func<string> text, ICommand command, bool isShown = false)
+    {
+        Level = level;
+        Priority = priority;
+        IconKey = iconKey;
+        _title = title;
+        _text = text;
+        Command = command;
+        IsShown = isShown;
+
+        // Held as long as the window: the notices live with it
+        Strings.LanguageChanged += Refresh;
+    }
+
+    /// <summary>How it looks: its color. Has no say in the order.</summary>
+    public StatusNoticeLevel Level { get; }
+
+    /// <summary>Where it stands in the row: the notices go by it. Has no say in the color.</summary>
+    public StatusNoticePriority Priority { get; }
+
+    public bool IsSpecial => Level == StatusNoticeLevel.Special;
+    public bool IsWarning => Level == StatusNoticeLevel.Warning;
+    public bool IsInfo => Level == StatusNoticeLevel.Info;
+
+    /// <summary>
+    /// The key of the icon in the resources of the application. Each notice has an icon of its own, in the colors
+    /// of its level: with the titles hidden, the icon alone tells which notice it is.
+    /// </summary>
+    public string IconKey { get; }
+
+    public string Title => _title();
+
+    /// <summary>What the hover tells under the title.</summary>
+    public string Text => _text();
+
+    /// <summary>A line below the text, such as the version of the build; null for none.</summary>
+    public string? Detail { get; init; }
+
+    public bool HasDetail => Detail != null;
+
+    public ICommand Command { get; }
+
+    public bool IsShown
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The title and the text are read again: what they depend on has changed.</summary>
+    public void Refresh()
+    {
+        this.RaisePropertyChanged(nameof(Title));
+        this.RaisePropertyChanged(nameof(Text));
+    }
+}
+
+/// <summary>The color of a notice, whatever the theme.</summary>
+public enum StatusNoticeLevel
+{
+    /// <summary>On a colored background of its own, as the mark of a dev build.</summary>
+    Special,
+    Warning,
+    Info,
+
+    /// <summary>In the plain text color of the theme.</summary>
+    Hint
+}
+
+/// <summary>The order of the notices in the row, the first first; the same within one priority as they were added.</summary>
+public enum StatusNoticePriority
+{
+    /// <summary>The dev build.</summary>
+    Special,
+
+    /// <summary>Safe mode, media switched off, rendering without the video card.</summary>
+    Warning,
+
+    /// <summary>The browser version.</summary>
+    Info,
+
+    /// <summary>A stream in a window of its own.</summary>
+    Hint
+}

@@ -37,14 +37,19 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
         new("appearance.scale", "settings.appearance.section.scale"),
         new("appearance.animations", "settings.appearance.section.animations"),
         new("appearance.streams", "settings.appearance.section.streams"),
+        new("appearance.statusBar", "settings.appearance.section.statusBar"),
         new("appearance.window", "settings.appearance.section.window")
     }.Where(anchor => SupportsCustomTitleBar || anchor.SectionKey != "appearance.window")
-        .Where(anchor => SupportsStreamTiles || anchor.SectionKey != "appearance.streams").ToArray();
+        .Where(anchor => SupportsStreamTiles || anchor.SectionKey != "appearance.streams")
+        .Where(anchor => SupportsStatusBar || anchor.SectionKey != "appearance.statusBar").ToArray();
 
     public bool SupportsCustomTitleBar => Client.Core.ApplicationRuntime.SupportsCustomTitleBar;
 
     // The tiles of the streams are drawn by the desktop views only
     public bool SupportsStreamTiles => !OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS();
+
+    // The status bar is drawn by the desktop views only
+    public bool SupportsStatusBar => !OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS();
 
     public bool IsEnabled => true;
 
@@ -55,9 +60,11 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
         ("scale", ["scale"]),
         ("window", ["customTitleBar"]),
         ("animations", ["animations", "animationSpeed"]),
-        ("streams", ["highlightOwnStream"]))
+        ("streams", ["highlightOwnStream"]),
+        ("statusBar", ["statusNotices"]))
         .Where(entry => SupportsCustomTitleBar || entry.Key != "appearance.customTitleBar")
-        .Where(entry => SupportsStreamTiles || entry.Key != "appearance.highlightOwnStream").ToArray();
+        .Where(entry => SupportsStreamTiles || entry.Key != "appearance.highlightOwnStream")
+        .Where(entry => SupportsStatusBar || entry.Key != "appearance.statusNotices").ToArray();
 
     /// <summary>
     /// The operating system first, then every language the application has a translation for.
@@ -177,6 +184,13 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
+
+    // Index into the choices of the view, in the order of StatusNoticeStyle
+    public int StatusNoticeStyleIndex
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = (int)StatusNoticeStyle.IconAndLabel;
 
     public bool IsAnimationEnabled
     {
@@ -326,6 +340,9 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
             (settings, value) => settings with { UseCustomTitleBar = value });
         Save(Chosen(nameof(HighlightOwnStream), vm => vm.HighlightOwnStream),
             (settings, value) => settings with { HighlightOwnStream = value });
+        Save(Chosen(nameof(StatusNoticeStyleIndex), vm => vm.StatusNoticeStyleIndex)
+                .Where(index => Enum.IsDefined((StatusNoticeStyle)index)),
+            (settings, index) => settings with { StatusNoticeStyle = (StatusNoticeStyle)index });
         Save(Chosen(nameof(IsAnimationEnabled), vm => vm.IsAnimationEnabled),
             (settings, value) => settings with { Animations = settings.Animations with { IsEnabled = value } });
         Save(Chosen(nameof(AnimationSpeedIndex), vm => vm.AnimationSpeedIndex)
@@ -354,6 +371,7 @@ public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
             SelectedLanguage = Languages.FirstOrDefault(option => option.Code == settings.Language) ?? Languages[0];
             UseCustomTitleBar = settings.UseCustomTitleBar;
             HighlightOwnStream = settings.HighlightOwnStream;
+            StatusNoticeStyleIndex = (int)settings.StatusNoticeStyle;
             IsAnimationEnabled = settings.Animations.IsEnabled;
             AnimationSpeedIndex = (int)settings.Animations.Speed;
             SelectedInterfaceScale = settings.InterfaceScale;

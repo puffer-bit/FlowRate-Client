@@ -155,6 +155,15 @@ public sealed class ScreenStreamVM : ReactiveObject
     /// <summary>Moves the picture to another place; the session decides what else changes with it.</summary>
     public Action<ScreenStreamVM, StreamPlacement>? RequestPlacement { get; init; }
 
+    /// <summary>Asked to bring the window the picture is drawn in to the front; the window listens.</summary>
+    public event Action<ScreenStreamVM>? WindowActivationRequested;
+
+    public void RequestWindowActivation()
+    {
+        if (!IsInTile)
+            WindowActivationRequested?.Invoke(this);
+    }
+
     /// <summary>
     /// What is wrong with the watched stream, one badge per area over the picture.
     /// </summary>

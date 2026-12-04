@@ -375,6 +375,7 @@ public partial class MainWindowVM : ReactiveObject
         CreateLaunchModeCommands();
         OpenAboutCommand = ReactiveCommand.CreateFromTask(() =>
             OpenLinkAsync(FlowRateLinks.Parse(FlowRateLinks.Settings("about"))!));
+        CreateStatusNotices();
         OpenServerSettingsCommand = ReactiveCommand.CreateFromTask(OpenServerSettings);
         ConnectCommand = ReactiveCommand.CreateFromTask(ConnectToCoordinator);
         DisconnectCommand = ReactiveCommand.CreateFromTask(Disconnect);
@@ -810,6 +811,7 @@ public partial class MainWindowVM : ReactiveObject
     private void OnHybridSessionChanged(ActiveHybridSessionVM? session)
     {
         HybridSession = session;
+        TrackDetachedStreams(session);
         SessionsList.SetEnteredHybridSession(session?.Model.Id, session?.StatusBar);
         _ = AttachCallSessionAsync(session);
         RememberLastSession();
