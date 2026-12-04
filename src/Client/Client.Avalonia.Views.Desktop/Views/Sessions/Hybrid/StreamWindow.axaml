@@ -6,7 +6,7 @@
         xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
         xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
         xmlns:hybridViews="clr-namespace:Client.Views.Sessions.Hybrid"
-        xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+        xmlns:common="clr-namespace:Client.Views.Common"
         mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="360"
         x:Class="Client.Views.Sessions.Hybrid.StreamWindow"
         x:DataType="hybridVm:ScreenStreamVM"
@@ -16,7 +16,7 @@
 
     <Window.Styles>
         <!-- The bar comes while the pointer is over the window, as on a tile -->
-        <Style Selector="Border.streamBar">
+        <Style Selector="hybridViews|StreamBar.streamBar">
             <Setter Property="Opacity" Value="0"/>
             <Setter Property="Transitions">
                 <Transitions>
@@ -24,19 +24,17 @@
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="Panel#Root:pointerover Border.streamBar, hybridViews|StreamWindow.menuOpen Border.streamBar">
+        <Style Selector="Panel#Root:pointerover hybridViews|StreamBar.streamBar, hybridViews|StreamBar.streamBar.audienceOpen">
             <Setter Property="Opacity" Value="1"/>
         </Style>
-        <Style Selector="Button.streamBarAction">
-            <Setter Property="Width" Value="28"/>
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
     </Window.Styles>
+
+    <!-- The same menu as on the tile: watching and the sound of the one who shows it -->
+    <Window.ContextFlyout>
+        <Flyout Placement="Pointer">
+            <hybridViews:HybridSessionBitmapFlyout/>
+        </Flyout>
+    </Window.ContextFlyout>
 
     <Panel x:Name="Root">
         <!-- A double click makes a window fullscreen and back; picture in picture is moved by it -->
@@ -61,59 +59,26 @@
                     Content="{l:Text hybrid.screen.watch}"/>
         </StackPanel>
 
-        <Border Classes="streamBar"
-                VerticalAlignment="Top"
-                Padding="8,4"
-                Background="{DynamicResource BackgroundBrush}">
-            <Grid ColumnDefinitions="*, Auto, Auto, Auto" ColumnSpacing="4">
-                <Grid Grid.Column="0" ColumnDefinitions="Auto, *" ColumnSpacing="6" HorizontalAlignment="Left">
-                    <Image Grid.Column="0" Width="18" Height="18" VerticalAlignment="Center"
-                           Source="{Binding KindIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                    <TextBlock Grid.Column="1"
-                               Text="{Binding DisplayedName}"
-                               VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis"/>
-                </Grid>
-                <Button x:Name="MoreButton"
-                        Grid.Column="1"
-                        Classes="streamBarAction"
-                        ToolTip.Tip="{l:Text hybrid.screen.more}"
-                        AutomationProperties.Name="{l:Text hybrid.screen.more}">
-                    <Image Width="20" Height="20" Source="{StaticResource MoreIcon}"/>
-                    <Button.Flyout>
-                        <MenuFlyout Placement="BottomEdgeAlignedRight">
-                            <MenuItem Header="{l:Text hybrid.screen.popOut}"
-                                      Command="{Binding PopOutCommand}"
-                                      IsVisible="{Binding !IsInWindow}"/>
-                            <MenuItem Header="{l:Text hybrid.screen.pictureInPicture}"
-                                      Command="{Binding PictureInPictureCommand}"
-                                      IsVisible="{Binding !IsInPictureInPicture}"/>
-                            <MenuItem Header="{l:Text hybrid.screen.returnToTile}"
-                                      Command="{Binding ReturnToTileCommand}"/>
-                            <MenuItem Header="{l:Text hybrid.screen.stopWatching}"
-                                      Command="{Binding StopWatchingCommand}"
-                                      IsVisible="{Binding IsWatched}"/>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
-                <Button x:Name="FullScreenButton"
-                        Grid.Column="2"
-                        Classes="streamBarAction"
-                        Click="OnFullScreenClick"
-                        ToolTip.Tip="{l:Text hybrid.screen.fullScreen}"
-                        AutomationProperties.Name="{l:Text hybrid.screen.fullScreen}">
-                    <Image Width="20" Height="20" Source="{StaticResource FullscreenIcon}"/>
-                </Button>
-                <!-- Closing gives the picture back to its tile -->
-                <Button Grid.Column="3"
-                        Classes="streamBarAction"
-                        Command="{Binding ReturnToTileCommand}"
-                        ToolTip.Tip="{l:Text hybrid.screen.returnToTile}"
-                        AutomationProperties.Name="{l:Text hybrid.screen.returnToTile}">
-                    <Image Width="16" Height="16" Source="{StaticResource CrossIcon}"/>
-                </Button>
-            </Grid>
-        </Border>
+        <!-- The bar is the title bar of both windows: a press on its free space moves the window, a double
+             click maximizes a window and brings it back. Where the application draws its own title bars, a
+             window has the buttons of one at the end of the bar -->
+        <hybridViews:StreamBar x:Name="Bar"
+                               Classes="streamBar"
+                               VerticalAlignment="Top"
+                               PointerPressed="OnBarPointerPressed">
+            <hybridViews:StreamBar.Actions>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button x:Name="FullScreenButton"
+                            Classes="streamBarAction"
+                            Click="OnFullScreenClick"
+                            ToolTip.Tip="{l:Text hybrid.screen.fullScreen}"
+                            AutomationProperties.Name="{l:Text hybrid.screen.fullScreen}">
+                        <Image Width="20" Height="20" Source="{StaticResource FullscreenIcon}"/>
+                    </Button>
+                    <common:WindowCaptionButtons Margin="4,0,0,0"/>
+                </StackPanel>
+            </hybridViews:StreamBar.Actions>
+        </hybridViews:StreamBar>
 
         <!-- Picture in picture has no frame: its corner resizes it -->
         <Border x:Name="ResizeGrip"

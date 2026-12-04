@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Client.ViewModels.Sessions.Hybrid;
+using Client.Views.Common;
 
 namespace Client.Views.Sessions.Hybrid;
 
@@ -40,20 +41,17 @@ public partial class StreamWindow : Window
         var isPictureInPicture = mode == StreamPlacement.PictureInPicture;
         Topmost = isPictureInPicture;
         ShowInTaskbar = !isPictureInPicture;
-        WindowDecorations = isPictureInPicture ? WindowDecorations.None : WindowDecorations.Full;
+        ApplyChrome();
         FullScreenButton.IsVisible = !isPictureInPicture;
         ResizeGrip.IsVisible = isPictureInPicture;
         Picture.IsLarge = !isPictureInPicture;
         Picture.AspectChanged += OnAspectChanged;
 
-        if (MoreButton.Flyout is PopupFlyoutBase menu)
-        {
-            menu.Opening += (_, _) => Classes.Set("menuOpen", true);
-            menu.Closed += (_, _) => Classes.Set("menuOpen", false);
-        }
-
         KeyDown += OnKeyDown;
         Closing += (_, _) => Remember();
+
+        WindowChrome.Changed += ApplyChrome;
+        Closed += (_, _) => WindowChrome.Changed -= ApplyChrome;
     }
 
     /// <summary>Which of the two windows this is.</summary>
@@ -107,6 +105,40 @@ public partial class StreamWindow : Window
         Position = new PixelPoint(
             Math.Clamp(position.X, area.X, Math.Max(area.X, area.Right - width)),
             Math.Clamp(position.Y, area.Y, Math.Max(area.Y, area.Bottom - height)));
+    }
+
+    // Picture in picture has no frame at all. A window has the title bar of the system, or only its border
+    // where the application draws its own title bars, as the main window does: then the bar of the stream
+    // is its title bar
+    private void ApplyChrome()
+    {
+        if (Mode == StreamPlacement.PictureInPicture)
+        {
+            WindowDecorations = WindowDecorations.None;
+            return;
+        }
+
+        ExtendClientAreaToDecorationsHint = WindowChrome.IsCustom;
+        WindowDecorations = WindowChrome.IsCustom ? WindowDecorations.BorderOnly : WindowDecorations.Full;
+    }
+
+    // Buttons handle their presses, so only a press on the free space of the bar gets here
+    private void OnBarPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || WindowState == WindowState.FullScreen)
+            return;
+
+        if (e.ClickCount == 2)
+        {
+            if (Mode == StreamPlacement.Window)
+                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+        else if (e.ClickCount == 1)
+        {
+            BeginMoveDrag(e);
+        }
+
+        e.Handled = true;
     }
 
     private void Remember()

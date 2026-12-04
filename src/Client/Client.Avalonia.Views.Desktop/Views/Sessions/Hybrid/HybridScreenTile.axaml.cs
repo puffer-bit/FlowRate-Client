@@ -1,6 +1,5 @@
 using System;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Client.ViewModels.Sessions.Hybrid;
 
@@ -18,16 +17,6 @@ public partial class HybridScreenTile : UserControl
 
         PointerMoved += (_, e) => Classes.Set("nearControls", e.GetPosition(this).Y <= 120);
         PointerExited += (_, _) => Classes.Set("nearControls", false);
-
-        // The bar stays while a flyout of it is open
-        foreach (var button in new[] { ViewersButton.Content as Button, MoreButton })
-        {
-            if (button?.Flyout is not PopupFlyoutBase flyout)
-                continue;
-
-            flyout.Opening += (_, _) => Classes.Set("audienceOpen", true);
-            flyout.Closed += (_, _) => Classes.Set("audienceOpen", false);
-        }
     }
 
     private ScreenStreamVM? Stream => DataContext as ScreenStreamVM;
