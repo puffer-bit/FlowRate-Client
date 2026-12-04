@@ -177,6 +177,7 @@ public sealed class ChatSenderDirectory : IDisposable
         messageVm.SenderAvatarUrl = _avatars.GetValueOrDefault(senderId);
         messageVm.SenderColor = GetColor(senderId);
         messageVm.SenderKind = _kinds.GetValueOrDefault(senderId);
+        messageVm.OutranksSender = _session.Permissions.Outranks(_roleIds.GetValueOrDefault(senderId, []));
         messageVm.SystemParts = ChatSystemMessageText.Parts(messageVm.Message,
             id => _deleted.Contains(id) ? DeletedName : _displayNames.GetValueOrDefault(id) ?? GetName(id),
             id => _displayNames.ContainsKey(id) && !_deleted.Contains(id));
