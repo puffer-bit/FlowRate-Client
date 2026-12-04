@@ -46,11 +46,10 @@ EVENTS = {
     # People: two full chords in the middle, stepping up or down.
     "join":               [(0.00, 0, OPEN, 0.9, 0, 0.17, 1.0, 0.012), (0.142, 5, OPEN, 1.0, 0, 0.17, 1.0, 0.012)],
     "leave":              [(0.00, 5, OPEN, 0.9, 0, 0.17, 1.0, 0.012), (0.142, 0, OPEN, 1.0, 0, 0.17, 0.5, 0.012)],
-    # Connection: short-short-long, two single notes climbing into a major chord / a minor chord falling apart.
-    "connected":          [(0.00, 0, [0], 0.7, 0, 0.08, 1.0, 0), (0.09, 7, [0], 0.8, 0, 0.08, 1.0, 0),
-                           (0.18, 12, [0, 4, 7], 1.0, 0, 0.20, 1.0, 0.010)],
-    "disconnected":       [(0.00, 12, [0, 3, 7], 0.9, 0, 0.12, 0.9, 0.010), (0.16, 7, [0], 0.8, 0, 0.08, 0.7, 0),
-                           (0.25, 0, [0], 1.0, 0, 0.16, 0.5, 0)],
+    # Connection: a cadence. Connected is IV -> I ("amen", resolved into a wide major chord),
+    # disconnected is I turning into a dim minor chord a tone lower, left open.
+    "connected":          [(0.00, 5, [0, 4, 7], 0.85, 0, 0.13, 0.9, 0.012), (0.17, 0, [0, 4, 7, 12, 16], 1.0, 0, 0.26, 1.1, 0.014)],
+    "disconnected":       [(0.00, 0, [0, 4, 7, 12], 0.9, 0, 0.13, 0.9, 0.012), (0.17, -2, [0, 3, 7], 1.0, 0, 0.24, 0.45, 0.014)],
     # Messages: single notes, no chord. Incoming is two bubbles snapping up into pitch, sent is two quick quiet notes.
     "message":            [(0.00, 12, [0], 0.9, -5, 0.07, 1.0, 0, 0.014), (0.10, 17, [0], 1.0, -5, 0.09, 1.0, 0, 0.014)],
     "message_sent":       [(0.00, 12, [0], 0.4, 0, 0.05, 0.8, 0), (0.05, 19, [0], 0.5, 0, 0.06, 0.8, 0)],
