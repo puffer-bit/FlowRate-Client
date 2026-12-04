@@ -328,7 +328,7 @@ public partial class MainWindowVM : ReactiveObject
         ILoggerFactory loggerFactory,
         Func<ConnectWindowVM> createConnectWindow,
         Func<SettingsWindowVM> createSettings,
-        Client.Application.Sounds.ISoundService? callSounds = null,
+        Client.Application.Sounds.ISoundService? sounds = null,
         AutoIdleService? autoIdle = null,
         Client.Application.Tasks.ITaskTracker? taskTracker = null,
         Client.Application.Settings.IAppearanceService? appearance = null,
@@ -342,7 +342,7 @@ public partial class MainWindowVM : ReactiveObject
         _coordinatorFactory = coordinatorFactory;
         _applicationLoader = applicationLoader;
         _notifications = notifications;
-        _callSounds = callSounds;
+        _sounds = sounds;
         _avatars = avatars;
         _pushRegistration = pushRegistration;
         _chatServices = chatServices;

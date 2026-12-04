@@ -31,6 +31,9 @@ public partial class MainWindowVM
     // Counts the loads of the coordinator data; a load outlived by a loss or a disconnect stops at its next step
     private int _restoreId;
 
+    // Closed while the application is off the screen: neither the loss nor the return is played
+    private bool _isConnectionSuspended;
+
     // Rejections come in bursts, e.g. every request of a rate limited action; one message covers a burst
     private static readonly TimeSpan RejectionMessagePause = TimeSpan.FromSeconds(5);
     private bool _isRejectionMessageShown;
@@ -268,7 +271,7 @@ public partial class MainWindowVM
             // Left as a disconnect leaves it, so its hybrid session, media and subscriptions do not outlive it
             if (_coordinatorSession is { } previous && previous != newCoordinator)
             {
-                await DisconnectFromCoordinator();
+                await DisconnectFromCoordinator(isQuiet: true);
                 previous.Dispose();
             }
 
@@ -406,6 +409,11 @@ public partial class MainWindowVM
             return;
 
         var restoreId = ++_restoreId;
+
+        // A connection back after the application was off the screen is no news to tell
+        if (!IsConnected && !_isConnectionSuspended)
+            _sounds?.Play(Client.Application.Sounds.SoundEvent.Connected);
+        _isConnectionSuspended = false;
         IsConnected = true;
         ConnectionInfo.Attach(session.ConnectedAddress, session.IsCertificateVerified);
         User = session.GetCurrentUser();
@@ -629,13 +637,14 @@ public partial class MainWindowVM
         // Before anything is closed here: what is remembered is where the user was, not this
         _lastSession.IsKept = true;
         _restoreId++;
+        _isConnectionSuspended = isSuspended;
 
         if (CurrentContent is not ActiveChatSessionVM)
             ChangeContent(null);
-        OpenedSessions?.LeaveHybridSession();
+        OpenedSessions?.LeaveHybridSession(isQuiet: true);
         ServerTitle.DetachCoordinator();
         SessionsList.ShowReconnecting();
-        DetachUser();
+        DetachUser(isQuiet: isSuspended);
 
         if (!isSuspended)
             _ = SetStatus(wasInHybridSession ? "main.status.connectionLostVoiceClosed" : "main.status.connectionLost", true);
@@ -650,15 +659,21 @@ public partial class MainWindowVM
         _ = StatusLine.SetAsync(() => Strings.Format("main.status.reconnectAttempt", ("attempt", attempt)), true);
     }
 
-    private void DetachUser()
+    /// <param name="isQuiet">Left without the disconnected sound: the connection closed on purpose or is replaced at once.</param>
+    private void DetachUser(bool isQuiet = false)
     {
+        // Only a connection that was there is lost: a reconnect giving up later is not a second one
+        if (IsConnected && !isQuiet)
+            _sounds?.Play(Client.Application.Sounds.SoundEvent.Disconnected);
         IsConnected = false;
         ConnectionInfo.Detach();
         User = null;
         UserCard.DetachUser();
     }
 
-    private async Task DisconnectFromCoordinator(string? disconnectMessage = null, Icon messageIcon = Icon.Info)
+    /// <param name="isQuiet">Left for another server: its connected sound is enough.</param>
+    private async Task DisconnectFromCoordinator(string? disconnectMessage = null, Icon messageIcon = Icon.Info,
+        bool isQuiet = false)
     {
         // Already left, e.g. by the user while a failed load was still telling about it
         if (_coordinatorSession is not { } session)
@@ -673,7 +688,7 @@ public partial class MainWindowVM
         _lastSession.Forget(session.CoordinatorModel?.Id);
 
         // Before the socket is closed: until then the menu would still offer to disconnect
-        DetachUser();
+        DetachUser(isQuiet);
         await session.Disconnect();
         await SetStatus("main.status.offline", false);
         if (!string.IsNullOrEmpty(disconnectMessage))
