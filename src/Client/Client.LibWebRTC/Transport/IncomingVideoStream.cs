@@ -11,6 +11,13 @@ namespace Client.LibWebRTC.Transport;
 /// The decoder is made with the first picture, on the thread that delivers them: nothing is decoded
 /// before libwebrtc has a keyframe of the stream. Until then a keyframe is asked for every second:
 /// libwebrtc does not ask by itself, and a viewer who joined would wait for the encoder to make one.
+/// <para>
+/// A stream nobody sees is paused (<see cref="SetPause"/>): with <see cref="VideoPause.Render"/> its
+/// pictures are decoded and dropped, with <see cref="VideoPause.Decode"/> they are dropped before the
+/// decoder, which is let go. Coming back from the latter waits for a keyframe: one that comes on its
+/// own within <see cref="ResumeKeyFrameWait"/> spares the sender a request, which would make a keyframe
+/// for everyone who watches.
+/// </para>
 /// </remarks>
 internal sealed class IncomingVideoStream : IDisposable
 {
@@ -27,15 +34,28 @@ internal sealed class IncomingVideoStream : IDisposable
     private bool _isDisposed;
 
     private static readonly TimeSpan KeyFrameInterval = TimeSpan.FromSeconds(1);
+
+    /// <summary>How long a stream that is decoded again waits for a keyframe before it asks for one.</summary>
+    internal static readonly TimeSpan ResumeKeyFrameWait = TimeSpan.FromMilliseconds(200);
+
     private readonly Timer _keyFrameTimer;
-    private bool _hasPicture;
+
+    // The timer asks for keyframes: before the first picture, and after the decoder was let go
+    private int _isKeyFrameTimerArmed = 1;
+
+    // On the thread that delivers the pictures: the decoder was let go, and the next one starts at a keyframe
+    private bool _isAwaitingKeyFrame;
+
+    private volatile VideoPause _pause;
 
     /// <param name="createDecoder">Makes the decoder, or gives null when there is none for the stream.</param>
     /// <param name="onFrame">Receives the decoded pictures, on a thread of the decoder.</param>
     /// <param name="onDecoding">Receives how the decoder decodes, on a thread of the decoder.</param>
     /// <param name="onError">Receives a failure to hand a picture over, on the thread that delivers them.</param>
+    /// <param name="pause">How far the stream is paused from the start.</param>
     public IncomingVideoStream(IEncodedVideoReceiver receiver, uint ssrc, Func<IVideoDecoder?> createDecoder,
-        Action<RawVideoFrame> onFrame, Action<VideoDecoding> onDecoding, Action<Exception> onError)
+        Action<RawVideoFrame> onFrame, Action<VideoDecoding> onDecoding, Action<Exception> onError,
+        VideoPause pause = VideoPause.None)
     {
         _receiver = receiver;
         _ssrc = ssrc;
@@ -43,8 +63,30 @@ internal sealed class IncomingVideoStream : IDisposable
         _onFrame = onFrame;
         _onDecoding = onDecoding;
         _onError = onError;
+        _pause = pause;
         _keyFrameTimer = new Timer(_ => RequestKeyFrame(), null, TimeSpan.Zero, KeyFrameInterval);
         _subscription = receiver.Receive(ssrc, OnPicture);
+    }
+
+    /// <summary>How far the stream is paused now.</summary>
+    public VideoPause Pause => _pause;
+
+    /// <summary>
+    /// Pauses the stream or brings it back. Any thread; the decoder is let go with the next picture, on
+    /// the thread that delivers them.
+    /// </summary>
+    public void SetPause(VideoPause pause)
+    {
+        var previous = _pause;
+
+        if (previous == pause)
+            return;
+
+        _pause = pause;
+
+        // The decoder may have been let go meanwhile; a picture decoded before that stops the requests
+        if (previous == VideoPause.Decode)
+            ArmKeyFrameTimer(ResumeKeyFrameWait);
     }
 
     // On the thread of libwebrtc that delivers the pictures of the stream
@@ -52,18 +94,39 @@ internal sealed class IncomingVideoStream : IDisposable
     {
         try
         {
-            if (!_hasPicture)
+            if (_pause == VideoPause.Decode)
             {
-                _hasPicture = true;
-                _keyFrameTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+                // Once a picture is dropped, whatever decodes next has to start at a keyframe; none is asked
+                // for while nobody sees the stream
+                _isAwaitingKeyFrame = true;
+                DisarmKeyFrameTimer();
+                ReleaseDecoder();
+                return;
             }
 
+            if (_isAwaitingKeyFrame)
+            {
+                // A decoder made anew cannot start in the middle of the stream
+                if (!frame.IsKeyFrame)
+                    return;
+
+                _isAwaitingKeyFrame = false;
+            }
+
+            DisarmKeyFrameTimer();
             EnsureDecoder()?.Push(frame);
         }
         catch (Exception exception)
         {
             _onError(exception);
         }
+    }
+
+    // On a thread of the decoder
+    private void OnDecoded(RawVideoFrame frame)
+    {
+        if (_pause == VideoPause.None)
+            _onFrame(frame);
     }
 
     private IVideoDecoder? EnsureDecoder()
@@ -80,7 +143,7 @@ internal sealed class IncomingVideoStream : IDisposable
             return null;
         }
 
-        decoder.FrameReady += _onFrame;
+        decoder.FrameReady += OnDecoded;
         decoder.DecodingChanged += _onDecoding;
         decoder.KeyFrameNeeded += RequestKeyFrame;
 
@@ -88,6 +151,7 @@ internal sealed class IncomingVideoStream : IDisposable
         {
             if (_isDisposed)
             {
+                Detach(decoder);
                 decoder.Dispose();
                 return null;
             }
@@ -98,7 +162,60 @@ internal sealed class IncomingVideoStream : IDisposable
         return decoder;
     }
 
-    // On a thread of the decoder; libwebrtc asks the sender with a PLI
+    // On the thread that delivers the pictures, so none is being pushed into the decoder meanwhile
+    private void ReleaseDecoder()
+    {
+        IVideoDecoder? decoder;
+
+        lock (_lock)
+        {
+            // Dispose stops it
+            if (_isDisposed)
+                return;
+
+            decoder = _decoder;
+            _decoder = null;
+        }
+
+        if (decoder == null)
+            return;
+
+        Detach(decoder);
+        decoder.Dispose();
+    }
+
+    private void Detach(IVideoDecoder decoder)
+    {
+        decoder.FrameReady -= OnDecoded;
+        decoder.DecodingChanged -= _onDecoding;
+        decoder.KeyFrameNeeded -= RequestKeyFrame;
+    }
+
+    private void ArmKeyFrameTimer(TimeSpan dueTime)
+    {
+        lock (_lock)
+        {
+            if (_isDisposed)
+                return;
+
+            Volatile.Write(ref _isKeyFrameTimerArmed, 1);
+            _keyFrameTimer.Change(dueTime, KeyFrameInterval);
+        }
+    }
+
+    private void DisarmKeyFrameTimer()
+    {
+        if (Interlocked.Exchange(ref _isKeyFrameTimerArmed, 0) == 0)
+            return;
+
+        lock (_lock)
+        {
+            if (!_isDisposed)
+                _keyFrameTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    // On a thread of the decoder or of the timer; libwebrtc asks the sender with a PLI
     private void RequestKeyFrame()
     {
         lock (_lock)
@@ -108,7 +225,7 @@ internal sealed class IncomingVideoStream : IDisposable
         }
     }
 
-    /// <summary>What the decoder did since the previous call; null before it was made.</summary>
+    /// <summary>What the decoder did since the previous call; null before it was made, or while it is let go.</summary>
     public DecoderPerf? TakePerf()
     {
         IVideoDecoder? decoder;
@@ -139,9 +256,7 @@ internal sealed class IncomingVideoStream : IDisposable
         // A picture still being pushed finds the decoder stopped, which drops it
         if (decoder != null)
         {
-            decoder.FrameReady -= _onFrame;
-            decoder.DecodingChanged -= _onDecoding;
-            decoder.KeyFrameNeeded -= RequestKeyFrame;
+            Detach(decoder);
             decoder.Dispose();
         }
     }

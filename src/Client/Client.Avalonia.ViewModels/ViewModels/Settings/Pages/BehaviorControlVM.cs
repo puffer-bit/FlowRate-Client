@@ -37,7 +37,7 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
     public bool IsEnabled => true;
 
     public IReadOnlyList<SettingSearchEntry> SearchEntries => SettingText.Entries("behavior",
-        ("playback", ["keepScreenOn"]),
+        ("playback", ["keepScreenOn", "hiddenStreamDecodeStop", "autoPictureInPicture"]),
         ("status", ["autoIdle", "idleAfter", "sleepAfter", "keepActiveInCalls"]),
         ("warnings", ["mutedMicrophoneWarning", "pushToTalkWarning"]),
         ("autoConnection", ["autoConnect", "server", "identity"]),
@@ -46,6 +46,8 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         ("updates", ["updateCheck", "updateChannel"]))
         .Where(entry => SupportsUpdates || entry.Key is not ("behavior.updateCheck" or "behavior.updateChannel"))
         .Where(entry => SupportsTray || entry.Key != "behavior.closeAction")
+        .Where(entry => SupportsStreamWindows ||
+                        entry.Key is not ("behavior.hiddenStreamDecodeStop" or "behavior.autoPictureInPicture"))
         .ToArray();
 
     public bool KeepScreenOnWhileWatching
@@ -53,6 +55,27 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
+
+    /// <summary>
+    /// The seconds a stream nobody sees is still decoded, in the order of the view; 0 for as long as it is hidden.
+    /// </summary>
+    public static IReadOnlyList<int> HiddenStreamDecodeStopChoices { get; } = [30, 60, 300, 0];
+
+    public int HiddenStreamDecodeStopIndex
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = 1;
+
+    /// <summary>The watched stream goes into picture in picture when the session is left for another page.</summary>
+    public bool IsAutoPictureInPictureEnabled
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Streams in windows of their own and paused while hidden, which only the desktop has.</summary>
+    public bool SupportsStreamWindows => Client.Core.ApplicationRuntime.SupportsStreamWindows;
 
     /// <summary>The minutes without input after which the status turns idle, in the order of the view.</summary>
     public static IReadOnlyList<int> IdleAfterChoices { get; } = [5, 10, 15, 30];
@@ -255,6 +278,8 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         // Every change saves the whole tab, one save at a time
         this.WatchProperties(
                 nameof(KeepScreenOnWhileWatching),
+                nameof(HiddenStreamDecodeStopIndex),
+                nameof(IsAutoPictureInPictureEnabled),
                 nameof(IsAutoIdleEnabled),
                 nameof(IdleAfterIndex),
                 nameof(SleepAfterIndex),
@@ -300,6 +325,9 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
     private BehaviorSettings ToSettings() => new()
     {
         KeepScreenOnWhileWatching = KeepScreenOnWhileWatching,
+        HiddenStreamDecodeStopSeconds = ChoiceAt(HiddenStreamDecodeStopChoices, HiddenStreamDecodeStopIndex,
+            BehaviorSettings.DefaultHiddenStreamDecodeStopSeconds),
+        IsAutoPictureInPictureEnabled = IsAutoPictureInPictureEnabled,
         IsAutoIdleEnabled = IsAutoIdleEnabled,
         IdleAfterMinutes = ChoiceAt(IdleAfterChoices, IdleAfterIndex, BehaviorSettings.DefaultIdleAfterMinutes),
         SleepAfterMinutes = ChoiceAt(SleepAfterChoices, SleepAfterIndex, BehaviorSettings.DefaultSleepAfterMinutes),
@@ -321,6 +349,9 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
     private void Apply(BehaviorSettings settings)
     {
         KeepScreenOnWhileWatching = settings.KeepScreenOnWhileWatching;
+        HiddenStreamDecodeStopIndex = IndexOf(HiddenStreamDecodeStopChoices, settings.HiddenStreamDecodeStopSeconds,
+            BehaviorSettings.DefaultHiddenStreamDecodeStopSeconds);
+        IsAutoPictureInPictureEnabled = settings.IsAutoPictureInPictureEnabled;
         IsAutoIdleEnabled = settings.IsAutoIdleEnabled;
         IdleAfterIndex = IndexOf(IdleAfterChoices, settings.IdleAfterMinutes, BehaviorSettings.DefaultIdleAfterMinutes);
         SleepAfterIndex = IndexOf(SleepAfterChoices, settings.SleepAfterMinutes, BehaviorSettings.DefaultSleepAfterMinutes);

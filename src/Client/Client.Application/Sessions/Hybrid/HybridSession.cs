@@ -143,6 +143,7 @@ public partial class HybridSession : IHybridSession
         _peerPlayback = peerPlayback;
         _voiceActivity = voiceActivity;
         _screenWatch = screenWatch;
+        _videoPauses = new HiddenVideoPauses(ApplyVideoPause);
         _webRTCService = CreateTransport();
 
         _coordinatorSession.HybridSessionUpdated += HandleHybridSessionEvent;
@@ -409,7 +410,7 @@ public partial class HybridSession : IHybridSession
 
         _screenOutbound = outbound;
         LogScreenShareStarted(Model.Id, outbound.SSRC);
-        transport.SetOutboundPreviewShown(outbound.Id, IsWatchingScreen(outbound.UserId));
+        transport.SetOutboundPreviewShown(outbound.Id, IsScreenPreviewWanted(outbound.UserId));
         transport.SetOutboundPreviewHeight(outbound.Id, Volatile.Read(ref _screenPreviewHeight));
 
         // The picture goes out without the sound rather than not at all
@@ -495,7 +496,7 @@ public partial class HybridSession : IHybridSession
         }
 
         LogScreenShareChanged(Model.Id, outbound.SSRC);
-        transport.SetOutboundPreviewShown(outbound.Id, IsWatchingScreen(outbound.UserId));
+        transport.SetOutboundPreviewShown(outbound.Id, IsScreenPreviewWanted(outbound.UserId));
         transport.SetOutboundPreviewHeight(outbound.Id, Volatile.Read(ref _screenPreviewHeight));
 
         // A sound that is dropped stays muted on its producer until the share ends
@@ -662,9 +663,8 @@ public partial class HybridSession : IHybridSession
 
         _screenWatch?.Set(Model.Id, userId, isWatched);
 
-        // Our own screen is watched as its preview, which costs a download of every frame
         if (_screenOutbound is { } screen && screen.UserId == userId)
-            _webRTCService.SetOutboundPreviewShown(screen.Id, isWatched);
+            _webRTCService.SetOutboundPreviewShown(screen.Id, IsScreenPreviewWanted(userId));
 
         ScreenWatchChanged?.Invoke(userId, isWatched);
     }
@@ -1062,6 +1062,8 @@ public partial class HybridSession : IHybridSession
             _webRTCService = transport;
         }
 
+        ReplayVideoPauses(transport);
+
         // The producer belonged to the old transport, the owner starts the voice again once connected
         _voiceOutbound = null;
         IsMicrophoneMuted = true;
@@ -1109,6 +1111,7 @@ public partial class HybridSession : IHybridSession
             _peerPlayback.Changed -= OnPeerPlaybackChanged;
 
         transport.Dispose();
+        _videoPauses.Dispose();
         ClearSpeaking();
         ClearWatchedScreens();
         ForgetCameras();

@@ -25,6 +25,20 @@
             <ui:SettingsRow services:SettingText.Key="behavior.keepScreenOn">
                 <CheckBox IsChecked="{Binding KeepScreenOnWhileWatching}"/>
             </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="behavior.hiddenStreamDecodeStop"
+                            IsVisible="{Binding SupportsStreamWindows}">
+                <!-- Items are in the order of BehaviorControlVM.HiddenStreamDecodeStopChoices -->
+                <ComboBox MinWidth="180" SelectedIndex="{Binding HiddenStreamDecodeStopIndex}">
+                    <ComboBoxItem Content="{l:Text settings.behavior.seconds30}"/>
+                    <ComboBoxItem Content="{l:Text settings.behavior.minutes1}"/>
+                    <ComboBoxItem Content="{l:Text settings.behavior.minutes5}"/>
+                    <ComboBoxItem Content="{l:Text settings.behavior.never}"/>
+                </ComboBox>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="behavior.autoPictureInPicture"
+                            IsVisible="{Binding SupportsStreamWindows}">
+                <CheckBox IsChecked="{Binding IsAutoPictureInPictureEnabled}"/>
+            </ui:SettingsRow>
         </ui:SettingsCard>
         <controls:SettingsHeader services:SettingText.Section="behavior.status"/>
         <ui:SettingsCard>

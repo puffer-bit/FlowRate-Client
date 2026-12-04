@@ -25,6 +25,7 @@ public sealed class ScreenStreamVM : ReactiveObject
     {
         this.RaisePropertyChanged(nameof(SharingLabel));
         this.RaisePropertyChanged(nameof(OwnLabel));
+        this.RaisePropertyChanged(nameof(PlacementLabel));
     }
     public bool IsCamera => SourceType == MediaSourceType.Camera;
     public bool HasSoundControls => !IsSelf && !IsCamera;
@@ -86,6 +87,73 @@ public sealed class ScreenStreamVM : ReactiveObject
             Issues = [];
         }
     }
+
+    /// <summary>
+    /// The picture is drawn somewhere that can be seen now: not hidden, minimized or covered by another
+    /// screen. Told by the views that draw the stream (<see cref="SetShownBy"/>); a stream nobody sees is paused.
+    /// </summary>
+    public bool IsPictureShown
+    {
+        get;
+        private set
+        {
+            if (field == value)
+                return;
+
+            this.RaiseAndSetIfChanged(ref field, value);
+
+            // A paused stream gets no frames, which tells nothing about how it fares
+            _analyzer = null;
+            Issues = [];
+            PictureShownChanged?.Invoke(this);
+        }
+    }
+
+    /// <summary>Told when <see cref="IsPictureShown"/> changes.</summary>
+    public Action<ScreenStreamVM>? PictureShownChanged { get; init; }
+
+    // The views that draw the picture where it can be seen; a view that takes over may tell before the one it
+    // takes over from stops
+    private readonly HashSet<object> _shownBy = [];
+
+    /// <summary>Tells whether the picture a view draws can be seen now. UI thread.</summary>
+    public void SetShownBy(object view, bool isShown)
+    {
+        if (isShown ? _shownBy.Add(view) : _shownBy.Remove(view))
+            IsPictureShown = _shownBy.Count > 0;
+    }
+
+    /// <summary>Where the picture is drawn: on its tile, in a window of its own, or in picture in picture.</summary>
+    public StreamPlacement Placement
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsInTile));
+            this.RaisePropertyChanged(nameof(IsInWindow));
+            this.RaisePropertyChanged(nameof(IsInPictureInPicture));
+            this.RaisePropertyChanged(nameof(PlacementLabel));
+        }
+    }
+
+    public bool IsInTile => Placement == StreamPlacement.Tile;
+    public bool IsInWindow => Placement == StreamPlacement.Window;
+    public bool IsInPictureInPicture => Placement == StreamPlacement.PictureInPicture;
+
+    /// <summary>What the tile says while the picture is drawn elsewhere.</summary>
+    public string PlacementLabel => Client.Avalonia.Localization.Strings.Get(IsInPictureInPicture
+        ? "hybrid.screen.inPictureInPicture"
+        : "hybrid.screen.inWindow");
+
+    /// <summary>The picture can go into a window of its own: only on the desktop.</summary>
+    public bool CanPopOut { get; init; }
+
+    /// <summary>Moves the picture to another place; the session decides what else changes with it.</summary>
+    public Action<ScreenStreamVM, StreamPlacement>? RequestPlacement { get; init; }
 
     /// <summary>
     /// What is wrong with the watched stream, one badge per area over the picture.
@@ -211,6 +279,9 @@ public sealed class ScreenStreamVM : ReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> WatchCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> StopWatchingCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> ToggleExpandCommand { get; }
+    public ReactiveCommand<RxVoid, RxVoid> PopOutCommand { get; }
+    public ReactiveCommand<RxVoid, RxVoid> PictureInPictureCommand { get; }
+    public ReactiveCommand<RxVoid, RxVoid> ReturnToTileCommand { get; }
 
     /// <summary>
     /// Raised for every frame while the screen is watched, on a thread of its track. The pixels are
@@ -260,6 +331,10 @@ public sealed class ScreenStreamVM : ReactiveObject
         StopWatchingCommand = ReactiveCommand.Create(() => setWatched(this, false), isIdle);
         ToggleExpandCommand = ReactiveCommand.Create(() => toggleExpand(this),
             this.WatchProperty(nameof(CanExpand), stream => stream.CanExpand));
+        PopOutCommand = ReactiveCommand.Create(() => RequestPlacement?.Invoke(this, StreamPlacement.Window));
+        PictureInPictureCommand = ReactiveCommand.Create(() =>
+            RequestPlacement?.Invoke(this, StreamPlacement.PictureInPicture));
+        ReturnToTileCommand = ReactiveCommand.Create(() => RequestPlacement?.Invoke(this, StreamPlacement.Tile));
     }
 
     /// <summary>
@@ -309,7 +384,7 @@ public sealed class ScreenStreamVM : ReactiveObject
     /// <param name="now">The time of the reading, on a clock that only goes forward.</param>
     public void Analyze(TransportStatsSample sample, bool isAudioExpected, TimeSpan now)
     {
-        if (!IsWatched || IsSelf)
+        if (!IsWatched || IsSelf || !IsPictureShown)
             return;
 
         if (_analyzer == null)
@@ -335,4 +410,12 @@ public sealed class ScreenStreamVM : ReactiveObject
     }
 
     public void Clear() => Cleared?.Invoke();
+}
+
+/// <summary>Where the picture of a stream is drawn. It is never drawn in two places at once.</summary>
+public enum StreamPlacement
+{
+    Tile,
+    Window,
+    PictureInPicture
 }

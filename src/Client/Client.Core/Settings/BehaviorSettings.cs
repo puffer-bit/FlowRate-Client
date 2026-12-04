@@ -8,6 +8,24 @@ public class BehaviorSettings
 {
     public bool KeepScreenOnWhileWatching { get; set; } = true;
 
+    /// <summary>
+    /// Seconds a stream nobody sees is still decoded, before its decoder is let go and showing it again waits
+    /// for a keyframe; 0 decodes it for as long as it is hidden. It stops being drawn at once either way.
+    /// </summary>
+    public int HiddenStreamDecodeStopSeconds { get; set; } = DefaultHiddenStreamDecodeStopSeconds;
+
+    public const int DefaultHiddenStreamDecodeStopSeconds = 60;
+
+    /// <summary>The decoding of a hidden stream as a delay; null never stops it.</summary>
+    public TimeSpan? HiddenStreamDecodeStop =>
+        HiddenStreamDecodeStopSeconds > 0 ? TimeSpan.FromSeconds(HiddenStreamDecodeStopSeconds) : null;
+
+    /// <summary>
+    /// Whether the watched stream goes into picture in picture when the session is left for another page, and
+    /// back when the session is open again.
+    /// </summary>
+    public bool IsAutoPictureInPictureEnabled { get; set; }
+
     public bool IsAutoConnectEnabled { get; set; } = true;
 
     public bool IsFallbackConnectionEnabled { get; set; } = false;

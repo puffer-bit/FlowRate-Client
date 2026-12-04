@@ -1,0 +1,127 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+        xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+        xmlns:hybridViews="clr-namespace:Client.Views.Sessions.Hybrid"
+        xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+        mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="360"
+        x:Class="Client.Views.Sessions.Hybrid.StreamWindow"
+        x:DataType="hybridVm:ScreenStreamVM"
+        Title="{Binding DisplayedName}"
+        Background="Black"
+        MinWidth="200" MinHeight="112">
+
+    <Window.Styles>
+        <!-- The bar comes while the pointer is over the window, as on a tile -->
+        <Style Selector="Border.streamBar">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Panel#Root:pointerover Border.streamBar, hybridViews|StreamWindow.menuOpen Border.streamBar">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="Button.streamBarAction">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+    </Window.Styles>
+
+    <Panel x:Name="Root">
+        <!-- A double click makes a window fullscreen and back; picture in picture is moved by it -->
+        <hybridViews:StreamPictureView x:Name="Picture"
+                                       Stream="{Binding}"
+                                       IsVisible="{Binding IsWatched}"
+                                       DoubleTapped="OnPictureDoubleTapped"
+                                       PointerPressed="OnPicturePointerPressed"/>
+
+        <!-- Watching stopped with the connection: it comes back once the screen is watched again -->
+        <StackPanel IsVisible="{Binding !IsWatched}"
+                    Spacing="8"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <TextBlock Text="{Binding DisplayedName}"
+                       HorizontalAlignment="Center"
+                       Foreground="White"
+                       TextTrimming="CharacterEllipsis"/>
+            <Button Classes="primary"
+                    HorizontalAlignment="Center"
+                    Command="{Binding WatchCommand}"
+                    Content="{l:Text hybrid.screen.watch}"/>
+        </StackPanel>
+
+        <Border Classes="streamBar"
+                VerticalAlignment="Top"
+                Padding="8,4"
+                Background="{DynamicResource BackgroundBrush}">
+            <Grid ColumnDefinitions="*, Auto, Auto, Auto" ColumnSpacing="4">
+                <Grid Grid.Column="0" ColumnDefinitions="Auto, *" ColumnSpacing="6" HorizontalAlignment="Left">
+                    <Image Grid.Column="0" Width="18" Height="18" VerticalAlignment="Center"
+                           Source="{Binding KindIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding DisplayedName}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                </Grid>
+                <Button x:Name="MoreButton"
+                        Grid.Column="1"
+                        Classes="streamBarAction"
+                        ToolTip.Tip="{l:Text hybrid.screen.more}"
+                        AutomationProperties.Name="{l:Text hybrid.screen.more}">
+                    <Image Width="20" Height="20" Source="{StaticResource MoreIcon}"/>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuItem Header="{l:Text hybrid.screen.popOut}"
+                                      Command="{Binding PopOutCommand}"
+                                      IsVisible="{Binding !IsInWindow}"/>
+                            <MenuItem Header="{l:Text hybrid.screen.pictureInPicture}"
+                                      Command="{Binding PictureInPictureCommand}"
+                                      IsVisible="{Binding !IsInPictureInPicture}"/>
+                            <MenuItem Header="{l:Text hybrid.screen.returnToTile}"
+                                      Command="{Binding ReturnToTileCommand}"/>
+                            <MenuItem Header="{l:Text hybrid.screen.stopWatching}"
+                                      Command="{Binding StopWatchingCommand}"
+                                      IsVisible="{Binding IsWatched}"/>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Button x:Name="FullScreenButton"
+                        Grid.Column="2"
+                        Classes="streamBarAction"
+                        Click="OnFullScreenClick"
+                        ToolTip.Tip="{l:Text hybrid.screen.fullScreen}"
+                        AutomationProperties.Name="{l:Text hybrid.screen.fullScreen}">
+                    <Image Width="20" Height="20" Source="{StaticResource FullscreenIcon}"/>
+                </Button>
+                <!-- Closing gives the picture back to its tile -->
+                <Button Grid.Column="3"
+                        Classes="streamBarAction"
+                        Command="{Binding ReturnToTileCommand}"
+                        ToolTip.Tip="{l:Text hybrid.screen.returnToTile}"
+                        AutomationProperties.Name="{l:Text hybrid.screen.returnToTile}">
+                    <Image Width="16" Height="16" Source="{StaticResource CrossIcon}"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Picture in picture has no frame: its corner resizes it -->
+        <Border x:Name="ResizeGrip"
+                Width="18" Height="18"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Background="Transparent"
+                Cursor="BottomRightCorner"
+                PointerPressed="OnResizeGripPressed"/>
+    </Panel>
+</Window>

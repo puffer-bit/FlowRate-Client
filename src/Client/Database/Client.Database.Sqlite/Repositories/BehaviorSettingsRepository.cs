@@ -22,7 +22,7 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                    IsPropagatedConnectionWarningEnabled, CloseButtonAction, IsUpdateCheckOnStartupEnabled,
                    UpdateChannel, QuickReaction, KeepScreenOnWhileWatching, IsAutoIdleEnabled, IdleAfterMinutes,
                    SleepAfterMinutes, KeepActiveDuringCalls, IsMutedMicrophoneWarningEnabled,
-                   IsPushToTalkWarningEnabled
+                   IsPushToTalkWarningEnabled, HiddenStreamDecodeStopSeconds, IsAutoPictureInPictureEnabled
             FROM BehaviorSettings WHERE Id = 1
             """);
 
@@ -45,7 +45,9 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
             SleepAfterMinutes = row.SleepAfterMinutes,
             KeepActiveDuringCalls = row.KeepActiveDuringCalls,
             IsMutedMicrophoneWarningEnabled = row.IsMutedMicrophoneWarningEnabled,
-            IsPushToTalkWarningEnabled = row.IsPushToTalkWarningEnabled
+            IsPushToTalkWarningEnabled = row.IsPushToTalkWarningEnabled,
+            HiddenStreamDecodeStopSeconds = row.HiddenStreamDecodeStopSeconds,
+            IsAutoPictureInPictureEnabled = row.IsAutoPictureInPictureEnabled
         };
     }
 
@@ -58,12 +60,14 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                 IsFallbackConnectionWarningEnabled, IsPropagatedConnectionWarningEnabled, CloseButtonAction,
                 IsUpdateCheckOnStartupEnabled, UpdateChannel, QuickReaction, KeepScreenOnWhileWatching,
                 IsAutoIdleEnabled, IdleAfterMinutes, SleepAfterMinutes, KeepActiveDuringCalls,
-                IsMutedMicrophoneWarningEnabled, IsPushToTalkWarningEnabled)
+                IsMutedMicrophoneWarningEnabled, IsPushToTalkWarningEnabled, HiddenStreamDecodeStopSeconds,
+                IsAutoPictureInPictureEnabled)
             VALUES (1, @IsAutoConnectEnabled, @IsFallbackConnectionEnabled,
                 @IsFallbackConnectionWarningEnabled, @IsPropagatedConnectionWarningEnabled, @CloseButtonAction,
                 @IsUpdateCheckOnStartupEnabled, @UpdateChannel, @QuickReaction, @KeepScreenOnWhileWatching,
                 @IsAutoIdleEnabled, @IdleAfterMinutes, @SleepAfterMinutes, @KeepActiveDuringCalls,
-                @IsMutedMicrophoneWarningEnabled, @IsPushToTalkWarningEnabled)
+                @IsMutedMicrophoneWarningEnabled, @IsPushToTalkWarningEnabled, @HiddenStreamDecodeStopSeconds,
+                @IsAutoPictureInPictureEnabled)
             ON CONFLICT (Id) DO UPDATE SET
                 IsAutoConnectEnabled = excluded.IsAutoConnectEnabled,
                 IsFallbackConnectionEnabled = excluded.IsFallbackConnectionEnabled,
@@ -79,7 +83,9 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                 SleepAfterMinutes = excluded.SleepAfterMinutes,
                 KeepActiveDuringCalls = excluded.KeepActiveDuringCalls,
                 IsMutedMicrophoneWarningEnabled = excluded.IsMutedMicrophoneWarningEnabled,
-                IsPushToTalkWarningEnabled = excluded.IsPushToTalkWarningEnabled
+                IsPushToTalkWarningEnabled = excluded.IsPushToTalkWarningEnabled,
+                HiddenStreamDecodeStopSeconds = excluded.HiddenStreamDecodeStopSeconds,
+                IsAutoPictureInPictureEnabled = excluded.IsAutoPictureInPictureEnabled
             """, new
             {
                 settings.IsAutoConnectEnabled,
@@ -96,7 +102,9 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                 settings.SleepAfterMinutes,
                 settings.KeepActiveDuringCalls,
                 settings.IsMutedMicrophoneWarningEnabled,
-                settings.IsPushToTalkWarningEnabled
+                settings.IsPushToTalkWarningEnabled,
+                settings.HiddenStreamDecodeStopSeconds,
+                settings.IsAutoPictureInPictureEnabled
             });
     }
 
@@ -141,7 +149,8 @@ internal sealed record BehaviorSettingsRow(bool IsAutoConnectEnabled, bool IsFal
     bool IsFallbackConnectionWarningEnabled, bool IsPropagatedConnectionWarningEnabled, int CloseButtonAction,
     bool IsUpdateCheckOnStartupEnabled, int UpdateChannel, string QuickReaction, bool KeepScreenOnWhileWatching,
     bool IsAutoIdleEnabled, int IdleAfterMinutes, int SleepAfterMinutes, bool KeepActiveDuringCalls,
-    bool IsMutedMicrophoneWarningEnabled, bool IsPushToTalkWarningEnabled);
+    bool IsMutedMicrophoneWarningEnabled, bool IsPushToTalkWarningEnabled, int HiddenStreamDecodeStopSeconds,
+    bool IsAutoPictureInPictureEnabled);
 
 internal sealed record AutoConnectRow(string? AutoConnectCoordinatorId, int? AutoConnectUserId);
 
