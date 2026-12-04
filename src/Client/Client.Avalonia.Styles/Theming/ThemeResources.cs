@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Client.Core.Settings.Themes;
@@ -87,6 +88,23 @@ public sealed class ThemeResources : ResourceDictionary
         TokenBrush("SurfaceAltBrush", ThemeTokens.SurfaceAlt);
         TokenBrush("FlyoutBackgroundBrush", ThemeTokens.Flyout);
         TokenBrush("FlyoutBorderBrush", ThemeTokens.FlyoutBorder);
+        // Lines between the parts of the window. The long one beside the side panel fades out at its ends
+        TokenBrush("DividerBrush", ThemeTokens.Divider);
+        var divider = C(ThemeTokens.Divider);
+        var dividerEdge = C(ThemeTokens.Divider, 0);
+        this["DividerFadeVerticalBrush"] = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(dividerEdge, 0), new GradientStop(divider, 0.08),
+                new GradientStop(divider, 0.92), new GradientStop(dividerEdge, 1)
+            }
+        };
+        // The splitter of the side panel under the pointer and while dragged
+        TokenBrush("PaneSplitterHoverBrush", ThemeTokens.Accent, 0.7);
+        TokenBrush("PaneSplitterPressedBrush", ThemeTokens.Accent);
         // Settings: the panel that groups the rows of a section; the border also draws row separators and header lines
         TokenBrush("SettingsCardBackgroundBrush", ThemeTokens.Surface);
         TokenBrush("SettingsCardBorderBrush", ThemeTokens.SurfaceRaised);

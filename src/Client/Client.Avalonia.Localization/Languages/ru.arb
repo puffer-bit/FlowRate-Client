@@ -1474,6 +1474,8 @@
   "settings.appearance.token.Flyout.title": "Меню",
   "settings.appearance.token.Flyout.description": "Меню, всплывающие окна и уведомления поверх окна",
   "settings.appearance.token.FlyoutBorder.title": "Рамка меню",
+  "settings.appearance.token.Divider.title": "Разделители",
+  "settings.appearance.token.Divider.description": "Линии между частями окна",
   "settings.appearance.token.TextPrimary.title": "Основной текст",
   "settings.appearance.token.TextSecondary.title": "Второстепенный текст",
   "settings.appearance.token.TextSecondary.description": "Описания, подписи, неактивные элементы",

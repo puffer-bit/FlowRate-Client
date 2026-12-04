@@ -158,6 +158,18 @@ public partial class MainView : ViewControl<MainWindowVM>
         })
     };
 
+    // The width of the side panel before it is dragged; the same as FalseLength of SidePanelWidthConverter
+    private const double SidePanelWidth = 260;
+
+    private void OnSidePanelSplitterDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is not GridSplitter { Parent: Grid grid } || ViewModel is { IsContentFullScreen: true })
+            return;
+
+        grid.ColumnDefinitions[0].Width = new GridLength(SidePanelWidth);
+        e.Handled = true;
+    }
+
     private void ApplyContentFullScreen(bool isFullScreen)
     {
         foreach (var host in new[] { MainContentControl, ChatContentControl })

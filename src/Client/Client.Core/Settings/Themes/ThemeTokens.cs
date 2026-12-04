@@ -71,6 +71,12 @@ public static class ThemeTokens
     /// <summary>The border of menus and flyouts.</summary>
     public static readonly ThemeToken FlyoutBorder = new("FlyoutBorder", ThemeTokenGroup.Surfaces,
         (get, brightness) => brightness == ThemeBrightness.Dark ? get(SurfaceAlt) : get(Border!));
+    /// <summary>
+    /// The lines between the parts of the window: around the side panel, under the top bar, above the status bar,
+    /// in the settings. The background with a little of the text, so it shows in any theme without standing out.
+    /// </summary>
+    public static readonly ThemeToken Divider = new("Divider", ThemeTokenGroup.Surfaces,
+        (get, brightness) => get(Background).Mix(get(TextPrimary!), brightness == ThemeBrightness.Dark ? 0.1 : 0.12));
 
     // --- Text ---
     public static readonly ThemeToken TextPrimary = new("TextPrimary", ThemeTokenGroup.Text);
@@ -181,7 +187,7 @@ public static class ThemeTokens
     /// </summary>
     public static IReadOnlyList<ThemeToken> All { get; } =
     [
-        Background, Surface, SurfaceRaised, SurfaceAlt, Flyout, FlyoutBorder,
+        Background, Surface, SurfaceRaised, SurfaceAlt, Flyout, FlyoutBorder, Divider,
         TextPrimary, TextSecondary, TextTertiary, TextOnAccent, Link, Mention, Selection,
         Accent, AccentHover, AccentPressed, AccentMuted, ChatBubbleMine,
         Secondary, SecondaryPressed, Border, ButtonDisabled, ControlDisabled, SliderThumb, Overlay,

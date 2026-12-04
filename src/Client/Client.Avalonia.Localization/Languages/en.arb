@@ -1964,6 +1964,8 @@
   "settings.appearance.token.Flyout.title": "Menus",
   "settings.appearance.token.Flyout.description": "Menus, pop-ups and notifications over the window",
   "settings.appearance.token.FlyoutBorder.title": "Menu border",
+  "settings.appearance.token.Divider.title": "Dividers",
+  "settings.appearance.token.Divider.description": "Lines between the parts of the window",
   "settings.appearance.token.TextPrimary.title": "Primary text",
   "settings.appearance.token.TextSecondary.title": "Secondary text",
   "settings.appearance.token.TextSecondary.description": "Descriptions, captions, inactive items",

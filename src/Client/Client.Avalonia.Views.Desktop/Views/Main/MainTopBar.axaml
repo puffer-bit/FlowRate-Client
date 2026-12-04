@@ -12,7 +12,7 @@
     <!-- The bar is the title bar of the window as well: its free space drags the window -->
     <Border Height="36" Padding="6,0"
             Background="{DynamicResource BackgroundBrush}"
-            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
             IsVisible="{Binding !IsContentFullScreen}"
             common:WindowDragArea.IsEnabled="True">
         <Border.Styles>

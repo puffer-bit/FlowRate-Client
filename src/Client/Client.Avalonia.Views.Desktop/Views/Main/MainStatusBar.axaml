@@ -82,7 +82,7 @@
 
     <Border Height="30"
             Background="{DynamicResource BackgroundBrush}"
-            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0"
             IsVisible="{Binding !IsContentFullScreen}">
         <Panel>
             <!-- The mark of the build on the left, the segments on the right -->
