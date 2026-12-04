@@ -22,6 +22,7 @@ What goes in, pinned by both scripts:
 | patches of the wrapper to WebRTC | `custom_audio_source_m150`, `add_libwebrtc_build_target`, and `fix_desktop_capture_compile` (Linux) |
 | `patches/flowrate_target.patch` | names the library `flowrate_webrtc`, adds the FlowRate native sources, replaces the platform ADM with the external PCM device and declares the test target of the wrapper only with the tests of WebRTC |
 | `patches/flowrate_keep_sps.patch` | leaves the SPS of an H.264 screen as the encoder wrote it, sent and received: the picture buffer of one frame WebRTC writes into it made the decoders of GStreamer hold every picture until the next one came, a frame of latency at either end that went through libwebrtc |
+| `patches/flowrate_msvc_optional.patch` | Windows only: `std::optional::emplace()` of an RTX config does not compile with the STL of Visual Studio 2026 (MSVC 14.52), so the config is assigned instead |
 
 Left out: the desktop capture of the wrapper, H.264 of WebRTC, the audio devices of the platform
 (`rtc_include_internal_audio_device=false`: PulseAudio and ALSA, WASAPI and the Voice Capture DMO)
@@ -84,6 +85,7 @@ The output is `prebuilt/win-x64/flowrate_webrtc.dll`. The script then runs `wind
 | `windows/verify.ps1` | loads `flowrate_webrtc.dll` from a folder with Windows alone on the search path and looks up every function of the header; opens no audio device. CI runs it on the published client |
 | `patches/flowrate_target.patch` | our change to the `BUILD.gn` of the wrapper, used by both scripts |
 | `patches/flowrate_keep_sps.patch` | our change to WebRTC, applied once like the patches of the wrapper |
+| `patches/flowrate_msvc_optional.patch` | our fix for the STL of Visual Studio 2026, applied the same way |
 | `LibWebRTCRuntime.targets` | copies `prebuilt/<rid>/` next to the executable on every build and publish |
 
 ### Moving to a newer WebRTC
