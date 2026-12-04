@@ -153,7 +153,12 @@ public partial class MainWindowVM
 
     private void UpdateDetachedStreamsNotice()
     {
-        DetachedStreamsNotice.IsShown = DetachedStreams.Any();
-        DetachedStreamsNotice.Refresh();
+        var any = DetachedStreams.Any();
+
+        // With none left the notice folds away still saying what it said, not "detached: 0"
+        if (any)
+            DetachedStreamsNotice.Refresh();
+
+        DetachedStreamsNotice.IsShown = any;
     }
 }

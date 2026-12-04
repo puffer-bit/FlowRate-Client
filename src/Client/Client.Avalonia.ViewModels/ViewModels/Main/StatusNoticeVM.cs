@@ -24,6 +24,8 @@ public sealed class StatusNoticeVM : ReactiveObject
         _text = text;
         Command = command;
         IsShown = isShown;
+        Title = title();
+        Text = text();
 
         // Held as long as the window: the notices live with it
         Strings.LanguageChanged += Refresh;
@@ -45,10 +47,11 @@ public sealed class StatusNoticeVM : ReactiveObject
     /// </summary>
     public string IconKey { get; }
 
-    public string Title => _title();
+    /// <summary>As read at the last <see cref="Refresh"/>: kept while the notice folds away.</summary>
+    public string Title { get; private set; }
 
     /// <summary>What the hover tells under the title.</summary>
-    public string Text => _text();
+    public string Text { get; private set; }
 
     /// <summary>A line below the text, such as the version of the build; null for none.</summary>
     public string? Detail { get; init; }
@@ -66,6 +69,8 @@ public sealed class StatusNoticeVM : ReactiveObject
     /// <summary>The title and the text are read again: what they depend on has changed.</summary>
     public void Refresh()
     {
+        Title = _title();
+        Text = _text();
         this.RaisePropertyChanged(nameof(Title));
         this.RaisePropertyChanged(nameof(Text));
     }
