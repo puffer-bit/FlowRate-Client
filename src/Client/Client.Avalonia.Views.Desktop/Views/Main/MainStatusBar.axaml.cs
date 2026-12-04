@@ -1,15 +1,61 @@
+using System;
+using System.Linq;
 using Avalonia.Controls;
+using Client.ViewModels.Main;
 
 namespace Client.Views.Main;
 
 /// <summary>
-/// The strip under the content of the main window: the tasks in progress, the ping and
-/// the notification center.
+/// The strip under the content of the main window: the special notices on the left, the tasks in progress, the
+/// ping and the notification center on the right.
 /// </summary>
 internal partial class MainStatusBar : UserControl
 {
+    private MainWindowVM? _notices;
+
     public MainStatusBar()
     {
         InitializeComponent();
+
+        // The menu of the "…" button lists the notices the row had no room for, as it is now
+        var flyout = (Flyout)MoreButton.Flyout!;
+        flyout.Opening += (_, _) =>
+        {
+            if (flyout.Content is ItemsControl list)
+                list.ItemsSource = Notices.Overflowed.Select(child => child.DataContext)
+                    .OfType<StatusNoticeVM>().Where(notice => notice.IsShown).ToList();
+        };
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+
+        if (DataContext is not MainWindowVM vm || ReferenceEquals(vm, _notices))
+            return;
+
+        _notices = vm;
+
+        // One button per notice, in the order of the view model, before the "…" button. Each sits in a
+        // reveal that folds it in and out as it is shown and hidden
+        while (Notices.Children.Count > 1)
+            Notices.Children.RemoveAt(0);
+
+        var index = 0;
+        foreach (var notice in vm.StatusNotices)
+        {
+            var button = new Button();
+            button.Classes.AddRange(["segment", "notice"]);
+            button.Classes.Set("special", notice.IsSpecial);
+
+            var reveal = new WidthReveal { DataContext = notice, Child = button, IsRevealed = notice.IsShown };
+            // Held as long as the bar, as the notices are
+            notice.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(StatusNoticeVM.IsShown))
+                    reveal.IsRevealed = notice.IsShown;
+            };
+            Notices.Children.Insert(index++, reveal);
+        }
     }
 }

@@ -124,9 +124,52 @@
     <Style Selector="Button.iconButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
     </Style>
-    <Style Selector="Border.dialogSeparator">
-        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+    <!-- The lines between the parts of the window and of dialogs: one color for all, see the Divider token -->
+    <Style Selector="Border.divider, Border.dialogSeparator">
+        <Setter Property="Background" Value="{DynamicResource DividerBrush}"/>
         <Setter Property="Height" Value="1"/>
+    </Style>
+    <Style Selector="Border.divider.vertical">
+        <Setter Property="Height" Value="NaN"/>
+        <Setter Property="Width" Value="1"/>
+    </Style>
+    <!-- Inside a list or a panel: kept off its sides, so it reads as a break inside it, not as its edge -->
+    <Style Selector="Border.divider.inset">
+        <Setter Property="Margin" Value="8,0"/>
+    </Style>
+
+    <!-- The splitter between the side panel and the content. Only a faint line that fades at its ends is seen,
+         but the pointer finds it over a wider strip; under the pointer and while dragged it lights up in the
+         accent. It is wider than its column (negative margin) and lies over its neighbours -->
+    <Style Selector="GridSplitter.paneSplitter">
+        <Setter Property="ResizeDirection" Value="Columns"/>
+        <Setter Property="Margin" Value="-4,0"/>
+        <Setter Property="ZIndex" Value="1"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="{TemplateBinding Background}">
+                    <Border Name="PART_Line" Width="1" HorizontalAlignment="Center"
+                            Background="{DynamicResource DividerFadeVerticalBrush}"/>
+                    <Border Name="PART_Glow" Width="3" HorizontalAlignment="Center" CornerRadius="1.5"
+                            Background="{DynamicResource PaneSplitterHoverBrush}" Opacity="0">
+                        <Border.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                            </Transitions>
+                        </Border.Transitions>
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="GridSplitter.paneSplitter:pointerover /template/ Border#PART_Glow">
+        <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="GridSplitter.paneSplitter:pressed /template/ Border#PART_Glow">
+        <Setter Property="Opacity" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource PaneSplitterPressedBrush}"/>
     </Style>
     <Style Selector="Grid.dialogFooter">
         <Setter Property="Margin" Value="{StaticResource DialogFooterMargin}"/>

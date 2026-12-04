@@ -19,7 +19,7 @@ namespace Client.ViewModels.Main;
 
 public partial class MainWindowVM
 {
-    private readonly Client.Application.Sounds.ISoundService? _callSounds;
+    private readonly Client.Application.Sounds.ISoundService? _sounds;
     private readonly AutoIdleService? _autoIdle;
     public event Action<Client.Core.Push.PushPayload>? CallNotificationReceived;
     public bool UsesSystemIncomingCallSound { get; set; }
@@ -61,7 +61,7 @@ public partial class MainWindowVM
             _ = ReportIncomingCallNotificationAsync(_coordinatorSession, call);
             return;
         }
-        _callRinging = _callSounds?.PlayLoop(Client.Application.Sounds.SoundEvent.CallIncoming);
+        _callRinging = _sounds?.PlayLoop(Client.Application.Sounds.SoundEvent.CallIncoming);
     }
 
     /// <summary>Accepts or declines the call ringing now, for its hot keys; without one nothing happens.</summary>

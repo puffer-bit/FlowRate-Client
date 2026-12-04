@@ -112,6 +112,15 @@ public interface IWebRTCTransport : IDisposable
     void SetInboundVoiceMuted(bool isMuted);
 
     /// <summary>
+    /// Pauses the video a user sends from one source while nobody sees it, or brings it back, see
+    /// <see cref="VideoPause"/>. Kept for the tracks of that source that come later. The track itself, its
+    /// sound and the server are not touched. Nothing happens where the video is not decoded by the transport.
+    /// </summary>
+    void SetInboundVideoPause(int userId, MediaSourceType sourceType, VideoPause pause)
+    {
+    }
+
+    /// <summary>
     /// Starts sending tracks. The client offers what it sends: each start gets a section of its own in an
     /// offer of the transport, <paramref name="publish"/> asks the server for its producer with what the
     /// offer says of it (SSRCs, payload types), and the transport answers the offer by the tracks the SFU

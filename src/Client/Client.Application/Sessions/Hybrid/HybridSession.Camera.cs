@@ -54,6 +54,7 @@ public partial class HybridSession
             {
                 _cameraOutbound = outbound;
                 SetCameraActive(outbound.UserId, true);
+                transport.SetOutboundPreviewShown(outbound.Id, IsCameraPreviewWanted(outbound.UserId));
                 return RequestResult.Success;
             }
         }
@@ -123,7 +124,7 @@ public partial class HybridSession
             !_cameraUsers.TryUpdate(userId, isWatching, previous))
             return;
         if (_cameraOutbound is { } outbound && outbound.UserId == userId)
-            _webRTCService.SetOutboundPreviewShown(outbound.Id, isWatching);
+            _webRTCService.SetOutboundPreviewShown(outbound.Id, IsCameraPreviewWanted(userId));
         _screenWatch?.SetCamera(Model.Id, userId, true, isWatching);
     }
 

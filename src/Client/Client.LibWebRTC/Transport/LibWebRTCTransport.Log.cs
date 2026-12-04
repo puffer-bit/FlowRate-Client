@@ -32,6 +32,9 @@ public sealed partial class LibWebRTCTransport
     [LoggerMessage(LogLevel.Error, "[Session {SessionId}] A picture of the screen of user {UserId} could not be decoded")]
     private partial void LogVideoFrameFailed(Exception exception, int sessionId, int userId);
 
+    [LoggerMessage(LogLevel.Debug, "[Session {SessionId}] Video of user {UserId} from {SourceType} paused: {Pause}")]
+    private partial void LogVideoPauseChanged(int sessionId, int userId, MediaSourceType sourceType, VideoPause pause);
+
     [LoggerMessage(LogLevel.Information, "[Session {SessionId}] Microphone sent on ssrc {Ssrc}")]
     private partial void LogOutboundStarted(int sessionId, uint ssrc);
 

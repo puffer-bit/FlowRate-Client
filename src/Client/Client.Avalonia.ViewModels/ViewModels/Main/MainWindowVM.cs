@@ -60,8 +60,16 @@ public partial class MainWindowVM : ReactiveObject
         get;
         private set
         {
+            var previous = field;
             this.RaiseAndSetIfChanged(ref field, value);
             UpdateChatOnScreen();
+
+            // A session left for another page may take its stream along into picture in picture
+            if (ReferenceEquals(previous, value))
+                return;
+
+            (previous as ActiveHybridSessionVM)?.SetPageShown(false);
+            (value as ActiveHybridSessionVM)?.SetPageShown(true);
         }
     }
 
@@ -320,7 +328,7 @@ public partial class MainWindowVM : ReactiveObject
         ILoggerFactory loggerFactory,
         Func<ConnectWindowVM> createConnectWindow,
         Func<SettingsWindowVM> createSettings,
-        Client.Application.Sounds.ISoundService? callSounds = null,
+        Client.Application.Sounds.ISoundService? sounds = null,
         AutoIdleService? autoIdle = null,
         Client.Application.Tasks.ITaskTracker? taskTracker = null,
         Client.Application.Settings.IAppearanceService? appearance = null,
@@ -334,7 +342,7 @@ public partial class MainWindowVM : ReactiveObject
         _coordinatorFactory = coordinatorFactory;
         _applicationLoader = applicationLoader;
         _notifications = notifications;
-        _callSounds = callSounds;
+        _sounds = sounds;
         _avatars = avatars;
         _pushRegistration = pushRegistration;
         _chatServices = chatServices;
@@ -354,7 +362,7 @@ public partial class MainWindowVM : ReactiveObject
         hotKeys.Released += OnHotKeyReleased;
         hotKeys.SettingsChanged += () => Dispatcher.UIThread.Post(ApplyPushToTalk);
         behaviorService.SettingsChanged += settings =>
-            Dispatcher.UIThread.Post(() => ApplyMutedSpeechWarnings(HybridSession, settings));
+            Dispatcher.UIThread.Post(() => ApplySessionBehavior(HybridSession, settings));
 
         var isConnected = this.WatchProperty(nameof(IsConnected), vm => vm.IsConnected);
         _users = new UserActions(() => _coordinatorSession, () => User, isConnected, avatars, notifications, Access,
@@ -367,6 +375,7 @@ public partial class MainWindowVM : ReactiveObject
         CreateLaunchModeCommands();
         OpenAboutCommand = ReactiveCommand.CreateFromTask(() =>
             OpenLinkAsync(FlowRateLinks.Parse(FlowRateLinks.Settings("about"))!));
+        CreateStatusNotices();
         OpenServerSettingsCommand = ReactiveCommand.CreateFromTask(OpenServerSettings);
         ConnectCommand = ReactiveCommand.CreateFromTask(ConnectToCoordinator);
         DisconnectCommand = ReactiveCommand.CreateFromTask(Disconnect);
@@ -489,14 +498,21 @@ public partial class MainWindowVM : ReactiveObject
     // Push to talk is on while it has keys, and follows them when they change
     private void ApplyPushToTalk() => HybridSession?.SetPushToTalkEnabled(_hotKeys.Current.IsPushToTalkEnabled);
 
-    private static void ApplyMutedSpeechWarnings(ActiveHybridSessionVM? session, BehaviorSettings settings) =>
-        session?.SetMutedSpeechWarnings(settings.IsMutedMicrophoneWarningEnabled, settings.IsPushToTalkWarningEnabled);
+    private static void ApplySessionBehavior(ActiveHybridSessionVM? session, BehaviorSettings settings)
+    {
+        if (session == null)
+            return;
 
-    private async Task LoadMutedSpeechWarningsAsync(ActiveHybridSessionVM session)
+        session.SetMutedSpeechWarnings(settings.IsMutedMicrophoneWarningEnabled, settings.IsPushToTalkWarningEnabled);
+        session.SetHiddenStreamDecodeStop(settings.HiddenStreamDecodeStop);
+        session.IsAutoPictureInPictureEnabled = settings.IsAutoPictureInPictureEnabled;
+    }
+
+    private async Task LoadSessionBehaviorAsync(ActiveHybridSessionVM session)
     {
         try
         {
-            ApplyMutedSpeechWarnings(session, await _behaviorService.GetSettingsAsync());
+            ApplySessionBehavior(session, await _behaviorService.GetSettingsAsync());
         }
         catch (Exception exception)
         {
@@ -750,12 +766,16 @@ public partial class MainWindowVM : ReactiveObject
         var session = new ActiveHybridSessionVM(sessionModel, _coordinatorSession!, _hybridServices(), ToggleFullscreenCommand,
             _users.KickPeerCommand, _users.AdmitPeerCommand);
         session.SetPushToTalkEnabled(_hotKeys.Current.IsPushToTalkEnabled);
-        _ = LoadMutedSpeechWarningsAsync(session);
+        _ = LoadSessionBehaviorAsync(session);
         return session;
     }
 
     private void OnSessionClosed(IMainWindowContentVM session)
     {
+        // A session that is left takes nothing into picture in picture: it is told before it is disposed
+        if (session is ActiveHybridSessionVM hybrid)
+            hybrid.IsAutoPictureInPictureEnabled = false;
+
         if (CurrentContent == session)
             ChangeContent(null);
     }
@@ -791,6 +811,7 @@ public partial class MainWindowVM : ReactiveObject
     private void OnHybridSessionChanged(ActiveHybridSessionVM? session)
     {
         HybridSession = session;
+        TrackDetachedStreams(session);
         SessionsList.SetEnteredHybridSession(session?.Model.Id, session?.StatusBar);
         _ = AttachCallSessionAsync(session);
         RememberLastSession();

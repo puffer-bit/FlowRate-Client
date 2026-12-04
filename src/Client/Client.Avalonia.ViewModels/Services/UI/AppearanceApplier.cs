@@ -33,6 +33,8 @@ public sealed class AppearanceApplier
         _themeService.ApplyTheme(settings);
         _themeService.ApplyInterfaceScale(settings.InterfaceScale);
         ExperimentalFeatures.Apply(settings.IsExperimentalEnabled, settings.UseCustomTitleBar);
+        StreamAppearance.Apply(settings.HighlightOwnStream);
+        StatusBarAppearance.Apply(settings.StatusNoticeStyle);
 
         _appearance.Changed += (old, updated) => Dispatcher.UIThread.Post(() => Apply(old, updated));
         _themeService.SystemThemeChanged += () =>
@@ -64,5 +66,11 @@ public sealed class AppearanceApplier
 
         if (old.IsExperimentalEnabled != updated.IsExperimentalEnabled || old.UseCustomTitleBar != updated.UseCustomTitleBar)
             ExperimentalFeatures.Apply(current.IsExperimentalEnabled, current.UseCustomTitleBar);
+
+        if (old.HighlightOwnStream != updated.HighlightOwnStream)
+            StreamAppearance.Apply(current.HighlightOwnStream);
+
+        if (old.StatusNoticeStyle != updated.StatusNoticeStyle)
+            StatusBarAppearance.Apply(current.StatusNoticeStyle);
     }
 }

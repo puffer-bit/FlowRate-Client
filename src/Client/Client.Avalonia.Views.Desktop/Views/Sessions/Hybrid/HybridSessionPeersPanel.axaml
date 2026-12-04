@@ -15,6 +15,20 @@
              x:Class="Client.Views.Sessions.Hybrid.HybridSessionPeersPanel"
              x:Name="Root"
              Background="{DynamicResource BackgroundBrush}">
+    <!-- Members who are not rung fade out as users away from the keyboard do. Here and not in each row:
+         a large group would make the same styles once for every member -->
+    <UserControl.Styles>
+        <Style Selector=":is(Control).notRung">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector=":is(Control).notRung.dim">
+            <Setter Property="Opacity" Value="0.35"/>
+        </Style>
+    </UserControl.Styles>
 
     <!-- The peers have the same rows and menus as under the session in the sessions list -->
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -43,7 +57,11 @@
                         <Image Width="16" Height="16" Source="{StaticResource ChatCallStartedIcon}"/>
                     </Button>
                 </Grid>
+                <!-- Only the members in view are made: the panel scrolls, and the rows below it wait -->
                 <ItemsControl ItemsSource="{Binding CallMembers}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="hybridVm:CallMemberVM">
                             <Border Background="Transparent" CornerRadius="6" Padding="4,3">
@@ -68,19 +86,6 @@
                                     </Flyout>
                                 </Border.ContextFlyout>
                                 <Grid ColumnDefinitions="28,*,Auto" ColumnSpacing="8">
-                                    <!-- Members who are not rung fade out as users away from the keyboard do -->
-                                    <Grid.Styles>
-                                        <Style Selector=":is(Control).notRung">
-                                            <Setter Property="Transitions">
-                                                <Transitions>
-                                                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
-                                                </Transitions>
-                                            </Setter>
-                                        </Style>
-                                        <Style Selector=":is(Control).notRung.dim">
-                                            <Setter Property="Opacity" Value="0.35"/>
-                                        </Style>
-                                    </Grid.Styles>
                                     <avatars:UserAvatar Width="28" Height="28"
                                                         Classes="notRung" Classes.dim="{Binding !IsRinging}"
                                                         UserName="{Binding UserData?.Username}"

@@ -42,6 +42,9 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
     private readonly Dictionary<string, OutboundTrack> _outbounds = [];
     private readonly HashSet<string> _readyInbounds = [];
     private readonly Dictionary<(int UserId, MediaSourceType SourceType), double> _volumes = [];
+
+    // The videos nobody sees, by who sends them and from where; kept for the tracks that come later
+    private readonly Dictionary<(int UserId, MediaSourceType SourceType), VideoPause> _videoPauses = [];
     private readonly TaskCompletionSource<bool> _connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TransportStatsSampler _sampler = new();
     private readonly MediaPerfSampler _perfSampler = new();
@@ -275,7 +278,36 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
             },
             frame => VideoFrameReady?.Invoke(inbound.UserId, inbound.SourceType, frame),
             decoding => VideoDecodingChanged?.Invoke(inbound.UserId, inbound.SourceType, decoding),
-            exception => LogVideoFrameFailed(exception, _sessionId, inbound.UserId));
+            exception => LogVideoFrameFailed(exception, _sessionId, inbound.UserId),
+            _videoPauses.GetValueOrDefault((inbound.UserId, inbound.SourceType)));
+    }
+
+    public void SetInboundVideoPause(int userId, MediaSourceType sourceType, VideoPause pause)
+    {
+        List<IncomingVideoStream> streams;
+
+        lock (_lock)
+        {
+            if (_isDisposed)
+                return;
+
+            if (pause == VideoPause.None)
+                _videoPauses.Remove((userId, sourceType));
+            else
+                _videoPauses[(userId, sourceType)] = pause;
+
+            streams = _videoStreams
+                .Where(entry => _inbounds.TryGetValue(entry.Key, out var inbound) &&
+                                inbound.UserId == userId && inbound.SourceType == sourceType)
+                .Select(entry => entry.Value)
+                .ToList();
+        }
+
+        foreach (var stream in streams)
+            stream.SetPause(pause);
+
+        if (streams.Count > 0)
+            LogVideoPauseChanged(_sessionId, userId, sourceType, pause);
     }
 
     public void UnregisterInbound(int userId, MediaType mediaType, MediaSourceType mediaSourceType) =>

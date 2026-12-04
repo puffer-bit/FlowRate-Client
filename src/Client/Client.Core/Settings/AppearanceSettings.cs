@@ -57,6 +57,18 @@ public sealed record AppearanceSettings
     public bool GroupOnlineChatUsers { get; init; }
 
     /// <summary>
+    /// Whether the tile of our own stream has a frame in the accent color of the theme. The windows a stream is
+    /// popped out to have none.
+    /// </summary>
+    public bool HighlightOwnStream { get; init; } = true;
+
+    /// <summary>
+    /// How the special notices at the left of the status bar are shown: the dev build and the modes of the launch,
+    /// a stream in a window of its own.
+    /// </summary>
+    public StatusNoticeStyle StatusNoticeStyle { get; init; } = StatusNoticeStyle.IconAndLabel;
+
+    /// <summary>
     /// A theme by its id: a built-in one or one of the user; null for an id that is neither, such as a deleted
     /// theme or <see cref="ThemeIds.System"/>.
     /// </summary>
@@ -131,6 +143,7 @@ public sealed record AppearanceSettings
             CustomThemes = themes,
             InterfaceScale = Themes.InterfaceScale.Normalize(InterfaceScale),
             ChatMessageLayout = Enum.IsDefined(ChatMessageLayout) ? ChatMessageLayout : ChatMessageLayout.List,
+            StatusNoticeStyle = Enum.IsDefined(StatusNoticeStyle) ? StatusNoticeStyle : StatusNoticeStyle.IconAndLabel,
             Animations = Enum.IsDefined(Animations.Speed) ? Animations : Animations with { Speed = AnimationSpeed.Normal }
         };
 
@@ -141,4 +154,11 @@ public sealed record AppearanceSettings
             SystemLightThemeId = normalized.FindTheme(SystemLightThemeId) != null ? SystemLightThemeId : ThemeIds.Light
         };
     }
+}
+
+/// <summary>How a special notice of the status bar is shown.</summary>
+public enum StatusNoticeStyle
+{
+    IconAndLabel,
+    IconOnly
 }

@@ -14,6 +14,12 @@ public static class ApplicationRuntime
     /// </summary>
     public static bool SupportsVoice => true;
     public static bool SupportsTray => !IsBrowser;
+
+    /// <summary>
+    /// Streams of hybrid sessions in windows of their own, picture in picture among them, and paused while nobody
+    /// sees them: the desktop, where they are decoded by the client itself.
+    /// </summary>
+    public static bool SupportsStreamWindows => SupportsMedia && !OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS();
     public static bool SupportsCustomTitleBar => !IsBrowser;
     public static bool SupportsGlobalHotKeys => !IsBrowser;
 

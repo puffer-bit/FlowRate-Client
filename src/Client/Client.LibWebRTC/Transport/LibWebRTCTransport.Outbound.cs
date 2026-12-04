@@ -82,19 +82,24 @@ public sealed partial class LibWebRTCTransport
 
         try
         {
+            List<SendSection> sends;
+
             lock (_lock)
             {
                 var starting = pending.OfType<PendingSend>().ToList();
 
                 // The sections that go on, without the ones the starts take over; then those, in theirs; the new
                 // sections come last, in the order of the starts
-                var sends = BuildSends().Where(send => starting.All(item => item.Slot?.Mid != send.Mid)).ToList();
+                sends = BuildSends().Where(send => starting.All(item => item.Slot?.Mid != send.Mid)).ToList();
                 sends.AddRange(starting.Where(send => send.Slot != null)
                     .Select(send => new SendSection(send.Slot!.Mid, send.Kind, send.Video?.Source, send.Sound?.Source)));
                 sends.AddRange(starting.Where(send => send.Slot == null)
                     .Select(send => new SendSection(null, send.Kind, send.Video?.Source, send.Sound?.Source)));
-                peer.Offer(sends);
             }
+
+            // Outside the lock, as every call of the peer: it waits for the signaling thread, which may be
+            // waiting for the lock itself to hand over the statistics
+            peer.Offer(sends);
 
             localOffer = await round.Offered.Task.ConfigureAwait(false);
         }

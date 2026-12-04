@@ -553,6 +553,8 @@ public class SettingsRepositoriesTests
         Assert.False(settings.KeepActiveDuringCalls);
         Assert.True(settings.IsMutedMicrophoneWarningEnabled);
         Assert.True(settings.IsPushToTalkWarningEnabled);
+        Assert.Equal(BehaviorSettings.DefaultHiddenStreamDecodeStopSeconds, settings.HiddenStreamDecodeStopSeconds);
+        Assert.False(settings.IsAutoPictureInPictureEnabled);
     }
 
     [Fact]
@@ -577,7 +579,9 @@ public class SettingsRepositoriesTests
             SleepAfterMinutes = 0,
             KeepActiveDuringCalls = true,
             IsMutedMicrophoneWarningEnabled = false,
-            IsPushToTalkWarningEnabled = false
+            IsPushToTalkWarningEnabled = false,
+            HiddenStreamDecodeStopSeconds = 0,
+            IsAutoPictureInPictureEnabled = true
         });
         var settings = await repository.GetAsync();
 
@@ -596,6 +600,8 @@ public class SettingsRepositoriesTests
         Assert.True(settings.KeepActiveDuringCalls);
         Assert.False(settings.IsMutedMicrophoneWarningEnabled);
         Assert.False(settings.IsPushToTalkWarningEnabled);
+        Assert.Equal(0, settings.HiddenStreamDecodeStopSeconds);
+        Assert.True(settings.IsAutoPictureInPictureEnabled);
     }
 
     [Fact]

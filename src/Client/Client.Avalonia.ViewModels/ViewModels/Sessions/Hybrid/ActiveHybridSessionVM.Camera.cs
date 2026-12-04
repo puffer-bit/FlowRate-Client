@@ -176,10 +176,14 @@ public partial class ActiveHybridSessionVM
         {
             SourceType = MediaSourceType.Camera,
             AvatarUrl = ResolveAvatarUrl(userId),
+            PictureShownChanged = OnPictureShownChanged,
+            CanPopOut = Client.Core.ApplicationRuntime.SupportsStreamWindows,
+            RequestPlacement = OnPlacementRequested,
             IsHidden = ScreenStreams.Any(other => other.IsExpanded),
             IsWatched = _hybridSession.IsWatchingCamera(userId)
         };
         _cameraStreamsByUser[userId] = stream;
+        _hybridSession.SetVideoShown(userId, MediaSourceType.Camera, stream.IsPictureShown);
         if (_cameraDecodings.TryGetValue(userId, out var decoding)) stream.PushDecoding(decoding);
         ScreenStreams.Add(stream);
         UpdateCanExpand();
@@ -191,6 +195,7 @@ public partial class ActiveHybridSessionVM
         _hybridSession.SetCameraWatch(stream.UserId, watched);
         stream.IsWatched = watched;
         if (watched) return;
+        SetPlacement(stream, StreamPlacement.Tile);
         if (stream.IsExpanded) ToggleExpanded(stream);
         stream.Clear();
     }

@@ -162,6 +162,8 @@ internal sealed class AppearanceSnapshot
     public bool? IsExperimentalEnabled { get; set; }
     public int? ChatMessageLayout { get; set; }
     public bool? GroupOnlineChatUsers { get; set; }
+    public bool? HighlightOwnStream { get; set; }
+    public int? StatusNoticeStyle { get; set; }
 
     public static AppearanceSnapshot From(AppearanceSettings settings) => new()
     {
@@ -182,7 +184,9 @@ internal sealed class AppearanceSnapshot
         UseCustomTitleBar = settings.UseCustomTitleBar,
         IsExperimentalEnabled = settings.IsExperimentalEnabled,
         ChatMessageLayout = (int)settings.ChatMessageLayout,
-        GroupOnlineChatUsers = settings.GroupOnlineChatUsers
+        GroupOnlineChatUsers = settings.GroupOnlineChatUsers,
+        HighlightOwnStream = settings.HighlightOwnStream,
+        StatusNoticeStyle = (int)settings.StatusNoticeStyle
     };
 
     public AppearanceSettings ToSettings() => new()
@@ -210,7 +214,11 @@ internal sealed class AppearanceSnapshot
         UseCustomTitleBar = UseCustomTitleBar ?? Defaults.UseCustomTitleBar,
         IsExperimentalEnabled = IsExperimentalEnabled ?? Defaults.IsExperimentalEnabled,
         ChatMessageLayout = ChatMessageLayout is { } layout ? (ChatMessageLayout)layout : Defaults.ChatMessageLayout,
-        GroupOnlineChatUsers = GroupOnlineChatUsers ?? Defaults.GroupOnlineChatUsers
+        GroupOnlineChatUsers = GroupOnlineChatUsers ?? Defaults.GroupOnlineChatUsers,
+        HighlightOwnStream = HighlightOwnStream ?? Defaults.HighlightOwnStream,
+        StatusNoticeStyle = StatusNoticeStyle is { } style
+            ? (Client.Core.Settings.StatusNoticeStyle)style
+            : Defaults.StatusNoticeStyle
     };
 }
 
