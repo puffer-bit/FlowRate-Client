@@ -4,10 +4,7 @@ using Client.GStreamer.Loader;
 using Client.GStreamer.Audio;
 using Client.GStreamer.Video;
 using Client.LibWebRTC.Native;
-using Client.Platform;
 using Client.TestBot;
-using Client.Tools.AppInfo;
-using Client.Tools.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
@@ -52,10 +49,7 @@ if (options.GpuFramesFailAfter is { } failAfter)
             Client.Core.Media.VideoSurfaceKinds.CudaGl | Client.Core.Media.VideoSurfaceKinds.D3D11Shared |
             Client.Core.Media.VideoSurfaceKinds.YuvMemory));
 
-Log.Logger = ClientLogging.CreateSerilogLogger(new LoggingOptions
-{
-    MinimumLevel = options.Verbose ? LogEventLevel.Verbose : LogEventLevel.Information
-});
+Log.Logger = BotLogging.Create(options.Verbose ? LogEventLevel.Verbose : LogEventLevel.Information);
 
 var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
     "FlowRate", "TestBot");
@@ -63,13 +57,12 @@ var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFo
 // The same transient registrations the desktop client uses, so every bot gets its own connection. The accounts and
 // the keys of the devices go into the database of the bot, never into the keyring
 var services = new ServiceCollection()
-    .AddApi(new ClientInfo(DeviceInformation.Name, DevicePlatform.Name, AppInformation.GetClientVersion(),
-        DevicePlatform.OsVersion, DevicePlatform.Architecture))
+    .AddApi(ClientInfo.ForThisMachine())
     .AddSqliteDatabase(dataDirectory)
     .AddSingleton<ISecretVault>(provider => new DatabaseSecretVault(provider.GetRequiredService<ISecretsRepository>()))
     .AddSingleton<IDeviceKeyStore, VaultDeviceKeyStore>()
     .AddSingleton(provider => new BotAccountStore(provider.GetRequiredService<ISecretsRepository>(), dataDirectory))
-    .AddClientLogging(Log.Logger)
+    .AddBotLogging(Log.Logger)
     .BuildServiceProvider();
 
 var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("Client.TestBot");
