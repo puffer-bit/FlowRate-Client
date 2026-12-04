@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Client.Core.Media;
 using Client.Core.Settings;
+using Client.Application.Ports;
 
 namespace Client.Application.Settings;
 
@@ -13,6 +14,15 @@ public interface IAudioService
     IReadOnlyList<AudioDeviceInfo> GetInputDevices();
     IReadOnlyList<AudioDeviceInfo> GetOutputDevices();
     event Action? OutputDevicesChanged;
+
+    /// <inheritdoc cref="IAudioDeviceProvider.Capabilities"/>
+    AudioCapabilities Capabilities { get; }
+
+    /// <inheritdoc cref="IAudioDeviceProvider.IsAccessNeeded"/>
+    bool IsDeviceAccessNeeded { get; }
+
+    /// <inheritdoc cref="IAudioDeviceProvider.RequestAccessAsync"/>
+    Task<string?> RequestDeviceAccessAsync();
     
     /// <summary>
     /// Raised after the settings are saved, with the values as stored. Running sessions apply them

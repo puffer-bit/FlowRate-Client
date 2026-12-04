@@ -45,6 +45,12 @@ public class AudioService : IAudioService
 
     public IReadOnlyList<AudioDeviceInfo> GetOutputDevices() => _audioDeviceProvider.GetOutputDevices();
 
+    public AudioCapabilities Capabilities => _audioDeviceProvider.Capabilities;
+
+    public bool IsDeviceAccessNeeded => _audioDeviceProvider.IsAccessNeeded;
+
+    public Task<string?> RequestDeviceAccessAsync() => _audioDeviceProvider.RequestAccessAsync();
+
     public async Task<AudioSettings> GetSettingsAsync()
     {
         return await _audioSettingsRepository.GetAsync();

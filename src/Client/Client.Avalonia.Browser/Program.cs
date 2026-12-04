@@ -23,7 +23,9 @@ internal sealed class Program
         Client.Application.Security.EcdsaKeys.Factory = () => new Platform.BouncyCastleECDsa();
         Client.Application.Security.AesGcmCiphers.Factory = (key, tagLength) => new Platform.BouncyCastleAesGcm(key, tagLength);
 
-        // The peer connection of the voice, see Platform/Media
+        // The audio of the page, then the peer connection of the voice that takes it, see Platform/Audio and
+        // Platform/Media
+        await Platform.Audio.BrowserAudio.LoadAsync();
         await Platform.Media.BrowserMediaPeer.LoadModuleAsync();
 
         await BuildAvaloniaApp().StartBrowserAppAsync("out");

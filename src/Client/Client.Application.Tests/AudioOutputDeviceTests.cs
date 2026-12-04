@@ -110,6 +110,8 @@ public class AudioOutputDeviceTests
         {
             "GetInputDevices" => Array.Empty<AudioDeviceInfo>(),
             "GetOutputDevices" => new AudioDeviceInfo[] { new("speaker", "Speakers", true) },
+            "get_Capabilities" => AudioCapabilities.Full,
+            "get_IsDeviceAccessNeeded" => false,
             _ => base.Invoke(method, args)
         };
     }

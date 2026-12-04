@@ -28,6 +28,12 @@
         <ProjectReference Include="..\Client.Avalonia.Views.Mobile\Client.Avalonia.Views.Mobile.csproj" />
     </ItemGroup>
 
+    <!-- The voice gate of the browser, run by node against VoiceGateDecision -->
+    <ItemGroup>
+        <None Include="..\Client.Avalonia.Browser\wwwroot\media\voice-gate.js" Link="Browser\voice-gate.js"
+              CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
     <!-- Exercise Android route selection without requiring an Android runtime on the test host. -->
     <ItemGroup>
         <Compile Include="../Client.Avalonia.Android/Platform/Media/CallAudioRoutePolicy.cs" Link="Android/CallAudioRoutePolicy.cs" />

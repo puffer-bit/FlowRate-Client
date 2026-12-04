@@ -80,9 +80,12 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
 
     public void StopMicrophone() => Run(() => StopMicrophoneJs(_peer));
 
-    /// <summary>The gate goes by the level alone: the voice detection of RNNoise is not in the browser.</summary>
+    /// <summary>
+    /// The gate decides as the one of the desktop, in the worklet of the microphone, by the level alone: the
+    /// voice detection of RNNoise is not in the browser.
+    /// </summary>
     public void SetVoiceGate(VoiceGateOptions? voiceGate) =>
-        Run(() => SetVoiceGateJs(_peer, voiceGate?.ThresholdDb ?? double.NaN));
+        Run(() => SetVoiceGateJs(_peer, voiceGate?.ThresholdDb ?? double.NaN, voiceGate?.IsAdaptiveThresholdEnabled ?? false));
 
     public void SetVolume(string mid, double volume) => Run(() => SetVolumeJs(_peer, mid, volume));
 
@@ -138,6 +141,9 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
                 case 5:
                     LogMicrophoneRefused(_logger, first);
                     break;
+                case 6:
+                    LogMicrophoneLost(_logger);
+                    break;
             }
         }
         catch (Exception exception)
@@ -157,7 +163,10 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
         _listener.OnStats(stats with { Levels = levels });
     }
 
-    /// <summary>Loads the module once, before the first session; the page has it from then on.</summary>
+    /// <summary>
+    /// Loads the module once, before the first session; the page has it from then on. After audio.js, which
+    /// it imports.
+    /// </summary>
     public static Task LoadModuleAsync() => JSHost.ImportAsync(ModuleName, ModuleUrl);
 
     [JSImport("create", ModuleName)]
@@ -187,7 +196,7 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
     private static partial void StopMicrophoneJs(JSObject peer);
 
     [JSImport("setVoiceGate", ModuleName)]
-    private static partial void SetVoiceGateJs(JSObject peer, double thresholdDb);
+    private static partial void SetVoiceGateJs(JSObject peer, double thresholdDb, bool isAdaptiveThresholdEnabled);
 
     [JSImport("setVolume", ModuleName)]
     private static partial void SetVolumeJs(JSObject peer, string mid, double volume);
@@ -200,6 +209,9 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
 
     [LoggerMessage(LogLevel.Warning, "The browser did not give the microphone, the session is only listened to: {Error}")]
     private static partial void LogMicrophoneRefused(ILogger logger, string error);
+
+    [LoggerMessage(LogLevel.Warning, "The microphone was disconnected during the session, the default one is captured")]
+    private static partial void LogMicrophoneLost(ILogger logger);
 
     [LoggerMessage(LogLevel.Error, "A callback of the browser peer failed, event {Kind}")]
     private static partial void LogCallbackFailed(ILogger logger, Exception exception, int kind);
