@@ -57,6 +57,12 @@ public sealed record AppearanceSettings
     public bool GroupOnlineChatUsers { get; init; }
 
     /// <summary>
+    /// Whether the tile of our own stream has a frame in the accent color of the theme. The windows a stream is
+    /// popped out to have none.
+    /// </summary>
+    public bool HighlightOwnStream { get; init; } = true;
+
+    /// <summary>
     /// A theme by its id: a built-in one or one of the user; null for an id that is neither, such as a deleted
     /// theme or <see cref="ThemeIds.System"/>.
     /// </summary>

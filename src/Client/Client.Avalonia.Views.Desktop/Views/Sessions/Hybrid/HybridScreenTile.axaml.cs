@@ -1,6 +1,8 @@
 using System;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Client.Services;
 using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Views.Sessions.Hybrid;
@@ -18,6 +20,24 @@ public partial class HybridScreenTile : UserControl
         PointerMoved += (_, e) => Classes.Set("nearControls", e.GetPosition(this).Y <= 120);
         PointerExited += (_, _) => Classes.Set("nearControls", false);
     }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        StreamAppearance.Changed += OnStreamAppearanceChanged;
+        OnStreamAppearanceChanged();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+
+        StreamAppearance.Changed -= OnStreamAppearanceChanged;
+    }
+
+    private void OnStreamAppearanceChanged() =>
+        Classes.Set("highlightOwn", StreamAppearance.HighlightOwnStream);
 
     private ScreenStreamVM? Stream => DataContext as ScreenStreamVM;
 

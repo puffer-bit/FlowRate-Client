@@ -36,6 +36,16 @@
         <Style Selector="Border.streamTileContent">
             <Setter Property="CornerRadius" Value="7"/>
         </Style>
+        <!-- The tile of our own stream is framed in the accent color of the theme, unless the appearance
+             settings say otherwise; it stays framed while the picture is in a window of its own, the windows
+             themselves are not -->
+        <Style Selector="hybridViews|HybridScreenTile.highlightOwn Border.streamTile.own">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="hybridViews|HybridScreenTile.highlightOwn Border.streamTile.own > Border.streamTileContent">
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
         <!-- Pointer tracking on the tile keeps the reach identical on cards and watched screens. -->
         <Style Selector="Panel.streamBarZone">
             <Setter Property="Height" Value="120"/>
@@ -52,6 +62,7 @@
     <!-- A screen that stopped being shared shrinks a little as it fades out, the reverse of how a
          tile comes in, and stays faded until the tile is taken out -->
     <Border Classes="streamTile"
+            Classes.own="{Binding IsSelf}"
             anim:Presence.Leave="Shrink"
             anim:Presence.IsLeaving="{Binding IsLeaving}"
             Background="{DynamicResource SettingsCardBackgroundBrush}"
