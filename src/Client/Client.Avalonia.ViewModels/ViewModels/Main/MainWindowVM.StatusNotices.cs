@@ -64,7 +64,6 @@ public partial class MainWindowVM
                     DevBuildNotice, SafeModeNotice, MediaDisabledNotice, SoftwareRenderingNotice, BrowserModeNotice,
                     DetachedStreamsNotice
                 }
-                .Concat(CreateTestStatusNotices())
                 // Stable: within one priority the order above stays
                 .OrderBy(notice => notice.Priority)
         ];
