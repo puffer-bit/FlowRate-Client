@@ -2,8 +2,11 @@
 // desktop, over RTCPeerConnection. All of SDP is built and read in C# (Client.WebRTC); this only makes and
 // applies descriptions, captures the microphone and plays the voices.
 //
-// The microphone goes through WebAudio: capture -> input volume -> voice gate -> the track we send. The
-// voices go back through it too: one gain per section, which is the volume of the participant.
+// The microphone goes through WebAudio: capture -> input volume -> the worklet of the voice gate -> the track
+// we send, see MicrophoneChain in audio.js. The voices go back through it too: one gain per section, which is
+// the volume of the participant, then the output volume and device of audio.js.
+
+import { audioContext, voiceOutput, openMicrophone, MicrophoneChain, gateOptions, describeError } from './audio.js';
 
 // What BrowserMediaPeer passes as the kind of a callback
 const Event = {
@@ -13,38 +16,16 @@ const Event = {
     failed: 3,
     stats: 4,
     microphoneFailed: 5,
+    microphoneLost: 6,
 };
 
 // RTCPeerConnectionState in the order of WebRTCConnectionState
 const States = ['new', 'connecting', 'connected', 'disconnected', 'failed', 'closed'];
 
-// How often the levels are read: an analyser of 2048 samples covers ~43 ms at 48 kHz, so nearly every
-// sample is seen and the peak of a stats period is a real one
+// How often the levels of the voices are read: an analyser of 2048 samples covers ~43 ms at 48 kHz, so
+// nearly every sample is seen and the peak of a stats period is a real one
 const LevelInterval = 40;
 const AnalyserSize = 2048;
-
-// The gate stays open this long after the level drops under its threshold, then fades out
-const GateHold = 300;
-const GateRelease = 0.05;
-const GateAttack = 0.003;
-
-let context = null;
-
-/** The one audio context of the page; it starts on the first gesture where the browser holds it. */
-function audioContext() {
-    if (context !== null)
-        return context;
-
-    context = new AudioContext({ latencyHint: 'interactive' });
-    const resume = () => {
-        if (context.state === 'suspended')
-            context.resume().catch(() => { });
-    };
-    for (const name of ['pointerdown', 'keydown', 'touchend'])
-        document.addEventListener(name, resume, { capture: true });
-    resume();
-    return context;
-}
 
 /** The highest absolute sample an analyser holds now, 0..1. */
 function peakOf(analyser, buffer) {
@@ -74,22 +55,17 @@ class Peer {
 
         // The microphone track exists from the start, silent until a capture is connected to it, as the
         // one of the desktop is until samples are pushed into it
-        this.volume = this.ctx.createGain();
-        this.gate = this.ctx.createGain();
+        // The level is measured after the input volume and before the gate and the track that mutes it
+        this.microphone = new MicrophoneChain(peak => {
+            if (this.microphone.hasCapture)
+                this.microphonePeak = Math.max(this.microphonePeak, peak);
+        }, () => { });
         this.destination = this.ctx.createMediaStreamDestination();
-        this.levelAnalyser = this.ctx.createAnalyser();
-        this.levelAnalyser.fftSize = AnalyserSize;
-        this.volume.connect(this.gate);
-        this.volume.connect(this.levelAnalyser);
-        this.gate.connect(this.destination);
+        this.microphone.output.connect(this.destination);
         this.microphoneTrack = this.destination.stream.getAudioTracks()[0];
         this.microphoneTrack.enabled = false;
-        this.capture = null;
-        this.captureSource = null;
         this.captureRequest = 0;
-        this.voiceGate = null;
-        this.gateOpenUntil = 0;
-        this.isGateOpen = true;
+        this.capture = null;
         this.microphonePeak = 0;
 
         // The voices by mid, and the volumes set before their tracks came
@@ -247,7 +223,7 @@ class Peer {
         gain.gain.value = this.volumes.get(mid) ?? 1;
         source.connect(analyser);
         source.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(voiceOutput());
 
         this.voices.set(mid, { element, source, analyser, gain, peak: 0 });
     }
@@ -260,41 +236,14 @@ class Peer {
     }
 
     // The levels of the voices before their volumes, as the desktop reads them: a voice turned down still
-    // reads as speaking. The microphone is read after its volume and before the gate
+    // reads as speaking. The one of the microphone comes from its worklet
     readLevels() {
         for (const voice of this.voices.values())
             voice.peak = Math.max(voice.peak, peakOf(voice.analyser, this.buffer));
-
-        if (this.captureSource === null)
-            return;
-
-        const peak = peakOf(this.levelAnalyser, this.buffer);
-        this.microphonePeak = Math.max(this.microphonePeak, peak);
-        this.updateGate(peak);
     }
 
-    updateGate(peak) {
-        let isOpen = true;
-
-        if (this.voiceGate !== null) {
-            const now = performance.now();
-            const level = peak > 0 ? 20 * Math.log10(peak) : -Infinity;
-            if (level >= this.voiceGate.thresholdDb)
-                this.gateOpenUntil = now + GateHold;
-            isOpen = now < this.gateOpenUntil;
-        }
-
-        if (isOpen === this.isGateOpen)
-            return;
-
-        this.isGateOpen = isOpen;
-        this.gate.gain.setTargetAtTime(isOpen ? 1 : 0, this.ctx.currentTime, isOpen ? GateAttack : GateRelease);
-    }
-
-    setVoiceGate(thresholdDb) {
-        this.voiceGate = thresholdDb === null ? null : { thresholdDb };
-        if (this.voiceGate === null)
-            this.updateGate(1);
+    setVoiceGate(options) {
+        this.microphone.setGate(options);
     }
 
     setMicrophoneEnabled(isEnabled) {
@@ -302,50 +251,49 @@ class Peer {
     }
 
     setMicrophoneVolume(volume) {
-        this.volume.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.01);
+        this.microphone.setVolume(volume);
     }
 
     async setMicrophone(deviceId, noiseSuppression, echoCancellation, autoGainControl) {
         const request = ++this.captureRequest;
-        const audio = { noiseSuppression, echoCancellation, autoGainControl, channelCount: 1 };
-        if (deviceId)
-            audio.deviceId = { exact: deviceId };
+        this.capture = { deviceId, noiseSuppression, echoCancellation, autoGainControl };
 
-        let capture;
+        let stream;
         try {
-            capture = await navigator.mediaDevices.getUserMedia({ audio, video: false });
+            stream = await openMicrophone(deviceId, noiseSuppression, echoCancellation, autoGainControl);
         } catch (error) {
-            this.emit(Event.microphoneFailed, `${error?.name ?? 'Error'}: ${error?.message ?? error}`);
+            if (request === this.captureRequest)
+                this.emit(Event.microphoneFailed, describeError(error));
             return;
         }
 
         // A newer request, a stop or the end of the peer came in the meantime
         if (this.closed || request !== this.captureRequest) {
-            capture.getTracks().forEach(track => track.stop());
+            stream.getTracks().forEach(track => track.stop());
             return;
         }
 
-        this.releaseCapture();
-        this.capture = capture;
-        this.captureSource = this.ctx.createMediaStreamSource(capture);
-        this.captureSource.connect(this.volume);
+        this.microphonePeak = 0;
+        this.microphone.attach(stream, () => this.recapture(request));
+    }
+
+    // The device went away during the session: the default one takes over, as a system without the chosen
+    // device would give it
+    recapture(request) {
+        if (this.closed || request !== this.captureRequest || this.capture === null)
+            return;
+
+        const capture = this.capture;
+        this.emit(Event.microphoneLost);
+        this.setMicrophone(null, capture.noiseSuppression, capture.echoCancellation, capture.autoGainControl);
     }
 
     stopMicrophone() {
         this.captureRequest++;
-        this.microphoneTrack.enabled = false;
-        this.voiceGate = null;
-        this.updateGate(1);
-        this.releaseCapture();
-    }
-
-    releaseCapture() {
-        if (this.captureSource !== null)
-            this.captureSource.disconnect();
-        if (this.capture !== null)
-            this.capture.getTracks().forEach(track => track.stop());
         this.capture = null;
-        this.captureSource = null;
+        this.microphoneTrack.enabled = false;
+        this.microphone.setGate(null);
+        this.microphone.detach();
         this.microphonePeak = 0;
     }
 
@@ -378,7 +326,7 @@ class Peer {
 
         this.closed = true;
         clearInterval(this.levelTimer);
-        this.releaseCapture();
+        this.microphone.close();
 
         for (const voice of this.voices.values()) {
             voice.source.disconnect();
@@ -386,8 +334,7 @@ class Peer {
             voice.element.srcObject = null;
         }
         this.voices.clear();
-        this.volume.disconnect();
-        this.gate.disconnect();
+        this.destination.disconnect();
         this.microphoneTrack.stop();
         this.connection.close();
     }
@@ -428,8 +375,8 @@ export function stopMicrophone(peer) {
 }
 
 // NaN turns the gate off
-export function setVoiceGate(peer, thresholdDb) {
-    peer.setVoiceGate(Number.isNaN(thresholdDb) ? null : thresholdDb);
+export function setVoiceGate(peer, thresholdDb, isAdaptiveThresholdEnabled) {
+    peer.setVoiceGate(gateOptions(thresholdDb, isAdaptiveThresholdEnabled));
 }
 
 export function setVolume(peer, mid, volume) {

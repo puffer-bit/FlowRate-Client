@@ -87,7 +87,7 @@ public class NoMediaTests : IDisposable
         await audio.LoadCommand.Execute().ToTask();
         await audio.ResetAllAsync();
 
-        Assert.False(audio.IsMediaEnabled);
+        Assert.False(audio.IsVoiceEnabled);
         Assert.False(await audio.ToggleTestCommand.CanExecute.FirstAsync());
         Assert.Equal(37, audio.InputVolumePercent);
         Assert.Equal(0.42, recorder.Settings.OutputVolume);

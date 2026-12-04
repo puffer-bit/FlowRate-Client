@@ -52,7 +52,37 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     ];
 
     public bool IsEnabled => true;
-    public bool IsMediaEnabled => MediaRuntime.IsEnabled;
+
+    /// <summary>
+    /// Whether the microphone and the output can be set: the voice runs here, which the browser has
+    /// without the rest of the media.
+    /// </summary>
+    public bool IsVoiceEnabled => MediaRuntime.IsVoiceEnabled;
+
+    /// <summary>What the audio of this platform can do; everything while the voice is off, as nothing is asked.</summary>
+    public AudioCapabilities Capabilities { get; }
+
+    /// <summary>Whether the voice gate can wait for a voice here.</summary>
+    public bool IsVoiceDetectionAvailable => Capabilities.HasVoiceDetection;
+
+    /// <summary>Whether the output device can be chosen here; otherwise the system default one plays.</summary>
+    public bool CanChooseOutputDevice => Capabilities.CanChooseOutputDevice;
+
+    /// <summary>
+    /// Whether the devices stay hidden until the user lets the app use the microphone, as in a browser.
+    /// </summary>
+    public bool IsDeviceAccessNeeded
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Why the microphone was not given, in the words of the platform.</summary>
+    public string? DeviceAccessError
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     // Only the rows the engine of the voice shows
     public IReadOnlyList<SettingSearchEntry> SearchEntries => SettingText.Entries("audio",
@@ -97,12 +127,14 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = 100;
 
-    // Stored enum values match the order of the suppression choices in the view.
-    public int NoiseSuppressionIndex
+    /// <summary>The levels of noise suppression this platform runs.</summary>
+    public IReadOnlyList<NoiseSuppressionItem> NoiseSuppressionChoices { get; }
+
+    public NoiseSuppressionItem? SelectedNoiseSuppression
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
-    } = (int)NoiseSuppressionLevel.Moderate;
+    }
 
     public bool IsEchoCancellationEnabled
     {
@@ -219,6 +251,7 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     }
 
     public ReactiveCommand<RxVoid, RxVoid> ToggleTestCommand { get; init; }
+    public ReactiveCommand<RxVoid, RxVoid> RequestDeviceAccessCommand { get; init; }
     public ReactiveCommand<RxVoid, RxVoid> LoadCommand { get; init; }
 
     private readonly IAudioService _audioService;
@@ -235,6 +268,10 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     private string? _savedSoundPack;
 
     private SoundEvent? _lastVolumePreview;
+
+    // The level as saved: a platform that runs fewer levels shows the nearest one, which is saved only when
+    // the user picks it
+    private NoiseSuppressionLevel _savedNoiseSuppression = NoiseSuppressionLevel.Moderate;
 
     // Set by a change of the pack, so that the save that follows lets the user hear it
     private bool _isSoundPackPreviewPending;
@@ -258,11 +295,16 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         _audioService = audioService;
         _microphoneTester = microphoneTester;
 
+        Capabilities = IsVoiceEnabled ? audioService.Capabilities : AudioCapabilities.Full;
+        NoiseSuppressionChoices = CreateNoiseSuppressionChoices(Capabilities.NoiseSuppressionLevels);
+        SelectedNoiseSuppression = FindNoiseSuppression(_savedNoiseSuppression);
+
         LoadCommand = ReactiveCommand.CreateFromTask(LoadAsync);
-        ToggleTestCommand = ReactiveCommand.Create(ToggleTest, Observable.Return(IsMediaEnabled));
+        ToggleTestCommand = ReactiveCommand.Create(ToggleTest, Observable.Return(IsVoiceEnabled));
+        RequestDeviceAccessCommand = ReactiveCommand.CreateFromTask(RequestDeviceAccessAsync, Observable.Return(IsVoiceEnabled));
 
         ObserveSettingsChanges(soundToggles);
-        if (IsMediaEnabled)
+        if (IsVoiceEnabled)
             ObserveMicrophoneTest();
 
         _audioService.InputDevicesChanged += OnInputDevicesChanged;
@@ -304,7 +346,10 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         var thresholdChanges = WatchUserChanges(nameof(VoiceGateThresholdDb), x => x.VoiceGateThresholdDb)
             .Throttle(SettingsSaveDelay);
 
-        var noiseSuppressionChanges = WatchUserChanges(nameof(NoiseSuppressionIndex), x => x.NoiseSuppressionIndex);
+        var noiseSuppressionChanges = this.WatchProperty(nameof(SelectedNoiseSuppression), x => x.SelectedNoiseSuppression)
+            .Where(item => item != null && !_isUpdating)
+            .Do(item => _savedNoiseSuppression = item!.Level)
+            .Select(_ => RxVoid.Default);
 
         var echoCancellationChanges = WatchUserChanges(nameof(IsEchoCancellationEnabled), x => x.IsEchoCancellationEnabled);
 
@@ -348,7 +393,8 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         var deviceChanges = WatchUserChanges(nameof(SelectedInputDevice), x => x.SelectedInputDevice)
             .Where(_ => SelectedInputDevice != null);
         _disposables.Add(Observable.Merge(deviceChanges,
-                WatchUserChanges(nameof(NoiseSuppressionIndex), x => x.NoiseSuppressionIndex),
+                WatchUserChanges(nameof(SelectedNoiseSuppression), x => x.SelectedNoiseSuppression)
+                    .Where(_ => SelectedNoiseSuppression != null),
                 WatchUserChanges(nameof(IsEchoCancellationEnabled), x => x.IsEchoCancellationEnabled),
                 WatchUserChanges(nameof(IsAutoGainControlEnabled), x => x.IsAutoGainControlEnabled))
             .Where(_ => IsTestRunning)
@@ -388,7 +434,7 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     private async Task SaveAsync()
     {
         var settings = ToSettings();
-        if (!IsMediaEnabled)
+        if (!IsVoiceEnabled)
         {
             // Interface sounds remain editable without changing the unavailable microphone settings.
             var saved = await _audioService.GetSettingsAsync();
@@ -445,7 +491,7 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
 
     private void StartTest()
     {
-        if (!IsMediaEnabled)
+        if (!IsVoiceEnabled)
             return;
 
         TestError = DescribeTestError(_microphoneTester.Start(SelectedInputDevice?.Device?.Id,
@@ -528,13 +574,50 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
 
         // The first call starts the device monitor, which may take a while to reach the sound server;
         // the second one reads what it has found. Both in one trip off the UI thread
-        var (inputs, outputs) = IsMediaEnabled
+        var (inputs, outputs) = IsVoiceEnabled
             ? await Task.Run(() => (_audioService.GetInputDevices(), _audioService.GetOutputDevices()))
             : ([], []);
         RebuildInputDevices(inputs);
         RebuildOutputDevices(outputs);
+        if (IsVoiceEnabled)
+            IsDeviceAccessNeeded = _audioService.IsDeviceAccessNeeded;
 
         _isUpdating = false;
+    }
+
+    private async Task RequestDeviceAccessAsync()
+    {
+        DeviceAccessError = await _audioService.RequestDeviceAccessAsync();
+        IsDeviceAccessNeeded = _audioService.IsDeviceAccessNeeded;
+    }
+
+    private static IReadOnlyList<NoiseSuppressionItem> CreateNoiseSuppressionChoices(IReadOnlyList<NoiseSuppressionLevel> levels)
+    {
+        // A platform with one level only, as the browser with its own suppressor, has it on or off
+        var isSwitch = levels.Count == 2;
+
+        return levels.Select(level => new NoiseSuppressionItem(level, isSwitch && level != NoiseSuppressionLevel.Off
+                ? Strings.Get("settings.audio.noiseSuppression.on")
+                : Strings.Get($"settings.audio.noiseSuppression.{NoiseSuppressionKey(level)}")))
+            .ToArray();
+    }
+
+    private static string NoiseSuppressionKey(NoiseSuppressionLevel level) => level switch
+    {
+        NoiseSuppressionLevel.Off => "off",
+        NoiseSuppressionLevel.Low => "low",
+        NoiseSuppressionLevel.Moderate => "moderate",
+        NoiseSuppressionLevel.High => "high",
+        NoiseSuppressionLevel.VeryHigh => "veryHigh",
+        NoiseSuppressionLevel.Neural => "neural",
+        NoiseSuppressionLevel.NeuralAndWebRtc => "neuralAndWebRtc",
+        _ => "moderate"
+    };
+
+    private NoiseSuppressionItem FindNoiseSuppression(NoiseSuppressionLevel saved)
+    {
+        var level = Capabilities.Resolve(saved);
+        return NoiseSuppressionChoices.First(item => item.Level == level);
     }
 
     private void Apply(AudioSettings settings)
@@ -550,7 +633,8 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         VoiceGateThresholdDb = settings.VoiceGateThresholdDb;
         IsVoiceDetectionEnabled = settings.IsVoiceDetectionEnabled;
         IsAdaptiveThresholdEnabled = settings.IsAdaptiveThresholdEnabled;
-        NoiseSuppressionIndex = (int)settings.NoiseSuppression;
+        _savedNoiseSuppression = settings.NoiseSuppression;
+        SelectedNoiseSuppression = FindNoiseSuppression(settings.NoiseSuppression);
         IsEchoCancellationEnabled = settings.IsEchoCancellationEnabled;
         IsAutoGainControlEnabled = settings.IsAutoGainControlEnabled;
         AreSoundsEnabled = settings.AreSoundsEnabled;
@@ -563,12 +647,16 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     private void OnInputDevicesChanged()
     {
         var devices = _audioService.GetInputDevices();
+        var isAccessNeeded = _audioService.IsDeviceAccessNeeded;
 
         Dispatcher.UIThread.Post(() =>
         {
             var wasUpdating = _isUpdating;
             _isUpdating = true;
 
+            IsDeviceAccessNeeded = isAccessNeeded;
+            if (!isAccessNeeded)
+                DeviceAccessError = null;
             RebuildInputDevices(devices);
 
             _isUpdating = wasUpdating;
@@ -631,7 +719,8 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         return selected;
     }
 
-    private NoiseSuppressionLevel NoiseSuppression => (NoiseSuppressionLevel)NoiseSuppressionIndex;
+    // What runs now: the saved level, or the nearest one this platform has
+    private NoiseSuppressionLevel NoiseSuppression => SelectedNoiseSuppression?.Level ?? Capabilities.Resolve(_savedNoiseSuppression);
 
     private AudioSettings ToSettings() => new()
     {
@@ -645,7 +734,7 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         VoiceGateThresholdDb = VoiceGateThresholdDb,
         IsVoiceDetectionEnabled = IsVoiceDetectionEnabled,
         IsAdaptiveThresholdEnabled = IsAdaptiveThresholdEnabled,
-        NoiseSuppression = NoiseSuppression,
+        NoiseSuppression = _savedNoiseSuppression,
         IsEchoCancellationEnabled = IsEchoCancellationEnabled,
         IsAutoGainControlEnabled = IsAutoGainControlEnabled,
         AreSoundsEnabled = AreSoundsEnabled,
@@ -657,7 +746,7 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     public async Task ResetAllAsync()
     {
         var defaults = new AudioSettings();
-        if (!IsMediaEnabled)
+        if (!IsVoiceEnabled)
         {
             var saved = await _audioService.GetSettingsAsync();
             CopySoundSettings(defaults, saved);
