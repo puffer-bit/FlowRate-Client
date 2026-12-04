@@ -73,7 +73,7 @@
   "main.startup.development.continue": "Continue",
 
   "settings.mode.browser.title": "Browser mode",
-  "settings.mode.browser.description": "You are using the browser version. Voice sessions, built-in audio and video playback, and application updates are unavailable.",
+  "settings.mode.browser.description": "You are using the browser version. Voice in sessions and calls works; screen sharing, cameras, watching streams, playing audio and video in chats and application updates are unavailable.",
   "settings.mode.safe.title": "Safe mode",
   "settings.mode.safe.description": "Safe mode is active (--safe-mode). Media, global hotkeys, automatic connections and session restoration are disabled for this launch. Saved settings are preserved.",
   "settings.mode.software.title": "No hardware acceleration",

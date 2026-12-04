@@ -74,7 +74,7 @@
   "main.startup.development.continue": "Continuar",
 
   "settings.mode.browser.title": "Modo navegador",
-  "settings.mode.browser.description": "Estás usando la versión para navegador. Las sesiones de voz, la reproducción integrada de audio y vídeo y las actualizaciones de la aplicación no están disponibles.",
+  "settings.mode.browser.description": "Estás usando la versión del navegador. La voz en las sesiones y llamadas funciona; compartir pantalla, la cámara, ver transmisiones, reproducir audio y vídeo en los chats y las actualizaciones de la aplicación no están disponibles.",
   "settings.mode.safe.title": "Modo seguro",
   "settings.mode.safe.description": "El modo seguro está activo (--safe-mode). Los medios, los atajos globales, las conexiones automáticas y la restauración de sesiones están desactivados en este inicio. Los ajustes guardados se conservan.",
   "settings.mode.software.title": "Sin aceleración por hardware",
