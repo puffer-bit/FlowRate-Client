@@ -240,4 +240,18 @@ For source builds, tests, and contribution instructions, see the [development gu
 
 ## License
 
-FlowRate Client is licensed under the [MIT License](LICENSE). Bundled libraries retain their own licenses and distribution requirements; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the notices shipped alongside release packages.
+FlowRate Client is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`), starting with version 0.8.1, with an [additional permission](LICENSE-EXCEPTION.md) to publish it through application stores. Releases up to 0.7.1 were published under the MIT License and stay under it.
+
+The libraries published as the `FlowRate.*` NuGet packages stay under the MIT License, so bots and integrations built on them may use any license. Each of their folders carries its own `LICENSE`:
+
+| Under the MIT License | Folder |
+|---|---|
+| `FlowRate.Client.Platform`, `.Core`, `.Application`, `.WebSockets`, `.Api`, `.WebRTC`, `.LibWebRTC`, `.GStreamer`, `FlowRate.Client` | `src/Client/Client.<name>` |
+| `FlowRate.Client.Database.Sqlite` | `src/Client/Database/Client.Database.Sqlite` |
+| `FlowRate.Shared.Core`, the protocol | `src/Shared` (a separate repository) |
+
+Everything else, the application and its interface on every platform, is under the AGPL-3.0.
+
+Bundled libraries retain their own licenses and distribution requirements; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the notices shipped alongside release packages.
+
+Contributions need a signed [contributor license agreement](CLA.md): the first pull request asks for it.
