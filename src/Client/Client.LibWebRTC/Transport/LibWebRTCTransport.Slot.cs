@@ -15,6 +15,12 @@ public sealed partial class LibWebRTCTransport
     {
         public bool IsSend { get; init; }
 
+        /// <summary>
+        /// The mid of the section: the index of its m-line where the SFU offered it, the one of our own
+        /// offer for a section we added. Never changes.
+        /// </summary>
+        public required string Mid { get; init; }
+
         /// <summary>The kind of the m-line, audio or video.</summary>
         public string Kind { get; init; } = AudioKind;
 
@@ -26,24 +32,29 @@ public sealed partial class LibWebRTCTransport
         public string? OutboundId { get; set; }
 
         /// <summary>
-        /// The codec of the track the section carried last; an emptied section keeps offering it.
+        /// The codec of the track the section carried last; an emptied section keeps offering it. For a
+        /// section we send in, the one our offer and the answer of the SFU agreed on, in our payload type.
         /// </summary>
         public RtpCodec? LastCodec { get; set; }
 
         /// <summary>
-        /// The SSRC of the screen the section sent until it stopped, which the SFU only pauses. The
-        /// section goes on sending, nothing: emptied, libwebrtc would end the stream with an RTCP BYE
-        /// and start another one when the screen is back. Kept, the stream goes on with the next
-        /// sequence number, as the SFU wants of a paused producer: it drops the packets after a jump,
-        /// and those are the keyframe every viewer waits for.
+        /// The header extensions a section we send in was answered with, in the ids of our offer: every
+        /// later description of the SFU keeps them.
         /// </summary>
-        public uint? PausedSsrc { get; set; }
+        public IReadOnlyList<SdpHeaderExtension> HeaderExtensions { get; set; } = [];
 
-        /// <summary>The SSRC of the RTX stream of <see cref="PausedSsrc"/>, 0 for none.</summary>
-        public uint PausedRtxSsrc { get; set; }
+        /// <summary>
+        /// The section sent a screen until it stopped, which the SFU only pauses. The section goes on
+        /// sending, nothing: emptied, libwebrtc would end the stream with an RTCP BYE and start another
+        /// one when the screen is back. Kept, the stream goes on with the next sequence number, as the
+        /// SFU wants of a paused producer: it drops the packets after a jump, and those are the keyframe
+        /// every viewer waits for. Only a screen takes such a section again, in the same stream, so the
+        /// SFU resumes the producer.
+        /// </summary>
+        public bool IsPaused { get; set; }
 
-        // A native answer reuses its previously negotiated feedback for a codec. An offer can
-        // therefore enable NACK while the answer and receive stream keep it disabled. Reuse
+        // A native answer reuses its previously negotiated feedback for a codec. An offer of the SFU can
+        // therefore enable NACK while the answer and receive stream keep it disabled. Reuse receiving
         // sections only with the same NACK setting; other sections stay inactive.
         public bool Carries(string mimeType, bool? nackEnabled = null) =>
             LastCodec == null ||

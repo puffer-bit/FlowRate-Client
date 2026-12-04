@@ -276,4 +276,5 @@ sealed class Listener : IMediaPeerListener
     public void OnFailed(string error) => Error = error;
     public void OnConnectionChanged(WebRTCConnectionState state) { }
     public void OnNegotiated(string localSdp) { }
+    public void OnOffered(string localSdp) { }
 }

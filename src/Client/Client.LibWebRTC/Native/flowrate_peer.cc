@@ -1,6 +1,7 @@
 #include "flowrate_peer.h"
 
 #include <map>
+#include <set>
 #include <vector>
 
 #include "rtc_audio_track.h"
@@ -10,7 +11,6 @@
 #include "rtc_rtp_sender.h"
 
 #include "flowrate_runtime.h"
-#include "flowrate_sdp.h"
 #include "flowrate_video_source.h"
 
 namespace flowrate {
@@ -19,11 +19,23 @@ namespace flowrate {
 struct Peer::Round {
   Peer* peer;
   std::shared_ptr<CallbackGate> gate;
-  std::map<std::string, SendSsrcs> sends;
+  // The mids of the sections we send in
+  std::set<std::string> sends;
   // The video sources of the sections that send one, by mid
   std::map<std::string, webrtc::scoped_refptr<VideoSource>> videos;
   // The sounds of the audio sections that send one, by mid; the others send the microphone
   std::map<std::string, libwebrtc::scoped_refptr<libwebrtc::RTCAudioTrack>> audios;
+
+  // A new section of a round we offer, until the offer gives it its mid
+  struct Added {
+    bool is_video;
+    webrtc::scoped_refptr<VideoSource> video;
+    libwebrtc::scoped_refptr<libwebrtc::RTCAudioTrack> audio;
+    libwebrtc::scoped_refptr<libwebrtc::RTCRtpTransceiver> transceiver;
+  };
+  std::vector<Added> added;
+  // Our offer, the local description once the answer is applied
+  std::string local;
 };
 
 Peer* Peer::Create(const fr_peer_callbacks& callbacks, void* context) {
@@ -55,37 +67,52 @@ Peer* Peer::Create(const fr_peer_callbacks& callbacks, void* context) {
   return peer;
 }
 
-void Peer::Negotiate(const char* offer, const fr_send_section* sends, int send_count) {
+std::shared_ptr<Peer::Round> Peer::MakeRound(const fr_send_section* sends, int send_count) {
   auto round = std::make_shared<Round>();
   round->peer = this;
   round->gate = gate_;
 
   for (int i = 0; i < send_count; i++) {
     const auto& send = sends[i];
-    round->sends[send.mid] = {send.ssrc, send.rtx_ssrc};
+    webrtc::scoped_refptr<VideoSource> video(reinterpret_cast<VideoSource*>(send.video));
+    libwebrtc::scoped_refptr<libwebrtc::RTCAudioTrack> audio =
+        send.audio != nullptr ? reinterpret_cast<AudioSource*>(send.audio)->track() : nullptr;
 
-    if (send.video != nullptr)
-      round->videos[send.mid] = webrtc::scoped_refptr<VideoSource>(reinterpret_cast<VideoSource*>(send.video));
+    if (send.mid == nullptr) {
+      round->added.push_back({send.kind == 1, video, audio, nullptr});
+      continue;
+    }
 
-    if (send.audio != nullptr)
-      round->audios[send.mid] = reinterpret_cast<AudioSource*>(send.audio)->track();
+    round->sends.insert(send.mid);
+
+    if (video != nullptr)
+      round->videos[send.mid] = video;
+
+    if (audio != nullptr)
+      round->audios[send.mid] = audio;
   }
 
+  return round;
+}
+
+void Peer::Negotiate(const char* offer, const fr_send_section* sends, int send_count) {
+  auto round = MakeRound(sends, send_count);
+
   connection_->SetRemoteDescription(
-      offer, "offer", [round] { round->gate->Run([&] { round->peer->Answer(round); }); },
+      offer, "offer", [round] { round->gate->Run([&] { round->peer->AnswerOffer(round); }); },
       [round](const char* error) {
         round->gate->Run([&] { round->peer->Fail("set-remote-description", error); });
       });
 }
 
-void Peer::Answer(const std::shared_ptr<Round>& round) {
+void Peer::AnswerOffer(const std::shared_ptr<Round>& round) {
   for (auto& transceiver : connection_->transceivers().std_vector())
     AttachTransceiver(transceiver, *round);
 
   connection_->CreateAnswer(
       [round](const libwebrtc::string sdp, const libwebrtc::string) {
         round->gate->Run([&] {
-          auto local = std::make_shared<std::string>(RewriteSsrcs(sdp.std_string(), round->sends));
+          auto local = std::make_shared<std::string>(sdp.std_string());
 
           round->peer->connection_->SetLocalDescription(
               local->c_str(), "answer",
@@ -102,6 +129,106 @@ void Peer::Answer(const std::shared_ptr<Round>& round) {
       },
       [round](const char* error) { round->gate->Run([&] { round->peer->Fail("create-answer", error); }); },
       libwebrtc::RTCMediaConstraints::Create());
+}
+
+void Peer::AddTransceivers(Round& round) {
+  for (auto& added : round.added) {
+    auto init = libwebrtc::RTCRtpTransceiverInit::Create(libwebrtc::RTCRtpTransceiverDirection::kSendOnly,
+                                                         libwebrtc::vector<libwebrtc::string>(),
+                                                         libwebrtc::vector<libwebrtc::scoped_refptr<libwebrtc::RTCRtpEncodingParameters>>());
+    added.transceiver = connection_->AddTransceiver(
+        added.is_video ? libwebrtc::RTCMediaType::VIDEO : libwebrtc::RTCMediaType::AUDIO, init);
+
+    if (added.transceiver == nullptr)
+      continue;
+
+    auto sender = added.transceiver->sender();
+
+    if (added.is_video) {
+      if (added.video != nullptr)
+        NativeSender(sender.get())->SetTrack(added.video->Track().get());
+    } else {
+      sender->set_track(added.audio != nullptr ? added.audio : microphone_->track());
+    }
+  }
+}
+
+void Peer::Offer(const fr_send_section* sends, int send_count) {
+  auto round = MakeRound(sends, send_count);
+
+  for (auto& transceiver : connection_->transceivers().std_vector())
+    AttachTransceiver(transceiver, *round);
+
+  AddTransceivers(*round);
+
+  connection_->CreateOffer(
+      [round](const libwebrtc::string sdp, const libwebrtc::string) {
+        round->gate->Run([&] {
+          round->local = sdp.std_string();
+
+          round->peer->connection_->SetLocalDescription(
+              round->local.c_str(), "offer",
+              [round] {
+                round->gate->Run([&] {
+                  // The new sections have their mids now, by which the answer finds their senders
+                  for (auto& added : round->added) {
+                    if (added.transceiver == nullptr)
+                      continue;
+
+                    auto mid = added.transceiver->mid().std_string();
+                    round->sends.insert(mid);
+
+                    if (added.video != nullptr)
+                      round->videos[mid] = added.video;
+                  }
+
+                  round->peer->offered_ = round;
+                  round->peer->callbacks_.offered(round->peer->context_, round->local.c_str());
+                });
+              },
+              [round](const char* error) {
+                round->gate->Run([&] {
+                  round->peer->DropAdded(*round);
+                  round->peer->Fail("set-local-description", error);
+                });
+              });
+        });
+      },
+      [round](const char* error) {
+        round->gate->Run([&] {
+          round->peer->DropAdded(*round);
+          round->peer->Fail("create-offer", error);
+        });
+      },
+      libwebrtc::RTCMediaConstraints::Create());
+}
+
+void Peer::DropAdded(Round& round) {
+  for (auto& added : round.added) {
+    if (added.transceiver != nullptr)
+      added.transceiver->StopStandard();
+  }
+}
+
+void Peer::Answer(const char* answer) {
+  auto round = std::move(offered_);
+
+  if (round == nullptr) {
+    Fail("set-remote-description", "no offer waits for an answer");
+    return;
+  }
+
+  connection_->SetRemoteDescription(
+      answer, "answer",
+      [round] {
+        round->gate->Run([&] {
+          round->peer->ConfigureVideoSenders(*round);
+          round->peer->callbacks_.negotiated(round->peer->context_, round->local.c_str());
+        });
+      },
+      [round](const char* error) {
+        round->gate->Run([&] { round->peer->Fail("set-remote-description", error); });
+      });
 }
 
 void Peer::AttachTransceiver(const libwebrtc::scoped_refptr<libwebrtc::RTCRtpTransceiver>& transceiver,

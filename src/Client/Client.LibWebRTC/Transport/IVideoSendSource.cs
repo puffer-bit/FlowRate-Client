@@ -55,9 +55,9 @@ public interface IAudioSendSource : IDisposable
 }
 
 /// <summary>A section we send in, and what goes into it.</summary>
-/// <param name="Ssrc">The SSRC the SFU expects there.</param>
-/// <param name="Video">The screen of a video section.</param>
-/// <param name="RtxSsrc">The SSRC the SFU expects the resent packets on, or 0 where it gave none.</param>
+/// <param name="Mid">The mid of the section, null for a new one the peer adds to its offer.</param>
+/// <param name="Kind">audio or video, what a new section is.</param>
+/// <param name="Video">The screen or camera of a video section; null in a video section of a paused screen,
+/// which keeps its stream and sends nothing.</param>
 /// <param name="Audio">The sound of an audio section, or null for the microphone.</param>
-public sealed record SendSection(string Mid, uint Ssrc, IVideoSendSource? Video = null, uint RtxSsrc = 0,
-    IAudioSendSource? Audio = null);
+public sealed record SendSection(string? Mid, string Kind, IVideoSendSource? Video = null, IAudioSendSource? Audio = null);

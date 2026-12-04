@@ -32,6 +32,9 @@ internal sealed class OutgoingVideo : IVideoSendListener, IDisposable
 
     public ScreenShareSettings Settings { get; }
 
+    /// <summary>What captures and encodes the pictures.</summary>
+    public IScreenCapture Capture => _capture;
+
     /// <summary>The least bitrate libwebrtc may go down to, in kbit/s.</summary>
     public int MinKbps => Math.Min(MinBitrateKbps, Settings.EffectiveBitrateKbps);
 

@@ -7,9 +7,9 @@ using Shared.Models.Media;
 namespace Client.LibWebRTC.Transport;
 
 /// <summary>
-/// The sections we send in, as the description of the SFU offers them to libwebrtc. libwebrtc encodes
-/// by what the receiver asks for in its description, and the receiver here is the SFU, described by
-/// us: so these sections are what sets the codecs, FEC, DTX and the bitrates of what we send.
+/// The sections we send in, as the description of the SFU answers our offer of them and offers them in later
+/// rounds. libwebrtc encodes by what the receiver asks for in its description, and the receiver here is the
+/// SFU, described by us: so these sections are what sets the codecs, FEC, DTX and the bitrates of what we send.
 /// </summary>
 internal static class SendSections
 {
@@ -22,32 +22,33 @@ internal static class SendSections
     private const string TransportCcFeedback = "transport-cc";
 
     /// <summary>
-    /// A section we send in. Where the SFU answers with transport-cc feedback, every packet carries its
-    /// number on the transport, and libwebrtc estimates the bandwidth by the delays the feedback
-    /// reports. Where it does not, the section offers none: libwebrtc would take the missing feedback
-    /// for a network that delivers nothing, and lower the bitrate of a screen to its least.
+    /// The header extensions of a section we send in, by the ids of our offer. Where the SFU answers with
+    /// transport-cc feedback, every packet carries its number on the transport, and libwebrtc estimates the
+    /// bandwidth by the delays the feedback reports. Where it does not, the section has none: libwebrtc
+    /// would take the missing feedback for a network that delivers nothing, and lower the bitrate of a
+    /// screen to its least. AV1 needs the dependency descriptor, by which the SFU finds its keyframes.
     /// </summary>
-    /// <param name="transportCcExtensionId">The id of the transport-wide sequence number, 0 while the SFU gave none.</param>
-    public static SdpMediaSection Section(string mid, string kind, RtpCodec codec, int transportCcExtensionId)
+    public static IReadOnlyList<SdpHeaderExtension> HeaderExtensionsOf(OutboundTrack outbound, OfferedSection offered)
     {
-        var section = transportCcExtensionId <= 0
-            ? new SdpMediaSection { Mid = mid, Kind = kind, Direction = SdpDirection.RecvOnly, Codec = codec }
-            : new SdpMediaSection
-            {
-                Mid = mid,
-                Kind = kind,
-                Direction = SdpDirection.RecvOnly,
-                Codec = codec.RtcpFeedback.Contains(TransportCcFeedback)
-                    ? codec
-                    : codec with { RtcpFeedback = [..codec.RtcpFeedback, TransportCcFeedback] },
-                HeaderExtensions = [new SdpHeaderExtension(transportCcExtensionId, SdpHeaderExtension.TransportWideCcUri)]
-            };
+        var extensions = new List<SdpHeaderExtension>();
 
-        return RtpCodec.VideoCodecOf(codec.EncodingName) == VideoCodec.AV1
-            ? section with { HeaderExtensions = [..section.HeaderExtensions,
-                new SdpHeaderExtension(SdpHeaderExtension.Av1DependencyDescriptorId, SdpHeaderExtension.Av1DependencyDescriptorUri)] }
-            : section;
+        if (outbound.TransportCcExtensionId > 0)
+            extensions.Add(new SdpHeaderExtension(outbound.TransportCcExtensionId, SdpHeaderExtension.TransportWideCcUri));
+
+        if (RtpCodec.VideoCodecOf(outbound.MimeType) == VideoCodec.AV1 &&
+            offered.ExtensionId(SdpHeaderExtension.Av1DependencyDescriptorUri) is > 0 and var dependencyDescriptor)
+            extensions.Add(new SdpHeaderExtension(dependencyDescriptor, SdpHeaderExtension.Av1DependencyDescriptorUri));
+
+        return extensions;
     }
+
+    /// <summary>The codec with transport-cc feedback where its section has the extension for it.</summary>
+    public static RtpCodec WithFeedback(RtpCodec codec, IReadOnlyList<SdpHeaderExtension> extensions) =>
+        extensions.Any(extension => extension.Uri == SdpHeaderExtension.TransportWideCcUri)
+            ? codec.RtcpFeedback.Contains(TransportCcFeedback)
+                ? codec
+                : codec with { RtcpFeedback = [..codec.RtcpFeedback, TransportCcFeedback] }
+            : codec with { RtcpFeedback = codec.RtcpFeedback.Where(feedback => feedback != TransportCcFeedback).ToList() };
 
     /// <summary>
     /// The codec of a section we send a voice or the sound of a screen in: its format parameters set
@@ -68,23 +69,21 @@ internal static class SendSections
     /// description as the bounds of its estimate: it starts at the one the user set, never goes above
     /// it, and goes down when the network loses packets.
     /// </summary>
-    public static RtpCodec VideoCodecOf(OutboundTrack outbound, OutgoingVideo video)
+    /// <param name="offeredFormat">The fmtp our offer has for the payload type, which the answer keeps.</param>
+    public static RtpCodec VideoCodecOf(OutboundTrack outbound, OutgoingVideo video, string offeredFormat = "")
     {
         var codec = RtpCodec.FromOutbound(outbound);
+
+        if (!string.IsNullOrEmpty(offeredFormat))
+            codec = codec with { FormatParameters = offeredFormat };
         var bitrates = string.Create(CultureInfo.InvariantCulture,
             $"x-google-start-bitrate={video.Settings.EffectiveBitrateKbps};x-google-max-bitrate={video.Settings.EffectiveBitrateKbps};x-google-min-bitrate={video.MinKbps}");
 
         return codec with
         {
             FormatParameters = string.IsNullOrEmpty(codec.FormatParameters) ? bitrates : $"{codec.FormatParameters};{bitrates}",
-            RtxPayloadType = RtxSsrcOf(outbound) != 0 ? outbound.RtxPayloadType : null
+            // The SFU asks for lost packets only where it took the RTX stream of our offer, and takes them only there
+            RtxPayloadType = outbound.RtxPayloadType > 0 && outbound.RtxSSRC != 0 ? outbound.RtxPayloadType : null
         };
     }
-
-    /// <summary>
-    /// The SSRC libwebrtc resends the lost packets of a screen on, as RTX: the SFU asks for them only
-    /// where it gave the producer an RTX stream, and takes them only there. 0 where it gave none.
-    /// </summary>
-    public static uint RtxSsrcOf(OutboundTrack outbound) =>
-        outbound.RtxPayloadType > 0 && outbound.RtxSSRC != 0 ? outbound.RtxSSRC : 0;
 }

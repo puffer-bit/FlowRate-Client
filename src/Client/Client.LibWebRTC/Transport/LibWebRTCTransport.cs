@@ -63,8 +63,11 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
     private bool _isDtlsPublished;
     private IReadOnlyList<SdpMediaSection> _roundSections = [];
 
-    // The id of the transport-wide sequence number in the sections we send in, 0 while the SFU gave none
-    private int _transportCcExtensionId;
+    // The round we offer that waits for its offer, then for the server, while it runs
+    private OfferRound? _offerRound;
+
+    // Rounds we offer wait for their turn here, ahead of a round of the SFU asked for meanwhile
+    private readonly Queue<TaskCompletionSource<bool>> _offerTurns = [];
 
     public event Action<DtlsParameters>? LocalDtlsParametersReady;
     public event Action<WebRTCConnectionState>? ConnectionStateChanged;
@@ -237,7 +240,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
                                                      item.Kind == kind && item.Carries(inbound.MimeType, inbound.IsNackEnabled));
 
             if (slot == null)
-                _slots.Add(slot = new Slot { Kind = kind });
+                _slots.Add(slot = new Slot { Mid = NextMid(), Kind = kind });
 
             slot.InboundId = inbound.Id;
 
@@ -349,11 +352,11 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
             peer = _peer;
             volumes = [];
 
-            for (var index = 0; index < _slots.Count; index++)
+            foreach (var slot in _slots)
             {
-                if (_slots[index].InboundId is { } inboundId && _inbounds.TryGetValue(inboundId, out var inbound) &&
+                if (slot.InboundId is { } inboundId && _inbounds.TryGetValue(inboundId, out var inbound) &&
                     inbound.MediaType == MediaType.Audio)
-                    volumes.Add((index.ToString(CultureInfo.InvariantCulture), GetVolume(inbound)));
+                    volumes.Add((slot.Mid, GetVolume(inbound)));
             }
         }
 
@@ -393,9 +396,8 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         lock (_lock)
         {
-            inbound = int.TryParse(mid, CultureInfo.InvariantCulture, out var mline) && mline < _slots.Count &&
-                      _slots[mline].InboundId is { } inboundId && _inbounds.TryGetValue(inboundId, out var track) &&
-                      track.MediaType == MediaType.Video
+            inbound = _slots.FirstOrDefault(slot => slot.Mid == mid) is { InboundId: { } inboundId } &&
+                      _inbounds.TryGetValue(inboundId, out var track) && track.MediaType == MediaType.Video
                 ? track
                 : null;
         }
@@ -417,6 +419,8 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
         public void OnConnectionChanged(WebRTCConnectionState state) => Run(() => transport.OnConnectionChanged(state));
 
         public void OnNegotiated(string localSdp) => Run(() => transport.OnNegotiated(localSdp));
+
+        public void OnOffered(string localSdp) => Run(() => transport.OnOffered(localSdp));
 
         public void OnFailed(string error) => Run(() => transport.OnNegotiationFailed(error));
 

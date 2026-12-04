@@ -1,3 +1,4 @@
+using Shared.Models.Media;
 using Shared.Permissions;
 using Shared.Enums;
 using Shared.Validation;
@@ -117,21 +118,21 @@ public partial class CoordinatorSession
     public Task<RequestResult<Dictionary<int, PeerModel>>> GetAllHybridSessionPeers(int sessionId) =>
         SendAsync(() => _gateway.GetAllHybridSessionPeers(sessionId));
 
-    public Task<RequestResult<OutboundTrack>> StartVideoShareInHybridSession(int sessionId) =>
-        SendAsync(() => _gateway.StartVideoShareInHybridSession(sessionId));
+    public Task<RequestResult<OutboundTrack>> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer) =>
+        SendAsync(() => _gateway.StartVideoShareInHybridSession(sessionId, offer));
 
     public Task<RequestResult> StopVideoShareInHybridSession(int sessionId) =>
         SendAsync(() => _gateway.StopVideoShareInHybridSession(sessionId));
 
-    public Task<RequestResult<OutboundTrack>> StartVoiceShareInHybridSession(int sessionId) =>
-        SendAsync(() => _gateway.StartVoiceShareInHybridSession(sessionId));
+    public Task<RequestResult<OutboundTrack>> StartVoiceShareInHybridSession(int sessionId, OutboundOffer offer) =>
+        SendAsync(() => _gateway.StartVoiceShareInHybridSession(sessionId, offer));
 
     public Task<RequestResult> StopVoiceShareInHybridSession(int sessionId) =>
         SendAsync(() => _gateway.StopVoiceShareInHybridSession(sessionId));
 
     public Task<RequestResult<ScreenShareOutbounds>> StartScreenShareInHybridSession(
-        int sessionId, bool withAudio) =>
-        SendAsync(() => _gateway.StartScreenShareInHybridSession(sessionId, withAudio));
+        int sessionId, OutboundOffer offer, OutboundOffer? audioOffer) =>
+        SendAsync(() => _gateway.StartScreenShareInHybridSession(sessionId, offer, audioOffer));
 
     public Task<RequestResult> StopScreenShareInHybridSession(int sessionId) =>
         SendAsync(() => _gateway.StopScreenShareInHybridSession(sessionId));

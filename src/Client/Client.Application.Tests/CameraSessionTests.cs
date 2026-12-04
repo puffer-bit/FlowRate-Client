@@ -34,9 +34,9 @@ public class CameraSessionTests
             nameof(ICoordinatorSession.StopVideoShareInHybridSession) => Task.FromResult(RequestResult.Success),
             _ => throw new NotSupportedException(name)
         };
-        transportStub.Call = (name, _) => name switch
+        transportStub.Call = (name, args) => name switch
         {
-            nameof(IWebRTCTransport.StartOutbound) => canStart,
+            nameof(IWebRTCTransport.StartOutboundsAsync) => StartOutbounds((PublishOutbounds)args![1]!, canStart),
             nameof(IWebRTCTransport.SetInboundVoiceMuted) or nameof(IWebRTCTransport.StopOutbound)
                 or nameof(IWebRTCTransport.SetOutboundPreviewShown) or nameof(IWebRTCTransport.RegisterInbound)
                 or nameof(IWebRTCTransport.UnregisterInbound) or nameof(IDisposable.Dispose) => null,
@@ -52,6 +52,18 @@ public class CameraSessionTests
         return (new HybridSession(model, coordinator, factory, NullLogger<HybridSession>.Instance), coordinatorStub, transportStub);
     }
 
+    // The engine offers one section per start; the start sends when the server took it and the capture runs
+    private static async Task<IReadOnlyList<OutboundTrack?>> StartOutbounds(PublishOutbounds publish, bool canStart)
+    {
+        var offer = new OutboundOffer
+        {
+            Mid = "1", SSRC = 123,
+            Codecs = [new OfferedCodec { MimeType = "video/VP8", PayloadType = 96, ClockRate = 90000 }]
+        };
+        var tracks = await publish([offer]);
+        return canStart && tracks != null ? tracks : [null];
+    }
+
     [Fact]
     public async Task CameraStartsWithoutAudio_AutoPreviews_AndStopsIndependentlyOfScreen()
     {
@@ -62,7 +74,8 @@ public class CameraSessionTests
             var previous = transport.Call;
             transport.Call = (name, args) =>
             {
-                if (name == nameof(IWebRTCTransport.StartOutbound)) actualSettings = (ScreenShareSettings)args![2]!;
+                if (name == nameof(IWebRTCTransport.StartOutboundsAsync))
+                    actualSettings = Assert.IsType<VideoOutboundStart>(Assert.Single((IReadOnlyList<OutboundStart>)args![0]!)).Settings;
                 return previous(name, args);
             };
             Assert.True((await session.StartCameraAsync(new CameraVideoInput("usb"),
