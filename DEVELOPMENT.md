@@ -187,6 +187,8 @@ Repository-level files include [third-party notices](THIRD-PARTY-NOTICES.md), re
 
 ## Contributing
 
+Pull requests need a signed [contributor license agreement](CLA.md): the CLA check asks for it once, and one signature covers every later contribution. The application is under the AGPL-3.0 and the `FlowRate.*` libraries under the MIT License (see the License section of the [README](README.md)); code added to a library project is under the MIT License.
+
 Start with [AGENTS.md](AGENTS.md) for repository conventions. Write documentation and code comments in English. Keep changes aligned with the existing separation between application logic, platform services, and shared UI resources.
 
 For menu changes, use the shared `Flyout` and `MenuItemButton` components and existing styles. Use icons from the shared icon collection, with theme-aware brushes. Consult the existing [chat message flyout](src/Client/Client.Avalonia.Views.Desktop/Views/Sessions/Chat/ChatMessageFlyout.axaml) before adding a menu.

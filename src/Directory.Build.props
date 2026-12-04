@@ -6,6 +6,8 @@
 
          The packages are made by Scripts/bash/pack.sh, which passes FlowRateSdkVersion; a build
          without it is the ordinary one and produces no documentation files. -->
+    <!-- The same list draws the license line: these projects are under the MIT License (a LICENSE in each
+         folder), the rest of the client under the AGPL-3.0. A package may reference only projects of the list. -->
     <PropertyGroup>
         <IsFlowRatePackage Condition="'$(MSBuildProjectName)' == 'Shared.Core'
                                        Or '$(MSBuildProjectName)' == 'Client.Platform'

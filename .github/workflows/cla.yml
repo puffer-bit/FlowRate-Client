@@ -1,0 +1,81 @@
+# Checks that the author of a pull request has signed the contributor license agreement (CLA.md): by a
+# comment with the sentence below, on this or any earlier pull request of the repository. The result is the
+# commit status "CLA" on the head of the pull request; make it a required check to block merges without it.
+# The repository owner and bots need no signature. "recheck" in a comment runs the check again.
+#
+# pull_request_target and issue_comment run this file from the default branch with the token of the
+# repository, and nothing here checks out or runs the code of the pull request.
+name: CLA
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: cla-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request &&
+       (github.event.comment.body == 'recheck' ||
+        startsWith(github.event.comment.body, 'I have read the CLA and I agree to it')))
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const sentence = 'I have read the CLA and I agree to it';
+            const marker = '<!-- flowrate-cla -->';
+            const { owner, repo } = context.repo;
+            const number = context.payload.pull_request?.number ?? context.payload.issue.number;
+            const pr = (await github.rest.pulls.get({ owner, repo, pull_number: number })).data;
+            const author = pr.user.login;
+            const document = `${context.serverUrl}/${owner}/${repo}/blob/${pr.base.ref}/CLA.md`;
+
+            const status = (state, description) => github.rest.repos.createCommitStatus({
+              owner, repo, sha: pr.head.sha, state, context: 'CLA', description, target_url: document });
+
+            if (pr.user.type === 'Bot' || author.toLowerCase() === owner.toLowerCase()) {
+              await status('success', 'No signature needed');
+              return;
+            }
+
+            const signedIn = async issue_number => {
+              const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+              return comments.some(c => c.user.login === author && c.body.trim().startsWith(sentence));
+            };
+
+            let signed = await signedIn(number);
+            if (!signed) {
+              const found = await github.rest.search.issuesAndPullRequests({
+                q: `repo:${owner}/${repo} is:pr commenter:${author} "${sentence}"`, per_page: 20 });
+              for (const item of found.data.items) {
+                if (item.number !== number && await signedIn(item.number)) { signed = true; break; }
+              }
+            }
+
+            if (signed) {
+              await status('success', `Signed by ${author}`);
+              return;
+            }
+
+            await status('failure', `${author} has not signed the CLA`);
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number });
+            if (!comments.some(c => c.body.includes(marker))) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: number, body:
+                `${marker}\nThank you for the contribution! Before it can be merged, please read the ` +
+                `[contributor license agreement](${document}) and sign it by commenting here with exactly:\n\n` +
+                `\`\`\`\n${sentence}\n\`\`\`\n\nOne signature covers all your later contributions too.` });
+            }
