@@ -856,7 +856,7 @@ public partial class MainWindowVM : ReactiveObject
 
     private async Task OpenSession(SessionModel sessionModel)
     {
-        if (sessionModel is HybridSessionModel && !Client.Core.Media.MediaRuntime.IsEnabled)
+        if (sessionModel is HybridSessionModel && !Client.Core.Media.MediaRuntime.IsVoiceEnabled)
         {
             await ShowMessageBox.Handle(new MessageBoxVM(Icon.Warning, Buttons.Ok,
                 Strings.Get("media.disabled.voiceSession"), Strings.Get("media.disabled.title")));

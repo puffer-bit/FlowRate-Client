@@ -93,7 +93,7 @@ public class ChatStatusBarVM : ReactiveObject, IDisposable
         var running = isConnected && CanHaveCalls ? _callCoordinator!.ChatCalls.GetValueOrDefault(_session.Id) : null;
         IsCallRunning = running != null;
         IsInCall = running is { IsSelectedDevice: true };
-        CanCall = CanHaveCalls && Client.Core.Media.MediaRuntime.IsEnabled && isConnected;
+        CanCall = CanHaveCalls && Client.Core.Media.MediaRuntime.IsVoiceEnabled && isConnected;
     }
 
     public bool IsDirect => _session.Kind == ChatKind.Direct;

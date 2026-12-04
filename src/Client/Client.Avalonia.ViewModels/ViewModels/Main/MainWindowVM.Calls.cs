@@ -145,7 +145,7 @@ public partial class MainWindowVM
             return;
         }
         if (call.State != ChatCallState.Active || !call.IsSelectedDevice || call.Session is not { } session) return;
-        if (!Client.Core.Media.MediaRuntime.IsEnabled)
+        if (!Client.Core.Media.MediaRuntime.IsVoiceEnabled)
         {
             _ = coordinator.ChangeChatCall(call.ChatId, call.CallId, ChatCallAction.Leave);
             return;
@@ -211,7 +211,7 @@ public partial class MainWindowVM
         else await ResumeConnection();
         if (_coordinatorSession is not { ConnectionStatus: CoordinatorState.Connected } session
             || session.CoordinatorModel?.Id != coordinatorId || session.GetCurrentUser().Id != userId) return;
-        if (accept && !Client.Core.Media.MediaRuntime.IsEnabled)
+        if (accept && !Client.Core.Media.MediaRuntime.IsVoiceEnabled)
         {
             _notifications.Show(NotificationType.Warning, Strings.Get("calls.mediaDisabled"));
             return;
@@ -242,7 +242,7 @@ public partial class MainWindowVM
     private async Task ChangeCallAsync(ChatCallDTO call, ChatCallAction action)
     {
         if (_coordinatorSession == null) return;
-        if (action == ChatCallAction.Join && !Client.Core.Media.MediaRuntime.IsEnabled)
+        if (action == ChatCallAction.Join && !Client.Core.Media.MediaRuntime.IsVoiceEnabled)
         {
             _notifications.Show(NotificationType.Warning, Strings.Get("calls.mediaDisabled"));
             return;

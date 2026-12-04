@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 
-    <!-- A test host for the browser: the desktop views over WebAssembly, without voice and video.
+    <!-- A test host for the browser: the desktop views over WebAssembly, with voice and without video.
          The page is the main view; dialogs are drawn inside it, as in the desktop window -->
     <PropertyGroup>
         <TargetFramework>net10.0-browser</TargetFramework>
@@ -33,8 +33,9 @@
         <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.148.0" />
     </ItemGroup>
 
-    <!-- No Client.GStreamer, Client.LibWebRTC or Client.OpenAL: what the view models need of them is
-         in the Platform folder and does nothing -->
+    <!-- No Client.GStreamer or Client.OpenAL: what the view models need of them is in the Platform folder
+         and does nothing. Client.LibWebRTC gives the transport only, over the peer connection of the browser
+         (Platform/Media); its native library is not copied, as LibWebRTCRuntime.targets is not imported -->
     <ItemGroup>
         <ProjectReference Include="..\..\Shared\Shared.Core\Shared.Core.csproj" />
         <ProjectReference Include="..\Client.Api\Client.Api.csproj" />
@@ -48,6 +49,7 @@
         <ProjectReference Include="..\Client.Avalonia.Views.Desktop\Client.Avalonia.Views.Desktop.csproj" />
         <ProjectReference Include="..\Client.Core\Client.Core.csproj" />
         <ProjectReference Include="..\Client.Infrastructure\Client.Infrastructure.csproj" />
+        <ProjectReference Include="..\Client.LibWebRTC\Client.LibWebRTC.csproj" />
         <ProjectReference Include="..\Client.Tools\Client.Tools.csproj" />
     </ItemGroup>
 

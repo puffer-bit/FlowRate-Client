@@ -10,24 +10,13 @@ using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Browser.Platform;
 
-// What the desktop gets from Client.GStreamer, Client.LibWebRTC and Client.OpenAL. The browser has none of
-// them: the media runtime is off (see Program), so these are only asked for, never used for real
+// What the desktop gets from Client.GStreamer and Client.OpenAL. The browser has neither: its voice goes
+// through Media/ (the peer connection of the browser), and screens, cameras and the media of chats are off
 
 internal sealed class NoMediaRuntimeLoader : IMediaRuntimeLoader
 {
     public bool Load() => true;
     public bool UsesBundledRuntime => true;
-}
-
-internal sealed class NoLibWebRTCLoader : ILibWebRTCLoader
-{
-    public string? Load() => "There is no voice in the browser";
-}
-
-internal sealed class NoWebRTCTransportFactory : IWebRTCTransportFactory
-{
-    public IWebRTCTransport Create(int sessionId, bool isPlaybackEnabled = true) =>
-        throw new NotSupportedException("There is no voice in the browser");
 }
 
 internal sealed class NoMediaCapabilities : IMediaCapabilities
