@@ -34,6 +34,10 @@ public partial class MainWindowVM
     // Closed while the application is off the screen: neither the loss nor the return is played
     private bool _isConnectionSuspended;
 
+    // Lost inside a hybrid session: the reconnect joins it again, and its join sound tells of both
+    private bool _isRejoinExpected;
+    private bool _isConnectedSoundDeferred;
+
     // Rejections come in bursts, e.g. every request of a rate limited action; one message covers a burst
     private static readonly TimeSpan RejectionMessagePause = TimeSpan.FromSeconds(5);
     private bool _isRejectionMessageShown;
@@ -411,9 +415,16 @@ public partial class MainWindowVM
         var restoreId = ++_restoreId;
 
         // A connection back after the application was off the screen is no news to tell
+        _isConnectedSoundDeferred = false;
         if (!IsConnected && !_isConnectionSuspended)
-            _sounds?.Play(Client.Application.Sounds.SoundEvent.Connected);
+        {
+            if (_isRejoinExpected && _lastSession.IsKept && !Client.Tools.AppInfo.LaunchOptions.Current.PreventAutoConnect)
+                _isConnectedSoundDeferred = true;
+            else
+                _sounds?.Play(Client.Application.Sounds.SoundEvent.Connected);
+        }
         _isConnectionSuspended = false;
+        _isRejoinExpected = false;
         IsConnected = true;
         ConnectionInfo.Attach(session.ConnectedAddress, session.IsCertificateVerified);
         User = session.GetCurrentUser();
@@ -487,6 +498,10 @@ public partial class MainWindowVM
                 : null;
             var joined = hybrid != null ? sessions.Open(hybrid.Model) : null;
 
+            // Joined again: its join sound tells of the connection too
+            if (joined != null)
+                _isConnectedSoundDeferred = false;
+
             // An opened chat stays on screen through the reconnect, and the user may have opened another meanwhile
             if (CurrentContent == null)
             {
@@ -497,8 +512,20 @@ public partial class MainWindowVM
             }
         }
 
+        // No session to join again, e.g. it is gone by now: the connection tells of itself after all
+        PlayDeferredConnectedSound();
+
         // The sessions that are gone by now are not returned to after the next loss
         RememberLastSession();
+    }
+
+    private void PlayDeferredConnectedSound()
+    {
+        if (!_isConnectedSoundDeferred)
+            return;
+
+        _isConnectedSoundDeferred = false;
+        _sounds?.Play(Client.Application.Sounds.SoundEvent.Connected);
     }
 
     // Raised on the transport thread
@@ -638,6 +665,8 @@ public partial class MainWindowVM
         _lastSession.IsKept = true;
         _restoreId++;
         _isConnectionSuspended = isSuspended;
+        _isRejoinExpected = wasInHybridSession && !isSuspended;
+        _isConnectedSoundDeferred = false;
 
         if (CurrentContent is not ActiveChatSessionVM)
             ChangeContent(null);
