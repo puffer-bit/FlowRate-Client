@@ -71,7 +71,7 @@
         <Description>The libwebrtc voice and video transport of the FlowRate client, with the native library for linux-x64, win-x64 and osx-arm64.</Description>
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Images'">
-        <Description>Images of FlowRate messages through SkiaSharp: the reduced copy an image is sent with, for a host that sends images. AddFlowRateImages.</Description>
+        <Description>Images of FlowRate through SkiaSharp, as the desktop client makes them: compressing an image and taking its metadata out before it is sent, its reduced copy, avatars. AddFlowRateImages, SkiaAvatars.</Description>
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.GStreamer'">
         <Description>Audio and video of the FlowRate client through GStreamer: the runtime of the client from FlowRate.Client.GStreamer.Runtime.&lt;rid&gt;, or GStreamer installed on the system.</Description>

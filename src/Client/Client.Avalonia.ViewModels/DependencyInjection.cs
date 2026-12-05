@@ -39,7 +39,7 @@ public static class DependencyInjection
         services.AddSingleton<IChatImageService, ChatImageService>();
         services.AddSingleton<IAvatarService, AvatarService>();
         services.AddSingleton<IImagePreviewer, Client.Images.SkiaImagePreviewer>();
-        services.AddSingleton<IImagePreparer, SkiaImagePreparer>();
+        services.AddSingleton<IImagePreparer, Client.Images.SkiaImagePreparer>();
         services.AddSingleton(provider => new ChatAttachmentOptions(provider.GetRequiredService<IImagePreparer>(),
             provider.GetService<IChatAttachmentPreferencesRepository>(), provider.GetService<ILogger<ChatAttachmentOptions>>(),
             provider.GetService<IVideoPreparer>()));

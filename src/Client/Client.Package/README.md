@@ -19,7 +19,7 @@ it logs in, joins voice sessions, talks and shares screens over libwebrtc, and r
 | `FlowRate.Client.WebRTC` | WebRTC negotiation shared by the transports. |
 | `FlowRate.Client.LibWebRTC` | The libwebrtc transport, with the native library for linux-x64, win-x64 and osx-arm64. |
 | `FlowRate.Client.GStreamer` | Audio and video through GStreamer. |
-| `FlowRate.Client.Images` | Sending images: their reduced copy through SkiaSharp, see [Images](#images). Not part of `FlowRate.Client`. |
+| `FlowRate.Client.Images` | Images through SkiaSharp: compressing and the reduced copy for sending, avatars. See [Images](#images). Not part of `FlowRate.Client`. |
 | `FlowRate.Client.GStreamer.Runtime.<rid>` | The GStreamer runtime of the client for linux-x64, win-x64 or osx-arm64, put next to the executable. Not part of `FlowRate.Client`. |
 
 A chat-only host needs `FlowRate.Client.Hosting` alone; anything with voice takes `FlowRate.Client`.
@@ -152,9 +152,16 @@ An image of a message is sent with a reduced copy and its size, which the chat s
 services.AddFlowRateClient(options => options.StateDirectory = "/data")
     .AddFlowRateImages();
 
+// Compressed and without metadata, as the server asks of the client; null when it is not an image
+var policy = client.Session.CoordinatorModel?.ImagePolicy ?? ImageCompressionPolicy.Default;
+var source = new ChatMediaSource("cat.png", new FileInfo(path).Length, () => Task.FromResult<Stream>(File.OpenRead(path)));
+var prepared = await provider.GetRequiredService<IImagePreparer>()
+    .PrepareAsync(source, new ImagePreparation(Compress: true, StripMetadata: true, policy));
+if (prepared?.Content is { } content)
+    source = new ChatMediaSource(prepared.FileName, content.Length, () => Task.FromResult<Stream>(new MemoryStream(content)));
+
 var uploader = provider.GetRequiredService<IChatMediaUploader>();
 var state = new ChatImageUploadState();
-var source = new ChatMediaSource("cat.png", new FileInfo(path).Length, () => Task.FromResult<Stream>(File.OpenRead(path)));
 
 if (await uploader.UploadImageAsync(client.Session, chatId, source, state) == ChatMediaUploadResult.NoError)
     await client.Session.SendChatMessage(new NewChatMessage
@@ -162,6 +169,14 @@ if (await uploader.UploadImageAsync(client.Session, chatId, source, state) == Ch
         ChatId = chatId, SenderUserId = client.Session.GetCurrentUser().Id, SentTime = DateTimeOffset.UtcNow,
         Images = [state.Image!]
     });
+```
+
+An avatar of the bot, cut square and encoded as the client does; an animated GIF or WebP goes as it is:
+
+```csharp
+var (avatar, rejection) = await SkiaAvatars.PrepareAsync(() => Task.FromResult<Stream>(File.OpenRead("avatar.png")));
+if (avatar != null)
+    await client.Session.SetAvatar(avatar.Content, avatar.MimeType);
 ```
 
 SkiaSharp brings its native library. On Linux it needs fontconfig and FreeType, which the .NET runtime images lack:

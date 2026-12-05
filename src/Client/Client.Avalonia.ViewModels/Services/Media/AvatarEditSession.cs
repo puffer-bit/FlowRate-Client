@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Media;
+using Client.Images;
 using SkiaSharp;
 
 namespace Client.Services;
@@ -63,16 +64,17 @@ public sealed class AvatarEditSession : IDisposable
         var side = (float)Math.Clamp(crop.Width * _bitmap.Width, 1, Math.Min(_bitmap.Width, _bitmap.Height));
         var left = (float)Math.Clamp(crop.X * _bitmap.Width, 0, _bitmap.Width - side);
         var top = (float)Math.Clamp(crop.Y * _bitmap.Height, 0, _bitmap.Height - side);
-        using var square = new SKBitmap(new SKImageInfo(256, 256, SKColorType.Bgra8888, SKAlphaType.Premul));
+        const int Side = SkiaAvatars.Side;
+        using var square = new SKBitmap(new SKImageInfo(Side, Side, SKColorType.Bgra8888, SKAlphaType.Premul));
         using (var canvas = new SKCanvas(square))
         using (var image = SKImage.FromBitmap(_bitmap))
         {
             canvas.Clear(SKColors.Transparent);
             canvas.DrawImage(image, new SKRect(left, top, left + side, top + side),
-                new SKRect(0, 0, 256, 256), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+                new SKRect(0, 0, Side, Side), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
         }
-        using var encoded = square.Encode(SKEncodedImageFormat.Webp, 85);
-        return new PreparedAvatar(Pictures.ToBitmap(square), encoded.ToArray(), "image/webp");
+        var avatar = SkiaAvatars.Encode(square) ?? throw new InvalidOperationException("The avatar could not be encoded");
+        return new PreparedAvatar(Pictures.ToBitmap(square), avatar.Content, avatar.MimeType);
     }
 
     public void Dispose()
