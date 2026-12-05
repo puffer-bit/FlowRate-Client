@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media;
+using Client.Images;
 using Client.Application.Coordinator;
 using Client.Application.Ports;
 using Client.Avalonia.Controls.Avatars;

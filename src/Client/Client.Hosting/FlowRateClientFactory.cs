@@ -31,6 +31,8 @@ public sealed partial class FlowRateClientFactory
             LogStateInMemory();
 
         var session = ActivatorUtilities.CreateInstance<CoordinatorSession>(_services);
+        // No chat views here to sync themselves: what changes while away comes through the events after a reconnect
+        session.CatchesUpMissedMessages = true;
         return Task.FromResult(new FlowRateClient(server, session, _devices,
             _loggers.CreateLogger<FlowRateClient>()));
     }

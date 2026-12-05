@@ -34,7 +34,7 @@ Project paths in this table are relative to `src/`.
 
 - Keep domain and application logic independent of platform UI and concrete infrastructure implementations.
 - Implement external services through the existing application ports and register adapters through the established dependency injection patterns.
-- `Client.Core`, `Client.Application`, `Client.Api`, `Client.WebSockets`, `Client.WebRTC`, `Client.LibWebRTC`, `Client.GStreamer` and `Client.Platform` are libraries other hosts (bots) build on: they must not reference `Client.Tools`, Serilog, or desktop paths and launch options. The host passes what they need: `ClientInfo` to `AddApi`, `GStreamerSettings`, and adapters such as `IMediaPerfRecords`.
+- `Client.Core`, `Client.Application`, `Client.Api`, `Client.WebSockets`, `Client.Hosting`, `Client.WebRTC`, `Client.LibWebRTC`, `Client.GStreamer`, `Client.Images` and `Client.Platform` are libraries other hosts (bots) build on: they must not reference `Client.Tools`, Serilog, or desktop paths and launch options. The host passes what they need: `ClientInfo` to `AddApi`, `GStreamerSettings`, and adapters such as `IMediaPerfRecords`.
 - Share presentation behavior where practical; keep operating-system integrations in the appropriate host or platform adapter.
 - Treat `src/Shared` as a separately versioned protocol dependency. Preserve client/server compatibility when changing protocol usage.
 

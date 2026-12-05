@@ -19,6 +19,7 @@ it logs in, joins voice sessions, talks and shares screens over libwebrtc, and r
 | `FlowRate.Client.WebRTC` | WebRTC negotiation shared by the transports. |
 | `FlowRate.Client.LibWebRTC` | The libwebrtc transport, with the native library for linux-x64, win-x64 and osx-arm64. |
 | `FlowRate.Client.GStreamer` | Audio and video through GStreamer. |
+| `FlowRate.Client.Images` | Sending images: their reduced copy through SkiaSharp, see [Images](#images). Not part of `FlowRate.Client`. |
 | `FlowRate.Client.GStreamer.Runtime.<rid>` | The GStreamer runtime of the client for linux-x64, win-x64 or osx-arm64, put next to the executable. Not part of `FlowRate.Client`. |
 
 A chat-only host needs `FlowRate.Client.Hosting` alone; anything with voice takes `FlowRate.Client`.
@@ -126,6 +127,10 @@ async Task CheckAsync(int chatId, ChatMessageModel message)
   deletion. The events are raised on the socket thread: a handler that awaits a request starts it and returns, as
   above. Older messages: `RequestChatHistoryPage`. Writing: `SendChatMessage`, a `NewChatMessage`
   with `TextContent = ChatTextContent.FromUserInput(text)`.
+- **While away.** After a reconnect the same events bring what changed while the connection was away: messages
+  sent, edited and deleted in the meantime, so nothing slips past the bot. What was there before the first login
+  is not raised; a chat that appeared while away starts from the reconnect. A chat that changed too much to list
+  goes on from where it is, with a warning in the log.
 - **Moderation.** `DeleteChatMessage` deletes a message; `SetUserFrozen(userId, true, until)` makes a user
   read-only, until `until` or until `SetUserFrozen(userId, false)`; `BanUser(userId, BanKind.Account, reason,
   expiresAt)` disconnects the user and keeps them out, for good when `expiresAt` is null, and `BanKind.Ip` bans
@@ -137,6 +142,31 @@ async Task CheckAsync(int chatId, ChatMessageModel message)
   `BanMembers`; kicking from voice takes `KickMembers`. Against a user, and against the author of a message in a
   server channel, the role of the bot must also rank above every role of theirs: put it high, below the owner's.
   `Session.Permissions` and `PermissionsChanged` tell the bot what it may do now.
+
+## Images
+
+An image of a message is sent with a reduced copy and its size, which the chat shows before the image loads.
+`FlowRate.Client.Images` makes the copy as the desktop client does, through SkiaSharp:
+
+```csharp
+services.AddFlowRateClient(options => options.StateDirectory = "/data")
+    .AddFlowRateImages();
+
+var uploader = provider.GetRequiredService<IChatMediaUploader>();
+var state = new ChatImageUploadState();
+var source = new ChatMediaSource("cat.png", new FileInfo(path).Length, () => Task.FromResult<Stream>(File.OpenRead(path)));
+
+if (await uploader.UploadImageAsync(client.Session, chatId, source, state) == ChatMediaUploadResult.NoError)
+    await client.Session.SendChatMessage(new NewChatMessage
+    {
+        ChatId = chatId, SenderUserId = client.Session.GetCurrentUser().Id, SentTime = DateTimeOffset.UtcNow,
+        Images = [state.Image!]
+    });
+```
+
+SkiaSharp brings its native library. On Linux it needs fontconfig and FreeType, which the .NET runtime images lack:
+`apt-get install -y libfontconfig1 libfreetype6` in the image of the bot. Without the package a file goes as a
+file: `UploadFileAsync` and `NewChatMessage.Files`, shown for download rather than in the chat.
 
 ## Versions
 

@@ -103,6 +103,7 @@ PROJECTS=(
     Client/Client.WebRTC
     Client/Client.LibWebRTC
     Client/Client.GStreamer
+    Client/Client.Images
     Client/Client.Package
 )
 

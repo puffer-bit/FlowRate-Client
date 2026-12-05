@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Client.Images;
 using Client.Avalonia.Controls.Images;
 using SkiaSharp;
 

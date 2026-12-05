@@ -101,16 +101,19 @@ public partial class CoordinatorSession
             case ChatMessageAddedEvent messageAdded:
                 messageAdded.Message.IsMine = messageAdded.Message.SenderUserId == GetCurrentUser().Id;
                 _chatTyping.Update(messageAdded.ChatId, messageAdded.Message.SenderUserId, false);
+                NoteChatChange(messageAdded.ChatId, messageAdded.Message.Id, messageAdded.Message.Revision);
                 TextMessageAdded?.Invoke(messageAdded.ChatId, messageAdded.Message);
                 break;
 
             case ChatMessageEditedEvent messageEdited:
                 messageEdited.Message.IsMine = messageEdited.Message.SenderUserId == GetCurrentUser().Id;
                 // Reaction updates use this event too and must not stop the author's typing activity.
+                NoteChatChange(messageEdited.ChatId, messageEdited.Message.Id, messageEdited.Message.Revision);
                 TextMessageEdited?.Invoke(messageEdited.ChatId, messageEdited.Message);
                 break;
 
             case ChatMessageDeletedEvent messageDeleted:
+                NoteChatChange(messageDeleted.ChatId, messageDeleted.MessageId, messageDeleted.Revision);
                 TextMessageDeleted?.Invoke(messageDeleted.ChatId, messageDeleted.MessageId, messageDeleted.Revision);
                 break;
 

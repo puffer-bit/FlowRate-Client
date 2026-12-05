@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using SkiaSharp;
 
-namespace Client.Services;
+namespace Client.Images;
 
 /// <summary>
 /// Decoding of user images with SkiaSharp: reduced to the size they are shown at and turned the

@@ -1,5 +1,6 @@
 using System.Reflection;
 using Client.Api;
+using Client.Application.Connectivity;
 using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
 using Client.Application.Security;
@@ -41,6 +42,8 @@ public static class DependencyInjection
         }
 
         services.TryAddSingleton<IDeviceKeyStore, VaultDeviceKeyStore>();
+        // A changed network or a wake from sleep reconnects at once, not on the next heartbeat
+        services.TryAddSingleton<IConnectivityMonitor, SystemConnectivityMonitor>();
         services.TryAddSingleton<SavedDevices>();
         services.TryAddSingleton(provider => new FlowRateClientFactory(provider,
             provider.GetRequiredService<SavedDevices>(), provider.GetRequiredService<ILoggerFactory>()));
