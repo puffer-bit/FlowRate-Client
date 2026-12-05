@@ -70,13 +70,16 @@ pack_gstreamer_runtime() {
     echo "Packing $id $version"
     # Client.GStreamer only carries the pack: the nuspec decides every file, none of the library goes in.
     # NU5100: the native DLLs of Windows outside lib/ are meant so
+    # The tokens go in by sed: NuspecProperties loses all after the first ';' on newer SDKs
+    local nuspec="$runtime/runtime.nuspec"
+    sed -e "s/\\\$rid\\\$/$rid/g" -e "s/\\\$version\\\$/$version/g" \
+        "$GSTREAMER_BUILD/package/runtime.nuspec" > "$nuspec"
     dotnet pack Client/Client.GStreamer -c Release -nologo -v quiet -o "$output" \
-        -p:NuspecFile="$(readlink -f "$GSTREAMER_BUILD/package/runtime.nuspec")" \
+        -p:NuspecFile="$(readlink -f "$nuspec")" \
         -p:NuspecBasePath="$(readlink -f "$stage")" \
-        -p:NuspecProperties="rid=$rid;version=$version" \
         -p:IncludeSymbols=false -p:NoWarn=NU5100
 
-    rm -rf "$stage"
+    rm -rf "$stage" "$nuspec"
 }
 
 if [[ -n "$gstreamer_rid" ]]; then
