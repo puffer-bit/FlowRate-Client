@@ -59,7 +59,7 @@ internal static class CallNotification
 
     /// <returns>The button of an intent of the notification, or null for an intent that is not one.</returns>
     public static CallAction? ReadAction(Intent? intent) =>
-        intent?.GetIntExtra(ActionExtra, -1) is var action && Enum.IsDefined(typeof(CallAction), action)
+        intent?.GetIntExtra(ActionExtra, -1) is { } action && Enum.IsDefined((CallAction)action)
             ? (CallAction)action
             : null;
 
@@ -84,7 +84,7 @@ internal static class CallNotification
             PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
 
         return new NotificationCompat.Action.Builder(Resource.Drawable.ic_call, title, pendingIntent)
-            .SetShowsUserInterface(false)
+            .SetShowsUserInterface(false)!
             .Build()!;
     }
 

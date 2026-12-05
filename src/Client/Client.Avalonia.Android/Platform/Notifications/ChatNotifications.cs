@@ -153,19 +153,20 @@ internal static class ChatNotifications
         intent.PutExtra(CoordinatorExtra, coordinatorInstanceId);
         intent.PutExtra(ChatExtra, chatId);
 
-        // Mutable, or the system cannot put the typed text into the intent
+        // Mutable, or the system cannot put the typed text into the intent; before Android 12 every intent is
         var pendingIntent = PendingIntent.GetBroadcast(context, notificationId, intent,
-            PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Mutable);
+            PendingIntentFlags.UpdateCurrent
+            | (OperatingSystem.IsAndroidVersionAtLeast(31) ? PendingIntentFlags.Mutable : 0));
 
         var remoteInput = new RemoteInput.Builder(ReplyTextKey)
-            .SetLabel(Strings.Get("push.reply.hint"))
+            .SetLabel(Strings.Get("push.reply.hint"))!
             .Build();
 
         return new NotificationCompat.Action.Builder(Resource.Drawable.ic_notification,
                 Strings.Get("push.reply"), pendingIntent)
-            .AddRemoteInput(remoteInput)
-            .SetSemanticAction(NotificationCompat.Action.SemanticActionReply)
-            .SetShowsUserInterface(false)
+            .AddRemoteInput(remoteInput)!
+            .SetSemanticAction(NotificationCompat.Action.SemanticActionReply)!
+            .SetShowsUserInterface(false)!
             .Build()!;
     }
 
@@ -182,8 +183,8 @@ internal static class ChatNotifications
 
         return new NotificationCompat.Action.Builder(Resource.Drawable.ic_notification,
                 Strings.Get("push.markRead"), pendingIntent)
-            .SetSemanticAction(NotificationCompat.Action.SemanticActionMarkAsRead)
-            .SetShowsUserInterface(false)
+            .SetSemanticAction(NotificationCompat.Action.SemanticActionMarkAsRead)!
+            .SetShowsUserInterface(false)!
             .Build()!;
     }
 

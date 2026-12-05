@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.Versioning;
 using Android;
 using Android.App;
 using Android.Content;
@@ -169,7 +170,10 @@ internal sealed class CallService : Service
             NotificationManagerCompat.From(this)?.Notify(NotificationId, CallNotification.Build(this, state));
     }
 
-    private static ForegroundService GetTypes(bool hasMicrophone) => hasMicrophone
-        ? ForegroundService.TypeMicrophone | ForegroundService.TypeMediaPlayback
-        : ForegroundService.TypeMediaPlayback;
+    // The microphone type came with Android 11: before it, a service with the sound type keeps the microphone too
+    [SupportedOSPlatform("android29.0")]
+    private static ForegroundService GetTypes(bool hasMicrophone) =>
+        hasMicrophone && OperatingSystem.IsAndroidVersionAtLeast(30)
+            ? ForegroundService.TypeMicrophone | ForegroundService.TypeMediaPlayback
+            : ForegroundService.TypeMediaPlayback;
 }

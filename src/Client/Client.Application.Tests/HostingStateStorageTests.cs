@@ -13,25 +13,27 @@ public sealed class HostingStateStorageTests : IDisposable
     private readonly string _directory =
         Path.Combine(Path.GetTempPath(), "flowrate-hosting-tests", Guid.NewGuid().ToString("N"));
 
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     private static ServerCertificateModel Certificate(string host = "Server.Example", string fingerprint = "ab01") =>
         new(host, 26666, fingerprint, "CN=server", DateTimeOffset.UtcNow.AddYears(1));
 
     [Fact]
     public async Task FileSecretVault_KeepsSecretsForTheNextStart()
     {
-        await new FileSecretVault(_directory).SaveAsync("device", "key");
+        await new FileSecretVault(_directory).SaveAsync("device", "key", Ct);
         var vault = new FileSecretVault(_directory);
 
-        Assert.Equal("key", await vault.LoadAsync("device"));
-        await vault.DeleteAsync("device");
-        Assert.Null(await new FileSecretVault(_directory).LoadAsync("device"));
+        Assert.Equal("key", await vault.LoadAsync("device", Ct));
+        await vault.DeleteAsync("device", Ct);
+        Assert.Null(await new FileSecretVault(_directory).LoadAsync("device", Ct));
         Assert.False(vault.IsProtected);
     }
 
     [Fact]
     public async Task FileSecretVault_WritesAFileOnlyTheOwnerReads_AndLeavesNoTemporaryOne()
     {
-        await new FileSecretVault(_directory).SaveAsync("device", "key");
+        await new FileSecretVault(_directory).SaveAsync("device", "key", Ct);
 
         var path = Path.Combine(_directory, FileSecretVault.FileName);
         Assert.Equal(new[] { path }, Directory.GetFiles(_directory));
@@ -48,8 +50,8 @@ public sealed class HostingStateStorageTests : IDisposable
     {
         var vault = new FileSecretVault(_directory);
 
-        Assert.Null(await vault.LoadAsync("device"));
-        await vault.DeleteAsync("device");
+        Assert.Null(await vault.LoadAsync("device", Ct));
+        await vault.DeleteAsync("device", Ct);
         Assert.False(Directory.Exists(_directory));
     }
 
@@ -58,10 +60,10 @@ public sealed class HostingStateStorageTests : IDisposable
     {
         var vault = new InMemorySecretVault();
 
-        await vault.SaveAsync("device", "key");
-        Assert.Equal("key", await vault.LoadAsync("device"));
-        await vault.DeleteAsync("device");
-        Assert.Null(await vault.LoadAsync("device"));
+        await vault.SaveAsync("device", "key", Ct);
+        Assert.Equal("key", await vault.LoadAsync("device", Ct));
+        await vault.DeleteAsync("device", Ct);
+        Assert.Null(await vault.LoadAsync("device", Ct));
     }
 
     [Fact]

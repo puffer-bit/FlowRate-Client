@@ -62,6 +62,12 @@
         <AndroidJavaSource Include="Platform\Media\WebRTC\*.java" Bind="true" />
     </ItemGroup>
 
+    <PropertyGroup>
+        <!-- The anonymous classes of our Java implement libwebrtc interfaces, which stay unbound on purpose: the
+             binding leaves them out, and C# never needs them -->
+        <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);BG8605;BG8606</MSBuildWarningsAsMessages>
+    </PropertyGroup>
+
     <ItemGroup>
         <GoogleServicesJson Include="google-services.json" />
     </ItemGroup>

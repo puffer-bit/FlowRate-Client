@@ -35,14 +35,15 @@ internal sealed class AndroidMediaPeer : IMediaPeer
         AndroidCallAudioRouter.Instance.BeginCall();
     }
 
-    // The microphone and the camera: no screen is sent from here
+    // The microphone and the camera: no screen is sent from here. The Java side takes null items, a section
+    // without a mid or a camera, which its binding does not say
     public void Negotiate(string offer, IReadOnlyList<SendSection> sends) =>
-        _peer.Negotiate(offer, sends.Select(send => send.Mid).ToArray(),
-            sends.Select(send => (send.Video as AndroidCameraCapture)?.Java).ToArray());
+        _peer.Negotiate(offer, sends.Select(send => send.Mid!).ToArray(),
+            sends.Select(send => (send.Video as AndroidCameraCapture)?.Java!).ToArray());
 
     public void Offer(IReadOnlyList<SendSection> sends) =>
-        _peer.Offer(sends.Select(send => send.Mid).ToArray(), sends.Select(send => send.Kind == "video").ToArray(),
-            sends.Select(send => (send.Video as AndroidCameraCapture)?.Java).ToArray());
+        _peer.Offer(sends.Select(send => send.Mid!).ToArray(), sends.Select(send => send.Kind == "video").ToArray(),
+            sends.Select(send => (send.Video as AndroidCameraCapture)?.Java!).ToArray());
 
     public void Answer(string answer) => _peer.Answer(answer);
 
