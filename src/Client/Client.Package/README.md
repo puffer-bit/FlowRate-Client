@@ -77,6 +77,50 @@ if (state != CoordinatorState.Connected)
   needs no login. `Session.ServerRestart` warns of a restart or shutdown beforehand. `Stopped` is not raised
   after `DisconnectAsync` or `LogoutAsync`; cancelling `ConnectAsync` returns at once.
 
+### In a worker
+
+A bot made with `dotnet new worker` (Generic Host, `Microsoft.Extensions.Hosting`) gets its logging, configuration
+and a clean stop on `docker stop` from the host:
+
+```csharp
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddFlowRateClient(options =>
+{
+    options.DeviceName = "Moderator";
+    options.StateDirectory = "/data";
+});
+builder.Services.AddHostedService<ModeratorBot>();
+await builder.Build().RunAsync();
+
+sealed class ModeratorBot(FlowRateClientFactory factory, IConfiguration configuration,
+    IHostApplicationLifetime application) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        await using var client = await factory.CreateAsync(new FlowRateServer("flowrate.example.org", 26666));
+
+        // Banned, device ended, server turned off: exit, and the restart policy of the container starts it again
+        client.Stopped += _ => application.StopApplication();
+
+        var code = configuration["FLOWRATE_BOT_CODE"];
+        var state = await client.ConnectAsync(code != null ? new LoginCodeLoginPlan(code) : null, stoppingToken);
+        if (state != CoordinatorState.Connected)
+        {
+            application.StopApplication();
+            return;
+        }
+
+        client.Session.TextMessageAdded += (chatId, message) => { /* ... */ };
+
+        // Until docker stop: then the client disconnects as it is disposed
+        await Task.Delay(Timeout.Infinite, stoppingToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+    }
+}
+```
+
+With `restart: unless-stopped` in Compose, a bot that exited on `Stopped` is started again until the server is
+back; one that keeps being refused, such as a banned one, keeps restarting, and its log tells why.
+
 ## State
 
 A host remembers two things between starts: the device it logs in as, with its key, and the certificates it
