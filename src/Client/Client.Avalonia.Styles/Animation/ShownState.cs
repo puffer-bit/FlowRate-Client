@@ -10,7 +10,8 @@ namespace Client.Avalonia.Styles.Animation;
 /// <summary>
 /// Gives a control the <c>:shown</c> pseudo-class while someone can see it: it is in the visual tree, it and
 /// all its ancestors are visible, its window is not minimized (hidden to the tray on Linux is minimized too)
-/// and the application is not in the background (Android, a hidden macOS application).
+/// and the application is not in the background (Android, a hidden browser tab; not macOS for now, see
+/// <c>WatchLifetime</c>).
 /// <para>
 /// Everything endless that only draws goes by it, as style animations keep ticking on hidden controls and in
 /// a minimized window: an endless style animation is written for <c>:shown</c> only
@@ -147,13 +148,22 @@ public static class ShownState
         return controls;
     }
 
-    // Android and a hidden macOS application go to the background with their windows still visible
+    // Android and a hidden browser tab go to the background with their windows still visible
     private static void WatchLifetime()
     {
         if (_isLifetimeWatched || Application.Current is not { } application)
             return;
 
         _isLifetimeWatched = true;
+
+        // TODO: Temporary. Avalonia on macOS raises Background when the application loses focus
+        // (applicationDidResignActive), not when it is hidden, so everything shown, streams included, froze
+        // while another application was used. Until a hidden application is told apart (NSApplication.isHidden
+        // or the occlusion state of the window), macOS goes by minimized and hidden windows only, and a hidden
+        // application keeps drawing.
+        if (OperatingSystem.IsMacOS())
+            return;
+
         if (application.TryGetFeature(typeof(IActivatableLifetime)) is not IActivatableLifetime lifetime)
             return;
 
