@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packs the client libraries as the FlowRate.* NuGet packages, the meta-package FlowRate.Client among
-# them, all with one version; see Client/Client.Package/README.md. CI publishes them on a tag sdk-v<version>
+# them, all with one version; see Client/Client.Package/README.md. CI publishes them when Packages is run by hand, then tags sdk-v<version>
 # (.github/workflows/packages.yml); locally the output folder serves as a feed for a bot developed
 # alongside: dotnet nuget add source <output> --name flowrate-local.
 #
