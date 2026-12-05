@@ -160,7 +160,7 @@ The code separates domain concepts and application use cases from persistence, n
 | `Client/Client.Application` | Application workflows, coordinator/session logic, and service ports. |
 | `Client/Client.Infrastructure` | SQLite repositories and migrations, local cache, and release-note retrieval. |
 | `Client/Client.Api` | Server API integration. |
-| `Client/Client.Hosting` | Entry point of a host built on the packages, such as a bot: registration, login with a saved device, certificate policy, staying online. |
+| `Client/Client.Hosting` | Entry point of a host built on the packages, such as a bot: registration, state in memory or files, login with a saved device, certificate policy, staying online. |
 | `Client/Client.WebSockets` | WebSocket connection and messaging. |
 | `Client/Client.WebRTC` | Shared WebRTC negotiation and protocol support. |
 | `Client/Client.LibWebRTC` | libwebrtc transport, native bridge, and runtime build resources. |

@@ -15,11 +15,11 @@ it logs in, joins voice sessions, talks and shares screens over libwebrtc, and r
 | `FlowRate.Client.Application` | Coordinator and session workflows; the ports a host implements. |
 | `FlowRate.Client.WebSockets` | The WebSocket connection. |
 | `FlowRate.Client.Api` | The server API over the protocol. |
-| `FlowRate.Client.Hosting` | The entry point of a host: `AddFlowRateClient`, login with a saved device, certificate policy, staying online. |
+| `FlowRate.Client.Hosting` | The entry point of a host: `AddFlowRateClient`, its state in memory or a folder, login with a saved device, certificate policy, staying online. |
 | `FlowRate.Client.WebRTC` | WebRTC negotiation shared by the transports. |
 | `FlowRate.Client.LibWebRTC` | The libwebrtc transport, with the native library for linux-x64, win-x64 and osx-arm64. |
 | `FlowRate.Client.GStreamer` | Audio and video through GStreamer. |
-| `FlowRate.Client.Database.Sqlite` | Storage of the host: settings, identity secrets, trusted certificates, chat cache, in one SQLite file, optionally encrypted. Not part of `FlowRate.Client`. |
+| `FlowRate.Client.Database.Sqlite` | The storage of the desktop client: settings, identity secrets, trusted certificates, chat cache, in one SQLite file, optionally encrypted. A host does not need it. Not part of `FlowRate.Client`. |
 | `FlowRate.Client.GStreamer.Runtime.<rid>` | The GStreamer runtime of the client for linux-x64, win-x64 or osx-arm64, put next to the executable. Not part of `FlowRate.Client`. |
 
 A chat-only host needs `FlowRate.Client.Hosting` alone; anything with voice takes `FlowRate.Client`.
@@ -32,10 +32,7 @@ A chat-only host needs `FlowRate.Client.Hosting` alone; anything with voice take
   `FlowRate.Client.GStreamer.Runtime.<rid>` for each RID the host runs on (its version is that of
   GStreamer, see its README). Or the GStreamer installed on the system, with
   `Register(useInstalledRuntime: true)`: the client ships 1.28, older versions are not tested.
-- Storage for the repositories of `FlowRate.Client.Application` (`Ports/Repositories`): reference
-  `FlowRate.Client.Database.Sqlite` and call `AddSqliteDatabase(dataDirectory)`, or register implementations
-  of its own. The folder must outlive the process, a volume in a container: the identity of the host is
-  kept there.
+- A folder for the state of the host, see [State](#state), unless it keeps the state itself.
 - The host passes what the libraries do not decide themselves: its name to `AddFlowRateClient`,
   `GStreamerSettings`, and its own logging through `Microsoft.Extensions.Logging`.
 
@@ -44,8 +41,11 @@ A chat-only host needs `FlowRate.Client.Hosting` alone; anything with voice take
 ```csharp
 var services = new ServiceCollection()
     .AddLogging(builder => builder.AddConsole())
-    .AddFlowRateClient(options => options.DeviceName = "Music bot")
-    .AddSqliteDatabase("/data")
+    .AddFlowRateClient(options =>
+    {
+        options.DeviceName = "Music bot";
+        options.StateDirectory = "/data";
+    })
     .BuildServiceProvider();
 
 var factory = services.GetRequiredService<FlowRateClientFactory>();
@@ -64,7 +64,7 @@ if (state != CoordinatorState.Connected)
 - **Login.** `ConnectAsync` logs in as the device saved for the profile (`FlowRateServer.Profile`, by default
   the address and the port). Without one, or once the server ends it, it uses the login it is given: a login
   code of a bot or a person from the control panel, a recovery phrase, or a username with
-  `Session.LoginPrompt`. The device and its key are kept in the storage of the host, never in a keyring.
+  `Session.LoginPrompt`. The device and its key are kept in the state of the host, never in a keyring.
 - **Certificate.** A certificate the system verifies is accepted. Another one, such as the self-signed
   certificate of a server, goes by `FlowRateServer.Certificate`: `TrustOnFirstUse` (the default) trusts the first
   one and refuses a different one later, `Pinned(fingerprint)` trusts only the fingerprint the server logs at
@@ -72,6 +72,29 @@ if (state != CoordinatorState.Connected)
 - **Staying online.** A server that does not answer is tried again with growing pauses, at the first connect
   too. A lost connection comes back on its own. `Stopped` tells when the client gives up, in a state only
   its owner can fix: a ban, an ended device, a refused certificate, a protocol one side must update to.
+
+## State
+
+A host remembers two things between starts: the device it logs in as, with its key, and the certificates it
+trusted. Where they go is up to it:
+
+- **Memory**, without `StateDirectory`. Gone with the process: each start logs in again and adds a new device to
+  the account, and trust on first use trusts the server anew. For trying things out; the log warns about it.
+- **A folder**, with `StateDirectory`: `secrets.json` and `certificates.json`, readable by the owner only and
+  replaced whole on each change. The folder must outlive the process, a volume in a container, and stay private:
+  whoever reads `secrets.json` may log in as the account.
+- **Storage of its own**, such as its database or the secrets of Kubernetes: the host registers an `ISecretVault`
+  (the device and its key) and an `ITrustedCertificatesRepository`, before or after `AddFlowRateClient`, and
+  they are used in place of the two above.
+
+```csharp
+services.AddSingleton<ISecretVault, MyDatabaseVault>()
+    .AddSingleton<ITrustedCertificatesRepository, MyDatabaseCertificates>()
+    .AddFlowRateClient(options => options.DeviceName = "Music bot");
+```
+
+`FlowRate.Client.Database.Sqlite` is the storage of the desktop client, settings and chat cache included; a host
+does not need it.
 
 ## Versions
 

@@ -62,7 +62,7 @@
         <Description>The FlowRate server API over the protocol: requests, responses, heartbeat and server events.</Description>
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Hosting'">
-        <Description>The entry point of a FlowRate host such as a bot: AddFlowRateClient, login with a saved device, certificate policy, staying online.</Description>
+        <Description>The entry point of a FlowRate host such as a bot: AddFlowRateClient, its state in memory or a folder, login with a saved device, certificate policy, staying online.</Description>
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.WebRTC'">
         <Description>WebRTC negotiation shared by the FlowRate client transports.</Description>

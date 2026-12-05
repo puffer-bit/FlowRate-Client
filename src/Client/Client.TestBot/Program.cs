@@ -1,3 +1,4 @@
+using Client.Application.Security;
 using Client.Hosting;
 using Client.Application.Coordinator.Users;
 using Client.GStreamer.Loader;
@@ -53,11 +54,13 @@ Log.Logger = BotLogging.Create(options.Verbose ? LogEventLevel.Verbose : LogEven
 var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
     "FlowRate", "TestBot");
 
-// The same transient registrations the desktop client uses, so every bot gets its own connection. The accounts and
-// the keys of the devices go into the database of the bot, never into the keyring
+// The same transient registrations the desktop client uses, so every bot gets its own connection. The accounts, the
+// keys of the devices and the trusted certificates go into the database of the bot: storage of its own, which
+// AddFlowRateClient takes in place of its files
 var services = new ServiceCollection()
-    .AddFlowRateClient()
     .AddSqliteDatabase(dataDirectory)
+    .AddSingleton<ISecretVault, DatabaseSecretVault>()
+    .AddFlowRateClient()
     .AddSingleton(provider => new BotAccountStore(provider.GetRequiredService<ISecretsRepository>(), dataDirectory))
     .AddBotLogging(Log.Logger)
     .BuildServiceProvider();

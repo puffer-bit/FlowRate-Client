@@ -1,7 +1,9 @@
 using System.Reflection;
 using Client.Api;
 using Client.Application.Ports;
+using Client.Application.Ports.Repositories;
 using Client.Application.Security;
+using Client.Hosting.Storage;
 using Client.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -12,10 +14,12 @@ namespace Client.Hosting;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers what a host needs to connect: the API with what it tells about itself, the secrets and the keys of
-    /// the devices in its storage (never in a keyring), and <see cref="FlowRateClientFactory"/>. The host adds the
-    /// storage itself, such as <c>AddSqliteDatabase(dataDirectory)</c>, and its logging. A secret vault or a key
-    /// store registered before is kept.
+    /// Registers what a host needs to connect: the API with what it tells about itself, the storage of its state
+    /// (never a keyring) and <see cref="FlowRateClientFactory"/>. The state goes to files in
+    /// <see cref="FlowRateClientOptions.StateDirectory"/>, or to memory without it. Storage of the host's own, an
+    /// <see cref="ISecretVault"/>, an <see cref="ITrustedCertificatesRepository"/> or an
+    /// <see cref="IDeviceKeyStore"/>, is used in place of these whether registered before or after. The host adds its
+    /// logging.
     /// </summary>
     public static IServiceCollection AddFlowRateClient(this IServiceCollection services,
         Action<FlowRateClientOptions>? configure = null)
@@ -24,7 +28,18 @@ public static class DependencyInjection
         configure?.Invoke(options);
 
         services.AddApi(options.Client ?? DescribeMachine(options));
-        services.TryAddSingleton<ISecretVault, DatabaseSecretVault>();
+        if (options.StateDirectory is { } directory)
+        {
+            var path = Path.GetFullPath(directory);
+            services.TryAddSingleton<ISecretVault>(_ => new FileSecretVault(path));
+            services.TryAddSingleton<ITrustedCertificatesRepository>(_ => new FileTrustedCertificates(path));
+        }
+        else
+        {
+            services.TryAddSingleton<ISecretVault, InMemorySecretVault>();
+            services.TryAddSingleton<ITrustedCertificatesRepository, InMemoryTrustedCertificates>();
+        }
+
         services.TryAddSingleton<IDeviceKeyStore, VaultDeviceKeyStore>();
         services.TryAddSingleton<SavedDevices>();
         services.TryAddSingleton(provider => new FlowRateClientFactory(provider,
