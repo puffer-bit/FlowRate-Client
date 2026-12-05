@@ -18,6 +18,10 @@ internal sealed record BotOptions
           --password <password>    Coordinator password.
           --session <id|name>      Voice session to join. Defaults to the first one on the server.
           --file <path>            Audio file to play in a loop: wav, mp3, ogg, flac or raw PCM.
+          --play <path|url>        Play a file or a stream once, decoded as it plays, then stay
+                                   silent: the way of the SDK, PcmAudioInput and AudioPlayer.
+          --record <folder>        Write the voice of every participant the bot hears into a WAV
+                                   file of its own in the folder, as it arrives.
           --raw-rate <hz>          Sample rate of a raw 16-bit PCM file, which carries no header.
           --raw-channels <n>       Channel count of a raw PCM file. Default: 1.
           --tone <hz>              Play a sine tone instead of a file. Default when no file: 440.
@@ -104,6 +108,8 @@ internal sealed record BotOptions
     public string? Password { get; init; }
     public string? Session { get; init; }
     public string? File { get; init; }
+    public string? Play { get; init; }
+    public string? Record { get; init; }
     public int? RawSampleRate { get; init; }
     public int RawChannels { get; init; } = 1;
     public double ToneFrequency { get; init; } = 440;
@@ -147,7 +153,7 @@ internal sealed record BotOptions
     /// <exception cref="ArgumentException">An option is missing or malformed.</exception>
     public static BotOptions? Parse(IReadOnlyList<string> args)
     {
-        string? server = null, password = null, session = null, file = null;
+        string? server = null, password = null, session = null, file = null, play = null, record = null;
         int? rawRate = null, speakers = null, muteSeconds = null, screenSeconds = null, screenDelaySeconds = null, rejoinSeconds = null, watchSeconds = null;
         var watch = false;
         int rawChannels = 1, count = 1;
@@ -196,6 +202,12 @@ internal sealed record BotOptions
                     break;
                 case "--file":
                     file = Value();
+                    break;
+                case "--play":
+                    play = Value();
+                    break;
+                case "--record":
+                    record = Value();
                     break;
                 case "--raw-rate":
                     rawRate = ParseInt(name, Value(), 8000, 192000);
@@ -328,6 +340,9 @@ internal sealed record BotOptions
         if (separator <= 0 || !int.TryParse(server[(separator + 1)..], out var port) || port is < 1 or > 65535)
             throw new ArgumentException("--server must look like host:port");
 
+        if (play != null && file != null)
+            throw new ArgumentException("--play and --file both give the voice, take one");
+
         if (rawRate.HasValue && file == null)
             throw new ArgumentException("--raw-rate only applies to --file");
 
@@ -347,6 +362,8 @@ internal sealed record BotOptions
             Password = password,
             Session = session,
             File = file,
+            Play = play,
+            Record = record,
             RawSampleRate = rawRate,
             RawChannels = rawChannels,
             ToneFrequency = tone,

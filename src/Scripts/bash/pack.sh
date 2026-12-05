@@ -103,6 +103,7 @@ PROJECTS=(
     Client/Client.WebSockets
     Client/Client.Api
     Client/Client.Hosting
+    Client/Client.Hybrid
     Client/Client.WebRTC
     Client/Client.LibWebRTC
     Client/Client.GStreamer

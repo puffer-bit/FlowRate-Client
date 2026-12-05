@@ -102,6 +102,18 @@ public partial class HybridSession : IHybridSession
 
     public event Action<MediaPerfReport>? PerfSampled;
 
+    /// <summary>
+    /// The sound of each voice we receive, by user, while <see cref="SetAudioReceiving"/> asks for it: kept over
+    /// the reconnects. Raised on the audio thread of the transport, which plays the voices: a handler must not
+    /// block.
+    /// </summary>
+    public event ReceivedAudioHandler? AudioReceived;
+
+    // Kept here and not in the transport, which is replaced on a reconnect
+    private volatile bool _isAudioReceiving;
+
+    public bool IsAudioReceiving => _isAudioReceiving;
+
     private readonly MediaPerfJournal _perfJournal;
 
     private static readonly TimeSpan ReconnectConnectTimeout = TimeSpan.FromSeconds(15);
@@ -225,8 +237,17 @@ public partial class HybridSession : IHybridSession
                 VideoDecodingChanged?.Invoke(userId, source, decoding);
         };
 
+        transport.AudioReceived += (userId, samples, sampleRate, channels) =>
+        {
+            if (transport == _webRTCService && !IsDisposed)
+                AudioReceived?.Invoke(userId, samples, sampleRate, channels);
+        };
+
         // A new transport plays everything, while the user may have silenced the voices
         transport.SetInboundVoiceMuted(_isSoundMuted);
+
+        if (_isAudioReceiving)
+            transport.SetAudioReceiving(true);
 
         ClientEpoch = Guid.NewGuid().ToString("N");
 
@@ -360,6 +381,19 @@ public partial class HybridSession : IHybridSession
         LogVoiceStopped(Model.Id);
 
         return await _coordinatorSession.StopVoiceShareInHybridSession(Model.Id);
+    }
+
+    /// <summary>Starts or stops <see cref="AudioReceived"/>.</summary>
+    /// <returns>False where the transport cannot hand the voices out, such as a libwebrtc built before 0.8.2.</returns>
+    public bool SetAudioReceiving(bool isReceiving)
+    {
+        _isAudioReceiving = isReceiving;
+        var isSupported = _webRTCService.SetAudioReceiving(isReceiving);
+
+        if (!isSupported)
+            _isAudioReceiving = false;
+
+        return isSupported;
     }
 
     public bool IsVoiceStarted => _voiceOutbound != null;

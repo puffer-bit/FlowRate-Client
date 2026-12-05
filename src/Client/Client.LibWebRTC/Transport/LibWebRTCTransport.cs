@@ -82,6 +82,10 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
     public event Action<IReadOnlyList<string>>? InboundsReady;
     public event Action<TransportStatsSample>? StatsSampled;
     public event Action<MediaPerfReport>? PerfSampled;
+    public event ReceivedAudioHandler? AudioReceived;
+
+    // Whether the voices are handed out by AudioReceived; a peer made later is told at once
+    private volatile bool _isAudioReceiving;
 
     public WebRTCConnectionState ConnectionState { get; private set; } = WebRTCConnectionState.New;
 
@@ -113,6 +117,8 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
     public bool Connect(TransportParameters transportParameters)
     {
+        IMediaPeer peer;
+
         lock (_lock)
         {
             if (_isDisposed || _peer != null)
@@ -120,10 +126,15 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
             _transportParameters = transportParameters;
             _peer = _createPeer(new PeerListener(this));
+            peer = _peer;
 
             // Under the lock, so a Disconnect or Dispose coming at once finds it and stops it
             _statsTimer = new Timer(_ => RequestStats(), null, StatsSchedule.StatsInterval, StatsSchedule.StatsInterval);
         }
+
+        // Outside the lock: the audio thread may wait for it while it hands a voice out, and the peer waits for that
+        if (_isAudioReceiving)
+            peer.SetVoiceReceiving(true);
 
         return Negotiate();
     }
@@ -366,6 +377,42 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
         ApplyVolumes();
     }
 
+    public bool SetAudioReceiving(bool isReceiving)
+    {
+        IMediaPeer? peer;
+
+        lock (_lock)
+        {
+            _isAudioReceiving = isReceiving;
+            peer = _isDisposed ? null : _peer;
+        }
+
+        // Outside the lock, see Connect. Without a peer yet the one made later is told
+        return peer?.SetVoiceReceiving(isReceiving) ?? true;
+    }
+
+    /// <summary>Passes the sound of a voice on, as the one of the user its section carries now.</summary>
+    private void OnVoiceAudio(string mid, ReadOnlySpan<short> samples, int sampleRate, int channels)
+    {
+        if (!_isAudioReceiving || AudioReceived is not { } received)
+            return;
+
+        int? userId;
+
+        lock (_lock)
+        {
+            userId = _slots.FirstOrDefault(slot => slot.Mid == mid) is { InboundId: { } inboundId } &&
+                     _inbounds.TryGetValue(inboundId, out var track) && track.MediaType == MediaType.Audio &&
+                     track.SourceType == MediaSourceType.Microphone
+                ? track.UserId
+                : null;
+        }
+
+        // The sound of a screen and a voice still on its way from a released section are left out
+        if (userId is { } user)
+            received(user, samples, sampleRate, channels);
+    }
+
     public void SetInboundVoiceMuted(bool isMuted)
     {
         lock (_lock)
@@ -459,6 +506,19 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
         public void OnStats(TransportStats stats) => Run(() => transport.OnStats(stats));
 
         public void OnVideoFrame(string mid, RawVideoFrame frame) => Run(() => transport.OnVideoFrame(mid, frame));
+
+        // Not through Run: a span cannot go into a lambda
+        public void OnVoiceAudio(string mid, ReadOnlySpan<short> samples, int sampleRate, int channels)
+        {
+            try
+            {
+                transport.OnVoiceAudio(mid, samples, sampleRate, channels);
+            }
+            catch (Exception exception)
+            {
+                transport.LogCallbackFailed(exception, transport._sessionId);
+            }
+        }
 
         private void Run(Action action)
         {

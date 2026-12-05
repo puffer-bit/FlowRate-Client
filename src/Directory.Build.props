@@ -16,6 +16,7 @@
                                        Or '$(MSBuildProjectName)' == 'Client.WebSockets'
                                        Or '$(MSBuildProjectName)' == 'Client.Api'
                                        Or '$(MSBuildProjectName)' == 'Client.Hosting'
+                                       Or '$(MSBuildProjectName)' == 'Client.Hybrid'
                                        Or '$(MSBuildProjectName)' == 'Client.WebRTC'
                                        Or '$(MSBuildProjectName)' == 'Client.LibWebRTC'
                                        Or '$(MSBuildProjectName)' == 'Client.GStreamer'
@@ -68,6 +69,9 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Hosting'">
         <Description>The entry point of a FlowRate host such as a bot: AddFlowRateClient, its state in memory or a folder, login with a saved device, certificate policy, staying online.</Description>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Hybrid'">
+        <Description>Hybrid sessions of FlowRate, "Voice and video" in the client, for a host such as a bot: AddFlowRateHybrid, JoinHybridSessionAsync, a voice from PCM the host writes or a file it plays, the voice of each participant as it arrives, screens shown and watched, all kept over reconnects.</Description>
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.WebRTC'">
         <Description>WebRTC negotiation shared by the FlowRate client transports.</Description>

@@ -11,7 +11,10 @@ using Client.Core.Sessions.Hybrid;
 using Client.Application.Coordinator;
 using Client.Application.Ports;
 using Client.Application.Sessions.Hybrid;
+using Client.GStreamer.Audio;
 using Client.GStreamer.Video;
+using Client.Core.Settings;
+using Client.Hybrid;
 using Client.TestBot.Accounts;
 
 namespace Client.TestBot;
@@ -28,7 +31,7 @@ internal sealed partial class VoiceBot
     private readonly BotOptions _options;
     private readonly AudioInput _input;
     private readonly IServiceProvider _services;
-    private readonly IWebRTCTransportFactory _transports;
+    private readonly HybridSessions _hybrid;
     private readonly ILogger<VoiceBot> _logger;
     private readonly LoadStats _stats;
     private readonly BotAccountStore _accounts;
@@ -36,7 +39,11 @@ internal sealed partial class VoiceBot
     private readonly string _profileId;
 
     private ICoordinatorSession? _coordinator;
-    private HybridSession? _session;
+    private HybridSessionConnection? _connection;
+
+    // --play: the voice is PCM the player writes; --record: the voices heard go into WAV files
+    private readonly AudioPlayer? _player;
+    private readonly VoiceRecorder? _recorder;
     private HybridSessionModel? _sessionModel;
 
     // Whether the screen should be on right now; a reconnect brings it back only then
@@ -45,16 +52,11 @@ internal sealed partial class VoiceBot
     // Whether shared screens should be watched right now; toggled by --watch-interval
     private bool _isWatchWanted;
 
-    // Users showing a screen, ourselves left out
-    private readonly HashSet<int> _sharingUsers = [];
-    private readonly Lock _sharingUsersLock = new();
-
     // Frames received per user since the last report; touched on the threads of the video tracks
     private readonly Dictionary<int, ReceivedVideo> _receivedVideo = [];
     private readonly Lock _receivedVideoLock = new();
 
     // Users whose audio arrives right now, ourselves included; touched on a timer thread of the transport
-    private readonly VoiceActivityService _voiceActivity = new();
     private readonly HashSet<int> _heardUsers = [];
     private readonly Lock _heardUsersLock = new();
 
@@ -62,31 +64,32 @@ internal sealed partial class VoiceBot
 
     /// <param name="owner">Makes the bot accounts and gives them codes, with <see cref="BotOptions.BotAccounts"/>.</param>
     public VoiceBot(int index, BotOptions options, AudioInput input, IServiceProvider services,
-        IWebRTCTransportFactory transports, LoadStats stats, BotOwner? owner)
+        HybridSessions hybrid, LoadStats stats, BotOwner? owner)
     {
         _stats = stats;
         _index = index;
         _options = options;
         _input = input;
+
+        if (options.Play != null)
+        {
+            var pcm = new PcmAudioInput();
+            _input = pcm;
+            _player = new AudioPlayer(pcm, services.GetRequiredService<ILogger<AudioPlayer>>());
+        }
+
+        if (options.Record is { } folder)
+            _recorder = new VoiceRecorder(Path.Combine(folder, $"bot{index + 1}"),
+                services.GetRequiredService<ILogger<VoiceRecorder>>());
+
         _services = services;
-        _transports = transports;
+        _hybrid = hybrid;
         _logger = services.GetRequiredService<ILogger<VoiceBot>>();
         _accounts = services.GetRequiredService<BotAccountStore>();
         _owner = owner;
         _profileId = options.BotAccounts
             ? BotOwner.BotProfileId(options, index)
             : $"{options.Host}-{options.Port}-{index + 1}";
-
-        _voiceActivity.Changed += (_, userId, isSpeaking) =>
-        {
-            lock (_heardUsersLock)
-            {
-                if (isSpeaking)
-                    _heardUsers.Add(userId);
-                else
-                    _heardUsers.Remove(userId);
-            }
-        };
     }
 
     /// <summary>
@@ -142,6 +145,9 @@ internal sealed partial class VoiceBot
         _isWatchWanted = _options.Watch;
 
         await JoinSessionAsync(cancellationToken);
+
+        if (_options.Play is { } play)
+            _ = PlayOnceAsync(play, cancellationToken);
 
         if (_options.ScreenDelay is { } screenDelay)
             _ = StartScreenLaterAsync(screenDelay, cancellationToken);
@@ -251,146 +257,103 @@ internal sealed partial class VoiceBot
     }
 
     /// <summary>
-    /// Joins the session with a transport of its own and starts the voice, and the screen if it is wanted.
+    /// Joins the session as any host on the SDK does, and starts the voice, and the screen if it is wanted. The
+    /// connection brings them back by itself after the transport is lost, and watches the screens it is asked to.
     /// </summary>
     private async Task JoinSessionAsync(CancellationToken cancellationToken)
     {
         var coordinator = _coordinator!;
         var sessionModel = _sessionModel!;
-        var session = new HybridSession(sessionModel, coordinator, _transports,
-            _services.GetRequiredService<ILogger<HybridSession>>(), _options.Listen, voiceActivity: _voiceActivity);
-
-        _session = session;
-
-        var connected = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        session.StateChanged += state =>
-        {
-            if (state == HybridSessionState.Connected)
-                connected.TrySetResult(true);
-            else if (state is HybridSessionState.Failed or HybridSessionState.Disconnected)
-                connected.TrySetResult(false);
-        };
-        session.ErrorOccurred += message => Log($"session error: {message}");
-        session.ScreenShareChanged += (userId, isSharing) =>
-        {
-            Log($"user {userId} {(isSharing ? "started" : "stopped")} sharing a screen");
-            OnScreenShareChanged(session, userId, isSharing);
-        };
-        session.VideoFrameReady += OnVideoFrame;
+        var self = coordinator.GetCurrentUser().Id;
 
         var joinStarted = Stopwatch.GetTimestamp();
-        var (joinResult, transport) = await coordinator.JoinHybridSession(sessionModel.Id, session.ClientEpoch);
+        HybridSessionConnection connection;
 
-        if (!joinResult.IsSuccess)
-            throw new InvalidOperationException($"{Name}: failed to join \"{sessionModel.Name}\": {joinResult}");
+        try
+        {
+            connection = await _hybrid.JoinAsync(coordinator, sessionModel, cancellationToken);
+        }
+        catch (HybridSessionJoinException exception)
+        {
+            throw new InvalidOperationException($"{Name}: failed to join \"{sessionModel.Name}\": {exception.Error}");
+        }
 
-        session.Connect(transport);
+        _connection = connection;
+        var wasReady = false;
 
-        if (await Task.WhenAny(connected.Task, Task.Delay(ConnectTimeout, cancellationToken)) != connected.Task ||
-            !connected.Task.Result)
-            throw new InvalidOperationException($"{Name}: the WebRTC transport did not connect");
+        connection.ErrorOccurred += message => Log($"session error: {message}");
+        connection.ScreenShareChanged += (userId, isSharing) =>
+        {
+            if (userId != self)
+                Log($"user {userId} {(isSharing ? "started" : "stopped")} sharing a screen");
+        };
+        connection.VideoFrameReady += OnVideoFrame;
+        connection.SpeakingChanged += (userId, isSpeaking) =>
+        {
+            lock (_heardUsersLock)
+            {
+                if (isSpeaking)
+                    _heardUsers.Add(userId);
+                else
+                    _heardUsers.Remove(userId);
+            }
+        };
+        connection.StateChanged += state =>
+        {
+            if (state == HybridSessionState.Connected && wasReady)
+                Log("transport reconnected, the voice and the screen come back");
+        };
+        connection.Closed += closed =>
+        {
+            if (closed.Reason != HybridSessionCloseReason.Left)
+                Log($"out of the session: {closed.Reason} {closed.Message}");
+        };
+        connection.WatchesAllScreens = _isWatchWanted;
 
+        if (_recorder is { } recorder)
+        {
+            connection.AudioReceived += recorder.Write;
+
+            if (!connection.SetAudioReceiving(true))
+                Log("failed to record: the libwebrtc next to the executable cannot hand the voices out, rebuild it");
+        }
+
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+        {
+            timeout.CancelAfter(ConnectTimeout);
+
+            try
+            {
+                await connection.WaitUntilReadyAsync(timeout.Token);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new InvalidOperationException($"{Name}: the WebRTC transport did not connect");
+            }
+        }
+
+        wasReady = true;
         _stats.Joined(Stopwatch.GetElapsedTime(joinStarted));
         _isJoinCounted = true;
         Log($"joined \"{sessionModel.Name}\"");
 
-        var voiceResult = await session.StartVoiceShareAsync(_input, _options.Volume);
+        // The processing the bot always had: the noise suppression and the gain of the desktop client
+        var voiceResult = await connection.StartVoiceAsync(_input, new HybridVoiceOptions
+        {
+            Volume = _options.Volume,
+            IsMuted = IsListener,
+            NoiseSuppression = NoiseSuppressionLevel.Moderate,
+            AutoGainControl = true
+        });
 
         if (!voiceResult.IsSuccess)
             throw new InvalidOperationException($"{Name}: failed to start the voice: {voiceResult}");
 
         CountVoice(true);
-
-        Log($"playing {Describe(_input)}");
-        await MuteIfListenerAsync();
+        Log($"playing {Describe(_input)}{(IsListener ? ", muted: listener" : "")}");
 
         if (_isScreenWanted)
             await StartScreenAsync();
-
-        await WatchSharedScreensAsync(session, await FindSharedScreensAsync(coordinator, sessionModel.Id));
-
-        // A rejoin after a transport failure releases the producers, so both are started again
-        session.StateChanged += state =>
-        {
-            if (state != HybridSessionState.Connected || session != _session)
-                return;
-
-            if (!session.IsVoiceStarted)
-                _ = RestartVoiceAsync();
-
-            if (_isScreenWanted && !session.IsScreenShareStarted)
-                _ = StartScreenAsync();
-
-            // The consumers of the screens went with the old transport as well
-            _ = WatchSharedScreensAsync(session, GetSharingUsers());
-        };
-    }
-
-    /// <summary>
-    /// The users who showed a screen before we joined: those are known from the peers only.
-    /// </summary>
-    private async Task<int[]> FindSharedScreensAsync(ICoordinatorSession coordinator, int sessionId)
-    {
-        var (result, peers) = await coordinator.GetAllHybridSessionPeers(sessionId);
-
-        if (!result.IsSuccess || peers == null)
-            return [];
-
-        var self = coordinator.GetCurrentUser().Id;
-        var sharing = peers.Values
-            .Where(peer => peer.IsScreenShareActive && peer.UserId != self)
-            .Select(peer => peer.UserId)
-            .ToArray();
-
-        lock (_sharingUsersLock)
-            _sharingUsers.UnionWith(sharing);
-
-        return sharing;
-    }
-
-    private int[] GetSharingUsers()
-    {
-        lock (_sharingUsersLock)
-            return _sharingUsers.ToArray();
-    }
-
-    // Raised on any thread, for the others and for ourselves
-    private void OnScreenShareChanged(HybridSession session, int userId, bool isSharing)
-    {
-        if (session != _session || userId == _coordinator!.GetCurrentUser().Id)
-            return;
-
-        lock (_sharingUsersLock)
-        {
-            if (isSharing)
-                _sharingUsers.Add(userId);
-            else
-                _sharingUsers.Remove(userId);
-        }
-
-        if (isSharing)
-            _ = WatchSharedScreensAsync(session, [userId]);
-    }
-
-    /// <summary>
-    /// Asks for the screens of the given users, unless watching is off.
-    /// </summary>
-    private async Task WatchSharedScreensAsync(HybridSession session, IEnumerable<int> userIds)
-    {
-        if (!_isWatchWanted)
-            return;
-
-        foreach (var userId in userIds)
-        {
-            if (session.IsWatchingScreen(userId))
-                continue;
-
-            var result = await session.SetScreenWatchAsync(userId, true);
-
-            Log(result.IsSuccess
-                ? $"watching the screen of user {userId}"
-                : $"failed to watch the screen of user {userId}: {result}");
-        }
     }
 
     private async Task ToggleWatchForeverAsync(TimeSpan interval, CancellationToken cancellationToken)
@@ -403,22 +366,10 @@ internal sealed partial class VoiceBot
 
                 _isWatchWanted = !_isWatchWanted;
 
-                var session = _session!;
+                if (_connection is { } connection)
+                    connection.WatchesAllScreens = _isWatchWanted;
 
-                if (_isWatchWanted)
-                {
-                    await WatchSharedScreensAsync(session, GetSharingUsers());
-                    continue;
-                }
-
-                foreach (var userId in GetSharingUsers())
-                {
-                    var result = await session.SetScreenWatchAsync(userId, false);
-
-                    Log(result.IsSuccess
-                        ? $"stopped watching the screen of user {userId}"
-                        : $"failed to stop watching the screen of user {userId}: {result}");
-                }
+                Log(_isWatchWanted ? "watching the shared screens" : "stopped watching the shared screens");
             }
         }
         catch (OperationCanceledException)
@@ -437,11 +388,11 @@ internal sealed partial class VoiceBot
             {
                 await Task.Delay(interval, cancellationToken);
 
-                // The transport goes first, see StopAsync
-                _session?.Dispose();
-                _session = null;
+                if (_connection is { } connection)
+                    await connection.LeaveAsync();
+
+                _connection = null;
                 CountLeft();
-                await _coordinator!.LeaveSession(_sessionModel!.Id);
 
                 await JoinSessionAsync(cancellationToken);
                 Log($"rejoined {count} time(s)");
@@ -456,34 +407,12 @@ internal sealed partial class VoiceBot
         }
     }
 
-    private async Task RestartVoiceAsync()
-    {
-        var result = await _session!.StartVoiceShareAsync(_input, _options.Volume);
-
-        if (result.IsSuccess)
-            CountVoice(true);
-
-        Log(result.IsSuccess
-            ? $"reconnected, playing {Describe(_input)}"
-            : $"reconnected, but failed to start the voice: {result}");
-        await MuteIfListenerAsync();
-    }
-
     private bool IsListener => _index >= (_options.Speakers ?? int.MaxValue);
-
-    private async Task MuteIfListenerAsync()
-    {
-        if (!IsListener || _session!.IsMicrophoneMuted)
-            return;
-
-        var result = await _session.SetMicrophoneMutedAsync(true);
-        Log(result.IsSuccess ? "muted: listener" : $"failed to mute: {result}");
-    }
 
     private async Task StartScreenAsync()
     {
         // Another pitch than the voice tone, so the two can be told apart by ear
-        var result = await _session!.StartScreenShareAsync(new TestPatternVideoInput(),
+        var result = await _connection!.StartScreenShareAsync(new TestPatternVideoInput(),
             new ScreenShareSettings { Framerate = _options.ScreenFramerate },
             _options.ScreenAudio ? new ToneAudioInput(660) : null);
 
@@ -526,7 +455,7 @@ internal sealed partial class VoiceBot
                     continue;
                 }
 
-                var result = await _session!.StopScreenShareAsync();
+                var result = await _connection!.StopScreenShareAsync();
 
                 if (result.IsSuccess)
                     CountScreen(false);
@@ -538,6 +467,23 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+        }
+    }
+
+    /// <summary>Plays --play once through the player of the SDK, then the voice stays silent.</summary>
+    private async Task PlayOnceAsync(string source, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _player!.PlayAsync(source, cancellationToken);
+            Log($"played {source} to its end");
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (InvalidOperationException exception)
+        {
+            Log($"failed to play: {exception.Message}");
         }
     }
 
@@ -620,8 +566,8 @@ internal sealed partial class VoiceBot
         {
             await Task.Delay(interval, cancellationToken);
 
-            var mute = !_session!.IsMicrophoneMuted;
-            var result = await _session.SetMicrophoneMutedAsync(mute);
+            var mute = !_connection!.IsMicrophoneMuted;
+            var result = await _connection.SetMicrophoneMutedAsync(mute);
 
             Log(result.IsSuccess
                 ? (mute ? "muted" : "unmuted")
@@ -634,9 +580,19 @@ internal sealed partial class VoiceBot
     /// </summary>
     public async Task StopAsync()
     {
-        // The transport goes first: once the server handles the leave it closes its side, and a
-        // transport still alive by then reports ICE failed and starts a reconnect
-        _session?.Dispose();
+        _player?.Dispose();
+
+        // Leaving takes the transport down first, see HybridSessionConnection.CloseAsync
+        try
+        {
+            if (_connection is { } connection)
+                await connection.LeaveAsync();
+        }
+        catch (Exception exception)
+        {
+            Log($"failed to leave the session: {exception.Message}");
+        }
+
         CountLeft();
 
         if (_isCounted)
@@ -645,14 +601,10 @@ internal sealed partial class VoiceBot
             _stats.Disconnected();
         }
 
-        try
+        if (_recorder is { } recorder)
         {
-            if (_session != null && _coordinator != null && _sessionModel != null)
-                await _coordinator.LeaveSession(_sessionModel.Id);
-        }
-        catch (Exception exception)
-        {
-            Log($"failed to leave the session: {exception.Message}");
+            await recorder.DisposeAsync();
+            Log($"recorded the voices into {recorder.Folder}");
         }
 
         try
@@ -738,8 +690,9 @@ internal sealed partial class VoiceBot
         }
     }
 
-    private static string Describe(AudioInput input) => input switch
+    private string Describe(AudioInput input) => input switch
     {
+        PcmAudioInput => $"PCM of the player, {_options.Play} once",
         FileAudioInput file => $"file {file.PreparedPcmPath}",
         ToneAudioInput tone => $"a {tone.Frequency} Hz tone",
         _ => input.ToString()

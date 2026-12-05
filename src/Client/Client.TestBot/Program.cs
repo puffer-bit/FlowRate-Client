@@ -1,9 +1,8 @@
 using Client.Hosting;
+using Client.Hybrid;
 using Client.Application.Coordinator.Users;
 using Client.GStreamer.Loader;
 using Client.GStreamer.Audio;
-using Client.GStreamer.Video;
-using Client.LibWebRTC.Native;
 using Client.TestBot;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -56,6 +55,11 @@ var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFo
 // keys of the devices and the trusted certificates go into the state folder of the bot, as for any bot
 var services = new ServiceCollection()
     .AddFlowRateClient(client => client.StateDirectory = dataDirectory)
+    .AddFlowRateHybrid(hybrid =>
+    {
+        hybrid.PlaysAudio = options.Listen;
+        hybrid.UsesInstalledGStreamer = true;
+    })
     .AddSingleton(provider => new BotAccountStore(provider.GetRequiredService<ISecretVault>(), dataDirectory))
     .AddBotLogging(Log.Logger)
     .BuildServiceProvider();
@@ -113,20 +117,19 @@ if (options.PerfJournal != Client.Core.Settings.MediaPerfJournalMode.Off)
         MediaPerfSummarySeconds = 5
     });
 
-using var devices = new GstAudioDeviceProvider(services.GetRequiredService<ILogger<GstAudioDeviceProvider>>());
-var video = new GstVideoMedia(services.GetRequiredService<ILoggerFactory>());
-var transports = new LibWebRTCTransportFactory(
-    new LibWebRTCRuntime(new GstVoiceAudioDevice(devices,
-        services.GetRequiredService<ILogger<GstVoiceAudioDevice>>()),
-        services.GetRequiredService<ILogger<LibWebRTCRuntime>>()), video,
-    new GstAudioMedia(services.GetRequiredService<ILoggerFactory>()), new NativeVideoReceiver(),
-    services.GetRequiredService<ILoggerFactory>());
+// The media of the SDK: libwebrtc over the GStreamer loaded above, the voices played aloud only with --listen
+var hybrid = services.GetRequiredService<HybridSessions>();
 
-if (!transports.IsAvailable)
+try
+{
+    hybrid.LoadMedia();
+}
+catch (InvalidOperationException)
 {
     ProgramLog.LibWebRTCMissing(logger);
     return 1;
 }
+
 using var stop = new CancellationTokenSource();
 
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -137,7 +140,7 @@ Console.CancelKeyPress += (_, eventArgs) =>
 
 var stats = new LoadStats(services.GetRequiredService<ILogger<LoadStats>>());
 var bots = Enumerable.Range(0, options.Count)
-    .Select(index => new VoiceBot(index, options, ToneOf(index) ?? input, services, transports, stats, owner))
+    .Select(index => new VoiceBot(index, options, ToneOf(index) ?? input, services, hybrid, stats, owner))
     .ToList();
 
 // Equal tones drift in phase against each other and their sum swells and fades, so each bot gets

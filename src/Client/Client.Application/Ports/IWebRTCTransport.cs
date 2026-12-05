@@ -31,6 +31,21 @@ public interface IWebRTCTransport : IDisposable
     event Action<int, bool>? SpeakingChanged;
 
     /// <summary>
+    /// The sound of each voice we receive, on its own and before its playback volume, while
+    /// <see cref="SetAudioReceiving"/> asks for it. Raised on the audio thread of the transport, which plays
+    /// the voices: a handler must not block.
+    /// </summary>
+    event ReceivedAudioHandler? AudioReceived
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>Starts or stops <see cref="AudioReceived"/>.</summary>
+    /// <returns>False where the transport cannot hand the voices out.</returns>
+    bool SetAudioReceiving(bool isReceiving) => false;
+
+    /// <summary>
     /// Raised with true when we keep talking into our microphone while it is muted, and with false
     /// once we stop or it is turned on. Raised on a timer thread.
     /// </summary>

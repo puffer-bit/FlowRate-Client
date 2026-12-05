@@ -2,7 +2,8 @@
 
 The libraries of the [FlowRate](https://github.com/puffer-bit/FlowRate-Client) desktop client, without
 its interface, for other hosts such as bots. A host connects to a FlowRate server as a regular user:
-it logs in, joins voice sessions, talks and shares screens over libwebrtc, and reads and writes chats.
+it logs in, joins hybrid sessions (voice and video), talks, listens and shares screens over libwebrtc, and reads
+and writes chats.
 
 ## Packages
 
@@ -16,19 +17,22 @@ it logs in, joins voice sessions, talks and shares screens over libwebrtc, and r
 | `FlowRate.Client.WebSockets` | The WebSocket connection. |
 | `FlowRate.Client.Api` | The server API over the protocol. |
 | `FlowRate.Client.Hosting` | The entry point of a host: `AddFlowRateClient`, its state in memory or a folder, login with a saved device, certificate policy, staying online. |
+| `FlowRate.Client.Hybrid` | Hybrid sessions for a host: `AddFlowRateHybrid`, `JoinHybridSessionAsync`, a voice from PCM or a file, the voice of each participant, screens. See [Hybrid sessions](#hybrid-sessions). |
 | `FlowRate.Client.WebRTC` | WebRTC negotiation shared by the transports. |
 | `FlowRate.Client.LibWebRTC` | The libwebrtc transport, with the native library for linux-x64, win-x64 and osx-arm64. |
 | `FlowRate.Client.GStreamer` | Audio and video through GStreamer. |
 | `FlowRate.Client.Images` | Images through SkiaSharp: compressing and the reduced copy for sending, avatars. See [Images](#images). Not part of `FlowRate.Client`. |
 | `FlowRate.Client.GStreamer.Runtime.<rid>` | The GStreamer runtime of the client for linux-x64, win-x64 or osx-arm64, put next to the executable. Not part of `FlowRate.Client`. |
 
-A chat-only host needs `FlowRate.Client.Hosting` alone; anything with voice takes `FlowRate.Client`.
+A chat-only host needs `FlowRate.Client.Hosting` alone; anything with voice takes `FlowRate.Client`, or
+`FlowRate.Client.Hybrid` and the runtime of GStreamer.
 
 ## Requirements
 
 - .NET 10.
-- A GStreamer runtime for `FlowRate.Client.GStreamer`, registered with `GstNativeLibraryResolver.Register()`
-  before the first media call. Either the one the client ships: reference
+- A GStreamer runtime for `FlowRate.Client.GStreamer`. `AddFlowRateHybrid` registers and loads it at the first
+  join; a host that uses the media on its own calls `GstNativeLibraryResolver.Register()` before the first media
+  call. Either the one the client ships: reference
   `FlowRate.Client.GStreamer.Runtime.<rid>` for each RID the host runs on (its version is that of
   GStreamer, see its README). Or the GStreamer installed on the system, with
   `Register(useInstalledRuntime: true)`: the client ships 1.28, older versions are not tested.
@@ -231,6 +235,86 @@ if (avatar != null)
 SkiaSharp brings its native library. On Linux it needs fontconfig and FreeType, which the .NET runtime images lack:
 `apt-get install -y libfontconfig1 libfreetype6` in the image of the bot. Without the package a file goes as a
 file: `UploadFileAsync` and `NewChatMessage.Files`, shown for download rather than in the chat.
+
+## Hybrid sessions
+
+A hybrid session is what the client calls "Voice and video": people talk, show their screens and watch those of
+others. A host joins one as a participant like any other, through `FlowRate.Client.Hybrid`:
+
+```csharp
+services.AddFlowRateClient(options => options.StateDirectory = "/data")
+    .AddFlowRateHybrid();
+
+// ... connected as above
+await using var voice = await client.JoinHybridSessionAsync("Music");
+voice.Closed += closed => Console.Error.WriteLine($"Out of the session: {closed.Reason}");
+
+var pcm = new PcmAudioInput();
+await voice.StartVoiceAsync(pcm);
+
+var player = new AudioPlayer(pcm);
+await player.PlayAsync("https://radio.example.org/stream.ogg");
+```
+
+- **Joining.** `JoinHybridSessionAsync` takes the name of the session in any case, or its id;
+  `GetHybridSessionsAsync` lists them. It returns once the server let the bot in; the transport connects after,
+  and `WaitUntilReadyAsync` waits for it. A refusal throws `HybridSessionJoinException` with the `ErrorCode`:
+  `SessionFull`, `SFUUnavailable`, missing `JoinSessions`. A host without `FlowRateClient` joins over its own
+  `ICoordinatorSession` with the `HybridSessions` service.
+- **What it keeps.** The connection keeps what it was asked for: the voice, the mute, the screen and the screens
+  to watch. Asked before the transport is up, or while the host of a session with approval has not let the bot in
+  yet (`IsAdmitted`, `AdmissionChanged`), they wait for it. After a lost transport, a replaced SFU node or a
+  change of the media settings of the session, they come back on their own.
+- **The end.** `Closed` tells why the connection ended, once: `Kicked` (with who and why), `MovedOut` (into
+  `TargetSessionId`, which takes a new join), `Rejected`, `Deleted`, `Failed`, `ClientStopped`, or `Left` after
+  `LeaveAsync`. Disposing leaves the session.
+- **Events** come on any thread: `ParticipantJoined`, `ParticipantLeft` and `Participants`, `SpeakingChanged`,
+  `ScreenShareChanged`, `StateChanged` of the transport, `ErrorOccurred` for what failed by itself, such as a voice
+  that did not come back. A handler that throws is logged.
+- **Speakers.** The voices are mixed and dropped by default: a bot has no speakers.
+  `AddFlowRateHybrid(options => options.PlaysAudio = true)` plays them on the default output device.
+
+### The voice
+
+`StartVoiceAsync` takes any `AudioInput`, and replaces the voice sent before:
+
+- `PcmAudioInput`: sound the host writes itself, 16-bit at 48 kHz, mono or stereo interleaved (mixed down: the
+  voice is mono). It goes out in pieces of 10 ms paced by the clock; a gap goes out as silence. `WriteAsync` waits
+  while the buffer is full (200 ms by default), so a source faster than real time is held to it. `Drained` tells
+  when everything written went out. Text to speech, a synthesizer, ffmpeg piped in: anything that makes samples.
+- `AudioPlayer` of `FlowRate.Client.GStreamer` writes into one: a file or a stream, by path or URI (http, https),
+  whatever GStreamer decodes, once, decoded as it plays. `Pause`, `Resume`, `Stop`, `Volume`. A queue of tracks is a
+  loop of `PlayAsync`.
+- `ToneAudioInput`, `FileAudioInput` (prepared by `FileAudioSource.PrepareAsync`, played in a loop), and
+  `DeviceAudioInput` for a capture device.
+
+`HybridVoiceOptions` sets the volume, starts muted, and turns on the processing of the desktop client (noise
+suppression, gain, the voice gate) for a device, a file or a tone; it is off by default, and PCM is never
+processed. `SetMicrophoneMutedAsync` mutes and tells the others. Without the `Speak` permission in the session the
+voice goes muted, and is heard once it is granted.
+
+### Hearing
+
+```csharp
+voice.AudioReceived += (userId, samples, sampleRate, channels) => recorder.Write(userId, samples.ToArray());
+if (!voice.SetAudioReceiving(true))
+    Console.Error.WriteLine("This libwebrtc cannot hand the voices out");
+```
+
+`AudioReceived` brings the voice of each participant on its own, 10 ms at a time, as it arrives and before its
+playback volume: for recording, transcription or an assistant that listens. It is raised on the audio thread that
+mixes the voices for the playback: copy the samples and hand them to a queue, never block or write a file there,
+or every voice stutters. The sound of shown screens is left out. The others are not told that a bot hears them,
+as they are not told that a person does: say so in the name or the description of the bot.
+
+### Screens
+
+`StartScreenShareAsync(input, settings, sound)` shows a screen: `MonitorVideoInput`, `WindowVideoInput`, or
+`TestPatternVideoInput`, a moving picture drawn by the client. `SetScreenWatchAsync(userId, true)` watches the
+screen of one user, `WatchesAllScreens` every screen now and later; their pictures come through `VideoFrameReady`.
+
+What the connection does not cover, such as the camera or the volume of each participant, is on `Session`, the
+`HybridSession` underneath; what is started there is not brought back after a reconnect.
 
 ## Versions
 

@@ -1,0 +1,278 @@
+using System.Collections.Concurrent;
+using System.Reflection;
+using Client.Application.Coordinator;
+using Client.Application.Ports;
+using Client.Core.Coordinator;
+using Client.Core.Sessions.Hybrid;
+using Client.Core.Users;
+using Client.Hybrid;
+using Microsoft.Extensions.Logging.Abstractions;
+using Shared.Enums;
+using Shared.Enums.WebRTC;
+using Shared.Models.Media;
+using Xunit;
+using Stub = Client.Application.Tests.HybridSessionNodeWaitingTests.Stub;
+
+namespace Client.Application.Tests;
+
+public class HybridSessionConnectionTests
+{
+    private const int Self = 1;
+    private static readonly TimeSpan Soon = TimeSpan.FromSeconds(5);
+
+    private static readonly OutboundTrack VoiceTrack = new()
+    {
+        Id = "voice", UserId = Self, SSRC = 11, SourceType = MediaSourceType.Microphone,
+        MediaType = MediaType.Audio, MimeType = "audio/opus", PayloadType = 111, ClockRate = 48000, Channels = 2
+    };
+
+    /// <summary>A coordinator and a transport that answer as the server and libwebrtc would.</summary>
+    private sealed class Server
+    {
+        public ICoordinatorSession Coordinator { get; } = DispatchProxy.Create<ICoordinatorSession, Stub>();
+        public IWebRTCTransport Transport { get; } = DispatchProxy.Create<IWebRTCTransport, Stub>();
+        public IWebRTCTransportFactory Factory { get; } = DispatchProxy.Create<IWebRTCTransportFactory, Stub>();
+        public ConcurrentQueue<string> Requests { get; } = new();
+        public HybridSessionPeerState OwnState { get; set; } = HybridSessionPeerState.Connected;
+        public ErrorCode? JoinError { get; set; }
+
+        public HybridSessionModel Model { get; } = new()
+        {
+            Id = 7, Name = "room", Capacity = 10, SessionType = SessionType.Hybrid, EngineType = WebRTCEngine.Mediasoup
+        };
+
+        public Server()
+        {
+            var permissions = new CoordinatorPermissions(
+                [new RoleModel(1, "@everyone", null, 0, Permission.JoinSessions | Permission.Speak, true, 0)], [], Self);
+
+            CoordinatorStub.Call = (name, args) =>
+            {
+                Requests.Enqueue(name);
+                return name switch
+                {
+                    "GetCurrentUser" => new UserModel { Id = Self, CoordinatorInstanceId = "c", Username = "bot" },
+                    "get_Permissions" => permissions,
+                    "get_ConnectionStatus" => CoordinatorState.Connected,
+                    nameof(ICoordinatorSession.JoinHybridSession) => Task.FromResult(JoinError is { } error
+                        ? new RequestResult<TransportParameters?>(error)
+                        : new RequestResult<TransportParameters?>(new TransportParameters("127.0.0.1", 9,
+                            new DtlsParameters("auto", [new DtlsFingerprint("sha-256", "00:01")]),
+                            new IceParameters("u", "p", [])))),
+                    nameof(ICoordinatorSession.GetAllHybridSessionPeers) => Task.FromResult(
+                        new RequestResult<Dictionary<int, PeerModel>>(new Dictionary<int, PeerModel>
+                        {
+                            [Self] = new() { UserId = Self, State = OwnState },
+                            [2] = new() { UserId = 2, State = HybridSessionPeerState.Connected }
+                        })),
+                    nameof(ICoordinatorSession.StartVoiceShareInHybridSession) =>
+                        Task.FromResult(new RequestResult<OutboundTrack>(VoiceTrack)),
+                    nameof(ICoordinatorSession.StopVoiceShareInHybridSession)
+                        or nameof(ICoordinatorSession.SetMicrophoneMuteInHybridSession)
+                        or nameof(ICoordinatorSession.LeaveSession) => Task.FromResult(RequestResult.Success),
+                    _ => throw new NotSupportedException(name)
+                };
+            };
+
+            TransportStub.Call = (name, args) => name switch
+            {
+                nameof(IWebRTCTransport.Connect) or nameof(IWebRTCTransport.SetOutboundMuted)
+                    or nameof(IWebRTCTransport.SetAudioReceiving) => true,
+                nameof(IWebRTCTransport.StartOutboundsAsync) => Publish((PublishOutbounds)args![1]!),
+                "get_ConnectionState" => WebRTCConnectionState.Connected,
+                nameof(IWebRTCTransport.WaitUntilConnectedAsync) => Task.FromResult(true),
+                nameof(IWebRTCTransport.SetInboundVoiceMuted) or nameof(IWebRTCTransport.StopOutbound)
+                    or nameof(IWebRTCTransport.SetInboundVideoPause)
+                    or nameof(IWebRTCTransport.SetOutboundVolume) or nameof(IWebRTCTransport.SetVoiceGate)
+                    or nameof(IDisposable.Dispose) => null,
+                _ => throw new NotSupportedException(name)
+            };
+
+            ((Stub)(object)Factory).Call = (_, _) => Transport;
+        }
+
+        public Stub CoordinatorStub => (Stub)(object)Coordinator;
+        public Stub TransportStub => (Stub)(object)Transport;
+
+        public int Count(string request) => Requests.Count(item => item == request);
+
+        public async Task<HybridSessionConnection> JoinAsync()
+        {
+            var connection = new HybridSessionConnection(Coordinator, Model, Factory, false, NullLoggerFactory.Instance);
+            await connection.JoinAsync(TestContext.Current.CancellationToken);
+            return connection;
+        }
+
+        public void ConnectTransport() =>
+            TransportStub.RaiseEvent(nameof(IWebRTCTransport.ConnectionStateChanged), WebRTCConnectionState.Connected);
+
+        private static async Task<IReadOnlyList<OutboundTrack?>> Publish(PublishOutbounds publish) =>
+            await publish([new OutboundOffer { Mid = "0", SSRC = 11, Codecs = [] }]) ?? [null];
+    }
+
+    private static async Task Eventually(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow + Soon;
+
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < deadline, "The condition did not come true in time");
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task VoiceAskedBeforeTheTransport_StartsOnceItConnects()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+
+        Assert.True((await connection.StartVoiceAsync(new ToneAudioInput())).IsSuccess);
+        Assert.Equal(0, server.Count(nameof(ICoordinatorSession.StartVoiceShareInHybridSession)));
+
+        server.ConnectTransport();
+        await connection.WaitUntilReadyAsync(TestContext.Current.CancellationToken);
+        await Eventually(() => connection.IsVoiceStarted);
+
+        Assert.Equal(1, server.Count(nameof(ICoordinatorSession.StartVoiceShareInHybridSession)));
+        Assert.Equal([Self, 2], connection.Participants.Select(peer => peer.UserId).Order());
+    }
+
+    [Fact]
+    public async Task WaitingForTheHost_StartsNothing_UntilLetIn()
+    {
+        var server = new Server { OwnState = HybridSessionPeerState.WaitingForApprove };
+        await using var connection = await server.JoinAsync();
+        var admissions = new List<bool>();
+        connection.AdmissionChanged += admissions.Add;
+
+        await connection.StartVoiceAsync(new ToneAudioInput());
+        server.ConnectTransport();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.False(connection.IsAdmitted);
+        Assert.False(connection.IsReady);
+        Assert.Equal(0, server.Count(nameof(ICoordinatorSession.StartVoiceShareInHybridSession)));
+
+        server.CoordinatorStub.RaiseEvent(nameof(ICoordinatorSession.HybridSessionPeerStateChanged),
+            new PeerStateChangedEvent(server.Model.Id, Self, HybridSessionPeerState.Connected));
+        await Eventually(() => connection.IsVoiceStarted);
+
+        Assert.Equal([true], admissions);
+    }
+
+    [Fact]
+    public async Task MutedVoice_GoesOutMuted_AndUnmutesOnRequest()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+        server.ConnectTransport();
+
+        await connection.StartVoiceAsync(new ToneAudioInput(), new HybridVoiceOptions { IsMuted = true });
+        Assert.True(connection.IsVoiceStarted);
+        Assert.True(connection.IsMicrophoneMuted);
+
+        await connection.SetMicrophoneMutedAsync(false);
+        Assert.False(connection.IsMicrophoneMuted);
+    }
+
+    [Fact]
+    public async Task Kicked_EndsTheConnection_WithoutLeaving()
+    {
+        var server = new Server();
+        var connection = await server.JoinAsync();
+        var closed = new TaskCompletionSource<HybridSessionClosed>();
+        connection.Closed += value => closed.TrySetResult(value);
+
+        server.CoordinatorStub.RaiseEvent(nameof(ICoordinatorSession.HybridSessionPeerLeft),
+            new PeerKickedEvent(server.Model.Id, Self, 2, "spam"));
+
+        var reason = await closed.Task.WaitAsync(Soon, TestContext.Current.CancellationToken);
+        Assert.Equal(new HybridSessionClosed(HybridSessionCloseReason.Kicked, 2, "spam"), reason);
+        Assert.True(connection.IsClosed);
+
+        // The server took us out already, and disposing after the end does nothing more
+        await connection.DisposeAsync();
+        Assert.Equal(0, server.Count(nameof(ICoordinatorSession.LeaveSession)));
+    }
+
+    [Fact]
+    public async Task OtherUserLeaving_IsAParticipantLeft_NotTheEnd()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+        var left = new List<int>();
+        connection.ParticipantLeft += left.Add;
+
+        server.CoordinatorStub.RaiseEvent(nameof(ICoordinatorSession.HybridSessionPeerLeft),
+            new PeerKickedEvent(server.Model.Id, 2, Self, null));
+
+        Assert.Equal([2], left);
+        Assert.False(connection.IsClosed);
+        Assert.Equal([Self], connection.Participants.Select(peer => peer.UserId));
+    }
+
+    [Fact]
+    public async Task DeletedSession_EndsTheConnection()
+    {
+        var server = new Server();
+        var connection = await server.JoinAsync();
+        var closed = new TaskCompletionSource<HybridSessionClosed>();
+        connection.Closed += value => closed.TrySetResult(value);
+
+        server.CoordinatorStub.RaiseEvent(nameof(ICoordinatorSession.HybridSessionDeleted), server.Model.Id);
+
+        Assert.Equal(HybridSessionCloseReason.Deleted,
+            (await closed.Task.WaitAsync(Soon, TestContext.Current.CancellationToken)).Reason);
+    }
+
+    [Fact]
+    public async Task Leaving_TellsTheServer_AndEndsOnce()
+    {
+        var server = new Server();
+        var connection = await server.JoinAsync();
+        var closed = new List<HybridSessionClosed>();
+        connection.Closed += closed.Add;
+
+        await connection.LeaveAsync();
+        await connection.DisposeAsync();
+
+        Assert.Equal(1, server.Count(nameof(ICoordinatorSession.LeaveSession)));
+        Assert.Equal([new HybridSessionClosed(HybridSessionCloseReason.Left)], closed);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            connection.WaitUntilReadyAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task RefusedJoin_Throws_AndLeavesNoHandlerBehind()
+    {
+        var server = new Server { JoinError = ErrorCode.SessionFull };
+
+        var exception = await Assert.ThrowsAsync<HybridSessionJoinException>(server.JoinAsync);
+
+        Assert.Equal(ErrorCode.SessionFull, exception.Error);
+        Assert.Equal(0, server.Count(nameof(ICoordinatorSession.LeaveSession)));
+
+        // Nothing listens any more: an event of the session reaches no closed connection
+        server.CoordinatorStub.RaiseEvent(nameof(ICoordinatorSession.HybridSessionDeleted), server.Model.Id);
+    }
+
+    [Fact]
+    public async Task LostTransport_BringsTheVoiceBack_OnTheNewOne()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+        server.ConnectTransport();
+        await connection.StartVoiceAsync(new ToneAudioInput());
+        Assert.True(connection.IsVoiceStarted);
+
+        // A replaced node drops the producers: the session rejoins with a new transport, the voice starts on it
+        server.CoordinatorStub.Raise(nameof(ICoordinatorSession.HybridSessionNodeChanged),
+            new SessionNodeReplacedEvent(server.Model.Id));
+        await Eventually(() => server.Count(nameof(ICoordinatorSession.JoinHybridSession)) == 2);
+        server.ConnectTransport();
+
+        await Eventually(() => server.Count(nameof(ICoordinatorSession.StartVoiceShareInHybridSession)) == 2);
+        await Eventually(() => connection.IsVoiceStarted);
+    }
+}

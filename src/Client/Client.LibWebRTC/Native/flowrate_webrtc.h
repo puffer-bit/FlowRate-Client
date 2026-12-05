@@ -121,6 +121,16 @@ FR_API void fr_peer_set_volume(fr_peer* peer, const char* mid, double volume);
 /* Reads the statistics once; they come in callbacks.stats. */
 FR_API void fr_peer_request_stats(fr_peer* peer);
 
+/*
+ * The sound of each voice we receive, on its own and before its playback volume: 10 ms of 16-bit samples
+ * at a time, interleaved when there are two channels, with the mid of its section and the context of the
+ * peer. Comes on the audio thread of libwebrtc, the one that mixes the voices for the playback: the callback
+ * may not block, and the data is only valid during the call. Null stops it; no call comes once it returns.
+ */
+typedef void (*fr_voice_audio_callback)(void* context, const char* mid, const int16_t* samples, int frames,
+                                        int sample_rate, int channels);
+FR_API void fr_peer_set_voice_receiver(fr_peer* peer, fr_voice_audio_callback on_audio);
+
 /* Closes the connection; no callback comes once it returns. */
 FR_API void fr_peer_destroy(fr_peer* peer);
 

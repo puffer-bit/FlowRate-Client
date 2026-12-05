@@ -1,10 +1,10 @@
 libflowrate_webrtc.dylib, built by Build/mac/build.sh
-Date:      2026-12-04T16:17:17Z
+Date:      2026-12-05T23:33:05Z
 WebRTC:    webrtc-sdk/webrtc a545de45259b47dfac5f3635863e47cb601f1bb2
 Wrapper:   webrtc-sdk/libwebrtc libwebrtc.m150.7871.06
 Audio:     GStreamer capture/playback, external PCM ABI 1
 Patches:   custom_audio_source_m150 add_libwebrtc_build_target flowrate_keep_sps flowrate_target
-FlowRate:  6c79365d
+FlowRate:  32300ca1 (with uncommitted changes)
 macOS:     27.2.1, SDK 27.2
-SHA-256:   4230d5202d784971f1ceee81413ed30bfbb07ddfd3dbaf9eb1ead4403742a495
+SHA-256:   7751e32047148d03518ce24fca6fa7a814a853138c34e0296fb9601e6ba34dca
 GN args:  target_os="mac" target_cpu="arm64" is_debug=false is_component_build=false symbol_level=0 enable_stripping=true enable_iterator_debugging=false treat_warnings_as_errors=false use_custom_libcxx=true use_custom_libcxx_for_host=true use_clang_modules=false use_rtti=true rtc_include_tests=false rtc_build_tools=false rtc_build_examples=false rtc_enable_protobuf=false rtc_include_internal_audio_device=false libwebrtc_desktop_capture=false
