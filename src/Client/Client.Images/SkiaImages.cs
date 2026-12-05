@@ -85,7 +85,7 @@ internal static class SkiaImages
     }
 
     /// <summary>
-    /// Every frame of an animated image, each one whole and reduced as <see cref="Decode"/> would.
+    /// Every frame of an animated image, each one whole and reduced as <see cref="Decode(SKCodec, int)"/> would.
     /// The frames together are kept within a memory budget, so a long animation is reduced further.
     /// </summary>
     /// <returns>Null when the image is not animated, or too large to decode.</returns>

@@ -42,6 +42,11 @@
         <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
+    <!-- Shared.Core is built from the submodule: its commit is one of FlowRate-Shared -->
+    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Shared.Core'">
+        <RepositoryUrl>https://github.com/puffer-bit/FlowRate-Shared</RepositoryUrl>
+    </PropertyGroup>
+
     <!-- What nuget.org shows under the name of each package -->
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Shared.Core'">
         <Description>The FlowRate protocol shared by the server and the client: messages, models, permissions and validation.</Description>
