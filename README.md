@@ -246,11 +246,10 @@ The libraries published as the `FlowRate.*` NuGet packages stay under the MIT Li
 
 | Under the MIT License | Folder |
 |---|---|
-| `FlowRate.Client.Platform`, `.Core`, `.Application`, `.WebSockets`, `.Api`, `.WebRTC`, `.LibWebRTC`, `.GStreamer`, `FlowRate.Client` | `src/Client/Client.<name>` |
-| `FlowRate.Client.Database.Sqlite` | `src/Client/Database/Client.Database.Sqlite` |
+| `FlowRate.Client.Platform`, `.Core`, `.Application`, `.WebSockets`, `.Api`, `.Hosting`, `.WebRTC`, `.LibWebRTC`, `.GStreamer`, `FlowRate.Client` | `src/Client/Client.<name>` |
 | `FlowRate.Shared.Core`, the protocol | `src/Shared` (a separate repository) |
 
-Everything else, the application and its interface on every platform, is under the AGPL-3.0.
+Everything else, the application and its interface on every platform, its storage and its settings, is under the AGPL-3.0.
 
 Bundled libraries retain their own licenses and distribution requirements; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the notices shipped alongside release packages.
 

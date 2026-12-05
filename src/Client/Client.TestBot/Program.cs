@@ -1,4 +1,3 @@
-using Client.Application.Security;
 using Client.Hosting;
 using Client.Application.Coordinator.Users;
 using Client.GStreamer.Loader;
@@ -11,7 +10,6 @@ using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Events;
 using Client.Application.Ports;
-using Client.Database.Sqlite;
 using Client.TestBot.Accounts;
 
 BotOptions? options;
@@ -55,24 +53,14 @@ var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFo
     "FlowRate", "TestBot");
 
 // The same transient registrations the desktop client uses, so every bot gets its own connection. The accounts, the
-// keys of the devices and the trusted certificates go into the database of the bot: storage of its own, which
-// AddFlowRateClient takes in place of its files
+// keys of the devices and the trusted certificates go into the state folder of the bot, as for any bot
 var services = new ServiceCollection()
-    .AddSqliteDatabase(dataDirectory)
-    .AddSingleton<ISecretVault, DatabaseSecretVault>()
-    .AddFlowRateClient()
-    .AddSingleton(provider => new BotAccountStore(provider.GetRequiredService<ISecretsRepository>(), dataDirectory))
+    .AddFlowRateClient(client => client.StateDirectory = dataDirectory)
+    .AddSingleton(provider => new BotAccountStore(provider.GetRequiredService<ISecretVault>(), dataDirectory))
     .AddBotLogging(Log.Logger)
     .BuildServiceProvider();
 
 var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("Client.TestBot");
-
-var databaseState = await services.GetRequiredService<IDatabaseInitializer>().VerifyDatabaseAsync();
-if (databaseState != DatabaseState.NoError)
-{
-    ProgramLog.DatabaseFailed(logger, databaseState.ToString(), dataDirectory);
-    return 1;
-}
 
 await using var owner = options.BotAccounts || options.DeleteBots
     ? new BotOwner(options, services, services.GetRequiredService<BotAccountStore>(),

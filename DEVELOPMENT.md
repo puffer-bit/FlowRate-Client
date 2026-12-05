@@ -156,7 +156,8 @@ The code separates domain concepts and application use cases from persistence, n
 
 | Path under `src/` | Responsibility |
 |---|---|
-| `Client/Client.Core` | Domain models, settings models, and media primitives. |
+| `Client/Client.Core` | Domain models, media settings, and media primitives (SDK). |
+| `Client/Client.Core.App` | Interface settings and themes, emoji, composer editing, push payloads. |
 | `Client/Client.Application` | Coordinator/session logic and the service ports a host implements (SDK). |
 | `Client/Client.Application.App` | The application side of it: settings, sounds, links, updates, push, account backup, chat cache. |
 | `Client/Client.Infrastructure` | SQLite repositories and migrations, local cache, and release-note retrieval. |

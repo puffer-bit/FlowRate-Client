@@ -18,11 +18,12 @@ Project paths in this table are relative to `src/`.
 | Layer | Projects | Responsibility |
 |---|---|---|
 | Protocol | `Shared/Shared.Core` | Messages, shared models, permissions, and validation used by the client and server. |
-| Domain | `Client/Client.Core` | Domain models, settings, and media primitives. |
+| Domain | `Client/Client.Core` | Domain models, media settings, and media primitives. |
+| Domain (apps) | `Client/Client.Core.App` | Interface settings and themes, emoji, composer editing, push payloads. Same namespaces as `Client.Core`; not a package. |
 | Application | `Client/Client.Application` | Coordinator and session workflows, and the service interfaces a host implements in `Ports/`. |
-| Application (apps) | `Client/Client.Application.App` | What only the apps need: settings, sounds, links, updates, push, account backup, chat cache, `AddApplication` and the ports only the apps implement. Same namespaces as `Client.Application`; not a package. |
+| Application (apps) | `Client/Client.Application.App` | What only the apps need: settings, sounds, links, updates, push, account backup, chat cache, `AddApplication`, the ports only the apps implement and the repositories of the database. Same namespaces as `Client.Application`; not a package. |
 | Network | `Client/Client.Api`, `Client/Client.WebSockets`, `Client/Client.WebRTC` | Server API, WebSocket messaging, and shared WebRTC negotiation support. |
-| Persistence | `Client/Database/Client.Database.Sqlite` | SQLite storage, repositories, encryption, and migrations. |
+| Persistence | `Client/Database/Client.Database.Sqlite` | SQLite storage of the apps, repositories, encryption, and migrations; not a package, hosts keep their own state. |
 | Infrastructure | `Client/Client.Infrastructure` | Media cache, release-note retrieval, and storage composition. |
 | Media | `Client/Client.GStreamer`, `Client/Client.LibWebRTC`, `Client/Client.OpenAL` | Media pipelines, the libwebrtc transport, native integration, and interface sounds. |
 | Presentation | `Client/Client.Avalonia.ViewModels`, `Client/Client.Avalonia.Controls`, `Client/Client.Avalonia.Styles`, `Client/Client.Avalonia.Assets`, `Client/Client.Avalonia.Localization`, `Client/Client.Avalonia.Video` | Shared presentation logic, controls, themes, resources, translations, and video rendering. |

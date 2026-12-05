@@ -12,8 +12,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\..\Shared\Shared.Core\Shared.Core.csproj" />
-      <ProjectReference Include="..\..\Client.Application\Client.Application.csproj" />
-      <ProjectReference Include="..\..\Client.Core\Client.Core.csproj" />
+      <ProjectReference Include="..\..\Client.Application.App\Client.Application.App.csproj" />
     </ItemGroup>
 
     <ItemGroup>

@@ -19,7 +19,6 @@
                                        Or '$(MSBuildProjectName)' == 'Client.WebRTC'
                                        Or '$(MSBuildProjectName)' == 'Client.LibWebRTC'
                                        Or '$(MSBuildProjectName)' == 'Client.GStreamer'
-                                       Or '$(MSBuildProjectName)' == 'Client.Database.Sqlite'
                                        Or '$(MSBuildProjectName)' == 'Client.Package'">true</IsFlowRatePackage>
         <IsPackable>false</IsPackable>
     </PropertyGroup>

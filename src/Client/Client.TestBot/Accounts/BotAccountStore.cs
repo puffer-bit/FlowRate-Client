@@ -7,10 +7,10 @@ namespace Client.TestBot.Accounts;
 internal sealed record SavedDevice(Guid DeviceId, string KeyName, int UserId);
 
 /// <summary>
-/// The accounts of the bots, in the table of secrets of the SQLite database of the test bot: the recovery phrases of
+/// The accounts of the bots, among the secrets of the state folder of the test bot: the recovery phrases of
 /// registered accounts and the devices of bot accounts. Plain text on purpose, these are throwaway test accounts.
 /// </summary>
-internal sealed class BotAccountStore(ISecretsRepository secrets, string directory)
+internal sealed class BotAccountStore(ISecretVault secrets, string directory)
 {
     private const string PhrasePrefix = "testbot-phrase-";
     private const string DevicePrefix = "testbot-device-";

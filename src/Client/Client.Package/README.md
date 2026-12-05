@@ -19,7 +19,6 @@ it logs in, joins voice sessions, talks and shares screens over libwebrtc, and r
 | `FlowRate.Client.WebRTC` | WebRTC negotiation shared by the transports. |
 | `FlowRate.Client.LibWebRTC` | The libwebrtc transport, with the native library for linux-x64, win-x64 and osx-arm64. |
 | `FlowRate.Client.GStreamer` | Audio and video through GStreamer. |
-| `FlowRate.Client.Database.Sqlite` | The storage of the desktop client: settings, identity secrets, trusted certificates, chat cache, in one SQLite file, optionally encrypted. A host does not need it. Not part of `FlowRate.Client`. |
 | `FlowRate.Client.GStreamer.Runtime.<rid>` | The GStreamer runtime of the client for linux-x64, win-x64 or osx-arm64, put next to the executable. Not part of `FlowRate.Client`. |
 
 A chat-only host needs `FlowRate.Client.Hosting` alone; anything with voice takes `FlowRate.Client`.
@@ -93,8 +92,8 @@ services.AddSingleton<ISecretVault, MyDatabaseVault>()
     .AddFlowRateClient(options => options.DeviceName = "Music bot");
 ```
 
-`FlowRate.Client.Database.Sqlite` is the storage of the desktop client, settings and chat cache included; a host
-does not need it.
+The data of the bot itself, such as a moderation log, is its own to keep: the packages store nothing but the device
+and the trusted certificates.
 
 ## Chat and moderation
 
