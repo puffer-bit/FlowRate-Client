@@ -75,14 +75,18 @@ public class CoordinatorSessionModerationTests
     }
 
     [Fact]
-    public async Task SetUserStateAndDeleteUser_GoToTheServer()
+    public async Task FreezeAndDeleteUser_GoToTheServer()
     {
         await _session.Connect("server", 1, null, new RegisterLoginPlan());
+        var until = DateTimeOffset.UtcNow.AddHours(1);
 
-        Assert.True((await _session.SetUserState(7, UserState.Suspended)).IsSuccess);
+        Assert.True((await _session.SetUserFrozen(7, true, until)).IsSuccess);
+        Assert.True((await _session.SetUserFrozen(7, false)).IsSuccess);
         Assert.True((await _session.DeleteUser(8)).IsSuccess);
 
-        Assert.Equal([(7, (UserState?)UserState.Suspended), (8, null)], _gateway.ModerationRequests);
+        Assert.Equal([(7, (UserState?)UserState.Suspended), (7, UserState.Normal), (8, null)],
+            _gateway.ModerationRequests);
+        Assert.Equal([until, null], _gateway.FreezeEnds);
     }
 
     [Fact]

@@ -56,6 +56,16 @@
                             </DataTemplate>
                         </ContentControl.ContentTemplate>
                     </ContentControl>
+                    <ContentControl IsVisible="{Binding HasFreezeForm}" Content="{Binding FreezeForm}">
+                        <ContentControl.ContentTemplate>
+                            <DataTemplate x:DataType="dialogVm:FreezeFormVM">
+                                <StackPanel Spacing="8" MinWidth="220">
+                                    <TextBlock Text="{l:Text ban.duration}"/>
+                                    <ComboBox ItemsSource="{Binding Durations}" SelectedIndex="{Binding DurationIndex}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
                     <CheckBox IsVisible="{Binding HasCheckBox}"
                               IsChecked="{Binding IsChecked}"
                               Content="{Binding CheckBoxText}"/>

@@ -32,6 +32,10 @@ public class MessageBoxVM : ReactiveObject
     public BanFormVM? BanForm { get; }
     public bool HasBanForm => BanForm != null;
 
+    /// <summary>How long a freeze lasts, asked under the text.</summary>
+    public FreezeFormVM? FreezeForm { get; init; }
+    public bool HasFreezeForm => FreezeForm != null;
+
     public string? Detail { get; init; }
     public bool HasDetail => Detail != null;
     public string? CopyText { get; init; }

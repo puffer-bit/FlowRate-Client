@@ -435,8 +435,13 @@ public interface ICoordinatorSession : IDisposable
     /// <summary>
     /// Bans, freezes or reinstates another user. On success <see cref="UserUpdated"/> is raised with the new state.
     /// </summary>
-    /// <summary>Freezes (<see cref="UserState.Suspended"/>) or reinstates (<see cref="UserState.Normal"/>) a user.</summary>
-    Task<RequestResult> SetUserState(int userId, UserState state);
+    /// <summary>
+    /// Freezes a user (<see cref="UserState.Suspended"/>) or reinstates them: a frozen user can read, but not write,
+    /// join voice or change anything. A freeze lasts until reinstated, or until <paramref name="until"/>, a time in
+    /// the future, when the server reinstates the user itself (<see cref="UserModel.FrozenUntil"/>). On success
+    /// <see cref="UserUpdated"/> is raised with the new state.
+    /// </summary>
+    Task<RequestResult> SetUserFrozen(int userId, bool isFrozen, DateTimeOffset? until = null);
 
     Task<RequestResult> BanUser(int userId, BanKind kind, string? reason = null, DateTimeOffset? expiresAt = null, string? address = null);
 

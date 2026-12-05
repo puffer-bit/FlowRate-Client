@@ -54,6 +54,7 @@ public class FakeGateway : DispatchProxy
 
     /// <summary>The users banned, frozen, reinstated or deleted, with the state asked; null for a deletion.</summary>
     public List<(int UserId, UserState? State)> ModerationRequests { get; } = [];
+    public List<DateTimeOffset?> FreezeEnds { get; } = [];
     public List<Shared.Models.DataTransferObjects.BanDTO> Bans { get; } = [];
     public List<Guid> RevokedBans { get; } = [];
 
@@ -342,8 +343,9 @@ public class FakeGateway : DispatchProxy
             case nameof(ICoordinatorGateway.SetGroupAvatar):
                 GroupAvatarRequests.Add(((int)args![0]!, (string?)args[1]));
                 return AvatarError is { } groupAvatarError ? Fail<object>(groupAvatarError) : Task.CompletedTask;
-            case nameof(ICoordinatorGateway.SetUserState):
-                ModerationRequests.Add(((int)args![0]!, (UserState)args[1]!));
+            case nameof(ICoordinatorGateway.SetUserFrozen):
+                ModerationRequests.Add(((int)args![0]!, (bool)args[1]! ? UserState.Suspended : UserState.Normal));
+                FreezeEnds.Add((DateTimeOffset?)args[2]);
                 return Task.FromResult(new UserModel { Id = (int)args[0]!, CoordinatorInstanceId = CoordinatorId, Username = "bob" });
             case nameof(ICoordinatorGateway.GetBans):
                 return Task.FromResult<IReadOnlyList<Shared.Models.DataTransferObjects.BanDTO>>(Bans.ToList());
