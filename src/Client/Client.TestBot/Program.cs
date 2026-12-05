@@ -4,6 +4,7 @@ using Client.GStreamer.Loader;
 using Client.GStreamer.Audio;
 using Client.GStreamer.Video;
 using Client.LibWebRTC.Native;
+using Client.Platform;
 using Client.TestBot;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -57,7 +58,8 @@ var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFo
 // The same transient registrations the desktop client uses, so every bot gets its own connection. The accounts and
 // the keys of the devices go into the database of the bot, never into the keyring
 var services = new ServiceCollection()
-    .AddApi(ClientInfo.ForThisMachine())
+    .AddApi(new ClientInfo(Environment.MachineName, DevicePlatform.Name, BotVersion(),
+        DevicePlatform.OsVersion, DevicePlatform.Architecture))
     .AddSqliteDatabase(dataDirectory)
     .AddSingleton<ISecretVault>(provider => new DatabaseSecretVault(provider.GetRequiredService<ISecretsRepository>()))
     .AddSingleton<IDeviceKeyStore, VaultDeviceKeyStore>()
@@ -199,3 +201,9 @@ async Task RunBotAsync(VoiceBot bot, TimeSpan delay, CancellationToken cancellat
         exitCode = 1;
     }
 }
+
+// The version of the bot itself, as the server shows it in the list of sessions
+static string BotVersion() =>
+    System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version is { } version
+        ? $"{version.Major}.{version.Minor}.{version.Build}"
+        : "0.0.0";
