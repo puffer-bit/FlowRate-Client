@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Client.Avalonia.Localization;
 using Client.Core.Coordinator;
 using Client.Core.Users;
 using ReactiveUI;
@@ -30,6 +31,11 @@ public sealed class ServerUserRowVM(UserModel user, IReadOnlyList<RoleModel> rol
     /// <summary>What the bans made for the user are, for users who may ban; null when there are none.</summary>
     public string? BanDetails { get; } = banDetails;
     public bool IsFrozen => User.State == UserState.Suspended;
+
+    /// <summary>Frozen, and until when when the freeze ends by itself.</summary>
+    public string FrozenDetails => User.FrozenUntil is { } until
+        ? Strings.Format("serverSettings.users.frozenUntil", ("time", until.ToLocalTime().ToString("g")))
+        : Strings.Get("serverSettings.users.frozen");
 
     /// <summary>Highest first, without the everyone role.</summary>
     public IReadOnlyList<RoleModel> Roles { get; } = roles;

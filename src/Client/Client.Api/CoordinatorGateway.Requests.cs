@@ -191,8 +191,8 @@ internal partial class CoordinatorGateway
     public async Task RevokeBan(Guid banId) =>
         await SendRequestAsync<CoordinatorRevokeBanResponse>(new CoordinatorRevokeBanRequest(banId));
 
-    public async Task<UserModel> SetUserState(int userId, UserState state) =>
-        (await SendRequestAsync<CoordinatorSetUserStateResponse>(new CoordinatorSetUserStateRequest(userId, state))).User.ToModel();
+    public async Task<UserModel> SetUserFrozen(int userId, bool isFrozen, DateTimeOffset? until = null) =>
+        (await SendRequestAsync<CoordinatorFreezeResponse>(new CoordinatorFreezeRequest(userId, isFrozen, until))).User.ToModel();
 
     public async Task<UserModel> BanUser(int userId, BanKind kind, string? reason = null, DateTimeOffset? expiresAt = null,
         string? address = null) =>

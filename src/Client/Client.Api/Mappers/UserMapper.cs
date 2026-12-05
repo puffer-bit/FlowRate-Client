@@ -24,6 +24,7 @@ internal static class UserMapper
             Prefix = dto.Prefix,
             AvatarUrl = dto.AvatarUrl,
             State = dto.State,
+            FrozenUntil = dto.FrozenUntil,
             Status = dto.Status,
             Device = dto.Device is { } device
                 ? new UserDeviceModel(device.Platform, device.OsVersion, device.Architecture, device.AppVersion)

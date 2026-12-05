@@ -158,9 +158,9 @@ public interface ICoordinatorGateway : IDisposable
     /// <summary>Sets how long this device has gone without input.</summary>
     Task SetIdleLevel(IdleLevel level);
 
-    /// <summary>Bans, freezes or reinstates another user.</summary>
-    /// <returns>The user as the server has them now, when the state was set.</returns>
-    Task<UserModel> SetUserState(int userId, UserState state);
+    /// <summary>Freezes another user, until reinstated or until <paramref name="until"/>, or reinstates them.</summary>
+    /// <returns>The user as the server has them now.</returns>
+    Task<UserModel> SetUserFrozen(int userId, bool isFrozen, DateTimeOffset? until = null);
     Task<UserModel> BanUser(int userId, BanKind kind, string? reason = null, DateTimeOffset? expiresAt = null, string? address = null);
     Task<System.Collections.Generic.IReadOnlyList<Shared.Models.DataTransferObjects.BanDTO>> GetBans();
     Task RevokeBan(Guid banId);
