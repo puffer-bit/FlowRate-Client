@@ -13,6 +13,7 @@
          the bot shows what a bot built on the packages can do -->
     <ItemGroup>
         <ProjectReference Include="..\Client.Api\Client.Api.csproj" />
+        <ProjectReference Include="..\Client.Hosting\Client.Hosting.csproj" />
         <ProjectReference Include="..\Client.Application\Client.Application.csproj" />
         <ProjectReference Include="..\Database\Client.Database.Sqlite\Client.Database.Sqlite.csproj" />
         <ProjectReference Include="..\Client.GStreamer\Client.GStreamer.csproj" />

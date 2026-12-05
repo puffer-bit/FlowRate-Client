@@ -59,21 +59,3 @@ internal sealed class BotAccountStore(ISecretsRepository secrets, string directo
 
     public Task ForgetDeviceAsync(string profileId) => secrets.DeleteAsync(DevicePrefix + profileId);
 }
-
-/// <summary>
-/// The secrets of the test bot in its database only: a keyring would ask for every one of a thousand bots, and
-/// would keep their keys after the database is gone.
-/// </summary>
-internal sealed class DatabaseSecretVault(ISecretsRepository secrets) : ISecretVault
-{
-    public bool IsProtected => false;
-
-    public Task SaveAsync(string name, string value, CancellationToken cancellationToken = default) =>
-        secrets.SaveAsync(name, value);
-
-    public Task<string?> LoadAsync(string name, CancellationToken cancellationToken = default) =>
-        secrets.LoadAsync(name);
-
-    public Task DeleteAsync(string name, CancellationToken cancellationToken = default) =>
-        secrets.DeleteAsync(name);
-}

@@ -1,0 +1,48 @@
+using Client.Application.Coordinator;
+using Client.Application.Ports;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Client.Hosting;
+
+/// <summary>Makes a <see cref="FlowRateClient"/> per account and server; registered by <c>AddFlowRateClient</c>.</summary>
+public sealed class FlowRateClientFactory
+{
+    private readonly IServiceProvider _services;
+    private readonly SavedDevices _devices;
+    private readonly ILoggerFactory _loggers;
+    private readonly Lazy<Task> _database;
+
+    internal FlowRateClientFactory(IServiceProvider services, SavedDevices devices, ILoggerFactory loggers)
+    {
+        _services = services;
+        _devices = devices;
+        _loggers = loggers;
+        _database = new Lazy<Task>(VerifyDatabaseAsync);
+    }
+
+    /// <summary>
+    /// A client for the server, not connected yet; each has a connection of its own. The storage is checked on the
+    /// first call.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The storage of the host cannot be used.</exception>
+    public async Task<FlowRateClient> CreateAsync(FlowRateServer server)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        await _database.Value;
+
+        var session = ActivatorUtilities.CreateInstance<CoordinatorSession>(_services);
+        return new FlowRateClient(server, session, _devices, _loggers.CreateLogger<FlowRateClient>());
+    }
+
+    private async Task VerifyDatabaseAsync()
+    {
+        // Storage of its own may need no check
+        if (_services.GetService<IDatabaseInitializer>() is not { } database)
+            return;
+
+        var state = await database.VerifyDatabaseAsync();
+        if (state != DatabaseState.NoError)
+            throw new InvalidOperationException($"The storage of the host cannot be used: {state}");
+    }
+}
