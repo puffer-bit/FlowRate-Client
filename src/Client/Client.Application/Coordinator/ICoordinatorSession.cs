@@ -99,17 +99,33 @@ public interface ICoordinatorSession : IDisposable
     event Action<PeerAfkChangedEvent>? HybridSessionPeerAfkChanged;
     event Action<PeerPokedEvent>? HybridSessionPeerPoked;
     
+    /// <summary>
+    /// A message was sent to a chat the current user sees, by anyone, the current user included
+    /// (<see cref="ChatMessageModel.IsMine"/>): the chat id and the message. Comes for every chat the user may see,
+    /// open or not. Raised on the socket thread.
+    /// </summary>
     event Action<int, ChatMessageModel>? TextMessageAdded;
-    event Action<int, ChatMessageModel>? TextMessageEdited;
-    event Action<int, int, long>? TextMessageDeleted;
 
     /// <summary>
-    /// The read position of the user moved in a chat, here or on another device of the user.
+    /// A message changed: its text, its reactions, its pin or its link preview. The chat id and the message as it is
+    /// now. Raised on the socket thread.
     /// </summary>
+    event Action<int, ChatMessageModel>? TextMessageEdited;
+
+    /// <summary>
+    /// A message was deleted, by its author or a moderator: the chat id, the message id and the revision of the chat
+    /// the deletion made. Raised on the socket thread.
+    /// </summary>
+    event Action<int, int, long>? TextMessageDeleted;
+
     /// <summary>Active authors and their original expiry times, including chats not opened yet.</summary>
     IReadOnlyDictionary<int, DateTimeOffset> GetChatTypingUsers(int chatId);
 
     event Action<int, int, bool>? ChatUserTyping;
+
+    /// <summary>
+    /// The read position of the user moved in a chat, here or on another device of the user.
+    /// </summary>
     event Action<ChatReadState>? ChatReadStateChanged;
     /// <summary>Another member of a direct chat or a group read further. Raised on the socket thread.</summary>
     event Action<ChatPeerRead>? ChatPeerRead;
@@ -359,7 +375,8 @@ public interface ICoordinatorSession : IDisposable
     Task<RequestResult> LeaveSession(int sessionId);
 
     /// <summary>
-    /// Removes another user from the hybrid session. Kicking ourselves is refused without asking the server.
+    /// Removes another user from the hybrid session. Kicking ourselves is refused without asking the server. Needs
+    /// <see cref="Permission.KickMembers"/> in the session and a role above every role of the user.
     /// </summary>
     Task<RequestResult> KickFromHybridSession(int sessionId, int userId);
 
@@ -433,25 +450,46 @@ public interface ICoordinatorSession : IDisposable
     Task<RequestResult> ChangeUsername(int userId, string username);
 
     /// <summary>
-    /// Bans, freezes or reinstates another user. On success <see cref="UserUpdated"/> is raised with the new state.
-    /// </summary>
-    /// <summary>
     /// Freezes a user (<see cref="UserState.Suspended"/>) or reinstates them: a frozen user can read, but not write,
     /// join voice or change anything. A freeze lasts until reinstated, or until <paramref name="until"/>, a time in
     /// the future, when the server reinstates the user itself (<see cref="UserModel.FrozenUntil"/>). On success
-    /// <see cref="UserUpdated"/> is raised with the new state.
+    /// <see cref="UserUpdated"/> is raised with the new state. Needs <see cref="Permission.BanMembers"/> and a role
+    /// above every role of the user.
     /// </summary>
     Task<RequestResult> SetUserFrozen(int userId, bool isFrozen, DateTimeOffset? until = null);
 
+    /// <summary>
+    /// Bans a user: they are disconnected and cannot log in until the ban ends. Needs
+    /// <see cref="Permission.BanMembers"/> and a role above every role of the user. On success
+    /// <see cref="UserUpdated"/> is raised with the new state.
+    /// </summary>
+    /// <param name="kind"><see cref="BanKind.Account"/> bans the account; <see cref="BanKind.Ip"/> bans an address,
+    /// with every account connecting from it. <see cref="BanKind.Hardware"/> is refused.</param>
+    /// <param name="reason">What the user is told when they try to log in.</param>
+    /// <param name="expiresAt">When the ban ends on its own; null bans for good.</param>
+    /// <param name="address">For <see cref="BanKind.Ip"/>: the address to ban; null bans the last address the user
+    /// connected from.</param>
     Task<RequestResult> BanUser(int userId, BanKind kind, string? reason = null, DateTimeOffset? expiresAt = null, string? address = null);
 
     /// <summary>Lifts every ban made for the user, by account and by IP.</summary>
     Task<RequestResult> UnbanUser(int userId);
 
-    /// <summary>Deletes another user. On success <see cref="UserDeleted"/> is raised.</summary>
+    /// <summary>The bans of the coordinator. Needs <see cref="Permission.BanMembers"/>.</summary>
     Task<RequestResult<System.Collections.Generic.IReadOnlyList<Shared.Models.DataTransferObjects.BanDTO>>> GetBans();
+
+    /// <summary>Lifts one ban, by its <see cref="Shared.Models.DataTransferObjects.BanDTO"/> id.</summary>
     Task<RequestResult> RevokeBan(Guid banId);
+
+    /// <summary>
+    /// Why the current user was banned, at login or while connected, when the server said why: the session is then
+    /// <see cref="CoordinatorState.Denied"/>. Null otherwise, and again on the next connect.
+    /// </summary>
     string? BanReason => null;
+
+    /// <summary>
+    /// Deletes another user and closes their connections. Needs <see cref="Permission.BanMembers"/> and a role
+    /// above every role of the user. On success <see cref="UserDeleted"/> is raised.
+    /// </summary>
     Task<RequestResult> DeleteUser(int userId);
 
     /// <summary>The bots of the server, for users who may manage them.</summary>
@@ -535,6 +573,12 @@ public interface ICoordinatorSession : IDisposable
     /// <inheritdoc cref="Client.Application.Ports.ICoordinatorGateway.DownloadChatFileRange"/>
     Task<MediaTransferResult> DownloadChatFileRange(int fileId, long offset, long length, Stream destination,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes a message. One's own needs <see cref="Permission.SendMessages"/>; another user's needs
+    /// <see cref="Permission.ManageMessages"/> in the chat and, in a server channel, a role above every role of the
+    /// author. On success <see cref="TextMessageDeleted"/> is raised.
+    /// </summary>
     Task<RequestResult> DeleteChatMessage(int chatId, int messageId);
 
     /// <summary>
@@ -546,12 +590,13 @@ public interface ICoordinatorSession : IDisposable
     /// <inheritdoc cref="Client.Application.Ports.ICoordinatorGateway.RequestLinkPreview"/>
     Task<RequestResult<ChatLinkPreview?>> RequestLinkPreview(int chatId, string url);
 
-    /// <summary>Sets the current user's reaction; updates arrive through TextMessageEdited.</summary>
+    /// <summary>The pinned messages of a chat, newest first.</summary>
     Task<RequestResult<ChatHistoryPage>> RequestChatPinnedMessages(int chatId);
     Task<RequestResult<ChatHistoryWindow>> RequestChatHistoryWindow(int chatId, int messageId,
         Shared.Models.Requests.SessionActions.ChatSession.ChatHistoryDirection direction, int take);
     Task<RequestResult> SetMessagePinned(int chatId, int messageId, bool pinned);
 
+    /// <summary>Sets the current user's reaction; updates arrive through <see cref="TextMessageEdited"/>.</summary>
     Task<RequestResult> SetMessageReaction(int chatId, int messageId, string emoji, bool isAdded);
 
     /// <summary>

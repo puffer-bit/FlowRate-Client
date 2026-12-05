@@ -96,7 +96,50 @@ services.AddSingleton<ISecretVault, MyDatabaseVault>()
 `FlowRate.Client.Database.Sqlite` is the storage of the desktop client, settings and chat cache included; a host
 does not need it.
 
+## Chat and moderation
+
+Everything goes through `client.Session`. A request answers a `RequestResult`: `IsSuccess`, or `Error` with
+the `ErrorCode` the server refused it with. A refusal as a whole (`IsRejected`: missing permissions, too many
+requests, a frozen account) also raises `Session.RequestRejected`, so a bot may log those in one place.
+
+```csharp
+var session = client.Session;
+var me = session.GetCurrentUser().Id;
+
+session.TextMessageAdded += (chatId, message) => _ = CheckAsync(chatId, message);
+
+async Task CheckAsync(int chatId, ChatMessageModel message)
+{
+    if (message.SenderUserId == me || message.TextContent?.Text is not { } text || !IsSpam(text))
+        return;
+
+    var deleted = await session.DeleteChatMessage(chatId, message.Id);
+    if (!deleted.IsSuccess)
+        Console.Error.WriteLine($"Not deleted: {deleted.Error}");
+
+    // Read-only for ten minutes; the server lifts the freeze itself
+    await session.SetUserFrozen(message.SenderUserId, true, DateTimeOffset.UtcNow.AddMinutes(10));
+}
+```
+
+- **Messages.** `TextMessageAdded` comes for every chat the bot may see, open or not, its own messages included
+  (`ChatMessageModel.IsMine`); `TextMessageEdited` for a changed text, reaction or pin; `TextMessageDeleted` for a
+  deletion. The events are raised on the socket thread: a handler that awaits a request starts it and returns, as
+  above. Older messages: `RequestChatHistoryPage`. Writing: `SendChatMessage`, a `NewChatMessage`
+  with `TextContent = ChatTextContent.FromUserInput(text)`.
+- **Moderation.** `DeleteChatMessage` deletes a message; `SetUserFrozen(userId, true, until)` makes a user
+  read-only, until `until` or until `SetUserFrozen(userId, false)`; `BanUser(userId, BanKind.Account, reason,
+  expiresAt)` disconnects the user and keeps them out, for good when `expiresAt` is null, and `BanKind.Ip` bans
+  their address instead; `UnbanUser` and `RevokeBan` lift bans, `GetBans` lists them; `KickFromHybridSession`
+  takes a user out of a voice session. Users: `GetUser`, `GetAllUsers`, `UserUpdated`
+  (`UserModel.State`, `UserModel.FrozenUntil`).
+- **Permissions.** A bot may do what its roles allow, as anyone: give it a role in the control panel or the
+  client. Deleting others' messages takes `ManageMessages`; freezing, banning and deleting users take
+  `BanMembers`; kicking from voice takes `KickMembers`. Against a user, and against the author of a message in a
+  server channel, the role of the bot must also rank above every role of theirs: put it high, below the owner's.
+  `Session.Permissions` and `PermissionsChanged` tell the bot what it may do now.
+
 ## Versions
 
 The packages share one version, separate from the version of the desktop client. While the protocol
-is 3, the versions are 0.x and a minor version may change the API.
+is 4, the versions are 0.x and a minor version may change the API.
