@@ -89,7 +89,7 @@ The repository also has `src/Scripts/bash/test.sh` and `src/Scripts/powershell/t
 | Tool | Purpose |
 |---|---|
 | [Client.TestBot](src/Client/Client.TestBot/README.md) | Join a real server with headless users; send test tones or files, exercise chat and screen sharing, and collect load statistics. |
-| `Client.Audio.SmokeChecks` | Run media integration checks that require the relevant native runtimes. |
+| `Client.Media.SmokeChecks` | Run media integration checks that require the relevant native runtimes. |
 | [Video preview lab](src/Client/Client.Avalonia.Video.Preview/README.md) | Inspect Linux PipeWire capture and the production video renderer without a network session. |
 | `Client.IconGenerator` | Repository tooling for application icons. |
 

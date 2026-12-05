@@ -114,4 +114,4 @@ interface. The managed loader rejects an older binary before it initializes any 
 Sessions then fail to start their transport. `windows/verify.ps1` deliberately rejects an older DLL,
 so a Windows publish cannot ship a library the client would refuse.
 
-Run the headless `Client.Audio.SmokeChecks` executable after building; see `../README.md`.
+Run the headless `Client.Media.SmokeChecks` executable after building; see `../README.md`.

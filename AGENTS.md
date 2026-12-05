@@ -97,7 +97,7 @@ Consult the relevant design and runtime documentation before changing media beha
 - Keep automated tests independent of desktop media runtimes and Android services unless a check explicitly targets those integrations.
 - Use regression tests for meaningful changes to protocol handling, persistence, application state, and localization behavior.
 - UI, audio, capture, rendering, and native interoperability changes also require checks on the affected platforms. Unit tests alone do not establish device or driver compatibility.
-- [Client.TestBot](src/Client/Client.TestBot/README.md), `Client.Audio.SmokeChecks`, and the [video preview lab](src/Client/Client.Avalonia.Video.Preview/README.md) provide specialized integration checks.
+- [Client.TestBot](src/Client/Client.TestBot/README.md), `Client.Media.SmokeChecks`, and the [video preview lab](src/Client/Client.Avalonia.Video.Preview/README.md) provide specialized integration checks.
 - Report what was verified and any remaining validation limits accurately.
 
 ## Distribution

@@ -37,7 +37,7 @@ Build the updated runtime using the scripts in `../Build` before distributing ca
 Run the raw/MJPEG bridge and native mode selection checks without opening a camera:
 
 ```bash
-dotnet run --project src/Client/Client.Audio.SmokeChecks -- --camera
+dotnet run --project src/Client/Client.Media.SmokeChecks -- --camera
 ```
 
 Application tests exercise state, failure rollback, automatic viewing, and independent codec

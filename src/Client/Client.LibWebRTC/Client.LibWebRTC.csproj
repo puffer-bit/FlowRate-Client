@@ -19,7 +19,7 @@
 
     <ItemGroup>
       <InternalsVisibleTo Include="Client.Application.Tests" />
-      <InternalsVisibleTo Include="Client.Audio.SmokeChecks" />
+      <InternalsVisibleTo Include="Client.Media.SmokeChecks" />
     </ItemGroup>
 
     <!-- The package carries the committed libwebrtc of every platform as runtimes/<rid>/native, which a

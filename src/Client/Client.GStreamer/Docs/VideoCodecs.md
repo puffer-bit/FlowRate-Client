@@ -32,7 +32,7 @@ Run the native ownership, queue overflow/recovery, requested keyframes, software
 and decoding, and GStreamer RTP round-trip checks with:
 
 ```powershell
-dotnet run --project src/Client/Client.Audio.SmokeChecks -- --video-buffers
+dotnet run --project src/Client/Client.Media.SmokeChecks -- --video-buffers
 ```
 
 ## Choosing by the registry
@@ -74,7 +74,7 @@ encoding on Mesa. The temporary encoder's own VA context identifies its driver; 
 and Intel VA quality defaults are unchanged. See the
 [Mesa quality handler](https://gitlab.freedesktop.org/mesa/mesa/-/blob/main/src/gallium/frontends/va/encode.c).
 
-Run the Linux VA-API AV1 check with `dotnet run --project src/Client/Client.Audio.SmokeChecks -- --video-av1`.
+Run the Linux VA-API AV1 check with `dotnet run --project src/Client/Client.Media.SmokeChecks -- --video-av1`.
 It verifies that individual keyframes and delta frames decode without future input, then reports
 encoder/decoder throughput and queue depth for paced 1080p/144 input using DMA-BUF output.
 The measured rate depends on the device, driver and concurrent GPU load; it is not a 144 fps guarantee.
@@ -139,7 +139,7 @@ preference is preserved, so it remains available after removing the override.
 Run parameter discovery, software encoder override application and decoder property checks with:
 
 ```bash
-dotnet run --project src/Client/Client.Audio.SmokeChecks -- --video-codec-settings
+dotnet run --project src/Client/Client.Media.SmokeChecks -- --video-codec-settings
 ```
 
 ## Tuning
