@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.JavaScript;
+using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Client.Application.Ports;
@@ -51,12 +53,23 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
 
     // Only what the module needs of a section: the browser sends the microphone and nothing else, so the
     // sources of the desktop never get here
-    private static string SendsJson(IReadOnlyList<SendSection> sends) =>
-        JsonSerializer.Serialize(sends.Select(send => new Dictionary<string, string?>
+    private static string SendsJson(IReadOnlyList<SendSection> sends)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer))
         {
-            ["mid"] = send.Mid,
-            ["kind"] = send.Kind
-        }).ToList());
+            writer.WriteStartArray();
+            foreach (var send in sends)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("mid", send.Mid);
+                writer.WriteString("kind", send.Kind);
+                writer.WriteEndObject();
+            }
+            writer.WriteEndArray();
+        }
+        return Encoding.UTF8.GetString(buffer.ToArray());
+    }
 
     public void SetMicrophoneEnabled(bool isEnabled) => Run(() => SetMicrophoneEnabledJs(_peer, isEnabled));
 

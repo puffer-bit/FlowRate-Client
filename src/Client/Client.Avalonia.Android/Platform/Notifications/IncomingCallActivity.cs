@@ -55,8 +55,12 @@ public sealed class IncomingCallActivity : Activity
             Window?.AddFlags(WindowManagerFlags.ShowWhenLocked | WindowManagerFlags.TurnScreenOn);
         }
         Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
-        Window?.SetStatusBarColor(Background);
-        Window?.SetNavigationBarColor(Background);
+        // From Android 15 the window is drawn under the bars, and their colors are ignored
+        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+        {
+            Window?.SetStatusBarColor(Background);
+            Window?.SetNavigationBarColor(Background);
+        }
 
         // The interface may not have run in this process
         Strings.SetLanguage(CultureInfo.CurrentUICulture.Name);
@@ -226,7 +230,7 @@ public sealed class IncomingCallActivity : Activity
     private static ShapeDrawable Circle(Color color)
     {
         var circle = new ShapeDrawable(new global::Android.Graphics.Drawables.Shapes.OvalShape());
-        circle.Paint.Color = color;
+        circle.Paint!.Color = color;
         return circle;
     }
 

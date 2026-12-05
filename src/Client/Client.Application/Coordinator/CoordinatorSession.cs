@@ -28,6 +28,8 @@ public partial class CoordinatorSession : ICoordinatorSession
                 lock (_callLock) _chatCalls.Clear();
             }
             StateChanged?.Invoke(value);
+            if (value == CoordinatorState.Connected)
+                OnConnectedForCatchUp();
 
             // A measurement taken on a connection that is gone says nothing about the next one
             if (value != CoordinatorState.Connected)

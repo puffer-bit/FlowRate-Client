@@ -7,7 +7,7 @@ using Client.Application.Ports;
 using Microsoft.Extensions.Logging;
 using SkiaSharp;
 
-namespace Client.Services;
+namespace Client.Images;
 
 /// <summary>
 /// Compresses images and takes their metadata out before they are sent, with SkiaSharp. An opaque image

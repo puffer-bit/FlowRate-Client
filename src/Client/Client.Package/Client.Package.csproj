@@ -21,6 +21,7 @@
         <ProjectReference Include="..\Client.Application\Client.Application.csproj" />
         <ProjectReference Include="..\Client.WebSockets\Client.WebSockets.csproj" />
         <ProjectReference Include="..\Client.Api\Client.Api.csproj" />
+        <ProjectReference Include="..\Client.Hosting\Client.Hosting.csproj" />
         <ProjectReference Include="..\Client.WebRTC\Client.WebRTC.csproj" />
         <ProjectReference Include="..\Client.LibWebRTC\Client.LibWebRTC.csproj" />
         <ProjectReference Include="..\Client.GStreamer\Client.GStreamer.csproj" />

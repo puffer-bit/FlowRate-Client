@@ -7,10 +7,10 @@ namespace Client.TestBot.Accounts;
 internal sealed record SavedDevice(Guid DeviceId, string KeyName, int UserId);
 
 /// <summary>
-/// The accounts of the bots, in the table of secrets of the SQLite database of the test bot: the recovery phrases of
+/// The accounts of the bots, among the secrets of the state folder of the test bot: the recovery phrases of
 /// registered accounts and the devices of bot accounts. Plain text on purpose, these are throwaway test accounts.
 /// </summary>
-internal sealed class BotAccountStore(ISecretsRepository secrets, string directory)
+internal sealed class BotAccountStore(ISecretVault secrets, string directory)
 {
     private const string PhrasePrefix = "testbot-phrase-";
     private const string DevicePrefix = "testbot-device-";
@@ -58,22 +58,4 @@ internal sealed class BotAccountStore(ISecretsRepository secrets, string directo
             $"{device.DeviceId:D}\n{device.KeyName}\n{device.UserId.ToString(CultureInfo.InvariantCulture)}");
 
     public Task ForgetDeviceAsync(string profileId) => secrets.DeleteAsync(DevicePrefix + profileId);
-}
-
-/// <summary>
-/// The secrets of the test bot in its database only: a keyring would ask for every one of a thousand bots, and
-/// would keep their keys after the database is gone.
-/// </summary>
-internal sealed class DatabaseSecretVault(ISecretsRepository secrets) : ISecretVault
-{
-    public bool IsProtected => false;
-
-    public Task SaveAsync(string name, string value, CancellationToken cancellationToken = default) =>
-        secrets.SaveAsync(name, value);
-
-    public Task<string?> LoadAsync(string name, CancellationToken cancellationToken = default) =>
-        secrets.LoadAsync(name);
-
-    public Task DeleteAsync(string name, CancellationToken cancellationToken = default) =>
-        secrets.DeleteAsync(name);
 }

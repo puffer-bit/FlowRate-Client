@@ -1,20 +1,15 @@
-using Client.Api;
+using Client.Hosting;
 using Client.Application.Coordinator.Users;
 using Client.GStreamer.Loader;
 using Client.GStreamer.Audio;
 using Client.GStreamer.Video;
 using Client.LibWebRTC.Native;
-using Client.Platform;
 using Client.TestBot;
-using Client.Tools.AppInfo;
-using Client.Tools.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Events;
 using Client.Application.Ports;
-using Client.Application.Security;
-using Client.Database.Sqlite;
 using Client.TestBot.Accounts;
 
 BotOptions? options;
@@ -52,34 +47,20 @@ if (options.GpuFramesFailAfter is { } failAfter)
             Client.Core.Media.VideoSurfaceKinds.CudaGl | Client.Core.Media.VideoSurfaceKinds.D3D11Shared |
             Client.Core.Media.VideoSurfaceKinds.YuvMemory));
 
-Log.Logger = ClientLogging.CreateSerilogLogger(new LoggingOptions
-{
-    MinimumLevel = options.Verbose ? LogEventLevel.Verbose : LogEventLevel.Information
-});
+Log.Logger = BotLogging.Create(options.Verbose ? LogEventLevel.Verbose : LogEventLevel.Information);
 
 var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
     "FlowRate", "TestBot");
 
-// The same transient registrations the desktop client uses, so every bot gets its own connection. The accounts and
-// the keys of the devices go into the database of the bot, never into the keyring
+// The same transient registrations the desktop client uses, so every bot gets its own connection. The accounts, the
+// keys of the devices and the trusted certificates go into the state folder of the bot, as for any bot
 var services = new ServiceCollection()
-    .AddApi(new ClientInfo(DeviceInformation.Name, DevicePlatform.Name, AppInformation.GetClientVersion(),
-        DevicePlatform.OsVersion, DevicePlatform.Architecture))
-    .AddSqliteDatabase(dataDirectory)
-    .AddSingleton<ISecretVault>(provider => new DatabaseSecretVault(provider.GetRequiredService<ISecretsRepository>()))
-    .AddSingleton<IDeviceKeyStore, VaultDeviceKeyStore>()
-    .AddSingleton(provider => new BotAccountStore(provider.GetRequiredService<ISecretsRepository>(), dataDirectory))
-    .AddClientLogging(Log.Logger)
+    .AddFlowRateClient(client => client.StateDirectory = dataDirectory)
+    .AddSingleton(provider => new BotAccountStore(provider.GetRequiredService<ISecretVault>(), dataDirectory))
+    .AddBotLogging(Log.Logger)
     .BuildServiceProvider();
 
 var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("Client.TestBot");
-
-var databaseState = await services.GetRequiredService<IDatabaseInitializer>().VerifyDatabaseAsync();
-if (databaseState != DatabaseState.NoError)
-{
-    ProgramLog.DatabaseFailed(logger, databaseState.ToString(), dataDirectory);
-    return 1;
-}
 
 await using var owner = options.BotAccounts || options.DeleteBots
     ? new BotOwner(options, services, services.GetRequiredService<BotAccountStore>(),

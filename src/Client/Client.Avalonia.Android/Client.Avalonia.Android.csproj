@@ -40,6 +40,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Client.Api\Client.Api.csproj" />
         <ProjectReference Include="..\Client.Application\Client.Application.csproj" />
+        <ProjectReference Include="..\Client.Application.App\Client.Application.App.csproj" />
         <ProjectReference Include="..\Client.Avalonia.Assets\Client.Avalonia.Assets.csproj" />
         <ProjectReference Include="..\Client.Avalonia.Controls\Client.Avalonia.Controls.csproj" />
         <ProjectReference Include="..\Client.Avalonia.Localization\Client.Avalonia.Localization.csproj" />
@@ -61,6 +62,12 @@
         <AndroidMavenLibrary Include="io.github.webrtc-sdk:android" Version="144.7559.15" Bind="false" />
         <AndroidJavaSource Include="Platform\Media\WebRTC\*.java" Bind="true" />
     </ItemGroup>
+
+    <PropertyGroup>
+        <!-- The anonymous classes of our Java implement libwebrtc interfaces, which stay unbound on purpose: the
+             binding leaves them out, and C# never needs them -->
+        <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);BG8605;BG8606</MSBuildWarningsAsMessages>
+    </PropertyGroup>
 
     <ItemGroup>
         <GoogleServicesJson Include="google-services.json" />

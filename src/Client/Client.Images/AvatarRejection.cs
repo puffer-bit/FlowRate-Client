@@ -1,6 +1,6 @@
 using Shared.Validation;
 
-namespace Client.Services;
+namespace Client.Images;
 
 /// <summary>Why a picked file cannot be an avatar.</summary>
 public enum AvatarRejection

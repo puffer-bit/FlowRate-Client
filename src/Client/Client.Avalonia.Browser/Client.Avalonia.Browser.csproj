@@ -12,6 +12,9 @@
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
         <!-- SQLite3 Multiple Ciphers is a static library for WebAssembly, linked into dotnet.native.wasm -->
         <WasmBuildNative>true</WasmBuildNative>
+        <!-- The provider declares sqlite3_config and sqlite3_db_config, which take varargs WebAssembly cannot call.
+             Microsoft.Data.Sqlite never calls them -->
+        <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);WASM0001</MSBuildWarningsAsMessages>
         <!-- Without AOT the code runs in the IL interpreter of the browser runtime: dialogs and lists
              stutter. A Release publish compiles it to WebAssembly (several minutes); Debug stays fast to build -->
         <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
@@ -40,6 +43,7 @@
         <ProjectReference Include="..\..\Shared\Shared.Core\Shared.Core.csproj" />
         <ProjectReference Include="..\Client.Api\Client.Api.csproj" />
         <ProjectReference Include="..\Client.Application\Client.Application.csproj" />
+        <ProjectReference Include="..\Client.Application.App\Client.Application.App.csproj" />
         <ProjectReference Include="..\Client.Avalonia.Assets\Client.Avalonia.Assets.csproj" />
         <ProjectReference Include="..\Client.Avalonia.Controls\Client.Avalonia.Controls.csproj" />
         <ProjectReference Include="..\Client.Avalonia.Localization\Client.Avalonia.Localization.csproj" />

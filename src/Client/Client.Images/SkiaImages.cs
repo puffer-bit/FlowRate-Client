@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using SkiaSharp;
 
-namespace Client.Services;
+namespace Client.Images;
 
 /// <summary>
 /// Decoding of user images with SkiaSharp: reduced to the size they are shown at and turned the
@@ -85,7 +85,7 @@ internal static class SkiaImages
     }
 
     /// <summary>
-    /// Every frame of an animated image, each one whole and reduced as <see cref="Decode"/> would.
+    /// Every frame of an animated image, each one whole and reduced as <see cref="Decode(SKCodec, int)"/> would.
     /// The frames together are kept within a memory budget, so a long animation is reduced further.
     /// </summary>
     /// <returns>Null when the image is not animated, or too large to decode.</returns>

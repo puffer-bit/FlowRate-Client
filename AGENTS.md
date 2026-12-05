@@ -18,10 +18,12 @@ Project paths in this table are relative to `src/`.
 | Layer | Projects | Responsibility |
 |---|---|---|
 | Protocol | `Shared/Shared.Core` | Messages, shared models, permissions, and validation used by the client and server. |
-| Domain | `Client/Client.Core` | Domain models, settings, and media primitives. |
-| Application | `Client/Client.Application` | Coordinator and session workflows, application state, and service interfaces in `Ports/`. |
+| Domain | `Client/Client.Core` | Domain models, media settings, and media primitives. |
+| Domain (apps) | `Client/Client.Core.App` | Interface settings and themes, emoji, composer editing, push payloads. Same namespaces as `Client.Core`; not a package. |
+| Application | `Client/Client.Application` | Coordinator and session workflows, and the service interfaces a host implements in `Ports/`. |
+| Application (apps) | `Client/Client.Application.App` | What only the apps need: settings, sounds, links, updates, push, account backup, chat cache, `AddApplication`, the ports only the apps implement and the repositories of the database. Same namespaces as `Client.Application`; not a package. |
 | Network | `Client/Client.Api`, `Client/Client.WebSockets`, `Client/Client.WebRTC` | Server API, WebSocket messaging, and shared WebRTC negotiation support. |
-| Persistence | `Client/Database/Client.Database.Sqlite` | SQLite storage, repositories, encryption, and migrations. |
+| Persistence | `Client/Database/Client.Database.Sqlite` | SQLite storage of the apps, repositories, encryption, and migrations; not a package, hosts keep their own state. |
 | Infrastructure | `Client/Client.Infrastructure` | Media cache, release-note retrieval, and storage composition. |
 | Media | `Client/Client.GStreamer`, `Client/Client.LibWebRTC`, `Client/Client.OpenAL` | Media pipelines, the libwebrtc transport, native integration, and interface sounds. |
 | Presentation | `Client/Client.Avalonia.ViewModels`, `Client/Client.Avalonia.Controls`, `Client/Client.Avalonia.Styles`, `Client/Client.Avalonia.Assets`, `Client/Client.Avalonia.Localization`, `Client/Client.Avalonia.Video` | Shared presentation logic, controls, themes, resources, translations, and video rendering. |
@@ -32,7 +34,7 @@ Project paths in this table are relative to `src/`.
 
 - Keep domain and application logic independent of platform UI and concrete infrastructure implementations.
 - Implement external services through the existing application ports and register adapters through the established dependency injection patterns.
-- `Client.Core`, `Client.Application`, `Client.Api`, `Client.WebSockets`, `Client.WebRTC`, `Client.LibWebRTC`, `Client.GStreamer` and `Client.Platform` are libraries other hosts (bots) build on: they must not reference `Client.Tools`, Serilog, or desktop paths and launch options. The host passes what they need: `ClientInfo` to `AddApi`, the data folder to `AddApplication`, `GStreamerSettings`, and adapters such as `IMediaPerfRecords`.
+- `Client.Core`, `Client.Application`, `Client.Api`, `Client.WebSockets`, `Client.Hosting`, `Client.WebRTC`, `Client.LibWebRTC`, `Client.GStreamer`, `Client.Images` and `Client.Platform` are libraries other hosts (bots) build on: they must not reference `Client.Tools`, Serilog, or desktop paths and launch options. The host passes what they need: `ClientInfo` to `AddApi`, `GStreamerSettings`, and adapters such as `IMediaPerfRecords`.
 - Share presentation behavior where practical; keep operating-system integrations in the appropriate host or platform adapter.
 - Treat `src/Shared` as a separately versioned protocol dependency. Preserve client/server compatibility when changing protocol usage.
 
@@ -97,7 +99,7 @@ Consult the relevant design and runtime documentation before changing media beha
 - Keep automated tests independent of desktop media runtimes and Android services unless a check explicitly targets those integrations.
 - Use regression tests for meaningful changes to protocol handling, persistence, application state, and localization behavior.
 - UI, audio, capture, rendering, and native interoperability changes also require checks on the affected platforms. Unit tests alone do not establish device or driver compatibility.
-- [Client.TestBot](src/Client/Client.TestBot/README.md), `Client.Audio.SmokeChecks`, and the [video preview lab](src/Client/Client.Avalonia.Video.Preview/README.md) provide specialized integration checks.
+- [Client.TestBot](src/Client/Client.TestBot/README.md), `Client.Media.SmokeChecks`, and the [video preview lab](src/Client/Client.Avalonia.Video.Preview/README.md) provide specialized integration checks.
 - Report what was verified and any remaining validation limits accurately.
 
 ## Distribution

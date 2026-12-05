@@ -94,7 +94,7 @@ The native negotiation regression check replaces disabled and enabled tracks on 
 transport, verifies the actual answers, and verifies compatible sections do not grow indefinitely:
 
 ```bash
-dotnet run --project src/Client/Client.Audio.SmokeChecks -- --video-negotiation
+dotnet run --project src/Client/Client.Media.SmokeChecks -- --video-negotiation
 ```
 
 This section selection fix is managed code and applies on both desktop platforms without a native
@@ -140,7 +140,7 @@ Also repeat with AGC and echo cancellation disabled: sharing must preserve these
 The native source advertises H.264, VP8 and AV1 in both directions. AV1 is single-layer passthrough:
 GStreamer provides the encoded OBU stream and libwebrtc packetizes it. Rebuild the Windows and Linux
 prebuilt libraries after this change; older binaries advertise only H.264 and VP8. Check AV1 receive
-negotiation with `Client.Audio.SmokeChecks --video-negotiation` and encoding, requested keyframes,
+negotiation with `Client.Media.SmokeChecks --video-negotiation` and encoding, requested keyframes,
 decoding and GStreamer RTP round trips with `--video-buffers`. Android viewing uses the codecs its
 Java libwebrtc decoder factory and device expose; Android does not originate screen shares.
 
@@ -213,7 +213,7 @@ network -> libwebrtc / NetEq / PLC -> decode and mix, including track volumes ->
 With the bundled GStreamer runtime and a matching native prebuilt, run:
 
 ```bash
-dotnet run --project src/Client/Client.Audio.SmokeChecks/Client.Audio.SmokeChecks.csproj
+dotnet run --project src/Client/Client.Media.SmokeChecks/Client.Media.SmokeChecks.csproj
 ```
 
 This uses synthetic capture and a clocked fakesink, without opening the microphone or speakers.
