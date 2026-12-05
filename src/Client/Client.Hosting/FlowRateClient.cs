@@ -45,7 +45,10 @@ public sealed partial class FlowRateClient : IAsyncDisposable
 
     /// <summary>
     /// The client stopped trying to connect, in a state only its owner can fix: the account was banned or its device
-    /// ended, the certificate is refused by the policy, one side needs an update. Raised on any thread.
+    /// ended, the certificate is refused by the policy, one side needs an update; or the server was turned off
+    /// (<see cref="CoordinatorState.Disconnected"/>, after <see cref="ICoordinatorSession.ServerRestart"/>), and
+    /// whether to wait for it is up to the host. Not raised after <see cref="DisconnectAsync"/> or
+    /// <see cref="LogoutAsync"/>. Raised on any thread.
     /// </summary>
     public event Action<CoordinatorState>? Stopped;
 
@@ -141,7 +144,9 @@ public sealed partial class FlowRateClient : IAsyncDisposable
 
             try
             {
-                await Session.Connect(Server.Host, Server.Port, Server.Password, login, coordinatorId);
+                // A connect under way is not waited out once the host stops: disposing the client closes it
+                await Session.Connect(Server.Host, Server.Port, Server.Password, login, coordinatorId)
+                    .WaitAsync(cancellationToken);
                 state = Session.ConnectionStatus;
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
@@ -212,7 +217,9 @@ public sealed partial class FlowRateClient : IAsyncDisposable
             return;
         }
 
-        if (IsFinal(state) && state is not (CoordinatorState.Disconnected or CoordinatorState.Canceled))
+        // Disconnected without DisconnectAsync: the server was turned off, or ended the device. The session does not
+        // reconnect then; the host decides whether to wait for the server, with a new client, or to exit
+        if (IsFinal(state) && state is not CoordinatorState.Canceled)
         {
             _isOnline = false;
             Stop(state);
@@ -254,6 +261,13 @@ public sealed partial class FlowRateClient : IAsyncDisposable
     {
         LogDeviceEndedByServer(reason?.ToString() ?? "unknown");
         _ = _devices.ForgetAsync(Server.ProfileKey);
+
+        // Told as what it is, not as the disconnect that follows
+        if (_isOnline)
+        {
+            _isOnline = false;
+            Stop(CoordinatorState.DeviceEnded);
+        }
     }
 
     private void Stop(CoordinatorState state)

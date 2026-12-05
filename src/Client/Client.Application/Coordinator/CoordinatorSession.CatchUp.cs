@@ -187,15 +187,18 @@ public partial class CoordinatorSession
 
         if (message.IsDeleted)
         {
-            TextMessageDeleted?.Invoke(chatId, message.Id, message.Revision);
+            RaiseEach(TextMessageDeleted, nameof(TextMessageDeleted),
+                handler => handler(chatId, message.Id, message.Revision));
             return;
         }
 
         message.IsMine = message.SenderUserId == GetCurrentUser().Id;
         if (isNew)
-            TextMessageAdded?.Invoke(chatId, message);
+            RaiseEach(TextMessageAdded, nameof(TextMessageAdded),
+                handler => handler(chatId, message));
         else
-            TextMessageEdited?.Invoke(chatId, message);
+            RaiseEach(TextMessageEdited, nameof(TextMessageEdited),
+                handler => handler(chatId, message));
     }
 
     [LoggerMessage(LogLevel.Warning, "[{Coordinator}] Catching up on the chats after a reconnect failed")]

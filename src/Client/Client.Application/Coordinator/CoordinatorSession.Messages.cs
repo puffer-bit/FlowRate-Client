@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Client.Core.Coordinator;
 using Shared.Enums;
 
@@ -6,7 +7,23 @@ namespace Client.Application.Coordinator;
 
 public partial class CoordinatorSession
 {
+    /// <summary>
+    /// An event of the server. A handler that throws, of the host or of the session, takes neither the connection
+    /// down nor the other handlers of a message event: the exception is logged and the next event goes on.
+    /// </summary>
     private void ProcessEvent(CoordinatorEvent coordinatorEvent)
+    {
+        try
+        {
+            ApplyEvent(coordinatorEvent);
+        }
+        catch (Exception exception)
+        {
+            LogEventHandlerFailed(exception, LogName, coordinatorEvent.GetType().Name);
+        }
+    }
+
+    private void ApplyEvent(CoordinatorEvent coordinatorEvent)
     {
         switch (coordinatorEvent)
         {
@@ -102,19 +119,22 @@ public partial class CoordinatorSession
                 messageAdded.Message.IsMine = messageAdded.Message.SenderUserId == GetCurrentUser().Id;
                 _chatTyping.Update(messageAdded.ChatId, messageAdded.Message.SenderUserId, false);
                 NoteChatChange(messageAdded.ChatId, messageAdded.Message.Id, messageAdded.Message.Revision);
-                TextMessageAdded?.Invoke(messageAdded.ChatId, messageAdded.Message);
+                RaiseEach(TextMessageAdded, nameof(TextMessageAdded),
+                    handler => handler(messageAdded.ChatId, messageAdded.Message));
                 break;
 
             case ChatMessageEditedEvent messageEdited:
                 messageEdited.Message.IsMine = messageEdited.Message.SenderUserId == GetCurrentUser().Id;
                 // Reaction updates use this event too and must not stop the author's typing activity.
                 NoteChatChange(messageEdited.ChatId, messageEdited.Message.Id, messageEdited.Message.Revision);
-                TextMessageEdited?.Invoke(messageEdited.ChatId, messageEdited.Message);
+                RaiseEach(TextMessageEdited, nameof(TextMessageEdited),
+                    handler => handler(messageEdited.ChatId, messageEdited.Message));
                 break;
 
             case ChatMessageDeletedEvent messageDeleted:
                 NoteChatChange(messageDeleted.ChatId, messageDeleted.MessageId, messageDeleted.Revision);
-                TextMessageDeleted?.Invoke(messageDeleted.ChatId, messageDeleted.MessageId, messageDeleted.Revision);
+                RaiseEach(TextMessageDeleted, nameof(TextMessageDeleted),
+                    handler => handler(messageDeleted.ChatId, messageDeleted.MessageId, messageDeleted.Revision));
                 break;
 
             case ChatUserTypingEvent typing:
@@ -173,4 +193,26 @@ public partial class CoordinatorSession
 
         HybridSessionUpdated?.Invoke(peerEvent);
     }
+
+    /// <summary>Each handler of a message event on its own: one that throws is logged, the rest still get it.</summary>
+    private void RaiseEach<THandler>(THandler? handlers, string name, Action<THandler> raise) where THandler : Delegate
+    {
+        if (handlers == null)
+            return;
+
+        foreach (var handler in handlers.GetInvocationList())
+        {
+            try
+            {
+                raise((THandler)handler);
+            }
+            catch (Exception exception)
+            {
+                LogEventHandlerFailed(exception, LogName, name);
+            }
+        }
+    }
+
+    [LoggerMessage(LogLevel.Error, "[{Coordinator}] A handler of {Event} threw; the connection stays")]
+    private partial void LogEventHandlerFailed(Exception exception, string coordinator, string @event);
 }

@@ -70,8 +70,12 @@ if (state != CoordinatorState.Connected)
   one and refuses a different one later, `Pinned(fingerprint)` trusts only the fingerprint the server logs at
   start, `SystemOnly` trusts none.
 - **Staying online.** A server that does not answer is tried again with growing pauses, at the first connect
-  too. A lost connection comes back on its own. `Stopped` tells when the client gives up, in a state only
-  its owner can fix: a ban, an ended device, a refused certificate, a protocol one side must update to.
+  too. A lost connection comes back on its own, and so does a server restarting or updating. `Stopped` tells
+  when the client gives up, in a state only its owner can fix: a ban, an ended device, a refused certificate, a
+  protocol one side must update to; or `Disconnected`, the server was turned off. What then is up to the bot:
+  exit and let the container restart it, or wait and connect a new client from the factory, as the saved device
+  needs no login. `Session.ServerRestart` warns of a restart or shutdown beforehand. `Stopped` is not raised
+  after `DisconnectAsync` or `LogoutAsync`; cancelling `ConnectAsync` returns at once.
 
 ## State
 
@@ -125,7 +129,8 @@ async Task CheckAsync(int chatId, ChatMessageModel message)
 - **Messages.** `TextMessageAdded` comes for every chat the bot may see, open or not, its own messages included
   (`ChatMessageModel.IsMine`); `TextMessageEdited` for a changed text, reaction or pin; `TextMessageDeleted` for a
   deletion. The events are raised on the socket thread: a handler that awaits a request starts it and returns, as
-  above. Older messages: `RequestChatHistoryPage`. Writing: `SendChatMessage`, a `NewChatMessage`
+  above. A handler that throws is logged and leaves the connection and the other handlers be; an exception after
+  the first `await` of a started task is the bot's to catch and log, the SDK never sees it. Older messages: `RequestChatHistoryPage`. Writing: `SendChatMessage`, a `NewChatMessage`
   with `TextContent = ChatTextContent.FromUserInput(text)`.
 - **While away.** After a reconnect the same events bring what changed while the connection was away: messages
   sent, edited and deleted in the meantime, so nothing slips past the bot. What was there before the first login
