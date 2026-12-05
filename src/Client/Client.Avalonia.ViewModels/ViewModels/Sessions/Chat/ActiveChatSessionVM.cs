@@ -473,6 +473,7 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
             IsReactionAllowed = !_model.IsReadOnly && !_model.IsArchived,
             IsPinAllowed = !_model.IsArchived,
             CanPinInDirectChat = _model.Kind == ChatKind.Direct,
+            IsServerChannel = _model.Kind == ChatKind.ServerChannel,
             SetPinned = async pinned =>
                 (await _coordinatorSession.SetMessagePinned(model.ChatId, model.Id, pinned)).IsSuccess,
             SetReaction = async (emoji, added) =>

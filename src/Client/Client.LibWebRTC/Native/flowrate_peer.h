@@ -1,5 +1,5 @@
-// A peer connection to the SFU, behind an fr_peer: it answers the offers of the SFU, sends the
-// microphone and the sources of the rounds, and plays the voices it receives.
+// A peer connection to the SFU, behind an fr_peer: it answers the offers of the SFU, offers what it starts
+// to send, sends the microphone and the sources of the rounds, and plays the voices it receives.
 
 #ifndef FLOWRATE_PEER_H
 #define FLOWRATE_PEER_H
@@ -25,6 +25,12 @@ class Peer : public libwebrtc::RTCPeerConnectionObserver {
 
   // See fr_peer_negotiate
   void Negotiate(const char* offer, const fr_send_section* sends, int send_count);
+
+  // See fr_peer_offer
+  void Offer(const fr_send_section* sends, int send_count);
+
+  // See fr_peer_answer
+  void Answer(const char* answer);
 
   void SetMicrophoneEnabled(bool is_enabled) { microphone_->track()->set_enabled(is_enabled); }
 
@@ -63,8 +69,17 @@ class Peer : public libwebrtc::RTCPeerConnectionObserver {
   Peer(const fr_peer_callbacks& callbacks, void* context, std::unique_ptr<AudioSource> microphone)
       : callbacks_(callbacks), context_(context), microphone_(std::move(microphone)) {}
 
-  // Puts what a round sends into the sections, answers and applies the answer
-  void Answer(const std::shared_ptr<Round>& round);
+  // The sends of a round, by mid; the new sections of an offer apart, in their order
+  std::shared_ptr<Round> MakeRound(const fr_send_section* sends, int send_count);
+
+  // Puts what a round of the SFU sends into the sections, answers and applies the answer
+  void AnswerOffer(const std::shared_ptr<Round>& round);
+
+  // Adds the new sections of a round we offer, with what they send
+  void AddTransceivers(Round& round);
+
+  // Stops the new sections of a round we offer whose offer failed
+  void DropAdded(Round& round);
 
   // What one section sends in a round, or that it sends nothing any more
   void AttachTransceiver(const libwebrtc::scoped_refptr<libwebrtc::RTCRtpTransceiver>& transceiver,
@@ -81,6 +96,8 @@ class Peer : public libwebrtc::RTCPeerConnectionObserver {
   const std::shared_ptr<CallbackGate> gate_ = std::make_shared<CallbackGate>();
   const std::unique_ptr<AudioSource> microphone_;
   libwebrtc::scoped_refptr<libwebrtc::RTCPeerConnection> connection_;
+  // The round we offered, waiting for the answer of the SFU
+  std::shared_ptr<Round> offered_;
   Voices voices_;
 };
 

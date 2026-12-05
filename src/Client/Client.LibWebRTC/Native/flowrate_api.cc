@@ -45,6 +45,12 @@ void fr_peer_negotiate(fr_peer* peer, const char* offer, const fr_send_section* 
   PeerOf(peer)->Negotiate(offer, sends, send_count);
 }
 
+void fr_peer_offer(fr_peer* peer, const fr_send_section* sends, int send_count) {
+  PeerOf(peer)->Offer(sends, send_count);
+}
+
+void fr_peer_answer(fr_peer* peer, const char* answer) { PeerOf(peer)->Answer(answer); }
+
 void fr_peer_set_microphone_enabled(fr_peer* peer, int is_enabled) {
   PeerOf(peer)->SetMicrophoneEnabled(is_enabled != 0);
 }

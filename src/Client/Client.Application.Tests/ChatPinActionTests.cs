@@ -87,6 +87,26 @@ public class ChatPinActionTests
         Assert.False(vm.CanPin);
     });
 
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, true)]
+    public Task MessagesOfOthers_AreDeletedInAServerChannelOnlyBelowOnesRole(bool isServerChannel, bool outranks,
+        bool canDelete) => TestUiThread.RunAsync(() =>
+    {
+        using var messages = ReactiveCommand.Create<ChatMessageModel>(_ => { });
+        using var users = ReactiveCommand.Create<int>(_ => { });
+        var vm = new ChatMessageVM(Message(), 1, messages, users, messages, messages, users,
+            _ => Task.FromResult(true))
+        {
+            CanManageMessages = true, IsServerChannel = isServerChannel, OutranksSender = outranks
+        };
+
+        Assert.Equal(canDelete, vm.CanDelete);
+        vm.CanManageMessages = false;
+        Assert.False(vm.CanDelete);
+    });
+
     [Fact]
     public Task PinningRequiresModerationAndConnection_AndWaitsForServerState() => TestUiThread.RunAsync(() =>
     {

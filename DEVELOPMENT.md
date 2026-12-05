@@ -89,7 +89,7 @@ The repository also has `src/Scripts/bash/test.sh` and `src/Scripts/powershell/t
 | Tool | Purpose |
 |---|---|
 | [Client.TestBot](src/Client/Client.TestBot/README.md) | Join a real server with headless users; send test tones or files, exercise chat and screen sharing, and collect load statistics. |
-| `Client.Audio.SmokeChecks` | Run media integration checks that require the relevant native runtimes. |
+| `Client.Media.SmokeChecks` | Run media integration checks that require the relevant native runtimes. |
 | [Video preview lab](src/Client/Client.Avalonia.Video.Preview/README.md) | Inspect Linux PipeWire capture and the production video renderer without a network session. |
 | `Client.IconGenerator` | Repository tooling for application icons. |
 
@@ -156,10 +156,13 @@ The code separates domain concepts and application use cases from persistence, n
 
 | Path under `src/` | Responsibility |
 |---|---|
-| `Client/Client.Core` | Domain models, settings models, and media primitives. |
-| `Client/Client.Application` | Application workflows, coordinator/session logic, and service ports. |
+| `Client/Client.Core` | Domain models, media settings, and media primitives (SDK). |
+| `Client/Client.Core.App` | Interface settings and themes, emoji, composer editing, push payloads. |
+| `Client/Client.Application` | Coordinator/session logic and the service ports a host implements (SDK). |
+| `Client/Client.Application.App` | The application side of it: settings, sounds, links, updates, push, account backup, chat cache. |
 | `Client/Client.Infrastructure` | SQLite repositories and migrations, local cache, and release-note retrieval. |
 | `Client/Client.Api` | Server API integration. |
+| `Client/Client.Hosting` | Entry point of a host built on the packages, such as a bot: registration, state in memory or files, login with a saved device, certificate policy, staying online. |
 | `Client/Client.WebSockets` | WebSocket connection and messaging. |
 | `Client/Client.WebRTC` | Shared WebRTC negotiation and protocol support. |
 | `Client/Client.LibWebRTC` | libwebrtc transport, native bridge, and runtime build resources. |
@@ -186,6 +189,8 @@ The code separates domain concepts and application use cases from persistence, n
 Repository-level files include [third-party notices](THIRD-PARTY-NOTICES.md), release-note sources supplied when publishing, and [GitHub Actions workflows](.github/workflows).
 
 ## Contributing
+
+Pull requests need a signed [contributor license agreement](CLA.md): the CLA check asks for it once, and one signature covers every later contribution. The application is under the AGPL-3.0 and the `FlowRate.*` libraries under the MIT License (see the License section of the [README](README.md)); code added to a library project is under the MIT License.
 
 Start with [AGENTS.md](AGENTS.md) for repository conventions. Write documentation and code comments in English. Keep changes aligned with the existing separation between application logic, platform services, and shared UI resources.
 

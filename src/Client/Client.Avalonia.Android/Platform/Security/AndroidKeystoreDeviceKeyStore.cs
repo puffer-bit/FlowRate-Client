@@ -21,8 +21,8 @@ internal sealed class AndroidKeystoreDeviceKeyStore : IDeviceKeyStore
     public Task<byte[]> CreateAsync(string name, CancellationToken cancellationToken = default) => Task.Run(() =>
     {
         var spec = new KeyGenParameterSpec.Builder(AliasPrefix + name, KeyStorePurpose.Sign)
-            .SetAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
-            .SetDigests(KeyProperties.DigestSha256)
+            .SetAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))!
+            .SetDigests(KeyProperties.DigestSha256)!
             .Build();
         var generator = KeyPairGenerator.GetInstance(KeyProperties.KeyAlgorithmEc, Provider)!;
         generator.Initialize(spec);

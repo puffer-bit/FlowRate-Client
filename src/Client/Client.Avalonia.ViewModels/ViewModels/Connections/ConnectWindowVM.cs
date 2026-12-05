@@ -308,6 +308,14 @@ public class ConnectWindowVM : ReactiveObject
     // An empty untouched address is not a mistake, it shows no error until it is first edited
     private bool _isAddressEdited;
 
+    // A new error of the address or the port shows once typing pauses or the address field is left: a half-typed
+    // address such as "192.168." is no mistake yet, and an error line that came and went with every key made the
+    // window jump. A fixed error goes at once
+    private static readonly TimeSpan EndpointErrorDelay = TimeSpan.FromMilliseconds(600);
+    private readonly DispatcherTimer _endpointErrorTimer = new() { Interval = EndpointErrorDelay };
+    private string? _pendingAddressError;
+    private string? _pendingPortError;
+
     // The server the identities were last looked up for, so typing does not ask again for the same one
     private string? _identitiesEndpoint;
 
@@ -345,6 +353,7 @@ public class ConnectWindowVM : ReactiveObject
         _accountingService = accountingService;
         _behaviorService = behaviorService;
         _coordinatorFactory = coordinatorFactory;
+        _endpointErrorTimer.Tick += (_, _) => ShowEndpointErrors();
 
         CloseWindow = new Interaction<ICoordinatorSession?, RxVoid>();
         ShowMessageBox = new Interaction<MessageBoxVM, Result>();
@@ -768,11 +777,20 @@ public class ConnectWindowVM : ReactiveObject
     {
         var (address, _) = UriParsing.ParseServerAddress(ServerAddress);
 
-        if (address?.Port is not { } port)
-            return;
+        if (address?.Port is { } port)
+        {
+            Port = port == DefaultPort ? null : port.ToString();
+            ServerAddress = address.Host;
+        }
 
-        Port = port == DefaultPort ? null : port.ToString();
-        ServerAddress = address.Host;
+        ShowEndpointErrors();
+    }
+
+    private void ShowEndpointErrors()
+    {
+        _endpointErrorTimer.Stop();
+        AddressError = _pendingAddressError;
+        PortError = _pendingPortError;
     }
 
     private void ValidateEndpoint()
@@ -788,8 +806,15 @@ public class ConnectWindowVM : ReactiveObject
         else if (!string.IsNullOrWhiteSpace(Port))
             portError = UriParsing.ValidatePort(Port, out port);
 
-        AddressError = _isAddressEdited ? ServerAddressMessages.Get(addressError) : null;
-        PortError = ServerAddressMessages.Get(portError);
+        _pendingAddressError = _isAddressEdited ? ServerAddressMessages.Get(addressError) : null;
+        _pendingPortError = ServerAddressMessages.Get(portError);
+        if (_pendingAddressError == null)
+            AddressError = null;
+        if (_pendingPortError == null)
+            PortError = null;
+        _endpointErrorTimer.Stop();
+        if (_pendingAddressError != AddressError || _pendingPortError != PortError)
+            _endpointErrorTimer.Start();
         PortHint = _addressPort is { } shown ? Strings.Format("connect.port.fromAddress", ("port", shown)) : null;
 
         var isValid = address != null && portError == null;
@@ -816,12 +841,22 @@ public class ConnectWindowVM : ReactiveObject
 
         try
         {
-            // The previous server's identity must not stay selected while it is no longer in the list
-            SelectedIdentity = null;
+            // The previous server's identity must not stay selected while it is no longer in the list. "New" and
+            // "existing" stay, picked or not: clearing the choice on every key typed into the address hid the
+            // parts of the form under the list and showed them again, and the window jumped
+            if (IsSaved(SelectedIdentity))
+                SelectedIdentity = null;
             Password = null;
-            Identities.Clear();
-            Identities.Add(NewAccount);
-            Identities.Add(ExistingAccount);
+            for (var i = Identities.Count - 1; i >= 0; i--)
+            {
+                if (!ReferenceEquals(Identities[i], NewAccount) && !ReferenceEquals(Identities[i], ExistingAccount))
+                    Identities.RemoveAt(i);
+            }
+            if (Identities.Count == 0)
+            {
+                Identities.Add(NewAccount);
+                Identities.Add(ExistingAccount);
+            }
 
             var coordinators = IsAddressValid
                 ? await _accountingService.GetSavedCoordinatorsAsync(_parsedAddress!, _parsedPort!.Value)
@@ -851,8 +886,11 @@ public class ConnectWindowVM : ReactiveObject
                 }
             }
 
-            // "New" registers another user on the server, so it is picked only when nothing is saved for it
-            SelectedIdentity ??= Identities.Count > 2 ? Identities[2] : Identities[0];
+            // "New" registers another user on the server, so it is picked only when nothing is saved for it; a
+            // saved account found takes the place of the "new" kept from the address typed before
+            if (Identities.Count > 2 && (SelectedIdentity == null || ReferenceEquals(SelectedIdentity, NewAccount)))
+                SelectedIdentity = Identities[2];
+            SelectedIdentity ??= Identities[0];
             PickLinkLogin();
 
             this.RaisePropertyChanged(nameof(IsIdentitiesSelectable));

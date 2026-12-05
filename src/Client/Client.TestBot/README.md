@@ -7,6 +7,10 @@ server has no built-in test peers.
 The bot uses the same code as the desktop client (`CoordinatorSession`, `HybridSession`,
 the libwebrtc `LibWebRTCTransport`), so it also exercises the client send path and the real join protocol.
 
+It references only the libraries published as `FlowRate.*` NuGet packages (see
+`Client/Client.Package/README.md`), never `Client.Tools` or `Client.Infrastructure`: whatever it does, a bot
+built on the packages can do too. Its logging (`BotLogging`) is its own for the same reason.
+
 ## Requirements
 
 - A running coordinator with at least one voice session.

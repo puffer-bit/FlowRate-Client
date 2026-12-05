@@ -28,8 +28,11 @@ typedef struct fr_audio_source fr_audio_source;
 /* The values of RTCPeerConnectionState: new, connecting, connected, disconnected, failed, closed. */
 typedef void (*fr_state_callback)(void* context, int state);
 
-/* The answer of a round, applied as the local description. */
+/* The local description of a round once it is done: our answer, or our offer once the answer is applied. */
 typedef void (*fr_negotiated_callback)(void* context, const char* local_sdp);
+
+/* Our offer of fr_peer_offer, applied as the local description; fr_peer_answer finishes the round. */
+typedef void (*fr_offered_callback)(void* context, const char* local_sdp);
 
 typedef void (*fr_failed_callback)(void* context, const char* error);
 
@@ -45,6 +48,7 @@ typedef struct fr_peer_callbacks {
     fr_negotiated_callback negotiated;
     fr_failed_callback failed;
     fr_stats_callback stats;
+    fr_offered_callback offered;
 } fr_peer_callbacks;
 
 /*
@@ -79,10 +83,10 @@ FR_API fr_peer* fr_peer_create(const fr_peer_callbacks* callbacks, void* context
 
 /* A section we send in, and what goes into it. */
 typedef struct fr_send_section {
+    /* Null for a new section fr_peer_offer adds */
     const char* mid;
-    /* The SSRC the SFU expects there, and the one of the RTX stream (0 keeps the one of libwebrtc) */
-    uint32_t ssrc;
-    uint32_t rtx_ssrc;
+    /* What a new section is: 0 audio, 1 video */
+    int kind;
     /* The picture of a video section; null sends nothing in one */
     fr_video_source* video;
     /* The sound of an audio section; null sends the microphone */
@@ -90,10 +94,21 @@ typedef struct fr_send_section {
 } fr_send_section;
 
 /*
- * Runs one offer/answer round: applies the offer of the SFU, puts what we send into the sections we
- * send in, answers, and gives each of those sections the SSRCs the SFU expects there.
+ * Runs one round the SFU offers: applies its offer, puts what we send into the sections we send in (a
+ * section not among them stops sending), and answers. The streams keep the SSRCs of our own offers.
+ * Ends in callbacks.negotiated or callbacks.failed.
  */
 FR_API void fr_peer_negotiate(fr_peer* peer, const char* offer, const fr_send_section* sends, int send_count);
+
+/*
+ * Starts a round we offer: puts what we send into the sections we send in, adds a section for each send
+ * without a mid, in their order, makes the offer and applies it. Ends in callbacks.offered, after which
+ * fr_peer_answer finishes the round, or in callbacks.failed, and the new sections are dropped.
+ */
+FR_API void fr_peer_offer(fr_peer* peer, const fr_send_section* sends, int send_count);
+
+/* Applies the answer of the SFU to our offer. Ends in callbacks.negotiated or callbacks.failed. */
+FR_API void fr_peer_answer(fr_peer* peer, const char* answer);
 
 FR_API void fr_peer_set_microphone_enabled(fr_peer* peer, int is_enabled);
 

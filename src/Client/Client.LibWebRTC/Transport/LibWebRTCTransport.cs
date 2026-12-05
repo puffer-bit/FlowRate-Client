@@ -42,6 +42,9 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
     private readonly Dictionary<string, OutboundTrack> _outbounds = [];
     private readonly HashSet<string> _readyInbounds = [];
     private readonly Dictionary<(int UserId, MediaSourceType SourceType), double> _volumes = [];
+
+    // The videos nobody sees, by who sends them and from where; kept for the tracks that come later
+    private readonly Dictionary<(int UserId, MediaSourceType SourceType), VideoPause> _videoPauses = [];
     private readonly TaskCompletionSource<bool> _connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TransportStatsSampler _sampler = new();
     private readonly MediaPerfSampler _perfSampler = new();
@@ -63,8 +66,11 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
     private bool _isDtlsPublished;
     private IReadOnlyList<SdpMediaSection> _roundSections = [];
 
-    // The id of the transport-wide sequence number in the sections we send in, 0 while the SFU gave none
-    private int _transportCcExtensionId;
+    // The round we offer that waits for its offer, then for the server, while it runs
+    private OfferRound? _offerRound;
+
+    // Rounds we offer wait for their turn here, ahead of a round of the SFU asked for meanwhile
+    private readonly Queue<TaskCompletionSource<bool>> _offerTurns = [];
 
     public event Action<DtlsParameters>? LocalDtlsParametersReady;
     public event Action<WebRTCConnectionState>? ConnectionStateChanged;
@@ -237,7 +243,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
                                                      item.Kind == kind && item.Carries(inbound.MimeType, inbound.IsNackEnabled));
 
             if (slot == null)
-                _slots.Add(slot = new Slot { Kind = kind });
+                _slots.Add(slot = new Slot { Mid = NextMid(), Kind = kind });
 
             slot.InboundId = inbound.Id;
 
@@ -272,7 +278,36 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
             },
             frame => VideoFrameReady?.Invoke(inbound.UserId, inbound.SourceType, frame),
             decoding => VideoDecodingChanged?.Invoke(inbound.UserId, inbound.SourceType, decoding),
-            exception => LogVideoFrameFailed(exception, _sessionId, inbound.UserId));
+            exception => LogVideoFrameFailed(exception, _sessionId, inbound.UserId),
+            _videoPauses.GetValueOrDefault((inbound.UserId, inbound.SourceType)));
+    }
+
+    public void SetInboundVideoPause(int userId, MediaSourceType sourceType, VideoPause pause)
+    {
+        List<IncomingVideoStream> streams;
+
+        lock (_lock)
+        {
+            if (_isDisposed)
+                return;
+
+            if (pause == VideoPause.None)
+                _videoPauses.Remove((userId, sourceType));
+            else
+                _videoPauses[(userId, sourceType)] = pause;
+
+            streams = _videoStreams
+                .Where(entry => _inbounds.TryGetValue(entry.Key, out var inbound) &&
+                                inbound.UserId == userId && inbound.SourceType == sourceType)
+                .Select(entry => entry.Value)
+                .ToList();
+        }
+
+        foreach (var stream in streams)
+            stream.SetPause(pause);
+
+        if (streams.Count > 0)
+            LogVideoPauseChanged(_sessionId, userId, sourceType, pause);
     }
 
     public void UnregisterInbound(int userId, MediaType mediaType, MediaSourceType mediaSourceType) =>
@@ -349,11 +384,11 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
             peer = _peer;
             volumes = [];
 
-            for (var index = 0; index < _slots.Count; index++)
+            foreach (var slot in _slots)
             {
-                if (_slots[index].InboundId is { } inboundId && _inbounds.TryGetValue(inboundId, out var inbound) &&
+                if (slot.InboundId is { } inboundId && _inbounds.TryGetValue(inboundId, out var inbound) &&
                     inbound.MediaType == MediaType.Audio)
-                    volumes.Add((index.ToString(CultureInfo.InvariantCulture), GetVolume(inbound)));
+                    volumes.Add((slot.Mid, GetVolume(inbound)));
             }
         }
 
@@ -393,9 +428,8 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         lock (_lock)
         {
-            inbound = int.TryParse(mid, CultureInfo.InvariantCulture, out var mline) && mline < _slots.Count &&
-                      _slots[mline].InboundId is { } inboundId && _inbounds.TryGetValue(inboundId, out var track) &&
-                      track.MediaType == MediaType.Video
+            inbound = _slots.FirstOrDefault(slot => slot.Mid == mid) is { InboundId: { } inboundId } &&
+                      _inbounds.TryGetValue(inboundId, out var track) && track.MediaType == MediaType.Video
                 ? track
                 : null;
         }
@@ -417,6 +451,8 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
         public void OnConnectionChanged(WebRTCConnectionState state) => Run(() => transport.OnConnectionChanged(state));
 
         public void OnNegotiated(string localSdp) => Run(() => transport.OnNegotiated(localSdp));
+
+        public void OnOffered(string localSdp) => Run(() => transport.OnOffered(localSdp));
 
         public void OnFailed(string error) => Run(() => transport.OnNegotiationFailed(error));
 

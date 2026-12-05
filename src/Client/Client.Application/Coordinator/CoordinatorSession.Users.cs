@@ -59,8 +59,8 @@ public partial class CoordinatorSession
 
     public Task<RequestResult> RevokeBan(Guid banId) => SendAsync(() => _gateway.RevokeBan(banId));
 
-    public async Task<RequestResult> SetUserState(int userId, UserState state) =>
-        (await SendAsync(() => _gateway.SetUserState(userId, state))).Result;
+    public async Task<RequestResult> SetUserFrozen(int userId, bool isFrozen, DateTimeOffset? until = null) =>
+        (await SendAsync(() => _gateway.SetUserFrozen(userId, isFrozen, until))).Result;
 
     public async Task<RequestResult> BanUser(int userId, BanKind kind, string? reason = null, DateTimeOffset? expiresAt = null,
         string? address = null) =>

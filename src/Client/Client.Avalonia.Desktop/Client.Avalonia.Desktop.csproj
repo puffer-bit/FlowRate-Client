@@ -18,9 +18,9 @@
         <RuntimeIdentifier Condition="'$(OS)' == 'Windows_NT'">win-x64</RuntimeIdentifier>
         <RuntimeIdentifier Condition="'$(OS)' != 'Windows_NT' And $([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</RuntimeIdentifier>
         <RuntimeIdentifier Condition="'$(OS)' != 'Windows_NT' And !$([MSBuild]::IsOSPlatform('OSX'))">linux-x64</RuntimeIdentifier>
-        <Version>0.7.1</Version>
-        <AssemblyVersion>0.7.1.0</AssemblyVersion>
-        <FileVersion>0.7.1.0</FileVersion>
+        <Version>0.8.1</Version>
+        <AssemblyVersion>0.8.1.0</AssemblyVersion>
+        <FileVersion>0.8.1.0</FileVersion>
         <LangVersion>preview</LangVersion>
         <RootNamespace>Client</RootNamespace>
         <!-- A release carries its own .NET runtime, so the target machine needs none installed. The
@@ -62,6 +62,7 @@
       <ProjectReference Include="..\..\Shared\Shared.Core\Shared.Core.csproj" />
       <ProjectReference Include="..\Client.Api\Client.Api.csproj" />
       <ProjectReference Include="..\Client.Application\Client.Application.csproj" />
+      <ProjectReference Include="..\Client.Application.App\Client.Application.App.csproj" />
       <ProjectReference Include="..\Client.Avalonia.Assets\Client.Avalonia.Assets.csproj" />
       <ProjectReference Include="..\Client.Avalonia.Controls\Client.Avalonia.Controls.csproj" />
       <ProjectReference Include="..\Client.Avalonia.Localization\Client.Avalonia.Localization.csproj" />

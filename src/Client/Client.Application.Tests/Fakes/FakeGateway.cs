@@ -54,6 +54,7 @@ public class FakeGateway : DispatchProxy
 
     /// <summary>The users banned, frozen, reinstated or deleted, with the state asked; null for a deletion.</summary>
     public List<(int UserId, UserState? State)> ModerationRequests { get; } = [];
+    public List<DateTimeOffset?> FreezeEnds { get; } = [];
     public List<Shared.Models.DataTransferObjects.BanDTO> Bans { get; } = [];
     public List<Guid> RevokedBans { get; } = [];
 
@@ -82,6 +83,31 @@ public class FakeGateway : DispatchProxy
     public string Nonce { get; private set; } = "nonce";
 
     private int _challenges;
+
+    /// <summary>
+    /// The chats the server lists and every change of their messages, in the order of their revisions: a
+    /// deleted message is a change with <see cref="ChatMessageModel.IsDeleted"/>.
+    /// </summary>
+    public Dictionary<int, List<ChatMessageModel>> ChatChanges { get; } = [];
+
+    /// <summary>The revisions the changes of a chat were asked after.</summary>
+    public List<(int ChatId, long AfterRevision)> ChangeRequests { get; } = [];
+
+    private ChatHistoryPage HistoryPage(int chatId)
+    {
+        var changes = ChatChanges[chatId];
+        var newest = changes.Where(message => !message.IsDeleted).GroupBy(message => message.Id)
+            .Select(group => group.Last()).OrderByDescending(message => message.Id).Take(1).ToList();
+        return new ChatHistoryPage(newest, changes.Count == 0 ? 0 : changes.Max(message => message.Revision));
+    }
+
+    private Client.Core.Chat.ChatChanges ChangesAfter(int chatId, long afterRevision)
+    {
+        ChangeRequests.Add((chatId, afterRevision));
+        var changes = ChatChanges[chatId];
+        return new Client.Core.Chat.ChatChanges(changes.Where(message => message.Revision > afterRevision).ToList(),
+            changes.Count == 0 ? 0 : changes.Max(message => message.Revision), false, false);
+    }
 
     /// <summary>The roles of the user who logs in.</summary>
     public IReadOnlyList<int> UserRoleIds { get; set; } = [];
@@ -342,8 +368,9 @@ public class FakeGateway : DispatchProxy
             case nameof(ICoordinatorGateway.SetGroupAvatar):
                 GroupAvatarRequests.Add(((int)args![0]!, (string?)args[1]));
                 return AvatarError is { } groupAvatarError ? Fail<object>(groupAvatarError) : Task.CompletedTask;
-            case nameof(ICoordinatorGateway.SetUserState):
-                ModerationRequests.Add(((int)args![0]!, (UserState)args[1]!));
+            case nameof(ICoordinatorGateway.SetUserFrozen):
+                ModerationRequests.Add(((int)args![0]!, (bool)args[1]! ? UserState.Suspended : UserState.Normal));
+                FreezeEnds.Add((DateTimeOffset?)args[2]);
                 return Task.FromResult(new UserModel { Id = (int)args[0]!, CoordinatorInstanceId = CoordinatorId, Username = "bob" });
             case nameof(ICoordinatorGateway.GetBans):
                 return Task.FromResult<IReadOnlyList<Shared.Models.DataTransferObjects.BanDTO>>(Bans.ToList());
@@ -353,6 +380,16 @@ public class FakeGateway : DispatchProxy
             case nameof(ICoordinatorGateway.DeleteUser):
                 ModerationRequests.Add(((int)args![0]!, null));
                 return Task.CompletedTask;
+            case nameof(ICoordinatorGateway.GetAllSessions):
+                return Task.FromResult<(IDictionary<int, SessionModel>, SessionLayout)>((
+                    ChatChanges.Keys.ToDictionary(id => id, SessionModel (id) => new ChatSessionModel
+                    {
+                        Id = id, Name = $"chat {id}", SessionType = SessionType.Chat, CreatorUserId = 1
+                    }), SessionLayout.Empty));
+            case nameof(ICoordinatorGateway.RequestChatHistoryPage):
+                return Task.FromResult(HistoryPage((int)args![0]!));
+            case nameof(ICoordinatorGateway.RequestChatChanges):
+                return Task.FromResult(ChangesAfter((int)args![0]!, (long)args[1]!));
             case nameof(ICoordinatorGateway.UnregisterPushToken):
                 Unregistered.Add((string)args![0]!);
                 return PushError is { } unregisterError ? Fail<object>(unregisterError) : Task.CompletedTask;

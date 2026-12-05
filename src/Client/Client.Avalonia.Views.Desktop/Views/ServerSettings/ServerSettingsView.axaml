@@ -163,7 +163,7 @@
             </Border>
         </StackPanel>
 
-        <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="4" Height="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
+        <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="4" Classes="dialogSeparator"/>
 
         <!-- Reset on the left, away from saving; the buttons are as wide as their text in any language -->
         <Grid Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="5" Margin="10,0" ColumnDefinitions="Auto, *, Auto"

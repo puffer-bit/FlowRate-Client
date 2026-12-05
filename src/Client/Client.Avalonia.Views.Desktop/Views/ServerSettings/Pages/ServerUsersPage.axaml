@@ -256,7 +256,7 @@
                                             <Image Width="16" Height="16" Source="{StaticResource HammerIcon}"
                                                    IsVisible="{Binding IsBanned}" ToolTip.Tip="{Binding BanDetails, FallbackValue={l:Text serverSettings.users.banned}, TargetNullValue={l:Text serverSettings.users.banned}}"/>
                                             <Image Width="16" Height="16" Source="{StaticResource SnowflakeIcon}"
-                                                   IsVisible="{Binding IsFrozen}" ToolTip.Tip="{l:Text serverSettings.users.frozen}"/>
+                                                   IsVisible="{Binding IsFrozen}" ToolTip.Tip="{Binding FrozenDetails}"/>
                                         </StackPanel>
                                     </StackPanel>
 

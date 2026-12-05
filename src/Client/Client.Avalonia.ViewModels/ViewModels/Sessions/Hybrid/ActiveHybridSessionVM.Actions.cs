@@ -353,6 +353,9 @@ public partial class ActiveHybridSessionVM
         {
             // Another screen is expanded over the surface right now
             AvatarUrl = ResolveAvatarUrl(userId),
+            PictureShownChanged = OnPictureShownChanged,
+            CanPopOut = Client.Core.ApplicationRuntime.SupportsStreamWindows,
+            RequestPlacement = OnPlacementRequested,
             IsHidden = ScreenStreams.Any(other => other.IsExpanded),
             IsWatched = _hybridSession.IsWatchingScreen(userId)
         };
@@ -362,6 +365,9 @@ public partial class ActiveHybridSessionVM
 
         _screenStreamsByUser[userId] = stream;
 
+        // Nobody sees it until a view draws it
+        _hybridSession.SetVideoShown(userId, MediaSourceType.Screen, stream.IsPictureShown);
+
         // After the stream is in the map, so that a report arriving now is not missed by both
         if (_screenDecodings.TryGetValue(userId, out var decoding))
             stream.PushDecoding(decoding);
@@ -370,6 +376,18 @@ public partial class ActiveHybridSessionVM
         UpdateScreenViewers();
         UpdateCanExpand();
     }
+
+    // Only the stream of the map speaks for its user: one that fades out after the user stopped showing does not
+    private void OnPictureShownChanged(ScreenStreamVM stream)
+    {
+        var streams = stream.IsCamera ? _cameraStreamsByUser : _screenStreamsByUser;
+
+        if (!IsClosed && streams.TryGetValue(stream.UserId, out var current) && ReferenceEquals(current, stream))
+            _hybridSession.SetVideoShown(stream.UserId, stream.SourceType, stream.IsPictureShown);
+    }
+
+    /// <summary>How long a screen or a camera nobody sees is still decoded; null for as long as it is hidden.</summary>
+    public void SetHiddenStreamDecodeStop(TimeSpan? delay) => _hybridSession.SetHiddenVideoDecodeStop(delay);
 
     private void RemoveScreenStream(int userId)
     {
@@ -383,6 +401,9 @@ public partial class ActiveHybridSessionVM
 
     private void RemoveStreamTile(ScreenStreamVM stream)
     {
+        // Its window closes at once, the tile fades out with the last frame
+        SetPlacement(stream, StreamPlacement.Tile);
+
         // Nothing to fade while another screen covers this one. It is taken out before the last
         // screen is brought back from being expanded, which would show it again for its fade
         if (stream.IsHidden)
@@ -439,9 +460,17 @@ public partial class ActiveHybridSessionVM
             return;
 
         if (isWatched)
+        {
             _wantedScreens.Add(userId);
+        }
         else
+        {
             _wantedScreens.Remove(userId);
+
+            // Asked by the user: the window of the screen goes with it. One lost with the transport stays, and
+            // shows it again once it is watched again
+            SetPlacement(stream, StreamPlacement.Tile);
+        }
 
         stream.IsBusy = true;
 
@@ -542,14 +571,17 @@ public partial class ActiveHybridSessionVM
     /// </summary>
     private void UpdateCanExpand()
     {
-        var canExpand = _screenStreamsByUser.Count + _cameraStreamsByUser.Count > 1;
+        var streams = _screenStreamsByUser.Values.Concat(_cameraStreamsByUser.Values).ToList();
 
-        foreach (var stream in _screenStreamsByUser.Values.Concat(_cameraStreamsByUser.Values))
+        // A picture in a window of its own takes no place on the surface
+        var canExpand = streams.Count(stream => stream.IsInTile) > 1;
+
+        foreach (var stream in streams)
         {
-            if (!canExpand && stream.IsExpanded)
+            if (stream.IsExpanded && (!canExpand || !stream.IsInTile))
                 ToggleExpanded(stream);
 
-            stream.CanExpand = canExpand;
+            stream.CanExpand = canExpand && stream.IsInTile;
         }
     }
 

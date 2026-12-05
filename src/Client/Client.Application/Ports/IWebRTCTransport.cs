@@ -112,30 +112,29 @@ public interface IWebRTCTransport : IDisposable
     void SetInboundVoiceMuted(bool isMuted);
 
     /// <summary>
-    /// Starts sending an audio track from <paramref name="input"/> to a producer the SFU created for it.
+    /// Pauses the video a user sends from one source while nobody sees it, or brings it back, see
+    /// <see cref="VideoPause"/>. Kept for the tracks of that source that come later. The track itself, its
+    /// sound and the server are not touched. Nothing happens where the video is not decoded by the transport.
     /// </summary>
-    /// <param name="volume">Gain applied before encoding.</param>
-    /// <param name="voiceGate">
-    /// How the voice gate of a microphone decides, or null to send it all the time. Other inputs are
-    /// never gated.
-    /// </param>
-    /// <param name="noiseSuppression">
-    /// How much background noise is taken out of a microphone. Other inputs are sent as they are.
-    /// </param>
-    /// <param name="isEchoCancellationEnabled">
-    /// Whether the voices played on the speakers are taken out of a microphone.
-    /// </param>
-    /// <param name="isAutoGainControlEnabled">
-    /// Whether a quiet microphone is brought up to the level of speech. Other inputs are sent as they are.
-    /// </param>
-    bool StartOutbound(OutboundTrack outbound, AudioInput input, double volume, VoiceGateOptions? voiceGate,
-        NoiseSuppressionLevel noiseSuppression, bool isEchoCancellationEnabled, bool isAutoGainControlEnabled);
+    void SetInboundVideoPause(int userId, MediaSourceType sourceType, VideoPause pause)
+    {
+    }
 
     /// <summary>
-    /// Starts sending a video track captured from <paramref name="input"/> to a producer the SFU created for it.
+    /// Starts sending tracks. The client offers what it sends: each start gets a section of its own in an
+    /// offer of the transport, <paramref name="publish"/> asks the server for its producer with what the
+    /// offer says of it (SSRCs, payload types), and the transport answers the offer by the tracks the SFU
+    /// made. A start the SFU did not take, or that could not capture, leaves its section inactive.
     /// </summary>
-    /// <param name="settings">The size and the frame rate the picture is sent with.</param>
-    bool StartOutbound(OutboundTrack outbound, VideoInput input, ScreenShareSettings settings);
+    /// <returns>The track of each start that sends, null at the place of one that does not.</returns>
+    Task<IReadOnlyList<OutboundTrack?>> StartOutboundsAsync(IReadOnlyList<OutboundStart> starts, PublishOutbounds publish);
+
+    /// <summary>
+    /// Captures a video track we send from another input, or with other settings, keeping its section and its
+    /// producer, so those who watch it go on without anything new from the server.
+    /// </summary>
+    /// <returns>False when the new capture failed; the track then sends nothing.</returns>
+    bool ReplaceOutbound(OutboundTrack outbound, VideoInput input, ScreenShareSettings settings);
 
     /// <summary>
     /// Moves a video track we send to another input, such as the other camera of a phone, without
@@ -163,7 +162,8 @@ public interface IWebRTCTransport : IDisposable
     void SetVoiceGate(string outboundId, VoiceGateOptions? voiceGate);
 
     /// <summary>
-    /// Stops sending a track. Its section stays as inactive.
+    /// Stops sending a track. Its section stays as inactive, or, for a screen, keeps its stream silent so
+    /// the paused producer resumes when the screen is offered in it again.
     /// </summary>
     void StopOutbound(string outboundId);
 

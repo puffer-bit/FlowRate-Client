@@ -106,7 +106,7 @@
                 </ListBox>
             </Grid>
 
-            <Border Grid.Column="1" Background="{DynamicResource SettingsCardBorderBrush}"/>
+            <Border Grid.Column="1" Classes="divider vertical"/>
 
             <Grid Grid.Column="2" Margin="20,16,20,12" RowDefinitions="Auto,Auto,*" RowSpacing="12">
                 <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding SelectedRole?.Name}"

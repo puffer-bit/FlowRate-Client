@@ -10,24 +10,14 @@ using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Browser.Platform;
 
-// What the desktop gets from Client.GStreamer, Client.LibWebRTC and Client.OpenAL. The browser has none of
-// them: the media runtime is off (see Program), so these are only asked for, never used for real
+// What the desktop gets from Client.GStreamer and Client.OpenAL. The browser has neither: its voice goes
+// through Media/ (the peer connection of the browser), its devices, microphone test and interface sounds
+// through Audio/, and screens, cameras and the media of chats are off
 
 internal sealed class NoMediaRuntimeLoader : IMediaRuntimeLoader
 {
     public bool Load() => true;
     public bool UsesBundledRuntime => true;
-}
-
-internal sealed class NoLibWebRTCLoader : ILibWebRTCLoader
-{
-    public string? Load() => "There is no voice in the browser";
-}
-
-internal sealed class NoWebRTCTransportFactory : IWebRTCTransportFactory
-{
-    public IWebRTCTransport Create(int sessionId, bool isPlaybackEnabled = true) =>
-        throw new NotSupportedException("There is no voice in the browser");
 }
 
 internal sealed class NoMediaCapabilities : IMediaCapabilities
@@ -40,16 +30,6 @@ internal sealed class NoMediaCapabilities : IMediaCapabilities
     public bool CanCaptureScreenAudio => false;
 }
 
-internal sealed class NoAudioDeviceProvider : IAudioDeviceProvider
-{
-    public event Action? InputDevicesChanged { add { } remove { } }
-    public event Action? OutputDevicesChanged { add { } remove { } }
-    public IReadOnlyList<AudioDeviceInfo> GetInputDevices() => [];
-    public IReadOnlyList<AudioDeviceInfo> GetOutputDevices() => [];
-    public void SetOutputDevice(string? id, string? name) { }
-    public void SetOutputVolume(double volume) { }
-}
-
 internal sealed class SilentAudioPlayerService : IAudioPlayerService
 {
     public void Init() { }
@@ -60,31 +40,6 @@ internal sealed class SilentAudioPlayerService : IAudioPlayerService
     public void ChangeVolume(float newVolume) { }
     public void ChangeVolume(string id, float newVolume) { }
     public void Stop() { }
-    public void Dispose() { }
-}
-
-internal sealed class SilentSoundPlayer : ISoundPlayer
-{
-    public void Play(SoundClip clip, float volume) { }
-    public void Release(SoundClip clip) { }
-    public void Stop(SoundClip clip) { }
-}
-
-internal sealed class NoMicrophoneTester : IMicrophoneTester
-{
-    public event Action<double>? LevelChanged { add { } remove { } }
-    public event Action<string>? Failed { add { } remove { } }
-    public event Action<bool>? GateChanged { add { } remove { } }
-    public bool IsRunning => false;
-
-    public MicrophoneTestError? Start(string? deviceId, double volume, bool isLoopbackEnabled,
-        NoiseSuppressionLevel noiseSuppression, VoiceGateOptions? voiceGate, bool isEchoCancellationEnabled,
-        bool isAutoGainControlEnabled) => MicrophoneTestError.Unexpected;
-
-    public void Stop() { }
-    public void SetVolume(double volume) { }
-    public void SetLoopbackEnabled(bool isEnabled) { }
-    public void SetVoiceGate(VoiceGateOptions? voiceGate) { }
     public void Dispose() { }
 }
 

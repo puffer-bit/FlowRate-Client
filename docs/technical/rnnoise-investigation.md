@@ -192,7 +192,7 @@ Implementation prepared at the initial handoff:
    - Rebuilds capture for changes to those processing parameters.
    - Clears tracked settings when capture stops.
    - Exposes an internal capture generation counter for integration checks.
-2. `src/Client/Client.Audio.SmokeChecks/Program.cs`
+2. `src/Client/Client.Media.SmokeChecks/Program.cs`
    - Checks volume-only owner handoffs without rebuilding and actual shared-output muting.
    - Checks restoration of an inactive predecessor's updated gate and volume.
    - Checks preservation of capture in both neural modes during volume/gate handoffs and restores
@@ -300,8 +300,8 @@ measurement used `audiotestsrc` instead. No repository harness was added for thi
 Commands (from the client repository):
 
 ```bash
-dotnet build src/Client/Client.Audio.SmokeChecks --no-restore --verbosity quiet -m:1
-dotnet run --project src/Client/Client.Audio.SmokeChecks --no-build --no-restore
+dotnet build src/Client/Client.Media.SmokeChecks --no-restore --verbosity quiet -m:1
+dotnet run --project src/Client/Client.Media.SmokeChecks --no-build --no-restore
 dotnet test src/Client/Client.Application.Tests --no-restore --verbosity quiet -m:1
 git diff --check
 ```

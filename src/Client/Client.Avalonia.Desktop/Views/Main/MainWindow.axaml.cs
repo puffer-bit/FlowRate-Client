@@ -62,6 +62,12 @@ internal partial class MainWindow : ViewWindow<MainWindowVM>, IMainWindow
                 // The shown chat is read only while the window has the focus
                 ObservableExtensions.Subscribe(this.GetObservable(IsActiveProperty),
                     isActive => viewModel.IsWindowActive = isActive).DisposeWith(disposables);
+
+                // The streams of the session we are in that went into windows of their own
+                var streamWindows = new Client.Views.Sessions.Hybrid.StreamWindowsHost(this);
+                streamWindows.DisposeWith(disposables);
+                ObservableExtensions.Subscribe(viewModel.WatchProperty(nameof(MainWindowVM.HybridSession), vm => vm.HybridSession),
+                    streamWindows.SetSession).DisposeWith(disposables);
             });
         }
     }

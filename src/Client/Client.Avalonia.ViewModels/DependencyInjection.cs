@@ -38,8 +38,8 @@ public static class DependencyInjection
         services.AddSingleton<ISoundPack, BuiltInSoundPack>();
         services.AddSingleton<IChatImageService, ChatImageService>();
         services.AddSingleton<IAvatarService, AvatarService>();
-        services.AddSingleton<IImagePreviewer>(provider => provider.GetRequiredService<IChatImageService>());
-        services.AddSingleton<IImagePreparer, SkiaImagePreparer>();
+        services.AddSingleton<IImagePreviewer, Client.Images.SkiaImagePreviewer>();
+        services.AddSingleton<IImagePreparer, Client.Images.SkiaImagePreparer>();
         services.AddSingleton(provider => new ChatAttachmentOptions(provider.GetRequiredService<IImagePreparer>(),
             provider.GetService<IChatAttachmentPreferencesRepository>(), provider.GetService<ILogger<ChatAttachmentOptions>>(),
             provider.GetService<IVideoPreparer>()));

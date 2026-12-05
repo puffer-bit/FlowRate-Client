@@ -8,6 +8,7 @@
              xmlns:notificationViews="clr-namespace:Client.Views.Notifications"
              xmlns:mainViews="clr-namespace:Client.Views.Main"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              x:DataType="mainVm:MainWindowVM"
@@ -42,22 +43,65 @@
             <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
         </Style>
 
-        <!-- The mark of a dev build: coloured whatever the theme -->
-        <Style Selector="Button.segment.dev">
+        <!-- A special notice, such as the mark of a dev build: coloured whatever the theme -->
+        <Style Selector="Button.segment.special">
             <Setter Property="Background" Value="#68217A"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
-        <Style Selector="Button.segment.dev /template/ ContentPresenter">
+        <Style Selector="Button.segment.special /template/ ContentPresenter">
             <Setter Property="Background" Value="#68217A"/>
         </Style>
-        <Style Selector="Button.segment.dev:pointerover /template/ ContentPresenter">
+        <Style Selector="Button.segment.special:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#7D2F91"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
-        <Style Selector="Button.segment.dev:pressed /template/ ContentPresenter">
+        <Style Selector="Button.segment.special:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="#561B66"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
+
+        <!-- A special notice: its icon, its title unless only icons are asked for, and on hover what it means -->
+        <Style Selector="Button.notice" x:DataType="mainVm:StatusNoticeVM">
+            <Setter Property="Command" Value="{Binding Command}"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+            <Setter Property="ToolTip.Tip">
+                <Template>
+                    <StackPanel Spacing="2" MaxWidth="320" x:DataType="mainVm:StatusNoticeVM">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" Opacity="0.7"/>
+                    </StackPanel>
+                </Template>
+            </Setter>
+            <Setter Property="Content">
+                <Template>
+                    <StackPanel Orientation="Horizontal" x:DataType="mainVm:StatusNoticeVM">
+                        <Image Width="14" Height="14" VerticalAlignment="Center"
+                               Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                        <!-- The gap after the icon folds away with the title -->
+                        <mainViews:WidthReveal Classes="noticeLabel" VerticalAlignment="Center">
+                            <TextBlock Classes="noticeLabel"
+                                       Classes.special="{Binding IsSpecial}"
+                                       Classes.info="{Binding IsInfo}"
+                                       Classes.warning="{Binding IsWarning}"
+                                       Margin="6,0,0,0"
+                                       Text="{Binding Title}"/>
+                        </mainViews:WidthReveal>
+                    </StackPanel>
+                </Template>
+            </Setter>
+        </Style>
+        <!-- A hint, such as a detached stream, is in the main text color of the theme -->
+        <Style Selector="TextBlock.noticeLabel">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.noticeLabel.special"><Setter Property="Foreground" Value="White"/></Style>
+        <Style Selector="TextBlock.noticeLabel.info"><Setter Property="Foreground" Value="{DynamicResource InfoBrush}"/></Style>
+        <Style Selector="TextBlock.noticeLabel.warning"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/></Style>
+        <!-- Only icons asked for: the titles fold away, and unfold back when they are asked for again -->
+        <Style Selector="Border.iconsOnly mainViews|WidthReveal.noticeLabel"><Setter Property="IsRevealed" Value="False"/></Style>
 
         <!-- The icons of the task segment cross-fade into each other: spinner, check, warning, list -->
         <Style Selector=":is(Control).swap">
@@ -81,90 +125,51 @@
     </UserControl.Styles>
 
     <Border Height="30"
+            Classes.iconsOnly="{Binding !ShowStatusNoticeLabels}"
             Background="{DynamicResource BackgroundBrush}"
-            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0"
             IsVisible="{Binding !IsContentFullScreen}">
         <Panel>
-            <!-- The mark of the build on the left, the segments on the right -->
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="4,0">
+            <!-- The notices take what the segments on the right leave: those never go -->
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="4,0">
 
-                <!-- The build and the modes of this launch on the left -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal">
-                    <!-- Tells the build is not a release; opens the About tab of the settings -->
-                    <Button Classes="segment dev"
-                            IsVisible="{Binding IsDevBuild}"
-                            Command="{Binding OpenAboutCommand}"
-                            AutomationProperties.Name="{l:Text main.devBuild}">
-                        <ToolTip.Tip>
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{l:Text main.devBuild.tip}" TextWrapping="Wrap" MaxWidth="320"/>
-                                <TextBlock Text="{Binding BuildVersion}" Opacity="0.7"/>
-                            </StackPanel>
-                        </ToolTip.Tip>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Image Width="14" Height="14" VerticalAlignment="Center" Source="{StaticResource DevBuildIcon}"/>
-                            <TextBlock FontSize="12" Foreground="White" VerticalAlignment="Center" Text="{l:Text main.devBuild}"/>
-                        </StackPanel>
-                    </Button>
+                <!-- The special notices on the left: the build, the modes of this launch, the streams in windows of
+                     their own, by priority. Each keeps its size; those that do not fit go into the menu of the "…"
+                     button -->
+                <mainViews:StatusNoticesPanel x:Name="Notices" Grid.Column="0" HorizontalAlignment="Left">
+                    <!-- The notices are put here by the code, in their order, before the button -->
 
-                    <!-- The modes of this launch, moved here from the title of the settings: the hover tells what each
-                         means, a click explains it in a message box -->
-                    <Button Classes="segment mode"
-                            IsVisible="{Binding IsBrowserMode}"
-                            Command="{Binding ExplainBrowserModeCommand}"
-                            AutomationProperties.Name="{l:Text settings.mode.browser.title}">
-                        <ToolTip.Tip>
-                            <TextBlock MaxWidth="320" TextWrapping="Wrap" Text="{Binding BrowserModeText}"/>
-                        </ToolTip.Tip>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Image Width="14" Height="14" VerticalAlignment="Center" Source="{StaticResource BrowserIcon}"/>
-                            <TextBlock Classes="segmentText" Foreground="{DynamicResource InfoBrush}"
-                                       Text="{l:Text settings.mode.browser.title}"/>
-                        </StackPanel>
+                    <!-- Always the last child: the panel shows it only when something did not fit -->
+                    <Button x:Name="MoreButton" Classes="segment"
+                            ToolTip.Tip="{l:Text main.notices.more}"
+                            AutomationProperties.Name="{l:Text main.notices.more}">
+                        <Button.Flyout>
+                            <Flyout Placement="TopEdgeAlignedLeft">
+                                <!-- Filled on opening with the notices left out of the row -->
+                                <ItemsControl>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="2"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="mainVm:StatusNoticeVM">
+                                            <menus:MenuItemButton Icon="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
+                                                                  Content="{Binding Title}"
+                                                                  Command="{Binding Command}"
+                                                                  ToolTip.Tip="{Binding Text}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Flyout>
+                        </Button.Flyout>
+                        <Image Width="16" Height="16" VerticalAlignment="Center" Source="{StaticResource MoreIcon}"/>
                     </Button>
-                    <Button Classes="segment mode"
-                            IsVisible="{Binding IsSafeMode}"
-                            Command="{Binding ExplainSafeModeCommand}"
-                            AutomationProperties.Name="{l:Text settings.mode.safe.title}">
-                        <ToolTip.Tip>
-                            <TextBlock MaxWidth="320" TextWrapping="Wrap" Text="{Binding SafeModeText}"/>
-                        </ToolTip.Tip>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Image Width="14" Height="14" VerticalAlignment="Center" Source="{StaticResource WarningIcon}"/>
-                            <TextBlock Classes="segmentText" Foreground="{DynamicResource WarningBrush}"
-                                       Text="{l:Text settings.mode.safe.title}"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="segment mode"
-                            IsVisible="{Binding IsMediaDisabled}"
-                            Command="{Binding ExplainMediaDisabledCommand}"
-                            AutomationProperties.Name="{l:Text media.disabled.title}">
-                        <ToolTip.Tip>
-                            <TextBlock MaxWidth="320" TextWrapping="Wrap" Text="{Binding MediaDisabledText}"/>
-                        </ToolTip.Tip>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Image Width="14" Height="14" VerticalAlignment="Center" Source="{StaticResource WarningIcon}"/>
-                            <TextBlock Classes="segmentText" Foreground="{DynamicResource WarningBrush}"
-                                       Text="{l:Text media.disabled.title}"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="segment mode"
-                            IsVisible="{Binding IsSoftwareRendering}"
-                            Command="{Binding ExplainSoftwareRenderingCommand}"
-                            AutomationProperties.Name="{l:Text settings.mode.software.title}">
-                        <ToolTip.Tip>
-                            <TextBlock MaxWidth="320" TextWrapping="Wrap" Text="{Binding SoftwareRenderingText}"/>
-                        </ToolTip.Tip>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Image Width="14" Height="14" VerticalAlignment="Center" Source="{StaticResource WarningIcon}"/>
-                            <TextBlock Classes="segmentText" Foreground="{DynamicResource WarningBrush}"
-                                       Text="{l:Text settings.mode.software.title}"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+                </mainViews:StatusNoticesPanel>
 
                 <!-- The uploads, downloads and compressions in progress: "⟳ 2 · 45%", the list on a click -->
-                <Panel Grid.Column="2" DataContext="{Binding Tasks}">
+                <Panel Grid.Column="1" DataContext="{Binding Tasks}">
                     <!-- Always there, so the list opens even when nothing runs -->
                     <Button Classes="segment"
                             x:DataType="tasksVm:TasksVM"
@@ -206,7 +211,7 @@
                 </Panel>
 
                 <!-- The ping; opens what is known about the connection -->
-                <Button Grid.Column="3" Classes="segment"
+                <Button Grid.Column="2" Classes="segment"
                         IsVisible="{Binding IsConnected}"
                         ToolTip.Tip="{l:Text main.connection.open}"
                         AutomationProperties.Name="{l:Text main.connection.open}">
@@ -227,7 +232,7 @@
 
                 <!-- The notification center: everything the corner of the window has shown. The dot tells
                      that something came since it was last opened -->
-                <Button Grid.Column="4" Classes="segment"
+                <Button Grid.Column="3" Classes="segment"
                         DataContext="{Binding Notifications}"
                         ToolTip.Tip="{l:Text notification.center.title}"
                         AutomationProperties.Name="{l:Text notification.center.title}">

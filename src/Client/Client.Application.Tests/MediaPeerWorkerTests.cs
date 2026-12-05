@@ -114,7 +114,7 @@ public class MediaPeerWorkerTests
         var releaseCreation = Completion();
         var done = Completion();
         var calls = new ConcurrentQueue<string>();
-        List<SendSection> sends = [new SendSection("0", 123)];
+        List<SendSection> sends = [new SendSection("0", "audio")];
         using var worker = new MediaPeerWorker(async _ =>
         {
             await releaseCreation.Task;
@@ -123,7 +123,7 @@ public class MediaPeerWorkerTests
                 MicrophoneAction = enabled => calls.Enqueue(enabled ? "on" : "off"),
                 NegotiateInputs = actualSends =>
                 {
-                    Assert.Equal(new SendSection("0", 123), Assert.Single(actualSends));
+                    Assert.Equal(new SendSection("0", "audio"), Assert.Single(actualSends));
                     calls.Enqueue("negotiate");
                     done.TrySetResult();
                 }
@@ -133,7 +133,7 @@ public class MediaPeerWorkerTests
         worker.SetMicrophoneEnabled(true);
         worker.SetMicrophoneEnabled(false);
         worker.Negotiate("offer", sends);
-        sends[0] = new SendSection("changed", 999);
+        sends[0] = new SendSection("changed", "video");
         releaseCreation.TrySetResult();
         await done.Task.WaitAsync(Timeout, TestContext.Current.CancellationToken);
         Assert.Equal(["on", "off", "negotiate"], calls.ToArray());
@@ -231,6 +231,8 @@ public class MediaPeerWorkerTests
         public Action<WebRTCConnectionState>? ConnectionChanged { get; init; }
         public void OnConnectionChanged(WebRTCConnectionState state) => ConnectionChanged?.Invoke(state);
         public void OnNegotiated(string localSdp) => Negotiated?.Invoke(localSdp);
+        public void OnOffered(string localSdp) => Offered?.Invoke(localSdp);
+        public Action<string>? Offered { get; init; }
         public void OnFailed(string error) => Errors.Enqueue(error);
         public void OnStats(TransportStats stats) { }
     }
@@ -248,6 +250,8 @@ public class MediaPeerWorkerTests
             NegotiateAction?.Invoke();
             NegotiateInputs?.Invoke(sends);
         }
+        public void Offer(IReadOnlyList<SendSection> sends) => NegotiateInputs?.Invoke(sends);
+        public void Answer(string answer) => NegotiateAction?.Invoke();
         public void SetMicrophoneEnabled(bool isEnabled) => MicrophoneAction?.Invoke(isEnabled);
         public bool SetMicrophone(AudioInput input, NoiseSuppressionLevel noiseSuppression, bool isEchoCancellationEnabled,
             bool isAutoGainControlEnabled) => true;

@@ -7,7 +7,7 @@ namespace Client.Application.Connectivity;
 /// Watches the network through the runtime, for the desktop. A sleep of the machine is told by
 /// the wall clock running away from a timer: connections do not survive it, and nothing reports it.
 /// </summary>
-internal sealed class SystemConnectivityMonitor : IConnectivityMonitor, IDisposable
+public sealed class SystemConnectivityMonitor : IConnectivityMonitor, IDisposable
 {
     private static readonly TimeSpan ClockCheckInterval = TimeSpan.FromSeconds(5);
 

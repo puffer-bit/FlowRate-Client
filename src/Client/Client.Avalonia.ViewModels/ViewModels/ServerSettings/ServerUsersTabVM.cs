@@ -203,9 +203,25 @@ public sealed class ServerUsersTabVM : ReactiveObject, IDisposable
         Rebuild();
     }
 
-    private Task ToggleFreezeAsync(ServerUserRowVM row) =>
-        SetStateAsync(row, row.IsFrozen ? UserState.Normal : UserState.Suspended,
-            row.IsFrozen ? "serverSettings.users.action.unfreeze" : "serverSettings.users.action.freeze");
+    // The new state comes back as an update of the user
+    private async Task ToggleFreezeAsync(ServerUserRowVM row)
+    {
+        if (row.IsFrozen)
+        {
+            await TellFailureAsync(await _coordinatorSession.SetUserFrozen(row.User.Id, false),
+                "serverSettings.users.action.unfreeze");
+            return;
+        }
+
+        var form = new FreezeFormVM();
+        if (await _showMessageBox.Handle(new MessageBoxVM(Icon.Question, Buttons.YesNo,
+                Strings.Format("serverSettings.users.freeze.question", ("name", row.Username)),
+                Strings.Get("serverSettings.users.freeze.title")) { FreezeForm = form }) != Result.Yes)
+            return;
+
+        await TellFailureAsync(await _coordinatorSession.SetUserFrozen(row.User.Id, true, form.ExpiresAt),
+            "serverSettings.users.action.freeze");
+    }
 
     private async Task ToggleBanAsync(ServerUserRowVM row)
     {
@@ -228,10 +244,6 @@ public sealed class ServerUsersTabVM : ReactiveObject, IDisposable
         await LoadBansAsync();
         Rebuild();
     }
-
-    // The new state comes back as an update of the user
-    private async Task SetStateAsync(ServerUserRowVM row, UserState state, string actionKey) =>
-        await TellFailureAsync(await _coordinatorSession.SetUserState(row.User.Id, state), actionKey);
 
     private async Task DeleteAsync(ServerUserRowVM row)
     {

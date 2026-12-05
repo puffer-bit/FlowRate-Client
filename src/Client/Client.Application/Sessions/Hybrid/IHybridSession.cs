@@ -173,6 +173,20 @@ public interface IHybridSession : IDisposable
     void SetScreenPreviewHeight(int height);
 
     /// <summary>
+    /// Tells whether the video a user sends from a source can be seen now: drawn somewhere that is not
+    /// hidden, minimized or covered by another video. A video of others nobody sees stops being drawn at
+    /// once and decoded after <see cref="SetHiddenVideoDecodeStop"/>; the preview of our own is not made.
+    /// A video nobody told about is seen. Any thread.
+    /// </summary>
+    void SetVideoShown(int userId, MediaSourceType sourceType, bool isShown);
+
+    /// <summary>
+    /// How long a video of others nobody sees is still decoded; null decodes it for as long as it is
+    /// hidden. Showing it again after that waits for a keyframe.
+    /// </summary>
+    void SetHiddenVideoDecodeStop(TimeSpan? delay);
+
+    /// <summary>
     /// The screen of the user is watched and comes with its sound.
     /// </summary>
     bool HasWatchedScreenAudio(int userId);

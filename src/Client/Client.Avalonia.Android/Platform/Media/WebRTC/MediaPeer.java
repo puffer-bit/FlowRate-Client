@@ -5,7 +5,10 @@ import android.content.Context;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.webrtc.AudioSource;
@@ -30,8 +33,9 @@ import org.webrtc.audio.JavaAudioDeviceModule;
 
 /**
  * The peer connection of one voice session on top of libwebrtc, which owns ICE, DTLS-SRTP, the
- * microphone and the playback. The description of the SFU is built on the .NET side; this class only
- * answers it, so that the bindings need nothing of libwebrtc but this class.
+ * microphone and the playback. The descriptions of the SFU are built on the .NET side; this class only
+ * makes and applies descriptions, so that the bindings need nothing of libwebrtc but this class. The SFU
+ * offers what we receive (negotiate); we offer what we start to send (offer, then answer).
  */
 public final class MediaPeer {
 
@@ -39,8 +43,11 @@ public final class MediaPeer {
         /** The name of a PeerConnection.PeerConnectionState. */
         void onConnectionChanged(String state);
 
-        /** The answer of a round, applied as the local description. */
+        /** The local description of a round once it is done: our answer, or our offer once answered. */
         void onNegotiated(String localSdp);
+
+        /** Our offer, applied as the local description; answer finishes the round. */
+        void onOffered(String localSdp);
 
         void onFailed(String error);
 
@@ -222,62 +229,145 @@ public final class MediaPeer {
         microphone = factory.createAudioTrack("microphone", microphoneSource);
     }
 
+    /** The round we offered, waiting for the answer of the SFU: our offer and its new sections. */
+    private String offeredSdp;
+    private final List<RtpTransceiver> offeredTransceivers = new ArrayList<>();
+
     /**
-     * Runs one offer/answer round: applies the description of the SFU, puts the microphone into the
-     * sections we send in, answers, and gives each of those sections the SSRC the SFU expects there.
+     * Runs one round the SFU offers: applies its description, puts the microphone and the cameras into the
+     * sections we send in (a section not among them stops sending), and answers. The streams keep the SSRCs
+     * of our own offers.
      *
-     * @param sendMids     the sections we send in
-     * @param sendSsrcs    the SSRC of each of them, as the SFU created its producer
-     * @param sendRtxSsrcs the SSRC of the resent packets of each of them, 0 where there are none
-     * @param sendCameras  the camera of each video section that sends one, null in the others
+     * @param sendMids    the sections we send in
+     * @param sendCameras the camera of each video section that sends one, null in the others
      */
-    public void negotiate(String offer, final String[] sendMids, final long[] sendSsrcs, final long[] sendRtxSsrcs,
-                          final CameraCapture[] sendCameras) {
-        final Map<String, long[]> sends = new HashMap<>();
-        final Map<String, CameraCapture> cameras = new HashMap<>();
+    public void negotiate(String offer, final String[] sendMids, final CameraCapture[] sendCameras) {
+        connection.setRemoteDescription(new Observer("set-remote-description") {
+            @Override public void onSetSuccess() {
+                attach(sendMids, sendCameras);
+
+                connection.createAnswer(new Observer("create-answer") {
+                    @Override public void onCreateSuccess(final SessionDescription answer) {
+                        connection.setLocalDescription(new Observer("set-local-description") {
+                            @Override public void onSetSuccess() {
+                                listener.onNegotiated(answer.description);
+                            }
+                        }, answer);
+                    }
+                }, new MediaConstraints());
+            }
+        }, new SessionDescription(SessionDescription.Type.OFFER, offer));
+    }
+
+    /**
+     * Starts a round we offer: puts what we send into the sections we send in, adds a section for each send
+     * without a mid, in their order, makes the offer and applies it. Ends in onOffered, then answer; or in
+     * onFailed, and the new sections are dropped.
+     *
+     * @param sendMids    the sections we send in, null for a new one
+     * @param sendVideos  whether each new one is a video section
+     * @param sendCameras the camera of each video section that sends one, null in the others
+     */
+    public void offer(final String[] sendMids, final boolean[] sendVideos, final CameraCapture[] sendCameras) {
+        attach(sendMids, sendCameras);
+        offeredTransceivers.clear();
+
         for (int i = 0; i < sendMids.length; i++) {
-            sends.put(sendMids[i], new long[] { sendSsrcs[i], sendRtxSsrcs[i] });
+            if (sendMids[i] != null)
+                continue;
+
+            RtpTransceiver.RtpTransceiverInit init =
+                    new RtpTransceiver.RtpTransceiverInit(RtpTransceiver.RtpTransceiverDirection.SEND_ONLY);
+            RtpTransceiver transceiver = connection.addTransceiver(sendVideos[i]
+                    ? MediaStreamTrack.MediaType.MEDIA_TYPE_VIDEO : MediaStreamTrack.MediaType.MEDIA_TYPE_AUDIO, init);
+
+            if (sendVideos[i]) {
+                if (sendCameras[i] != null)
+                    transceiver.getSender().setTrack(sendCameras[i].track(), false);
+            } else {
+                transceiver.getSender().setTrack(microphone, false);
+            }
+
+            offeredTransceivers.add(transceiver);
+        }
+
+        connection.createOffer(new Observer("create-offer") {
+            @Override public void onCreateSuccess(final SessionDescription offer) {
+                connection.setLocalDescription(new Observer("set-local-description") {
+                    @Override public void onSetSuccess() {
+                        offeredSdp = offer.description;
+                        listener.onOffered(offer.description);
+                    }
+
+                    @Override public void onSetFailure(String error) {
+                        dropOffered();
+                        super.onSetFailure(error);
+                    }
+                }, offer);
+            }
+
+            @Override public void onCreateFailure(String error) {
+                dropOffered();
+                super.onCreateFailure(error);
+            }
+        }, new MediaConstraints());
+    }
+
+    /** Applies the answer of the SFU to our offer. Ends in onNegotiated or onFailed. */
+    public void answer(String answer) {
+        final String local = offeredSdp;
+        offeredSdp = null;
+        offeredTransceivers.clear();
+
+        connection.setRemoteDescription(new Observer("set-remote-description") {
+            @Override public void onSetSuccess() {
+                listener.onNegotiated(local == null ? "" : local);
+            }
+        }, new SessionDescription(SessionDescription.Type.ANSWER, answer));
+    }
+
+    private void dropOffered() {
+        for (RtpTransceiver transceiver : offeredTransceivers)
+            transceiver.stopStandard();
+
+        offeredTransceivers.clear();
+    }
+
+    /** What the sections we send in carry: the microphone or a camera, nothing in a section that stopped. */
+    private void attach(String[] sendMids, CameraCapture[] sendCameras) {
+        final Map<String, CameraCapture> cameras = new HashMap<>();
+        final Set<String> sends = new HashSet<>();
+
+        for (int i = 0; i < sendMids.length; i++) {
+            if (sendMids[i] == null)
+                continue;
+
+            sends.add(sendMids[i]);
 
             if (sendCameras[i] != null)
                 cameras.put(sendMids[i], sendCameras[i]);
         }
 
-        connection.setRemoteDescription(new Observer("set-remote-description") {
-            @Override public void onSetSuccess() {
-                for (RtpTransceiver transceiver : connection.getTransceivers()) {
-                    String mid = transceiver.getMid();
+        for (RtpTransceiver transceiver : connection.getTransceivers()) {
+            String mid = transceiver.getMid();
 
-                    if (mid != null && sends.containsKey(mid)) {
-                        transceiver.setDirection(RtpTransceiver.RtpTransceiverDirection.SEND_ONLY);
-                        CameraCapture camera = cameras.get(mid);
+            if (mid != null && sends.contains(mid)) {
+                transceiver.setDirection(RtpTransceiver.RtpTransceiverDirection.SEND_ONLY);
+                CameraCapture camera = cameras.get(mid);
 
-                        if (camera != null)
-                            transceiver.getSender().setTrack(camera.track(), false);
-                        else if (transceiver.getMediaType() == MediaStreamTrack.MediaType.MEDIA_TYPE_VIDEO)
-                            // A camera that stopped: its stream stays, silent, until it is back
-                            transceiver.getSender().setTrack(null, false);
-                        else
-                            transceiver.getSender().setTrack(microphone, false);
-                    } else if (transceiver.getSender().track() != null) {
-                        // A track that stopped: its section stays, emptied
-                        transceiver.getSender().setTrack(null, false);
-                        transceiver.setDirection(RtpTransceiver.RtpTransceiverDirection.RECV_ONLY);
-                    }
-                }
-
-                connection.createAnswer(new Observer("create-answer") {
-                    @Override public void onCreateSuccess(SessionDescription answer) {
-                        final String sdp = rewriteSsrcs(answer.description, sends);
-
-                        connection.setLocalDescription(new Observer("set-local-description") {
-                            @Override public void onSetSuccess() {
-                                listener.onNegotiated(sdp);
-                            }
-                        }, new SessionDescription(SessionDescription.Type.ANSWER, sdp));
-                    }
-                }, new MediaConstraints());
+                if (camera != null)
+                    transceiver.getSender().setTrack(camera.track(), false);
+                else if (transceiver.getMediaType() == MediaStreamTrack.MediaType.MEDIA_TYPE_VIDEO)
+                    // A camera that stopped: its stream stays, silent, until it is back
+                    transceiver.getSender().setTrack(null, false);
+                else
+                    transceiver.getSender().setTrack(microphone, false);
+            } else if (mid != null && transceiver.getSender().track() != null) {
+                // A track that stopped: its section stays, emptied
+                transceiver.getSender().setTrack(null, false);
+                transceiver.setDirection(RtpTransceiver.RtpTransceiverDirection.RECV_ONLY);
             }
-        }, new SessionDescription(SessionDescription.Type.OFFER, offer));
+        }
     }
 
     /**
@@ -422,100 +512,6 @@ public final class MediaPeer {
         connection.dispose();
         microphone.dispose();
         microphoneSource.dispose();
-    }
-
-    /**
-     * Replaces the SSRCs libwebrtc picked in each section we send in with the ones of the producer of
-     * the SFU, which knows our streams by them alone: the first of the section, or of its group FID, is
-     * the stream, the second of the group the stream of the resent packets. libwebrtc sends with what
-     * the local description says.
-     */
-    private static String rewriteSsrcs(String sdp, Map<String, long[]> sends) {
-        String[] sections = sdp.split("(?=\r\nm=)");
-        StringBuilder result = new StringBuilder();
-
-        for (String section : sections) {
-            long[] ssrcs = null;
-
-            for (Map.Entry<String, long[]> send : sends.entrySet()) {
-                if (section.contains("\r\na=mid:" + send.getKey() + "\r\n")) {
-                    ssrcs = send.getValue();
-                    break;
-                }
-            }
-
-            if (ssrcs != null)
-                section = renameSsrcs(section, ssrcs[0], ssrcs[1]);
-
-            result.append(section);
-        }
-
-        return result.toString();
-    }
-
-    private static String renameSsrcs(String section, long ssrc, long rtxSsrc) {
-        Map<String, String> renames = new HashMap<>();
-        String group = "\r\na=ssrc-group:FID ";
-        String marker = "\r\na=ssrc:";
-        int groupAt = section.indexOf(group);
-
-        if (groupAt >= 0) {
-            int from = groupAt + group.length();
-            int end = section.indexOf("\r\n", from);
-            String[] members = (end < 0 ? section.substring(from) : section.substring(from, end)).split(" ");
-
-            renames.put(members[0], Long.toString(ssrc));
-
-            if (members.length > 1 && rtxSsrc != 0)
-                renames.put(members[1], Long.toString(rtxSsrc));
-        } else {
-            int at = section.indexOf(marker);
-
-            if (at < 0)
-                return section;
-
-            int from = at + marker.length();
-            renames.put(section.substring(from, section.indexOf(' ', from)), Long.toString(ssrc));
-        }
-
-        String[] lines = section.split("\r\n", -1);
-        StringBuilder result = new StringBuilder();
-
-        for (int i = 0; i < lines.length; i++) {
-            String line = lines[i];
-
-            if (line.startsWith("a=ssrc:")) {
-                int space = line.indexOf(' ');
-                String old = space < 0 ? line.substring(7) : line.substring(7, space);
-                String renamed = renames.get(old);
-
-                if (renamed != null)
-                    line = "a=ssrc:" + renamed + (space < 0 ? "" : line.substring(space));
-            } else if (line.startsWith("a=ssrc-group:")) {
-                String[] parts = line.split(" ");
-
-                for (int j = 1; j < parts.length; j++) {
-                    String renamed = renames.get(parts[j]);
-
-                    if (renamed != null)
-                        parts[j] = renamed;
-                }
-
-                StringBuilder joined = new StringBuilder(parts[0]);
-
-                for (int j = 1; j < parts.length; j++)
-                    joined.append(' ').append(parts[j]);
-
-                line = joined.toString();
-            }
-
-            if (i > 0)
-                result.append("\r\n");
-
-            result.append(line);
-        }
-
-        return result.toString();
     }
 
     private abstract class Observer implements SdpObserver {

@@ -1,7 +1,7 @@
 using Client.Application.Chat;
 using Client.Application.Ports;
 using Client.Core.Chat;
-using Client.Services;
+using Client.Images;
 using SkiaSharp;
 using Xunit;
 

@@ -16,16 +16,26 @@
         <PackageReference Include="xunit.v3" Version="3.2.2" />
         <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+        <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\Client.Application\Client.Application.csproj" />
+        <ProjectReference Include="..\Client.Application.App\Client.Application.App.csproj" />
         <ProjectReference Include="..\Client.Api\Client.Api.csproj" />
+        <ProjectReference Include="..\Client.Hosting\Client.Hosting.csproj" />
         <ProjectReference Include="..\Client.LibWebRTC\Client.LibWebRTC.csproj" />
         <ProjectReference Include="..\Client.Avalonia.ViewModels\Client.Avalonia.ViewModels.csproj" />
         <ProjectReference Include="..\Client.Avalonia.Views.Common\Client.Avalonia.Views.Common.csproj" />
         <!-- The devices of the Android route policy below -->
         <ProjectReference Include="..\Client.Avalonia.Views.Mobile\Client.Avalonia.Views.Mobile.csproj" />
+    </ItemGroup>
+
+    <!-- The voice gate of the browser, run by node against VoiceGateDecision -->
+    <ItemGroup>
+        <None Include="..\Client.Avalonia.Browser\wwwroot\media\voice-gate.js" Link="Browser\voice-gate.js"
+              CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <!-- Exercise Android route selection without requiring an Android runtime on the test host. -->

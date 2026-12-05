@@ -125,7 +125,7 @@ namespace Client.Avalonia.Controls.LoadingIndicators
             }
             else if (change.Property == ValueAngleProperty || change.Property == ForegroundProperty
                      || change.Property == BackgroundProperty || change.Property == BorderThicknessProperty
-                     || change.Property == IsEffectivelyEnabledProperty)
+                     || change.Property == IsEnabledProperty)
             {
                 SendState();
             }
@@ -165,7 +165,9 @@ namespace Client.Avalonia.Controls.LoadingIndicators
                 ColorOf(Foreground),
                 BorderThickness.Left,
                 PreserveAspect,
-                isIndeterminate && IsEffectivelyEnabled && Classes.Contains(ShownState.PseudoClass),
+                // Its own IsEnabled stops it, not a disabled parent: a ring shows the work of a button or a form that
+                // is disabled exactly while that work runs
+                isIndeterminate && IsEnabled && Classes.Contains(ShownState.PseudoClass),
                 StartAngle,
                 // An indeterminate ring that does not turn shows its track only
                 isIndeterminate ? 0 : ValueAngle);

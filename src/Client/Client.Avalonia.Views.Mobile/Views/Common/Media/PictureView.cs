@@ -7,6 +7,7 @@ using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Avalonia.Threading;
+using Client.Avalonia.Styles.Animation;
 using Client.Core.Media;
 using Client.ViewModels.Sessions.Hybrid;
 using SkiaSharp;
@@ -36,6 +37,10 @@ public sealed class PictureView : Control
 
     // The stream the pictures come from now
     private ScreenStreamVM? _attached;
+
+    // Whether the view can be seen, which the stream is told: our own preview is not made while nobody sees it
+    private IDisposable? _shownWatch;
+    private bool _isShown;
 
     // Takes the planes, sampled in pixels of the luma one, and the conversion of the frame: what V
     // adds to red, U and V to green, and U to blue
@@ -142,6 +147,11 @@ public sealed class PictureView : Control
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        _shownWatch ??= ShownState.Watch(this, isShown =>
+        {
+            _isShown = isShown;
+            _attached?.SetShownBy(this, isShown);
+        });
         Attach(Stream);
     }
 
@@ -155,6 +165,7 @@ public sealed class PictureView : Control
         {
             _attached.FrameReady -= PushFrame;
             _attached.Cleared -= Clear;
+            _attached.SetShownBy(this, false);
         }
 
         _attached = stream;
@@ -165,6 +176,7 @@ public sealed class PictureView : Control
 
         stream.FrameReady += PushFrame;
         stream.Cleared += Clear;
+        stream.SetShownBy(this, _isShown);
     }
 
     public override void Render(DrawingContext context)
@@ -188,6 +200,9 @@ public sealed class PictureView : Control
     {
         base.OnDetachedFromVisualTree(e);
 
+        _shownWatch?.Dispose();
+        _shownWatch = null;
+        _isShown = false;
         Attach(null);
         Interlocked.Exchange(ref _pending, null)?.Dispose();
         _shown?.Dispose();

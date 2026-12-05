@@ -6,6 +6,8 @@
 
          The packages are made by Scripts/bash/pack.sh, which passes FlowRateSdkVersion; a build
          without it is the ordinary one and produces no documentation files. -->
+    <!-- The same list draws the license line: these projects are under the MIT License (a LICENSE in each
+         folder), the rest of the client under the AGPL-3.0. A package may reference only projects of the list. -->
     <PropertyGroup>
         <IsFlowRatePackage Condition="'$(MSBuildProjectName)' == 'Shared.Core'
                                        Or '$(MSBuildProjectName)' == 'Client.Platform'
@@ -13,10 +15,11 @@
                                        Or '$(MSBuildProjectName)' == 'Client.Application'
                                        Or '$(MSBuildProjectName)' == 'Client.WebSockets'
                                        Or '$(MSBuildProjectName)' == 'Client.Api'
+                                       Or '$(MSBuildProjectName)' == 'Client.Hosting'
                                        Or '$(MSBuildProjectName)' == 'Client.WebRTC'
                                        Or '$(MSBuildProjectName)' == 'Client.LibWebRTC'
                                        Or '$(MSBuildProjectName)' == 'Client.GStreamer'
-                                       Or '$(MSBuildProjectName)' == 'Client.Database.Sqlite'
+                                       Or '$(MSBuildProjectName)' == 'Client.Images'
                                        Or '$(MSBuildProjectName)' == 'Client.Package'">true</IsFlowRatePackage>
         <IsPackable>false</IsPackable>
     </PropertyGroup>
@@ -39,6 +42,11 @@
         <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
+    <!-- Shared.Core is built from the submodule: its commit is one of FlowRate-Shared -->
+    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Shared.Core'">
+        <RepositoryUrl>https://github.com/puffer-bit/FlowRate-Shared</RepositoryUrl>
+    </PropertyGroup>
+
     <!-- What nuget.org shows under the name of each package -->
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Shared.Core'">
         <Description>The FlowRate protocol shared by the server and the client: messages, models, permissions and validation.</Description>
@@ -47,7 +55,7 @@
         <Description>Operating-system helpers of the FlowRate client libraries: native environment variables, the platform name, native log categories.</Description>
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Core'">
-        <Description>Domain models, settings and media primitives of the FlowRate client.</Description>
+        <Description>Domain models, media settings and media primitives of the FlowRate client.</Description>
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Application'">
         <Description>Coordinator and session workflows of the FlowRate client, and the ports a host implements.</Description>
@@ -58,14 +66,17 @@
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Api'">
         <Description>The FlowRate server API over the protocol: requests, responses, heartbeat and server events.</Description>
     </PropertyGroup>
+    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Hosting'">
+        <Description>The entry point of a FlowRate host such as a bot: AddFlowRateClient, its state in memory or a folder, login with a saved device, certificate policy, staying online.</Description>
+    </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.WebRTC'">
         <Description>WebRTC negotiation shared by the FlowRate client transports.</Description>
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.LibWebRTC'">
         <Description>The libwebrtc voice and video transport of the FlowRate client, with the native library for linux-x64, win-x64 and osx-arm64.</Description>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Database.Sqlite'">
-        <Description>The SQLite storage of the FlowRate client: every repository the client libraries take, with migrations and encryption through SQLite3 Multiple Ciphers.</Description>
+    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.Images'">
+        <Description>Images of FlowRate through SkiaSharp, as the desktop client makes them: compressing an image and taking its metadata out before it is sent, its reduced copy, avatars. AddFlowRateImages, SkiaAvatars.</Description>
     </PropertyGroup>
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Client.GStreamer'">
         <Description>Audio and video of the FlowRate client through GStreamer: the runtime of the client from FlowRate.Client.GStreamer.Runtime.&lt;rid&gt;, or GStreamer installed on the system.</Description>

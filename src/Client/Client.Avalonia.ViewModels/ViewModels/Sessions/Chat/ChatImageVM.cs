@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Client.Images;
 using Client.Application.Coordinator;
 using Client.Core.Chat;
 using Client.Services;

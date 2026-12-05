@@ -14,7 +14,7 @@ namespace Client.Services;
 /// The images of a chat as the interface needs them: bitmaps of the reduced copies and of the
 /// originals, fetched from the server once and kept in the media cache.
 /// </summary>
-public interface IChatImageService : IImagePreviewer
+public interface IChatImageService
 {
     /// <summary>The reduced copy of an image of a message, or null when it cannot be had now.</summary>
     Task<Bitmap?> LoadPreviewAsync(ICoordinatorSession session, int imageId);

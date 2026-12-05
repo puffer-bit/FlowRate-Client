@@ -151,6 +151,9 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
     // Set once the server has let us in, so disposing knows there is a session to leave
     private bool _isJoined;
 
+    /// <summary>Set before the session is closed when something else is heard instead of the leave sound.</summary>
+    public bool IsLeaveSoundSkipped { get; set; }
+
     public ActiveHybridSessionVM(
         HybridSessionModel hybridSessionModel,
         ICoordinatorSession coordinatorSession,
@@ -793,7 +796,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         {
             _ = _coordinatorSession.LeaveSession(Model.Id);
         }
-        if (_isJoined)
+        if (_isJoined && !IsLeaveSoundSkipped)
             _sounds.Play(SoundEvent.Leave);
 
         _hybridSession?.Dispose();

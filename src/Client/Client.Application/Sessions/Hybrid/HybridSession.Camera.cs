@@ -1,3 +1,4 @@
+using Shared.Models.Media;
 using System.Collections.Concurrent;
 using Client.Application.Ports;
 using Client.Core.Coordinator;
@@ -30,34 +31,36 @@ public partial class HybridSession
         if (IsCameraStarted)
             return RequestResult.Success;
         var transport = _webRTCService;
-        var (result, outbound) = await _coordinatorSession.StartVideoShareInHybridSession(Model.Id);
-        if (!result.IsSuccess)
-            return result;
-        if (outbound == null || transport != _webRTCService || IsDisposed)
-            return ErrorCode.Internal;
+        RequestResult result;
+        OutboundTrack? outbound;
         try
         {
-            if (await Task.Run(() => transport.StartOutbound(outbound, input,
-                    settings with { IsAudioEnabled = false, AudioAppKey = null })))
-            {
-                lock (_reconnectLock)
-                {
-                    if (transport == _webRTCService && !IsDisposed)
-                    {
-                        _cameraOutbound = outbound;
-                        SetCameraActive(outbound.UserId, true);
-                        return RequestResult.Success;
-                    }
-                }
-            }
+            (result, outbound) = await StartOutboundAsync(transport,
+                new VideoOutboundStart(MediaSourceType.Camera, ToVideoCodec(Model.Media.CameraCodec), input,
+                    settings with { IsAudioEnabled = false, AudioAppKey = null }),
+                offer => _coordinatorSession.StartVideoShareInHybridSession(Model.Id, offer),
+                () => _coordinatorSession.StopVideoShareInHybridSession(Model.Id));
         }
         catch (Exception exception)
         {
             _logger.LogWarning(exception, "Camera capture could not start in session {SessionId}", Model.Id);
+            return ErrorCode.UnsupportedMedia;
+        }
+        if (outbound == null)
+            return result;
+        lock (_reconnectLock)
+        {
+            if (transport == _webRTCService && !IsDisposed)
+            {
+                _cameraOutbound = outbound;
+                SetCameraActive(outbound.UserId, true);
+                transport.SetOutboundPreviewShown(outbound.Id, IsCameraPreviewWanted(outbound.UserId));
+                return RequestResult.Success;
+            }
         }
         transport.StopOutbound(outbound.Id);
         await _coordinatorSession.StopVideoShareInHybridSession(Model.Id);
-        return ErrorCode.UnsupportedMedia;
+        return ErrorCode.Internal;
     }
 
     public async Task<RequestResult> StopCameraAsync()
@@ -121,7 +124,7 @@ public partial class HybridSession
             !_cameraUsers.TryUpdate(userId, isWatching, previous))
             return;
         if (_cameraOutbound is { } outbound && outbound.UserId == userId)
-            _webRTCService.SetOutboundPreviewShown(outbound.Id, isWatching);
+            _webRTCService.SetOutboundPreviewShown(outbound.Id, IsCameraPreviewWanted(userId));
         _screenWatch?.SetCamera(Model.Id, userId, true, isWatching);
     }
 

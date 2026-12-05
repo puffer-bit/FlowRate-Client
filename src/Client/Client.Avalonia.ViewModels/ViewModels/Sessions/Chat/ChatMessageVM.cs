@@ -293,10 +293,29 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
         finally { _settingPin = false; }
     }
 
-    /// <summary>The author deletes their messages; roles that manage messages delete any. One on its way is given up.</summary>
+    /// <summary>In a server channel roles rank, as for kicks and bans; in a private chat they do not.</summary>
+    public bool IsServerChannel { get; init; }
+
+    /// <summary>The highest role of the current user is above the author's. Unknown roles count as the everyone role.</summary>
+    public bool OutranksSender
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(CanDelete));
+            this.RaisePropertyChanged(nameof(CanDeleteStored));
+        }
+    }
+
+    /// <summary>
+    /// The author deletes their messages; roles that manage messages delete those of others, in a server channel
+    /// only of authors below them. One on its way is given up.
+    /// </summary>
     public bool CanDelete => IsOutgoing
         ? Outgoing!.State != ChatOutgoingState.Sending
-        : Message is { IsSystem: false } && (Message.IsMine || CanManageMessages);
+        : Message is { IsSystem: false }
+          && (Message.IsMine || CanManageMessages && (!IsServerChannel || OutranksSender));
 
     // --- A message of this client on its way to the server ---
 

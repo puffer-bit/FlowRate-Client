@@ -10,6 +10,7 @@
     <ItemGroup>
       <ProjectReference Include="..\..\Shared\Shared.Core\Shared.Core.csproj" />
       <ProjectReference Include="..\Client.Application\Client.Application.csproj" />
+      <ProjectReference Include="..\Client.Application.App\Client.Application.App.csproj" />
       <ProjectReference Include="..\Client.Core\Client.Core.csproj" />
       <ProjectReference Include="..\Database\Client.Database.Sqlite\Client.Database.Sqlite.csproj" />
       <ProjectReference Include="..\Client.Tools\Client.Tools.csproj" />

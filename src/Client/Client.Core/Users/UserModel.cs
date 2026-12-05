@@ -24,6 +24,9 @@ public class UserModel
     public string? Prefix { get; init; }
     public string? AvatarUrl { get; init; }
     public UserState State { get; init; }
+
+    /// <summary>When the freeze of a frozen user ends by itself; null when it lasts until reinstated.</summary>
+    public DateTimeOffset? FrozenUntil { get; init; }
     public UserStatus Status { get; init; }
 
     /// <summary>The device the user connected from last; null while they look offline.</summary>

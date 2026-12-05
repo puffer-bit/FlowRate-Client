@@ -12,143 +12,321 @@ namespace Client.LibWebRTC.Transport;
 
 public sealed partial class LibWebRTCTransport
 {
-    public bool StartOutbound(OutboundTrack outbound, AudioInput input, double volume, VoiceGateOptions? voiceGate,
-        NoiseSuppressionLevel noiseSuppression, bool isEchoCancellationEnabled, bool isAutoGainControlEnabled)
+    /// <summary>
+    /// A track on its way to its section: captured, waiting for the offer and the producer. The capture is
+    /// started once the SFU took it.
+    /// </summary>
+    private sealed class PendingSend
     {
-        if (outbound.MediaType != MediaType.Audio)
-            return false;
+        public required OutboundStart Start { get; init; }
+        public required string Kind { get; init; }
+        public OutgoingVideo? Video { get; init; }
+        public OutgoingSound? Sound { get; init; }
+        public bool IsMicrophone { get; init; }
 
-        // A screen is heard as it plays: nothing of the microphone, its gate or its volume applies
-        if (outbound.SourceType == MediaSourceType.Screen)
-            return StartSound(outbound, input, volume);
-
-        if (outbound.SourceType != MediaSourceType.Microphone)
-            return false;
-
-        IMediaPeer? peer;
-
-        lock (_lock)
-        {
-            peer = _peer;
-
-            if (peer == null || _outbounds.ContainsKey(outbound.Id))
-                return false;
-        }
-
-        // Never inside the lock: the peer waits for the threads of libwebrtc, and its callbacks on
-        // them wait for the lock
-        if (!peer.SetMicrophone(input, noiseSuppression, isEchoCancellationEnabled, isAutoGainControlEnabled))
-            return false;
-
-        peer.SetMicrophoneVolume(volume);
-        peer.SetVoiceGate(voiceGate);
-        peer.SetMicrophoneEnabled(true);
-
-        lock (_lock)
-        {
-            if (_peer != peer || !_outbounds.TryAdd(outbound.Id, outbound))
-                return false;
-
-            ClaimSendingSlot(outbound, AudioKind);
-            _isMicrophoneMuted = false;
-        }
-
-        LogOutboundStarted(_sessionId, outbound.SSRC);
-
-        return Negotiate();
+        /// <summary>The section it is sent in: an emptied one of ours, or a new one the offer adds.</summary>
+        public Slot? Slot { get; set; }
+        public OfferedSection? Offered { get; set; }
+        public OutboundTrack? Outbound { get; set; }
     }
 
-    /// <summary>
-    /// Sends the sound of a shown screen: <see cref="IAudioMedia"/> captures it, and libwebrtc encodes
-    /// it into a section of its own, untouched by the processing of the microphone.
-    /// </summary>
-    private bool StartSound(OutboundTrack outbound, AudioInput input, double volume)
+    public async Task<IReadOnlyList<OutboundTrack?>> StartOutboundsAsync(IReadOnlyList<OutboundStart> starts,
+        PublishOutbounds publish)
     {
+        var results = new OutboundTrack?[starts.Count];
+        var pending = new PendingSend?[starts.Count];
+
+        // Never inside the lock: the peer waits for the threads of libwebrtc, and its callbacks on them wait
+        // for the lock; a capture waits for its own threads
+        for (var index = 0; index < starts.Count; index++)
+            pending[index] = await Task.Run(() => Prepare(starts[index])).ConfigureAwait(false);
+
+        if (pending.All(send => send == null))
+            return results;
+
+        if (!await TakeOfferTurnAsync().ConfigureAwait(false))
+        {
+            Discard(pending);
+            return results;
+        }
+
         IMediaPeer? peer;
+        OfferRound round;
+        List<Slot> offeredSlots;
+        int knownCount;
 
         lock (_lock)
         {
             peer = _peer;
 
-            if (peer == null || _audio == null)
-                return false;
+            if (_isDisposed || peer == null)
+                peer = null;
 
-            if (_outbounds.ContainsKey(outbound.Id))
-                return true;
+            foreach (var send in pending.OfType<PendingSend>())
+                send.Slot = ClaimSendingSlot(send);
+
+            offeredSlots = _slots.ToList();
+            knownCount = offeredSlots.Count;
+            round = new OfferRound();
+            _offerRound = round;
         }
 
-        var capture = _audio.CreateCapture(input, _sessionId.ToString(CultureInfo.InvariantCulture));
-
-        if (capture == null)
+        if (peer == null)
         {
-            LogSoundCaptureFailed(_sessionId, input);
-            return false;
+            Discard(pending);
+            CompleteNegotiation();
+            return results;
         }
 
-        if (peer.CreateAudioSource() is not { } source)
-        {
-            capture.Dispose();
-            return false;
-        }
+        string? localOffer;
 
-        var sound = new OutgoingSound(capture, source) { Volume = volume };
-
-        lock (_lock)
+        try
         {
-            if (_peer != peer || !_outbounds.TryAdd(outbound.Id, outbound))
+            List<SendSection> sends;
+
+            lock (_lock)
             {
-                sound.Dispose();
-                return false;
+                var starting = pending.OfType<PendingSend>().ToList();
+
+                // The sections that go on, without the ones the starts take over; then those, in theirs; the new
+                // sections come last, in the order of the starts
+                sends = BuildSends().Where(send => starting.All(item => item.Slot?.Mid != send.Mid)).ToList();
+                sends.AddRange(starting.Where(send => send.Slot != null)
+                    .Select(send => new SendSection(send.Slot!.Mid, send.Kind, send.Video?.Source, send.Sound?.Source)));
+                sends.AddRange(starting.Where(send => send.Slot == null)
+                    .Select(send => new SendSection(null, send.Kind, send.Video?.Source, send.Sound?.Source)));
             }
 
-            _outgoingSounds[outbound.Id] = sound;
-            ClaimSendingSlot(outbound, AudioKind);
-        }
+            // Outside the lock, as every call of the peer: it waits for the signaling thread, which may be
+            // waiting for the lock itself to hand over the statistics
+            peer.Offer(sends);
 
-        if (!sound.Start())
+            localOffer = await round.Offered.Task.ConfigureAwait(false);
+        }
+        catch (Exception exception)
         {
-            StopOutbound(outbound.Id);
-            return false;
+            LogNegotiationFailed(_sessionId, exception.Message);
+            localOffer = null;
         }
 
-        LogScreenSoundStarted(_sessionId, outbound.SSRC);
+        if (localOffer == null)
+        {
+            lock (_lock)
+            {
+                foreach (var slot in pending.Select(send => send?.Slot).OfType<Slot>().Where(IsClaimed))
+                {
+                    slot.OutboundId = null;
+                    slot.IsPaused = false;
+                }
+            }
 
-        return Negotiate();
-    }
+            Discard(pending);
+            CompleteNegotiation();
+            // Puts the sections we claimed back to what they sent before
+            Negotiate();
+            return results;
+        }
 
-    /// <summary>
-    /// Shows a screen or a camera: <see cref="IVideoMedia"/> captures and encodes it, or the peer does
-    /// both itself (<see cref="IMediaPeer.CreateVideoCapture"/>); libwebrtc sends the pictures.
-    /// What is sent also comes back through <see cref="VideoFrameReady"/>, as our own screen is not
-    /// received from the SFU.
-    /// </summary>
-    public bool StartOutbound(OutboundTrack outbound, VideoInput input, ScreenShareSettings settings)
-    {
-        if (outbound.MediaType != MediaType.Video || RtpCodec.VideoCodecOf(outbound.MimeType) is not { } codec)
-            return false;
-
-        IMediaPeer? peer;
+        var offer = LocalOffer.Parse(localOffer);
+        var added = pending.OfType<PendingSend>().Where(send => send.Slot == null).ToList();
+        var addedSections = offer.Sections.Skip(knownCount).ToList();
 
         lock (_lock)
         {
-            peer = _peer;
+            if (addedSections.Count != added.Count)
+                LogOfferSectionsMismatch(_sessionId, addedSections.Count, added.Count);
 
-            if (peer == null)
-                return false;
+            for (var index = 0; index < added.Count && index < addedSections.Count; index++)
+            {
+                var slot = new Slot { Mid = addedSections[index].Mid, IsSend = true, Kind = added[index].Kind };
+                _slots.Add(slot);
+                offeredSlots.Add(slot);
+                added[index].Slot = slot;
+            }
 
-            if (_outbounds.ContainsKey(outbound.Id))
-                return true;
+            foreach (var send in pending.OfType<PendingSend>())
+                send.Offered = send.Slot != null ? offer.Find(send.Slot.Mid) : null;
         }
 
-        // A peer that captures the input itself, as the camera of a phone, also encodes it: never inside
-        // the lock, like the microphone
+        var offers = pending.Select(send => send?.Offered?.ToOutboundOffer()).ToList();
+        IReadOnlyList<OutboundTrack?>? published = null;
+
+        try
+        {
+            if (offers.Any(item => item != null))
+                published = await publish(offers).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            LogPublishFailed(exception, _sessionId);
+        }
+
+        string answer;
+
+        lock (_lock)
+        {
+            for (var index = 0; index < pending.Length; index++)
+            {
+                if (pending[index] is not { } send)
+                    continue;
+
+                var outbound = published != null && index < published.Count ? published[index] : null;
+
+                // A picture is encoded before the SFU answers: one it takes in another codec, as the settings of
+                // the session changed meanwhile, could not be sent
+                var isCodecChanged = outbound != null && send.Start is VideoOutboundStart video &&
+                                     RtpCodec.VideoCodecOf(outbound.MimeType) != video.Codec;
+
+                if (send.Slot is not { } slot || send.Offered is not { } offered || outbound == null || isCodecChanged ||
+                    _isDisposed || _peer != peer || !_outbounds.TryAdd(outbound.Id, outbound))
+                {
+                    if (send.Slot is { } refused)
+                    {
+                        refused.IsPaused = false;
+                        refused.OutboundId = null;
+                        refused.LastCodec ??= FirstCodecOf(send.Offered);
+                        LogOutboundRefused(_sessionId, send.Start.MediaType, send.Start.SourceType, refused.Mid);
+                    }
+
+                    continue;
+                }
+
+                send.Outbound = outbound;
+                slot.OutboundId = outbound.Id;
+                slot.IsPaused = false;
+                slot.LastCodec = send.Video != null
+                    ? SendSections.VideoCodecOf(outbound, send.Video, offered.FormatParametersOf(outbound.PayloadType))
+                    : SendSections.SoundCodecOf(outbound);
+                slot.HeaderExtensions = SendSections.HeaderExtensionsOf(outbound, offered);
+                slot.LastCodec = SendSections.WithFeedback(slot.LastCodec, slot.HeaderExtensions);
+
+                if (send.Video != null)
+                    _outgoingVideos[outbound.Id] = send.Video;
+                if (send.Sound != null)
+                    _outgoingSounds[outbound.Id] = send.Sound;
+                if (send.IsMicrophone)
+                    _isMicrophoneMuted = false;
+
+                results[index] = outbound;
+            }
+
+            answer = BuildAnswer(offer, offeredSlots.Where(slot => offer.Find(slot.Mid) != null).ToList());
+        }
+
+        LogRemoteDescription(_sessionId, answer);
+
+        try
+        {
+            peer.Answer(answer);
+        }
+        catch (Exception exception)
+        {
+            LogNegotiationFailed(_sessionId, exception.Message);
+            CompleteNegotiation();
+        }
+
+        // What the SFU did not take goes; what it took starts now, the pictures before the answer would go
+        // nowhere, and libwebrtc asks for a keyframe with its first one anyway
+        for (var index = 0; index < pending.Length; index++)
+        {
+            if (pending[index] is not { } send)
+                continue;
+
+            if (results[index] is not { } outbound)
+            {
+                Discard(send);
+                continue;
+            }
+
+            if (!StartCapture(send, outbound))
+            {
+                StopOutbound(outbound.Id);
+                results[index] = null;
+            }
+        }
+
+        return results;
+    }
+
+    /// <summary>A codec of the offer of a section, for answering it inactive.</summary>
+    private static RtpCodec? FirstCodecOf(OfferedSection? offered) => offered?.Codecs.FirstOrDefault() is { } first
+        ? new RtpCodec
+        {
+            PayloadType = first.PayloadType,
+            EncodingName = RtpCodec.EncodingNameOf(first.MimeType),
+            ClockRate = first.ClockRate,
+            Channels = first.Channels > 0 ? first.Channels : null,
+            FormatParameters = string.IsNullOrEmpty(first.FormatParameters) ? null : first.FormatParameters
+        }
+        : null;
+
+    /// <summary>Makes what a start sends, not yet started; null when it cannot be captured.</summary>
+    private PendingSend? Prepare(OutboundStart start)
+    {
+        IMediaPeer? peer;
+
+        lock (_lock)
+            peer = _isDisposed ? null : _peer;
+
+        if (peer == null)
+            return null;
+
+        switch (start)
+        {
+            case AudioOutboundStart { SourceType: MediaSourceType.Microphone } microphone:
+                if (!peer.SetMicrophone(microphone.Input, microphone.NoiseSuppression, microphone.IsEchoCancellationEnabled,
+                        microphone.IsAutoGainControlEnabled))
+                    return null;
+
+                peer.SetMicrophoneVolume(microphone.Volume);
+                peer.SetVoiceGate(microphone.VoiceGate);
+                return new PendingSend { Start = start, Kind = AudioKind, IsMicrophone = true };
+
+            case AudioOutboundStart { SourceType: MediaSourceType.Screen } sound:
+            {
+                // A screen is heard as it plays: nothing of the microphone, its gate or its volume applies
+                if (_audio?.CreateCapture(sound.Input, _sessionId.ToString(CultureInfo.InvariantCulture)) is not { } capture)
+                {
+                    LogSoundCaptureFailed(_sessionId, sound.Input);
+                    return null;
+                }
+
+                if (peer.CreateAudioSource() is not { } source)
+                {
+                    capture.Dispose();
+                    return null;
+                }
+
+                return new PendingSend
+                {
+                    Start = start, Kind = AudioKind, Sound = new OutgoingSound(capture, source) { Volume = sound.Volume }
+                };
+            }
+
+            case VideoOutboundStart video when CreateVideo(peer, video.SourceType, video.Codec, video.Input, video.Settings) is { } outgoing:
+                return new PendingSend { Start = start, Kind = VideoKind, Video = outgoing };
+
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>
+    /// The capture and the libwebrtc source of a screen or a camera: <see cref="IVideoMedia"/> captures and
+    /// encodes it, or the peer does both itself (<see cref="IMediaPeer.CreateVideoCapture"/>); libwebrtc
+    /// sends the pictures. What is sent also comes back through <see cref="VideoFrameReady"/>, as our own
+    /// screen is not received from the SFU.
+    /// </summary>
+    private OutgoingVideo? CreateVideo(IMediaPeer peer, MediaSourceType sourceType, VideoCodec codec, VideoInput input,
+        ScreenShareSettings settings)
+    {
         var ownCapture = peer.CreateVideoCapture(input, settings);
         var capture = ownCapture ?? _video?.CreateCapture(input, settings, codec, _sessionId.ToString(CultureInfo.InvariantCulture));
 
         if (capture == null)
         {
             LogCaptureFailed(_sessionId, input, codec, "Failed to create the capture; see the media backend logs");
-            return false;
+            return null;
         }
 
         var video = new OutgoingVideo(capture, settings, kbps => LogScreenBitrate(_sessionId, kbps));
@@ -162,65 +340,167 @@ public sealed partial class LibWebRTCTransport
             capture.Dispose();
             LogCaptureFailed(_sessionId, input, codec,
                 $"Failed to create the libwebrtc video source ({width}x{height} at {settings.Framerate} fps)");
-            return false;
+            return null;
         }
 
         video.Source = source;
-        capture.Failed += _ => VideoCaptureFailed?.Invoke(outbound.Id);
         capture.EncodedFrameReady += source.Push;
-        capture.PreviewFrameReady += frame => VideoFrameReady?.Invoke(outbound.UserId, outbound.SourceType, frame);
+        return video;
+    }
 
-        lock (_lock)
+    /// <summary>Starts what the SFU took. False when the capture failed to start.</summary>
+    private bool StartCapture(PendingSend send, OutboundTrack outbound)
+    {
+        if (send.IsMicrophone)
         {
-            if (_peer != peer || !_outbounds.TryAdd(outbound.Id, outbound))
-            {
-                video.Dispose();
-                return false;
-            }
+            IMediaPeer? peer;
 
-            _outgoingVideos[outbound.Id] = video;
-            ClaimSendingSlot(outbound, VideoKind);
+            lock (_lock)
+                peer = _peer;
+
+            peer?.SetMicrophoneEnabled(true);
+            LogOutboundStarted(_sessionId, outbound.SSRC);
+            return true;
         }
 
-        // The pictures before the round that puts the source into its section go nowhere; libwebrtc
-        // asks for a keyframe with its first one
-        if (!capture.Start())
+        if (send.Sound is { } sound)
         {
-            StopOutbound(outbound.Id);
-            LogCaptureFailed(_sessionId, input, codec, "Failed to start the capture; see the media backend logs");
+            if (!sound.Start())
+                return false;
+
+            LogScreenSoundStarted(_sessionId, outbound.SSRC);
+            return true;
+        }
+
+        if (send.Video is not { } video)
+            return false;
+
+        WireVideo(video, outbound);
+
+        if (!video.Capture.Start())
+        {
+            LogCaptureFailed(_sessionId, ((VideoOutboundStart)send.Start).Input, ((VideoOutboundStart)send.Start).Codec,
+                "Failed to start the capture; see the media backend logs");
             return false;
         }
 
-        LogScreenStarted(_sessionId, outbound.SSRC, capture.Description);
+        LogScreenStarted(_sessionId, outbound.SSRC, video.Capture.Description);
+        return true;
+    }
 
+    private void WireVideo(OutgoingVideo video, OutboundTrack outbound)
+    {
+        video.Capture.Failed += _ => VideoCaptureFailed?.Invoke(outbound.Id);
+        video.Capture.PreviewFrameReady += frame => VideoFrameReady?.Invoke(outbound.UserId, outbound.SourceType, frame);
+    }
+
+    private void Discard(IEnumerable<PendingSend?> sends)
+    {
+        foreach (var send in sends.OfType<PendingSend>())
+            Discard(send);
+    }
+
+    /// <summary>Lets go of what a start made, when it does not send.</summary>
+    private void Discard(PendingSend send)
+    {
+        send.Video?.Dispose();
+        send.Sound?.Dispose();
+
+        if (!send.IsMicrophone)
+            return;
+
+        IMediaPeer? peer;
+        bool isLastMicrophone;
+
+        lock (_lock)
+        {
+            peer = _peer;
+            isLastMicrophone = !_outbounds.Values.Any(IsMicrophone);
+        }
+
+        if (isLastMicrophone)
+            peer?.StopMicrophone();
+    }
+
+    public bool ReplaceOutbound(OutboundTrack outbound, VideoInput input, ScreenShareSettings settings)
+    {
+        if (RtpCodec.VideoCodecOf(outbound.MimeType) is not { } codec)
+            return false;
+
+        IMediaPeer? peer;
+
+        lock (_lock)
+        {
+            peer = _peer;
+
+            if (peer == null || !_outbounds.ContainsKey(outbound.Id))
+                return false;
+        }
+
+        var replacement = CreateVideo(peer, outbound.SourceType, codec, input, settings);
+        OutgoingVideo? previous;
+
+        lock (_lock)
+        {
+            if (_peer != peer || !_outbounds.ContainsKey(outbound.Id))
+            {
+                replacement?.Dispose();
+                return false;
+            }
+
+            _outgoingVideos.Remove(outbound.Id, out previous);
+
+            if (replacement != null)
+                _outgoingVideos[outbound.Id] = replacement;
+        }
+
+        // Outside the lock: stopping the capture waits for its threads
+        previous?.Dispose();
+
+        if (replacement == null)
+        {
+            Negotiate();
+            return false;
+        }
+
+        WireVideo(replacement, outbound);
+
+        if (!replacement.Capture.Start())
+        {
+            LogCaptureFailed(_sessionId, input, codec, "Failed to start the capture; see the media backend logs");
+            Negotiate();
+            return false;
+        }
+
+        LogScreenStarted(_sessionId, outbound.SSRC, replacement.Capture.Description);
+
+        // The round of the SFU puts the new source into the section, which keeps its stream
         return Negotiate();
     }
 
-    /// <summary>Gives a track a section we send in, an emptied one of its kind and codec where there is one. Only inside the lock.</summary>
-    private void ClaimSendingSlot(OutboundTrack outbound, string kind)
+    /// <summary>
+    /// Gives a start a section we send in: an emptied one of its kind, the paused one of a screen for a
+    /// screen. Null for a new section the offer adds. Only inside the lock.
+    /// </summary>
+    private Slot? ClaimSendingSlot(PendingSend send)
     {
-        var slot = _slots.FirstOrDefault(item => item.IsSend && item.OutboundId == null && item.Kind == kind &&
-                                                 item.Carries(outbound.MimeType, RtpCodec.FromOutbound(outbound).IsNackEnabled));
+        var isScreen = send.Start is VideoOutboundStart { SourceType: MediaSourceType.Screen };
 
-        // A new producer replaces the paused screen rather than continuing its RTP sequence.
-        foreach (var previous in _slots.Where(item => item.IsSend && item.Kind == kind &&
-                                                     item.PausedSsrc != null && item.PausedSsrc != outbound.SSRC))
-        {
-            previous.PausedSsrc = null;
-            previous.PausedRtxSsrc = 0;
-        }
+        // A screen goes on in the stream of the paused producer, which the SFU then resumes
+        var slot = (isScreen ? _slots.FirstOrDefault(item => item.IsSend && item.IsPaused && item.OutboundId == null) : null)
+                   ?? _slots.FirstOrDefault(item => item.IsSend && !item.IsPaused && item.OutboundId == null &&
+                                                    item.Kind == send.Kind && !IsClaimed(item));
 
-        if (slot == null)
-            _slots.Add(slot = new Slot { IsSend = true, Kind = kind });
+        if (slot != null)
+            slot.OutboundId = ClaimMarker;
 
-        slot.OutboundId = outbound.Id;
-
-        // The same for every track of the server; an extension once negotiated keeps its id
-        if (_transportCcExtensionId <= 0)
-            _transportCcExtensionId = outbound.TransportCcExtensionId;
-        slot.PausedSsrc = null;
-        slot.PausedRtxSsrc = 0;
+        return slot;
     }
+
+    // Marks a section claimed by a start until the SFU answers it; never an id of the SFU
+    private const string ClaimMarker = "\0claimed";
+
+    private static bool IsClaimed(Slot slot) => slot.OutboundId == ClaimMarker;
 
     public void StopOutbound(string outboundId)
     {
@@ -242,12 +522,8 @@ public sealed partial class LibWebRTCTransport
             {
                 slot.OutboundId = null;
 
-                // The SFU only pauses a screen that stops, see Slot.PausedSsrc
-                if (video != null)
-                {
-                    slot.PausedSsrc = outbound.SSRC;
-                    slot.PausedRtxSsrc = SendSections.RtxSsrcOf(outbound);
-                }
+                // The SFU only pauses a screen that stops, see Slot.IsPaused
+                slot.IsPaused = video != null && outbound.SourceType == MediaSourceType.Screen;
             }
 
             peer = _peer;

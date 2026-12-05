@@ -17,6 +17,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Client.Database.Sqlite\Client.Database.Sqlite.csproj" />
+        <ProjectReference Include="..\..\Client.Application.App\Client.Application.App.csproj" />
     </ItemGroup>
 
 </Project>

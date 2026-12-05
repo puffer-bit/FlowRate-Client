@@ -26,16 +26,18 @@
                               Command="{Binding StopWatchingCommand}"
                               IsVisible="{Binding IsWatched}"/>
 
-        <!-- Only a picture that is shown can take the whole surface -->
+        <!-- Only a picture that is shown in its tile can take the whole surface -->
         <StackPanel Spacing="2" IsVisible="{Binding IsWatched}">
-            <menus:MenuItemButton Icon="{StaticResource ExpandIcon}" Content="{l:Text hybrid.screen.expand}"
-                                  menus:FlyoutMenu.CloseOnClick="True"
-                                  Command="{Binding ToggleExpandCommand}"
-                                  IsVisible="{Binding !IsExpanded}"/>
-            <menus:MenuItemButton Icon="{StaticResource CollapseIcon}" Content="{l:Text hybrid.screen.collapse}"
-                                  menus:FlyoutMenu.CloseOnClick="True"
-                                  Command="{Binding ToggleExpandCommand}"
-                                  IsVisible="{Binding IsExpanded}"/>
+            <StackPanel Spacing="2" IsVisible="{Binding IsInTile}">
+                <menus:MenuItemButton Icon="{StaticResource ExpandIcon}" Content="{l:Text hybrid.screen.expand}"
+                                      menus:FlyoutMenu.CloseOnClick="True"
+                                      Command="{Binding ToggleExpandCommand}"
+                                      IsVisible="{Binding !IsExpanded}"/>
+                <menus:MenuItemButton Icon="{StaticResource CollapseIcon}" Content="{l:Text hybrid.screen.collapse}"
+                                      menus:FlyoutMenu.CloseOnClick="True"
+                                      Command="{Binding ToggleExpandCommand}"
+                                      IsVisible="{Binding IsExpanded}"/>
+            </StackPanel>
         </StackPanel>
 
         <!-- The sound of the user who shows the screen, the same settings as in the lists of peers.

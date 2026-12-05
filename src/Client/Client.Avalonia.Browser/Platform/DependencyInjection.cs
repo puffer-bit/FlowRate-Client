@@ -1,4 +1,6 @@
 using Client.Application.Ports;
+using Client.Browser.Platform.Audio;
+using Client.Browser.Platform.Media;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Client.Browser.Platform;
@@ -8,13 +10,13 @@ internal static class DependencyInjection
     public static IServiceCollection AddBrowserPlatform(this IServiceCollection services)
     {
         services.AddSingleton<IMediaRuntimeLoader, NoMediaRuntimeLoader>();
-        services.AddSingleton<ILibWebRTCLoader, NoLibWebRTCLoader>();
-        services.AddSingleton<IWebRTCTransportFactory, NoWebRTCTransportFactory>();
+        services.AddSingleton<ILibWebRTCLoader, BrowserLibWebRTCLoader>();
+        services.AddSingleton<IWebRTCTransportFactory, BrowserWebRTCTransportFactory>();
         services.AddSingleton<IMediaCapabilities, NoMediaCapabilities>();
-        services.AddSingleton<IAudioDeviceProvider, NoAudioDeviceProvider>();
+        services.AddSingleton<IAudioDeviceProvider, BrowserAudioDeviceProvider>();
         services.AddSingleton<IAudioPlayerService, SilentAudioPlayerService>();
-        services.AddSingleton<ISoundPlayer, SilentSoundPlayer>();
-        services.AddSingleton<IMicrophoneTester, NoMicrophoneTester>();
+        services.AddSingleton<ISoundPlayer, BrowserSoundPlayer>();
+        services.AddSingleton<IMicrophoneTester, BrowserMicrophoneTester>();
 
         services.AddSingleton<Client.Services.ChatMediaPlayback>();
         services.AddSingleton<NoChatMediaSession>();

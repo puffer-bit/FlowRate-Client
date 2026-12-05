@@ -111,15 +111,21 @@ public sealed class OpenedSessions : ReactiveObject, IDisposable
     public IMainWindowContentVM? Open(SessionModel sessionModel) => sessionModel switch
     {
         ChatSessionModel chatModel => OpenChat(chatModel),
-        HybridSessionModel hybridModel when Client.Core.Media.MediaRuntime.IsEnabled => OpenHybridSession(hybridModel),
+        HybridSessionModel hybridModel when Client.Core.Media.MediaRuntime.IsVoiceEnabled => OpenHybridSession(hybridModel),
         _ => null
     };
 
-    public void LeaveHybridSession()
+    /// <param name="isQuiet">
+    /// Left without the leave sound: another session is joined at once, or the connection is gone
+    /// and its own sound tells about it.
+    /// </param>
+    public void LeaveHybridSession(bool isQuiet = false)
     {
         var session = HybridSession;
         if (session == null)
             return;
+
+        session.IsLeaveSoundSkipped = isQuiet;
 
         session.Closed -= OnHybridSessionClosed;
         session.MovedOut -= OnHybridSessionMovedOut;
@@ -206,7 +212,8 @@ public sealed class OpenedSessions : ReactiveObject, IDisposable
         if (HybridSession?.Model.Id == hybridModel.Id)
             return HybridSession;
 
-        LeaveHybridSession();
+        // The join sound of the new session is enough, the two would sound at once
+        LeaveHybridSession(isQuiet: true);
 
         var session = _createHybridSession(hybridModel);
         session.Closed += OnHybridSessionClosed;
@@ -256,7 +263,8 @@ public sealed class OpenedSessions : ReactiveObject, IDisposable
         _coordinatorSession.ChatSessionDeleted -= OnChatSessionDeleted;
         _coordinatorSession.HybridSessionDeleted -= OnHybridSessionDeleted;
 
-        LeaveHybridSession();
+        // Closed together with the connection, which plays its own sound
+        LeaveHybridSession(isQuiet: true);
 
         foreach (var chat in _chats)
             chat.Dispose();

@@ -1,3 +1,4 @@
+using Shared.Models.Media;
 using Client.Api.Mappers;
 using Shared.Models.Requests.SessionActions.HybridSession;
 using Shared.Models.Responses.SessionActions.HybridSession;
@@ -27,23 +28,24 @@ internal partial class CoordinatorGateway
         SendRequestAsync<HybridSessionConnectTransportResponse>(
             new HybridSessionConnectTransportRequest(sessionId) { DTLSParameters = dtlsParameters.ToDto() });
 
-    public async Task<OutboundTrack> StartVideoShareInHybridSession(int sessionId) =>
-        (await SendRequestAsync<HybridSessionStartVideoResponse>(new HybridSessionStartVideoRequest(sessionId)))
+    public async Task<OutboundTrack> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer) =>
+        (await SendRequestAsync<HybridSessionStartVideoResponse>(new HybridSessionStartVideoRequest(sessionId, offer)))
         .Outbound.ToModel();
 
     public Task StopVideoShareInHybridSession(int sessionId) =>
         SendRequestAsync<HybridSessionStopVideoResponse>(new HybridSessionStopVideoRequest(sessionId));
 
-    public async Task<OutboundTrack> StartVoiceShareInHybridSession(int sessionId) =>
-        (await SendRequestAsync<HybridSessionStartVoiceResponse>(new HybridSessionStartVoiceRequest(sessionId)))
+    public async Task<OutboundTrack> StartVoiceShareInHybridSession(int sessionId, OutboundOffer offer) =>
+        (await SendRequestAsync<HybridSessionStartVoiceResponse>(new HybridSessionStartVoiceRequest(sessionId, offer)))
         .Outbound.ToModel();
 
     public Task StopVoiceShareInHybridSession(int sessionId) =>
         SendRequestAsync<HybridSessionStopVoiceResponse>(new HybridSessionStopVoiceRequest(sessionId));
 
-    public async Task<ScreenShareOutbounds> StartScreenShareInHybridSession(int sessionId, bool withAudio)
+    public async Task<ScreenShareOutbounds> StartScreenShareInHybridSession(int sessionId, OutboundOffer offer,
+        OutboundOffer? audioOffer)
     {
-        var request = new HybridSessionStartScreenShareRequest(sessionId, withAudio);
+        var request = new HybridSessionStartScreenShareRequest(sessionId, offer, audioOffer);
         var response = await SendRequestAsync<HybridSessionStartScreenShareResponse>(request);
 
         return new ScreenShareOutbounds(response.Outbound.ToModel(), response.AudioOutbound?.ToModel());

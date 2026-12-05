@@ -200,6 +200,22 @@
                 </ComboBox>
             </ui:SettingsRow>
         </ui:SettingsCard>
+        <controls:SettingsHeader services:SettingText.Section="appearance.streams" IsVisible="{Binding SupportsStreamTiles}"/>
+        <ui:SettingsCard IsVisible="{Binding SupportsStreamTiles}">
+            <ui:SettingsRow services:SettingText.Key="appearance.highlightOwnStream">
+                <CheckBox IsChecked="{Binding HighlightOwnStream}"/>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+        <controls:SettingsHeader services:SettingText.Section="appearance.statusBar" IsVisible="{Binding SupportsStatusBar}"/>
+        <ui:SettingsCard IsVisible="{Binding SupportsStatusBar}">
+            <ui:SettingsRow services:SettingText.Key="appearance.statusNotices">
+                <!-- Items are in the order of StatusNoticeStyle -->
+                <ComboBox MinWidth="180" SelectedIndex="{Binding StatusNoticeStyleIndex}">
+                    <ComboBoxItem Content="{l:Text settings.appearance.statusNotices.iconAndLabel}"/>
+                    <ComboBoxItem Content="{l:Text settings.appearance.statusNotices.iconOnly}"/>
+                </ComboBox>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
         <controls:SettingsHeader services:SettingText.Section="appearance.window" IsVisible="{Binding SupportsCustomTitleBar}"/>
         <ui:SettingsCard IsVisible="{Binding SupportsCustomTitleBar}">
             <ui:SettingsRow services:SettingText.Key="appearance.customTitleBar">

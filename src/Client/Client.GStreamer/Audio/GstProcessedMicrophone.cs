@@ -22,22 +22,42 @@ internal sealed class GstProcessedMicrophone : IDisposable
     private readonly AppSinkReader _reader;
     private readonly Pad _pcmInput;
     private readonly ILogger _logger;
+    private readonly CaptureTimestamps? _captureTimestamps;
     private long _lastLatencyReport;
     private long _maxAge;
     private int _lateFrames;
     private bool _disposed;
 
+    // Diagnostics of the crackle: holes in the PCM timeline, counted where the appsink takes the
+    // buffers (streaming thread) and where its reader hands them on. A hole only on the reader's side
+    // is a buffer the appsink dropped; one already at its input, or a DISCONT flag, comes from upstream.
+    private readonly PadProbeCallback _inputProbe;
+    private long _inputEnd = -1;
+    private int _inputHoles;
+    private long _inputHoleNs;
+    private int _inputDisconts;
+    private long _readerEnd = -1;
+    private int _readerHoles;
+    private long _readerHoleNs;
+    private long _lastStreamReport;
+
     public event AudioSamplesHandler? SamplesReady;
 
     public GstProcessedMicrophone(Pipeline pipeline, Element source, double volume,
         NoiseSuppressionLevel suppression, VoiceGateOptions? gate, string? echoProbe, bool autoGainControl,
-        ILogger logger)
+        bool restampCapture, ILogger logger)
     {
         _pipeline = pipeline;
         _logger = logger;
         _branch = Bin.New("native_microphone");
         try
         {
+            // Before BuildMonitor takes the source: the pad of a capture device is restamped from the start
+            if (restampCapture && source.GetStaticPad("src") is { } sourceOutput)
+            {
+                _wrappers.Add(sourceOutput);
+                _captureTimestamps = new CaptureTimestamps(pipeline, sourceOutput);
+            }
             // BuildMonitor takes ownership of the source, including on failure.
             var monitor = MicrophoneChain.BuildMonitor(source, volume, suppression, echoProbe, autoGainControl,
                 "fakesink sync=false async=false") ?? throw new InvalidOperationException("Cannot build microphone processing");
@@ -71,6 +91,8 @@ internal sealed class GstProcessedMicrophone : IDisposable
             var sink = output.GetByName("pcm") ?? throw new InvalidOperationException("Missing PCM sink");
             _pcmInput = sink.GetStaticPad("sink") ?? throw new InvalidOperationException("Missing PCM input pad");
             _wrappers.Add(_pcmInput);
+            _inputProbe = OnPcmInput;
+            _pcmInput.AddProbe(PadProbeType.Buffer, _inputProbe);
             _reader = new AppSinkReader(sink, "native microphone", OnSample,
                 error => logger.LogWarning(error, "Failed to deliver processed microphone PCM"));
         }
@@ -94,6 +116,64 @@ internal sealed class GstProcessedMicrophone : IDisposable
 
     public bool Start() => _branch.SyncStateWithParent();
 
+    // A 10 ms buffer of 48 kHz mono S16 is 960 bytes; a hole is a start later than the previous end
+    // by more than half a frame, so resampler rounding is not counted.
+    private const long HoleToleranceNs = 5_000_000;
+
+    private static long EndOf(long pts, long bytes) => pts + bytes / 2 * 1_000_000_000L / 48_000;
+
+    private PadProbeReturn OnPcmInput(Pad pad, PadProbeInfo info)
+    {
+        using var buffer = info.GetBuffer();
+        if (buffer == null)
+            return PadProbeReturn.Ok;
+
+        // The first buffer of a stream always carries it
+        if (buffer.HasFlags(BufferFlags.Discont) && _inputEnd >= 0)
+            Interlocked.Increment(ref _inputDisconts);
+
+        var pts = GstVideoNative.GetPts(buffer.Handle);
+        if (pts < 0)
+            return PadProbeReturn.Ok;
+
+        if (_inputEnd >= 0 && pts - _inputEnd > HoleToleranceNs)
+        {
+            Interlocked.Increment(ref _inputHoles);
+            Interlocked.Add(ref _inputHoleNs, pts - _inputEnd);
+        }
+        _inputEnd = EndOf(pts, (long)buffer.GetSize());
+        return PadProbeReturn.Ok;
+    }
+
+    private void TrackReaderTimeline(long pts, long bytes, long now)
+    {
+        if (_readerEnd >= 0 && pts - _readerEnd > HoleToleranceNs)
+        {
+            _readerHoles++;
+            _readerHoleNs += pts - _readerEnd;
+        }
+        _readerEnd = EndOf(pts, bytes);
+
+        if (now - _lastStreamReport < 5_000_000_000)
+            return;
+        _lastStreamReport = now;
+
+        var inputHoles = Interlocked.Exchange(ref _inputHoles, 0);
+        var inputHoleNs = Interlocked.Exchange(ref _inputHoleNs, 0);
+        var disconts = Interlocked.Exchange(ref _inputDisconts, 0);
+        var readerHoles = _readerHoles;
+        var readerHoleNs = _readerHoleNs;
+        _readerHoles = 0;
+        _readerHoleNs = 0;
+
+        // The holes the reader sees include those already at the input; the rest the appsink dropped
+        if (inputHoles > 0 || disconts > 0 || readerHoles > 0)
+            _logger.LogWarning(
+                "Microphone stream holes in 5 s: upstream {InputHoles} ({InputHoleMs:F0} ms), DISCONT {Disconts}; " +
+                "after the PCM appsink {ReaderHoles} ({ReaderHoleMs:F0} ms)",
+                inputHoles, inputHoleNs / 1e6, disconts, readerHoles, readerHoleNs / 1e6);
+    }
+
     private void OnSample(Sample sample)
     {
         using var buffer = sample.GetBuffer();
@@ -103,6 +183,8 @@ internal sealed class GstProcessedMicrophone : IDisposable
         // Measure capture age without cutting holes into the PCM stream. Queue limits handle
         // backlog; this boundary cannot communicate skipped time to the native custom source.
         var pts = GstVideoNative.GetPts(buffer.Handle);
+        if (pts >= 0 && GstTimingNative.GetCurrentRunningTime(_pipeline.Handle) is { } clockNow)
+            TrackReaderTimeline(pts, (long)buffer.GetSize(), clockNow);
         if (pts >= 0 && GstTimingNative.ToRunningTime(_pcmInput.Handle, pts) is { } captured &&
             GstTimingNative.GetCurrentRunningTime(_pipeline.Handle) is { } now)
         {

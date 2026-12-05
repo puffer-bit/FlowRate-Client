@@ -184,6 +184,36 @@ public static class GstNative
 
     public static void Unmap(IntPtr buffer, ref Gst.MapInfo info) => gst_buffer_unmap(buffer, ref info);
 
+    // GstBuffer on a 64-bit system: the mini object (64 bytes) and the pool (8) come before pts,
+    // followed by dts, duration, offset and offset_end
+    private const int BufferPtsOffset = 72;
+    private const int BufferDurationOffset = 88;
+    private const int BufferOffsetOffset = 96;
+    private const int BufferOffsetEndOffset = 104;
+
+    /// <summary>Whether a buffer may be changed in place: only its holder references it.</summary>
+    public static bool IsWritable(IntPtr buffer) => gst_mini_object_is_writable(buffer) != 0;
+
+    /// <summary>Sets the presentation timestamp of a writable buffer, in nanoseconds.</summary>
+    public static void SetPts(IntPtr buffer, long pts) => Marshal.WriteInt64(buffer, BufferPtsOffset, pts);
+
+    /// <summary>The duration of a buffer in nanoseconds, or -1 when it has none.</summary>
+    public static long GetDuration(IntPtr buffer) => ReadValid(buffer, BufferDurationOffset);
+
+    /// <summary>The offset of a buffer (for raw audio, its first sample), or -1 when it has none.</summary>
+    public static long GetOffset(IntPtr buffer) => ReadValid(buffer, BufferOffsetOffset);
+
+    /// <summary>The offset past the end of a buffer, or -1 when it has none.</summary>
+    public static long GetOffsetEnd(IntPtr buffer) => ReadValid(buffer, BufferOffsetEndOffset);
+
+    // GST_CLOCK_TIME_NONE and GST_BUFFER_OFFSET_NONE are both the largest unsigned value
+    private static long ReadValid(IntPtr buffer, int offset)
+    {
+        var value = (ulong)Marshal.ReadInt64(buffer, offset);
+
+        return value > long.MaxValue ? -1 : (long)value;
+    }
+
     public static void Release(IntPtr instance)
     {
         if (instance != IntPtr.Zero)

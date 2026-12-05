@@ -32,6 +32,9 @@ public sealed partial class LibWebRTCTransport
     [LoggerMessage(LogLevel.Error, "[Session {SessionId}] A picture of the screen of user {UserId} could not be decoded")]
     private partial void LogVideoFrameFailed(Exception exception, int sessionId, int userId);
 
+    [LoggerMessage(LogLevel.Debug, "[Session {SessionId}] Video of user {UserId} from {SourceType} paused: {Pause}")]
+    private partial void LogVideoPauseChanged(int sessionId, int userId, MediaSourceType sourceType, VideoPause pause);
+
     [LoggerMessage(LogLevel.Information, "[Session {SessionId}] Microphone sent on ssrc {Ssrc}")]
     private partial void LogOutboundStarted(int sessionId, uint ssrc);
 
@@ -61,6 +64,21 @@ public sealed partial class LibWebRTCTransport
     [LoggerMessage(LogLevel.Debug,
         "[Session {SessionId}] Counters: available out {AvailableKbps:F0} kbit/s; sent {Sent}; received {Received}")]
     private partial void LogStatsCounters(int sessionId, double availableKbps, string sent, string received);
+
+    [LoggerMessage(LogLevel.Debug, "[Session {SessionId}] Local offer:\n{Sdp}")]
+    private partial void LogLocalOffer(int sessionId, string sdp);
+
+    [LoggerMessage(LogLevel.Warning, "[Session {SessionId}] Our offer has no {Codec} under payload type {PayloadType} in section {Mid}")]
+    private partial void LogAnswerCodecMissing(int sessionId, string mid, string codec, int payloadType);
+
+    [LoggerMessage(LogLevel.Error, "[Session {SessionId}] Our offer has {Found} new sections, {Expected} were added")]
+    private partial void LogOfferSectionsMismatch(int sessionId, int found, int expected);
+
+    [LoggerMessage(LogLevel.Warning, "[Session {SessionId}] The server took no {MediaType} of {SourceType} offered in section {Mid}")]
+    private partial void LogOutboundRefused(int sessionId, MediaType mediaType, MediaSourceType sourceType, string mid);
+
+    [LoggerMessage(LogLevel.Error, "[Session {SessionId}] Asking the server for the offered tracks failed")]
+    private partial void LogPublishFailed(Exception exception, int sessionId);
 
     [LoggerMessage(LogLevel.Error, "[Session {SessionId}] A callback of libwebrtc failed")]
     private partial void LogCallbackFailed(Exception exception, int sessionId);

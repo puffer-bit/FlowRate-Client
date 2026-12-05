@@ -1,0 +1,15 @@
+--- a/call/rtp_config.cc
++++ b/call/rtp_config.cc
+@@ -251,7 +251,11 @@
+   stream_config.raw_payload = raw_payload;
+   if (!rtx.ssrcs.empty()) {
+     RTC_DCHECK_EQ(ssrcs.size(), rtx.ssrcs.size());
+-    auto& stream_config_rtx = stream_config.rtx.emplace();
++    // FlowRate: emplace() with no arguments does not compile with the STL of Visual Studio 2026
++    // (MSVC 14.52), which finds Rtx not default constructible: the trait was first asked inside
++    // RtpStreamConfig, before Rtx was complete. Assigning a value made here needs no such check
++    stream_config.rtx = RtpStreamConfig::Rtx();
++    auto& stream_config_rtx = *stream_config.rtx;
+     stream_config_rtx.ssrc = rtx.ssrcs[index];
+     stream_config_rtx.payload_type = rtx.payload_type;
+   }

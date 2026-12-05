@@ -39,7 +39,9 @@ public sealed class ChatViewerVM : ReactiveObject, IDisposable
     public ReactiveCommand<RxVoid, RxVoid> ViewProfile { get; }
 
     public bool CanOpenDirectChat => _owner.CanOpenDirectChat(Id);
-    public ReactiveCommand<RxVoid, RxVoid> OpenDirectChat { get; }
+    // The commands of the menu are made when the menu is first built, not with each of many rows
+    public ReactiveCommand<RxVoid, RxVoid> OpenDirectChat =>
+        _openDirectChat ??= ReactiveCommand.Create(() => { if (CanOpenDirectChat) _owner.OpenDirectChat(Id); });
     public bool CanMention => _owner.CanMention;
     public bool CanBan => _owner.CanBan(_user);
     public bool CanUnban => _owner.CanUnban(_user);
@@ -48,24 +50,24 @@ public sealed class ChatViewerVM : ReactiveObject, IDisposable
     public bool IsOwner => _owner.IsGroupOwner(Id);
     public bool CanRemoveFromGroup => _owner.CanRemoveFromGroup(Id);
     public bool HasDangerActions => CanModerate || CanRemoveFromGroup;
-    public ReactiveCommand<RxVoid, RxVoid> RemoveFromGroup { get; }
-    public ReactiveCommand<RxVoid, RxVoid> Mention { get; }
-    public ReactiveCommand<RxVoid, RxVoid> Ban { get; }
-    public ReactiveCommand<RxVoid, RxVoid> Unban { get; }
+    public ReactiveCommand<RxVoid, RxVoid> RemoveFromGroup => _removeFromGroup ??= ReactiveCommand.CreateFromTask(async () =>
+    {
+        if (CanRemoveFromGroup) await _owner.RemoveUserFromGroupAsync(_user);
+    });
+    public ReactiveCommand<RxVoid, RxVoid> Mention =>
+        _mention ??= ReactiveCommand.Create(() => { if (CanMention) _owner.MentionUser(_user); });
+    public ReactiveCommand<RxVoid, RxVoid> Ban =>
+        _ban ??= ReactiveCommand.Create(() => { if (CanBan) _owner.BanUser(_user); });
+    public ReactiveCommand<RxVoid, RxVoid> Unban =>
+        _unban ??= ReactiveCommand.Create(() => { if (CanUnban) _owner.UnbanUser(_user); });
+
+    private ReactiveCommand<RxVoid, RxVoid>? _openDirectChat, _removeFromGroup, _mention, _ban, _unban;
 
     public ChatViewerVM(UserModel user, ReactiveCommand<int, RxVoid> viewProfile, ChatViewersVM owner)
     {
         (_user, _owner) = (user, owner);
         // Launch the shared profile action without binding the whole list to its dialog lifetime.
         ViewProfile = ReactiveCommand.Create(() => { viewProfile.Execute(Id).Subscribe(); });
-        OpenDirectChat = ReactiveCommand.Create(() => { if (CanOpenDirectChat) _owner.OpenDirectChat(Id); });
-        Mention = ReactiveCommand.Create(() => { if (CanMention) _owner.MentionUser(_user); });
-        Ban = ReactiveCommand.Create(() => { if (CanBan) _owner.BanUser(_user); });
-        Unban = ReactiveCommand.Create(() => { if (CanUnban) _owner.UnbanUser(_user); });
-        RemoveFromGroup = ReactiveCommand.CreateFromTask(async () =>
-        {
-            if (CanRemoveFromGroup) await _owner.RemoveUserFromGroupAsync(_user);
-        });
     }
 
     public void RefreshAccess()
@@ -83,11 +85,11 @@ public sealed class ChatViewerVM : ReactiveObject, IDisposable
     public void Dispose()
     {
         ViewProfile.Dispose();
-        OpenDirectChat.Dispose();
-        Mention.Dispose();
-        Ban.Dispose();
-        Unban.Dispose();
-        RemoveFromGroup.Dispose();
+        _openDirectChat?.Dispose();
+        _mention?.Dispose();
+        _ban?.Dispose();
+        _unban?.Dispose();
+        _removeFromGroup?.Dispose();
     }
 
     public void Update(UserModel user)
@@ -274,36 +276,83 @@ public sealed class ChatViewersVM : ReactiveObject, IDisposable
 
     private void Apply(IReadOnlyList<UserModel> upserted, IReadOnlyList<int> removed)
     {
-        foreach (var id in removed)
-            if (Users.FirstOrDefault(row => row.Id == id) is { } row)
-            {
-                Users.Remove(row);
-                row.Dispose();
-            }
+        var rows = new Dictionary<int, ChatViewerVM>(Users.Count);
+        foreach (var row in Users) rows[row.Id] = row;
+
+        if (removed.Count > 0)
+        {
+            var gone = removed.ToHashSet();
+            for (int index = Users.Count - 1; index >= 0; index--)
+                if (gone.Contains(Users[index].Id))
+                {
+                    var row = Users[index];
+                    Users.RemoveAt(index);
+                    rows.Remove(row.Id);
+                    row.Dispose();
+                }
+        }
+
+        // New rows go in at their places, so the first snapshot fills the list in order and nothing is moved
+        var added = new List<ChatViewerVM>();
         foreach (var user in upserted)
         {
-            var row = Users.FirstOrDefault(item => item.Id == user.Id);
-            if (row == null)
+            if (rows.TryGetValue(user.Id, out var row)) row.Update(user);
+            else
             {
                 row = new ChatViewerVM(user, _viewProfile, this);
-                Users.Add(row);
+                rows[user.Id] = row;
+                added.Add(row);
             }
-            else row.Update(user);
+        }
+        if (added.Count > 0)
+        {
+            var comparer = RowComparer;
+            added.Sort(comparer);
+            if (Users.Count == 0)
+                foreach (var row in added) Users.Add(row);
+            else
+            {
+                // The new rows are in order too, so each is looked for after the one before it
+                int index = 0;
+                foreach (var row in added)
+                {
+                    while (index < Users.Count && comparer.Compare(Users[index], row) < 0) index++;
+                    Users.Insert(index++, row);
+                }
+            }
         }
         SortUsers();
         UpdateTexts();
     }
 
+    private IComparer<ChatViewerVM> RowComparer
+    {
+        get
+        {
+            var groupOnline = GroupOnlineUsers;
+            return Comparer<ChatViewerVM>.Create((a, b) =>
+            {
+                int result = (groupOnline && !a.IsOnline).CompareTo(groupOnline && !b.IsOnline);
+                if (result == 0) result = (!a.IsOwner).CompareTo(!b.IsOwner);
+                if (result == 0) result = StringComparer.OrdinalIgnoreCase.Compare(a.Username, b.Username);
+                return result != 0 ? result : a.Id.CompareTo(b.Id);
+            });
+        }
+    }
+
     private void SortUsers()
     {
-        var ordered = Users.OrderBy(row => GroupOnlineUsers && !row.IsOnline)
-            .ThenBy(row => !row.IsOwner)
-            .ThenBy(row => row.Username, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(row => row.Id).ToArray();
+        var ordered = Users.ToArray();
+        Array.Sort(ordered, RowComparer);
         for (int index = 0; index < ordered.Length; index++)
         {
-            int oldIndex = Users.IndexOf(ordered[index]);
-            if (oldIndex != index) Users.Move(oldIndex, index);
+            // A list in order is walked once; only rows out of place are looked for and moved
+            if (!ReferenceEquals(Users[index], ordered[index]))
+            {
+                int oldIndex = index + 1;
+                while (!ReferenceEquals(Users[oldIndex], ordered[index])) oldIndex++;
+                Users.Move(oldIndex, index);
+            }
             var startsGroup = index == 0 || ordered[index - 1].IsOnline != ordered[index].IsOnline;
             ordered[index].ShowOnlineHeader = GroupOnlineUsers && startsGroup && ordered[index].IsOnline;
             ordered[index].ShowOfflineHeader = GroupOnlineUsers && startsGroup && !ordered[index].IsOnline;

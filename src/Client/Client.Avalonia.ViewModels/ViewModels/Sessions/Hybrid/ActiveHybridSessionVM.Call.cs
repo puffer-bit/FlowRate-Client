@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Client.Core.Sessions;
+using Client.Services;
 using Client.ViewModels.Sessions.List;
 using ReactiveUI;
 using Shared.Enums;
@@ -64,27 +65,40 @@ public partial class ActiveHybridSessionVM
             .Where(id => id != currentUserId && states.GetValueOrDefault(id, (ChatCallParticipantState)(-1))
                 != ChatCallParticipantState.Joined)
             .ToHashSet();
-        foreach (var gone in CallMembers.Where(m => !outside.Contains(m.UserId)).ToList())
-            CallMembers.Remove(gone);
+        for (int index = CallMembers.Count - 1; index >= 0; index--)
+            if (!outside.Contains(CallMembers[index].UserId))
+                CallMembers.RemoveAt(index);
+        var members = CallMembers.ToDictionary(m => m.UserId);
         var isOwner = ownerId == currentUserId;
+        var added = new List<CallMemberVM>();
         foreach (var userId in outside)
         {
-            var member = CallMembers.FirstOrDefault(m => m.UserId == userId);
-            if (member == null)
+            if (!members.TryGetValue(userId, out var member))
             {
                 member = new CallMemberVM(userId, RingMember, RemoveMemberFromGroup);
                 CallMembers.Add(member);
-                _ = LoadMemberAsync(member);
+                added.Add(member);
             }
             member.State = states.TryGetValue(userId, out var state) ? state : null;
             member.IsOwner = userId == ownerId;
             member.CanRemoveFromGroup = isOwner && RemoveFromGroup != null;
         }
         HasCallMembers = CallMembers.Count > 0;
+        if (added.Count > 0)
+            _ = LoadMembersAsync(added);
     }
 
-    private async Task LoadMemberAsync(CallMemberVM member) =>
-        member.UserData = await _coordinatorSession.GetUser(member.UserId);
+    // The users of a large group are asked for at once, not each by itself
+    private async Task LoadMembersAsync(IReadOnlyList<CallMemberVM> members)
+    {
+        var users = await _coordinatorSession.GetUsers(members.Select(m => m.UserId).ToArray());
+        await UiThread.RunAsync(() =>
+        {
+            foreach (var member in members)
+                if (users.TryGetValue(member.UserId, out var user))
+                    member.UserData = user;
+        });
+    }
 
     private void RingMember(CallMemberVM member)
     {

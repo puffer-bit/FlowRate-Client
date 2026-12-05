@@ -1,6 +1,7 @@
-# Publishes the client libraries to nuget.org as the FlowRate.* packages, on a tag sdk-v<version>
-# (sdk-v0.1.0, sdk-v0.2.0-preview.1): every package with that version, see
-# src/Client/Client.Package/README.md. The tests run first; a version already on nuget.org is skipped.
+# Publishes the client libraries to nuget.org as the FlowRate.* packages, run by hand from the Actions tab
+# as the release is, with the version to publish (0.1.0, 0.2.0-preview.1): every package with that version,
+# see src/Client/Client.Package/README.md, built from the branch it is run on. The tests run first; a version
+# already on nuget.org is skipped. Once published, the commit is tagged sdk-v<version>.
 #
 # The same run packs the GStreamer runtime of the client as FlowRate.Client.GStreamer.Runtime.<rid>, with
 # the version GSTREAMER_RUNTIME_VERSION below instead of the tag: each runtime comes from its own system
@@ -15,9 +16,12 @@
 name: Packages
 
 on:
-  push:
-    tags:
-      - sdk-v*
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version of the packages, <major>.<minor>.<patch>[-<suffix>], such as 0.1.0-preview
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -78,7 +82,8 @@ jobs:
     needs: [validate, gstreamer-runtime]
     runs-on: ubuntu-24.04
     permissions:
-      contents: read
+      # The tag sdk-v<version> once published
+      contents: write
       # The OIDC token nuget.org exchanges for a temporary API key
       id-token: write
     steps:
@@ -93,10 +98,16 @@ jobs:
 
       - name: Version
         id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          version=${GITHUB_REF_NAME#sdk-v}
+          version=$INPUT_VERSION
           if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::The tag $GITHUB_REF_NAME is not sdk-v<major>.<minor>.<patch>[-<suffix>]"
+            echo "::error::The version $version is not <major>.<minor>.<patch>[-<suffix>]"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/sdk-v$version" >/dev/null; then
+            echo "::error::sdk-v$version is tagged already: this version was published"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -138,3 +149,10 @@ jobs:
           # The symbol packages (.snupkg) next to them go along
           dotnet nuget push "artifacts/packages/*.nupkg" --api-key "$NUGET_API_KEY" \
             --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git tag "sdk-v$VERSION" "$GITHUB_SHA"
+          git push origin "refs/tags/sdk-v$VERSION"

@@ -29,7 +29,18 @@
 
     <ui:SettingsPage>
         <controls:SettingsHeader services:SettingText.Section="audio.microphone"/>
-        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
+        <ui:SettingsCard IsEnabled="{Binding IsVoiceEnabled}">
+            <!-- A browser names no device before it may use the microphone -->
+            <ui:SettingsRow services:SettingText.Key="audio.deviceAccess" IsVisible="{Binding IsDeviceAccessNeeded}">
+                <StackPanel Spacing="6" HorizontalAlignment="Right">
+                    <Button MinWidth="140" HorizontalContentAlignment="Center"
+                            Content="{l:Text settings.audio.deviceAccess.allow}"
+                            Command="{Binding RequestDeviceAccessCommand}"/>
+                    <TextBlock Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="300"
+                               Text="{Binding DeviceAccessError}"
+                               IsVisible="{Binding DeviceAccessError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                </StackPanel>
+            </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.inputDevice">
                 <ComboBox Classes="settingsDevice"
                           ItemsSource="{Binding InputDevices}"
@@ -54,14 +65,14 @@
                 </Grid>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.noiseSuppression">
-                <ComboBox MinWidth="180" SelectedIndex="{Binding NoiseSuppressionIndex}">
-                    <ComboBoxItem Content="{l:Text settings.audio.noiseSuppression.off}"/>
-                    <ComboBoxItem Content="{l:Text settings.audio.noiseSuppression.low}"/>
-                    <ComboBoxItem Content="{l:Text settings.audio.noiseSuppression.moderate}"/>
-                    <ComboBoxItem Content="{l:Text settings.audio.noiseSuppression.high}"/>
-                    <ComboBoxItem Content="{l:Text settings.audio.noiseSuppression.veryHigh}"/>
-                    <ComboBoxItem Content="{l:Text settings.audio.noiseSuppression.neural}"/>
-                    <ComboBoxItem Content="{l:Text settings.audio.noiseSuppression.neuralAndWebRtc}"/>
+                <ComboBox MinWidth="180"
+                          ItemsSource="{Binding NoiseSuppressionChoices}"
+                          SelectedItem="{Binding SelectedNoiseSuppression}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="pagesVm:NoiseSuppressionItem">
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
                 </ComboBox>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.echoCancellation">
@@ -167,7 +178,8 @@
                 </StackPanel>
             </ui:SettingsRow>
             <!-- These options refine the gate and apply while it is enabled. -->
-            <ui:SettingsRow services:SettingText.Key="audio.voiceDetection" IsEnabled="{Binding IsVoiceGateEnabled}">
+            <ui:SettingsRow services:SettingText.Key="audio.voiceDetection" IsEnabled="{Binding IsVoiceGateEnabled}"
+                            IsVisible="{Binding IsVoiceDetectionAvailable}">
                 <CheckBox IsChecked="{Binding IsVoiceDetectionEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.adaptiveThreshold" IsEnabled="{Binding IsVoiceGateEnabled}">
@@ -176,8 +188,8 @@
         </ui:SettingsCard>
 
         <controls:SettingsHeader services:SettingText.Section="audio.output"/>
-        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
-            <ui:SettingsRow services:SettingText.Key="audio.outputDevice">
+        <ui:SettingsCard IsEnabled="{Binding IsVoiceEnabled}">
+            <ui:SettingsRow services:SettingText.Key="audio.outputDevice" IsVisible="{Binding CanChooseOutputDevice}">
                 <ComboBox Classes="settingsDevice"
                           ItemsSource="{Binding OutputDevices}"
                           SelectedItem="{Binding SelectedOutputDevice}">
@@ -189,6 +201,8 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
             </ui:SettingsRow>
+            <!-- Firefox plays to the default device of the system only -->
+            <ui:SettingsRow services:SettingText.Key="audio.systemOutput" IsVisible="{Binding !CanChooseOutputDevice}"/>
             <ui:SettingsRow services:SettingText.Key="audio.outputVolume">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="300">
                     <Slider Classes="settingsVolume" VerticalAlignment="Center"

@@ -7,18 +7,36 @@ namespace Client.LibWebRTC.Transport;
 
 /// <summary>
 /// The peer connection of one hybrid session on top of libwebrtc, which owns ICE, DTLS-SRTP, the
-/// microphone and the playback. <see cref="LibWebRTCTransport"/> builds the description of the SFU and
-/// keeps the sections; a peer only answers it, so each platform needs nothing of libwebrtc but this.
+/// microphone and the playback. <see cref="LibWebRTCTransport"/> builds the descriptions of the SFU and
+/// keeps the sections; a peer only makes and applies descriptions, so each platform needs nothing of
+/// libwebrtc but this. Two kinds of rounds take turns on one connection: the SFU offers what we receive
+/// (<see cref="Negotiate"/>), we offer what we start to send (<see cref="Offer"/>, <see cref="Answer"/>).
 /// </summary>
 /// <remarks>The calls of <see cref="IMediaPeerListener"/> come on the threads of libwebrtc.</remarks>
 public interface IMediaPeer : IDisposable
 {
     /// <summary>
-    /// Runs one offer/answer round: applies the description of the SFU, puts what we send into the
-    /// sections we send in, answers, and gives each of those sections the SSRC the SFU expects there.
-    /// Ends in <see cref="IMediaPeerListener.OnNegotiated"/> or <see cref="IMediaPeerListener.OnFailed"/>.
+    /// Runs one round the SFU offers: applies its description, puts what we send into the sections we
+    /// send in (a section not in <paramref name="sends"/> stops sending), and answers. The streams keep
+    /// the SSRCs of our own offers. Ends in <see cref="IMediaPeerListener.OnNegotiated"/> or
+    /// <see cref="IMediaPeerListener.OnFailed"/>.
     /// </summary>
+    /// <param name="sends">The sections we send in, each with its mid.</param>
     void Negotiate(string offer, IReadOnlyList<SendSection> sends);
+
+    /// <summary>
+    /// Starts a round we offer: puts what we send into the sections we send in, adds a section for each
+    /// send without a mid, in their order and after all others, makes the offer and applies it. Ends in
+    /// <see cref="IMediaPeerListener.OnOffered"/>, then <see cref="Answer"/> finishes the round; or in
+    /// <see cref="IMediaPeerListener.OnFailed"/>, and the new sections are dropped.
+    /// </summary>
+    void Offer(IReadOnlyList<SendSection> sends);
+
+    /// <summary>
+    /// Applies the answer of the SFU to our offer. Ends in <see cref="IMediaPeerListener.OnNegotiated"/> or
+    /// <see cref="IMediaPeerListener.OnFailed"/>.
+    /// </summary>
+    void Answer(string answer);
 
     /// <summary>
     /// A screen to send, whose pictures come encoded: it goes into a section through
@@ -82,8 +100,11 @@ public interface IMediaPeerListener
 {
     void OnConnectionChanged(WebRTCConnectionState state);
 
-    /// <summary>The answer of a round, applied as the local description.</summary>
+    /// <summary>The local description of a round once it is done, our answer or our offer.</summary>
     void OnNegotiated(string localSdp);
+
+    /// <summary>Our offer, applied as the local description; the SFU answers it next.</summary>
+    void OnOffered(string localSdp);
 
     void OnFailed(string error);
 

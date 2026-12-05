@@ -221,7 +221,9 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
                 return false;
             }
             var capture = new GstProcessedMicrophone(_pipeline, source, options.Volume, options.Suppression,
-                options.Gate, options.EchoCancellation ? _echoProbe : null, options.AutoGainControl, logger);
+                options.Gate, options.EchoCancellation ? _echoProbe : null, options.AutoGainControl,
+                // A macOS device stamps its buffers from its own sample counter: see CaptureTimestamps
+                OperatingSystem.IsMacOS() && options.Input is DeviceAudioInput, logger);
             capture.SamplesReady += ForwardSamples;
             Volatile.Write(ref _capture, capture);
             if (capture.Start())
