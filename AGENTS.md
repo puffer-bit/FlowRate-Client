@@ -19,7 +19,8 @@ Project paths in this table are relative to `src/`.
 |---|---|---|
 | Protocol | `Shared/Shared.Core` | Messages, shared models, permissions, and validation used by the client and server. |
 | Domain | `Client/Client.Core` | Domain models, settings, and media primitives. |
-| Application | `Client/Client.Application` | Coordinator and session workflows, application state, and service interfaces in `Ports/`. |
+| Application | `Client/Client.Application` | Coordinator and session workflows, and the service interfaces a host implements in `Ports/`. |
+| Application (apps) | `Client/Client.Application.App` | What only the apps need: settings, sounds, links, updates, push, account backup, chat cache, `AddApplication` and the ports only the apps implement. Same namespaces as `Client.Application`; not a package. |
 | Network | `Client/Client.Api`, `Client/Client.WebSockets`, `Client/Client.WebRTC` | Server API, WebSocket messaging, and shared WebRTC negotiation support. |
 | Persistence | `Client/Database/Client.Database.Sqlite` | SQLite storage, repositories, encryption, and migrations. |
 | Infrastructure | `Client/Client.Infrastructure` | Media cache, release-note retrieval, and storage composition. |
@@ -32,7 +33,7 @@ Project paths in this table are relative to `src/`.
 
 - Keep domain and application logic independent of platform UI and concrete infrastructure implementations.
 - Implement external services through the existing application ports and register adapters through the established dependency injection patterns.
-- `Client.Core`, `Client.Application`, `Client.Api`, `Client.WebSockets`, `Client.WebRTC`, `Client.LibWebRTC`, `Client.GStreamer` and `Client.Platform` are libraries other hosts (bots) build on: they must not reference `Client.Tools`, Serilog, or desktop paths and launch options. The host passes what they need: `ClientInfo` to `AddApi`, the data folder to `AddApplication`, `GStreamerSettings`, and adapters such as `IMediaPerfRecords`.
+- `Client.Core`, `Client.Application`, `Client.Api`, `Client.WebSockets`, `Client.WebRTC`, `Client.LibWebRTC`, `Client.GStreamer` and `Client.Platform` are libraries other hosts (bots) build on: they must not reference `Client.Tools`, Serilog, or desktop paths and launch options. The host passes what they need: `ClientInfo` to `AddApi`, `GStreamerSettings`, and adapters such as `IMediaPerfRecords`.
 - Share presentation behavior where practical; keep operating-system integrations in the appropriate host or platform adapter.
 - Treat `src/Shared` as a separately versioned protocol dependency. Preserve client/server compatibility when changing protocol usage.
 

@@ -22,6 +22,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Client.Application\Client.Application.csproj" />
+        <ProjectReference Include="..\Client.Application.App\Client.Application.App.csproj" />
         <ProjectReference Include="..\Client.Api\Client.Api.csproj" />
         <ProjectReference Include="..\Client.Hosting\Client.Hosting.csproj" />
         <ProjectReference Include="..\Client.LibWebRTC\Client.LibWebRTC.csproj" />
