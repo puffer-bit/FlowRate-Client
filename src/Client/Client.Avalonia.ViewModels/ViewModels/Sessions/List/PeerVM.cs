@@ -251,7 +251,7 @@ public class PeerVM : ReactiveObject
         _ban = ban;
         _admit = admit;
         ViewProfileCommand = viewProfileCommand;
-        PeerData = peerData;
+        PeerData = peerData.Copy();
         _hasMicrophoneState = peerData.State == HybridSessionPeerState.Connected;
         IsCurrentUser = isCurrentUser;
         UserData = userData;
@@ -474,7 +474,7 @@ public class PeerVM : ReactiveObject
         UpdateAfk(peerModel.IsAfk, peerModel.AfkReason);
         UpdateScreenShare(peerModel.IsScreenShareActive);
         UpdateCamera(peerModel.IsCameraActive);
-        PeerData = peerModel;
+        PeerData = peerModel.Copy();
         this.RaisePropertyChanged(nameof(PeerData));
     }
 

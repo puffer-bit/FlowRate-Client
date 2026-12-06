@@ -46,4 +46,10 @@ public class PeerModel
 
     /// <summary>The users whose screen shares this peer watches.</summary>
     public IReadOnlyList<int> WatchedScreenShares { get; init; } = [];
+
+    /// <summary>
+    /// A copy for one view model: the same notification reaches several lists, and each changes its own peer,
+    /// so a shared instance would make the second list see the change as already applied and skip its update.
+    /// </summary>
+    public PeerModel Copy() => (PeerModel)MemberwiseClone();
 }
