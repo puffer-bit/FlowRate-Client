@@ -320,12 +320,17 @@ public sealed partial class LibWebRTCTransport
     private OutgoingVideo? CreateVideo(IMediaPeer peer, MediaSourceType sourceType, VideoCodec codec, VideoInput input,
         ScreenShareSettings settings)
     {
-        var ownCapture = peer.CreateVideoCapture(input, settings);
-        var capture = ownCapture ?? _video?.CreateCapture(input, settings, codec, _sessionId.ToString(CultureInfo.InvariantCulture));
+        // Pictures the host encodes itself go out as they are, whatever the engine
+        var ownCapture = input is EncodedVideoInput ? null : peer.CreateVideoCapture(input, settings);
+        var capture = input is EncodedVideoInput encoded
+            ? encoded.CreateCapture(codec, settings)
+            : ownCapture ?? _video?.CreateCapture(input, settings, codec, _sessionId.ToString(CultureInfo.InvariantCulture));
 
         if (capture == null)
         {
-            LogCaptureFailed(_sessionId, input, codec, "Failed to create the capture; see the media backend logs");
+            LogCaptureFailed(_sessionId, input, codec, _video == null
+                ? "No media engine captures it: register one with AddGStreamerMedia(), or send an EncodedVideoInput"
+                : "Failed to create the capture; see the media backend logs");
             return null;
         }
 

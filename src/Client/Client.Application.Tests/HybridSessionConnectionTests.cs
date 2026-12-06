@@ -3,6 +3,7 @@ using System.Reflection;
 using Client.Application.Coordinator;
 using Client.Application.Ports;
 using Client.Core.Coordinator;
+using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
 using Client.Core.Users;
 using Client.Application.Sessions.Hybrid;
@@ -39,6 +40,9 @@ public class HybridSessionConnectionTests
         public IWebRTCTransport Transport { get; } = DispatchProxy.Create<IWebRTCTransport, Stub>();
         public IWebRTCTransportFactory Factory { get; } = DispatchProxy.Create<IWebRTCTransportFactory, Stub>();
         public ConcurrentQueue<string> Requests { get; } = new();
+
+        // What the transports were told of decoding the pictures, in order
+        public ConcurrentQueue<bool> Decoding { get; } = new();
         public HybridSessionPeerState OwnState { get; set; } = HybridSessionPeerState.Connected;
         public ErrorCode? JoinError { get; set; }
         public Permission Granted { get; set; } = Permission.JoinSessions | Permission.Speak;
@@ -88,6 +92,10 @@ public class HybridSessionConnectionTests
             TransportStub.Call = (name, args) =>
             {
                 Requests.Enqueue("transport." + name);
+
+                if (name == nameof(IWebRTCTransport.SetVideoDecoding))
+                    Decoding.Enqueue((bool)args![0]!);
+
                 return TransportCall(name, args);
             };
 
@@ -107,6 +115,7 @@ public class HybridSessionConnectionTests
                     or nameof(IWebRTCTransport.SetOutboundVolume) or nameof(IWebRTCTransport.SetVoiceGate)
                     or nameof(IWebRTCTransport.SetOutboundPreviewShown) or nameof(IWebRTCTransport.SetOutboundInput)
                     or nameof(IWebRTCTransport.SetInboundVoiceMuted)
+                    or nameof(IWebRTCTransport.SetVideoDecoding)
                     or nameof(IDisposable.Dispose) => null,
                 _ => throw new NotSupportedException(name)
             };
@@ -140,6 +149,35 @@ public class HybridSessionConnectionTests
             Assert.True(DateTime.UtcNow < deadline, "The condition did not come true in time");
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }
+    }
+
+    [Fact]
+    public async Task PicturesAreDecoded_OnlyWhileAHandlerOfTheDecodedOnesIsThere()
+    {
+        var server = new Server { Options = new HybridSessionConnectionOptions { DecodesOnlyForHandlers = true } };
+        await using var connection = await server.JoinAsync();
+        Action<int, RawVideoFrame> screen = (_, _) => { };
+        Action<int, RawVideoFrame> camera = (_, _) => { };
+
+        connection.ScreenFrameReady += screen;
+        connection.CameraFrameReady += camera;
+        connection.ScreenFrameReady -= screen;
+        connection.CameraFrameReady -= camera;
+
+        Assert.Equal([false, true, true, true, false], server.Decoding);
+    }
+
+    [Fact]
+    public async Task ASessionOfTheOwner_KeepsDecodingWhateverTheHandlers()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+        Action<int, RawVideoFrame> screen = (_, _) => { };
+
+        connection.ScreenFrameReady += screen;
+        connection.ScreenFrameReady -= screen;
+
+        Assert.Empty(server.Decoding);
     }
 
     [Fact]

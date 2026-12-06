@@ -1,3 +1,4 @@
+using Client.GStreamer.Loader;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Client.Application.Ports;
@@ -19,7 +20,8 @@ namespace Client.GStreamer.Video;
 /// <remarks>
 /// Show the picture as a screen and give the sound as the sound of that screen to keep it stereo; as a camera, the
 /// sound goes as the voice. A file without a picture plays its sound alone, and one without a sound its picture
-/// alone. The last picture stays on the input once a file ended. Needs GStreamer loaded, as all media of the client.
+/// alone. The last picture stays on the input once a file ended. Loads GStreamer at the first <see cref="PlayAsync"/> where it is not:
+/// <see cref="GStreamerRuntime.Load"/> chooses the runtime.
 /// </remarks>
 public sealed partial class VideoPlayer : IDisposable
 {
@@ -77,10 +79,11 @@ public sealed partial class VideoPlayer : IDisposable
     /// Completes once all of it played. Canceled by <paramref name="cancellationToken"/>, <see cref="Stop"/> or the
     /// next <see cref="PlayAsync"/>.
     /// </returns>
-    /// <exception cref="InvalidOperationException">GStreamer could not read or decode it.</exception>
+    /// <exception cref="InvalidOperationException">GStreamer cannot be loaded, or could not read or decode it.</exception>
     public Task PlayAsync(string source, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
+        GStreamerRuntime.EnsureLoaded();
 
         CancellationTokenSource current;
 

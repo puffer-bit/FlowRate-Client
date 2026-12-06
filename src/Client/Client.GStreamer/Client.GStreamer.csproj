@@ -36,6 +36,5 @@
     <ItemGroup>
         <InternalsVisibleTo Include="Client.Avalonia.Video.Preview" />
         <InternalsVisibleTo Include="Client.Media.SmokeChecks" />
-        <InternalsVisibleTo Include="Client.Hybrid" />
     </ItemGroup>
 </Project>

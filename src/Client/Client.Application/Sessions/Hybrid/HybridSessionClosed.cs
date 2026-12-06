@@ -51,6 +51,14 @@ public sealed record HybridSessionConnectionOptions
     /// </summary>
     public bool LeavesOnClose { get; init; } = true;
 
+    /// <summary>
+    /// Whether the pictures received are decoded only while a handler of
+    /// <see cref="HybridSessionConnection.ScreenFrameReady"/> or <see cref="HybridSessionConnection.CameraFrameReady"/>
+    /// is there; the encoded ones are handed out all the same. On for a connection over a session of its own, off for
+    /// one over a session its owner draws from itself.
+    /// </summary>
+    public bool DecodesOnlyForHandlers { get; init; }
+
     internal static HybridSessionConnectionOptions Default { get; } = new();
 }
 

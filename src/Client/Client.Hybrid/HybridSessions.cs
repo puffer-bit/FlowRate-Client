@@ -26,7 +26,7 @@ public sealed class HybridSessions
     }
 
     /// <summary>
-    /// Loads GStreamer and libwebrtc now rather than at the first join, so that a host that cannot have them
+    /// Loads libwebrtc and the media engine now rather than at the first join, so that a host that cannot have them
     /// learns it at its start.
     /// </summary>
     /// <exception cref="InvalidOperationException">They cannot be loaded here; the message tells why.</exception>
@@ -38,7 +38,7 @@ public sealed class HybridSessions
     /// waits for it.
     /// </summary>
     /// <exception cref="HybridSessionJoinException">The server refused the join.</exception>
-    /// <exception cref="InvalidOperationException">GStreamer or libwebrtc cannot be loaded here.</exception>
+    /// <exception cref="InvalidOperationException">The media engine or libwebrtc cannot be loaded here.</exception>
     public async Task<HybridSessionConnection> JoinAsync(ICoordinatorSession coordinator, HybridSessionModel session,
         CancellationToken cancellationToken = default)
     {

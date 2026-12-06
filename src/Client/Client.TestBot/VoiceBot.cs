@@ -315,7 +315,8 @@ internal sealed partial class VoiceBot
             if (userId != self)
                 Log($"user {userId} {(isSharing ? "started" : "stopped")} sharing a screen");
         };
-        connection.VideoFrameReady += OnVideoFrame;
+        connection.ScreenFrameReady += OnVideoFrame;
+        connection.CameraFrameReady += OnVideoFrame;
         connection.SpeakingChanged += (userId, isSpeaking) =>
         {
             lock (_heardUsersLock)
@@ -340,7 +341,7 @@ internal sealed partial class VoiceBot
 
         if (_recorder is { } recorder)
         {
-            connection.AudioReceived += recorder.Write;
+            connection.VoiceAudioReceived += recorder.Write;
 
             if (!connection.SetAudioReceiving(true))
                 Log("failed to record: the libwebrtc next to the executable cannot hand the voices out, rebuild it");
@@ -605,7 +606,7 @@ internal sealed partial class VoiceBot
         };
     }
 
-    private void OnVideoFrame(int userId, MediaSourceType source, RawVideoFrame frame)
+    private void OnVideoFrame(int userId, RawVideoFrame frame)
     {
         // Read before the frame is gone; the stamp says when the test picture was drawn, on this machine
         var latency = frame.Gpu == null &&

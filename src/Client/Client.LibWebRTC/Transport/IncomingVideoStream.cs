@@ -27,6 +27,7 @@ internal sealed class IncomingVideoStream : IDisposable
     private readonly Action<RawVideoFrame> _onFrame;
     private readonly Action<VideoDecoding> _onDecoding;
     private readonly Action<Exception> _onError;
+    private readonly Action<EncodedVideoFrame>? _onPicture;
     private readonly IDisposable _subscription;
     private readonly Lock _lock = new();
     private IVideoDecoder? _decoder;
@@ -48,15 +49,24 @@ internal sealed class IncomingVideoStream : IDisposable
 
     private volatile VideoPause _pause;
 
+    // Off for a host that takes the pictures encoded only: they are then dropped before the decoder, as when paused
+    private volatile bool _isDecoding;
+
     /// <param name="createDecoder">Makes the decoder, or gives null when there is none for the stream.</param>
     /// <param name="onFrame">Receives the decoded pictures, on a thread of the decoder.</param>
     /// <param name="onDecoding">Receives how the decoder decodes, on a thread of the decoder.</param>
     /// <param name="onError">Receives a failure to hand a picture over, on the thread that delivers them.</param>
     /// <param name="pause">How far the stream is paused from the start.</param>
+    /// <param name="onPicture">
+    /// Receives every encoded picture before the decoder, paused or not, on the thread that delivers them.
+    /// </param>
+    /// <param name="isDecoding">Whether the pictures are decoded from the start.</param>
     public IncomingVideoStream(IEncodedVideoReceiver receiver, uint ssrc, Func<IVideoDecoder?> createDecoder,
         Action<RawVideoFrame> onFrame, Action<VideoDecoding> onDecoding, Action<Exception> onError,
-        VideoPause pause = VideoPause.None)
+        VideoPause pause = VideoPause.None, Action<EncodedVideoFrame>? onPicture = null, bool isDecoding = true)
     {
+        _onPicture = onPicture;
+        _isDecoding = isDecoding;
         _receiver = receiver;
         _ssrc = ssrc;
         _createDecoder = createDecoder;
@@ -85,16 +95,43 @@ internal sealed class IncomingVideoStream : IDisposable
         _pause = pause;
 
         // The decoder may have been let go meanwhile; a picture decoded before that stops the requests
-        if (previous == VideoPause.Decode)
+        if (previous == VideoPause.Decode && _isDecoding)
             ArmKeyFrameTimer(ResumeKeyFrameWait);
     }
+
+    /// <summary>
+    /// Decodes the pictures, or drops them before the decoder, which is let go with the next picture. Any thread.
+    /// </summary>
+    public void SetDecoding(bool isDecoding)
+    {
+        if (_isDecoding == isDecoding)
+            return;
+
+        _isDecoding = isDecoding;
+
+        // As when a pause ends: whatever decodes next starts at a keyframe
+        if (isDecoding && _pause != VideoPause.Decode)
+            ArmKeyFrameTimer(ResumeKeyFrameWait);
+    }
+
+    /// <summary>Asks the sender for a keyframe. Any thread.</summary>
+    public void RequestKeyFrameNow() => RequestKeyFrame();
 
     // On the thread of libwebrtc that delivers the pictures of the stream
     private void OnPicture(EncodedVideoFrame frame)
     {
         try
         {
-            if (_pause == VideoPause.Decode)
+            _onPicture?.Invoke(frame);
+        }
+        catch (Exception exception)
+        {
+            _onError(exception);
+        }
+
+        try
+        {
+            if (_pause == VideoPause.Decode || !_isDecoding)
             {
                 // Once a picture is dropped, whatever decodes next has to start at a keyframe; none is asked
                 // for while nobody sees the stream

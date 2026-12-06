@@ -9,9 +9,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 // Requires the bundled media runtime and matching native prebuilt. Uses synthetic inputs and a
 // clocked fake output, so these checks never open a microphone or play sound on the speakers.
-GstNativeLibraryResolver.Register();
-if (!GstLoader.LoadGstreamer(NullLogger.Instance))
-    throw new InvalidOperationException("Cannot load the bundled GStreamer runtime");
+if (!GStreamerRuntime.Load(NullLogger.Instance))
+    throw new InvalidOperationException(GStreamerRuntime.Failure);
 if (args.Contains("--video-codec-settings"))
 {
     CodecSettingsSmokeChecks.Run();
@@ -51,6 +50,11 @@ if (args.Contains("--video-frame"))
 if (args.Contains("--chat-video-stream"))
 {
     ChatVideoStreamSmokeChecks.Run();
+    return;
+}
+if (args.Contains("--encoded-video"))
+{
+    await EncodedVideoSmokeChecks.Run();
     return;
 }
 if (args.Contains("--raw-video"))
