@@ -269,6 +269,10 @@
                                                 <Image Width="20" Height="20" Classes="afkDim"
                                                        Source="{StaticResource VideoCameraIcon}"
                                                        IsVisible="{Binding IsCameraOn}" anim:IconSwap.Animate="True"/>
+                                                <!-- A bot receives media of the session -->
+                                                <Image Width="20" Height="20"
+                                                       Source="{StaticResource RecordingIcon}"
+                                                       IsVisible="{Binding ShowsListeningMark}" anim:IconSwap.Animate="True"/>
 
                                                 <!-- The user stepped away from the keyboard: the mark stands for their microphone and sound -->
                                                 <Image Width="20" Height="20"

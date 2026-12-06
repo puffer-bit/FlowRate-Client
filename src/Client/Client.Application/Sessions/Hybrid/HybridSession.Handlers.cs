@@ -11,6 +11,9 @@ public partial class HybridSession
     private readonly Lock _peerEventsLock = new();
     private Task _peerEvents = Task.CompletedTask;
 
+    // The voices and cameras registered from the events, to drop the ones given up; touched in the peer work only
+    private readonly HashSet<(int UserId, MediaType MediaType, MediaSourceType SourceType)> _receivedTracks = [];
+
     /// <summary>
     /// Keeps the transport in step with the tracks the other peers send. Events of other sessions
     /// come through the same coordinator and are skipped.
@@ -99,6 +102,8 @@ public partial class HybridSession
                         SetCameraActive(started.UserId, true);
                     var channel = ChannelOf(started.Track.SourceType);
                     _webRTCService.RegisterInbound(started.Track, await GetPeerVolumeAsync(started.UserId, channel));
+                    if (started.Track.SourceType is MediaSourceType.Microphone or MediaSourceType.Camera)
+                        _receivedTracks.Add((started.UserId, started.Track.MediaType, started.Track.SourceType));
 
                     // A slider moved while the track was being registered was skipped by the transport
                     if (_peerPlayback != null)
@@ -130,6 +135,7 @@ public partial class HybridSession
 
                 case PeerLeftEvent left:
                     _webRTCService.UnregisterAllUserInbounds(left.UserId);
+                    _receivedTracks.RemoveWhere(track => track.UserId == left.UserId);
                     SetCameraActive(left.UserId, false);
                     SetScreenWatched(left.UserId, false);
 
@@ -139,6 +145,7 @@ public partial class HybridSession
                     if (stopped.SourceType == MediaSourceType.Camera)
                         SetCameraActive(stopped.UserId, false);
                     _webRTCService.UnregisterInbound(stopped.UserId, stopped.MediaType, stopped.SourceType);
+                    _receivedTracks.Remove((stopped.UserId, stopped.MediaType, stopped.SourceType));
 
                     break;
             }
@@ -147,6 +154,17 @@ public partial class HybridSession
         {
             // Nobody awaits the chain, and a fault would not stop the next events anyway
             LogPeerEventFailed(exception, Model.Id, peerEvent.GetType().Name);
+        }
+    }
+
+    /// <summary>Stops the received tracks of the kinds given up; null keeps a kind.</summary>
+    private void DropReceivedTracks(MediaSourceType? voices, MediaSourceType? cameras)
+    {
+        foreach (var track in _receivedTracks.Where(track => track.SourceType == voices || track.SourceType == cameras)
+                     .ToList())
+        {
+            _webRTCService.UnregisterInbound(track.UserId, track.MediaType, track.SourceType);
+            _receivedTracks.Remove(track);
         }
     }
 

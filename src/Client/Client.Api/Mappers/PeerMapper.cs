@@ -24,6 +24,7 @@ internal static class PeerMapper
             IsScreenShareActive = dto.IsScreenShareActive,
             IsScreenAudioActive = dto.IsScreenAudioActive,
             IsCameraActive = dto.IsVideoShareActive,
+            IsListening = dto.IsListening,
             WatchedScreenShares = dto.WatchedScreenShares.ToArray()
         };
     }
