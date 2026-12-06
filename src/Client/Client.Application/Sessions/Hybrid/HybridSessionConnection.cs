@@ -56,6 +56,12 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     private (bool IsAway, string? Reason) _afk;
     private (bool IsAway, string? Reason)? _toldAfk;
     private RequestResult? _lastAfkResult;
+
+    // The voices and cameras asked of the server; null leaves its default: a person receives them, a bot not
+    private (bool Voices, bool Cameras)? _mediaSubscription;
+    private (bool Voices, bool Cameras)? _toldMediaSubscription;
+    private bool _isMediaSubscriptionChosen;
+    private RequestResult? _lastMediaSubscriptionResult;
     private (VideoInput Input, ScreenShareSettings Settings, AudioInput? Sound)? _screen;
     private RequestResult? _lastScreenResult;
     private (VideoInput Input, ScreenShareSettings Settings)? _camera;
@@ -534,9 +540,49 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     /// <summary>Asks the user for a keyframe of the camera we watch; as <see cref="RequestScreenKeyFrame"/>.</summary>
     public bool RequestCameraKeyFrame(int userId) => _session.RequestKeyFrame(userId, MediaSourceType.Camera);
 
-    /// <summary>Starts or stops <see cref="VoiceAudioReceived"/> and <see cref="ScreenAudioReceived"/>; kept over reconnects.</summary>
+    /// <summary>
+    /// Starts or stops <see cref="VoiceAudioReceived"/> and <see cref="ScreenAudioReceived"/>; kept over reconnects.
+    /// A bot that has not chosen with <see cref="SetMediaReceivingAsync"/> also asks the server for the voices, or
+    /// gives them up: the others see the bot as recording while it receives them.
+    /// </summary>
     /// <returns>False where the transport cannot hand the voices out: a libwebrtc built before 0.8.2.</returns>
-    public bool SetAudioReceiving(bool isReceiving) => _session.SetAudioReceiving(isReceiving);
+    public bool SetAudioReceiving(bool isReceiving)
+    {
+        var isSupported = _session.SetAudioReceiving(isReceiving);
+
+        if (_coordinator.GetCurrentUser().IsBot)
+        {
+            lock (_lock)
+            {
+                if (!_isMediaSubscriptionChosen)
+                    _mediaSubscription = (isReceiving, _mediaSubscription?.Cameras ?? false);
+            }
+
+            _ = ApplyAsync();
+        }
+
+        return isSupported;
+    }
+
+    /// <summary>
+    /// Whether the server sends us the voices and the cameras of the others; kept over reconnects. A person receives
+    /// them from joining on, a bot only after asking, here or by <see cref="SetAudioReceiving"/>. While a bot receives
+    /// any media of the session (a voice, a camera, a watched screen), the others see it as recording. Screens are
+    /// asked for apart, with <see cref="SetScreenWatchAsync"/>.
+    /// </summary>
+    /// <returns>The answer of the server while we are ready; <see cref="RequestResult.Success"/> otherwise.</returns>
+    public async Task<RequestResult> SetMediaReceivingAsync(bool voices, bool cameras)
+    {
+        lock (_lock)
+        {
+            _mediaSubscription = (voices, cameras);
+            _isMediaSubscriptionChosen = true;
+            _lastMediaSubscriptionResult = null;
+        }
+
+        await ApplyAsync().ConfigureAwait(false);
+        return _lastMediaSubscriptionResult ?? RequestResult.Success;
+    }
 
     /// <summary>
     /// Ends the connection without leaving the session, with <paramref name="closed"/>: the server has taken us out
@@ -820,6 +866,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             {
                 _toldSoundMuted = null;
                 _toldAfk = null;
+                _toldMediaSubscription = null;
             }
         }
     }
@@ -981,6 +1028,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             await ApplyVoiceAsync().ConfigureAwait(false);
             await ApplyScreenAsync().ConfigureAwait(false);
             await ApplyCameraAsync().ConfigureAwait(false);
+            await ApplyMediaSubscriptionAsync().ConfigureAwait(false);
             await ApplyWatchesAsync().ConfigureAwait(false);
 
             if (IsReady)
@@ -1026,6 +1074,29 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
             lock (_lock)
                 _toldAfk = afk;
+        }
+    }
+
+    // The server starts every join from its default: only what was asked is told, again on every new transport
+    private async Task ApplyMediaSubscriptionAsync()
+    {
+        (bool Voices, bool Cameras)? wanted;
+        (bool Voices, bool Cameras)? told;
+
+        lock (_lock)
+            (wanted, told) = (_mediaSubscription, _toldMediaSubscription);
+
+        if (wanted is not { } subscription || told == subscription)
+            return;
+
+        var result = await _session.SetMediaSubscriptionAsync(subscription.Voices, subscription.Cameras)
+            .ConfigureAwait(false);
+        _lastMediaSubscriptionResult = result;
+
+        if (result.IsSuccess)
+        {
+            lock (_lock)
+                _toldMediaSubscription = subscription;
         }
     }
 

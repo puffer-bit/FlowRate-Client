@@ -128,6 +128,12 @@
                 </ToolTip.Tip>
             </Button>
 
+            <!-- A bot receives media of the session, as the server tells; shown for bots only -->
+            <Image Width="20" Height="20"
+                   Source="{StaticResource RecordingIcon}"
+                   IsVisible="{Binding ShowsListeningMark}" anim:IconSwap.Animate="True"
+                   ToolTip.Tip="{l:Text hybrid.peer.listening}"/>
+
             <!-- The user stepped away from the keyboard: no microphone and no sound, so the mark stands
                  for both of theirs; everyone sees it, with the reason in the hint -->
             <Image Width="20" Height="20"

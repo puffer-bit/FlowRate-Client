@@ -488,6 +488,9 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
             peer.IsWatchingCamera = _screenWatch.GetCamera(Model.Id, userId).IsWatched;
     }
 
+    public void UpdatePeerListening(int userId, bool isListening) =>
+        Peers.FirstOrDefault(p => p.PeerData.UserId == userId)?.UpdateListening(isListening);
+
     public void UpdatePeerCamera(int userId, bool isActive)
     {
         var peer = Peers.FirstOrDefault(p => p.PeerData.UserId == userId);

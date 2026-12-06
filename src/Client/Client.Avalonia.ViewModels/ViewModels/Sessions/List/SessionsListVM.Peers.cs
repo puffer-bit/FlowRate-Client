@@ -199,6 +199,11 @@ public partial class SessionsListVM
             case PeerTrackStoppedEvent { SourceType: MediaSourceType.Camera } stopped:
                 UpdatePeerCamera(stopped.SessionId, stopped.UserId, false);
                 break;
+
+            case PeerListeningChangedEvent listening:
+                PostToHybrid(listening.SessionId,
+                    session => session.UpdatePeerListening(listening.UserId, listening.IsListening));
+                break;
         }
     }
 

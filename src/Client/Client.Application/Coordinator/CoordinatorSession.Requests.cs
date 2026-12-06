@@ -154,6 +154,9 @@ public partial class CoordinatorSession
     public Task<RequestResult> SetAfkInHybridSession(int sessionId, bool isAfk, string? reason) =>
         SendAsync(() => _gateway.SetAfkInHybridSession(sessionId, isAfk, reason));
 
+    public Task<RequestResult> SetMediaSubscriptionInHybridSession(int sessionId, bool voices, bool cameras) =>
+        SendAsync(() => _gateway.SetMediaSubscriptionInHybridSession(sessionId, voices, cameras));
+
     public Task<RequestResult> PokeInHybridSession(int sessionId, int userId, string? message) =>
         SendAsync(() => _gateway.PokeInHybridSession(sessionId, userId, message));
 

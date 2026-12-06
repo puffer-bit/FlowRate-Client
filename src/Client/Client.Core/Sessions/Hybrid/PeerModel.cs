@@ -44,6 +44,12 @@ public class PeerModel
     /// </summary>
     public bool IsCameraActive { get; set; }
 
+    /// <summary>
+    /// The server sends the peer media of the session (a voice, a camera, a watched screen share or its sound).
+    /// Shown on bots only, as a recording mark: a person receives the voices all the time.
+    /// </summary>
+    public bool IsListening { get; set; }
+
     /// <summary>The users whose screen shares this peer watches.</summary>
     public IReadOnlyList<int> WatchedScreenShares { get; init; } = [];
 

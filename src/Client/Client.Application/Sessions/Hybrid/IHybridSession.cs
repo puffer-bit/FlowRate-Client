@@ -104,6 +104,13 @@ public interface IHybridSession : IDisposable
     /// <summary>Tells the others that we are away, and why, or that we are back; kept here whatever the server answers.</summary>
     Task<RequestResult> SetAfkAsync(bool isAfk, string? reason);
 
+    /// <summary>
+    /// Asks the server for the voices and the cameras of the others, or gives them up: a person receives them from
+    /// joining on, a bot only after asking. The tracks of a kind given up stop here once the server answers. The
+    /// server forgets it with the transport, so it is asked again after a rejoin.
+    /// </summary>
+    Task<RequestResult> SetMediaSubscriptionAsync(bool voices, bool cameras);
+
     /// <summary>Pokes another peer of the session, with a message if there is one.</summary>
     Task<RequestResult> PokeAsync(int userId, string? message);
 
