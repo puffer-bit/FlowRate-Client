@@ -1624,6 +1624,7 @@
   "settings.appearance.statusNotices.iconAndLabel": "アイコンとラベル",
   "settings.appearance.statusNotices.iconOnly": "アイコンのみ",
   "main.notices.more": "その他の通知",
+  "main.winterBuild": "冬モード",
   "main.streamDetached.one": "配信を切り離し中",
   "main.streamDetached.many": "切り離した配信：{count}",
   "main.streamDetached.window": "{name} — 別ウィンドウ",

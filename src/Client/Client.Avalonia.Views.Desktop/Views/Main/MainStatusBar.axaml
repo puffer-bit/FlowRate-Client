@@ -157,7 +157,7 @@
                                             <menus:MenuItemButton Icon="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                                                                   Content="{Binding Title}"
                                                                   Command="{Binding Command}"
-                                                                  ToolTip.Tip="{Binding Text}"
+                                                                  ToolTip.Tip="{Binding Tip}"
                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
