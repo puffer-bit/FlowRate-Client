@@ -2,7 +2,7 @@ using Client.Core.Coordinator;
 using Client.Core.Settings;
 using Shared.Enums;
 
-namespace Client.Hybrid;
+namespace Client.Application.Sessions.Hybrid;
 
 /// <summary>Why a <see cref="HybridSessionConnection"/> ended.</summary>
 public enum HybridSessionCloseReason
@@ -34,6 +34,26 @@ public enum HybridSessionCloseReason
     ClientStopped
 }
 
+/// <summary>What of ours did not start; see <see cref="HybridSessionConnection.MediaFailed"/>.</summary>
+public enum HybridMediaKind
+{
+    Voice,
+    Screen,
+    Camera
+}
+
+/// <summary>How a <see cref="HybridSessionConnection"/> behaves where hosts differ.</summary>
+public sealed record HybridSessionConnectionOptions
+{
+    /// <summary>
+    /// Whether ending the connection leaves the session on the server. Off for a chat call, which is left through
+    /// the call.
+    /// </summary>
+    public bool LeavesOnClose { get; init; } = true;
+
+    internal static HybridSessionConnectionOptions Default { get; } = new();
+}
+
 /// <param name="InitiatorUserId">Who kicked, moved or rejected us; null when the server did.</param>
 /// <param name="Message">The reason given for a kick, or what failed.</param>
 /// <param name="TargetSessionId">The session we were moved into.</param>
@@ -41,12 +61,15 @@ public sealed record HybridSessionClosed(HybridSessionCloseReason Reason, int? I
     string? Message = null, int? TargetSessionId = null);
 
 /// <summary>The server refused to let us into a hybrid session.</summary>
-public sealed class HybridSessionJoinException(string sessionName, ErrorCode? error)
-    : InvalidOperationException($"Cannot join the hybrid session \"{sessionName}\": {error?.ToString() ?? "no answer"}")
+public sealed class HybridSessionJoinException(string sessionName, RequestResult result)
+    : InvalidOperationException($"Cannot join the hybrid session \"{sessionName}\": {result.Error?.ToString() ?? "no answer"}")
 {
+    /// <summary>The answer of the server, whether it was a rejection of the client as a whole among them.</summary>
+    public RequestResult Result { get; } = result;
+
     /// <summary>Why: <see cref="ErrorCode.SessionFull"/>, <see cref="ErrorCode.SFUUnavailable"/>, missing permissions
     /// and so on; null when the server did not answer.</summary>
-    public ErrorCode? Error { get; } = error;
+    public ErrorCode? Error => Result.Error;
 }
 
 /// <summary>How a voice is sent; see <see cref="HybridSessionConnection.StartVoiceAsync"/>.</summary>

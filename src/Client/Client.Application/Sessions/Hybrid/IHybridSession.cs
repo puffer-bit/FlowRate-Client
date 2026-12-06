@@ -242,4 +242,17 @@ public interface IHybridSession : IDisposable
     /// microphone nothing happens.
     /// </summary>
     void SetVoiceGate(VoiceGateOptions? voiceGate);
+
+    /// <summary>
+    /// The sound of each voice we receive, by user, while <see cref="SetAudioReceiving"/> asks for it: kept over
+    /// the reconnects. Raised on the audio thread of the transport, which plays the voices: a handler must not
+    /// block.
+    /// </summary>
+    event ReceivedAudioHandler? AudioReceived;
+
+    bool IsAudioReceiving { get; }
+
+    /// <summary>Starts or stops <see cref="AudioReceived"/>.</summary>
+    /// <returns>False where the transport cannot hand the voices out, such as a libwebrtc built before 0.8.2.</returns>
+    bool SetAudioReceiving(bool isReceiving);
 }

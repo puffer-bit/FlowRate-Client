@@ -260,17 +260,22 @@ await player.PlayAsync("https://radio.example.org/stream.ogg");
   `GetHybridSessionsAsync` lists them. It returns once the server let the bot in; the transport connects after,
   and `WaitUntilReadyAsync` waits for it. A refusal throws `HybridSessionJoinException` with the `ErrorCode`:
   `SessionFull`, `SFUUnavailable`, missing `JoinSessions`. A host without `FlowRateClient` joins over its own
-  `ICoordinatorSession` with the `HybridSessions` service.
-- **What it keeps.** The connection keeps what it was asked for: the voice, the mute, the screen, the camera and
-  the screens and cameras to watch. Asked before the transport is up, or while the host of a session with approval has not let the bot in
-  yet (`IsAdmitted`, `AdmissionChanged`), they wait for it. After a lost transport, a replaced SFU node or a
-  change of the media settings of the session, they come back on their own.
+  `ICoordinatorSession` with the `HybridSessions` service. `HybridSessionConnection` itself lives in
+  `FlowRate.Client.Application` (namespace `Client.Application.Sessions.Hybrid`): a host that makes its session
+  itself wraps it with the constructor and calls `JoinAsync`, as the desktop client does.
+- **What it keeps.** The connection keeps what it was asked for: the voice, the mute, the silenced voices
+  (`SetSoundMutedAsync`), being away (`SetAfkAsync`), the screen, the camera and the screens and cameras to watch.
+  Asked before the transport is up, or while the host of a session with approval has not let the bot in yet
+  (`IsAdmitted`, `AdmissionChanged`), they wait for it. After a lost transport, a replaced SFU node or a change of
+  the media settings of the session, they come back on their own.
 - **The end.** `Closed` tells why the connection ended, once: `Kicked` (with who and why), `MovedOut` (into
   `TargetSessionId`, which takes a new join), `Rejected`, `Deleted`, `Failed`, `ClientStopped`, or `Left` after
   `LeaveAsync`. Disposing leaves the session.
 - **Events** come on any thread: `ParticipantJoined`, `ParticipantLeft` and `Participants`, `SpeakingChanged`,
-  `ScreenShareChanged`, `CameraChanged`, `StateChanged` of the transport, `ErrorOccurred` for what failed by itself, such as a voice
-  that did not come back. A handler that throws is logged.
+  `ScreenShareChanged`, `CameraChanged`, `StateChanged` of the transport, `MediaFailed` with the answer of the
+  server when our voice, screen or camera did not start (asked just now or brought back after a reconnect),
+  `MediaApplied` once our media is in step with what was asked, `ErrorOccurred` for anything that failed by itself.
+  A handler that throws is logged.
 - **Speakers.** The voices are mixed and dropped by default: a bot has no speakers.
   `AddFlowRateHybrid(options => options.PlaysAudio = true)` plays them on the default output device.
 
@@ -290,8 +295,9 @@ await player.PlayAsync("https://radio.example.org/stream.ogg");
 
 `HybridVoiceOptions` sets the volume, starts muted, and turns on the processing of the desktop client (noise
 suppression, gain, the voice gate) for a device, a file or a tone; it is off by default, and PCM is never
-processed. `SetMicrophoneMutedAsync` mutes and tells the others. Without the `Speak` permission in the session the
-voice goes muted, and is heard once it is granted.
+processed. `SetMicrophoneMutedAsync` mutes and tells the others. `ChangeVoiceAsync` replaces the input and keeps the
+mute: a capture device another replaces is switched on the running voice, without stopping it. Without the `Speak`
+permission in the session the voice waits and starts once it is granted; taken away while it runs, it goes muted.
 
 ### Hearing
 
@@ -350,7 +356,7 @@ await player.PlayAsync("https://example.com/clip.mp4");
 
 A `RawVideoInput` needs the GStreamer runtime of the desktop; Android and the browser refuse it as unsupported media.
 
-What the connection does not cover, such as the volume of each participant, is on `Session`, the `HybridSession`
+What the connection does not cover, such as the volume of each participant, is on `Session`, the `IHybridSession`
 underneath; what is started there is not brought back after a reconnect.
 
 ## Versions

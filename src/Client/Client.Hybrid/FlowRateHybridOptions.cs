@@ -1,3 +1,5 @@
+using Client.Application.Sessions.Hybrid;
+
 namespace Client.Hybrid;
 
 /// <summary>How a host takes part in hybrid sessions; given to <c>AddFlowRateHybrid</c>.</summary>

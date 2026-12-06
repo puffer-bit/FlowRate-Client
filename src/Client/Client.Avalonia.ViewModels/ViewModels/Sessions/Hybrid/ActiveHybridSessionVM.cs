@@ -125,10 +125,6 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
     private readonly CompositeDisposable _disposables = new();
     private readonly EventSubscriptions _subscriptions = new();
 
-    // Set while the tracks are restarted for new media settings, and when they are to be once more. UI thread only
-    private bool _isRestartingMedia;
-    private bool _isMediaRestartPending;
-
     private readonly ICoordinatorSession _coordinatorSession;
     private readonly IScreenCastClient? _screenCastClient;
     private readonly IAudioPlayerService _audioPlayerService;
@@ -146,6 +142,10 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
     private readonly IDismissedPromptsRepository _dismissedPrompts;
     private readonly ICoordinatorStateRepository _coordinatorStates;
     private IHybridSession _hybridSession;
+
+    // Joins, and keeps our media the way the user asked for it over reconnects, the approval of the host and changes
+    // of the media settings of the session; this view model only shows it
+    private readonly HybridSessionConnection _connection;
     private readonly ScreenShareAudience _screenAudience;
 
     // Set once the server has let us in, so disposing knows there is a session to leave
@@ -194,6 +194,9 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         _audioApps = services.AudioApps;
 
         var hybridSession = _hybridSession = services.SessionFactory.CreateHybridSession(Model, _coordinatorSession);
+        var connection = _connection = new HybridSessionConnection(coordinatorSession, hybridSession, Model,
+            services.ConnectionLogger, _voiceActivity,
+            new HybridSessionConnectionOptions { LeavesOnClose = Model.CallId == null });
         _subscriptions
             .Add(() => coordinatorSession.HybridSessionUpdated += OnScreenViewerChanged,
                 () => coordinatorSession.HybridSessionUpdated -= OnScreenViewerChanged)
@@ -216,7 +219,13 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 () => _screenWatch.CameraRequested -= OnCameraWatchRequested)
             .Add(() => _playbackService.Changed += OnPlaybackChanged, () => _playbackService.Changed -= OnPlaybackChanged)
             .Add(() => coordinatorSession.HybridSessionReconfigured += OnSessionReconfigured,
-                () => coordinatorSession.HybridSessionReconfigured -= OnSessionReconfigured);
+                () => coordinatorSession.HybridSessionReconfigured -= OnSessionReconfigured)
+            // Subscribed before the transport connects, so that an early failure is not lost
+            .Add(() => hybridSession.StateChanged += OnSessionStateChanged,
+                () => hybridSession.StateChanged -= OnSessionStateChanged)
+            .Add(() => hybridSession.ErrorOccurred += OnSessionError, () => hybridSession.ErrorOccurred -= OnSessionError)
+            .Add(() => connection.MediaFailed += OnMediaFailed, () => connection.MediaFailed -= OnMediaFailed)
+            .Add(() => connection.MediaApplied += OnMediaApplied, () => connection.MediaApplied -= OnMediaApplied);
 
         if (_screenCastClient is { } screenCastClient)
             _subscriptions.Add(() => screenCastClient.Closed += OnScreenCastClosed, () => screenCastClient.Closed -= OnScreenCastClosed);
@@ -283,81 +292,48 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         if (IsClosed)
             return;
 
+        // Subscribed before the join, so that a peer joining or connecting before the snapshot of the peers is not
+        // lost. Adding a peer twice is ignored by the list.
+        var session = _coordinatorSession;
+        _subscriptions
+            .Add(() => session.HybridSessionPeerJoined += OnPeerJoined, () => session.HybridSessionPeerJoined -= OnPeerJoined)
+            .Add(() => session.HybridSessionPeerMicrophoneMuteChanged += HandleMicroState,
+                () => session.HybridSessionPeerMicrophoneMuteChanged -= HandleMicroState)
+            .Add(() => session.HybridSessionPeerLeft += OnPeerLeft, () => session.HybridSessionPeerLeft -= OnPeerLeft)
+            .Add(() => session.HybridSessionPeerStateChanged += OnPeerStateChanged,
+                () => session.HybridSessionPeerStateChanged -= OnPeerStateChanged)
+            .Add(() => session.UserUpdated += OnUserUpdated, () => session.UserUpdated -= OnUserUpdated)
+            .Add(() => session.HybridSessionPeerPoked += OnPoked, () => session.HybridSessionPeerPoked -= OnPoked);
+
         try
         {
-            var result = await _coordinatorSession.JoinHybridSession(Model.Id, _hybridSession.ClientEpoch);
-
-            // Left before the server answered: nothing is set up yet, only the join itself is undone
-            if (IsClosed)
+            // Joins, loads the peers and connects the transport, off the UI thread where it counts: the first
+            // transport of a run loads the WebRTC plugins while it builds its pipeline
+            await _connection.JoinAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Left before the server answered: the connection undid the join
+            return;
+        }
+        catch (HybridSessionJoinException exception)
+        {
+            // A rejection is reported by the main window
+            if (!IsClosed && !exception.Result.IsRejected)
             {
-                if (result.Result.IsSuccess && Model.CallId == null)
-                    _ = _coordinatorSession.LeaveSession(Model.Id);
-                return;
-            }
-
-            if (result.Result.IsSuccess &&
-                _coordinatorSession.ConnectionStatus == CoordinatorState.Connected)
-            {
-                // Subscribed before the snapshot is taken, so that a peer joining or connecting in
-                // between is not lost. Adding a peer twice is ignored by the list.
-                var session = _coordinatorSession;
-                _subscriptions
-                    .Add(() => session.HybridSessionPeerJoined += OnPeerJoined, () => session.HybridSessionPeerJoined -= OnPeerJoined)
-                    .Add(() => session.HybridSessionPeerMicrophoneMuteChanged += HandleMicroState,
-                        () => session.HybridSessionPeerMicrophoneMuteChanged -= HandleMicroState)
-                    .Add(() => session.HybridSessionPeerLeft += OnPeerLeft, () => session.HybridSessionPeerLeft -= OnPeerLeft)
-                    .Add(() => session.HybridSessionPeerStateChanged += OnPeerStateChanged,
-                        () => session.HybridSessionPeerStateChanged -= OnPeerStateChanged)
-                    .Add(() => session.UserUpdated += OnUserUpdated, () => session.UserUpdated -= OnUserUpdated)
-                    .Add(() => session.HybridSessionPeerPoked += OnPoked, () => session.HybridSessionPeerPoked -= OnPoked);
-                _isJoined = true;
-                _sounds.Play(SoundEvent.Join);
-
-                await LoadPeersAsync();
-
-                await HandleSessionStatus(_hybridSession.State);
-
-                // Left while the peers were loading: disposing has taken the handlers off already
-                if (IsClosed)
-                    return;
-
-                // Subscribed before connecting, so that an early failure is not lost
-                var hybridSession = _hybridSession;
-                _subscriptions
-                    .Add(() => hybridSession.StateChanged += OnSessionStateChanged,
-                        () => hybridSession.StateChanged -= OnSessionStateChanged)
-                    .Add(() => hybridSession.ErrorOccurred += OnSessionError, () => hybridSession.ErrorOccurred -= OnSessionError);
-
-                // Off the UI thread: the first transport of a run loads the WebRTC plugins while
-                // it builds its pipeline, and the window would stand still for that long
-                await Task.Run(() => _hybridSession.Connect(result.Value));
-
-                if (IsClosed)
-                    return;
-
-                // Without a hardware encoder screen sharing falls back to software; turned off on
-                // purpose, that is no news
-                if (HardwareAcceleration.IsEnabled && !_mediaCapabilities.HasHardwareScreenShareEncoder)
-                    ShowPopUp(NotificationPopUpVM.PopUpType.Warning, Strings.Get("hybrid.hardwareAccelerationUnavailable"),
-                        "HardwareAccelerationUnavailable");
-            }
-            else
-            {
-                // A rejection is reported by the main window
-                if (!IsClosed && !result.Result.IsRejected)
+                var message = exception.Error switch
                 {
-                    var message = result.Result.Error switch
-                    {
-                        ErrorCode.SFUUnavailable => Strings.Get("hybrid.join.noVoiceServer"),
-                        ErrorCode.SessionFull => Strings.Get("hybrid.join.sessionFull"),
-                        _ => Strings.Format("hybrid.join.failed", ("code", result.Result))
-                    };
+                    ErrorCode.SFUUnavailable => Strings.Get("hybrid.join.noVoiceServer"),
+                    ErrorCode.SessionFull => Strings.Get("hybrid.join.sessionFull"),
+                    _ => Strings.Format("hybrid.join.failed", ("code", exception.Result))
+                };
 
-                    await ShowMessageBox.Handle(new MessageBoxVM(Icon.Error, Buttons.Ok, message,
-                        Strings.Get("common.error")));
-                }
-                CloseSession();
+                await ShowMessageBox.Handle(new MessageBoxVM(Icon.Error, Buttons.Ok, message,
+                    Strings.Get("common.error")));
             }
+
+            CloseSession();
+            return;
         }
         catch (TimeoutException)
         {
@@ -366,19 +342,57 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 await ShowMessageBox.Handle(new MessageBoxVM(Icon.Error, Buttons.Ok,
                     Strings.Get("hybrid.join.timedOut"),
                     Strings.Get("common.error")));
-                _ = _coordinatorSession.LeaveSession(Model.Id);
+
+                // The server may have let us in after all
+                if (Model.CallId == null)
+                    _ = _coordinatorSession.LeaveSession(Model.Id);
                 CloseSession();
             }
+
+            return;
         }
+
+        if (IsClosed)
+            return;
+
+        _isJoined = true;
+        _sounds.Play(SoundEvent.Join);
+
+        await LoadPeersAsync();
+        await HandleSessionStatus(_hybridSession.State);
+
+        // Left while the peers were loading: disposing has taken the handlers off already
+        if (IsClosed)
+            return;
+
+        await RequestMediaAsync();
+
+        // Without a hardware encoder screen sharing falls back to software; turned off on
+        // purpose, that is no news
+        if (!IsClosed && HardwareAcceleration.IsEnabled && !_mediaCapabilities.HasHardwareScreenShareEncoder)
+            ShowPopUp(NotificationPopUpVM.PopUpType.Warning, Strings.Get("hybrid.hardwareAccelerationUnavailable"),
+                "HardwareAccelerationUnavailable");
+    }
+
+    /// <summary>
+    /// Asks the connection for what the user left on this coordinator: being away, the silenced voices, the voice.
+    /// It starts them once the transport is up and the host let us in, and brings them back after every reconnect.
+    /// </summary>
+    private async Task RequestMediaAsync()
+    {
+        await RestoreAfkAsync();
+
+        if (!_connection.IsSoundMuted && await _coordinatorStates.IsSoundMutedAsync(CoordinatorInstanceId))
+            await SetSoundMutedAsync(true);
+
+        if (!IsClosed)
+            await StartVoiceAsync();
     }
 
     private async Task LoadPeersAsync()
     {
-        var getAllPeerResult = await _coordinatorSession.GetAllHybridSessionPeers(Model.Id);
-        if (!getAllPeerResult.Result.IsSuccess)
-            throw new Exception($"Failed to get Peers for HybridSession {Model.Name}");
-
-        var peers = getAllPeerResult.Value!.Values;
+        // Loaded by the connection as it joined
+        var peers = _connection.Participants;
         foreach (var userId in _hybridSession.CameraUsers)
             OnCameraChanged(userId, true);
         if (_cameraPreferences != null)
@@ -389,7 +403,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         {
             ParticipantsListVM.AddPeerToSession(peer);
             if (peer.UserId == _coordinatorSession.GetCurrentUser().Id)
-                await UpdateAdmissionAsync(peer.State);
+                UpdateAdmission(peer.State);
 
             // Screens that were shown before we came are known from the peers only
             if (peer.IsScreenShareActive)
@@ -412,116 +426,68 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             Closed?.Invoke(this);
     }
 
-    private async Task HandleSessionStatus(HybridSessionState state)
+    private Task HandleSessionStatus(HybridSessionState state)
     {
         StatusBar.ChangeStatus(state);
         IsTransportConnected = state == HybridSessionState.Connected;
         _screenAwake?.SetConnected(IsTransportConnected);
 
-        // A transport that went down takes the outgoing tracks with it
+        // A transport that went down takes the outgoing tracks with it; the connection starts them again on the
+        // next one and tells when it is done, see OnMediaApplied
         if (state is HybridSessionState.Failed or HybridSessionState.Disconnected or HybridSessionState.Reconnecting
             or HybridSessionState.WaitingForSfuNode)
         {
             StatusBar.IsMicrophoneOn = false;
             StatusBar.IsScreenShareOn = false;
             StatusBar.IsCameraOn = false;
-            ForgetMicrophoneInput();
         }
 
-        if (state != HybridSessionState.Connected)
+        return Task.CompletedTask;
+    }
+
+    // Raised by the connection on any thread, once our media is in step with what was asked for
+    private void OnMediaApplied() => Dispatcher.UIThread.Post(() =>
+    {
+        if (IsClosed)
             return;
 
-        await StartMediaAsync();
-    }
+        StatusBar.IsMicrophoneOn = _hybridSession.IsVoiceStarted && !_hybridSession.IsMicrophoneMuted;
+        StatusBar.IsScreenShareOn = _screenInput != null && _hybridSession.IsScreenShareStarted;
+        StatusBar.IsCameraOn = _cameraInput != null && _hybridSession.IsCameraStarted;
+        StatusBar.IsSoundOn = !_connection.IsSoundMuted;
+        ShowAfk();
+    });
 
-    /// <summary>
-    /// Sends and receives what the user had on. Waits while the host has not let the user in: the server
-    /// refuses media until then, and the approval starts it.
-    /// </summary>
-    private async Task StartMediaAsync()
+    // Raised by the connection on any thread: asked just now, or brought back after a reconnect. What failed is
+    // given up, as the user would otherwise see it come back unasked
+    private void OnMediaFailed(HybridMediaKind kind, RequestResult result) => Dispatcher.UIThread.Post(async () =>
     {
-        if (!IsAdmitted)
+        if (IsClosed)
             return;
 
-        await RestoreAfkAsync();
-        await RestoreCameraAsync();
-
-        if (CanSpeak)
-            await StartVoiceAsync();
-
-        // The source is still granted, so a screen that was shared before the reconnect comes back
-        if (!IsClosed && _screenInput is { } screenInput && _screenSettings is { } screenSettings
-            && !_hybridSession.IsScreenShareStarted)
-            await StartScreenShareAsync(screenInput, screenSettings, _screenAudioInput);
-
-        // The new transport receives none of the screens the old one did
-        if (!IsClosed)
-            await RestoreWatchedScreensAsync();
-    }
-
-    /// <summary>
-    /// Starts our running tracks again, so that they follow the media settings the session was just
-    /// given: the server puts them into a track only when it starts. The others restart theirs the
-    /// same way, and the screens that were watched are watched again when they come back.
-    /// </summary>
-    private async Task RestartMediaAsync()
-    {
-        RememberRestartingScreens();
-
-        // A change that comes while the tracks restart is taken by one more round
-        _isMediaRestartPending = true;
-
-        if (_isRestartingMedia)
-            return;
-
-        _isRestartingMedia = true;
-
-        try
+        switch (kind)
         {
-            // A transport that is not up has no tracks, and the next connection starts them with the new settings
-            while (_isMediaRestartPending && !IsClosed && IsTransportConnected && IsAdmitted)
-            {
-                _isMediaRestartPending = false;
-                await RestartTracksAsync();
-            }
+            case HybridMediaKind.Voice:
+                // A rejection is reported by the main window
+                if (!result.IsRejected)
+                    ShowPopUp(NotificationPopUpVM.PopUpType.Error,
+                        Strings.Format("hybrid.microphone.startFailed", ("reason", result)), "MicrophoneStartFailed");
+                break;
+
+            case HybridMediaKind.Screen:
+                await OnScreenShareFailedAsync(result);
+                break;
+
+            case HybridMediaKind.Camera:
+                _cameraInput = null;
+                _cameraSettings = null;
+                StatusBar.IsCameraOn = false;
+                await _connection.StopCameraAsync();
+                if (!result.IsRejected)
+                    NotifyScreenShareError(Strings.Format("camera.startFailed", ("reason", result)));
+                break;
         }
-        finally
-        {
-            _isRestartingMedia = false;
-            _isMediaRestartPending = false;
-        }
-    }
-
-    private async Task RestartTracksAsync()
-    {
-        if (_hybridSession.IsVoiceStarted)
-        {
-            // The microphone comes back muted or not as the user left it
-            await _hybridSession.StopVoiceShareAsync();
-            ForgetMicrophoneInput();
-
-            if (!IsClosed && CanSpeak)
-                await StartVoiceAsync();
-        }
-
-        if (!IsClosed && _hybridSession.IsCameraStarted)
-        {
-            await _hybridSession.StopCameraAsync();
-            await RestoreCameraAsync();
-        }
-
-        // The source stays granted, only the track it is sent on is replaced
-        if (!IsClosed && _hybridSession.IsScreenShareStarted && _screenInput is { } screenInput
-            && _screenSettings is { } screenSettings)
-        {
-            var audioInput = _screenAudioInput;
-
-            await _hybridSession.StopScreenShareAsync();
-
-            if (!IsClosed && _screenInput == screenInput)
-                await StartScreenShareAsync(screenInput, screenSettings, audioInput, isSilent: true);
-        }
-    }
+    });
 
     // The session reports its state and errors from libwebrtc and thread pool threads, so both are
     // marshalled to the UI thread before they touch any view model
@@ -587,7 +553,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                     _sounds.Play(SoundEvent.Join);
             }
             else
-                await UpdateAdmissionAsync(peer.State);
+                UpdateAdmission(peer.State);
 
             ParticipantsListVM.AddPeerToSession(peer);
             ParticipantsListVM.UpdateUserModel(peer.UserId, await _coordinatorSession.GetUser(peer.UserId));
@@ -602,7 +568,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         if (model.Id != Model.Id || Model.CallId != null)
             return;
 
-        Dispatcher.UIThread.Post(async () =>
+        Dispatcher.UIThread.Post(() =>
         {
             var isMediaChanged = model.Media != Model.Media;
 
@@ -611,8 +577,10 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             // The host may have changed
             ApplyAccess(_coordinatorSession.Permissions);
 
+            // The connection restarts our tracks for the new settings; the others restart theirs the same way, and
+            // the screens that were watched are watched again when they come back
             if (isMediaChanged)
-                await RestartMediaAsync();
+                RememberRestartingScreens();
         });
     }
 
@@ -738,23 +706,17 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         if (notification.SessionId != Model.Id)
             return;
 
-        Dispatcher.UIThread.Post(async () =>
+        Dispatcher.UIThread.Post(() =>
         {
             ParticipantsListVM.UpdatePeerStatus(notification.UserId, notification.State);
             if (notification.UserId == _coordinatorSession.GetCurrentUser().Id)
-                await UpdateAdmissionAsync(notification.State);
+                UpdateAdmission(notification.State);
         });
     }
 
-    private async Task UpdateAdmissionAsync(HybridSessionPeerState state)
-    {
-        var wasAdmitted = IsAdmitted;
+    // The connection starts the media once the host lets us in
+    private void UpdateAdmission(HybridSessionPeerState state) =>
         IsAdmitted = state != HybridSessionPeerState.WaitingForApprove;
-
-        // A transport that is already up waited only for the approval
-        if (!wasAdmitted && IsAdmitted && IsTransportConnected && !IsClosed)
-            await StartMediaAsync();
-    }
 
     // Raised on a timer thread of the transport
     private void OnSpeakingChanged(int sessionId, int userId, bool isSpeaking)
@@ -792,14 +754,12 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         if (Model.CallId is { } callId && _coordinatorSession.CurrentCall?.CallId == callId)
             _ = _coordinatorSession.ChangeChatCall(Model.Id, callId,
                 Shared.Models.DataTransferObjects.ChatCallAction.Leave);
-        if (_isJoined && Model.CallId == null)
-        {
-            _ = _coordinatorSession.LeaveSession(Model.Id);
-        }
         if (_isJoined && !IsLeaveSoundSkipped)
             _sounds.Play(SoundEvent.Leave);
 
-        _hybridSession?.Dispose();
+        // Takes the transport down, then leaves the session unless the server took us out already or it is a call,
+        // which is left through the call
+        _ = _connection.DisposeAsync().AsTask();
         _disposables.Dispose();
 
         if (_screenInput is PipeWireVideoInput pipeWire)
