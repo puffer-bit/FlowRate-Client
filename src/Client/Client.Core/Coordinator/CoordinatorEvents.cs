@@ -166,6 +166,10 @@ public sealed record PeerSoundMuteChangedEvent(int SessionId, int UserId, bool I
 public sealed record PeerAfkChangedEvent(int SessionId, int UserId, bool IsAfk, string? Reason)
     : HybridSessionPeerEvent(SessionId, UserId);
 
+/// <summary>The server started or stopped sending the peer media of the session.</summary>
+public sealed record PeerListeningChangedEvent(int SessionId, int UserId, bool IsListening)
+    : HybridSessionPeerEvent(SessionId, UserId);
+
 /// <summary>Someone poked us; <paramref name="UserId"/> is always the current user.</summary>
 public sealed record PeerPokedEvent(int SessionId, int UserId, int InitiatorUserId, string? Message)
     : HybridSessionPeerEvent(SessionId, UserId);

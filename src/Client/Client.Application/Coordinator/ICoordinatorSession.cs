@@ -369,6 +369,12 @@ public interface ICoordinatorSession : IDisposable
     /// <summary>Tells the others of the session that we are away from the keyboard, and why, or that we are back.</summary>
     Task<RequestResult> SetAfkInHybridSession(int sessionId, bool isAfk, string? reason);
 
+    /// <summary>
+    /// Whether we receive the voices and the cameras of the others: a person from joining on, a bot only after
+    /// asking. Kept by the server until we join again; the others see a bot that receives media.
+    /// </summary>
+    Task<RequestResult> SetMediaSubscriptionInHybridSession(int sessionId, bool voices, bool cameras);
+
     /// <summary>Pokes another peer of the session; only they see it, with the message if there is one.</summary>
     Task<RequestResult> PokeInHybridSession(int sessionId, int userId, string? message);
     Task<RequestResult<Dictionary<int, PeerModel>>> GetAllHybridSessionPeers(int sessionId);

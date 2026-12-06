@@ -874,6 +874,7 @@
   "hybrid.screen.portalUnavailable": "No se puede compartir la pantalla: el escritorio no tiene portal de captura de pantalla.",
   "hybrid.screen.portalFailed": "El sistema rechazó compartir la pantalla.",
   "hybrid.screen.sharing": "Comparte la pantalla",
+  "hybrid.peer.listening": "El bot recibe las voces, cámaras o pantallas de esta sesión",
   "hybrid.screen.own": "Tu transmisión",
   "hybrid.screen.watch": "Ver",
   "hybrid.screen.stopWatching": "Dejar de ver",

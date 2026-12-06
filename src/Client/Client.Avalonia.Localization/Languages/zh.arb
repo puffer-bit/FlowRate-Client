@@ -874,6 +874,7 @@
   "hybrid.screen.portalUnavailable": "无法共享屏幕：桌面没有屏幕捕获门户。",
   "hybrid.screen.portalFailed": "系统拒绝共享屏幕。",
   "hybrid.screen.sharing": "正在共享屏幕",
+  "hybrid.peer.listening": "该机器人正在接收此会话的语音、摄像头或屏幕",
   "hybrid.screen.own": "你的直播",
   "hybrid.screen.watch": "观看",
   "hybrid.screen.stopWatching": "停止观看",

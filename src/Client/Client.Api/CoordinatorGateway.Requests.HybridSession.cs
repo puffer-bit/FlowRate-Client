@@ -80,6 +80,10 @@ internal partial class CoordinatorGateway
         SendRequestAsync<HybridSessionSetAfkResponse>(
             new HybridSessionSetAfkRequest(sessionId, isAfk, isAfk ? reason : null));
 
+    public Task SetMediaSubscriptionInHybridSession(int sessionId, bool voices, bool cameras) =>
+        SendRequestAsync<HybridSessionSetMediaSubscriptionResponse>(
+            new HybridSessionSetMediaSubscriptionRequest(sessionId, voices, cameras));
+
     public Task PokeInHybridSession(int sessionId, int userId, string? message) =>
         SendRequestAsync<HybridSessionPokeResponse>(new HybridSessionPokeRequest(sessionId, userId, message));
 }

@@ -836,6 +836,21 @@ public partial class HybridSession : IHybridSession
         return await _coordinatorSession.SetAfkInHybridSession(Model.Id, isAfk, AfkReason);
     }
 
+    public async Task<RequestResult> SetMediaSubscriptionAsync(bool voices, bool cameras)
+    {
+        var result = await _coordinatorSession.SetMediaSubscriptionInHybridSession(Model.Id, voices, cameras);
+
+        // The server drops the inbounds given up without telling: their tracks stop here
+        if (result.IsSuccess && (!voices || !cameras))
+            await EnqueuePeerWork(() =>
+            {
+                DropReceivedTracks(voices ? null : MediaSourceType.Microphone, cameras ? null : MediaSourceType.Camera);
+                return Task.FromResult(true);
+            });
+
+        return result;
+    }
+
     public Task<RequestResult> PokeAsync(int userId, string? message) =>
         _coordinatorSession.PokeInHybridSession(Model.Id, userId,
             string.IsNullOrWhiteSpace(message) ? null : message.Trim());

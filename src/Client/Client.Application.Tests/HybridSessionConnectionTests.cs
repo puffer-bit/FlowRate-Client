@@ -84,6 +84,7 @@ public class HybridSessionConnectionTests
                         or nameof(ICoordinatorSession.SetMicrophoneMuteInHybridSession)
                         or nameof(ICoordinatorSession.SetSoundMuteInHybridSession)
                         or nameof(ICoordinatorSession.SetAfkInHybridSession)
+                        or nameof(ICoordinatorSession.SetMediaSubscriptionInHybridSession)
                         or nameof(ICoordinatorSession.LeaveSession) => Task.FromResult(RequestResult.Success),
                     _ => throw new NotSupportedException(name)
                 };
@@ -416,6 +417,36 @@ public class HybridSessionConnectionTests
 
         Assert.Equal(0, server.Count(nameof(ICoordinatorSession.SetSoundMuteInHybridSession)));
         Assert.Equal(0, server.Count(nameof(ICoordinatorSession.SetAfkInHybridSession)));
+    }
+
+    [Fact]
+    public async Task MediaReceiving_IsToldOnce_AndAgainOnEveryNewTransport()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+        server.ConnectTransport();
+
+        Assert.True((await connection.SetMediaReceivingAsync(voices: true, cameras: false)).IsSuccess);
+        await connection.SetMediaReceivingAsync(voices: true, cameras: false);
+        Assert.Equal(1, server.Count(nameof(ICoordinatorSession.SetMediaSubscriptionInHybridSession)));
+
+        server.CoordinatorStub.Raise(nameof(ICoordinatorSession.HybridSessionNodeChanged),
+            new SessionNodeReplacedEvent(server.Model.Id));
+        await Eventually(() => server.Count(nameof(ICoordinatorSession.JoinHybridSession)) == 2);
+        server.ConnectTransport();
+
+        await Eventually(() => server.Count(nameof(ICoordinatorSession.SetMediaSubscriptionInHybridSession)) == 2);
+    }
+
+    [Fact]
+    public async Task MediaReceiving_NotAsked_IsNotTold()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+        server.ConnectTransport();
+        await connection.WaitUntilReadyAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, server.Count(nameof(ICoordinatorSession.SetMediaSubscriptionInHybridSession)));
     }
 
     [Fact]

@@ -874,6 +874,7 @@
   "hybrid.screen.portalUnavailable": "画面共有は利用できません: デスクトップに画面キャプチャ用のポータルがありません。",
   "hybrid.screen.portalFailed": "システムが画面の共有を拒否しました。",
   "hybrid.screen.sharing": "画面を共有中",
+  "hybrid.peer.listening": "このボットはセッションの音声・カメラ・画面を受信しています",
   "hybrid.screen.own": "あなたの配信",
   "hybrid.screen.watch": "視聴する",
   "hybrid.screen.stopWatching": "視聴をやめる",

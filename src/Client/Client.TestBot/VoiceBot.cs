@@ -338,6 +338,8 @@ internal sealed partial class VoiceBot
                 Log($"out of the session: {closed.Reason} {closed.Message}");
         };
         connection.WatchesAllScreens = _isWatchWanted;
+        // A bot receives nothing unasked: the voices for the speaking report, the cameras while watching
+        _ = connection.SetMediaReceivingAsync(voices: true, cameras: _isWatchWanted);
 
         if (_recorder is { } recorder)
         {
@@ -415,7 +417,10 @@ internal sealed partial class VoiceBot
                 _isWatchWanted = !_isWatchWanted;
 
                 if (_connection is { } connection)
+                {
                     connection.WatchesAllScreens = _isWatchWanted;
+                    _ = connection.SetMediaReceivingAsync(voices: true, cameras: _isWatchWanted);
+                }
 
                 Log(_isWatchWanted ? "watching the shared screens" : "stopped watching the shared screens");
             }
