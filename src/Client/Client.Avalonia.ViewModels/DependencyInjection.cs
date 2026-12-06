@@ -116,7 +116,8 @@ public static class DependencyInjection
             provider.GetRequiredService<ILanguageService>(),
             provider.GetRequiredService<ICollapsedSectionsRepository>(),
             provider.GetRequiredService<IReleaseNotesSource>(),
-            provider.GetService<Client.Application.Sync.IAccountBackupService>()));
+            provider.GetService<Client.Application.Sync.IAccountBackupService>(),
+            provider.GetService<Client.Application.Attenuation.IAttenuationService>()));
 
         return services;
     }

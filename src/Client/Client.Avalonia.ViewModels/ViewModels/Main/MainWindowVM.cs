@@ -234,7 +234,12 @@ public partial class MainWindowVM : ReactiveObject
     public UserModel? User
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            // Our own speech is told apart from the others' by the user we are
+            _attenuation?.SetCurrentUser(value?.Id);
+        }
     }
 
     /// <summary>
@@ -305,6 +310,8 @@ public partial class MainWindowVM : ReactiveObject
     private readonly ILogger<MainWindowVM> _logger;
     // Where a shared theme is installed; absent in tests
     private readonly Client.Application.Settings.IAppearanceService? _appearance;
+    // Absent in tests
+    private readonly Client.Application.Attenuation.IAttenuationController? _attenuation;
 
     public MainWindowVM(
         IBehaviorService behaviorService,
@@ -332,8 +339,10 @@ public partial class MainWindowVM : ReactiveObject
         AutoIdleService? autoIdle = null,
         Client.Application.Tasks.ITaskTracker? taskTracker = null,
         Client.Application.Settings.IAppearanceService? appearance = null,
-        UpdaterVM? updater = null)
+        UpdaterVM? updater = null,
+        Client.Application.Attenuation.IAttenuationController? attenuation = null)
     {
+        _attenuation = attenuation;
         _appearance = appearance;
         _autoIdle = autoIdle;
         ChatReads = new ChatReadTracker(chatReads, loggerFactory.CreateLogger<ChatReadTracker>());

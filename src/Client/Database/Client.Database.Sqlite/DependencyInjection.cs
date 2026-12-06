@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddSingleton<ISecretsRepository, SecretsRepository>();
         services.AddSingleton<IAppearanceSettingsRepository, AppearanceSettingsRepository>();
         services.AddSingleton<IBehaviorSettingsRepository, BehaviorSettingsRepository>();
+        services.AddSingleton<IAttenuationSettingsRepository, AttenuationSettingsRepository>();
         services.AddSingleton<IAudioSettingsRepository, AudioSettingsRepository>();
         services.AddSingleton<IScreenShareSettingsRepository, ScreenShareSettingsRepository>();
         services.AddSingleton<ICameraPreferencesRepository, CameraPreferencesRepository>();
