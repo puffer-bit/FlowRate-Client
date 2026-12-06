@@ -253,6 +253,10 @@
                                     <Image Width="20" Height="20" Classes="afkDim"
                                            Source="{StaticResource VideoCameraIcon}"
                                            IsVisible="{Binding IsCameraOn}"/>
+                                    <!-- A bot receives media of the session -->
+                                    <Image Width="20" Height="20"
+                                           Source="{StaticResource RecordingIcon}"
+                                           IsVisible="{Binding ShowsListeningMark}"/>
                                     <!-- The AFK mark stands for the microphone and the sound -->
                                     <Image Width="20" Height="20"
                                            Source="{StaticResource AfkIcon}"

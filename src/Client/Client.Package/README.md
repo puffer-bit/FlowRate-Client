@@ -321,8 +321,13 @@ if (!voice.SetAudioReceiving(true))
 playback volume: for recording, transcription or an assistant that listens. `ScreenAudioReceived` brings the sound
 of each screen the bot watches, in stereo, apart from the voices. Both are decoded by libwebrtc, with or without a
 media engine, and raised on the audio thread that mixes the voices for the playback: copy the samples and hand them
-to a queue, never block or write a file there, or every voice stutters. The others are not told that a bot hears
-them, as they are not told that a person does: say so in the name or the description of the bot.
+to a queue, never block or write a file there, or every voice stutters.
+
+A bot receives no voices and no cameras of the others until it asks: `SetAudioReceiving(true)` also asks the server
+for the voices (and `false` gives them up), and `SetMediaReceivingAsync(voices, cameras)` chooses both, after which
+`SetAudioReceiving` only starts and stops the events. What is asked is kept over reconnects. While a bot receives any
+media of the session (a voice, a camera, or a screen or its sound it watches), the server shows a recording mark next
+to it to everyone, which the bot cannot hide; a bot that only speaks or shows something has none.
 
 ### Screens
 
@@ -335,9 +340,10 @@ every screen now and later; their pictures come through `ScreenFrameReady`, deco
 `EncodedScreenFrameReceived`, as they came (see [Your own media](#your-own-media)).
 
 `StartCameraAsync(input, settings)` sends a camera, shown in the tile of the bot: a `CameraVideoInput` of a capture
-device, or a `RawVideoInput`. Another input given while it runs switches to it, `StopCameraAsync` ends it. Every
-camera of the others is watched by default and comes through `CameraFrameReady` and `EncodedCameraFrameReceived`;
-`SetCameraWatch(userId, false)` leaves one out. The pictures are decoded only while a handler of `ScreenFrameReady`
+device, or a `RawVideoInput`. Another input given while it runs switches to it, `StopCameraAsync` ends it. The
+cameras of the others come once asked for with `SetMediaReceivingAsync(voices, cameras: true)`; each is then watched
+by default and comes through `CameraFrameReady` and `EncodedCameraFrameReceived`, and `SetCameraWatch(userId, false)`
+leaves one out. The pictures are decoded only while a handler of `ScreenFrameReady`
 or `CameraFrameReady` is there; our own screen and camera come back through them too. A camera has no sound: the
 sound of a video shown as a camera goes as
 the voice.

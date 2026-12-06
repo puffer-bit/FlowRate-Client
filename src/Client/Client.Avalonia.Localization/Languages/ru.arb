@@ -814,6 +814,7 @@
   "hybrid.screen.portalUnavailable": "Показ экрана недоступен: в системе нет портала захвата экрана.",
   "hybrid.screen.portalFailed": "Система отказала в показе экрана.",
   "hybrid.screen.sharing": "Показывает экран",
+  "hybrid.peer.listening": "Бот принимает голоса, камеры или экраны этой сессии",
   "hybrid.screen.own": "Ваша трансляция",
   "hybrid.screen.watch": "Смотреть",
   "hybrid.screen.stopWatching": "Прекратить просмотр",
