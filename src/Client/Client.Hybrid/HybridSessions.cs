@@ -1,4 +1,5 @@
 using Client.Application.Coordinator;
+using Client.Application.Sessions.Hybrid;
 using Client.Core.Sessions.Hybrid;
 using Client.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,7 +45,7 @@ public sealed class HybridSessions
         ArgumentNullException.ThrowIfNull(coordinator);
         ArgumentNullException.ThrowIfNull(session);
 
-        var connection = new HybridSessionConnection(coordinator, session, _media.Transports, _options.PlaysAudio,
+        var connection = HybridSessionConnection.Create(coordinator, session, _media.Transports, _options.PlaysAudio,
             _loggers);
         await connection.JoinAsync(cancellationToken).ConfigureAwait(false);
         return connection;
@@ -116,7 +117,7 @@ public static class FlowRateClientHybridExtensions
         var connection = await join(sessions, client.Session).ConfigureAwait(false);
 
         Action<Client.Core.Coordinator.CoordinatorState> stopped = state =>
-            _ = connection.CloseAsync(new HybridSessionClosed(HybridSessionCloseReason.ClientStopped), isLeaving: false);
+            _ = connection.CloseAsync(new HybridSessionClosed(HybridSessionCloseReason.ClientStopped));
         client.Stopped += stopped;
         connection.Closed += _ => client.Stopped -= stopped;
 

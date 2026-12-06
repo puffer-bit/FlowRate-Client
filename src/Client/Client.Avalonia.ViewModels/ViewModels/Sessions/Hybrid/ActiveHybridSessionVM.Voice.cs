@@ -1,4 +1,6 @@
 using System.Threading.Tasks;
+using Client.Application.Ports;
+using Client.Application.Sessions.Hybrid;
 using Client.Application.Sounds;
 using Client.Avalonia.Localization;
 using Client.Core.Coordinator;
@@ -12,12 +14,6 @@ namespace Client.ViewModels.Sessions.Hybrid;
 /// </summary>
 public partial class ActiveHybridSessionVM
 {
-    // What the running microphone captures from and with, null while it is not started. Settings
-    // are saved on every move of a slider, and the capture is rebuilt only when these change.
-    private (string? DeviceId, NoiseSuppressionLevel NoiseSuppression, bool IsEchoCancellationEnabled,
-        bool IsAutoGainControlEnabled)? _microphoneInput;
-    private readonly System.Threading.Lock _microphoneInputLock = new();
-
     // Set while the microphone starts: a press that retries it must not ask for a second producer
     // while the connection starts it
     private int _isVoiceStarting;
@@ -43,47 +39,26 @@ public partial class ActiveHybridSessionVM
 
     private async Task StartVoiceCoreAsync()
     {
-        // The server has to be told again: it forgets it with the connection
-        if (_hybridSession.IsSoundMuted || await _coordinatorStates.IsSoundMutedAsync(CoordinatorInstanceId))
-        {
-            await _hybridSession.SetSoundMutedAsync(true);
-            StatusBar.IsSoundOn = false;
-        }
-
         var settings = await _audioService.GetSettingsAsync();
         var device = await _audioService.ResolveInputDeviceAsync();
+
         // The microphone stays off while the voices are: who hears nobody is not heard either. Nor is who is away
-        var isMuted = _hybridSession.IsSoundMuted || _hybridSession.IsAfk
+        var isMuted = _connection.IsSoundMuted || _connection.IsAfk
                       || await _coordinatorStates.IsMicrophoneMutedAsync(CoordinatorInstanceId);
-        var result = await _hybridSession.StartVoiceShareAsync(device?.Id, settings.InputVolume,
-            settings.ActiveVoiceGate, settings.NoiseSuppression, settings.IsEchoCancellationEnabled,
-            settings.IsAutoGainControlEnabled, isMuted);
 
-        if (result.IsSuccess)
-        {
-            // Access may have changed while the microphone was starting.
-            if (!CanSpeak)
-                await SetMicrophoneMutedAsync(true);
-
-            lock (_microphoneInputLock)
-                _microphoneInput = (device?.Id, settings.NoiseSuppression, settings.IsEchoCancellationEnabled,
-                    settings.IsAutoGainControlEnabled);
-
-            StatusBar.IsMicrophoneOn = !_hybridSession.IsMicrophoneMuted;
-            return;
-        }
-
-        // A rejection is reported by the main window
-        if (!result.IsRejected)
-            ShowPopUp(NotificationPopUpVM.PopUpType.Error,
-                Strings.Format("hybrid.microphone.startFailed", ("reason", result)), "MicrophoneStartFailed");
+        // Started once the transport is up, the host let us in and the roles let us speak, and again after every
+        // reconnect; a failure is told through OnMediaFailed
+        await _connection.StartVoiceAsync(new DeviceAudioInput(device?.Id), VoiceOptions(settings) with { IsMuted = isMuted });
     }
 
-    private void ForgetMicrophoneInput()
+    private static HybridVoiceOptions VoiceOptions(AudioSettings settings) => new()
     {
-        lock (_microphoneInputLock)
-            _microphoneInput = null;
-    }
+        Volume = settings.InputVolume,
+        VoiceGate = settings.ActiveVoiceGate,
+        NoiseSuppression = settings.NoiseSuppression,
+        EchoCancellation = settings.IsEchoCancellationEnabled,
+        AutoGainControl = settings.IsAutoGainControlEnabled
+    };
 
     private void HandleMicroState(PeerMicrophoneMuteChangedEvent notification)
     {
@@ -125,7 +100,7 @@ public partial class ActiveHybridSessionVM
         // With the voices off the microphone is off because of them, so the press asks to talk
         // again: both come back
         // Away the microphone is always off, so the press brings the user back to talk, and to hear
-        if (_hybridSession.IsAfk)
+        if (_connection.IsAfk)
         {
             await _coordinatorStates.SetMicrophoneMutedAsync(CoordinatorInstanceId, false);
             await _coordinatorStates.SetSoundMutedAsync(CoordinatorInstanceId, false);
@@ -133,7 +108,7 @@ public partial class ActiveHybridSessionVM
             return;
         }
 
-        if (_hybridSession.IsSoundMuted)
+        if (_connection.IsSoundMuted)
         {
             await _coordinatorStates.SetMicrophoneMutedAsync(CoordinatorInstanceId, false);
             await ToggleSound();
@@ -152,7 +127,7 @@ public partial class ActiveHybridSessionVM
     /// <returns>False when the microphone stayed as it was, which the user is told about.</returns>
     private async Task<bool> SetMicrophoneMutedAsync(bool mute)
     {
-        var muteResult = await _hybridSession.SetMicrophoneMutedAsync(mute);
+        var muteResult = await _connection.SetMicrophoneMutedAsync(mute);
 
         // A rejection is reported by the main window
         if (!(muteResult.IsSuccess || muteResult.IsRejected))
@@ -172,14 +147,14 @@ public partial class ActiveHybridSessionVM
     private async Task ToggleSound()
     {
         // Away nothing is heard, so the press brings the user back to hear
-        if (_hybridSession.IsAfk)
+        if (_connection.IsAfk)
         {
             await _coordinatorStates.SetSoundMutedAsync(CoordinatorInstanceId, false);
             await ToggleAfk();
             return;
         }
 
-        var mute = !_hybridSession.IsSoundMuted;
+        var mute = !_connection.IsSoundMuted;
 
         _sounds.Play(mute ? SoundEvent.Deafen : SoundEvent.Undeafen);
         await SetSoundMutedAsync(mute);
@@ -205,7 +180,7 @@ public partial class ActiveHybridSessionVM
     {
         StatusBar.IsSoundOn = !mute;
 
-        var result = await _hybridSession.SetSoundMutedAsync(mute);
+        var result = await _connection.SetSoundMutedAsync(mute);
 
         // A rejection is reported by the main window
         if (!(result.IsSuccess || result.IsRejected))
@@ -228,34 +203,19 @@ public partial class ActiveHybridSessionVM
     private string CoordinatorInstanceId => _coordinatorSession.GetCurrentUser().CoordinatorInstanceId;
 
     /// <summary>
-    /// Applies a change made in the settings to the running microphone.
+    /// Applies a change made in the settings to the microphone: the gain and the gate at once, the device and its
+    /// processing switched on the running voice. Kept by the connection for the next start.
     /// </summary>
     private void OnAudioSettingsChanged(AudioSettings settings)
     {
-        _hybridSession.SetInputVolume(settings.InputVolume);
-        _hybridSession.SetVoiceGate(settings.ActiveVoiceGate);
+        _connection.SetVoiceVolume(settings.InputVolume);
+        _connection.SetVoiceGate(settings.ActiveVoiceGate);
         _ = ApplyMicrophoneInputAsync(settings);
     }
 
-    /// <summary>
-    /// Switches the running microphone to the device, the noise suppression, the echo cancelling and
-    /// the gain control of the settings, when any differs from what it runs with.
-    /// </summary>
     private async Task ApplyMicrophoneInputAsync(AudioSettings settings)
     {
         var device = await _audioService.ResolveInputDeviceAsync();
-        var input = (device?.Id, settings.NoiseSuppression, settings.IsEchoCancellationEnabled,
-            settings.IsAutoGainControlEnabled);
-
-        lock (_microphoneInputLock)
-        {
-            if (_microphoneInput == null || _microphoneInput == input)
-                return;
-
-            _microphoneInput = input;
-        }
-
-        _hybridSession.SetMicrophoneInput(input.Id, input.NoiseSuppression, input.IsEchoCancellationEnabled,
-            input.IsAutoGainControlEnabled);
+        await _connection.ChangeVoiceAsync(new DeviceAudioInput(device?.Id), VoiceOptions(settings));
     }
 }

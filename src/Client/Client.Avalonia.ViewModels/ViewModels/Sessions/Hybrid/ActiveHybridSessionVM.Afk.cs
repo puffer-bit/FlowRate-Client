@@ -14,20 +14,20 @@ namespace Client.ViewModels.Sessions.Hybrid;
 public partial class ActiveHybridSessionVM
 {
     /// <summary>
-    /// Tells the server again that we are away, on a new transport: it forgets it with the connection.
-    /// Away stays the way the user left it on this coordinator. Runs before the voice starts, which then
-    /// starts with the microphone off, since the voices are.
+    /// Away stays the way the user left it on this coordinator: asked of the connection as the session is joined,
+    /// which tells the server again on every new transport. Runs before the voice starts, which then starts with
+    /// the microphone off, since the voices are.
     /// </summary>
     private async Task RestoreAfkAsync()
     {
-        var (isAfk, reason) = _hybridSession.IsAfk
-            ? (true, _hybridSession.AfkReason)
+        var (isAfk, reason) = _connection.IsAfk
+            ? (true, _connection.AfkReason)
             : await _coordinatorStates.GetAfkAsync(CoordinatorInstanceId);
 
         if (!isAfk)
             return;
 
-        await _hybridSession.SetAfkAsync(true, reason);
+        await _connection.SetAfkAsync(true, reason);
         await SilenceForAfkAsync();
         ShowAfk();
     }
@@ -38,17 +38,17 @@ public partial class ActiveHybridSessionVM
     /// </summary>
     private async Task ToggleAfk()
     {
-        var isAfk = !_hybridSession.IsAfk;
+        var isAfk = !_connection.IsAfk;
 
         // Back, the voices and the microphone return while the mark of being away still stands for them,
         // so neither we nor the others see them blink off between the answers of the server
         if (!isAfk)
             await RestoreAfterAfkAsync();
 
-        var result = await _hybridSession.SetAfkAsync(isAfk, isAfk ? StatusBar.AfkReasonDraft : null);
+        var result = await _connection.SetAfkAsync(isAfk, isAfk ? StatusBar.AfkReasonDraft : null);
 
         ShowAfk();
-        await _coordinatorStates.SetAfkAsync(CoordinatorInstanceId, isAfk, _hybridSession.AfkReason);
+        await _coordinatorStates.SetAfkAsync(CoordinatorInstanceId, isAfk, _connection.AfkReason);
 
         // Kept here anyway; a rejection is reported by the main window
         if (!(result.IsSuccess || result.IsRejected))
@@ -64,7 +64,7 @@ public partial class ActiveHybridSessionVM
     // Not remembered as the choice of the user: the voices and the microphone are only off for as long as the user is away
     private async Task SilenceForAfkAsync()
     {
-        if (!_hybridSession.IsSoundMuted)
+        if (!_connection.IsSoundMuted)
             await SetSoundMutedAsync(true);
 
         if (_hybridSession.IsVoiceStarted && !_hybridSession.IsMicrophoneMuted)
@@ -73,20 +73,20 @@ public partial class ActiveHybridSessionVM
 
     private async Task RestoreAfterAfkAsync()
     {
-        if (_hybridSession.IsSoundMuted && !await _coordinatorStates.IsSoundMutedAsync(CoordinatorInstanceId))
+        if (_connection.IsSoundMuted && !await _coordinatorStates.IsSoundMutedAsync(CoordinatorInstanceId))
             await SetSoundMutedAsync(false);
 
-        if (_hybridSession.IsVoiceStarted && !_hybridSession.IsSoundMuted)
+        if (_hybridSession.IsVoiceStarted && !_connection.IsSoundMuted)
             await RestoreMicrophoneAsync();
     }
 
     private void ShowAfk()
     {
-        StatusBar.IsAfk = _hybridSession.IsAfk;
-        StatusBar.AfkReason = _hybridSession.AfkReason;
+        StatusBar.IsAfk = _connection.IsAfk;
+        StatusBar.AfkReason = _connection.AfkReason;
 
         // The next time the user goes away, the last reason is offered again
-        if (_hybridSession.AfkReason is { } reason)
+        if (_connection.AfkReason is { } reason)
             StatusBar.AfkReasonDraft = reason;
     }
 

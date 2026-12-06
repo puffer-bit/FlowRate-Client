@@ -54,4 +54,5 @@ public sealed record HybridSessionServices(
     ICameraDeviceProvider? Cameras = null,
     ICameraPreferencesRepository? CameraPreferences = null,
     IScreenAwakeService? ScreenAwake = null,
-    IProcessActivityService? ProcessActivity = null);
+    IProcessActivityService? ProcessActivity = null,
+    Microsoft.Extensions.Logging.ILogger<Client.Application.Sessions.Hybrid.HybridSessionConnection>? ConnectionLogger = null);
