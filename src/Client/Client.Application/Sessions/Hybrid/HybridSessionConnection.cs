@@ -1,6 +1,5 @@
 using Client.Application.Coordinator;
 using Client.Application.Ports;
-using Client.Application.Sessions.Hybrid;
 using Client.Core.Coordinator;
 using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
@@ -9,31 +8,34 @@ using Microsoft.Extensions.Logging;
 using Shared.Enums;
 using Shared.Models.Media;
 
-namespace Client.Hybrid;
+namespace Client.Application.Sessions.Hybrid;
 
 /// <summary>
-/// One hybrid session a host has joined: its participants, our voice, the screens we show and watch. Keeps what
-/// was asked of it: the voice, the mute, the screen and the watched screens come back on their own after the
-/// transport is lost and found again, after the host lets us in, and after the media settings of the session
-/// change. Made by <see cref="HybridSessions"/> or <c>client.JoinHybridSessionAsync</c>.
+/// One hybrid session joined: its participants, our voice, the screens and the camera we show and watch. Keeps what
+/// was asked of it: the voice, the mutes, being away, the screen, the camera and the watched screens come back on
+/// their own after the transport is lost and found again, after the host lets us in, and after the media settings
+/// of the session change. Made by <c>HybridSessions</c> or <c>client.JoinHybridSessionAsync</c> of the SDK, or by
+/// <see cref="Create"/> and <see cref="JoinAsync"/>; the desktop client wraps the session it made itself.
 /// </summary>
 /// <remarks>
 /// What is asked before the transport is up or before the host lets us in waits for it. Events come on any
 /// thread: the socket, the transport, the audio; a handler that throws is logged and the others still run.
-/// Disposing leaves the session.
+/// Disposing leaves the session, unless <see cref="HybridSessionConnectionOptions.LeavesOnClose"/> is off.
 /// </remarks>
 public sealed partial class HybridSessionConnection : IAsyncDisposable
 {
     private readonly ICoordinatorSession _coordinator;
-    private readonly HybridSession _session;
-    private readonly VoiceActivityService _voiceActivity;
+    private readonly IHybridSession _session;
+    private readonly IVoiceActivityService? _voiceActivity;
+    private readonly HybridSessionConnectionOptions _options;
     private readonly ILogger _logger;
     private readonly int _selfId;
     private readonly Lock _lock = new();
     private readonly SemaphoreSlim _media = new(1, 1);
     private readonly Dictionary<int, PeerModel> _participants = [];
     private readonly HashSet<int> _sharingUsers = [];
-    private readonly HashSet<int> _watchedUsers = [];
+    private readonly Dictionary<int, bool> _watchRequests = [];
+    private readonly Dictionary<int, RequestResult> _watchResults = [];
     private readonly HashSet<int> _unwatchedCameras = [];
     private TaskCompletionSource _ready = NewReady();
     private Action? _unsubscribe;
@@ -42,9 +44,18 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     // What the host asked for, and what is started now
     private (AudioInput Input, HybridVoiceOptions Options)? _voice;
-    private AudioInput? _startedVoice;
+    private (AudioInput Input, HybridVoiceOptions Options)? _startedVoice;
     private RequestResult? _lastVoiceResult;
+    private RequestResult? _lastMuteResult;
     private bool _isMuted;
+
+    // The server forgets these with the transport: told again on every new one. Null while not told on this one
+    private bool _isSoundMuted;
+    private bool? _toldSoundMuted;
+    private RequestResult? _lastSoundResult;
+    private (bool IsAway, string? Reason) _afk;
+    private (bool IsAway, string? Reason)? _toldAfk;
+    private RequestResult? _lastAfkResult;
     private (VideoInput Input, ScreenShareSettings Settings, AudioInput? Sound)? _screen;
     private RequestResult? _lastScreenResult;
     private (VideoInput Input, ScreenShareSettings Settings)? _camera;
@@ -52,7 +63,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     private RequestResult? _lastCameraResult;
     private bool _watchesAllScreens;
 
-    // The handlers of the decoded pictures: without any, the pictures received are not decoded at all
+    // The handlers of the decoded pictures: see HybridSessionConnectionOptions.DecodesOnlyForHandlers
     private Action<int, RawVideoFrame>? _screenFrameReady;
     private Action<int, RawVideoFrame>? _cameraFrameReady;
 
@@ -60,30 +71,55 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     private volatile bool _isAdmitted;
     private volatile bool _canSpeak;
 
-    internal HybridSessionConnection(ICoordinatorSession coordinator, HybridSessionModel model,
-        IWebRTCTransportFactory transports, bool playsAudio, ILoggerFactory loggers)
+    /// <summary>Wraps a session made by the host, before it joins: <see cref="JoinAsync"/> joins it.</summary>
+    /// <param name="session">Disposed with the connection.</param>
+    /// <param name="voiceActivity">The speaking of the session, for <see cref="SpeakingChanged"/>; the one the session
+    /// was made with.</param>
+    public HybridSessionConnection(ICoordinatorSession coordinator, IHybridSession session, HybridSessionModel model,
+        ILogger<HybridSessionConnection>? logger = null, IVoiceActivityService? voiceActivity = null,
+        HybridSessionConnectionOptions? options = null)
     {
         _coordinator = coordinator;
-        _logger = loggers.CreateLogger<HybridSessionConnection>();
+        _session = session;
+        _voiceActivity = voiceActivity;
+        _options = options ?? HybridSessionConnectionOptions.Default;
+        _logger = (ILogger?)logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
         _selfId = coordinator.GetCurrentUser().Id;
-        _voiceActivity = new VoiceActivityService();
         Model = model;
-        _session = new HybridSession(model, coordinator, transports, loggers.CreateLogger<HybridSession>(),
-            playsAudio, voiceActivity: _voiceActivity, perfLogger: loggers.CreateLogger<MediaPerfJournal>());
 
-        // Until a handler of the decoded pictures comes; the encoded ones are handed out all the same
-        _session.SetVideoDecoding(false);
+        // Until a handler of the decoded pictures comes
+        if (_options.DecodesOnlyForHandlers)
+            _session.SetVideoDecoding(false);
 
         // Corrected by our own peer once the server reports it
         _isAdmitted = !model.IsApprovalRequested || coordinator.Permissions.HasIn(model, Permission.ApproveMembers);
-        _canSpeak = coordinator.Permissions.HasIn(model, Permission.Speak);
+        _canSpeak = CanSpeakIn(model);
     }
+
+    /// <summary>
+    /// A connection over a session of its own, as a host without a session of its own makes it: the voices are played
+    /// on the default output device only with <paramref name="playsAudio"/>.
+    /// </summary>
+    public static HybridSessionConnection Create(ICoordinatorSession coordinator, HybridSessionModel model,
+        IWebRTCTransportFactory transports, bool playsAudio, ILoggerFactory loggers)
+    {
+        var voiceActivity = new VoiceActivityService();
+        var session = new HybridSession(model, coordinator, transports, loggers.CreateLogger<HybridSession>(),
+            playsAudio, voiceActivity: voiceActivity, perfLogger: loggers.CreateLogger<MediaPerfJournal>());
+
+        return new HybridSessionConnection(coordinator, session, model, loggers.CreateLogger<HybridSessionConnection>(),
+            voiceActivity, new HybridSessionConnectionOptions { DecodesOnlyForHandlers = true });
+    }
+
+    // Members of a chat call speak whatever their roles on the server
+    private bool CanSpeakIn(HybridSessionModel model) =>
+        model.CallId.HasValue || _coordinator.Permissions.HasIn(model, Permission.Speak);
 
     public HybridSessionModel Model { get; private set; }
 
-    /// <summary>The session underneath, for what this does not cover, such as the camera or the volumes of others.
-    /// Starting or stopping the voice or the screen there is not kept over reconnects.</summary>
-    public HybridSession Session => _session;
+    /// <summary>The session underneath, for what this does not cover, such as the volumes of others. Starting or
+    /// stopping the voice, the screen or the camera there is not kept over reconnects.</summary>
+    public IHybridSession Session => _session;
 
     public HybridSessionState State => _session.State;
 
@@ -132,6 +168,14 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     /// <summary>Whether <see cref="VoiceAudioReceived"/> and <see cref="ScreenAudioReceived"/> run.</summary>
     public bool IsAudioReceiving => _session.IsAudioReceiving;
 
+    /// <summary>The voices of the others are silenced for us, as asked; the others see it.</summary>
+    public bool IsSoundMuted => _isSoundMuted;
+
+    /// <summary>We are away from the keyboard, as asked; the others see it with <see cref="AfkReason"/>.</summary>
+    public bool IsAfk => _afk.IsAway;
+
+    public string? AfkReason => _afk.Reason;
+
     /// <summary>The state of the transport: connecting, connected, reconnecting, waiting for an SFU node.</summary>
     public event Action<HybridSessionState>? StateChanged;
 
@@ -154,8 +198,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     /// <summary>
     /// A decoded picture of a screen we watch, or of our own, with the user who shows it. Only valid during the call.
-    /// Needs a media engine that decodes, such as <c>AddGStreamerMedia</c>; the pictures are decoded only while a
-    /// handler of this or of <see cref="CameraFrameReady"/> is there.
+    /// Needs a media engine that decodes, such as <c>AddGStreamerMedia</c>. The pictures are decoded only while a
+    /// handler of this or of <see cref="CameraFrameReady"/> is there, see
+    /// <see cref="HybridSessionConnectionOptions.DecodesOnlyForHandlers"/>.
     /// </summary>
     public event Action<int, RawVideoFrame>? ScreenFrameReady
     {
@@ -196,6 +241,18 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     /// <summary>Something failed that was not asked for just now, such as restoring the voice after a reconnect.</summary>
     public event Action<string>? ErrorOccurred;
 
+    /// <summary>
+    /// Our voice, screen or camera did not start, with the answer: asked just now or brought back by itself. The
+    /// connection tries again on the next transport; stop it to give up.
+    /// </summary>
+    public event Action<HybridMediaKind, RequestResult>? MediaFailed;
+
+    /// <summary>
+    /// A round of bringing our media in step with what was asked ended, once we are ready: after a request, a new
+    /// transport, the host letting us in. Read the state of the voice, the screen and the camera here.
+    /// </summary>
+    public event Action? MediaApplied;
+
     /// <summary>The connection ended; raised once. Not raised by <see cref="DisposeAsync"/> after it ended.</summary>
     public event Action<HybridSessionClosed>? Closed;
 
@@ -233,6 +290,24 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         return IsReady ? _lastVoiceResult ?? RequestResults.Of(_session.IsVoiceStarted) : RequestResult.Success;
     }
 
+    /// <summary>
+    /// Sends <paramref name="input"/> from now on, as <see cref="StartVoiceAsync"/> does, but keeps the mute: for a
+    /// change of the device or of its processing. A capture device another one replaces is switched on the running
+    /// voice, without stopping it. Nothing while no voice was asked for.
+    /// </summary>
+    public async Task ChangeVoiceAsync(AudioInput input, HybridVoiceOptions options)
+    {
+        lock (_lock)
+        {
+            if (_voice == null)
+                return;
+
+            _voice = (input, options with { IsMuted = _isMuted });
+        }
+
+        await ApplyAsync().ConfigureAwait(false);
+    }
+
     public async Task<RequestResult> StopVoiceAsync()
     {
         lock (_lock)
@@ -243,13 +318,45 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     }
 
     /// <summary>Mutes or unmutes our voice, and tells the others. Kept for a voice that starts later.</summary>
+    /// <returns>The answer of the server to a running voice; <see cref="RequestResult.Success"/> otherwise.</returns>
     public async Task<RequestResult> SetMicrophoneMutedAsync(bool isMuted)
     {
         lock (_lock)
+        {
             _isMuted = isMuted;
+            _lastMuteResult = null;
+        }
 
         await ApplyAsync().ConfigureAwait(false);
-        return RequestResult.Success;
+        return _lastMuteResult ?? RequestResult.Success;
+    }
+
+    /// <summary>Silences the voices of the others for us, or brings them back; the others see it. Kept over reconnects.</summary>
+    /// <returns>The answer of the server while we are ready; <see cref="RequestResult.Success"/> otherwise.</returns>
+    public async Task<RequestResult> SetSoundMutedAsync(bool isMuted)
+    {
+        lock (_lock)
+        {
+            _isSoundMuted = isMuted;
+            _lastSoundResult = null;
+        }
+
+        await ApplyAsync().ConfigureAwait(false);
+        return _lastSoundResult ?? RequestResult.Success;
+    }
+
+    /// <summary>Goes away from the keyboard with a reason, or comes back; the others see it. Kept over reconnects.</summary>
+    /// <returns>The answer of the server while we are ready; <see cref="RequestResult.Success"/> otherwise.</returns>
+    public async Task<RequestResult> SetAfkAsync(bool isAway, string? reason)
+    {
+        lock (_lock)
+        {
+            _afk = (isAway, isAway && !string.IsNullOrWhiteSpace(reason) ? reason.Trim() : null);
+            _lastAfkResult = null;
+        }
+
+        await ApplyAsync().ConfigureAwait(false);
+        return _lastAfkResult ?? RequestResult.Success;
     }
 
     /// <summary>The gain of the voice, 1 keeps the sound as it is; at once, without restarting it.</summary>
@@ -260,6 +367,16 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
                 _voice = (voice.Input, voice.Options with { Volume = volume });
 
         _session.SetInputVolume(volume);
+    }
+
+    /// <summary>The voice gate of the voice, or none; at once, without restarting it.</summary>
+    public void SetVoiceGate(VoiceGateOptions? voiceGate)
+    {
+        lock (_lock)
+            if (_voice is { } voice)
+                _voice = (voice.Input, voice.Options with { VoiceGate = voiceGate });
+
+        _session.SetVoiceGate(voiceGate);
     }
 
     /// <summary>
@@ -280,6 +397,36 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
         await ApplyAsync().ConfigureAwait(false);
         return IsReady ? _lastScreenResult ?? RequestResults.Of(_session.IsScreenShareStarted) : RequestResult.Success;
+    }
+
+    /// <summary>
+    /// Changes what the running screen shows and how, on the same track: those who watch it keep watching. Starts it
+    /// when none runs.
+    /// </summary>
+    public async Task<RequestResult> ChangeScreenShareAsync(VideoInput input, ScreenShareSettings settings,
+        AudioInput? sound = null)
+    {
+        lock (_lock)
+            _screen = (input, settings, sound);
+
+        if (!_session.IsScreenShareStarted)
+        {
+            await ApplyAsync().ConfigureAwait(false);
+            return IsReady ? _lastScreenResult ?? RequestResults.Of(_session.IsScreenShareStarted) : RequestResult.Success;
+        }
+
+        await _media.WaitAsync().ConfigureAwait(false);
+
+        try
+        {
+            var result = await _session.ChangeScreenShareAsync(input, settings, sound).ConfigureAwait(false);
+            _lastScreenResult = result;
+            return result;
+        }
+        finally
+        {
+            ReleaseMedia();
+        }
     }
 
     public async Task<RequestResult> StopScreenShareAsync()
@@ -332,18 +479,39 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         _session.SetCameraWatch(userId, isWatching);
     }
 
-    /// <summary>Watches the screen of a user, or stops; kept for a screen shown later and over reconnects.</summary>
-    public async Task SetScreenWatchAsync(int userId, bool isWatching)
+    /// <summary>
+    /// Watches the screen of a user, or stops; kept for a screen shown later and over reconnects. A screen nobody
+    /// asked about is left as it is, unless <see cref="WatchesAllScreens"/>.
+    /// </summary>
+    /// <returns>
+    /// The answer of the server to a screen shown now, while we are ready; <see cref="RequestResult.Success"/>
+    /// otherwise. A watch the server refused is forgotten.
+    /// </returns>
+    public async Task<RequestResult> SetScreenWatchAsync(int userId, bool isWatching)
     {
         lock (_lock)
         {
-            if (isWatching)
-                _watchedUsers.Add(userId);
-            else
-                _watchedUsers.Remove(userId);
+            _watchRequests[userId] = isWatching;
+            _watchResults.Remove(userId);
         }
 
         await ApplyAsync().ConfigureAwait(false);
+
+        lock (_lock)
+            return _watchResults.Remove(userId, out var result) ? result : RequestResult.Success;
+    }
+
+    /// <summary>
+    /// Forgets what was asked for the screen of a user, without changing what is watched now: a screen that stopped,
+    /// which is not to be watched by itself when it is shown again.
+    /// </summary>
+    public void ForgetScreenWatch(int userId)
+    {
+        lock (_lock)
+        {
+            _watchRequests.Remove(userId);
+            _watchResults.Remove(userId);
+        }
     }
 
     /// <summary>Watch every screen shown in the session, now and later.</summary>
@@ -370,16 +538,27 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     /// <returns>False where the transport cannot hand the voices out: a libwebrtc built before 0.8.2.</returns>
     public bool SetAudioReceiving(bool isReceiving) => _session.SetAudioReceiving(isReceiving);
 
+    /// <summary>
+    /// Ends the connection without leaving the session, with <paramref name="closed"/>: the server has taken us out
+    /// already, or cannot be told any more, such as when the client stopped.
+    /// </summary>
+    public Task CloseAsync(HybridSessionClosed closed) => CloseAsync(closed, isLeaving: false);
+
     /// <summary>Leaves the session; the connection ends with <see cref="HybridSessionCloseReason.Left"/>.</summary>
     public Task LeaveAsync() => CloseAsync(new HybridSessionClosed(HybridSessionCloseReason.Left), isLeaving: true);
 
     public async ValueTask DisposeAsync() => await LeaveAsync().ConfigureAwait(false);
 
     /// <summary>
-    /// Joins: subscribed before the request, so that nothing the server tells in between is lost.
+    /// Joins, loads the participants and connects the transport: subscribed before the request, so that nothing the
+    /// server tells in between is lost. Once only.
     /// </summary>
-    internal async Task JoinAsync(CancellationToken cancellationToken)
+    /// <exception cref="HybridSessionJoinException">The server refused.</exception>
+    /// <exception cref="OperationCanceledException">The connection was left while the server answered.</exception>
+    /// <exception cref="TimeoutException">The server did not answer.</exception>
+    public async Task JoinAsync(CancellationToken cancellationToken = default)
     {
+        ObjectDisposedException.ThrowIf(IsClosed, this);
         Subscribe();
 
         try
@@ -387,8 +566,17 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             var (result, parameters) = await _coordinator.JoinHybridSession(Model.Id, _session.ClientEpoch)
                 .WaitAsync(cancellationToken).ConfigureAwait(false);
 
+            // Left before the server answered: only the join itself is undone
+            if (IsClosed)
+            {
+                if (result.IsSuccess && _options.LeavesOnClose)
+                    _ = _coordinator.LeaveSession(Model.Id);
+
+                throw new OperationCanceledException("The hybrid session was left while joining");
+            }
+
             if (!result.IsSuccess)
-                throw new HybridSessionJoinException(Model.Name, result.Error);
+                throw new HybridSessionJoinException(Model.Name, result);
 
             _isJoined = true;
             await LoadParticipantsAsync().ConfigureAwait(false);
@@ -456,6 +644,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         ReceivedAudioHandler audio = OnAudio;
         ReceivedAudioHandler screenAudio = OnScreenAudio;
         Action<int, int, bool> speaking = OnSpeaking;
+        var voiceActivity = _voiceActivity;
 
         coordinator.HybridSessionPeerJoined += joined;
         coordinator.HybridSessionPeerLeft += left;
@@ -471,7 +660,8 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         session.EncodedVideoReceived += packet;
         session.AudioReceived += audio;
         session.ScreenAudioReceived += screenAudio;
-        _voiceActivity.Changed += speaking;
+        if (voiceActivity != null)
+            voiceActivity.Changed += speaking;
 
         _unsubscribe = () =>
         {
@@ -489,7 +679,8 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             session.EncodedVideoReceived -= packet;
             session.AudioReceived -= audio;
             session.ScreenAudioReceived -= screenAudio;
-            _voiceActivity.Changed -= speaking;
+            if (voiceActivity != null)
+                voiceActivity.Changed -= speaking;
         };
     }
 
@@ -581,12 +772,13 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     private void OnSessionReconfigured(HybridSessionModel model)
     {
-        if (model.Id != Model.Id || IsClosed)
+        // A call session follows its call: the model of the server has neither the call nor its name
+        if (model.Id != Model.Id || IsClosed || Model.CallId != null)
             return;
 
         var isMediaChanged = model.Media != Model.Media;
         Model = model;
-        _canSpeak = _coordinator.Permissions.HasIn(model, Permission.Speak);
+        _canSpeak = CanSpeakIn(model);
 
         // The server puts the media settings into a track only when it starts, so ours start again
         if (isMediaChanged)
@@ -600,7 +792,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         if (IsClosed)
             return;
 
-        _canSpeak = permissions.HasIn(Model, Permission.Speak);
+        _canSpeak = CanSpeakIn(Model);
         _ = ApplyAsync();
     }
 
@@ -620,7 +812,16 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         if (state == HybridSessionState.Connected)
             _ = ApplyAsync();
         else
+        {
             ResetReady();
+
+            // Nor does the server remember what it was told on the old one
+            lock (_lock)
+            {
+                _toldSoundMuted = null;
+                _toldAfk = null;
+            }
+        }
     }
 
     /// <summary>The next <see cref="WaitUntilReadyAsync"/> waits again, for the next time we are ready.</summary>
@@ -631,9 +832,16 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
                 _ready = NewReady();
     }
 
-    private void OnSessionError(HybridSessionError error) =>
+    private void OnSessionError(HybridSessionError error)
+    {
+        // A camera that failed while it ran is not tried again: it is likely gone, or taken by another program
+        if (error.Kind == HybridSessionErrorKind.CameraCaptureFailed)
+            lock (_lock)
+                _camera = null;
+
         Raise(() => ErrorOccurred?.Invoke(error.Details is { } details ? $"{error.Kind}: {details}" : error.Kind.ToString()),
             nameof(ErrorOccurred));
+    }
 
     private void OnScreenShareChanged(int userId, bool isSharing)
     {
@@ -678,7 +886,8 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             isDecoding = _screenFrameReady != null || _cameraFrameReady != null;
         }
 
-        _session.SetVideoDecoding(isDecoding);
+        if (_options.DecodesOnlyForHandlers)
+            _session.SetVideoDecoding(isDecoding);
     }
 
     private void OnVideoFrame(int userId, MediaSourceType source, RawVideoFrame frame)
@@ -767,10 +976,15 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
                 if (IsReady)
                     _ready.TrySetResult();
 
+            // Away and the silenced voices first: the voice then starts the way they leave it
+            await ApplySoundAndAfkAsync().ConfigureAwait(false);
             await ApplyVoiceAsync().ConfigureAwait(false);
             await ApplyScreenAsync().ConfigureAwait(false);
             await ApplyCameraAsync().ConfigureAwait(false);
             await ApplyWatchesAsync().ConfigureAwait(false);
+
+            if (IsReady)
+                Raise(() => MediaApplied?.Invoke(), nameof(MediaApplied));
         }
         catch (Exception exception)
         {
@@ -780,6 +994,38 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         finally
         {
             ReleaseMedia();
+        }
+    }
+
+    private async Task ApplySoundAndAfkAsync()
+    {
+        bool isSoundMuted;
+        bool? toldSoundMuted;
+        (bool IsAway, string? Reason) afk;
+        (bool IsAway, string? Reason)? toldAfk;
+
+        lock (_lock)
+        {
+            (isSoundMuted, toldSoundMuted, afk, toldAfk) = (_isSoundMuted, _toldSoundMuted, _afk, _toldAfk);
+        }
+
+        // A new transport starts heard and present: only the opposite is told
+        if (toldSoundMuted != isSoundMuted && (isSoundMuted || toldSoundMuted == true))
+        {
+            var result = await _session.SetSoundMutedAsync(isSoundMuted).ConfigureAwait(false);
+            _lastSoundResult = result;
+
+            lock (_lock)
+                _toldSoundMuted = isSoundMuted;
+        }
+
+        if (toldAfk != afk && (afk.IsAway || toldAfk?.IsAway == true))
+        {
+            var result = await _session.SetAfkAsync(afk.IsAway, afk.Reason).ConfigureAwait(false);
+            _lastAfkResult = result;
+
+            lock (_lock)
+                _toldAfk = afk;
         }
     }
 
@@ -794,17 +1040,45 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             isMuted = _isMuted;
         }
 
+        if (_session.IsVoiceStarted && _startedVoice is { } started && wanted is { } next && started != next)
+        {
+            // A capture device another replaces, or the processing of the same, is switched without stopping
+            if (started.Input is DeviceAudioInput && next.Input is DeviceAudioInput device)
+            {
+                var options = next.Options;
+
+                if (started.Input != next.Input || started.Options.NoiseSuppression != options.NoiseSuppression
+                    || started.Options.EchoCancellation != options.EchoCancellation
+                    || started.Options.AutoGainControl != options.AutoGainControl)
+                    _session.SetMicrophoneInput(device.DeviceId, options.NoiseSuppression, options.EchoCancellation,
+                        options.AutoGainControl);
+
+                _session.SetInputVolume(options.Volume);
+                _session.SetVoiceGate(options.VoiceGate);
+                _startedVoice = next;
+            }
+            else if (started.Input == next.Input && started.Options with { IsMuted = false, Volume = 1, VoiceGate = null }
+                     == next.Options with { IsMuted = false, Volume = 1, VoiceGate = null })
+            {
+                // Only what changes at once
+                _session.SetInputVolume(next.Options.Volume);
+                _session.SetVoiceGate(next.Options.VoiceGate);
+                _startedVoice = next;
+            }
+        }
+
         // Another input takes the voice over
-        if (_session.IsVoiceStarted && (wanted == null || !Equals(_startedVoice, wanted.Value.Input)))
+        if (_session.IsVoiceStarted && (wanted == null || _startedVoice != wanted))
         {
             await _session.StopVoiceShareAsync().ConfigureAwait(false);
             _startedVoice = null;
         }
 
-        if (wanted is not { } voice)
+        // Without the right to speak there is no voice to send: it starts once the right is granted
+        if (wanted is not { } voice || (!_canSpeak && !_session.IsVoiceStarted))
             return;
 
-        // Without the right to speak the voice goes muted, and is heard once it is granted
+        // Taken away while the voice runs: it goes muted
         var isSilenced = isMuted || !_canSpeak;
 
         if (!_session.IsVoiceStarted)
@@ -819,16 +1093,22 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             if (!result.IsSuccess)
             {
                 LogVoiceFailed(Model.Id, result.Error);
-                Raise(() => ErrorOccurred?.Invoke($"The voice did not start: {result}"), nameof(ErrorOccurred));
+                RaiseFailed(HybridMediaKind.Voice, result, $"The voice did not start: {result}");
                 return;
             }
 
-            _startedVoice = voice.Input;
+            _startedVoice = voice;
             LogVoiceStarted(Model.Id, voice.Input.GetType().Name);
         }
 
         if (_session.IsMicrophoneMuted != isSilenced)
-            await _session.SetMicrophoneMutedAsync(isSilenced).ConfigureAwait(false);
+            _lastMuteResult = await _session.SetMicrophoneMutedAsync(isSilenced).ConfigureAwait(false);
+    }
+
+    private void RaiseFailed(HybridMediaKind kind, RequestResult result, string message)
+    {
+        Raise(() => MediaFailed?.Invoke(kind, result), nameof(MediaFailed));
+        Raise(() => ErrorOccurred?.Invoke(message), nameof(ErrorOccurred));
     }
 
     private async Task ApplyScreenAsync()
@@ -856,7 +1136,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         if (!result.IsSuccess)
         {
             LogScreenFailed(Model.Id, result.Error);
-            Raise(() => ErrorOccurred?.Invoke($"The screen did not start: {result}"), nameof(ErrorOccurred));
+            RaiseFailed(HybridMediaKind.Screen, result, $"The screen did not start: {result}");
         }
     }
 
@@ -894,31 +1174,47 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         if (!result.IsSuccess)
         {
             LogCameraFailed(Model.Id, result.Error);
-            Raise(() => ErrorOccurred?.Invoke($"The camera did not start: {result}"), nameof(ErrorOccurred));
+            RaiseFailed(HybridMediaKind.Camera, result, $"The camera did not start: {result}");
         }
     }
 
     private async Task ApplyWatchesAsync()
     {
-        int[] watch;
-        int[] unwatch;
+        List<(int UserId, bool IsWatching)> changes;
 
         lock (_lock)
         {
-            var wanted = _sharingUsers.Where(user => _watchesAllScreens || _watchedUsers.Contains(user)).ToHashSet();
-            watch = wanted.Where(user => !_session.IsWatchingScreen(user)).ToArray();
-            unwatch = _sharingUsers.Where(user => !wanted.Contains(user) && _session.IsWatchingScreen(user)).ToArray();
+            changes = [];
+
+            foreach (var user in _sharingUsers)
+            {
+                // A screen nobody asked about is left to whoever watches it through the session
+                var isAsked = _watchRequests.TryGetValue(user, out var isRequested);
+                if (!isAsked && !_watchesAllScreens)
+                    continue;
+
+                var isWanted = _watchesAllScreens || isRequested;
+                if (isWanted != _session.IsWatchingScreen(user))
+                    changes.Add((user, isWanted));
+            }
         }
 
-        foreach (var user in watch)
+        foreach (var (user, isWatching) in changes)
         {
-            var result = await _session.SetScreenWatchAsync(user, true).ConfigureAwait(false);
-            if (!result.IsSuccess)
+            var result = await _session.SetScreenWatchAsync(user, isWatching).ConfigureAwait(false);
+
+            lock (_lock)
+            {
+                _watchResults[user] = result;
+
+                // Refused: not asked again and again on every round
+                if (!result.IsSuccess && isWatching)
+                    _watchRequests.Remove(user);
+            }
+
+            if (!result.IsSuccess && isWatching)
                 LogWatchFailed(Model.Id, user, result.Error);
         }
-
-        foreach (var user in unwatch)
-            await _session.SetScreenWatchAsync(user, false).ConfigureAwait(false);
     }
 
     /// <summary>Stops our tracks and starts them again with the media settings the session has now.</summary>
@@ -1002,7 +1298,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         // its failure and start a reconnect
         _session.Dispose();
 
-        if (isLeaving && _isJoined && _coordinator.ConnectionStatus == CoordinatorState.Connected)
+        if (isLeaving && _isJoined && _options.LeavesOnClose && _coordinator.ConnectionStatus == CoordinatorState.Connected)
         {
             try
             {

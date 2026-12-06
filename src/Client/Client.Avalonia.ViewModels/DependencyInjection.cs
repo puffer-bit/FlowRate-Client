@@ -82,7 +82,8 @@ public static class DependencyInjection
             provider.GetService<ICameraDeviceProvider>(),
             provider.GetRequiredService<ICameraPreferencesRepository>(),
             provider.GetService<IScreenAwakeService>(),
-            provider.GetService<IProcessActivityService>()));
+            provider.GetService<IProcessActivityService>(),
+            provider.GetService<Microsoft.Extensions.Logging.ILogger<Client.Application.Sessions.Hybrid.HybridSessionConnection>>()));
         // Resolved when a hybrid session is entered, see HybridSessionServices
         services.AddSingleton<Func<HybridSessionServices>>(provider => provider.GetRequiredService<HybridSessionServices>);
         services.AddSingleton<LastSessionKeeper>();
