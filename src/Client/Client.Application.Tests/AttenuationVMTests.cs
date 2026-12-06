@@ -36,7 +36,7 @@ public class AttenuationVMTests
         var vm = new AttenuationVM(service);
 
         await vm.LoadAsync();
-        await Task.Delay(500);
+        await Task.Delay(500, TestContext.Current.CancellationToken);
 
         Assert.True(vm.UiSounds.WhenISpeak);
         Assert.Equal(30, vm.UiSounds.WhenISpeakPercent);
@@ -56,7 +56,7 @@ public class AttenuationVMTests
         vm.System.WhenOthersSpeakPercent = 70;
         vm.System.WhenOthersSpeakPercent = 80;
         vm.ExcludedAppsText = " spotify \n\n game.exe ";
-        await Task.Delay(1000);
+        await Task.Delay(1000, TestContext.Current.CancellationToken);
 
         var saved = Assert.Single(service.Saved);
         Assert.True(saved.System.WhenOthersSpeak);
