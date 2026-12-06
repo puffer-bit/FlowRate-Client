@@ -309,6 +309,8 @@ void Peer::RequestStats() {
 void Peer::Destroy() {
   gate_->Close();
   connection_->DeRegisterRTCPeerConnectionObserver();
+  // Waits for a voice being handed out: none comes once it returns
+  voices_.SetReceiver(nullptr, nullptr);
   voices_.Clear();
   connection_->Close();
 

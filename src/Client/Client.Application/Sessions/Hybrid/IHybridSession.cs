@@ -137,7 +137,7 @@ public interface IHybridSession : IDisposable
     bool IsCameraStarted { get; }
     IReadOnlyCollection<int> CameraUsers { get; }
     event Action<int, bool>? CameraChanged;
-    Task<RequestResult> StartCameraAsync(CameraVideoInput input, ScreenShareSettings settings);
+    Task<RequestResult> StartCameraAsync(VideoInput input, ScreenShareSettings settings);
     Task<RequestResult> StopCameraAsync();
 
     /// <summary>
@@ -145,7 +145,7 @@ public interface IHybridSession : IDisposable
     /// capture cannot switch while it runs, the camera is stopped and started again with
     /// <paramref name="settings"/>.
     /// </summary>
-    Task<RequestResult> SwitchCameraAsync(CameraVideoInput input, ScreenShareSettings settings);
+    Task<RequestResult> SwitchCameraAsync(VideoInput input, ScreenShareSettings settings);
     bool IsWatchingCamera(int userId);
     void SetCameraWatch(int userId, bool isWatching);
 

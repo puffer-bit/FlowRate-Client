@@ -6,7 +6,26 @@
 
 namespace flowrate {
 
-void LevelSink::OnData(const void* audio_data, int bits_per_sample, int, size_t number_of_channels,
+void VoiceReceiver::Set(fr_voice_audio_callback on_audio, void* context) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+  on_audio_ = on_audio;
+  context_ = context;
+  is_set_.store(on_audio != nullptr);
+}
+
+void VoiceReceiver::Deliver(const std::string& mid, const int16_t* samples, int frames, int sample_rate,
+                            int channels) {
+  // Nobody listens most of the time, and the lock is not taken for nothing on the audio thread
+  if (!is_set_.load())
+    return;
+
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
+
+  if (on_audio_ != nullptr)
+    on_audio_(context_, mid.c_str(), samples, frames, sample_rate, channels);
+}
+
+void LevelSink::OnData(const void* audio_data, int bits_per_sample, int sample_rate, size_t number_of_channels,
                        size_t number_of_frames) {
   if (bits_per_sample != 16)
     return;
@@ -19,6 +38,9 @@ void LevelSink::OnData(const void* audio_data, int bits_per_sample, int, size_t 
 
   for (int previous = peak_.load(); peak > previous && !peak_.compare_exchange_weak(previous, peak);) {
   }
+
+  receiver_->Deliver(mid_, samples, static_cast<int>(number_of_frames), sample_rate,
+                     static_cast<int>(number_of_channels));
 }
 
 void Voices::Voice::Release() {
@@ -31,7 +53,7 @@ void Voices::Attach(const std::string& mid, libwebrtc::scoped_refptr<libwebrtc::
   auto& voice = voices_[mid];
   voice.Release();
   voice.track = track;
-  voice.level = std::make_unique<LevelSink>();
+  voice.level = std::make_unique<LevelSink>(mid, receiver_);
   track->AddSink(voice.level.get());
 
   // A volume set before the track came

@@ -1,0 +1,80 @@
+using Client.Core.Coordinator;
+using Client.Core.Settings;
+using Shared.Enums;
+
+namespace Client.Hybrid;
+
+/// <summary>Why a <see cref="HybridSessionConnection"/> ended.</summary>
+public enum HybridSessionCloseReason
+{
+    /// <summary><see cref="HybridSessionConnection.LeaveAsync"/>, or the server took us out without a reason, such
+    /// as another device of the account joining in our stead.</summary>
+    Left,
+
+    /// <summary>Another user, or the server, removed us: <see cref="HybridSessionClosed.InitiatorUserId"/> and
+    /// <see cref="HybridSessionClosed.Message"/> tell who and why.</summary>
+    Kicked,
+
+    /// <summary>Another user moved us into <see cref="HybridSessionClosed.TargetSessionId"/>, where the server keeps a
+    /// place for us: joining it takes a new connection.</summary>
+    MovedOut,
+
+    /// <summary>We waited to be let in, and were turned away.</summary>
+    Rejected,
+
+    /// <summary>The session was deleted.</summary>
+    Deleted,
+
+    /// <summary>Joining again after a lost transport was refused in a way trying again cannot change; see
+    /// <see cref="HybridSessionClosed.Message"/>.</summary>
+    Failed,
+
+    /// <summary>The client stopped: banned, its device ended, the server turned off. See
+    /// <c>FlowRateClient.Stopped</c>.</summary>
+    ClientStopped
+}
+
+/// <param name="InitiatorUserId">Who kicked, moved or rejected us; null when the server did.</param>
+/// <param name="Message">The reason given for a kick, or what failed.</param>
+/// <param name="TargetSessionId">The session we were moved into.</param>
+public sealed record HybridSessionClosed(HybridSessionCloseReason Reason, int? InitiatorUserId = null,
+    string? Message = null, int? TargetSessionId = null);
+
+/// <summary>The server refused to let us into a hybrid session.</summary>
+public sealed class HybridSessionJoinException(string sessionName, ErrorCode? error)
+    : InvalidOperationException($"Cannot join the hybrid session \"{sessionName}\": {error?.ToString() ?? "no answer"}")
+{
+    /// <summary>Why: <see cref="ErrorCode.SessionFull"/>, <see cref="ErrorCode.SFUUnavailable"/>, missing permissions
+    /// and so on; null when the server did not answer.</summary>
+    public ErrorCode? Error { get; } = error;
+}
+
+/// <summary>How a voice is sent; see <see cref="HybridSessionConnection.StartVoiceAsync"/>.</summary>
+/// <remarks>
+/// The processing applies to a capture device, a file or a tone, and is off by default: the sound of a bot is
+/// meant as it is. A <c>PcmAudioInput</c> is never processed.
+/// </remarks>
+public sealed record HybridVoiceOptions
+{
+    /// <summary>The gain, 1 keeps the sound as it is.</summary>
+    public double Volume { get; init; } = 1;
+
+    /// <summary>Start muted; <see cref="HybridSessionConnection.SetMicrophoneMutedAsync"/> turns it on.</summary>
+    public bool IsMuted { get; init; }
+
+    public NoiseSuppressionLevel NoiseSuppression { get; init; } = NoiseSuppressionLevel.Off;
+
+    public bool AutoGainControl { get; init; }
+
+    public bool EchoCancellation { get; init; }
+
+    /// <summary>Send only while the sound is loud enough, or always when null.</summary>
+    public VoiceGateOptions? VoiceGate { get; init; }
+
+    internal static HybridVoiceOptions Default { get; } = new();
+}
+
+internal static class RequestResults
+{
+    public static RequestResult Of(bool isDone) => isDone ? RequestResult.Success : ErrorCode.Internal;
+}

@@ -63,6 +63,10 @@ void fr_peer_set_volume(fr_peer* peer, const char* mid, double volume) { PeerOf(
 
 void fr_peer_request_stats(fr_peer* peer) { PeerOf(peer)->RequestStats(); }
 
+void fr_peer_set_voice_receiver(fr_peer* peer, fr_voice_audio_callback on_audio) {
+  PeerOf(peer)->SetVoiceReceiver(on_audio);
+}
+
 void fr_peer_destroy(fr_peer* peer) { PeerOf(peer)->Destroy(); }
 
 void fr_set_video_receiver(fr_video_frame_callback on_frame, void* context) {

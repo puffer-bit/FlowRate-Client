@@ -115,6 +115,7 @@ internal static class VideoSourceFactory
         WindowVideoInput window => CreateScreenCapture("window-handle", window.Handle, isWindow: true, framerate, onRate),
         CameraVideoInput camera => CreateCamera(camera, maxHeight, framerate),
         TestPatternVideoInput => TestPatternSource.Create(framerate),
+        RawVideoInput raw => RawFrameSource.Create(raw),
         _ => null
     };
 

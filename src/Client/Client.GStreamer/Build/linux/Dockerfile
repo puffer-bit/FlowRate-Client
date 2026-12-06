@@ -141,6 +141,33 @@ RUN mkdir fdk-aac \
     && PKG_CONFIG_PATH="/opt/libva-2.20.0/lib/pkgconfig:/opt/gst/lib/pkgconfig" ninja -C gstreamer/build subprojects/gst-plugins-bad/ext/fdkaac/libgstfdkaac.so \
     && install -m 755 gstreamer/build/subprojects/gst-plugins-bad/ext/fdkaac/libgstfdkaac.so "$PREFIX/lib/gstreamer-1.0/"
 
+# Music of hosts (AudioPlayer, VideoPlayer of the SDK): Ogg with Vorbis or Opus, FLAC, and the metadata of
+# Icecast radio streams. libogg, libvorbis and libFLAC (BSD-3-Clause) come from the distribution and are
+# bundled by collect.sh. A layer of its own after the main runtime, like fdkaac, so it reuses its build.
+RUN apt-get update && apt-get install -y --no-install-recommends libogg-dev libvorbis-dev libflac-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && PKG_CONFIG_PATH="/opt/libva-2.20.0/lib/pkgconfig:/opt/gst/lib/pkgconfig" meson configure gstreamer/build \
+        -Dgst-plugins-base:ogg=enabled -Dgst-plugins-base:vorbis=enabled \
+        -Dgst-plugins-good:flac=enabled -Dgst-plugins-good:icydemux=enabled \
+    && PKG_CONFIG_PATH="/opt/libva-2.20.0/lib/pkgconfig:/opt/gst/lib/pkgconfig" ninja -C gstreamer/build \
+        subprojects/gst-plugins-base/ext/ogg/libgstogg.so \
+        subprojects/gst-plugins-base/ext/vorbis/libgstvorbis.so \
+        subprojects/gst-plugins-good/ext/flac/libgstflac.so \
+        subprojects/gst-plugins-good/gst/icydemux/libgsticydemux.so \
+    && install -m 755 \
+        gstreamer/build/subprojects/gst-plugins-base/ext/ogg/libgstogg.so \
+        gstreamer/build/subprojects/gst-plugins-base/ext/vorbis/libgstvorbis.so \
+        gstreamer/build/subprojects/gst-plugins-good/ext/flac/libgstflac.so \
+        gstreamer/build/subprojects/gst-plugins-good/gst/icydemux/libgsticydemux.so \
+        "$PREFIX/lib/gstreamer-1.0/"
+
+# http and https sources for the players (reqwesthttpsrc of gst-plugins-rs, MIT/Apache-2.0). TLS is rustls
+# with the root certificates of the system, so nothing beyond GStreamer is linked. Not souphttpsrc: it
+# loads the libsoup of the system at run time, which a container or a minimal system may not have.
+RUN cd gst-plugins-rs \
+    && cargo cinstall --release -p gst-plugin-reqwest --prefix="$PREFIX" --libdir=lib \
+    && rm -rf target /root/.cargo/registry
+
 # Read by collect.sh for THIRD-PARTY-NOTICES.txt
 ENV GST_VERSION=${GST_VERSION}
 

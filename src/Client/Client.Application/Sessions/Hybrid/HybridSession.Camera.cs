@@ -18,14 +18,14 @@ public partial class HybridSession
     public IReadOnlyCollection<int> CameraUsers => _cameraUsers.Keys.ToArray();
     public event Action<int, bool>? CameraChanged;
 
-    public async Task<RequestResult> StartCameraAsync(CameraVideoInput input, ScreenShareSettings settings)
+    public async Task<RequestResult> StartCameraAsync(VideoInput input, ScreenShareSettings settings)
     {
         await _cameraChange.WaitAsync();
         try { return await StartCameraCoreAsync(input, settings); }
         finally { _cameraChange.Release(); }
     }
 
-    private async Task<RequestResult> StartCameraCoreAsync(CameraVideoInput input, ScreenShareSettings settings)
+    private async Task<RequestResult> StartCameraCoreAsync(VideoInput input, ScreenShareSettings settings)
     {
         if (IsDisposed) return ErrorCode.Internal;
         if (IsCameraStarted)
@@ -80,7 +80,7 @@ public partial class HybridSession
         return await _coordinatorSession.StopVideoShareInHybridSession(Model.Id);
     }
 
-    public async Task<RequestResult> SwitchCameraAsync(CameraVideoInput input, ScreenShareSettings settings)
+    public async Task<RequestResult> SwitchCameraAsync(VideoInput input, ScreenShareSettings settings)
     {
         await _cameraChange.WaitAsync();
         try

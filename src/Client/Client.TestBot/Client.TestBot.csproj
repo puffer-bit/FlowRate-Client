@@ -14,6 +14,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Client.Api\Client.Api.csproj" />
         <ProjectReference Include="..\Client.Hosting\Client.Hosting.csproj" />
+        <ProjectReference Include="..\Client.Hybrid\Client.Hybrid.csproj" />
         <ProjectReference Include="..\Client.Application\Client.Application.csproj" />
         <ProjectReference Include="..\Client.GStreamer\Client.GStreamer.csproj" />
         <ProjectReference Include="..\Client.LibWebRTC\Client.LibWebRTC.csproj" />
