@@ -1,7 +1,9 @@
+using Client.Application.Attenuation;
 using Client.Application.Chat;
 using Client.Application.Connectivity;
 using Client.Application.Coordinator.Users;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Client.Application.Ports;
 using Client.Application.Coordinator;
 using Client.Application.Push;
@@ -52,14 +54,28 @@ public static class DependencyInjection
         services.AddSingleton<IPeerPlaybackService, PeerPlaybackService>();
         services.AddSingleton<ITaskTracker, TaskTracker>();
         services.AddSingleton<IVoiceActivityService, VoiceActivityService>();
+        services.AddSingleton<IAttenuationController>(provider =>
+            new AttenuationController(provider.GetRequiredService<IVoiceActivityService>()));
         services.AddSingleton<IScreenWatchService, ScreenWatchService>();
         services.AddSingleton<ICoordinatorFactory, CoordinatorFactory>();
         services.AddSingleton<IChatCacheStore, ChatCacheStore>();
         services.AddSingleton<IChatMediaUploader, ChatMediaUploader>();
-        services.AddSingleton<IHybridSessionFactory, HybridSessionFactory>();
+        services.AddSingleton<AttenuatedPeerPlayback>(provider => new AttenuatedPeerPlayback(
+            provider.GetRequiredService<IPeerPlaybackService>(), provider.GetRequiredService<IAttenuationController>()));
+        // Only the sessions hear the screen sound made quieter; the settings pages keep the stored values
+        services.AddSingleton<IHybridSessionFactory>(provider => new HybridSessionFactory(
+            provider.GetRequiredService<IWebRTCTransportFactory>(), provider.GetRequiredService<AttenuatedPeerPlayback>(),
+            provider.GetRequiredService<IVoiceActivityService>(), provider.GetRequiredService<IScreenWatchService>(),
+            provider.GetRequiredService<ILogger<HybridSession>>(), provider.GetRequiredService<ILogger<MediaPerfJournal>>(),
+            provider.GetRequiredService<IMediaPerfRecords>()));
         services.AddSingleton<ISoundPackCatalog>(new DirectorySoundPackCatalog(
             Path.Combine(dataDirectory, DirectorySoundPackCatalog.FolderName)));
         services.AddSingleton<ISoundService, SoundService>();
+        // The platform registers an IAppAudioMixer where the other applications can be made quieter
+        services.AddSingleton(provider => new SystemAudioAttenuator(provider.GetService<IAppAudioMixer>(),
+            new AttenuationJournal(Path.Combine(dataDirectory, "attenuation-journal.txt")),
+            provider.GetRequiredService<ILogger<SystemAudioAttenuator>>()));
+        services.AddSingleton<IAttenuationService, AttenuationService>();
 
         return services;
     }

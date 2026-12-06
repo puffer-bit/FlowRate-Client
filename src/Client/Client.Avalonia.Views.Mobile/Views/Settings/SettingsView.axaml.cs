@@ -91,7 +91,8 @@ public partial class SettingsView : UserControl
             services.GetRequiredService<IAudioService>(),
             services.GetRequiredService<IMicrophoneTester>(),
             services.GetRequiredService<ISoundService>(),
-            services.GetRequiredService<ISoundPackCatalog>());
+            services.GetRequiredService<ISoundPackCatalog>(),
+            services.GetService<Client.Application.Attenuation.IAttenuationService>());
         _storage = new StorageControlVM(services.GetRequiredService<IStorageService>(),
             services.GetRequiredService<IDebugAndLogService>());
         _debug = new DebugAndLogsControlVM(services.GetRequiredService<IDebugAndLogService>());

@@ -689,6 +689,26 @@
         <!-- Voice routing and the sounds of the interface. -->
         <ui:SettingsPage Grid.Row="2" x:Name="AudioPage" IsVisible="False"
                          x:DataType="pagesVm:AudioControlVM">
+            <ui:SettingsPage.Resources>
+                <DataTemplate x:Key="AttenuationGroupTemplate" x:DataType="pagesVm:AttenuationGroupVM">
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding WhenOthersSpeak}"
+                                  Content="{l:Text settings.audio.attenuation.whenOthersSpeak}"/>
+                        <Slider Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="100"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                IsEnabled="{Binding WhenOthersSpeak}" Value="{Binding WhenOthersSpeakPercent}"/>
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" MinWidth="48" TextAlignment="Right"
+                                   Text="{Binding WhenOthersSpeakPercent, StringFormat={}{0:0}%}"/>
+                        <CheckBox Grid.Row="1" VerticalAlignment="Center" IsChecked="{Binding WhenISpeak}"
+                                  Content="{l:Text settings.audio.attenuation.whenISpeak}"/>
+                        <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="100"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                IsEnabled="{Binding WhenISpeak}" Value="{Binding WhenISpeakPercent}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" MinWidth="48" TextAlignment="Right"
+                                   Text="{Binding WhenISpeakPercent, StringFormat={}{0:0}%}"/>
+                    </Grid>
+                </DataTemplate>
+            </ui:SettingsPage.Resources>
             <ui:SettingsCard>
                 <media:CallAudioDevicePicker Margin="12"/>
             </ui:SettingsCard>
@@ -730,6 +750,31 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ui:SettingsRow>
+            </ui:SettingsCard>
+
+            <!-- Sounds made quieter while someone speaks: each group on its own, for our speech and the others' -->
+            <controls:SettingsHeader services:SettingText.Section="audio.attenuation"
+                                     IsVisible="{Binding Attenuation, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <ui:SettingsCard IsVisible="{Binding Attenuation, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationMedia" ContentPlacement="Below">
+                    <ContentControl Content="{Binding Attenuation.Media}" ContentTemplate="{StaticResource AttenuationGroupTemplate}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationUiSounds" ContentPlacement="Below">
+                    <ContentControl Content="{Binding Attenuation.UiSounds}" ContentTemplate="{StaticResource AttenuationGroupTemplate}"/>
+                </ui:SettingsRow>
+                <!-- Only where the platform lets the volume of the other applications be changed -->
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationSystem" ContentPlacement="Below"
+                                IsVisible="{Binding Attenuation.IsSystemSupported}">
+                    <ContentControl Content="{Binding Attenuation.System}" ContentTemplate="{StaticResource AttenuationGroupTemplate}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationExcludedApps" ContentPlacement="Below"
+                                IsVisible="{Binding Attenuation.IsSystemSupported}">
+                    <TextBox AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="72"
+                             HorizontalContentAlignment="Left" VerticalContentAlignment="Top"
+                             Text="{Binding Attenuation.ExcludedAppsText}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationWindowsHint"
+                                IsVisible="{Binding Attenuation.IsWindowsHintVisible}"/>
             </ui:SettingsCard>
         </ui:SettingsPage>
 
