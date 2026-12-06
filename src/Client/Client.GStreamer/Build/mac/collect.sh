@@ -33,6 +33,7 @@ plugins=(
     coreelements app audioconvert audioresample audiomixer audiofx audiotestsrc volume level rawparse
     audiobuffersplit webrtcdsp autodetect videoconvertscale videorate
     opus videoparsersbad openh264 vpx svtav1 dav1d rsaudiofx
+    ogg vorbis flac icydemux reqwest
     jpeg osxaudio applemedia
 )
 
@@ -48,6 +49,7 @@ license_packages=(
     gstreamer-1.0 gst-plugins-base-1.0 gst-plugins-bad-1.0 gst-plugins-rs
     libjpeg-turbo mpg123 glib libffi proxy-libintl pcre2 zlib orc
     opus webrtc-audio-processing abseil-cpp openh264 libvpx dav1d svt-av1 bzip2 moltenvk
+    libogg libvorbis flac
 )
 
 # Never allowed in the bundle
