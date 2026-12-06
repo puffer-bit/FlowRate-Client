@@ -156,6 +156,7 @@ copy_licenses gst-plugins-rs "$SRC/gst-plugins-rs"
     echo "orc: BSD-2-Clause"
     echo "webrtc-audio-processing: BSD-3-Clause   source: https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing"
     echo "Abseil: Apache-2.0                  source: https://github.com/abseil/abseil-cpp"
+    echo "Nettle (HLS decryption): LGPL-3.0-or-later or GPL-2.0-or-later   source: https://www.lysator.liu.se/~nisse/nettle/"
     echo
     echo "The libraries are unmodified and loaded dynamically; any of them can be replaced by the user."
     echo "License texts are in the 'licenses' folder."
