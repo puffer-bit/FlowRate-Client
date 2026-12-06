@@ -179,7 +179,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends nettle-dev \
         gstreamer/build/subprojects/gst-plugins-bad/gst/mpegtsdemux/libgstmpegtsdemux.so \
         "$PREFIX/lib/gstreamer-1.0/" \
     && for library in adaptivedemux/libgstadaptivedemux uridownloader/libgsturidownloader mpegts/libgstmpegts; do \
-           cp -P gstreamer/build/subprojects/gst-plugins-bad/gst-libs/gst/$library-1.0.so* "$PREFIX/lib/"; \
+           for file in gstreamer/build/subprojects/gst-plugins-bad/gst-libs/gst/$library-1.0.so*; do \
+               [ -d "$file" ] || cp -P "$file" "$PREFIX/lib/" || exit 1; \
+           done; \
        done
 
 # http and https sources for the players (reqwesthttpsrc of gst-plugins-rs, MIT/Apache-2.0). TLS is rustls
