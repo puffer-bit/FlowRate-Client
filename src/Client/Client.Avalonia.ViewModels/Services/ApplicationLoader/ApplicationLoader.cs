@@ -33,6 +33,7 @@ public partial class ApplicationLoader
     private readonly ILanguageService _languageService;
     private readonly ILibWebRTCLoader _libWebRTCLoader;
     private readonly ILogger<ApplicationLoader> _logger;
+    private readonly Client.Application.Attenuation.IAttenuationService? _attenuation;
 
     public ApplicationLoader(
         IMediaRuntimeLoader mediaRuntimeLoader,
@@ -50,8 +51,10 @@ public partial class ApplicationLoader
         IThemeService themeService,
         ILanguageService languageService,
         ILibWebRTCLoader libWebRTCLoader,
-        ILogger<ApplicationLoader> logger)
+        ILogger<ApplicationLoader> logger,
+        Client.Application.Attenuation.IAttenuationService? attenuation = null)
     {
+        _attenuation = attenuation;
         _mediaRuntimeLoader = mediaRuntimeLoader;
         _databaseInitializer = databaseInitializer;
         _databaseSecurity = databaseSecurity;
@@ -168,6 +171,10 @@ public partial class ApplicationLoader
         {
             LogSoundSettingsApplyFailed(exception);
         }
+
+        // Never throws: also gives back the volumes of other applications that a crash left lowered
+        if (_attenuation != null)
+            await _attenuation.LoadAsync();
 
         try
         {
