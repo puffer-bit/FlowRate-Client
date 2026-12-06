@@ -4,15 +4,10 @@ namespace Client.Hybrid;
 public sealed class FlowRateHybridOptions
 {
     /// <summary>
-    /// Play the voices of the sessions on the default output device of the system. Off by default: a bot has
-    /// no speakers, and the voices are then mixed and dropped, which keeps them flowing to
-    /// <see cref="HybridSessionConnection.AudioReceived"/> and the speaking indicators.
+    /// Play the voices of the sessions on the default output device of the system; needs a media engine with sound
+    /// devices, such as <c>AddGStreamerMedia</c>. Off by default: a bot has no speakers, and the voices are then mixed
+    /// and dropped, which keeps them flowing to <see cref="HybridSessionConnection.VoiceAudioReceived"/> and the
+    /// speaking indicators.
     /// </summary>
     public bool PlaysAudio { get; set; }
-
-    /// <summary>
-    /// Load the GStreamer installed on the system rather than the one of the client, from
-    /// <c>FlowRate.Client.GStreamer.Runtime.&lt;rid&gt;</c> next to the executable.
-    /// </summary>
-    public bool UsesInstalledGStreamer { get; set; }
 }

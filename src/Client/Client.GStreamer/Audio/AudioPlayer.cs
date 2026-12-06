@@ -1,3 +1,4 @@
+using Client.GStreamer.Loader;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Client.Application.Ports;
@@ -17,8 +18,8 @@ namespace Client.GStreamer.Audio;
 /// </summary>
 /// <remarks>
 /// A queue of tracks is a loop of <see cref="PlayAsync"/>. Pausing stops the decoding; what the input holds
-/// already, up to its <see cref="PcmAudioInput.BufferLength"/>, still goes out. Needs GStreamer loaded, as all
-/// media of the client.
+/// already, up to its <see cref="PcmAudioInput.BufferLength"/>, still goes out. Loads GStreamer at the first
+/// <see cref="PlayAsync"/> where it is not: <see cref="GStreamerRuntime.Load"/> chooses the runtime.
 /// </remarks>
 public sealed partial class AudioPlayer : IDisposable
 {
@@ -67,10 +68,11 @@ public sealed partial class AudioPlayer : IDisposable
     /// <see cref="PcmAudioInput.Drained"/> tells when that went out too. Canceled by <paramref name="cancellationToken"/>,
     /// <see cref="Stop"/> or the next <see cref="PlayAsync"/>.
     /// </returns>
-    /// <exception cref="InvalidOperationException">GStreamer could not read or decode it.</exception>
+    /// <exception cref="InvalidOperationException">GStreamer cannot be loaded, or could not read or decode it.</exception>
     public Task PlayAsync(string source, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
+        GStreamerRuntime.EnsureLoaded();
 
         CancellationTokenSource current;
 

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <!-- Hybrid sessions for a host such as a bot: AddFlowRateHybrid and JoinHybridSessionAsync over the libwebrtc
-         transport and GStreamer media. Composes the other packages and adds nothing to the protocol -->
+         transport, with the media engine the host registers. Composes the other packages and adds nothing to the protocol -->
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
@@ -20,7 +20,6 @@
     <ItemGroup>
         <ProjectReference Include="..\Client.Hosting\Client.Hosting.csproj" />
         <ProjectReference Include="..\Client.LibWebRTC\Client.LibWebRTC.csproj" />
-        <ProjectReference Include="..\Client.GStreamer\Client.GStreamer.csproj" />
     </ItemGroup>
 
 </Project>

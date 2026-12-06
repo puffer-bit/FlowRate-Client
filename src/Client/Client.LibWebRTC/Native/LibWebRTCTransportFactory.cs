@@ -7,9 +7,10 @@ namespace Client.LibWebRTC.Native;
 /// <summary>
 /// Creates the transports of the desktop over libwebrtc: the voice, and the screens, which
 /// <see cref="IVideoMedia"/> captures, encodes and decodes, and whose sound <see cref="IAudioMedia"/>
-/// captures.
+/// captures. Without them the pictures and the sound a host makes itself are sent, and the pictures received
+/// are handed out encoded.
 /// </summary>
-public sealed class LibWebRTCTransportFactory(LibWebRTCRuntime runtime, IVideoMedia video, IAudioMedia audio,
+public sealed class LibWebRTCTransportFactory(LibWebRTCRuntime runtime, IVideoMedia? video, IAudioMedia? audio,
     NativeVideoReceiver videoReceiver, ILoggerFactory loggerFactory) : IWebRTCTransportFactory
 {
     /// <summary>Whether libwebrtc is there to create transports with; loads it the first time.</summary>

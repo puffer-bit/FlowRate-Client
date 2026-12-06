@@ -41,9 +41,42 @@ public interface IWebRTCTransport : IDisposable
         remove { }
     }
 
-    /// <summary>Starts or stops <see cref="AudioReceived"/>.</summary>
+    /// <summary>
+    /// The sound of each screen we receive, by the user who shows it, stereo, as for <see cref="AudioReceived"/> and
+    /// while it runs.
+    /// </summary>
+    event ReceivedAudioHandler? ScreenAudioReceived
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>Starts or stops <see cref="AudioReceived"/> and <see cref="ScreenAudioReceived"/>.</summary>
     /// <returns>False where the transport cannot hand the voices out.</returns>
     bool SetAudioReceiving(bool isReceiving) => false;
+
+    /// <summary>
+    /// Every encoded picture of an inbound video track, before its decoder, with the user and the source. Raised on
+    /// the thread that delivers them; the data is only valid during the call. Not raised where the peer decodes the
+    /// video itself.
+    /// </summary>
+    event InboundVideoPacketHandler? EncodedVideoReceived
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>
+    /// Decodes the inbound video tracks into <see cref="VideoFrameReady"/>, or stops, for a host that only takes
+    /// them encoded. On by default; kept for the tracks that come later.
+    /// </summary>
+    void SetVideoDecoding(bool isDecoding)
+    {
+    }
+
+    /// <summary>Asks the sender of an inbound video track for a keyframe.</summary>
+    /// <returns>False when no such track is received.</returns>
+    bool RequestKeyFrame(int userId, MediaSourceType sourceType) => false;
 
     /// <summary>
     /// Raised with true when we keep talking into our microphone while it is muted, and with false

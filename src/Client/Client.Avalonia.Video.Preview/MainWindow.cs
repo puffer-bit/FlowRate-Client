@@ -231,8 +231,8 @@ public sealed class MainWindow : Window
             _countdownText.Text = "";
             _issuesText.Text = "";
             _captureText.Text = "Select a screen or window in the system dialog…";
-            if (GstLoader.Options == null && !GstLoader.LoadGstreamer(_logger))
-                throw new InvalidOperationException("GStreamer runtime is unavailable; see console output.");
+            if (!GStreamerRuntime.Load(_logger))
+                throw new InvalidOperationException(GStreamerRuntime.Failure);
             if (_portal == null)
             {
                 _portal = new XdgDesktopPortalClient(new ConsoleLogger<XdgDesktopPortalClient>());

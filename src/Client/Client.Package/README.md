@@ -17,25 +17,27 @@ and writes chats.
 | `FlowRate.Client.WebSockets` | The WebSocket connection. |
 | `FlowRate.Client.Api` | The server API over the protocol. |
 | `FlowRate.Client.Hosting` | The entry point of a host: `AddFlowRateClient`, its state in memory or a folder, login with a saved device, certificate policy, staying online. |
-| `FlowRate.Client.Hybrid` | Hybrid sessions for a host: `AddFlowRateHybrid`, `JoinHybridSessionAsync`, a voice from PCM or a file, the voice of each participant, screens and cameras, pictures the host draws or plays. See [Hybrid sessions](#hybrid-sessions). |
+| `FlowRate.Client.Hybrid` | Hybrid sessions for a host: `AddFlowRateHybrid`, `JoinHybridSessionAsync`, a voice from PCM, the voice and the screen sound of each participant, screens and cameras, pictures the host encodes itself. Needs no GStreamer. See [Hybrid sessions](#hybrid-sessions). |
 | `FlowRate.Client.WebRTC` | WebRTC negotiation shared by the transports. |
 | `FlowRate.Client.LibWebRTC` | The libwebrtc transport, with the native library for linux-x64, win-x64 and osx-arm64. |
-| `FlowRate.Client.GStreamer` | Audio and video through GStreamer. |
+| `FlowRate.Client.GStreamer` | Audio and video through GStreamer: `AddGStreamerMedia` for the hybrid sessions, `AudioPlayer`, `VideoPlayer`, `GStreamerRuntime`. |
 | `FlowRate.Client.Images` | Images through SkiaSharp: compressing and the reduced copy for sending, avatars. See [Images](#images). Not part of `FlowRate.Client`. |
 | `FlowRate.Client.GStreamer.Runtime.<rid>` | The GStreamer runtime of the client for linux-x64, win-x64 or osx-arm64, put next to the executable. Not part of `FlowRate.Client`. |
 
-A chat-only host needs `FlowRate.Client.Hosting` alone; anything with voice takes `FlowRate.Client`, or
-`FlowRate.Client.Hybrid` and the runtime of GStreamer.
+A chat-only host needs `FlowRate.Client.Hosting` alone. A host with voice takes `FlowRate.Client`, or
+`FlowRate.Client.Hybrid` alone when it brings its own media, such as ffmpeg (see [Your own media](#your-own-media));
+the GStreamer of the client also needs its runtime package.
 
 ## Requirements
 
 - .NET 10.
-- A GStreamer runtime for `FlowRate.Client.GStreamer`. `AddFlowRateHybrid` registers and loads it at the first
-  join; a host that uses the media on its own calls `GstNativeLibraryResolver.Register()` before the first media
-  call. Either the one the client ships: reference
-  `FlowRate.Client.GStreamer.Runtime.<rid>` for each RID the host runs on (its version is that of
+- A GStreamer runtime for `FlowRate.Client.GStreamer`, if the host uses it. It is loaded once, by the first of
+  `AddGStreamerMedia` at the first join, `AudioPlayer` or `VideoPlayer`; `GStreamerRuntime.Load()` loads it
+  earlier, to learn at the start that it is missing (`Failure` tells why). Either the one the client ships:
+  reference `FlowRate.Client.GStreamer.Runtime.<rid>` for each RID the host runs on (its version is that of
   GStreamer, see its README). Or the GStreamer installed on the system, with
-  `Register(useInstalledRuntime: true)`: the client ships 1.28, older versions are not tested.
+  `GStreamerRuntime.Load(useInstalledRuntime: true)` or `AddGStreamerMedia(options => options.UsesInstalledRuntime = true)`:
+  the client ships 1.28, older versions are not tested.
 - A folder for the state of the host, see [State](#state), unless it keeps the state itself.
 - The host passes what the libraries do not decide themselves: its name to `AddFlowRateClient`,
   `GStreamerSettings`, and its own logging through `Microsoft.Extensions.Logging`.
@@ -243,7 +245,8 @@ others. A host joins one as a participant like any other, through `FlowRate.Clie
 
 ```csharp
 services.AddFlowRateClient(options => options.StateDirectory = "/data")
-    .AddFlowRateHybrid();
+    .AddFlowRateHybrid()
+    .AddGStreamerMedia();       // optional, see Media engine
 
 // ... connected as above
 await using var voice = await client.JoinHybridSessionAsync("Music");
@@ -272,7 +275,13 @@ await player.PlayAsync("https://radio.example.org/stream.ogg");
   `ScreenShareChanged`, `CameraChanged`, `StateChanged` of the transport, `ErrorOccurred` for what failed by itself, such as a voice
   that did not come back. A handler that throws is logged.
 - **Speakers.** The voices are mixed and dropped by default: a bot has no speakers.
-  `AddFlowRateHybrid(options => options.PlaysAudio = true)` plays them on the default output device.
+  `AddFlowRateHybrid(options => options.PlaysAudio = true)` plays them on the default output device; it needs
+  `AddGStreamerMedia`.
+- **Media engine.** Without one, a host talks and listens in PCM, sends pictures it encodes itself and receives them
+  encoded; `AudioPlayer` and `VideoPlayer` work too, they only need GStreamer loaded. `AddGStreamerMedia` of
+  `FlowRate.Client.GStreamer` adds sound devices, monitors, windows and cameras, `RawVideoInput`, decoded pictures
+  (`ScreenFrameReady`, `CameraFrameReady`) and the processing of a microphone. A host with an engine of its own
+  registers an `IHybridMediaEngine` instead.
 
 ### The voice
 
@@ -296,16 +305,18 @@ voice goes muted, and is heard once it is granted.
 ### Hearing
 
 ```csharp
-voice.AudioReceived += (userId, samples, sampleRate, channels) => recorder.Write(userId, samples.ToArray());
+voice.VoiceAudioReceived += (userId, samples, sampleRate, channels) => recorder.Write(userId, samples.ToArray());
+voice.ScreenAudioReceived += (userId, samples, sampleRate, channels) => screens.Write(userId, samples.ToArray());
 if (!voice.SetAudioReceiving(true))
     Console.Error.WriteLine("This libwebrtc cannot hand the voices out");
 ```
 
-`AudioReceived` brings the voice of each participant on its own, 10 ms at a time, as it arrives and before its
-playback volume: for recording, transcription or an assistant that listens. It is raised on the audio thread that
-mixes the voices for the playback: copy the samples and hand them to a queue, never block or write a file there,
-or every voice stutters. The sound of shown screens is left out. The others are not told that a bot hears them,
-as they are not told that a person does: say so in the name or the description of the bot.
+`VoiceAudioReceived` brings the voice of each participant on its own, 10 ms at a time, as it arrives and before its
+playback volume: for recording, transcription or an assistant that listens. `ScreenAudioReceived` brings the sound
+of each screen the bot watches, in stereo, apart from the voices. Both are decoded by libwebrtc, with or without a
+media engine, and raised on the audio thread that mixes the voices for the playback: copy the samples and hand them
+to a queue, never block or write a file there, or every voice stutters. The others are not told that a bot hears
+them, as they are not told that a person does: say so in the name or the description of the bot.
 
 ### Screens
 
@@ -314,12 +325,14 @@ as they are not told that a person does: say so in the name or the description o
 screen is a track of its own, in stereo at 128 kbps where the voice is mono: an application captured by the system,
 a `ToneAudioInput`, a looped `FileAudioInput`, or a `PcmAudioInput` the host writes, stereo kept. It is heard by
 those who watch the screen. `SetScreenWatchAsync(userId, true)` watches the screen of one user, `WatchesAllScreens`
-every screen now and later; their pictures come through `VideoFrameReady`.
+every screen now and later; their pictures come through `ScreenFrameReady`, decoded by the media engine, and
+`EncodedScreenFrameReceived`, as they came (see [Your own media](#your-own-media)).
 
 `StartCameraAsync(input, settings)` sends a camera, shown in the tile of the bot: a `CameraVideoInput` of a capture
 device, or a `RawVideoInput`. Another input given while it runs switches to it, `StopCameraAsync` ends it. Every
-camera of the others is watched by default and comes through `VideoFrameReady` with `MediaSourceType.Camera`;
-`SetCameraWatch(userId, false)` leaves one out. A camera has no sound: the sound of a video shown as a camera goes as
+camera of the others is watched by default and comes through `CameraFrameReady` and `EncodedCameraFrameReceived`;
+`SetCameraWatch(userId, false)` leaves one out. The pictures are decoded only while a handler of `ScreenFrameReady`
+or `CameraFrameReady` is there; our own screen and camera come back through them too. A camera has no sound: the sound of a video shown as a camera goes as
 the voice.
 
 ### Pictures of the host
@@ -348,7 +361,47 @@ await voice.StartScreenShareAsync(picture, new ScreenShareSettings(), sound);
 await player.PlayAsync("https://example.com/clip.mp4");
 ```
 
-A `RawVideoInput` needs the GStreamer runtime of the desktop; Android and the browser refuse it as unsupported media.
+A `RawVideoInput` needs `AddGStreamerMedia` and the GStreamer runtime of the desktop; Android and the browser refuse
+it as unsupported media.
+
+### Your own media
+
+A host can run its own media engine, such as ffmpeg, with no GStreamer at all: it encodes what it sends and decodes
+what it receives.
+
+```csharp
+// Sending: the session decides the codec; start the encoder when the input starts, again after a reconnect
+var picture = new EncodedVideoInput();
+picture.Started += format => encoder.Start(format.Codec, format.MaxHeight, format.Framerate, format.BitrateKbps);
+picture.Stopped += () => encoder.Stop();
+picture.KeyFrameRequested += () => encoder.ForceKeyFrame();
+picture.BitrateChanged += kbps => encoder.SetBitrate(kbps);
+encoder.FrameEncoded += (data, isKeyFrame) => picture.WriteFrame(data, isKeyFrame);
+
+var sound = new PcmAudioInput(channels: 2);                              // ffmpeg -f s16le -ar 48000 -ac 2
+await voice.StartScreenShareAsync(picture, new ScreenShareSettings { MaxHeight = 720, Framerate = 30 }, sound);
+
+// Receiving: the pictures as they came, the sound decoded
+voice.WatchesAllScreens = true;
+voice.EncodedScreenFrameReceived += (userId, packet) => decoders[userId].Decode(packet.Codec, packet.Data.ToArray(),
+    packet.IsKeyFrame);
+voice.ScreenAudioReceived += (userId, samples, rate, channels) => mixers[userId].Write(samples.ToArray());
+voice.SetAudioReceiving(true);
+voice.RequestScreenKeyFrame(userId);                                     // a decoder that starts
+```
+
+- **Codecs.** `EncodedVideoFormat.Codec` is the one of the media settings of the session: `H264` as an Annex B
+  access unit with its parameter sets before every keyframe, `VP8` as a whole frame, `AV1` as a temporal unit of
+  OBUs. The received pictures come in the same forms, with their codec.
+- **Sending.** The first picture after `Started` has to be a keyframe; `WriteFrame` drops the ones before and
+  returns false, as it does while nothing sends the input. Answer `KeyFrameRequested` soon, a viewer who joined sees
+  nothing until then, and follow `BitrateChanged`, or the pictures wait in the queue of the network. An
+  `EncodedVideoInput` is a screen or a camera, one at a time.
+- **Receiving.** `EncodedScreenFrameReceived` and `EncodedCameraFrameReceived` are raised on the thread that delivers
+  the pictures: copy the data and hand it on, do not decode there. A decoder starts at a keyframe:
+  `RequestScreenKeyFrame` and `RequestCameraKeyFrame` ask for one.
+- **Sound.** It goes as PCM both ways: libwebrtc encodes and decodes Opus. Decode a file with ffmpeg into a
+  `PcmAudioInput`, mono or stereo at 48 kHz.
 
 What the connection does not cover, such as the volume of each participant, is on `Session`, the `HybridSession`
 underneath; what is started there is not brought back after a reconnect.

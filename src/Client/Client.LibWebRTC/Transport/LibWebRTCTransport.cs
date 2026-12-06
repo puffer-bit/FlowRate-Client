@@ -83,9 +83,14 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
     public event Action<TransportStatsSample>? StatsSampled;
     public event Action<MediaPerfReport>? PerfSampled;
     public event ReceivedAudioHandler? AudioReceived;
+    public event ReceivedAudioHandler? ScreenAudioReceived;
+    public event InboundVideoPacketHandler? EncodedVideoReceived;
 
     // Whether the voices are handed out by AudioReceived; a peer made later is told at once
     private volatile bool _isAudioReceiving;
+
+    // Whether the screens and cameras we receive are decoded; a stream made later is told at once
+    private volatile bool _isVideoDecoding = true;
 
     public WebRTCConnectionState ConnectionState { get; private set; } = WebRTCConnectionState.New;
 
@@ -94,9 +99,16 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
     /// Whether the voices are heard. libwebrtc plays every voice it receives, so without playback they
     /// are played silent.
     /// </param>
-    /// <param name="video">Decodes the screens we watch; without it, or the receiver, none is watched.</param>
-    /// <param name="videoReceiver">Hands out the encoded pictures of the screens libwebrtc receives.</param>
-    /// <param name="audio">Captures the sound of the screens we show; without it they go out silent.</param>
+    /// <param name="video">
+    /// Captures what we show and decodes the screens we watch; without it only an <see cref="EncodedVideoInput"/> is
+    /// sent, and the pictures received are only handed out encoded (<see cref="EncodedVideoReceived"/>).
+    /// </param>
+    /// <param name="videoReceiver">
+    /// Hands out the encoded pictures of the screens libwebrtc receives; without it none is watched.
+    /// </param>
+    /// <param name="audio">
+    /// Captures the sound of the screens we show; without it only a <see cref="PcmAudioInput"/> is heard.
+    /// </param>
     /// <param name="isVideoDecodedByPeer">
     /// The peer decodes the screens we watch itself and hands their pictures out, so neither the video
     /// nor the receiver is needed for them.
@@ -221,7 +233,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         if (inbound.MediaType == MediaType.Video)
         {
-            if ((!_isVideoDecodedByPeer && (_video == null || _videoReceiver == null)) ||
+            if ((!_isVideoDecodedByPeer && _videoReceiver == null) ||
                 RtpCodec.VideoCodecOf(inbound.MimeType) is not { } videoCodec)
                 return;
 
@@ -270,8 +282,8 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
     }
 
     /// <summary>
-    /// The stream of a screen we watch, decoded from its first picture on. Only inside the lock, with
-    /// the video there.
+    /// The stream of a screen we watch, handed out encoded and decoded from its first picture on. Only inside the
+    /// lock, with the receiver there; without the video it is only handed out encoded.
     /// </summary>
     private IncomingVideoStream CreateVideoStream(InboundTrack inbound, VideoCodec codec)
     {
@@ -279,7 +291,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         return new IncomingVideoStream(_videoReceiver!, inbound.SSRC, () =>
             {
-                var decoder = _video!.CreateDecoder(codec, name, inbound.SourceType == MediaSourceType.Camera
+                var decoder = _video?.CreateDecoder(codec, name, inbound.SourceType == MediaSourceType.Camera
                     ? VideoSettings.Current.ForCamera() : VideoSettings.Current);
 
                 if (decoder != null)
@@ -290,7 +302,46 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
             frame => VideoFrameReady?.Invoke(inbound.UserId, inbound.SourceType, frame),
             decoding => VideoDecodingChanged?.Invoke(inbound.UserId, inbound.SourceType, decoding),
             exception => LogVideoFrameFailed(exception, _sessionId, inbound.UserId),
-            _videoPauses.GetValueOrDefault((inbound.UserId, inbound.SourceType)));
+            _videoPauses.GetValueOrDefault((inbound.UserId, inbound.SourceType)),
+            picture =>
+            {
+                if (EncodedVideoReceived is { } received)
+                    EncodedPictures.Deliver(received, inbound.UserId, inbound.SourceType, codec, picture);
+            },
+            _isVideoDecoding);
+    }
+
+    public void SetVideoDecoding(bool isDecoding)
+    {
+        List<IncomingVideoStream> streams;
+
+        lock (_lock)
+        {
+            _isVideoDecoding = isDecoding;
+            streams = _videoStreams.Values.ToList();
+        }
+
+        foreach (var stream in streams)
+            stream.SetDecoding(isDecoding);
+    }
+
+    public bool RequestKeyFrame(int userId, MediaSourceType sourceType)
+    {
+        List<IncomingVideoStream> streams;
+
+        lock (_lock)
+        {
+            streams = _videoStreams
+                .Where(entry => _inbounds.TryGetValue(entry.Key, out var inbound) &&
+                                inbound.UserId == userId && inbound.SourceType == sourceType)
+                .Select(entry => entry.Value)
+                .ToList();
+        }
+
+        foreach (var stream in streams)
+            stream.RequestKeyFrameNow();
+
+        return streams.Count > 0;
     }
 
     public void SetInboundVideoPause(int userId, MediaSourceType sourceType, VideoPause pause)
@@ -391,26 +442,33 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
         return peer?.SetVoiceReceiving(isReceiving) ?? true;
     }
 
-    /// <summary>Passes the sound of a voice on, as the one of the user its section carries now.</summary>
+    /// <summary>
+    /// Passes the sound of a voice or of a screen on, as the one of the user its section carries now.
+    /// </summary>
     private void OnVoiceAudio(string mid, ReadOnlySpan<short> samples, int sampleRate, int channels)
     {
-        if (!_isAudioReceiving || AudioReceived is not { } received)
+        if (!_isAudioReceiving || (AudioReceived == null && ScreenAudioReceived == null))
             return;
 
-        int? userId;
+        InboundTrack? inbound;
 
         lock (_lock)
         {
-            userId = _slots.FirstOrDefault(slot => slot.Mid == mid) is { InboundId: { } inboundId } &&
-                     _inbounds.TryGetValue(inboundId, out var track) && track.MediaType == MediaType.Audio &&
-                     track.SourceType == MediaSourceType.Microphone
-                ? track.UserId
+            inbound = _slots.FirstOrDefault(slot => slot.Mid == mid) is { InboundId: { } inboundId } &&
+                      _inbounds.TryGetValue(inboundId, out var track) && track.MediaType == MediaType.Audio
+                ? track
                 : null;
         }
 
-        // The sound of a screen and a voice still on its way from a released section are left out
-        if (userId is { } user)
-            received(user, samples, sampleRate, channels);
+        // A sound still on its way from a released section is left out
+        var received = inbound?.SourceType switch
+        {
+            MediaSourceType.Microphone => AudioReceived,
+            MediaSourceType.Screen => ScreenAudioReceived,
+            _ => null
+        };
+
+        received?.Invoke(inbound!.UserId, samples, sampleRate, channels);
     }
 
     public void SetInboundVoiceMuted(bool isMuted)

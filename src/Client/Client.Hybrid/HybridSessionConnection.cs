@@ -52,6 +52,10 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     private RequestResult? _lastCameraResult;
     private bool _watchesAllScreens;
 
+    // The handlers of the decoded pictures: without any, the pictures received are not decoded at all
+    private Action<int, RawVideoFrame>? _screenFrameReady;
+    private Action<int, RawVideoFrame>? _cameraFrameReady;
+
     // Kept up to date from the events of the server
     private volatile bool _isAdmitted;
     private volatile bool _canSpeak;
@@ -66,6 +70,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         Model = model;
         _session = new HybridSession(model, coordinator, transports, loggers.CreateLogger<HybridSession>(),
             playsAudio, voiceActivity: _voiceActivity, perfLogger: loggers.CreateLogger<MediaPerfJournal>());
+
+        // Until a handler of the decoded pictures comes; the encoded ones are handed out all the same
+        _session.SetVideoDecoding(false);
 
         // Corrected by our own peer once the server reports it
         _isAdmitted = !model.IsApprovalRequested || coordinator.Permissions.HasIn(model, Permission.ApproveMembers);
@@ -122,7 +129,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     /// <summary>The users sending a camera now, ourselves included.</summary>
     public IReadOnlyCollection<int> CameraUsers => _session.CameraUsers;
 
-    /// <summary>Whether <see cref="AudioReceived"/> runs.</summary>
+    /// <summary>Whether <see cref="VoiceAudioReceived"/> and <see cref="ScreenAudioReceived"/> run.</summary>
     public bool IsAudioReceiving => _session.IsAudioReceiving;
 
     /// <summary>The state of the transport: connecting, connected, reconnecting, waiting for an SFU node.</summary>
@@ -146,17 +153,45 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     public event Action<int, bool>? CameraChanged;
 
     /// <summary>
-    /// A picture of a screen we watch, of a camera we watch, or of our own; the source tells which. Only valid
-    /// during the call.
+    /// A decoded picture of a screen we watch, or of our own, with the user who shows it. Only valid during the call.
+    /// Needs a media engine that decodes, such as <c>AddGStreamerMedia</c>; the pictures are decoded only while a
+    /// handler of this or of <see cref="CameraFrameReady"/> is there.
     /// </summary>
-    public event Action<int, MediaSourceType, RawVideoFrame>? VideoFrameReady;
+    public event Action<int, RawVideoFrame>? ScreenFrameReady
+    {
+        add => ChangeFrameHandlers(() => _screenFrameReady += value);
+        remove => ChangeFrameHandlers(() => _screenFrameReady -= value);
+    }
+
+    /// <summary>A decoded picture of a camera we watch, or of our own; as <see cref="ScreenFrameReady"/>.</summary>
+    public event Action<int, RawVideoFrame>? CameraFrameReady
+    {
+        add => ChangeFrameHandlers(() => _cameraFrameReady += value);
+        remove => ChangeFrameHandlers(() => _cameraFrameReady -= value);
+    }
+
+    /// <summary>
+    /// Every encoded picture of a screen we watch, as it came from the network, for a host that decodes or records
+    /// it itself; with or without a media engine. Raised on the thread that delivers the pictures of the screen: copy
+    /// what you keep, and do not block. <see cref="RequestScreenKeyFrame"/> asks for a keyframe to start at.
+    /// </summary>
+    public event ReceivedVideoPacketHandler? EncodedScreenFrameReceived;
+
+    /// <summary>Every encoded picture of a camera we watch; as <see cref="EncodedScreenFrameReceived"/>.</summary>
+    public event ReceivedVideoPacketHandler? EncodedCameraFrameReceived;
 
     /// <summary>
     /// The voice of each user as it arrives, while <see cref="SetAudioReceiving"/> asks for it: 10 ms at a time,
     /// before its playback volume. Raised on the audio thread that mixes the voices: copy what you keep, and do not
     /// block, or every voice stutters.
     /// </summary>
-    public event ReceivedAudioHandler? AudioReceived;
+    public event ReceivedAudioHandler? VoiceAudioReceived;
+
+    /// <summary>
+    /// The sound of each screen we watch, by the user who shows it, in stereo, while <see cref="SetAudioReceiving"/>
+    /// asks for it; raised as <see cref="VoiceAudioReceived"/> is. A screen watched without its sound brings none.
+    /// </summary>
+    public event ReceivedAudioHandler? ScreenAudioReceived;
 
     /// <summary>Something failed that was not asked for just now, such as restoring the voice after a reconnect.</summary>
     public event Action<string>? ErrorOccurred;
@@ -228,7 +263,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     }
 
     /// <summary>
-    /// Shows a screen from now on, in place of one shown before: a monitor, a window, a test picture.
+    /// Shows a screen from now on, in place of one shown before: a monitor, a window, a test picture, a
+    /// <c>RawVideoInput</c> the host draws, or an <see cref="EncodedVideoInput"/> it encodes itself. All but the last
+    /// need a media engine, such as <c>AddGStreamerMedia</c>.
     /// </summary>
     /// <returns>Whether it started; <see cref="RequestResult.Success"/> while we are not ready, as for the voice.</returns>
     public async Task<RequestResult> StartScreenShareAsync(VideoInput input, ScreenShareSettings settings,
@@ -255,8 +292,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     }
 
     /// <summary>
-    /// Sends <paramref name="input"/> as our camera from now on: a capture device, or a <c>RawVideoInput</c> the host
-    /// draws. A camera sent already switches to it without stopping where it can.
+    /// Sends <paramref name="input"/> as our camera from now on: a capture device, a <c>RawVideoInput</c> the host
+    /// draws, or an <see cref="EncodedVideoInput"/> it encodes itself. A camera sent already switches to it without
+    /// stopping where it can.
     /// </summary>
     /// <returns>Whether it started; <see cref="RequestResult.Success"/> while we are not ready, as for the voice.</returns>
     public async Task<RequestResult> StartCameraAsync(VideoInput input, ScreenShareSettings settings)
@@ -319,7 +357,16 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         }
     }
 
-    /// <summary>Starts or stops <see cref="AudioReceived"/>; kept over reconnects.</summary>
+    /// <summary>
+    /// Asks the user for a keyframe of the screen we watch, for a decoder of the host that starts or lost pictures.
+    /// </summary>
+    /// <returns>False when we do not receive the screen now.</returns>
+    public bool RequestScreenKeyFrame(int userId) => _session.RequestKeyFrame(userId, MediaSourceType.Screen);
+
+    /// <summary>Asks the user for a keyframe of the camera we watch; as <see cref="RequestScreenKeyFrame"/>.</summary>
+    public bool RequestCameraKeyFrame(int userId) => _session.RequestKeyFrame(userId, MediaSourceType.Camera);
+
+    /// <summary>Starts or stops <see cref="VoiceAudioReceived"/> and <see cref="ScreenAudioReceived"/>; kept over reconnects.</summary>
     /// <returns>False where the transport cannot hand the voices out: a libwebrtc built before 0.8.2.</returns>
     public bool SetAudioReceiving(bool isReceiving) => _session.SetAudioReceiving(isReceiving);
 
@@ -405,7 +452,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         Action<int, bool> screen = OnScreenShareChanged;
         Action<int, bool> camera = OnCameraChanged;
         Action<int, MediaSourceType, RawVideoFrame> frame = OnVideoFrame;
+        InboundVideoPacketHandler packet = OnVideoPacket;
         ReceivedAudioHandler audio = OnAudio;
+        ReceivedAudioHandler screenAudio = OnScreenAudio;
         Action<int, int, bool> speaking = OnSpeaking;
 
         coordinator.HybridSessionPeerJoined += joined;
@@ -419,7 +468,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         session.ScreenShareChanged += screen;
         session.CameraChanged += camera;
         session.VideoFrameReady += frame;
+        session.EncodedVideoReceived += packet;
         session.AudioReceived += audio;
+        session.ScreenAudioReceived += screenAudio;
         _voiceActivity.Changed += speaking;
 
         _unsubscribe = () =>
@@ -435,7 +486,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             session.ScreenShareChanged -= screen;
             session.CameraChanged -= camera;
             session.VideoFrameReady -= frame;
+            session.EncodedVideoReceived -= packet;
             session.AudioReceived -= audio;
+            session.ScreenAudioReceived -= screenAudio;
             _voiceActivity.Changed -= speaking;
         };
     }
@@ -615,15 +668,48 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         Raise(() => CameraChanged?.Invoke(userId, isActive), nameof(CameraChanged));
     }
 
+    private void ChangeFrameHandlers(Action change)
+    {
+        bool isDecoding;
+
+        lock (_lock)
+        {
+            change();
+            isDecoding = _screenFrameReady != null || _cameraFrameReady != null;
+        }
+
+        _session.SetVideoDecoding(isDecoding);
+    }
+
     private void OnVideoFrame(int userId, MediaSourceType source, RawVideoFrame frame)
     {
+        var (handler, name) = source == MediaSourceType.Camera
+            ? (_cameraFrameReady, nameof(CameraFrameReady))
+            : (_screenFrameReady, nameof(ScreenFrameReady));
+
         try
         {
-            VideoFrameReady?.Invoke(userId, source, frame);
+            handler?.Invoke(userId, frame);
         }
         catch (Exception exception)
         {
-            LogHandlerFailed(exception, nameof(VideoFrameReady));
+            LogHandlerFailed(exception, name);
+        }
+    }
+
+    private void OnVideoPacket(int userId, MediaSourceType source, EncodedVideoPacket packet)
+    {
+        var (handler, name) = source == MediaSourceType.Camera
+            ? (EncodedCameraFrameReceived, nameof(EncodedCameraFrameReceived))
+            : (EncodedScreenFrameReceived, nameof(EncodedScreenFrameReceived));
+
+        try
+        {
+            handler?.Invoke(userId, packet);
+        }
+        catch (Exception exception)
+        {
+            LogHandlerFailed(exception, name);
         }
     }
 
@@ -631,11 +717,23 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     {
         try
         {
-            AudioReceived?.Invoke(userId, samples, sampleRate, channels);
+            VoiceAudioReceived?.Invoke(userId, samples, sampleRate, channels);
         }
         catch (Exception exception)
         {
-            LogHandlerFailed(exception, nameof(AudioReceived));
+            LogHandlerFailed(exception, nameof(VoiceAudioReceived));
+        }
+    }
+
+    private void OnScreenAudio(int userId, ReadOnlySpan<short> samples, int sampleRate, int channels)
+    {
+        try
+        {
+            ScreenAudioReceived?.Invoke(userId, samples, sampleRate, channels);
+        }
+        catch (Exception exception)
+        {
+            LogHandlerFailed(exception, nameof(ScreenAudioReceived));
         }
     }
 
