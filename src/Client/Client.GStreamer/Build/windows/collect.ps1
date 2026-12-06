@@ -43,6 +43,8 @@ $plugins = @(
     "coreelements", "app", "audioconvert", "audioresample", "audiomixer", "audiofx", "audiotestsrc", "volume", "level", "rawparse",
     "audiobuffersplit", "webrtcdsp", "autodetect", "videoconvertscale", "videorate",
     "opus", "videoparsersbad", "openh264", "vpx", "svtav1", "dav1d", "rsaudiofx",
+    # Music of hosts (AudioPlayer, VideoPlayer of the SDK): Ogg, Vorbis, FLAC, Icecast, http/https
+    "ogg", "vorbis", "flac", "icydemux", "reqwest",
     # Media Foundation supplies mfaacdec for AAC in MP4 attachments; the installer has no fdkaac.
     "jpeg", "wasapi2", "d3d11", "nvcodec", "qsv", "amfcodec", "mediafoundation"
 )
@@ -52,7 +54,8 @@ $plugins = @(
 $licensePackages = @(
     "gstreamer-1.0", "gst-plugins-base-1.0", "gst-plugins-bad-1.0", "gst-plugins-rs",
     "libjpeg-turbo", "mpg123", "gst-plugins-good-1.0", "glib", "libffi", "proxy-libintl", "pcre2", "zlib", "orc",
-    "opus", "webrtc-audio-processing", "abseil-cpp", "openh264", "libvpx", "dav1d", "svt-av1"
+    "opus", "webrtc-audio-processing", "abseil-cpp", "openh264", "libvpx", "dav1d", "svt-av1",
+    "libogg", "libvorbis", "flac"
 )
 
 # Never allowed in the bundle

@@ -136,8 +136,11 @@ internal sealed unsafe class NativeMediaPeer : IMediaPeer
             var settings = (input, noiseSuppression, isEchoCancellationEnabled, isAutoGainControlEnabled);
             if (_settings == settings && _microphone != null)
                 return true;
-            var microphone = _runtime.Audio.CreateMicrophone(input, _volume, noiseSuppression, _voiceGate,
-                isEchoCancellationEnabled, isAutoGainControlEnabled);
+            // The sound of a host goes out as it was written, past the processing of GStreamer
+            var microphone = input is PcmAudioInput pcm
+                ? new PcmMicrophone(pcm, _volume)
+                : _runtime.Audio.CreateMicrophone(input, _volume, noiseSuppression, _voiceGate,
+                    isEchoCancellationEnabled, isAutoGainControlEnabled);
             if (microphone == null)
                 return false;
             var previous = _microphone;
@@ -211,6 +214,49 @@ internal sealed unsafe class NativeMediaPeer : IMediaPeer
 
     public void SetVolume(string mid, double volume) => Run(peer => NativeMethods.PeerSetVolume(peer, mid, volume));
 
+    // Cleared once a library built before 0.8.2 turns out to lack the function
+    private static volatile bool _canReceiveVoices = true;
+
+    public bool SetVoiceReceiving(bool isReceiving)
+    {
+        if (!_canReceiveVoices)
+            return false;
+
+        var isSet = true;
+        Run(peer =>
+        {
+            try
+            {
+                NativeMethods.PeerSetVoiceReceiver(peer, isReceiving ? &OnVoiceAudio : null);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                _canReceiveVoices = false;
+                isSet = false;
+            }
+        });
+        return isSet;
+    }
+
+    // The mids are the numbers of the sections: the small ones are kept, so that 100 calls a second of every
+    // voice do not each make a string
+    private static readonly string[] Mids = Enumerable.Range(0, 256)
+        .Select(index => index.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+
+    private static string MidOf(byte* mid)
+    {
+        var index = 0;
+        var length = 0;
+
+        // Read up to the end of the string only, never past it
+        for (; length < 4 && mid[length] is >= (byte)'0' and <= (byte)'9'; length++)
+            index = index * 10 + (mid[length] - '0');
+
+        return length > 0 && mid[length] == 0 && index < Mids.Length
+            ? Mids[index]
+            : Marshal.PtrToStringUTF8((nint)mid) ?? string.Empty;
+    }
+
     // flowrate_webrtc reads it all every time
     public void RequestStats(bool isDetailed) => Run(NativeMethods.PeerRequestStats);
 
@@ -281,6 +327,20 @@ internal sealed unsafe class NativeMediaPeer : IMediaPeer
     [UnmanagedCallersOnly]
     private static void OnFailed(nint context, byte* error) =>
         ListenerOf(context)?.OnFailed(Marshal.PtrToStringUTF8((nint)error) ?? "unknown");
+
+    [UnmanagedCallersOnly]
+    private static void OnVoiceAudio(nint context, byte* mid, short* samples, int frames, int sampleRate, int channels)
+    {
+        try
+        {
+            ListenerOf(context)?.OnVoiceAudio(MidOf(mid), new ReadOnlySpan<short>(samples, frames * channels),
+                sampleRate, channels);
+        }
+        catch
+        {
+            // The audio thread of libwebrtc may not see an exception; the listener catches its own
+        }
+    }
 
     [UnmanagedCallersOnly]
     private static void OnStats(nint context, byte* json)

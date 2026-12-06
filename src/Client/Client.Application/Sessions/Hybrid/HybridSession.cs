@@ -102,6 +102,31 @@ public partial class HybridSession : IHybridSession
 
     public event Action<MediaPerfReport>? PerfSampled;
 
+    /// <summary>
+    /// The sound of each voice we receive, by user, while <see cref="SetAudioReceiving"/> asks for it: kept over
+    /// the reconnects. Raised on the audio thread of the transport, which plays the voices: a handler must not
+    /// block.
+    /// </summary>
+    public event ReceivedAudioHandler? AudioReceived;
+
+    /// <summary>
+    /// The sound of each screen we watch, by the user who shows it, in stereo, while <see cref="SetAudioReceiving"/>
+    /// asks for it; raised as <see cref="AudioReceived"/> is.
+    /// </summary>
+    public event ReceivedAudioHandler? ScreenAudioReceived;
+
+    /// <summary>
+    /// Every encoded picture of a screen or a camera we watch, before its decoder. Raised on the thread that delivers
+    /// them; the data is only valid during the call.
+    /// </summary>
+    public event InboundVideoPacketHandler? EncodedVideoReceived;
+
+    // Kept here and not in the transport, which is replaced on a reconnect
+    private volatile bool _isAudioReceiving;
+    private volatile bool _isVideoDecoding = true;
+
+    public bool IsAudioReceiving => _isAudioReceiving;
+
     private readonly MediaPerfJournal _perfJournal;
 
     private static readonly TimeSpan ReconnectConnectTimeout = TimeSpan.FromSeconds(15);
@@ -225,8 +250,39 @@ public partial class HybridSession : IHybridSession
                 VideoDecodingChanged?.Invoke(userId, source, decoding);
         };
 
+        transport.AudioReceived += (userId, samples, sampleRate, channels) =>
+        {
+            if (transport == _webRTCService && !IsDisposed)
+                AudioReceived?.Invoke(userId, samples, sampleRate, channels);
+        };
+        transport.ScreenAudioReceived += (userId, samples, sampleRate, channels) =>
+        {
+            if (transport == _webRTCService && !IsDisposed && _watchedScreens.ContainsKey(userId))
+                ScreenAudioReceived?.Invoke(userId, samples, sampleRate, channels);
+        };
+        transport.EncodedVideoReceived += (userId, source, packet) =>
+        {
+            if (transport != _webRTCService || IsDisposed)
+                return;
+
+            // As for the decoded pictures: a stream let go still delivers what was on its way
+            if (source == MediaSourceType.Screen && !_watchedScreens.ContainsKey(userId))
+                return;
+
+            if (source == MediaSourceType.Camera && !IsWatchingCamera(userId))
+                return;
+
+            EncodedVideoReceived?.Invoke(userId, source, packet);
+        };
+
+        if (!_isVideoDecoding)
+            transport.SetVideoDecoding(false);
+
         // A new transport plays everything, while the user may have silenced the voices
         transport.SetInboundVoiceMuted(_isSoundMuted);
+
+        if (_isAudioReceiving)
+            transport.SetAudioReceiving(true);
 
         ClientEpoch = Guid.NewGuid().ToString("N");
 
@@ -361,6 +417,34 @@ public partial class HybridSession : IHybridSession
 
         return await _coordinatorSession.StopVoiceShareInHybridSession(Model.Id);
     }
+
+    /// <summary>Starts or stops <see cref="AudioReceived"/>.</summary>
+    /// <returns>False where the transport cannot hand the voices out, such as a libwebrtc built before 0.8.2.</returns>
+    public bool SetAudioReceiving(bool isReceiving)
+    {
+        _isAudioReceiving = isReceiving;
+        var isSupported = _webRTCService.SetAudioReceiving(isReceiving);
+
+        if (!isSupported)
+            _isAudioReceiving = false;
+
+        return isSupported;
+    }
+
+    /// <summary>
+    /// Decodes the screens and cameras we watch into <see cref="VideoFrameReady"/>, or only hands them out encoded
+    /// (<see cref="EncodedVideoReceived"/>); kept over the reconnects. On by default.
+    /// </summary>
+    public void SetVideoDecoding(bool isDecoding)
+    {
+        _isVideoDecoding = isDecoding;
+        _webRTCService.SetVideoDecoding(isDecoding);
+    }
+
+    /// <summary>Asks the user for a keyframe of their screen or camera, for a decoder of the host that starts.</summary>
+    /// <returns>False when we do not receive it.</returns>
+    public bool RequestKeyFrame(int userId, MediaSourceType sourceType) =>
+        _webRTCService.RequestKeyFrame(userId, sourceType);
 
     public bool IsVoiceStarted => _voiceOutbound != null;
 

@@ -17,7 +17,7 @@ public class GstRuntimeLoader : IMediaRuntimeLoader
         _logger = logger;
     }
 
-    public bool Load() => GstLoader.LoadGstreamer(_logger);
+    public bool Load() => GStreamerRuntime.Load(_logger);
 
     public bool UsesBundledRuntime =>
         GstNativeLibraryResolver.LibraryDirectory == null || GstNativeLibraryResolver.IsBundled;

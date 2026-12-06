@@ -119,6 +119,64 @@ public sealed class IncomingVideoPauseTests
         Assert.Equal(VideoPause.Decode, stream.Pause);
     }
 
+    [Fact]
+    public void EveryPictureIsHandedOutEncoded_PausedOrNot()
+    {
+        var encoded = new List<bool>();
+        using var stream = new IncomingVideoStream(_receiver, Ssrc, () => new Decoder(), _ => { }, _ => { },
+            exception => throw exception, onPicture: frame => encoded.Add(frame.IsKeyFrame));
+
+        _receiver.Deliver(isKeyFrame: true);
+        stream.SetPause(VideoPause.Decode);
+        _receiver.Deliver();
+
+        Assert.Equal([true, false], encoded);
+    }
+
+    [Fact]
+    public void AStreamNotDecodedMakesNoDecoder_UntilDecodingIsAskedFor()
+    {
+        var encoded = 0;
+        using var stream = new IncomingVideoStream(_receiver, Ssrc, () =>
+            {
+                var decoder = new Decoder();
+                _decoders.Add(decoder);
+                return decoder;
+            }, _ => Interlocked.Increment(ref _shown), _ => { }, exception => throw exception,
+            onPicture: _ => encoded++, isDecoding: false);
+
+        _receiver.Deliver(isKeyFrame: true);
+        _receiver.Deliver();
+        Assert.Empty(_decoders);
+        Assert.Equal(2, encoded);
+
+        stream.SetDecoding(true);
+        _receiver.Deliver();
+        Assert.Empty(_decoders);
+
+        _receiver.Deliver(isKeyFrame: true);
+        Assert.Single(_decoders);
+        Assert.Equal(1, _shown);
+
+        stream.SetDecoding(false);
+        _receiver.Deliver();
+        Assert.True(_decoders.Single().IsDisposed);
+        Assert.Equal(5, encoded);
+    }
+
+    [Fact]
+    public void AStreamWithoutADecoderIsStillHandedOutEncoded()
+    {
+        var encoded = 0;
+        using var stream = new IncomingVideoStream(_receiver, Ssrc, () => null, _ => { }, _ => { },
+            exception => throw exception, onPicture: _ => encoded++);
+
+        _receiver.Deliver(isKeyFrame: true);
+        _receiver.Deliver();
+
+        Assert.Equal(2, encoded);
+    }
+
     private sealed class Receiver : IEncodedVideoReceiver
     {
         private Action<EncodedVideoFrame>? _onFrame;
