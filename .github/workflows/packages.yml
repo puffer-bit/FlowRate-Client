@@ -39,7 +39,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   # The version of the FlowRate.Client.GStreamer.Runtime.* packages: that of GStreamer, the one the build
   # scripts and the action take. A fourth number (1.28.7.1) publishes the same GStreamer built anew
-  GSTREAMER_RUNTIME_VERSION: 1.28.7
+  GSTREAMER_RUNTIME_VERSION: 1.28.7.1
 
 jobs:
   validate:
