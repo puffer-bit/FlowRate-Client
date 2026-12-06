@@ -10,6 +10,9 @@
 # (dist/<version>/<platform>: installer, update packages, standalone archive) are uploaded as the artifacts of the run; nothing is published to a release here, release.yml
 # calls this workflow and publishes them.
 #
+# With winter on, every platform is built with the winter icons, and the client lets snow fall behind the
+# stream tiles (src/Scripts/bash/winter-icons.sh).
+#
 # The GStreamer runtimes come from .github/actions/gstreamer-runtime, cached: the Linux one takes 30-60
 # minutes in Docker. A change to the build scripts of a runtime (Client.GStreamer/Build/<os>) builds it again.
 name: Build
@@ -25,6 +28,10 @@ on:
         description: A development build, <version>-dev.<UTC yyMMddHHmm>
         type: boolean
         default: true
+      winter:
+        description: Winter build, the snowflake in place of the letters in the icons and snow behind the stream tiles (AppIcons/HeadphonesWinter)
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       aot:
@@ -33,6 +40,9 @@ on:
       dev:
         type: boolean
         default: true
+      winter:
+        type: boolean
+        default: false
     outputs:
       version:
         description: The version of the build, also in the names of the artifacts
@@ -89,6 +99,10 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Winter icons
+        if: inputs.winter
+        run: src/Scripts/bash/winter-icons.sh
+
       - uses: actions/setup-dotnet@v6
         with:
           # 10.0.403 was announced before its files could be downloaded (HTTP 409); back to 10.0.x once they can
@@ -135,6 +149,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+
+      - name: Winter icons
+        if: inputs.winter
+        run: src/Scripts/bash/winter-icons.sh
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -192,6 +210,10 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Winter icons
+        if: inputs.winter
+        run: src/Scripts/bash/winter-icons.sh
+
       - uses: actions/setup-dotnet@v6
         with:
           # 10.0.403 was announced before its files could be downloaded (HTTP 409); back to 10.0.x once they can
@@ -233,6 +255,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+
+      - name: Winter icons
+        if: inputs.winter
+        run: src/Scripts/bash/winter-icons.sh
 
       - uses: actions/setup-dotnet@v6
         with:

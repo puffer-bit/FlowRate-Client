@@ -26,6 +26,8 @@
       <AvaloniaResource Include="AppIcons\Headphones\png\tray-purple-48.png" />
       <!-- The macOS Dock icon -->
       <AvaloniaResource Include="AppIcons\Headphones\png\app-icon-512.png" />
+      <!-- The Kit.axaml of the winter kit is built only once it is put over Headphones (Scripts/bash/winter-icons.sh) -->
+      <AvaloniaXaml Remove="AppIcons\HeadphonesWinter\**" />
     </ItemGroup>
     
     <ItemGroup>
