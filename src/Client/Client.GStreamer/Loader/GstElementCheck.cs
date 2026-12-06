@@ -45,7 +45,9 @@ internal static partial class GstElementCheck
         // Videos are sent as they are without them; Opus stands in for an AAC encoder the runtime lacks
         "uridecodebin", "parsebin", "videoconvertscale", "mp4mux", "opusenc",
         // Music of hosts (AudioPlayer, VideoPlayer of the SDK); a runtime before SDK 0.8.2 lacks them
-        "oggdemux", "vorbisdec", "flacparse", "flacdec", "icydemux", "reqwesthttpsrc"
+        "oggdemux", "vorbisdec", "flacparse", "flacdec", "icydemux", "reqwesthttpsrc",
+        // HLS (.m3u8) for them; a runtime before it lacks them
+        "hlsdemux", "tsdemux"
     ];
 
     private static readonly string[] OptionalWindows = ["mfaacdec", "mfaacenc", "mfvideosrc", "jpegdec"];

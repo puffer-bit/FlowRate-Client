@@ -161,6 +161,27 @@ RUN apt-get update && apt-get install -y --no-install-recommends libogg-dev libv
         gstreamer/build/subprojects/gst-plugins-good/gst/icydemux/libgsticydemux.so \
         "$PREFIX/lib/gstreamer-1.0/"
 
+# HLS for the players (.m3u8, as VK and many radios and live streams serve): hlsdemux of gst-plugins-bad and
+# tsdemux for the MPEG-TS segments. hlsdemux, not hlsdemux2 of adaptivedemux2: that one downloads only through
+# the libsoup it loads at run time, while hlsdemux reads segments and keys with any URI source, reqwesthttpsrc
+# here. AES-128 segments are decrypted with Nettle (LGPL-3.0-or-later or GPL-2.0-or-later, from the
+# distribution, bundled by collect.sh). The helper libraries of the two plugins are installed next to them.
+RUN apt-get update && apt-get install -y --no-install-recommends nettle-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && PKG_CONFIG_PATH="/opt/libva-2.20.0/lib/pkgconfig:/opt/gst/lib/pkgconfig" meson configure gstreamer/build \
+        -Dgst-plugins-bad:hls=enabled -Dgst-plugins-bad:hls-crypto=nettle \
+        -Dgst-plugins-bad:mpegtsdemux=enabled \
+    && PKG_CONFIG_PATH="/opt/libva-2.20.0/lib/pkgconfig:/opt/gst/lib/pkgconfig" ninja -C gstreamer/build \
+        subprojects/gst-plugins-bad/ext/hls/libgsthls.so \
+        subprojects/gst-plugins-bad/gst/mpegtsdemux/libgstmpegtsdemux.so \
+    && install -m 755 \
+        gstreamer/build/subprojects/gst-plugins-bad/ext/hls/libgsthls.so \
+        gstreamer/build/subprojects/gst-plugins-bad/gst/mpegtsdemux/libgstmpegtsdemux.so \
+        "$PREFIX/lib/gstreamer-1.0/" \
+    && for library in adaptivedemux/libgstadaptivedemux uridownloader/libgsturidownloader mpegts/libgstmpegts; do \
+           cp -P gstreamer/build/subprojects/gst-plugins-bad/gst-libs/gst/$library-1.0.so* "$PREFIX/lib/"; \
+       done
+
 # http and https sources for the players (reqwesthttpsrc of gst-plugins-rs, MIT/Apache-2.0). TLS is rustls
 # with the root certificates of the system, so nothing beyond GStreamer is linked. Not souphttpsrc: it
 # loads the libsoup of the system at run time, which a container or a minimal system may not have.

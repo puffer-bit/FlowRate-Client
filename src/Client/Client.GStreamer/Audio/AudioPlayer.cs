@@ -13,7 +13,7 @@ namespace Client.GStreamer.Audio;
 
 /// <summary>
 /// Plays files and streams into a <see cref="PcmAudioInput"/>, one at a time, each once: whatever GStreamer
-/// decodes (wav, mp3, ogg, flac, the sound of a video), from a path or a URI such as http or https. Decoded as it
+/// decodes (wav, mp3, ogg, flac, the sound of a video), from a path or a URI such as http, https or an HLS playlist. Decoded as it
 /// plays, held to real time by the buffer of the input, so a long file or an endless stream takes no memory.
 /// </summary>
 /// <remarks>

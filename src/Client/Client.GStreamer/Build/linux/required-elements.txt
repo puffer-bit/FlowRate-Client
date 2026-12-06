@@ -77,10 +77,12 @@ aacparse
 fdkaacenc
 opusenc
 
-# Music of hosts: AudioPlayer and VideoPlayer of the SDK (Ogg, Vorbis, FLAC, http/https, Icecast)
+# Music of hosts: AudioPlayer and VideoPlayer of the SDK (Ogg, Vorbis, FLAC, http/https, Icecast, HLS)
 oggdemux
 vorbisdec
 flacparse
 flacdec
 icydemux
 reqwesthttpsrc
+hlsdemux
+tsdemux
