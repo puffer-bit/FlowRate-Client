@@ -88,7 +88,7 @@ public class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
 
     public HybridSessionParticipantVM(PeerModel peerData, bool isCurrentUser, UserModel? userData = null)
     {
-        PeerData = peerData;
+        PeerData = peerData.Copy();
         _hasMicrophoneState = peerData.State == HybridSessionPeerState.Connected;
         IsCurrentUser = isCurrentUser;
         UserData = userData;
@@ -108,7 +108,7 @@ public class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
         UpdatePeerStatus(peerModel.State);
         UpdateMicrophoneMuted(peerModel.IsMicrophoneMuted, isConfirmed: peerModel.State == HybridSessionPeerState.Connected);
         IsSharingScreen = peerModel.IsScreenShareActive;
-        PeerData = peerModel;
+        PeerData = peerModel.Copy();
         this.RaisePropertyChanged(nameof(PeerData));
     }
 
