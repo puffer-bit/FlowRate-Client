@@ -132,4 +132,64 @@ public class PcmAudioInputTests
 
         Assert.InRange(microphone.TakeLevel(), 0.01, 0.02);
     }
+
+    [Fact]
+    public void ForTheScreen_StereoStaysStereo_AndMonoIsHeardOnBothSides()
+    {
+        var stereo = new PcmAudioInput(channels: 2);
+        stereo.Write([100, 300, -50, -150]);
+        var frame = new short[6];
+
+        Assert.True(stereo.Read(frame, 2));
+        Assert.Equal([100, 300, -50, -150, 0, 0], frame);
+
+        var mono = new PcmAudioInput();
+        mono.Write([7, 8]);
+
+        Assert.True(mono.Read(frame, 2));
+        Assert.Equal([7, 7, 8, 8, 0, 0], frame);
+    }
+
+    [Fact]
+    public void Stereo_WrapsAroundTheRing_InWholeFrames()
+    {
+        // 20 ms: 960 frames of two samples
+        var input = new PcmAudioInput(channels: 2, bufferLength: TimeSpan.FromMilliseconds(20));
+        var block = Enumerable.Range(0, 1400).Select(index => (short)index).ToArray();
+        Assert.Equal(1400, input.Write(block));
+
+        var taken = new short[1000];
+        input.Read(taken, 2);
+
+        // The next write goes around the end of the ring
+        var more = Enumerable.Range(1400, 800).Select(index => (short)index).ToArray();
+        Assert.Equal(800, input.Write(more));
+
+        var rest = new short[1200];
+        Assert.True(input.Read(rest, 2));
+        Assert.Equal(Enumerable.Range(1000, 1200).Select(index => (short)index), rest);
+    }
+
+    [Fact]
+    public async Task ScreenCapture_HandsOutStereoPiecesOf10Ms()
+    {
+        var input = new PcmAudioInput(channels: 2);
+        input.Write([5, 6]);
+        using var capture = new PcmAudioCapture(input);
+        var pieces = new System.Collections.Concurrent.ConcurrentQueue<short[]>();
+        capture.SamplesReady += samples => pieces.Enqueue(samples.ToArray());
+
+        Assert.True(capture.Start());
+
+        var deadline = DateTime.UtcNow + Soon;
+        while (pieces.Count < 2)
+        {
+            Assert.True(DateTime.UtcNow < deadline, "No sound came");
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(pieces.TryDequeue(out var first));
+        Assert.Equal(PcmAudioInput.FrameSamples * 2, first.Length);
+        Assert.Equal([5, 6, 0], first[..3]);
+    }
 }

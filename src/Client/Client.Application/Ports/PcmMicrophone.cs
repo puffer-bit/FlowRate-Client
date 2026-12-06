@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Client.Core.Media;
 using Client.Core.Settings;
 
@@ -11,9 +10,6 @@ namespace Client.Application.Ports;
 /// </summary>
 public sealed class PcmMicrophone : IProcessedMicrophone
 {
-    // A pause longer than this, of the machine or of a debugger, is not made up for: the sound goes on from now
-    private static readonly TimeSpan MaxLag = TimeSpan.FromMilliseconds(200);
-
     private readonly PcmAudioInput _input;
     private readonly ManualResetEventSlim _stop = new();
     private Thread? _thread;
@@ -52,36 +48,13 @@ public sealed class PcmMicrophone : IProcessedMicrophone
     private void Run()
     {
         var frame = new short[PcmAudioInput.FrameSamples];
-        var clock = Stopwatch.StartNew();
-        long sent = 0;
 
-        while (!_stop.IsSet)
+        PcmClock.Run(_stop, () =>
         {
-            var wait = TimeSpan.FromMilliseconds(sent * 10) - clock.Elapsed;
-
-            if (wait > TimeSpan.Zero)
-            {
-                _stop.Wait(wait);
-                continue;
-            }
-
-            if (-wait > MaxLag)
-                sent = (long)(clock.Elapsed.TotalMilliseconds / 10);
-
             _input.Read(frame);
             Scale(frame, Volatile.Read(ref _volume));
-
-            try
-            {
-                SamplesReady?.Invoke(frame);
-            }
-            catch
-            {
-                // The transport catches its own; a failure must not stop the voice
-            }
-
-            sent++;
-        }
+            SamplesReady?.Invoke(frame);
+        });
     }
 
     private void Scale(Span<short> frame, double volume)

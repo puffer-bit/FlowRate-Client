@@ -285,7 +285,7 @@ public sealed partial class LibWebRTCTransport
             case AudioOutboundStart { SourceType: MediaSourceType.Screen } sound:
             {
                 // A screen is heard as it plays: nothing of the microphone, its gate or its volume applies
-                if (_audio?.CreateCapture(sound.Input, _sessionId.ToString(CultureInfo.InvariantCulture)) is not { } capture)
+                if (CreateSoundCapture(sound.Input) is not { } capture)
                 {
                     LogSoundCaptureFailed(_sessionId, sound.Input);
                     return null;
@@ -622,11 +622,16 @@ public sealed partial class LibWebRTCTransport
         }
 
         // Outside the lock: stopping the old capture waits for its thread
-        if (_audio?.CreateCapture(input, _sessionId.ToString(CultureInfo.InvariantCulture)) is { } capture)
+        if (CreateSoundCapture(input) is { } capture)
             sound.Replace(capture);
         else
             LogSoundCaptureFailed(_sessionId, input);
     }
+
+    // The sound a host writes itself needs no media engine
+    private IAudioCapture? CreateSoundCapture(AudioInput input) => input is PcmAudioInput pcm
+        ? new PcmAudioCapture(pcm)
+        : _audio?.CreateCapture(input, _sessionId.ToString(CultureInfo.InvariantCulture));
 
     public void SetVoiceGate(string outboundId, VoiceGateOptions? voiceGate) =>
         FindOutboundPeer(outboundId)?.SetVoiceGate(voiceGate);

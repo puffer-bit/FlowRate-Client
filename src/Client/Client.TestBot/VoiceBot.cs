@@ -44,6 +44,12 @@ internal sealed partial class VoiceBot
     // --play: the voice is PCM the player writes; --record: the voices heard go into WAV files
     private readonly AudioPlayer? _player;
     private readonly VoiceRecorder? _recorder;
+
+    // --stream: a video into a picture and a sound of its own; --camera: a picture the bot draws
+    private readonly VideoPlayer? _videoPlayer;
+    private readonly RawVideoInput? _streamPicture;
+    private readonly PcmAudioInput? _streamSound;
+    private readonly RawVideoInput? _drawnCamera;
     private HybridSessionModel? _sessionModel;
 
     // Whether the screen should be on right now; a reconnect brings it back only then
@@ -77,6 +83,22 @@ internal sealed partial class VoiceBot
             _input = pcm;
             _player = new AudioPlayer(pcm, services.GetRequiredService<ILogger<AudioPlayer>>());
         }
+
+        if (options.Stream != null)
+        {
+            _streamPicture = new RawVideoInput(1280, 720);
+
+            // The sound of a screen is stereo; a camera has none, so its sound goes as the voice
+            _streamSound = new PcmAudioInput(options.StreamAsCamera ? 1 : 2);
+
+            if (options.StreamAsCamera)
+                _input = _streamSound;
+
+            _videoPlayer = new VideoPlayer(_streamPicture, _streamSound, services.GetRequiredService<ILogger<VideoPlayer>>());
+        }
+
+        if (options.Camera)
+            _drawnCamera = new RawVideoInput(640, 360, 15);
 
         if (options.Record is { } folder)
             _recorder = new VoiceRecorder(Path.Combine(folder, $"bot{index + 1}"),
@@ -148,6 +170,12 @@ internal sealed partial class VoiceBot
 
         if (_options.Play is { } play)
             _ = PlayOnceAsync(play, cancellationToken);
+
+        if (_options.Stream is { } stream)
+            _ = StreamOnceAsync(stream, cancellationToken);
+
+        if (_drawnCamera is { } drawn)
+            _ = DrawCameraForeverAsync(drawn, cancellationToken);
 
         if (_options.ScreenDelay is { } screenDelay)
             _ = StartScreenLaterAsync(screenDelay, cancellationToken);
@@ -354,6 +382,25 @@ internal sealed partial class VoiceBot
 
         if (_isScreenWanted)
             await StartScreenAsync();
+
+        if (_streamPicture is { } picture)
+        {
+            var settings = new ScreenShareSettings { Framerate = picture.Framerate };
+            var streamResult = _options.StreamAsCamera
+                ? await connection.StartCameraAsync(picture, settings)
+                : await connection.StartScreenShareAsync(picture, settings, _streamSound);
+
+            Log(streamResult.IsSuccess
+                ? $"showing {_options.Stream} as {(_options.StreamAsCamera ? "a camera" : "a screen")}"
+                : $"failed to show the stream: {streamResult}");
+        }
+
+        if (_drawnCamera is { } camera)
+        {
+            var cameraResult = await connection.StartCameraAsync(camera,
+                new ScreenShareSettings { Framerate = camera.Framerate });
+            Log(cameraResult.IsSuccess ? "sending a drawn camera" : $"failed to send the camera: {cameraResult}");
+        }
     }
 
     private async Task ToggleWatchForeverAsync(TimeSpan interval, CancellationToken cancellationToken)
@@ -487,6 +534,77 @@ internal sealed partial class VoiceBot
         }
     }
 
+    /// <summary>Plays --stream once through the video player of the SDK; the last picture stays.</summary>
+    private async Task StreamOnceAsync(string source, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _videoPlayer!.PlayAsync(source, cancellationToken);
+            Log($"streamed {source} to its end");
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (InvalidOperationException exception)
+        {
+            Log($"failed to stream: {exception.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Draws the camera of --camera: a square of the colour of the bot going round the picture, written on the clock
+    /// of the bot rather than of the input, as a host that renders on its own does.
+    /// </summary>
+    private async Task DrawCameraForeverAsync(RawVideoInput camera, CancellationToken cancellationToken)
+    {
+        const int Side = 60;
+        var frame = new byte[camera.FrameSize];
+        var hue = _index * 67 % 360;
+        var (red, green, blue) = FromHue(hue);
+
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1.0 / camera.Framerate));
+
+            for (var tick = 0; await timer.WaitForNextTickAsync(cancellationToken); tick++)
+            {
+                Array.Clear(frame);
+                var angle = tick * 0.08;
+                var left = (int)((camera.Width - Side) / 2.0 * (1 + Math.Cos(angle)));
+                var top = (int)((camera.Height - Side) / 2.0 * (1 + Math.Sin(angle)));
+
+                for (var y = top; y < top + Side; y++)
+                for (var x = left; x < left + Side; x++)
+                {
+                    var offset = (y * camera.Width + x) * 4;
+                    frame[offset] = blue;
+                    frame[offset + 1] = green;
+                    frame[offset + 2] = red;
+                }
+
+                camera.WriteFrame(frame);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private static (byte Red, byte Green, byte Blue) FromHue(int hue)
+    {
+        var x = (byte)(255 * (1 - Math.Abs(hue / 60.0 % 2 - 1)));
+
+        return (hue / 60) switch
+        {
+            0 => (255, x, 0),
+            1 => (x, 255, 0),
+            2 => (0, 255, x),
+            3 => (0, x, 255),
+            4 => (x, 0, 255),
+            _ => (255, 0, x)
+        };
+    }
+
     private void OnVideoFrame(int userId, MediaSourceType source, RawVideoFrame frame)
     {
         // Read before the frame is gone; the stamp says when the test picture was drawn, on this machine
@@ -581,6 +699,7 @@ internal sealed partial class VoiceBot
     public async Task StopAsync()
     {
         _player?.Dispose();
+        _videoPlayer?.Dispose();
 
         // Leaving takes the transport down first, see HybridSessionConnection.CloseAsync
         try

@@ -22,6 +22,14 @@ internal sealed record BotOptions
                                    silent: the way of the SDK, PcmAudioInput and AudioPlayer.
           --record <folder>        Write the voice of every participant the bot hears into a WAV
                                    file of its own in the folder, as it arrives.
+          --stream <path|url>      Play a video file or stream once, picture and sound, through
+                                   VideoPlayer and RawVideoInput of the SDK. Shown as a screen with
+                                   its stereo sound by default.
+          --stream-as <screen|camera>
+                                   Show --stream as a screen, its sound as the sound of the screen,
+                                   or as a camera, its sound as the voice. Default: screen.
+          --camera                 Send a camera: a picture the bot draws itself, through
+                                   RawVideoInput.
           --raw-rate <hz>          Sample rate of a raw 16-bit PCM file, which carries no header.
           --raw-channels <n>       Channel count of a raw PCM file. Default: 1.
           --tone <hz>              Play a sine tone instead of a file. Default when no file: 440.
@@ -110,6 +118,9 @@ internal sealed record BotOptions
     public string? File { get; init; }
     public string? Play { get; init; }
     public string? Record { get; init; }
+    public string? Stream { get; init; }
+    public bool StreamAsCamera { get; init; }
+    public bool Camera { get; init; }
     public int? RawSampleRate { get; init; }
     public int RawChannels { get; init; } = 1;
     public double ToneFrequency { get; init; } = 440;
@@ -153,7 +164,9 @@ internal sealed record BotOptions
     /// <exception cref="ArgumentException">An option is missing or malformed.</exception>
     public static BotOptions? Parse(IReadOnlyList<string> args)
     {
-        string? server = null, password = null, session = null, file = null, play = null, record = null;
+        string? server = null, password = null, session = null, file = null, play = null, record = null, stream = null;
+        var streamAsCamera = false;
+        var camera = false;
         int? rawRate = null, speakers = null, muteSeconds = null, screenSeconds = null, screenDelaySeconds = null, rejoinSeconds = null, watchSeconds = null;
         var watch = false;
         int rawChannels = 1, count = 1;
@@ -208,6 +221,20 @@ internal sealed record BotOptions
                     break;
                 case "--record":
                     record = Value();
+                    break;
+                case "--stream":
+                    stream = Value();
+                    break;
+                case "--stream-as":
+                    streamAsCamera = Value() switch
+                    {
+                        "screen" => false,
+                        "camera" => true,
+                        var other => throw new ArgumentException($"--stream-as takes screen or camera, not {other}")
+                    };
+                    break;
+                case "--camera":
+                    camera = true;
                     break;
                 case "--raw-rate":
                     rawRate = ParseInt(name, Value(), 8000, 192000);
@@ -343,6 +370,18 @@ internal sealed record BotOptions
         if (play != null && file != null)
             throw new ArgumentException("--play and --file both give the voice, take one");
 
+        if (stream != null && !streamAsCamera && screen)
+            throw new ArgumentException("--stream and --screen both give the screen, take one");
+
+        if (stream != null && streamAsCamera && camera)
+            throw new ArgumentException("--stream-as camera and --camera both give the camera, take one");
+
+        if (stream != null && streamAsCamera && (play != null || file != null))
+            throw new ArgumentException("--stream-as camera sends the sound of the video as the voice: no --play or --file");
+
+        if (streamAsCamera && stream == null)
+            throw new ArgumentException("--stream-as only applies to --stream");
+
         if (rawRate.HasValue && file == null)
             throw new ArgumentException("--raw-rate only applies to --file");
 
@@ -364,6 +403,9 @@ internal sealed record BotOptions
             File = file,
             Play = play,
             Record = record,
+            Stream = stream,
+            StreamAsCamera = streamAsCamera,
+            Camera = camera,
             RawSampleRate = rawRate,
             RawChannels = rawChannels,
             ToneFrequency = tone,

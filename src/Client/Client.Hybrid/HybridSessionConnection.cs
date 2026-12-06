@@ -34,6 +34,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     private readonly Dictionary<int, PeerModel> _participants = [];
     private readonly HashSet<int> _sharingUsers = [];
     private readonly HashSet<int> _watchedUsers = [];
+    private readonly HashSet<int> _unwatchedCameras = [];
     private TaskCompletionSource _ready = NewReady();
     private Action? _unsubscribe;
     private bool _isJoined;
@@ -46,6 +47,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     private bool _isMuted;
     private (VideoInput Input, ScreenShareSettings Settings, AudioInput? Sound)? _screen;
     private RequestResult? _lastScreenResult;
+    private (VideoInput Input, ScreenShareSettings Settings)? _camera;
+    private VideoInput? _startedCamera;
+    private RequestResult? _lastCameraResult;
     private bool _watchesAllScreens;
 
     // Kept up to date from the events of the server
@@ -113,6 +117,11 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     public bool IsScreenShareStarted => _session.IsScreenShareStarted;
 
+    public bool IsCameraStarted => _session.IsCameraStarted;
+
+    /// <summary>The users sending a camera now, ourselves included.</summary>
+    public IReadOnlyCollection<int> CameraUsers => _session.CameraUsers;
+
     /// <summary>Whether <see cref="AudioReceived"/> runs.</summary>
     public bool IsAudioReceiving => _session.IsAudioReceiving;
 
@@ -133,7 +142,13 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     /// <summary>A user started or stopped showing a screen, ourselves included.</summary>
     public event Action<int, bool>? ScreenShareChanged;
 
-    /// <summary>A picture of a screen we watch, or of our own. Only valid during the call.</summary>
+    /// <summary>A user started or stopped sending a camera, ourselves included.</summary>
+    public event Action<int, bool>? CameraChanged;
+
+    /// <summary>
+    /// A picture of a screen we watch, of a camera we watch, or of our own; the source tells which. Only valid
+    /// during the call.
+    /// </summary>
     public event Action<int, MediaSourceType, RawVideoFrame>? VideoFrameReady;
 
     /// <summary>
@@ -237,6 +252,46 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
         await ApplyAsync().ConfigureAwait(false);
         return RequestResults.Of(!_session.IsScreenShareStarted);
+    }
+
+    /// <summary>
+    /// Sends <paramref name="input"/> as our camera from now on: a capture device, or a <c>RawVideoInput</c> the host
+    /// draws. A camera sent already switches to it without stopping where it can.
+    /// </summary>
+    /// <returns>Whether it started; <see cref="RequestResult.Success"/> while we are not ready, as for the voice.</returns>
+    public async Task<RequestResult> StartCameraAsync(VideoInput input, ScreenShareSettings settings)
+    {
+        lock (_lock)
+            _camera = (input, settings);
+
+        await ApplyAsync().ConfigureAwait(false);
+        return IsReady ? _lastCameraResult ?? RequestResults.Of(_session.IsCameraStarted) : RequestResult.Success;
+    }
+
+    public async Task<RequestResult> StopCameraAsync()
+    {
+        lock (_lock)
+            _camera = null;
+
+        await ApplyAsync().ConfigureAwait(false);
+        return RequestResults.Of(!_session.IsCameraStarted);
+    }
+
+    /// <summary>
+    /// Watches the camera of a user, or stops. Every camera is watched unless told otherwise; kept for a camera
+    /// sent later and over reconnects.
+    /// </summary>
+    public void SetCameraWatch(int userId, bool isWatching)
+    {
+        lock (_lock)
+        {
+            if (isWatching)
+                _unwatchedCameras.Remove(userId);
+            else
+                _unwatchedCameras.Add(userId);
+        }
+
+        _session.SetCameraWatch(userId, isWatching);
     }
 
     /// <summary>Watches the screen of a user, or stops; kept for a screen shown later and over reconnects.</summary>
@@ -348,6 +403,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         Action<HybridSessionState> transportState = OnStateChanged;
         Action<HybridSessionError> error = OnSessionError;
         Action<int, bool> screen = OnScreenShareChanged;
+        Action<int, bool> camera = OnCameraChanged;
         Action<int, MediaSourceType, RawVideoFrame> frame = OnVideoFrame;
         ReceivedAudioHandler audio = OnAudio;
         Action<int, int, bool> speaking = OnSpeaking;
@@ -361,6 +417,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         session.StateChanged += transportState;
         session.ErrorOccurred += error;
         session.ScreenShareChanged += screen;
+        session.CameraChanged += camera;
         session.VideoFrameReady += frame;
         session.AudioReceived += audio;
         _voiceActivity.Changed += speaking;
@@ -376,6 +433,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             session.StateChanged -= transportState;
             session.ErrorOccurred -= error;
             session.ScreenShareChanged -= screen;
+            session.CameraChanged -= camera;
             session.VideoFrameReady -= frame;
             session.AudioReceived -= audio;
             _voiceActivity.Changed -= speaking;
@@ -543,6 +601,20 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         Raise(() => ScreenShareChanged?.Invoke(userId, isSharing), nameof(ScreenShareChanged));
     }
 
+    private void OnCameraChanged(int userId, bool isActive)
+    {
+        bool isUnwatched;
+
+        lock (_lock)
+            isUnwatched = _unwatchedCameras.Contains(userId);
+
+        // A camera that comes is watched by default
+        if (isActive && isUnwatched)
+            _session.SetCameraWatch(userId, false);
+
+        Raise(() => CameraChanged?.Invoke(userId, isActive), nameof(CameraChanged));
+    }
+
     private void OnVideoFrame(int userId, MediaSourceType source, RawVideoFrame frame)
     {
         try
@@ -599,6 +671,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
             await ApplyVoiceAsync().ConfigureAwait(false);
             await ApplyScreenAsync().ConfigureAwait(false);
+            await ApplyCameraAsync().ConfigureAwait(false);
             await ApplyWatchesAsync().ConfigureAwait(false);
         }
         catch (Exception exception)
@@ -689,6 +762,44 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         }
     }
 
+    private async Task ApplyCameraAsync()
+    {
+        (VideoInput Input, ScreenShareSettings Settings)? wanted;
+
+        lock (_lock)
+            wanted = _camera;
+
+        if (wanted is not { } camera)
+        {
+            if (_session.IsCameraStarted)
+                await _session.StopCameraAsync().ConfigureAwait(false);
+            _startedCamera = null;
+            return;
+        }
+
+        RequestResult result;
+
+        if (_session.IsCameraStarted)
+        {
+            if (Equals(_startedCamera, camera.Input))
+                return;
+
+            // Stops and starts again where the capture cannot switch while it runs
+            result = await _session.SwitchCameraAsync(camera.Input, camera.Settings).ConfigureAwait(false);
+        }
+        else
+            result = await _session.StartCameraAsync(camera.Input, camera.Settings).ConfigureAwait(false);
+
+        _lastCameraResult = result;
+        _startedCamera = result.IsSuccess ? camera.Input : null;
+
+        if (!result.IsSuccess)
+        {
+            LogCameraFailed(Model.Id, result.Error);
+            Raise(() => ErrorOccurred?.Invoke($"The camera did not start: {result}"), nameof(ErrorOccurred));
+        }
+    }
+
     private async Task ApplyWatchesAsync()
     {
         int[] watch;
@@ -734,6 +845,12 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
             if (_session.IsScreenShareStarted)
                 await _session.StopScreenShareAsync().ConfigureAwait(false);
+
+            if (_session.IsCameraStarted)
+            {
+                await _session.StopCameraAsync().ConfigureAwait(false);
+                _startedCamera = null;
+            }
         }
         finally
         {
@@ -833,6 +950,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     [LoggerMessage(LogLevel.Warning, "[Hybrid {SessionId}] The screen did not start: {Error}")]
     private partial void LogScreenFailed(int sessionId, ErrorCode? error);
+
+    [LoggerMessage(LogLevel.Warning, "[Hybrid {SessionId}] The camera did not start: {Error}")]
+    private partial void LogCameraFailed(int sessionId, ErrorCode? error);
 
     [LoggerMessage(LogLevel.Warning, "[Hybrid {SessionId}] Watching the screen of {UserId} failed: {Error}")]
     private partial void LogWatchFailed(int sessionId, int userId, ErrorCode? error);

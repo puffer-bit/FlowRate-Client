@@ -53,6 +53,11 @@ if (args.Contains("--chat-video-stream"))
     ChatVideoStreamSmokeChecks.Run();
     return;
 }
+if (args.Contains("--raw-video"))
+{
+    await RawVideoSmokeChecks.Run();
+    return;
+}
 if (args.Contains("--video-av1"))
 {
     VideoAv1SmokeChecks.Run();

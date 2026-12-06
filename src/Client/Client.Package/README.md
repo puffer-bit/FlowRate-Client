@@ -17,7 +17,7 @@ and writes chats.
 | `FlowRate.Client.WebSockets` | The WebSocket connection. |
 | `FlowRate.Client.Api` | The server API over the protocol. |
 | `FlowRate.Client.Hosting` | The entry point of a host: `AddFlowRateClient`, its state in memory or a folder, login with a saved device, certificate policy, staying online. |
-| `FlowRate.Client.Hybrid` | Hybrid sessions for a host: `AddFlowRateHybrid`, `JoinHybridSessionAsync`, a voice from PCM or a file, the voice of each participant, screens. See [Hybrid sessions](#hybrid-sessions). |
+| `FlowRate.Client.Hybrid` | Hybrid sessions for a host: `AddFlowRateHybrid`, `JoinHybridSessionAsync`, a voice from PCM or a file, the voice of each participant, screens and cameras, pictures the host draws or plays. See [Hybrid sessions](#hybrid-sessions). |
 | `FlowRate.Client.WebRTC` | WebRTC negotiation shared by the transports. |
 | `FlowRate.Client.LibWebRTC` | The libwebrtc transport, with the native library for linux-x64, win-x64 and osx-arm64. |
 | `FlowRate.Client.GStreamer` | Audio and video through GStreamer. |
@@ -261,15 +261,15 @@ await player.PlayAsync("https://radio.example.org/stream.ogg");
   and `WaitUntilReadyAsync` waits for it. A refusal throws `HybridSessionJoinException` with the `ErrorCode`:
   `SessionFull`, `SFUUnavailable`, missing `JoinSessions`. A host without `FlowRateClient` joins over its own
   `ICoordinatorSession` with the `HybridSessions` service.
-- **What it keeps.** The connection keeps what it was asked for: the voice, the mute, the screen and the screens
-  to watch. Asked before the transport is up, or while the host of a session with approval has not let the bot in
+- **What it keeps.** The connection keeps what it was asked for: the voice, the mute, the screen, the camera and
+  the screens and cameras to watch. Asked before the transport is up, or while the host of a session with approval has not let the bot in
   yet (`IsAdmitted`, `AdmissionChanged`), they wait for it. After a lost transport, a replaced SFU node or a
   change of the media settings of the session, they come back on their own.
 - **The end.** `Closed` tells why the connection ended, once: `Kicked` (with who and why), `MovedOut` (into
   `TargetSessionId`, which takes a new join), `Rejected`, `Deleted`, `Failed`, `ClientStopped`, or `Left` after
   `LeaveAsync`. Disposing leaves the session.
 - **Events** come on any thread: `ParticipantJoined`, `ParticipantLeft` and `Participants`, `SpeakingChanged`,
-  `ScreenShareChanged`, `StateChanged` of the transport, `ErrorOccurred` for what failed by itself, such as a voice
+  `ScreenShareChanged`, `CameraChanged`, `StateChanged` of the transport, `ErrorOccurred` for what failed by itself, such as a voice
   that did not come back. A handler that throws is logged.
 - **Speakers.** The voices are mixed and dropped by default: a bot has no speakers.
   `AddFlowRateHybrid(options => options.PlaysAudio = true)` plays them on the default output device.
@@ -309,12 +309,49 @@ as they are not told that a person does: say so in the name or the description o
 
 ### Screens
 
-`StartScreenShareAsync(input, settings, sound)` shows a screen: `MonitorVideoInput`, `WindowVideoInput`, or
-`TestPatternVideoInput`, a moving picture drawn by the client. `SetScreenWatchAsync(userId, true)` watches the
-screen of one user, `WatchesAllScreens` every screen now and later; their pictures come through `VideoFrameReady`.
+`StartScreenShareAsync(input, settings, sound)` shows a screen: `MonitorVideoInput`, `WindowVideoInput`,
+`TestPatternVideoInput` (a moving picture drawn by the client), or a `RawVideoInput` (see below). The sound of a
+screen is a track of its own, in stereo at 128 kbps where the voice is mono: an application captured by the system,
+a `ToneAudioInput`, a looped `FileAudioInput`, or a `PcmAudioInput` the host writes, stereo kept. It is heard by
+those who watch the screen. `SetScreenWatchAsync(userId, true)` watches the screen of one user, `WatchesAllScreens`
+every screen now and later; their pictures come through `VideoFrameReady`.
 
-What the connection does not cover, such as the camera or the volume of each participant, is on `Session`, the
-`HybridSession` underneath; what is started there is not brought back after a reconnect.
+`StartCameraAsync(input, settings)` sends a camera, shown in the tile of the bot: a `CameraVideoInput` of a capture
+device, or a `RawVideoInput`. Another input given while it runs switches to it, `StopCameraAsync` ends it. Every
+camera of the others is watched by default and comes through `VideoFrameReady` with `MediaSourceType.Camera`;
+`SetCameraWatch(userId, false)` leaves one out. A camera has no sound: the sound of a video shown as a camera goes as
+the voice.
+
+### Pictures of the host
+
+```csharp
+var picture = new RawVideoInput(1280, 720, framerate: 30);           // Bgra by default, Rgba or I420
+await voice.StartScreenShareAsync(picture, new ScreenShareSettings { Framerate = 30 });
+picture.WriteFrame(pixels);                                           // 1280 * 720 * 4 bytes, tightly packed
+```
+
+`RawVideoInput` takes pictures the host draws or decodes itself, and is shown as a screen or as a camera, scaled and
+encoded to the height and the bitrate of the session. It is sent `Framerate` times a second, paced by the clock: a
+host that is late leaves the last picture on, one that is early replaces a picture nobody took yet. `WriteFrame`
+never waits, for a host that draws on its own clock; `WriteFrameAsync` waits until the picture before was taken,
+for one that decodes faster than real time. It is black until the first picture.
+
+`VideoPlayer` of `FlowRate.Client.GStreamer` plays a video file or stream once, by path or URI, whatever GStreamer
+decodes: the picture into a `RawVideoInput`, scaled to its size with black borders, and the sound into a
+`PcmAudioInput`, both in real time. `Pause`, `Resume`, `Stop`, `Volume`; a queue of videos is a loop of `PlayAsync`.
+
+```csharp
+var picture = new RawVideoInput(1280, 720);
+var sound = new PcmAudioInput(channels: 2);
+using var player = new VideoPlayer(picture, sound);
+await voice.StartScreenShareAsync(picture, new ScreenShareSettings(), sound);
+await player.PlayAsync("https://example.com/clip.mp4");
+```
+
+A `RawVideoInput` needs the GStreamer runtime of the desktop; Android and the browser refuse it as unsupported media.
+
+What the connection does not cover, such as the volume of each participant, is on `Session`, the `HybridSession`
+underneath; what is started there is not brought back after a reconnect.
 
 ## Versions
 

@@ -26,6 +26,12 @@ public class HybridSessionConnectionTests
         MediaType = MediaType.Audio, MimeType = "audio/opus", PayloadType = 111, ClockRate = 48000, Channels = 2
     };
 
+    private static readonly OutboundTrack CameraTrack = new()
+    {
+        Id = "camera", UserId = Self, SSRC = 12, SourceType = MediaSourceType.Camera,
+        MediaType = MediaType.Video, MimeType = "video/H264", PayloadType = 102, ClockRate = 90000
+    };
+
     /// <summary>A coordinator and a transport that answer as the server and libwebrtc would.</summary>
     private sealed class Server
     {
@@ -67,16 +73,29 @@ public class HybridSessionConnectionTests
                         })),
                     nameof(ICoordinatorSession.StartVoiceShareInHybridSession) =>
                         Task.FromResult(new RequestResult<OutboundTrack>(VoiceTrack)),
+                    nameof(ICoordinatorSession.StartVideoShareInHybridSession) =>
+                        Task.FromResult(new RequestResult<OutboundTrack>(CameraTrack)),
                     nameof(ICoordinatorSession.StopVoiceShareInHybridSession)
+                        or nameof(ICoordinatorSession.StopVideoShareInHybridSession)
                         or nameof(ICoordinatorSession.SetMicrophoneMuteInHybridSession)
                         or nameof(ICoordinatorSession.LeaveSession) => Task.FromResult(RequestResult.Success),
                     _ => throw new NotSupportedException(name)
                 };
             };
 
-            TransportStub.Call = (name, args) => name switch
+            TransportStub.Call = (name, args) =>
+            {
+                Requests.Enqueue("transport." + name);
+                return TransportCall(name, args);
+            };
+
+            ((Stub)(object)Factory).Call = (_, _) => Transport;
+        }
+
+        private static object? TransportCall(string name, object?[]? args) => name switch
             {
                 nameof(IWebRTCTransport.Connect) or nameof(IWebRTCTransport.SetOutboundMuted)
+                    or nameof(IWebRTCTransport.SwitchOutboundInput)
                     or nameof(IWebRTCTransport.SetAudioReceiving) => true,
                 nameof(IWebRTCTransport.StartOutboundsAsync) => Publish((PublishOutbounds)args![1]!),
                 "get_ConnectionState" => WebRTCConnectionState.Connected,
@@ -84,12 +103,10 @@ public class HybridSessionConnectionTests
                 nameof(IWebRTCTransport.SetInboundVoiceMuted) or nameof(IWebRTCTransport.StopOutbound)
                     or nameof(IWebRTCTransport.SetInboundVideoPause)
                     or nameof(IWebRTCTransport.SetOutboundVolume) or nameof(IWebRTCTransport.SetVoiceGate)
+                    or nameof(IWebRTCTransport.SetOutboundPreviewShown)
                     or nameof(IDisposable.Dispose) => null,
                 _ => throw new NotSupportedException(name)
             };
-
-            ((Stub)(object)Factory).Call = (_, _) => Transport;
-        }
 
         public Stub CoordinatorStub => (Stub)(object)Coordinator;
         public Stub TransportStub => (Stub)(object)Transport;
@@ -274,5 +291,51 @@ public class HybridSessionConnectionTests
 
         await Eventually(() => server.Count(nameof(ICoordinatorSession.StartVoiceShareInHybridSession)) == 2);
         await Eventually(() => connection.IsVoiceStarted);
+    }
+
+    [Fact]
+    public async Task CameraAskedBeforeTheTransport_StartsOnceItConnects_AndComesBackAfterALoss()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+        var camera = new RawVideoInput(64, 36);
+
+        Assert.True((await connection.StartCameraAsync(camera, new())).IsSuccess);
+        Assert.Equal(0, server.Count(nameof(ICoordinatorSession.StartVideoShareInHybridSession)));
+
+        server.ConnectTransport();
+        await Eventually(() => connection.IsCameraStarted);
+        Assert.Equal(1, server.Count(nameof(ICoordinatorSession.StartVideoShareInHybridSession)));
+
+        server.CoordinatorStub.Raise(nameof(ICoordinatorSession.HybridSessionNodeChanged),
+            new SessionNodeReplacedEvent(server.Model.Id));
+        await Eventually(() => server.Count(nameof(ICoordinatorSession.JoinHybridSession)) == 2);
+        server.ConnectTransport();
+
+        await Eventually(() => server.Count(nameof(ICoordinatorSession.StartVideoShareInHybridSession)) == 2);
+        await Eventually(() => connection.IsCameraStarted);
+    }
+
+    [Fact]
+    public async Task AnotherCamera_SwitchesTheRunningOne_AndStopEndsIt()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+        server.ConnectTransport();
+
+        var first = new RawVideoInput(64, 36);
+        await connection.StartCameraAsync(first, new());
+        Assert.True(connection.IsCameraStarted);
+
+        // The same input again changes nothing; another one replaces the picture on the same track
+        await connection.StartCameraAsync(first, new());
+        Assert.Equal(0, server.Count("transport." + nameof(IWebRTCTransport.SwitchOutboundInput)));
+        await connection.StartCameraAsync(new RawVideoInput(32, 18), new());
+        Assert.Equal(1, server.Count(nameof(ICoordinatorSession.StartVideoShareInHybridSession)));
+        Assert.Equal(1, server.Count("transport." + nameof(IWebRTCTransport.SwitchOutboundInput)));
+
+        Assert.True((await connection.StopCameraAsync()).IsSuccess);
+        Assert.False(connection.IsCameraStarted);
+        Assert.Equal(1, server.Count(nameof(ICoordinatorSession.StopVideoShareInHybridSession)));
     }
 }

@@ -42,6 +42,9 @@ disconnects.
 | `--file <path>` | Audio file to play in a loop: wav, mp3, ogg, flac or raw PCM. |
 | `--play <path\|url>` | Play a file or a stream once, decoded as it plays, then stay silent: through `PcmAudioInput` and `AudioPlayer` of the SDK. Not with `--file`. |
 | `--record <folder>` | Write the voice of every participant each bot hears into `<folder>/bot<n>/user<id>.wav`, as it arrives through `AudioReceived`. Needs a libwebrtc built from 0.8.2 on. |
+| `--stream <path\|url>` | Play a video file or stream once, picture and sound, through `VideoPlayer` and `RawVideoInput` of the SDK. Shown as a screen with its sound in stereo by default; not with `--screen`. |
+| `--stream-as <screen\|camera>` | Show `--stream` as a screen, its sound as the sound of the screen, or as a camera, its sound as the voice (not with `--file`, `--play` or `--camera`). Default: screen. |
+| `--camera` | Send a camera: a square of the colour of the bot going round a black picture, drawn by the bot through `RawVideoInput`. |
 | `--raw-rate <hz>` | Sample rate of a raw 16-bit PCM file, which has no header. Only with `--file`. |
 | `--raw-channels <n>` | Channel count of a raw PCM file. Default: 1. |
 | `--tone <hz>` | Sine tone frequency when no file is given; each next bot plays 37 Hz higher, so the tones do not beat. Default: 440. |
@@ -74,6 +77,9 @@ Client.TestBot --server 127.0.0.1:26666 --session "Test" --file Assets/Audio/tes
 
 # Play a stream once through the player of the SDK, and record what the others say
 Client.TestBot --server 127.0.0.1:26666 --play https://radio.example.org/stream.ogg --record recordings
+
+# Show a video as a screen with its stereo sound, and a drawn camera
+Client.TestBot --server 127.0.0.1:26666 --stream clip.mp4 --camera
 
 # Raw 44.1 kHz PCM, muting every 10 seconds
 Client.TestBot --server 127.0.0.1:26666 --file test_audio2.pcm --raw-rate 44100 --mute-interval 10
