@@ -119,6 +119,6 @@ Run the headless `Client.Media.SmokeChecks` executable after building; see `../R
 ## Voices of each participant (0.8.2)
 
 0.8.2 adds `fr_peer_set_voice_receiver`: the decoded voice of each section, 10 ms at a time, before its volume
-and the mix, for `AudioReceived` of the SDK. Only `prebuilt/osx-arm64` is rebuilt with it so far:
-**rebuild `linux-x64` and `win-x64` before publishing 0.8.2.** An older library still works, the export is
-optional: the client finds it missing and `SetAudioReceiving` returns false, nothing else changes.
+and the mix, for `AudioReceived` of the SDK. All three prebuilts are built with it. An older library still
+works, the export is optional: the client finds it missing and `SetAudioReceiving` returns false, nothing
+else changes.
