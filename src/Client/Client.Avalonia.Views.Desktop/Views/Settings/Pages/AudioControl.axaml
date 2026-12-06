@@ -318,6 +318,7 @@
             <ui:SettingsRow services:SettingText.Key="audio.attenuationExcludedApps" ContentPlacement="Below"
                             IsVisible="{Binding Attenuation.IsSystemSupported}">
                 <TextBox AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="72"
+                         HorizontalContentAlignment="Left" VerticalContentAlignment="Top"
                          Text="{Binding Attenuation.ExcludedAppsText}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.attenuationWindowsHint"
