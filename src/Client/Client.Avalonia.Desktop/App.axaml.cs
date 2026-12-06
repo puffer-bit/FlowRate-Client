@@ -105,6 +105,8 @@ public partial class App : global::Avalonia.Application
                 globalHotKeys.Dispose();
                 Services.GetRequiredService<ChatAudioSession>().Dispose();
                 Services.GetRequiredService<ChatVideoSession>().Dispose();
+                // Gives back the volumes of the other applications
+                Services.GetRequiredService<Client.Application.Attenuation.SystemAudioAttenuator>().Dispose();
                 _trayService?.Dispose();
                 _memoryTrimmer?.Dispose();
             };
@@ -175,6 +177,13 @@ public partial class App : global::Avalonia.Application
         services.AddSingleton<AutoIdleService>();
         if (OperatingSystem.IsMacOS())
             services.AddSingleton<IProcessActivityService, MacProcessActivityService>();
+        // The other applications made quieter while someone speaks; macOS has no way to change their volume
+        if (OperatingSystem.IsWindows())
+            services.AddSingleton<Client.Application.Ports.IAppAudioMixer, WindowsAppAudioMixer>();
+        else if (OperatingSystem.IsLinux())
+            // Null without a sound server, which leaves the other applications alone
+            services.AddSingleton<Client.Application.Ports.IAppAudioMixer>(_ =>
+                (OperatingSystem.IsLinux() ? LinuxAppAudioMixer.TryCreate() : null)!);
         services.AddSingleton<ChatAudioSession>();
         services.AddSingleton<ChatVideoSession>();
         // The players of the views know the sessions by their interfaces

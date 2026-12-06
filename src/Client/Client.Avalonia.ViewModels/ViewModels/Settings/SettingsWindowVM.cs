@@ -216,7 +216,8 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         ILanguageService languageService,
         ICollapsedSectionsRepository collapsedSectionsRepository,
         IReleaseNotesSource releaseNotes,
-        Client.Application.Sync.IAccountBackupService? backups = null)
+        Client.Application.Sync.IAccountBackupService? backups = null,
+        Client.Application.Attenuation.IAttenuationService? attenuation = null)
     {
         _collapsedSectionsRepository = collapsedSectionsRepository;
         CloseWindow = new Interaction<RxVoid, RxVoid>();
@@ -228,7 +229,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         SettingList.Add(new AccountingControlVM(accountingService, databaseSecurity, backups));
         var behavior = new BehaviorControlVM(behaviorService, accountingService);
         SettingList.Add(behavior);
-        SettingList.Add(new AudioControlVM(audioService, microphoneTester, soundService, soundPackCatalog));
+        SettingList.Add(new AudioControlVM(audioService, microphoneTester, soundService, soundPackCatalog, attenuation));
         SettingList.Add(new VideoControlVM(videoService, mediaCapabilities));
         SettingList.Add(new AppearanceControlVM(appearanceService, themeService));
         SettingList.Add(new StorageControlVM(storageService, debugAndLogService));

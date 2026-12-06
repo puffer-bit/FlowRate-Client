@@ -1,3 +1,4 @@
+using Client.Application.Attenuation;
 using Client.Application.Ports;
 using Client.Core.Settings;
 using Microsoft.Extensions.Logging;
@@ -10,6 +11,7 @@ public sealed partial class SoundService : ISoundService
     private readonly ISoundPack _builtInPack;
     private readonly ISoundPackCatalog _catalog;
     private readonly ILogger<SoundService> _logger;
+    private readonly IAttenuationController? _attenuation;
 
     private readonly Lock _lock = new();
     // Decoded on the first play. A null value is a sound that could not be loaded: it is not tried again
@@ -23,9 +25,11 @@ public sealed partial class SoundService : ISoundService
     private HashSet<SoundEvent> _disabled = [];
 
     /// <param name="builtInPack">The sounds of the application, which have every event.</param>
+    /// <param name="attenuation">Makes the sounds quieter while someone speaks; null never does.</param>
     public SoundService(ISoundPlayer player, ISoundPack builtInPack, ISoundPackCatalog catalog,
-        ILogger<SoundService> logger)
+        ILogger<SoundService> logger, IAttenuationController? attenuation = null)
     {
+        _attenuation = attenuation;
         _player = player;
         _builtInPack = builtInPack;
         _catalog = catalog;
@@ -39,6 +43,11 @@ public sealed partial class SoundService : ISoundService
         get => _volume;
         set => _volume = Math.Clamp(value, 0.0f, 1.0f);
     }
+
+    /// <summary>
+    /// The volume a sound starts at: a clip keeps it to its end, so a sound started while someone speaks stays quieter.
+    /// </summary>
+    private float PlayVolume => _volume * (float)(_attenuation?.GetFactor(AttenuationTarget.UiSounds) ?? 1);
 
     public void Apply(AudioSettings settings)
     {
@@ -96,11 +105,11 @@ public sealed partial class SoundService : ISoundService
                 var delay = TimeSpan.FromSeconds(1);
                 try
                 {
-                    if (_owner.IsEnabled && !_owner._disabled.Contains(_event) && _owner.Volume > 0
-                        && _owner.GetClip(_event) is { } clip)
+                    if (_owner.IsEnabled && !_owner._disabled.Contains(_event) && _owner.PlayVolume is var volume
+                        && volume > 0 && _owner.GetClip(_event) is { } clip)
                     {
                         _playing = clip;
-                        _owner._player.Play(clip, _owner.Volume);
+                        _owner._player.Play(clip, volume);
                         delay += TimeSpan.FromSeconds((double)clip.Pcm.Length / (clip.SampleRate * clip.Channels * 2));
                     }
                 }
@@ -124,7 +133,7 @@ public sealed partial class SoundService : ISoundService
 
     public void Preview(SoundEvent soundEvent)
     {
-        var volume = _volume;
+        var volume = PlayVolume;
         if (volume <= 0.0f)
             return;
 
