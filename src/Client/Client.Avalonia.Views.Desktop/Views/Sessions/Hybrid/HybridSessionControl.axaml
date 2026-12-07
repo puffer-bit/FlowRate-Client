@@ -68,6 +68,8 @@
                         </Ellipse>
                     </Canvas>
                 </Viewbox>
+                <!-- Faint snow over the glows and under the tiles, in a winter build only -->
+                <hybridViews:Snowfall Foreground="{DynamicResource PrimaryTextBrush}"/>
             </Panel>
 
             <!-- VIDEO + NOTIFICATIONS OVERLAY -->

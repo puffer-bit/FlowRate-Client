@@ -1632,6 +1632,7 @@
   "settings.appearance.statusNotices.iconAndLabel": "图标和文字",
   "settings.appearance.statusNotices.iconOnly": "仅图标",
   "main.notices.more": "更多通知",
+  "main.winterBuild": "冬季模式",
   "main.streamDetached.one": "直播已分离",
   "main.streamDetached.many": "已分离的直播：{count}",
   "main.streamDetached.window": "{name} — 独立窗口",

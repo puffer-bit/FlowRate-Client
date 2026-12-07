@@ -49,6 +49,12 @@ internal partial class MainStatusBar : UserControl
             var button = new Button();
             button.Classes.AddRange(["segment", "notice"]);
             button.Classes.Set("special", notice.IsSpecial);
+            // A passive notice only shows its icon and title: no hover, no tooltip, no click, no focus
+            if (notice.IsPassive)
+            {
+                button.IsHitTestVisible = false;
+                button.Focusable = false;
+            }
 
             if (notice.OffersFullApp)
                 button.Click += (_, _) => ShowFullAppCard(notice, button);

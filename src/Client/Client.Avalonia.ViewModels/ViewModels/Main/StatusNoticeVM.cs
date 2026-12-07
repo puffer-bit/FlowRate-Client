@@ -6,8 +6,9 @@ using ReactiveUI;
 namespace Client.ViewModels.Main;
 
 /// <summary>
-/// A special notice at the left of the status bar: the dev build, a mode of the launch, a stream in a window of
-/// its own. Shown on the bar while it fits there, else in the menu of the "…" button; clickable in both.
+/// A special notice at the left of the status bar: the dev build, a mode of the launch, a winter build, a stream in
+/// a window of its own. Shown on the bar while it fits there, else in the menu of the "…" button; clickable in both,
+/// unless it is passive: then it only shows its icon and title.
 /// </summary>
 public sealed class StatusNoticeVM : ReactiveObject
 {
@@ -58,7 +59,10 @@ public sealed class StatusNoticeVM : ReactiveObject
 
     public bool HasDetail => Detail != null;
 
-    /// <summary>What a click does; null for a notice that <see cref="OffersFullApp"/>.</summary>
+    /// <summary>
+    /// What a click does; null for a notice that <see cref="OffersFullApp"/>, and for a passive one, which has no
+    /// hover and no click.
+    /// </summary>
     public ICommand? Command { get; }
 
     /// <summary>
@@ -66,6 +70,11 @@ public sealed class StatusNoticeVM : ReactiveObject
     /// application, as the browser version has it.
     /// </summary>
     public bool OffersFullApp { get; init; }
+
+    public bool IsPassive => Command == null && !OffersFullApp;
+
+    /// <summary>The tooltip in the menu of the "…" button: the text, none for a passive notice.</summary>
+    public string? Tip => IsPassive ? null : Text;
 
     public bool IsShown
     {
@@ -80,6 +89,7 @@ public sealed class StatusNoticeVM : ReactiveObject
         Text = _text();
         this.RaisePropertyChanged(nameof(Title));
         this.RaisePropertyChanged(nameof(Text));
+        this.RaisePropertyChanged(nameof(Tip));
     }
 }
 
@@ -104,7 +114,7 @@ public enum StatusNoticePriority
     /// <summary>Safe mode, media switched off, rendering without the video card.</summary>
     Warning,
 
-    /// <summary>The browser version.</summary>
+    /// <summary>The browser version, a winter build.</summary>
     Info,
 
     /// <summary>A stream in a window of its own.</summary>

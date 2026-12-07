@@ -11,8 +11,8 @@ using ReactiveUI;
 namespace Client.ViewModels.Main;
 
 /// <summary>
-/// The special notices at the left of the status bar: the dev build, the modes of the launch and the streams of our
-/// session drawn in windows of their own. They go by priority, see <see cref="StatusNoticePriority"/>.
+/// The special notices at the left of the status bar: the dev build, the modes of the launch, a winter build and the
+/// streams of our session drawn in windows of their own. They go by priority, see <see cref="StatusNoticePriority"/>.
 /// </summary>
 public partial class MainWindowVM
 {
@@ -25,6 +25,15 @@ public partial class MainWindowVM
     public StatusNoticeVM MediaDisabledNotice { get; private set; } = null!;
     public StatusNoticeVM SoftwareRenderingNotice { get; private set; } = null!;
     public StatusNoticeVM DetachedStreamsNotice { get; private set; } = null!;
+    public StatusNoticeVM WinterNotice { get; private set; } = null!;
+
+    /// <summary>
+    /// Whether this is a winter build: one made with the winter kit of the application icons, which says so by its
+    /// IsWinterKit resource (Client.Avalonia.Assets/AppIcons/Headphones/Kit.axaml).
+    /// </summary>
+    public static bool IsWinterBuild =>
+        global::Avalonia.Application.Current?.TryGetResource("IsWinterKit", null, out var isWinterKit) == true
+        && isWinterKit is true;
 
     /// <summary>Whether the notices show their titles next to their icons, as the appearance settings say.</summary>
     public bool ShowStatusNoticeLabels
@@ -55,6 +64,9 @@ public partial class MainWindowVM
         {
             OffersFullApp = true
         };
+        // Only says so: no hover and nothing to click
+        WinterNotice = new StatusNoticeVM(StatusNoticeLevel.Info, StatusNoticePriority.Info, "WinterNoticeIcon",
+            () => Strings.Get("main.winterBuild"), () => "", null, IsWinterBuild);
         DetachedStreamsNotice = new StatusNoticeVM(StatusNoticeLevel.Hint, StatusNoticePriority.Hint,
             "PictureInPictureIcon", DetachedStreamsTitle, DetachedStreamsText,
             ReactiveCommand.Create(ShowDetachedStreams));
@@ -64,7 +76,7 @@ public partial class MainWindowVM
             .. new[]
                 {
                     DevBuildNotice, SafeModeNotice, MediaDisabledNotice, SoftwareRenderingNotice, BrowserModeNotice,
-                    DetachedStreamsNotice
+                    WinterNotice, DetachedStreamsNotice
                 }
                 // Stable: within one priority the order above stays
                 .OrderBy(notice => notice.Priority)

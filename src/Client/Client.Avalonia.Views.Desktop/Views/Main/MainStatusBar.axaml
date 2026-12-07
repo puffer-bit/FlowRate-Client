@@ -179,7 +179,7 @@
                                                                   Content="{Binding Title}"
                                                                   Command="{Binding Command}"
                                                                   Click="OnOverflowedNoticeClick"
-                                                                  ToolTip.Tip="{Binding Text}"
+                                                                  ToolTip.Tip="{Binding Tip}"
                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
