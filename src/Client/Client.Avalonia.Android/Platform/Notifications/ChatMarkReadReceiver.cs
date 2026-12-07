@@ -19,10 +19,10 @@ internal sealed class ChatMarkReadReceiver : BroadcastReceiver
         if (context == null || ChatNotifications.ReadMarkRead(intent) is not { } read)
             return;
 
-        // Dismiss the notification immediately; persist the position below.
+        // Dismiss the notification immediately; the position goes to the server below.
         ChatNotifications.Clear(context, read.CoordinatorInstanceId, read.ChatId);
 
-        // Keeps the process alive while the local position is saved.
+        // Keeps the process alive while the position is sent.
         var pending = GoAsync();
         _ = Task.Run(async () =>
         {

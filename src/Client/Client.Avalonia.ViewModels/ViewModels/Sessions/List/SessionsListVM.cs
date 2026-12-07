@@ -351,14 +351,12 @@ public partial class SessionsListVM : ReactiveObject
         Unsubscribe();
         var attachId = _attachId;
         var session = _coordinatorSession = coordinatorSession;
-        await _readTracker.AttachAsync(session.GetCurrentUser().CoordinatorInstanceId, session.GetCurrentUser().Id);
+        // The server counts: the tracker keeps what it sends from now on, the chats take it when they come
+        await _readTracker.AttachAsync(session);
         if (attachId != _attachId)
             return;
         _coordinatorSubscriptions
-            // Before the list, so that no message comes between the counts and the subscription
-            .Add(() => session.TextMessageAdded += _readTracker.OnMessageAdded,
-                () => session.TextMessageAdded -= _readTracker.OnMessageAdded)
-            // Before the list as well: a layout newer than the one the list comes with replaces it
+            // Before the list: a layout newer than the one the list comes with replaces it
             .Add(() => session.SessionLayoutChanged += OnSessionLayoutChanged,
                 () => session.SessionLayoutChanged -= OnSessionLayoutChanged);
         await LoadSessionList(session, attachId);
@@ -396,7 +394,7 @@ public partial class SessionsListVM : ReactiveObject
         // subscription above: they are taken from what the coordinator heard, with their peers
         FollowCalls();
 
-        await LoadReadStates(session, attachId);
+        ApplyReadStates();
     }
 
     public void DetachCoordinator()

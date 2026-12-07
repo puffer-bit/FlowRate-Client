@@ -256,40 +256,12 @@ public partial class SessionsListVM
                 Strings.Get("privateChats.removeMemberFailed"), Strings.Get("common.error")));
     }
 
-    private async Task LoadReadStates(ICoordinatorSession coordinatorSession, int attachId)
+    // The counts came before the list: each chat takes its own
+    private void ApplyReadStates()
     {
-        if (attachId != _attachId || State != SessionsListState.Loaded)
-            return;
-
         foreach (var chat in Sessions.OfType<ChatSessionVM>().ToArray())
-        {
-            var position = _readTracker.Get(chat.Model.Id)?.LastReadMessageId ?? 0;
-            int? before = null;
-            while (true)
-            {
-                var (result, page) = await coordinatorSession.RequestChatHistoryPage(chat.Model.Id, before,
-                    Limits.ChatHistoryMaxTake);
-                if (attachId != _attachId)
-                    return;
-                if (!result.IsSuccess || page == null)
-                {
-                    LogReadStatesLoadFailed(result);
-                    break;
-                }
-                if (page.Messages.Count == 0)
-                    break;
-                foreach (var message in page.Messages.OrderBy(message => message.Id))
-                    _readTracker.OnHistoryMessage(chat.Model.Id, message);
-                var oldest = page.Messages.Min(message => message.Id);
-                if (oldest <= position || page.Messages.Any(message => !message.IsSystem &&
-                        message.SenderUserId == coordinatorSession.GetCurrentUser().Id) ||
-                    (before.HasValue && oldest >= before.Value))
-                    break;
-                before = oldest;
-            }
             if (_readTracker.Get(chat.Model.Id) is { } state)
                 chat.ApplyReadState(state);
-        }
         RefreshCategoryCounts();
     }
 
