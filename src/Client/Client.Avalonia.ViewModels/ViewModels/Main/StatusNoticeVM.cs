@@ -15,7 +15,7 @@ public sealed class StatusNoticeVM : ReactiveObject
     private readonly Func<string> _text;
 
     public StatusNoticeVM(StatusNoticeLevel level, StatusNoticePriority priority, string iconKey, Func<string> title,
-        Func<string> text, ICommand command, bool isShown = false)
+        Func<string> text, ICommand? command, bool isShown = false)
     {
         Level = level;
         Priority = priority;
@@ -58,7 +58,14 @@ public sealed class StatusNoticeVM : ReactiveObject
 
     public bool HasDetail => Detail != null;
 
-    public ICommand Command { get; }
+    /// <summary>What a click does; null for a notice that <see cref="OffersFullApp"/>.</summary>
+    public ICommand? Command { get; }
+
+    /// <summary>
+    /// A click opens a card over the notice with its title, its text and the button that downloads the full
+    /// application, as the browser version has it.
+    /// </summary>
+    public bool OffersFullApp { get; init; }
 
     public bool IsShown
     {

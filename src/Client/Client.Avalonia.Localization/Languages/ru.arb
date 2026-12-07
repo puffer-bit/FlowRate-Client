@@ -625,6 +625,8 @@
   "main.menu.disconnect": "_Отключиться",
   "main.menu.disconnect.plain": "Отключиться",
   "main.menu.updater": "О_бновления",
+  "main.menu.downloadApp": "_Скачать приложение",
+  "main.downloadApp": "Скачать приложение",
   "main.menu.updater.check": "Проверить обновления",
   "main.menu.updater.github": "Открыть репозиторий на GitHub",
   "main.menu.updater.restart": "Перезапустить и обновить",
