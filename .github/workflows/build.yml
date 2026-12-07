@@ -1,5 +1,5 @@
-# Builds the desktop client for Linux, Windows and macOS (Apple silicon) and the Android client, run by
-# hand from the Actions tab.
+# Builds the desktop client for Linux, Windows and macOS (Apple silicon), the Android client and the browser
+# client, run by hand from the Actions tab.
 #
 # The Android .apk is signed with the release key from the secrets of the android-release environment
 # (see the android job); NativeAOT does not apply to it.
@@ -9,6 +9,10 @@
 # runs on Windows only, as the macOS one comes from the official framework on macOS. The results
 # (dist/<version>/<platform>: installer, update packages, standalone archive) are uploaded as the artifacts of the run; nothing is published to a release here, release.yml
 # calls this workflow and publishes them.
+#
+# The browser client is the static site FlowRateClient-<version>-web.zip with its .sha256, always compiled
+# ahead of time to WebAssembly (the aot input is about the desktop NativeAOT); a server image takes it from
+# the release by its version and checks it by the SHA-256.
 #
 # The GStreamer runtimes come from .github/actions/gstreamer-runtime, cached: the Linux one takes 30-60
 # minutes in Docker. A change to the build scripts of a runtime (Client.GStreamer/Build/<os>) builds it again.
@@ -275,5 +279,37 @@ jobs:
         with:
           name: FlowRateClient-${{ needs.version.outputs.version }}-android
           path: dist/${{ needs.version.outputs.version }}/android
+          if-no-files-found: error
+          compression-level: 0
+
+  browser:
+    name: web
+    needs: version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          # 10.0.403 was announced before its files could be downloaded (HTTP 409); back to 10.0.x once they can
+          dotnet-version: 10.0.402
+
+      # Emscripten and the WebAssembly compiler of the runtime
+      - name: WebAssembly workload
+        run: dotnet workload install wasm-tools
+
+      - name: Publish
+        run: |
+          arguments=()
+          [[ "${{ inputs.dev }}" == true ]] && arguments+=(--dev --stamp "${{ needs.version.outputs.stamp }}")
+          src/Scripts/bash/publish-browser.sh ${arguments[@]+"${arguments[@]}"}
+          echo "web: \`$(cut -d' ' -f1 "dist/${{ needs.version.outputs.version }}/web/"*.sha256)\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FlowRateClient-${{ needs.version.outputs.version }}-web
+          path: dist/${{ needs.version.outputs.version }}/web
           if-no-files-found: error
           compression-level: 0
