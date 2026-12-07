@@ -825,6 +825,8 @@
   "main.menu.disconnect": "_Disconnect",
   "main.menu.disconnect.plain": "Disconnect",
   "main.menu.updater": "_Updater",
+  "main.menu.downloadApp": "Download _app",
+  "main.downloadApp": "Download the app",
   "main.menu.updater.check": "Check for updates",
   "main.menu.updater.github": "Open GitHub repository",
   "main.menu.updater.restart": "Restart and update",

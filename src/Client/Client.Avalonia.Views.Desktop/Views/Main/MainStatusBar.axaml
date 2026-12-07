@@ -124,6 +124,26 @@
         </Style>
     </UserControl.Styles>
 
+    <UserControl.Resources>
+        <!-- What a notice that offers the full application opens: its title, its text and the button that
+             downloads it. Opened by the code over the notice, or over the "…" button when it is in its menu -->
+        <Flyout x:Key="FullAppCard" Placement="TopEdgeAlignedLeft">
+            <StackPanel Spacing="8" MaxWidth="320" Margin="4" x:DataType="mainVm:StatusNoticeVM">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <Button Classes="primary" HorizontalAlignment="Left" Click="OnDownloadApp"
+                        AutomationProperties.Name="{l:Text main.downloadApp}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Image Width="16" Height="16" VerticalAlignment="Center"
+                               Source="{StaticResource DownloadIcon}"/>
+                        <TextBlock VerticalAlignment="Center" Text="{l:Text main.downloadApp}"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Flyout>
+    </UserControl.Resources>
+
     <Border Height="30"
             Classes.iconsOnly="{Binding !ShowStatusNoticeLabels}"
             Background="{DynamicResource BackgroundBrush}"
@@ -154,9 +174,11 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="mainVm:StatusNoticeVM">
+                                            <!-- One that offers the full application opens its card: MainStatusBar -->
                                             <menus:MenuItemButton Icon="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                                                                   Content="{Binding Title}"
                                                                   Command="{Binding Command}"
+                                                                  Click="OnOverflowedNoticeClick"
                                                                   ToolTip.Tip="{Binding Text}"
                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
                                         </DataTemplate>
