@@ -41,4 +41,18 @@ public class ChatReadStateRepositoryTests
         Assert.Equal([new ChatReadState(7, 40, 0, 0)], await repository.GetAsync("other", 1));
         Assert.Empty(await repository.GetAsync("other", 2));
     }
+
+    [Fact]
+    public async Task DeleteRemovesOnlyThePositionsOfThatAccount()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var repository = new ChatReadStateRepository(database.Database);
+        await repository.SetAsync("server", 1, new ChatReadState(7, 20, 0, 0));
+        await repository.SetAsync("server", 2, new ChatReadState(7, 30, 0, 0));
+
+        await repository.DeleteAsync("server", 1);
+
+        Assert.Empty(await repository.GetAsync("server", 1));
+        Assert.Equal([new ChatReadState(7, 30, 0, 0)], await repository.GetAsync("server", 2));
+    }
 }

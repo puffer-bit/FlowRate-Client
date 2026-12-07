@@ -1,6 +1,5 @@
 using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
-using Client.Core.Chat;
 using Client.Core.Push;
 
 namespace Client.Application.Push;
@@ -14,15 +13,13 @@ public sealed class PushReplies
     private readonly IPushKeysRepository _keys;
     private readonly ITrustedCertificatesRepository _certificates;
     private readonly IPushReplyTransport _transport;
-    private readonly IChatReadStateRepository _reads;
 
     public PushReplies(IPushKeysRepository keys, ITrustedCertificatesRepository certificates,
-        IPushReplyTransport transport, IChatReadStateRepository reads)
+        IPushReplyTransport transport)
     {
         _keys = keys;
         _certificates = certificates;
         _transport = transport;
-        _reads = reads;
     }
 
     public async Task<PushReplyResult> SendAsync(string coordinatorInstanceId, int chatId, string text,
@@ -58,7 +55,8 @@ public sealed class PushReplies
     }
 
     /// <summary>
-    /// The "Mark as read" button of a notification: the chat is read up to its newest message shown.
+    /// The "Mark as read" button of a notification: the chat is read up to its newest message shown. The
+    /// position goes to the server, which keeps the unread counts of every device of the user.
     /// </summary>
     public async Task<PushReplyResult> MarkReadAsync(string coordinatorInstanceId, int chatId, int messageId,
         CancellationToken cancellationToken = default)
@@ -66,11 +64,12 @@ public sealed class PushReplies
         if (messageId <= 0)
             return PushReplyResult.Rejected;
 
-        if (await _keys.GetByCoordinatorAsync(coordinatorInstanceId) is not { UserId: { } userId })
+        if (await _keys.GetReplyTargetAsync(coordinatorInstanceId) is not { } target)
             return PushReplyResult.NotRegistered;
 
-        cancellationToken.ThrowIfCancellationRequested();
-        await _reads.SetAsync(coordinatorInstanceId, userId, new ChatReadState(chatId, messageId, 0, 0));
-        return PushReplyResult.Sent;
+        var certificate = await _certificates.GetAsync(target.Address, target.Port);
+
+        return await _transport.MarkReadAsync(target, certificate?.Fingerprint, chatId, messageId,
+            cancellationToken);
     }
 }

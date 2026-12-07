@@ -1,3 +1,4 @@
+using Client.Application.Coordinator;
 using Client.Application.Ports.Repositories;
 using Client.Core.Chat;
 using Microsoft.Extensions.Logging;
@@ -6,58 +7,80 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Client.Application.Chat;
 
 /// <summary>
-/// Device-local read positions and unread counts, isolated by coordinator and account.
-/// History and live messages share deduplication. Events are raised outside the lock.
+/// The unread counts of the chats of the attached coordinator, as the server keeps them: the server counts,
+/// this only holds the last state it sent, from <see cref="ICoordinatorSession.RequestChatReadStates"/> on
+/// attaching and from <see cref="ICoordinatorSession.ChatReadStateChanged"/> after that. Deleted messages and
+/// edits that take a mention away lower the counts there, and every device of the user sees the same.
+/// <see cref="MarkRead"/> clears a chat at once, before the server confirms; telling the server is the job of
+/// <see cref="ChatReceipts.ReportRead"/>. A state from the server with a position behind the one marked here
+/// is older than the mark and is dropped: the answer to the mark brings the right counts.
+/// The positions this device once kept itself are handed to the server on the first attach and removed.
+/// Events are raised outside the lock, on any thread.
 /// </summary>
-public sealed class ChatReadTracker(IChatReadStateRepository? repository = null,
+public sealed class ChatReadTracker(IChatReadStateRepository? legacyRepository = null,
     ILogger<ChatReadTracker>? logger = null)
 {
     private readonly object _lock = new();
     private readonly Dictionary<int, ChatReadState> _states = new();
-    private readonly Dictionary<int, Dictionary<int, bool>> _seen = new();
     private readonly ILogger _logger = logger ?? NullLogger<ChatReadTracker>.Instance;
-    private string? _coordinatorId;
-    private int _currentUserId;
-    private int? _readingChatId;
+    private ICoordinatorSession? _session;
     private int _generation;
-    private Task _save = Task.CompletedTask;
 
     public event Action<ChatReadState>? StateChanged;
 
-    public async Task AttachAsync(string coordinatorInstanceId, int currentUserId)
+    public async Task AttachAsync(ICoordinatorSession session)
     {
         Detach();
         int generation;
-        Task pending;
         lock (_lock)
         {
+            _session = session;
             generation = _generation;
-            pending = _save;
         }
-        await pending.ConfigureAwait(false);
-        var states = repository == null ? [] : await repository.GetAsync(coordinatorInstanceId, currentUserId)
-            .ConfigureAwait(false);
+        session.ChatReadStateChanged += OnServerState;
+
+        // Before the first request of the states: the server starts a chat without a position at its last
+        // message, which would hide what this device still had unread
+        await HandOverLegacyAsync(session).ConfigureAwait(false);
+
+        var states = await session.RequestChatReadStates().ConfigureAwait(false);
+        if (!states.IsSuccess)
+        {
+            _logger.LogWarning("Loading the unread counts failed: {Result}", states.Error);
+            return;
+        }
+
+        List<ChatReadState> changed = [];
         lock (_lock)
         {
             if (generation != _generation)
                 return;
-            _coordinatorId = coordinatorInstanceId;
-            _currentUserId = currentUserId;
-            foreach (var state in states)
+            foreach (var state in states.Value)
+            {
+                // A live state may have come before the answer
+                if (_states.TryGetValue(state.ChatId, out var known)
+                    && known.LastReadMessageId > state.LastReadMessageId)
+                    continue;
                 _states[state.ChatId] = state;
+                changed.Add(state);
+            }
         }
+        foreach (var state in changed)
+            StateChanged?.Invoke(state);
     }
 
     public void Detach()
     {
+        ICoordinatorSession? session;
         lock (_lock)
         {
+            session = _session;
+            _session = null;
             _generation++;
-            _coordinatorId = null;
             _states.Clear();
-            _seen.Clear();
-            _readingChatId = null;
         }
+        if (session != null)
+            session.ChatReadStateChanged -= OnServerState;
     }
 
     public ChatReadState? Get(int chatId)
@@ -66,114 +89,66 @@ public sealed class ChatReadTracker(IChatReadStateRepository? repository = null,
             return _states.GetValueOrDefault(chatId);
     }
 
-    public void SetReading(int chatId, bool isReading)
-    {
-        lock (_lock)
-        {
-            if (isReading)
-                _readingChatId = chatId;
-            else if (_readingChatId == chatId)
-                _readingChatId = null;
-        }
-    }
-
-    public void OnMessageAdded(int chatId, ChatMessageModel message) => ApplyMessage(chatId, message, false);
-
-    // History must not be treated as visible just because the user is currently at the bottom.
-    public void OnHistoryMessage(int chatId, ChatMessageModel message) => ApplyMessage(chatId, message, true);
-
-    private void ApplyMessage(int chatId, ChatMessageModel message, bool history)
-    {
-        if (message.IsSystem)
-            return;
-        ChatReadState updated;
-        lock (_lock)
-        {
-            if (_coordinatorId == null)
-                return;
-            var state = _states.GetValueOrDefault(chatId) ?? new ChatReadState(chatId, 0, 0, 0);
-            if (message.Id <= state.LastReadMessageId)
-                return;
-            if (!_seen.TryGetValue(chatId, out var seen))
-                _seen[chatId] = seen = [];
-            if (!seen.TryAdd(message.Id, message.MentionsEveryone || message.MentionedUserIds.Contains(_currentUserId)))
-                return;
-
-            if (message.SenderUserId == _currentUserId || (!history && _readingChatId == chatId))
-            {
-                updated = Advance(state, message.Id);
-                Save(updated);
-            }
-            else
-                updated = state with
-                {
-                    UnreadCount = Math.Min(state.UnreadCount + 1, ChatReadState.MaxCount),
-                    MentionCount = message.MentionsEveryone || message.MentionedUserIds.Contains(_currentUserId)
-                        ? Math.Min(state.MentionCount + 1, ChatReadState.MaxCount) : state.MentionCount
-                };
-            _states[chatId] = updated;
-        }
-        StateChanged?.Invoke(updated);
-    }
-
+    /// <summary>
+    /// The chat is read up to <paramref name="messageId"/>, the newest message the user has: its counts go to
+    /// zero here at once. The server is told by <see cref="ChatReceipts.ReportRead"/>.
+    /// </summary>
     public void MarkRead(int chatId, int messageId)
     {
         ChatReadState updated;
         lock (_lock)
         {
-            if (_coordinatorId == null)
+            if (_session == null)
                 return;
             var state = _states.GetValueOrDefault(chatId) ?? new ChatReadState(chatId, 0, 0, 0);
-            if (messageId <= state.LastReadMessageId && state.UnreadCount == 0 && state.MentionCount == 0)
-                return;
-            updated = Advance(state, Math.Max(messageId, state.LastReadMessageId));
-            // A cached page can end before unread messages already tracked from live delivery.
-            // Repeating its read position must not feed StateChanged back into the UI indefinitely.
+            updated = state with
+            {
+                LastReadMessageId = Math.Max(messageId, state.LastReadMessageId), UnreadCount = 0, MentionCount = 0
+            };
+            // Repeating a read position must not feed StateChanged back into the UI indefinitely
             if (updated == state)
                 return;
             _states[chatId] = updated;
-            Save(updated);
         }
         StateChanged?.Invoke(updated);
     }
 
-    // Capture the account now: queued writes must survive detach and account switching.
-    private void Save(ChatReadState state)
+    private void OnServerState(ChatReadState state)
     {
-        if (repository != null && _coordinatorId is { } coordinatorId)
+        lock (_lock)
         {
-            // SQLite can perform disk I/O and wait for locks synchronously even through async APIs.
-            // Keep that work off the caller and outside the tracker lock, preserving write order.
-            var previous = _save;
-            var userId = _currentUserId;
-            _save = Task.Run(() => SaveAsync(previous, coordinatorId, userId, state));
+            if (_session == null)
+                return;
+            if (_states.TryGetValue(state.ChatId, out var known)
+                && (known.LastReadMessageId > state.LastReadMessageId || known == state))
+                return;
+            _states[state.ChatId] = state;
         }
+        StateChanged?.Invoke(state);
     }
 
-    private async Task SaveAsync(Task previous, string coordinatorId, int userId, ChatReadState state)
+    private async Task HandOverLegacyAsync(ICoordinatorSession session)
     {
-        await previous.ConfigureAwait(false);
+        if (legacyRepository == null)
+            return;
+        var user = session.GetCurrentUser();
         try
         {
-            await repository!.SetAsync(coordinatorId, userId, state).ConfigureAwait(false);
+            var positions = await legacyRepository.GetAsync(user.CoordinatorInstanceId, user.Id)
+                .ConfigureAwait(false);
+            foreach (var position in positions.Where(position => position.LastReadMessageId > 0))
+            {
+                var result = await session.MarkChatRead(position.ChatId, position.LastReadMessageId)
+                    .ConfigureAwait(false);
+                // Not connected any more: tried again on the next attach
+                if (!result.IsSuccess && result.Error == Shared.Enums.ErrorCode.NotConnected)
+                    return;
+            }
+            await legacyRepository.DeleteAsync(user.CoordinatorInstanceId, user.Id).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Failed to save the local read position for chat {ChatId}", state.ChatId);
+            _logger.LogWarning(exception, "Handing the local read positions over to the server failed");
         }
-    }
-
-    private ChatReadState Advance(ChatReadState state, int position)
-    {
-        if (!_seen.TryGetValue(state.ChatId, out var seen))
-            return state with { LastReadMessageId = position, UnreadCount = 0, MentionCount = 0 };
-        foreach (var id in seen.Keys.Where(id => id <= position).ToArray())
-            seen.Remove(id);
-        return state with
-        {
-            LastReadMessageId = position,
-            UnreadCount = Math.Min(seen.Count, ChatReadState.MaxCount),
-            MentionCount = Math.Min(seen.Values.Count(mentioned => mentioned), ChatReadState.MaxCount)
-        };
     }
 }
