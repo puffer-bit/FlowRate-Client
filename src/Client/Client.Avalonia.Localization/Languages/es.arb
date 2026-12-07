@@ -1632,6 +1632,7 @@
   "settings.appearance.statusNotices.iconAndLabel": "Icono y texto",
   "settings.appearance.statusNotices.iconOnly": "Solo icono",
   "main.notices.more": "Más avisos",
+  "main.winterBuild": "Modo invierno",
   "main.streamDetached.one": "Transmisión separada",
   "main.streamDetached.many": "Transmisiones separadas: {count}",
   "main.streamDetached.window": "{name} — en una ventana propia",
