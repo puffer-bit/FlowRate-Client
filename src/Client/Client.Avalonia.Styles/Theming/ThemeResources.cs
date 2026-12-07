@@ -238,6 +238,15 @@ public sealed class ThemeResources : ResourceDictionary
             "0 8 24 0 #24000000, 0 2 6 0 #14000000"));
         this["DialogShadow"] = BoxShadows.Parse("0 8 24 0 #66000000");
         this["FloatingButtonShadow"] = BoxShadows.Parse("0 2 10 0 #40000000");
+        // The frame of the settings while the experimental features are on: orange, between the warning and the
+        // error colors of the theme, so it follows the theme and still reads as a caution
+        var experimental = ToColor(Get(ThemeTokens.Warning).Mix(Get(ThemeTokens.Error), 0.4));
+        Brush("ExperimentalFrameBrush", experimental);
+        this["ExperimentalGlowShadow"] = new BoxShadows(new BoxShadow
+        {
+            Blur = 14,
+            Color = Color.FromArgb(Pick<byte>(0x4D, 0x33), experimental.R, experimental.G, experimental.B),
+        });
         // Of a window that draws its own frame; has to fit into the shadow width of its decorations
         this["WindowShadow"] = BoxShadows.Parse("0 6 24 0 #8C000000");
 
