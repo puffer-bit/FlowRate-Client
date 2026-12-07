@@ -30,6 +30,7 @@ public static class SoundFiles
         SoundEvent.Afk => "afk",
         SoundEvent.PushToTalkStart => "push_to_talk_start",
         SoundEvent.PushToTalkStop => "push_to_talk_stop",
+        SoundEvent.Warning => "warning",
         _ => throw new ArgumentOutOfRangeException(nameof(soundEvent), soundEvent, null),
     };
 

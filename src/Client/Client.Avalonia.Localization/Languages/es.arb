@@ -1385,6 +1385,7 @@
   "settings.audio.sound.screen_share_start": "Pantalla compartida iniciada",
   "settings.audio.sound.screen_share_stop": "Pantalla compartida detenida",
   "settings.audio.sound.error": "Error",
+  "settings.audio.sound.warning": "Advertencia",
   "settings.audio.sound.call_incoming": "Llamada entrante",
   "settings.audio.sound.mention": "Te han mencionado",
   "settings.audio.sound.user_kicked": "Usuario expulsado",

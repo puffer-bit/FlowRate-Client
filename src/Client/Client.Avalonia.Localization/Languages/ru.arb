@@ -1246,6 +1246,7 @@
   "settings.audio.sound.screen_share_start": "Демонстрация экрана начата",
   "settings.audio.sound.screen_share_stop": "Демонстрация экрана остановлена",
   "settings.audio.sound.error": "Ошибка",
+  "settings.audio.sound.warning": "Предупреждение",
   "settings.audio.sound.call_incoming": "Входящий звонок",
   "settings.audio.sound.mention": "Вас упомянули",
   "settings.audio.sound.user_kicked": "Пользователь исключён",

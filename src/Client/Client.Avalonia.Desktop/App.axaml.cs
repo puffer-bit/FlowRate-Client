@@ -146,13 +146,19 @@ public partial class App : global::Avalonia.Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    // An error in the corner of the window is heard as well as seen, unless the notifications are silenced
+    // An error or a warning in the corner of the window is heard as well as seen, unless the notifications are silenced
     private static void PlayErrorNotifications(INotificationService notifications, ISoundService sounds)
     {
         ((INotifyCollectionChanged)notifications.Notifications).CollectionChanged += (_, e) =>
         {
-            if (!notifications.IsSoundMuted && e.NewItems?.OfType<ToastVM>().Any(toast => toast.IsError) == true)
+            if (notifications.IsSoundMuted || e.NewItems is null)
+                return;
+
+            var toasts = e.NewItems.OfType<ToastVM>().ToList();
+            if (toasts.Any(toast => toast.IsError))
                 sounds.Play(SoundEvent.Error);
+            else if (toasts.Any(toast => toast.IsWarning))
+                sounds.Play(SoundEvent.Warning);
         };
     }
 
