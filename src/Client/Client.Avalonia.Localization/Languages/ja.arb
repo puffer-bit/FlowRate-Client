@@ -617,6 +617,8 @@
   "main.menu.disconnect": "切断(_D)",
   "main.menu.disconnect.plain": "切断",
   "main.menu.updater": "アップデート(_U)",
+  "main.menu.downloadApp": "アプリをダウンロード(_A)",
+  "main.downloadApp": "アプリをダウンロード",
   "main.menu.updater.check": "アップデートを確認",
   "main.menu.updater.github": "GitHub リポジトリを開く",
   "main.createSession": "セッションを作成",

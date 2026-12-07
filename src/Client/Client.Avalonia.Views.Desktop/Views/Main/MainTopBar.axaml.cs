@@ -19,4 +19,6 @@ internal partial class MainTopBar : UserControl
     {
         _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(AppInformation.RepositoryUrl));
     }
+
+    private void OnDownloadApp(object? sender, RoutedEventArgs e) => DownloadAppLink.Open(this);
 }
