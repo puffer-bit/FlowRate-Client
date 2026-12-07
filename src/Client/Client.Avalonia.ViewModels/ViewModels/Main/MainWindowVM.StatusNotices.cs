@@ -60,8 +60,10 @@ public partial class MainWindowVM
             "SoftwareRenderingNoticeIcon", () => Strings.Get("settings.mode.software.title"),
             () => SoftwareRenderingText, ExplainSoftwareRenderingCommand, IsSoftwareRendering);
         BrowserModeNotice = new StatusNoticeVM(StatusNoticeLevel.Info, StatusNoticePriority.Info, "BrowserIcon",
-            () => Strings.Get("settings.mode.browser.title"), () => BrowserModeText, ExplainBrowserModeCommand,
-            IsBrowserMode);
+            () => Strings.Get("settings.mode.browser.title"), () => BrowserModeText, null, IsBrowserMode)
+        {
+            OffersFullApp = true
+        };
         // Only says so: no hover and nothing to click
         WinterNotice = new StatusNoticeVM(StatusNoticeLevel.Info, StatusNoticePriority.Info, "WinterNoticeIcon",
             () => Strings.Get("main.winterBuild"), () => "", null, IsWinterBuild);

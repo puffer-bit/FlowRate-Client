@@ -31,7 +31,6 @@ public partial class MainWindowVM
         : "settings.mode.software.saved");
 
     public ReactiveCommand<RxVoid, RxVoid> ExplainSafeModeCommand { get; private set; } = null!;
-    public ReactiveCommand<RxVoid, RxVoid> ExplainBrowserModeCommand { get; private set; } = null!;
     public ReactiveCommand<RxVoid, RxVoid> ExplainMediaDisabledCommand { get; private set; } = null!;
     public ReactiveCommand<RxVoid, RxVoid> ExplainSoftwareRenderingCommand { get; private set; } = null!;
 
@@ -39,14 +38,12 @@ public partial class MainWindowVM
     {
         ExplainSafeModeCommand = ReactiveCommand.CreateFromTask(() =>
             ExplainLaunchModeAsync("settings.mode.safe.title", SafeModeText));
-        ExplainBrowserModeCommand = ReactiveCommand.CreateFromTask(() =>
-            ExplainLaunchModeAsync("settings.mode.browser.title", BrowserModeText, Icon.Info));
         ExplainMediaDisabledCommand = ReactiveCommand.CreateFromTask(() =>
             ExplainLaunchModeAsync("media.disabled.title", MediaDisabledText));
         ExplainSoftwareRenderingCommand = ReactiveCommand.CreateFromTask(() =>
             ExplainLaunchModeAsync("settings.mode.software.title", SoftwareRenderingText));
     }
 
-    private async Task ExplainLaunchModeAsync(string titleKey, string text, Icon icon = Icon.Warning) =>
-        await ShowMessageBox.Handle(new MessageBoxVM(icon, Buttons.Ok, text, Strings.Get(titleKey)));
+    private async Task ExplainLaunchModeAsync(string titleKey, string text) =>
+        await ShowMessageBox.Handle(new MessageBoxVM(Icon.Warning, Buttons.Ok, text, Strings.Get(titleKey)));
 }

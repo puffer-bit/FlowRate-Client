@@ -177,11 +177,17 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         _sounds = services.Sounds;
         _notifications = services.Notifications;
 
-        // An error of the session is heard as well as seen, wherever it is reported from
+        // An error or a warning of the session is heard as well as seen, wherever it is reported from
         NotificationsListViewModel.CollectionChanged += (_, e) =>
         {
-            if (e.NewItems?.OfType<NotificationPopUpVM>().Any(item => item.Type == NotificationPopUpVM.PopUpType.Error) == true)
+            if (e.NewItems is null)
+                return;
+
+            var popUps = e.NewItems.OfType<NotificationPopUpVM>().ToList();
+            if (popUps.Any(item => item.Type == NotificationPopUpVM.PopUpType.Error))
                 _sounds.Play(SoundEvent.Error);
+            else if (popUps.Any(item => item.Type == NotificationPopUpVM.PopUpType.Warning))
+                _sounds.Play(SoundEvent.Warning);
         };
         _voiceActivity = services.VoiceActivity;
         _screenWatch = services.ScreenWatch;

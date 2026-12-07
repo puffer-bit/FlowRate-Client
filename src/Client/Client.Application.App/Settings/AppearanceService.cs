@@ -23,7 +23,13 @@ public sealed class AppearanceService : IAppearanceService
         _loading = new Lazy<Task<AppearanceSettings>>(LoadAsync);
     }
 
-    public Task<AppearanceSettings> GetAsync() => _loading.Value;
+    // The loading task keeps what was read at the start; the changes made since then are in Current
+    public async Task<AppearanceSettings> GetAsync()
+    {
+        await _loading.Value;
+        lock (_lock)
+            return Current;
+    }
 
     private async Task<AppearanceSettings> LoadAsync()
     {

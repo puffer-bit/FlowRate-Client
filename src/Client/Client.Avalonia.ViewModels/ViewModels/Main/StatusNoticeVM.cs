@@ -59,10 +59,19 @@ public sealed class StatusNoticeVM : ReactiveObject
 
     public bool HasDetail => Detail != null;
 
-    /// <summary>What a click does; null for a passive notice, which has no hover and no click.</summary>
+    /// <summary>
+    /// What a click does; null for a notice that <see cref="OffersFullApp"/>, and for a passive one, which has no
+    /// hover and no click.
+    /// </summary>
     public ICommand? Command { get; }
 
-    public bool IsPassive => Command == null;
+    /// <summary>
+    /// A click opens a card over the notice with its title, its text and the button that downloads the full
+    /// application, as the browser version has it.
+    /// </summary>
+    public bool OffersFullApp { get; init; }
+
+    public bool IsPassive => Command == null && !OffersFullApp;
 
     /// <summary>The tooltip in the menu of the "…" button: the text, none for a passive notice.</summary>
     public string? Tip => IsPassive ? null : Text;

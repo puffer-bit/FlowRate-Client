@@ -611,6 +611,23 @@
   "settings.storage.messagesPerChat.description": "Older ones are loaded from the server when you scroll up.",
   "settings.storage.clearMessages.title": "Kept messages",
   "settings.storage.clearMessages.question": "Remove the messages kept on this device? They will be loaded from the server again when you open a chat.",
+  "settings.storage.section.browser": "Browser",
+  "settings.storage.browserSpace.title": "Space in this browser",
+  "settings.storage.browserSpace.description": "Messages, files and settings of the app are kept in this browser.",
+  "settings.storage.browserUsage": "{used} of {total}",
+  "@settings.storage.browserUsage": {
+    "placeholders": {
+      "used": {},
+      "total": {}
+    }
+  },
+  "settings.storage.browserUsage.notPersistent": "{used} of {total}; the browser may clear it when space runs low",
+  "@settings.storage.browserUsage.notPersistent": {
+    "placeholders": {
+      "used": {},
+      "total": {}
+    }
+  },
   "settings.storage.section.media": "Images and files",
   "settings.storage.mediaLimit.title": "Space for images and files",
   "settings.storage.mediaLimit.description": "When it runs out, cached images and files not opened the longest are removed.",
@@ -825,6 +842,8 @@
   "main.menu.disconnect": "_Disconnect",
   "main.menu.disconnect.plain": "Disconnect",
   "main.menu.updater": "_Updater",
+  "main.menu.downloadApp": "Download _app",
+  "main.downloadApp": "Download the app",
   "main.menu.updater.check": "Check for updates",
   "main.menu.updater.github": "Open GitHub repository",
   "main.menu.updater.restart": "Restart and update",
@@ -1696,6 +1715,7 @@
   "settings.audio.sound.screen_share_start": "Screen share started",
   "settings.audio.sound.screen_share_stop": "Screen share stopped",
   "settings.audio.sound.error": "Error",
+  "settings.audio.sound.warning": "Warning",
   "settings.audio.sound.call_incoming": "Incoming call",
   "settings.audio.sound.mention": "You were mentioned",
   "settings.audio.sound.user_kicked": "User kicked",

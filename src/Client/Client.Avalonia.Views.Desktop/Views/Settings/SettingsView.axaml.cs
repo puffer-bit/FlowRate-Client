@@ -11,6 +11,7 @@ using ReactiveUI.Primitives;
 using Client.Views.Dialogs;
 using Client.Views.Common;
 using Client.ViewModels.Settings;
+using Client.Services;
 
 namespace Client.Views.Settings;
 
@@ -61,9 +62,26 @@ internal partial class SettingsView : ViewControl<SettingsWindowVM>
         }, DispatcherPriority.Background);
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        ExperimentalFeatures.Changed += OnExperimentalChanged;
+        ShowExperimentalFrame();
+    }
+
+    private void OnExperimentalChanged() => Dispatcher.UIThread.Post(ShowExperimentalFrame);
+
+    // While the experimental features are on, the dialog of the settings is framed in orange; the overlay
+    // fades the frame in and out
+    private void ShowExperimentalFrame() =>
+        this.FindAncestorOfType<DialogOverlay>()?.Classes.Set("experimental", ExperimentalFeatures.IsEnabled);
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+
+        ExperimentalFeatures.Changed -= OnExperimentalChanged;
         
         // The dialog is gone, however it was closed: stop the microphone test and device watching
         ViewModel?.Dispose();

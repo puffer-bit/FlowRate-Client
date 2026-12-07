@@ -69,7 +69,7 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
         {
             this.RaiseAndSetIfChanged(ref field, value);
             if (!value)
-                UnreadBelowCount = 0;
+                ClearUnreadBelow();
             UpdateReading();
         }
     }
@@ -102,6 +102,27 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
     }
 
     public bool HasUnreadBelow => UnreadBelowCount > 0;
+
+    // The messages counted in UnreadBelowCount: a deleted one leaves the count
+    private readonly HashSet<int> _unreadBelow = [];
+
+    private void AddUnreadBelow(int messageId)
+    {
+        if (_unreadBelow.Add(messageId))
+            UnreadBelowCount = _unreadBelow.Count;
+    }
+
+    private void RemoveUnreadBelow(int messageId)
+    {
+        if (_unreadBelow.Remove(messageId))
+            UnreadBelowCount = _unreadBelow.Count;
+    }
+
+    private void ClearUnreadBelow()
+    {
+        _unreadBelow.Clear();
+        UnreadBelowCount = 0;
+    }
 
     public ChatStatusBarVM StatusBar { get; }
 
@@ -598,8 +619,8 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
     }
 
     /// <summary>
-    /// Tells the tracker whether the user reads the chat now, and when so, that everything
-    /// loaded is read, provided the window reaches the live end.
+    /// When the user reads the chat now, everything loaded is read, provided the window reaches the live end:
+    /// the counts go to zero here at once and the position goes to the server, which counts for every device.
     /// </summary>
     private void UpdateReading()
     {
@@ -608,12 +629,10 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
             return;
 
         bool isReading = IsOnScreen && !IsScrolledUp && !IsInitialLoading && !HasNewerMessages;
-        _readTracker.SetReading(Id, isReading);
         if (isReading && _messageVms.Count > 0)
         {
             _readTracker.MarkRead(Id, _newestMessageId);
-            if (_hasReceipts)
-                _receipts!.ReportRead(Id, _newestMessageId);
+            _receipts?.ReportRead(Id, _newestMessageId);
         }
     }
 
@@ -838,7 +857,6 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
         DisposeReaders(_messageVms.Values);
         foreach (var outgoing in _outgoingVms.Values)
             outgoing.DetachOutgoing();
-        _readTracker.SetReading(Id, false);
 
         Composer.Dispose();
         ImageViewer = null;
