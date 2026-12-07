@@ -13,6 +13,7 @@ public static class IncomingLinks
     private static readonly object Gate = new();
     private static FlowRateLink? _pending;
     private static Action<FlowRateLink>? _received;
+    private static ConnectLink? _siteServer;
 
     /// <summary>
     /// Raised for a link that comes once a handler is there; a link posted before waits in <see cref="TakePending"/>.
@@ -58,6 +59,30 @@ public static class IncomingLinks
         {
             var link = _pending;
             _pending = null;
+            return link;
+        }
+    }
+
+    /// <summary>
+    /// The server the browser client was served by, which the start offers in the connect form while no server is
+    /// saved: opening the page of a server is enough to connect to it. Anything but a connect link is ignored.
+    /// </summary>
+    public static void PostSiteServer(string? text)
+    {
+        if (FlowRateLinks.Parse(text) is not ConnectLink link)
+            return;
+
+        lock (Gate)
+            _siteServer = link;
+    }
+
+    /// <summary>The server of <see cref="PostSiteServer"/>, taken off so it is offered once.</summary>
+    public static ConnectLink? TakeSiteServer()
+    {
+        lock (Gate)
+        {
+            var link = _siteServer;
+            _siteServer = null;
             return link;
         }
     }

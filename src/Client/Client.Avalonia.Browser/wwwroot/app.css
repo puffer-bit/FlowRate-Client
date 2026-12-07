@@ -17,3 +17,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1f22; }
 }
 .blocked-screen button:hover { background: #4752c4; }
 .blocked-screen button:disabled { opacity: 0.6; cursor: default; }
+
+/* The offer to reload into the newer client of the site, see site.js */
+.update-bar {
+    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 20;
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 12px 10px 16px; border-radius: 8px;
+    background: #2b2d31; color: #dbdee1; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    font-family: system-ui, sans-serif; font-size: 14px;
+}
+.update-bar button {
+    padding: 6px 14px; border: 0; border-radius: 4px;
+    background: #5865f2; color: white; font-size: 14px; cursor: pointer;
+}
+.update-bar button:hover { background: #4752c4; }
+.update-bar button:disabled { opacity: 0.6; cursor: default; }
