@@ -24,7 +24,7 @@ namespace Client.Browser;
 
 public partial class App : global::Avalonia.Application
 {
-    // The file system of the page lives in memory: the database and the cache are gone on reload
+    // Mounted over IndexedDB by wwwroot/storage.js before the application starts: kept between reloads
     private const string DataDirectory = "/flowrate";
 
     public override void Initialize()
