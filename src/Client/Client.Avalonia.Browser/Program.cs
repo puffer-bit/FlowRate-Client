@@ -32,7 +32,29 @@ internal sealed class Program
         await Platform.Audio.BrowserAudio.LoadAsync();
         await Platform.Media.BrowserMediaPeer.LoadModuleAsync();
 
+        TakeLinks(args);
+
         await BuildAvaloniaApp().StartBrowserAppAsync("out");
+    }
+
+    /// <summary>
+    /// The links main.js found on the site: --link, the one after the # of the address, opened as a link the system
+    /// hands over; --server-link, the server the site belongs to, offered when no server is saved.
+    /// </summary>
+    private static void TakeLinks(string[] args)
+    {
+        for (var i = 0; i + 1 < args.Length; i += 2)
+        {
+            switch (args[i])
+            {
+                case "--link":
+                    Client.Services.IncomingLinks.Post(args[i + 1]);
+                    break;
+                case "--server-link":
+                    Client.Services.IncomingLinks.PostSiteServer(args[i + 1]);
+                    break;
+            }
+        }
     }
 
     public static AppBuilder BuildAvaloniaApp()
