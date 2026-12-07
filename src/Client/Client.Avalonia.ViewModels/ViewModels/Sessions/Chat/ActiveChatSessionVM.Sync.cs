@@ -88,7 +88,7 @@ public partial class ActiveChatSessionVM
             _messageChanges[message.Id] = message;
             if (HasNewerMessages)
             {
-                UnreadBelowCount++;
+                if (!message.IsMine && !message.IsSystem) AddUnreadBelow(message.Id);
                 if (message.IsMine) _ = GoToLatestAsync();
                 return;
             }
@@ -99,7 +99,9 @@ public partial class ActiveChatSessionVM
             if (message.IsMine)
                 ScrollToEnd();
             else if (IsScrolledUp)
-                UnreadBelowCount++;
+                AddUnreadBelow(message.Id);
+            // Read at once when the user is at the live end: the count the server sends next is older then
+            UpdateReading();
         });
     }
 
@@ -129,6 +131,7 @@ public partial class ActiveChatSessionVM
             _deletedMessages[messageId] = revision;
             RemovePinnedMessage(messageId);
             RemoveMessage(messageId);
+            RemoveUnreadBelow(messageId);
         });
     }
 

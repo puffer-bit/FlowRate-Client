@@ -174,6 +174,18 @@ public class ThemeTests
         Assert.Equal(2, repository.Writes);
     }
 
+    [Fact]
+    public async Task ReadingAfterAChangeGivesTheChangedSettings()
+    {
+        var service = new AppearanceService(new MemoryRepository());
+        await service.GetAsync();
+
+        await service.UpdateAsync(settings => settings with { IsExperimentalEnabled = true });
+
+        // A settings page opened again reads them anew: not what was loaded at the start
+        Assert.True((await service.GetAsync()).IsExperimentalEnabled);
+    }
+
     private sealed class MemoryRepository : IAppearanceSettingsRepository
     {
         public AppearanceSettings? Saved { get; private set; }

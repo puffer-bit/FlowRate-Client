@@ -26,4 +26,12 @@ internal sealed class ChatReadStateRepository(SqliteDatabase database) : IChatRe
                 LastReadMessageId = MAX(LastReadMessageId, excluded.LastReadMessageId)
             """, new { coordinatorInstanceId, userId, state.ChatId, state.LastReadMessageId });
     }
+
+    public async Task DeleteAsync(string coordinatorInstanceId, int userId)
+    {
+        await using var connection = await database.OpenAsync();
+        await connection.ExecuteAsync("""
+            DELETE FROM LocalChatReads WHERE CoordinatorInstanceId = @coordinatorInstanceId AND UserId = @userId
+            """, new { coordinatorInstanceId, userId });
+    }
 }

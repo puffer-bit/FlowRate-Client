@@ -114,6 +114,15 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
+
+            <!-- The browser version updates with its page: in the place of the updater, the full application -->
+            <Button Classes="topBar" IsVisible="{x:Static core:ApplicationRuntime.IsBrowser}"
+                    Click="OnDownloadApp">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Image Source="{StaticResource DownloadIcon}"/>
+                    <AccessText Text="{l:Text main.menu.downloadApp}"/>
+                </StackPanel>
+            </Button>
         </StackPanel>
 
         <Panel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
