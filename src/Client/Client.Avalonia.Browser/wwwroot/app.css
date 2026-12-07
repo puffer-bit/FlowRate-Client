@@ -1,2 +1,19 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1f22; }
 #out { height: 100vh; width: 100vw; }
+
+/* The screen of a tab that does not own the data, see storage.js */
+.blocked-screen {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: 24px; text-align: center;
+    background: #1e1f22; color: #dbdee1;
+    font-family: system-ui, sans-serif;
+}
+.blocked-screen h1 { margin: 0; font-size: 20px; font-weight: 600; }
+.blocked-screen p { margin: 0; font-size: 14px; color: #b5bac1; }
+.blocked-screen button {
+    margin-top: 8px; padding: 8px 18px; border: 0; border-radius: 4px;
+    background: #5865f2; color: white; font-size: 14px; cursor: pointer;
+}
+.blocked-screen button:hover { background: #4752c4; }
+.blocked-screen button:disabled { opacity: 0.6; cursor: default; }
