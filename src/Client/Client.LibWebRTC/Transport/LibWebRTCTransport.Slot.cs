@@ -17,9 +17,10 @@ public sealed partial class LibWebRTCTransport
 
         /// <summary>
         /// The mid of the section: the index of its m-line where the SFU offered it, the one of our own
-        /// offer for a section we added. Never changes.
+        /// offer for a section we added. Changes only while the peer has yet to hear of the section, when our offer
+        /// gave its mid to a section of its own.
         /// </summary>
-        public required string Mid { get; init; }
+        public required string Mid { get; set; }
 
         /// <summary>The kind of the m-line, audio or video.</summary>
         public string Kind { get; init; } = AudioKind;
