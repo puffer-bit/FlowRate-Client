@@ -647,6 +647,10 @@ public partial class MainWindowVM : ReactiveObject
 
         // A link the application was opened with to connect somewhere takes the place of the saved server
         var startupLink = ListenForLinks();
+        // The server whose page the browser client came from fills the connect form, while none is saved yet
+        if (startupLink == null && IncomingLinks.TakeSiteServer() is { } siteServer
+            && !(await _accounting.GetAllSavedCoordinatorsAsync()).Any())
+            startupLink = siteServer;
 
         Task connecting = Task.CompletedTask;
         var skipped = CancellationToken.None;
