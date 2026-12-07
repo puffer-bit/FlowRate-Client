@@ -23,6 +23,10 @@ internal sealed class Program
         Client.Application.Security.EcdsaKeys.Factory = () => new Platform.BouncyCastleECDsa();
         Client.Application.Security.AesGcmCiphers.Factory = (key, tagLength) => new Platform.BouncyCastleAesGcm(key, tagLength);
 
+        // The data folder main.js mounted over IndexedDB and the keyring of the page, see Platform/Storage
+        await Platform.Storage.BrowserStorage.LoadAsync();
+        await Platform.Storage.BrowserSecureStorage.LoadAsync();
+
         // The audio of the page, then the peer connection of the voice that takes it, see Platform/Audio and
         // Platform/Media
         await Platform.Audio.BrowserAudio.LoadAsync();

@@ -13,10 +13,13 @@ public class StorageService : IStorageService
     private readonly IChatCacheRepository _chatCache;
     private readonly IChatCacheStore _chatCaches;
     private readonly IMediaCache _mediaCache;
+    private readonly IStorageQuota? _quota;
 
+    /// <param name="quota">The room of the platform for all the data; only a platform that sets one has it.</param>
     public StorageService(IStorageSettingsRepository settings, IChatCacheRepository chatCache,
-        IChatCacheStore chatCaches, IMediaCache mediaCache)
+        IChatCacheStore chatCaches, IMediaCache mediaCache, IStorageQuota? quota = null)
     {
+        _quota = quota;
         _settings = settings;
         _chatCache = chatCache;
         _chatCaches = chatCaches;
@@ -40,7 +43,8 @@ public class StorageService : IStorageService
     public async Task<StorageUsage> GetUsageAsync()
     {
         var (messages, bytes) = await _chatCache.GetUsageAsync();
-        return new StorageUsage(messages, bytes, await _mediaCache.GetSizeAsync());
+        var quota = _quota != null ? await _quota.GetAsync() : null;
+        return new StorageUsage(messages, bytes, await _mediaCache.GetSizeAsync(), quota);
     }
 
     public Task ClearChatCacheAsync() => _chatCache.RemoveAllAsync();
@@ -51,6 +55,8 @@ public class StorageService : IStorageService
     {
         _chatCaches.IsEnabled = settings.IsChatCacheEnabled;
         _chatCache.MaxMessages = settings.ChatCacheMessagesPerChat;
-        _mediaCache.SizeLimit = settings.MediaCacheLimitMegabytes * Megabyte;
+        // Not above the largest choice of this platform, as the browser has less room than a device
+        _mediaCache.SizeLimit = Math.Min(settings.MediaCacheLimitMegabytes, StorageSettings.MediaCacheLimitChoices[^1])
+            * Megabyte;
     }
 }
