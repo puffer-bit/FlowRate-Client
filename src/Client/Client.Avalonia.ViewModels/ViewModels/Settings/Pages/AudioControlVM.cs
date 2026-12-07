@@ -40,7 +40,7 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         SoundEvent.PushToTalkStart, SoundEvent.PushToTalkStop,
         // Screen sharing and other status changes.
         SoundEvent.ScreenShareStart, SoundEvent.ScreenShareStop,
-        SoundEvent.Afk, SoundEvent.Error
+        SoundEvent.Afk, SoundEvent.Warning, SoundEvent.Error
     ];
 
     public string Name => SettingText.TabName("audio");

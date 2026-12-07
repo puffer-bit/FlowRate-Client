@@ -1695,6 +1695,7 @@
   "settings.audio.sound.screen_share_start": "Screen share started",
   "settings.audio.sound.screen_share_stop": "Screen share stopped",
   "settings.audio.sound.error": "Error",
+  "settings.audio.sound.warning": "Warning",
   "settings.audio.sound.call_incoming": "Incoming call",
   "settings.audio.sound.mention": "You were mentioned",
   "settings.audio.sound.user_kicked": "User kicked",
