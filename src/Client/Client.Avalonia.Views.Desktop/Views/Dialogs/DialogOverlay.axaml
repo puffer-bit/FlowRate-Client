@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:common="clr-namespace:Client.Views.Common"
+             xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -11,6 +12,35 @@
              anim:Presence.Appear="Fade"
              anim:Presence.Leave="Fade"
              anim:Presence.Duration="Short">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource DialogBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="{anim:Motion ExtraLong}" Easing="{anim:Ease Standard}"/>
+                    <ThicknessTransition Property="BorderThickness" Duration="{anim:Motion ExtraLong}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#ExperimentalGlow">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion ExtraLong}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <!-- Set by the settings while the experimental features are on: the frame of an own stream, in orange -->
+        <Style Selector="dialogs|DialogOverlay.experimental Border#Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource ExperimentalFrameBrush}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="dialogs|DialogOverlay.experimental Border#ExperimentalGlow">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+    </UserControl.Styles>
 
     <Grid RowDefinitions="Auto, *, Auto">
     <!-- The backdrop covers the title bar of the window too, so the dialog brings its own: the strip
@@ -32,6 +62,14 @@
            anim:Presence.Leave="Shrink"
            anim:Presence.Duration="Short">
 
+        <!-- The orange glow of the settings while the experimental features are on; hidden behind the card,
+             only its shadow shows. It fades in and out together with the color of the outline -->
+        <Border x:Name="ExperimentalGlow"
+                Background="{DynamicResource BackgroundBrush}"
+                CornerRadius="{StaticResource SurfaceCornerRadius}"
+                BoxShadow="{DynamicResource ExperimentalGlowShadow}"
+                IsHitTestVisible="False"/>
+
         <Border Background="{DynamicResource BackgroundBrush}"
                 CornerRadius="{StaticResource SurfaceCornerRadius}"
                 Padding="1"
@@ -42,8 +80,6 @@
 
         <!-- Drawn above the content: the square corners of the content would otherwise cover the rounded outline -->
         <Border x:Name="Outline"
-                BorderBrush="{DynamicResource DialogBorderBrush}"
-                BorderThickness="1"
                 CornerRadius="{StaticResource SurfaceCornerRadius}"
                 IsHitTestVisible="False"/>
     </Panel>
