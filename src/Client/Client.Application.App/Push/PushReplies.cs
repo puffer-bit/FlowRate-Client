@@ -1,5 +1,6 @@
 using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
+using Client.Core.Chat;
 using Client.Core.Push;
 
 namespace Client.Application.Push;
