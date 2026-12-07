@@ -617,6 +617,8 @@
   "main.menu.disconnect": "断开连接(_D)",
   "main.menu.disconnect.plain": "断开连接",
   "main.menu.updater": "更新(_U)",
+  "main.menu.downloadApp": "下载应用(_A)",
+  "main.downloadApp": "下载应用",
   "main.menu.updater.check": "检查更新",
   "main.menu.updater.github": "打开 GitHub 仓库",
   "main.createSession": "创建会话",

@@ -617,6 +617,8 @@
   "main.menu.disconnect": "_Desconectar",
   "main.menu.disconnect.plain": "Desconectar",
   "main.menu.updater": "_Actualizaciones",
+  "main.menu.downloadApp": "Descargar la _app",
+  "main.downloadApp": "Descargar la app",
   "main.menu.updater.check": "Buscar actualizaciones",
   "main.menu.updater.github": "Abrir el repositorio de GitHub",
   "main.createSession": "Crear sesión",
