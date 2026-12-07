@@ -63,4 +63,7 @@
         <ProjectReference Include="..\Client.Tools\Client.Tools.csproj" />
     </ItemGroup>
 
+    <!-- The number of the build and its commit after the version, as in the desktop and Android apps -->
+    <Import Project="..\BuildNumber.targets" />
+
 </Project>
