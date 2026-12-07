@@ -1,5 +1,6 @@
 import { dotnet } from './_framework/dotnet.js'
 import * as storage from './storage.js'
+import * as site from './site.js'
 
 const is_browser = typeof window != "undefined";
 if (!is_browser) throw new Error(`Expected to be running in a browser`);
@@ -25,6 +26,18 @@ const dotnetRuntime = await dotnet
 // The data folder is read from IndexedDB before the application opens its database
 await storage.mount(dotnetRuntime.Module);
 
+// A link after the # opens what it asks; the server of the site fills the connect form of a client with none saved
+const args = [];
+const link = site.takeLink();
+if (link)
+    args.push('--link', link);
+const server = await site.serverLink();
+if (server)
+    args.push('--server-link', server);
+
+// The client the site serves changes with its server: an open page offers to reload
+site.watchVersion(() => storage.flush());
+
 const config = dotnetRuntime.getConfig();
 
-await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
+await dotnetRuntime.runMain(config.mainAssemblyName, args);
