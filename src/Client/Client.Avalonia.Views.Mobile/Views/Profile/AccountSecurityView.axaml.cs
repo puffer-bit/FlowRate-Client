@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Client.Mobile.Platform;
 using Client.ViewModels.Profile;
@@ -28,11 +27,5 @@ public partial class AccountSecurityView : UserControl
     {
         if (DataContext is AccountSecurityVM viewModel && MobilePlatform.Current is { } platform)
             await viewModel.ScanLinkCodeAsync(platform.ScanQrCodeAsync);
-    }
-
-    private async void OnCopyPhraseClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is AccountSecurityVM { RecoveryPhrase: { } phrase } && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
-            await clipboard.SetTextAsync(phrase);
     }
 }
