@@ -1268,6 +1268,15 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
                 if (isWanted != _session.IsWatchingScreen(user))
                     changes.Add((user, isWanted));
             }
+
+            // Our own screen is not among the sharing users: it is watched as its local preview, only when asked
+            // for, since watching every screen does not mean paying for a preview of our own
+            if (_watchRequests.TryGetValue(_selfId, out var isOwnRequested))
+            {
+                var isOwnWanted = isOwnRequested && _session.IsScreenShareStarted;
+                if (isOwnWanted != _session.IsWatchingScreen(_selfId))
+                    changes.Add((_selfId, isOwnWanted));
+            }
         }
 
         foreach (var (user, isWatching) in changes)

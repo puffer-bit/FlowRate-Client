@@ -33,6 +33,12 @@ public class HybridSessionConnectionTests
         MediaType = MediaType.Video, MimeType = "video/H264", PayloadType = 102, ClockRate = 90000
     };
 
+    private static readonly OutboundTrack ScreenTrack = new()
+    {
+        Id = "screen", UserId = Self, SSRC = 13, SourceType = MediaSourceType.Screen,
+        MediaType = MediaType.Video, MimeType = "video/H264", PayloadType = 102, ClockRate = 90000
+    };
+
     /// <summary>A coordinator and a transport that answer as the server and libwebrtc would.</summary>
     private sealed class Server
     {
@@ -43,6 +49,9 @@ public class HybridSessionConnectionTests
 
         // What the transports were told of decoding the pictures, in order
         public ConcurrentQueue<bool> Decoding { get; } = new();
+
+        // Whether the preview of our own outbound track was wanted, by the track, in order
+        public ConcurrentQueue<(string Id, bool IsShown)> Previews { get; } = new();
         public HybridSessionPeerState OwnState { get; set; } = HybridSessionPeerState.Connected;
         public ErrorCode? JoinError { get; set; }
         public Permission Granted { get; set; } = Permission.JoinSessions | Permission.Speak;
@@ -79,8 +88,11 @@ public class HybridSessionConnectionTests
                         Task.FromResult(new RequestResult<OutboundTrack>(VoiceTrack)),
                     nameof(ICoordinatorSession.StartVideoShareInHybridSession) =>
                         Task.FromResult(new RequestResult<OutboundTrack>(CameraTrack)),
+                    nameof(ICoordinatorSession.StartScreenShareInHybridSession) =>
+                        Task.FromResult(new RequestResult<ScreenShareOutbounds>(new ScreenShareOutbounds(ScreenTrack, null))),
                     nameof(ICoordinatorSession.StopVoiceShareInHybridSession)
                         or nameof(ICoordinatorSession.StopVideoShareInHybridSession)
+                        or nameof(ICoordinatorSession.StopScreenShareInHybridSession)
                         or nameof(ICoordinatorSession.SetMicrophoneMuteInHybridSession)
                         or nameof(ICoordinatorSession.SetSoundMuteInHybridSession)
                         or nameof(ICoordinatorSession.SetAfkInHybridSession)
@@ -96,6 +108,9 @@ public class HybridSessionConnectionTests
 
                 if (name == nameof(IWebRTCTransport.SetVideoDecoding))
                     Decoding.Enqueue((bool)args![0]!);
+
+                if (name == nameof(IWebRTCTransport.SetOutboundPreviewShown))
+                    Previews.Enqueue(((string)args![0]!, (bool)args[1]!));
 
                 return TransportCall(name, args);
             };
@@ -115,6 +130,7 @@ public class HybridSessionConnectionTests
                     or nameof(IWebRTCTransport.SetInboundVideoPause)
                     or nameof(IWebRTCTransport.SetOutboundVolume) or nameof(IWebRTCTransport.SetVoiceGate)
                     or nameof(IWebRTCTransport.SetOutboundPreviewShown) or nameof(IWebRTCTransport.SetOutboundInput)
+                    or nameof(IWebRTCTransport.SetOutboundPreviewHeight)
                     or nameof(IWebRTCTransport.SetInboundVoiceMuted)
                     or nameof(IWebRTCTransport.SetVideoDecoding)
                     or nameof(IDisposable.Dispose) => null,
@@ -357,6 +373,26 @@ public class HybridSessionConnectionTests
 
         await Eventually(() => server.Count(nameof(ICoordinatorSession.StartVideoShareInHybridSession)) == 2);
         await Eventually(() => connection.IsCameraStarted);
+    }
+
+    [Fact]
+    public async Task OwnScreen_IsWatchedAsItsPreview_OnlyWhenAskedFor()
+    {
+        var server = new Server();
+        await using var connection = await server.JoinAsync();
+        server.ConnectTransport();
+        await connection.WaitUntilReadyAsync(TestContext.Current.CancellationToken);
+
+        // Watching every screen does not make a preview of our own
+        connection.WatchesAllScreens = true;
+        Assert.True((await connection.StartScreenShareAsync(new RawVideoInput(64, 36), new())).IsSuccess);
+        Assert.DoesNotContain((ScreenTrack.Id, true), server.Previews);
+
+        Assert.True((await connection.SetScreenWatchAsync(Self, true)).IsSuccess);
+        Assert.Equal((ScreenTrack.Id, true), server.Previews.Last());
+
+        Assert.True((await connection.SetScreenWatchAsync(Self, false)).IsSuccess);
+        Assert.Equal((ScreenTrack.Id, false), server.Previews.Last());
     }
 
     [Fact]
