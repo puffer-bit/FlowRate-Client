@@ -1,6 +1,7 @@
 <UserControl xmlns:images="clr-namespace:Client.Avalonia.Controls.Images;assembly=Client.Avalonia.Controls"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns="https://github.com/avaloniaui"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:common="clr-namespace:Client.Mobile.Views.Common"
              xmlns:icons="clr-namespace:Client.Avalonia.Icons;assembly=Client.Avalonia.Assets"
@@ -1243,11 +1244,9 @@
                         Background="{DynamicResource SettingsCardBackgroundBrush}">
                     <TextBlock Text="{l:Text settings.about.releaseNotes.error}" TextWrapping="Wrap"/>
                 </Border>
-                <Border IsVisible="{Binding IsEmpty}" Padding="18" CornerRadius="8"
-                        Background="{DynamicResource SettingsCardBackgroundBrush}">
-                    <TextBlock Text="{l:Text settings.about.releaseNotes.empty}" TextWrapping="Wrap"
-                               Foreground="{DynamicResource SecondaryTextBrush}"/>
-                </Border>
+                <emptyStates:EmptyState IsVisible="{Binding IsEmpty}"
+                                        Icon="{StaticResource SparklesIcon}"
+                                        Title="{l:Text settings.about.releaseNotes.empty}"/>
                 <!-- A timeline: a thread down the left, a dot on it for each release, the newest filled -->
                 <Grid>
                     <Border Width="2" HorizontalAlignment="Left" Margin="9,22,0,22" CornerRadius="1"

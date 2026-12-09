@@ -35,6 +35,7 @@
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/DangerButtonStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/GhostButtonStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ChoiceCardStyle.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormSectionStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemStyles.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/SessionsListBoxStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CheckBoxes/CheckBoxStyle.axaml"/>

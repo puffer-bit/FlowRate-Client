@@ -20,7 +20,8 @@
                                TextAlignment="Center"
                                TextWrapping="WrapWithOverflow"
                                Foreground="{DynamicResource PrimaryTextBrush}"/>
-                    <TextBlock Text="{TemplateBinding Text}"
+                    <!-- Filled from the code: the text may carry an icon inside it -->
+                    <TextBlock x:Name="PART_Text"
                                FontSize="{DynamicResource SmallFontSize}"
                                TextAlignment="Center"
                                TextWrapping="WrapWithOverflow"

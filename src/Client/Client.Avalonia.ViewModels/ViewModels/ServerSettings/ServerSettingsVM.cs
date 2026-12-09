@@ -58,6 +58,7 @@ public sealed class ServerSettingsVM : ReactiveObject, IDisposable
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsRolesTab));
+            this.RaisePropertyChanged(nameof(SavesItself));
             this.RaisePropertyChanged(nameof(IsPageShown));
             this.RaisePropertyChanged(nameof(ShowsSettingsFooter));
             this.RaisePropertyChanged(nameof(CanEditPage));
@@ -69,8 +70,14 @@ public sealed class ServerSettingsVM : ReactiveObject, IDisposable
 
     public ServerUsersTabVM Users { get; }
 
+    /// <summary>The bots of the server, for users who may manage them.</summary>
+    public ServerBotsVM Bots { get; }
+
     /// <summary>The roles tab saves each change at once, without the footer of the settings.</summary>
     public bool IsRolesTab => SelectedTab is RolesTabVM;
+
+    /// <summary>The roles and the bots tabs change the server at once, without the settings.</summary>
+    public bool SavesItself => SelectedTab is RolesTabVM or ServerBotsVM;
 
     /// <summary>The roles of the current user let it see the settings; the settings tabs show only then.</summary>
     public bool CanViewSettings
@@ -99,18 +106,18 @@ public sealed class ServerSettingsVM : ReactiveObject, IDisposable
     }
 
     /// <summary>The page of the chosen tab has something to show.</summary>
-    public bool IsPageShown => IsRolesTab || IsLoaded;
+    public bool IsPageShown => SavesItself || IsLoaded;
 
-    public bool ShowsSettingsFooter => !IsRolesTab && CanEditSettings;
+    public bool ShowsSettingsFooter => !SavesItself && CanEditSettings;
 
     /// <summary>
     /// The page may be changed: the roles, the users, whose page leaves alone what the roles do not allow, or the
     /// settings with the roles to change them.
     /// </summary>
-    public bool CanEditPage => IsRolesTab || SelectedTab is ServerUsersTabVM || CanEditSettings;
+    public bool CanEditPage => SavesItself || SelectedTab is ServerUsersTabVM || CanEditSettings;
 
     /// <summary>The settings are shown without the roles to change them.</summary>
-    public bool IsReadOnly => !IsRolesTab && !CanEditSettings;
+    public bool IsReadOnly => !SavesItself && !CanEditSettings;
 
     /// <summary>
     /// The server these settings belong to.
@@ -179,8 +186,9 @@ public sealed class ServerSettingsVM : ReactiveObject, IDisposable
         Server = server;
         Roles = new RolesTabVM(coordinatorSession, ShowMessageBox);
         Users = new ServerUsersTabVM(Form, coordinatorSession, ShowMessageBox, viewProfileCommand);
+        Bots = new ServerBotsVM(coordinatorSession, ShowMessageBox);
         _tabs = [new ServerInfoTabVM(server, coordinatorSession.CoordinatorModel, Form), new NetworkTabVM(Form),
-            new SfuNodesTabVM(Form), Users, new ServerSecurityTabVM(Form),
+            new SfuNodesTabVM(Form), Users, Bots, new ServerSecurityTabVM(Form),
             new ServerStorageTabVM(Form), Roles];
         ApplyAccess(coordinatorSession.Permissions);
         // Without the settings the roles are all there is to show
@@ -213,6 +221,8 @@ public sealed class ServerSettingsVM : ReactiveObject, IDisposable
         _coordinatorSession.PermissionsChanged += OnPermissionsChanged;
         if (CanViewSettings)
             LoadTabs();
+        // The bots do not need the settings, and load again by themselves when the roles change
+        _ = Bots.LoadAsync();
     }
 
     // Raised on the transport thread
@@ -330,6 +340,7 @@ public sealed class ServerSettingsVM : ReactiveObject, IDisposable
         _coordinatorSession.PermissionsChanged -= OnPermissionsChanged;
         Roles.Dispose();
         Users.Dispose();
+        Bots.Dispose();
         _formChanges.Dispose();
         _isBusy.Dispose();
         _isLoading.Dispose();

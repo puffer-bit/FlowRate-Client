@@ -26,6 +26,9 @@
         <DataTemplate DataType="serverSettingsVm:ServerUsersTabVM">
             <pages:ServerUsersPage/>
         </DataTemplate>
+        <DataTemplate DataType="serverSettingsVm:ServerBotsVM">
+            <pages:ServerBotsPage/>
+        </DataTemplate>
         <DataTemplate DataType="serverSettingsVm:ServerSecurityTabVM">
             <pages:ServerSecurityPage/>
         </DataTemplate>
@@ -88,6 +91,12 @@
                 <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.users}" AutomationProperties.Name="{l:Text serverSettings.tab.users}">
                     <Image Source="{StaticResource BaseUsersIcon}"/>
                     <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.users}"/>
+                </Grid>
+            </ListBoxItem>
+            <ListBoxItem IsVisible="{Binding Bots.CanManage}">
+                <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.bots}" AutomationProperties.Name="{l:Text serverSettings.tab.bots}">
+                    <Image Source="{StaticResource BotIcon}"/>
+                    <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.bots}"/>
                 </Grid>
             </ListBoxItem>
             <ListBoxItem IsVisible="{Binding CanViewSettings}">

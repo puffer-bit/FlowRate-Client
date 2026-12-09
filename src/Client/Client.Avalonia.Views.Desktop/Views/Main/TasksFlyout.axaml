@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
@@ -93,13 +94,10 @@
             </Button>
         </Grid>
 
-        <TextBlock Grid.Row="1"
-                   Margin="8,18,8,24"
-                   HorizontalAlignment="Center"
-                   Text="{l:Text tasks.empty}"
-                   FontSize="{StaticResource CaptionFontSize}"
-                   Foreground="{DynamicResource SecondaryTextBrush}"
-                   IsVisible="{Binding !HasItems}"/>
+        <emptyStates:EmptyState Grid.Row="1"
+                                IsVisible="{Binding !HasItems}"
+                                Icon="{StaticResource TasksIcon}"
+                                Title="{l:Text tasks.empty}"/>
 
         <ScrollViewer Grid.Row="1"
                       MaxHeight="360"

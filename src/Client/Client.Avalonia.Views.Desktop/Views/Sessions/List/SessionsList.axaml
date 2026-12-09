@@ -58,10 +58,27 @@
         <common:StatePanel IsVisible="{Binding IsLoading}" IsBusy="True" Text="{l:Text sessions.retrieving}"/>
         <common:StatePanel IsVisible="{Binding IsFailed}" Icon="{StaticResource DashInCircleIcon}" Text="{Binding ErrorMessage}"/>
         <!-- Shown while the server has no sessions, the same as an empty list everywhere -->
-        <emptyStates:EmptyState IsVisible="{Binding IsEmpty}"
-                                Icon="{StaticResource HybridSessionIcon}"
+        <emptyStates:EmptyState Icon="{StaticResource HybridSessionIcon}" TextIcon="{StaticResource PlusIcon}"
                                 Title="{l:Text sessions.empty.title}"
-                                Text="{l:Text sessions.empty.text}"/>
+                                Text="{l:Text sessions.empty.text}">
+            <emptyStates:EmptyState.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="IsEmpty"/>
+                    <Binding Path="!IsPrivateMode"/>
+                </MultiBinding>
+            </emptyStates:EmptyState.IsVisible>
+        </emptyStates:EmptyState>
+        <!-- Private chats and groups have their own words -->
+        <emptyStates:EmptyState Icon="{StaticResource SendIcon}" TextIcon="{StaticResource PlusIcon}"
+                                Title="{l:Text privateChats.emptyList.title}"
+                                Text="{l:Text privateChats.emptyList.text}">
+            <emptyStates:EmptyState.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="IsEmpty"/>
+                    <Binding Path="IsPrivateMode"/>
+                </MultiBinding>
+            </emptyStates:EmptyState.IsVisible>
+        </emptyStates:EmptyState>
         <ListBox x:Name="SessionsListBox"
                  Classes="sessionsList byContent"
                  ItemsSource="{Binding Rows}"

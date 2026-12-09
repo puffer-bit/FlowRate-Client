@@ -17,6 +17,20 @@ namespace Client.Views.Dialogs;
 internal static class InWindowDialog
 {
     /// <summary>
+    /// Brings a minimized or hidden window back before a dialog shows in it, or the question would wait unseen.
+    /// The tray replaces it with its own, which returns the window to its state before the tray.
+    /// </summary>
+    public static Action<Window> BringUp { get; set; } = window =>
+    {
+        if (!window.IsVisible)
+            window.Show();
+        window.ShowInTaskbar = true;
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+        window.Activate();
+    };
+
+    /// <summary>
     /// Shows <paramref name="content"/> over the window that hosts <paramref name="owner"/> until
     /// the content calls <see cref="Close"/> or the user dismisses it.
     /// </summary>
@@ -58,7 +72,11 @@ internal static class InWindowDialog
         var window = topLevel as Window;
         
         if (window != null)
+        {
             window.Closed += OnWindowClosed;
+            if (!window.IsVisible || !window.ShowInTaskbar || window.WindowState == WindowState.Minimized)
+                BringUp(window);
+        }
         
         var previousFocus = topLevel.FocusManager?.GetFocusedElement() as InputElement;
         overlayLayer.Children.Add(overlay);
