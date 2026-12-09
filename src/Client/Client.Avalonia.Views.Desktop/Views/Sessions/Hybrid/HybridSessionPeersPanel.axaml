@@ -32,9 +32,14 @@
 
     <!-- The peers have the same rows and menus as under the session in the sessions list -->
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="8" Spacing="6">
-            <TextBlock Margin="4,0" Text="{l:Text privateChats.members}"
-                       Foreground="{DynamicResource SecondaryTextBrush}" FontSize="{StaticResource CaptionFontSize}"/>
+        <StackPanel Margin="8,8,8,6" Spacing="6">
+            <!-- The same header as over the users of a chat -->
+            <Grid ColumnDefinitions="14,*" ColumnSpacing="6" Margin="6,0">
+                <Image Width="14" Height="14" Source="{StaticResource MicrophoneIcon}"/>
+                <TextBlock Grid.Column="1" Text="{l:Text privateChats.members}" VerticalAlignment="Center"
+                           FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+                           Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
+            </Grid>
             <ListBox Classes="peersList"
                      ItemsSource="{Binding PeerList?.Peers}"
                      SelectedItem="{Binding PeerList?.SelectedPeer}">
@@ -47,10 +52,12 @@
 
             <!-- Members of the chat who are not in its call -->
             <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding HasCallMembers}">
-                <Grid ColumnDefinitions="*,Auto" Margin="4,0">
-                    <TextBlock VerticalAlignment="Center" Text="{l:Text calls.notInCall}"
-                               Foreground="{DynamicResource SecondaryTextBrush}" FontSize="{StaticResource CaptionFontSize}"/>
-                    <Button Grid.Column="1" Classes="ghost" Padding="6,2" CornerRadius="{StaticResource ControlCornerRadius}"
+                <Grid ColumnDefinitions="14,*,Auto" ColumnSpacing="6" Margin="6,0">
+                    <Image Width="14" Height="14" Source="{StaticResource BaseUsersIcon}"/>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{l:Text calls.notInCall}"
+                               FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
+                    <Button Grid.Column="2" Classes="borderless" Padding="4" Width="24" Height="24"
                             Command="{Binding RingEveryone}"
                             ToolTip.Tip="{l:Text calls.ringEveryone}"
                             AutomationProperties.Name="{l:Text calls.ringEveryone}">
