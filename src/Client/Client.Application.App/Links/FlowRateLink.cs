@@ -26,9 +26,10 @@ public sealed record DeviceLinkApproval(string Code, string? Host, int? Port) : 
 
 /// <summary>
 /// Opens the settings of the application: flowrate://settings?tab=about. <see cref="Tab"/> names a tab as the settings
-/// do, whatever the case; null or unknown opens the first one.
+/// do, whatever the case; null or unknown opens the first one. <see cref="Section"/> names a section of the tab to slide to,
+/// as in flowrate://settings?tab=audio&amp;section=audio.output.
 /// </summary>
-public sealed record SettingsLink(string? Tab) : FlowRateLink;
+public sealed record SettingsLink(string? Tab, string? Section = null) : FlowRateLink;
 
 /// <summary>
 /// A theme someone shares: flowrate://theme?data=…, the whole theme packed into the link. It is only offered to be
@@ -53,7 +54,8 @@ public static class FlowRateLinks
     public static string DeviceLink(string code, string? host, int? port) =>
         Build("link", ("code", code), ("host", host), ("port", port?.ToString()));
 
-    public static string Settings(string? tab = null) => Build("settings", ("tab", tab));
+    public static string Settings(string? tab = null, string? section = null) =>
+        Build("settings", ("tab", tab), ("section", section));
 
     public static string Theme(Client.Core.Settings.Themes.ThemeDefinition theme) =>
         Build("theme", ("data", global::Client.Application.Settings.ThemeSharing.Encode(theme)));
@@ -98,7 +100,8 @@ public static class FlowRateLinks
             "connect" when host != null => new ConnectLink(host, port, fingerprint),
             "login" when host != null && IsCode(linkCode) => new LoginLink(host, port, fingerprint, linkCode!),
             "link" when IsCode(linkCode) => new DeviceLinkApproval(linkCode!, host, host == null ? null : port),
-            "settings" => new SettingsLink(query.GetValueOrDefault("tab")?.Trim() is { Length: > 0 } tab ? tab : null),
+            "settings" => new SettingsLink(query.GetValueOrDefault("tab")?.Trim() is { Length: > 0 } tab ? tab : null,
+                query.GetValueOrDefault("section")?.Trim() is { Length: > 0 } section ? section : null),
             "theme" when global::Client.Application.Settings.ThemeSharing.Decode(query.GetValueOrDefault("data")) is { } theme => new ThemeLink(theme),
             _ => null
         };

@@ -25,6 +25,10 @@
         <Style Selector="indicators|VoiceGateMeter.voiceDetected">
             <Setter Property="LevelBrush" Value="{DynamicResource SuccessBrush}"/>
         </Style>
+        <!-- A row with no title needs no room under one -->
+        <Style Selector="ui|SettingsRow.untitled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
     </UserControl.Styles>
     <UserControl.Resources>
         <DataTemplate x:Key="AttenuationGroupTemplate" x:DataType="pagesVm:AttenuationGroupVM">
@@ -274,7 +278,7 @@
             </ui:SettingsRow>
             <!-- Folded and unfolded by the arrow of the row above, which the page remembers, and folded
                  with the rows above while the sounds are off -->
-            <ui:SettingsRow ContentPlacement="Below">
+            <ui:SettingsRow Classes="untitled" ContentPlacement="Below">
                 <ui:SettingsRow.IsExpanded>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="AreSoundsEnabled"/>

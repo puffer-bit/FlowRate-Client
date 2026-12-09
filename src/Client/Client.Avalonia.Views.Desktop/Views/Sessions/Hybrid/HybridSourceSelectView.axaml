@@ -72,7 +72,7 @@
                             <!-- Without a camera the box shows that none is chosen, as a choice of its own would -->
                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0" VerticalAlignment="Center"
                                         IsHitTestVisible="False" IsVisible="{Binding !Cameras.Count}">
-                                <Image Width="16" Height="16" VerticalAlignment="Center" Source="{StaticResource CrossedVideoCameraIcon}"/>
+                                <Image Width="16" Height="16" VerticalAlignment="Center" Source="{StaticResource DashInCircleIcon}"/>
                                 <TextBlock VerticalAlignment="Center" Text="{l:Text camera.source.none}"/>
                             </StackPanel>
                         </Panel>
@@ -234,7 +234,12 @@
                                       SelectedItem="{Binding SelectedAudioApp}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="hybridVm:AudioAppOptionVM">
-                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                        <Grid ColumnDefinitions="Auto, *">
+                                            <!-- The entry that shares no sound is marked as the camera box without a camera is -->
+                                            <Image Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Source="{StaticResource DashInCircleIcon}"
+                                                   IsVisible="{Binding Key, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                        </Grid>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>

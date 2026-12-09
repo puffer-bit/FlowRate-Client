@@ -103,6 +103,7 @@
             <!-- What we send -->
             <Button Classes="barAction" Classes.mutedSpeech="{Binding IsMicrophoneWarningLit}"
                     Command="{Binding ToggleMicrophoneCommand}"
+                    hybrid:AudioSettingsMenu.Section="audio.microphone"
                     ToolTip.Tip="{l:Text main.voice.toggleMicrophone}"
                     AutomationProperties.Name="{l:Text main.voice.toggleMicrophone}">
                 <Image anim:IconSwap.Animate="True" Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
@@ -111,6 +112,7 @@
             <!-- What we hear -->
             <Button Classes="barAction"
                     Command="{Binding ToggleSoundCommand}"
+                    hybrid:AudioSettingsMenu.Section="audio.output"
                     ToolTip.Tip="{l:Text main.voice.toggleSound}"
                     AutomationProperties.Name="{l:Text main.voice.toggleSound}">
                 <Panel>

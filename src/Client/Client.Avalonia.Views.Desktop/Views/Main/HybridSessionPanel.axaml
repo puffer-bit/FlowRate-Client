@@ -18,7 +18,7 @@
 
     <!-- Each level takes its view model as its data context: a binding through a view model that is
          not there yet (no server, no session) warns, one with no data context does not -->
-    <Border Classes="hybridPanel" Margin="0,1,0,0" Padding="8,8,8,8"
+    <Border Classes="hybridPanel"
             x:DataType="sessionsVm:OpenedSessions"
             DataContext="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.OpenedSessions}"
             Background="{DynamicResource BackgroundBrush}"
@@ -64,7 +64,11 @@
             </Style>
         </Border.Styles>
 
-        <Grid RowDefinitions="Auto,Auto" RowSpacing="8"
+        <StackPanel>
+        <!-- The same line as above the user card, folded together with the panel -->
+        <Border Classes="divider inset"/>
+
+        <Grid RowDefinitions="Auto,Auto" RowSpacing="8" Margin="8"
               x:DataType="hybridVm:ActiveHybridSessionVM"
               DataContext="{Binding $parent[Border].((sessionsVm:OpenedSessions)DataContext)?.HybridPanelSession}">
 
@@ -130,6 +134,7 @@
                 <Button Classes="hybridAction"
                         Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit, FallbackValue=False}"
                         Command="{Binding StatusBar.ToggleMicrophoneCommand, FallbackValue={x:Null}}"
+                        hybrid:AudioSettingsMenu.Section="audio.microphone"
                         ToolTip.Tip="{l:Text main.voice.toggleMicrophone}"
                         AutomationProperties.Name="{l:Text main.voice.toggleMicrophone}">
                     <Image anim:IconSwap.Animate="True" Width="20" Height="20" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
@@ -137,6 +142,7 @@
 
                 <Button Classes="hybridAction"
                         Command="{Binding StatusBar.ToggleSoundCommand, FallbackValue={x:Null}}"
+                        hybrid:AudioSettingsMenu.Section="audio.output"
                         ToolTip.Tip="{l:Text main.voice.toggleSound}"
                         AutomationProperties.Name="{l:Text main.voice.toggleSound}">
                     <Panel>
@@ -167,5 +173,6 @@
 
             </UniformGrid>
         </Grid>
+        </StackPanel>
     </Border>
 </UserControl>

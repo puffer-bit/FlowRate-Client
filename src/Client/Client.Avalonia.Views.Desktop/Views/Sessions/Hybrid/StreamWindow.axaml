@@ -80,13 +80,22 @@
             </hybridViews:StreamBar.Actions>
         </hybridViews:StreamBar>
 
-        <!-- Picture in picture has no frame: its corner resizes it -->
-        <Border x:Name="ResizeGrip"
-                Width="18" Height="18"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Bottom"
-                Background="Transparent"
-                Cursor="BottomRightCorner"
-                PointerPressed="OnResizeGripPressed"/>
+        <!-- Picture in picture has no frame: its edges and corners resize it. The corners come last,
+             over the ends of the edges -->
+        <Panel x:Name="ResizeGrips" PointerPressed="OnResizeGripPressed">
+            <Panel.Styles>
+                <Style Selector="Border">
+                    <Setter Property="Background" Value="Transparent"/>
+                </Style>
+            </Panel.Styles>
+            <Border Height="5" VerticalAlignment="Top" Cursor="TopSide" Tag="{x:Static WindowEdge.North}"/>
+            <Border Height="5" VerticalAlignment="Bottom" Cursor="BottomSide" Tag="{x:Static WindowEdge.South}"/>
+            <Border Width="5" HorizontalAlignment="Left" Cursor="LeftSide" Tag="{x:Static WindowEdge.West}"/>
+            <Border Width="5" HorizontalAlignment="Right" Cursor="RightSide" Tag="{x:Static WindowEdge.East}"/>
+            <Border Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="TopLeftCorner" Tag="{x:Static WindowEdge.NorthWest}"/>
+            <Border Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="TopRightCorner" Tag="{x:Static WindowEdge.NorthEast}"/>
+            <Border Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="BottomLeftCorner" Tag="{x:Static WindowEdge.SouthWest}"/>
+            <Border Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="BottomRightCorner" Tag="{x:Static WindowEdge.SouthEast}"/>
+        </Panel>
     </Panel>
 </Window>

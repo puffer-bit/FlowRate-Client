@@ -1248,7 +1248,7 @@
                                         Icon="{StaticResource SparklesIcon}"
                                         Title="{l:Text settings.about.releaseNotes.empty}"/>
                 <!-- A timeline: a thread down the left, a dot on it for each release, the newest filled -->
-                <Grid>
+                <Grid IsVisible="{Binding !!Releases.Count}">
                     <Border Width="2" HorizontalAlignment="Left" Margin="9,22,0,22" CornerRadius="1"
                             Background="{DynamicResource SettingsCardBorderBrush}"/>
                     <ItemsControl ItemsSource="{Binding Releases}">
