@@ -475,6 +475,14 @@ public partial class SessionsListVM : ReactiveObject
                         _ = _preferences.SaveCategoryCollapseAsync(coordinatorInstanceId, categoryId, false);
                 }
 
+                // Detached while the last session was being added: the list is not the one on screen any more
+                if (attachId != _attachId)
+                {
+                    if (_coordinatorSession == null && !IsStale)
+                        ClearList();
+                    return;
+                }
+
                 State = SessionsListState.Loaded;
             }
             catch (TimeoutException) when (attachId == _attachId)

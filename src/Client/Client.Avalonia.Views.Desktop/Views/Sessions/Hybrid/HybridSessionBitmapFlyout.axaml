@@ -40,6 +40,29 @@
             </StackPanel>
         </StackPanel>
 
+        <!-- Where else the picture can go, as in the bar over it. The way back stays while the picture is out,
+             watched or not -->
+        <StackPanel Spacing="2" IsVisible="{Binding CanPopOut}">
+            <StackPanel Spacing="2" IsVisible="{Binding IsWatched}">
+                <menus:MenuItemButton Content="{l:Text hybrid.screen.popOut}"
+                                      menus:FlyoutMenu.CloseOnClick="True"
+                                      Command="{Binding PopOutCommand}"
+                                      IsVisible="{Binding !IsInWindow}">
+                    <menus:MenuItemButton.IconContent>
+                        <Image Width="16" Height="16" Source="{StaticResource PinIcon}" RenderTransform="rotate(45deg)"/>
+                    </menus:MenuItemButton.IconContent>
+                </menus:MenuItemButton>
+                <menus:MenuItemButton Icon="{StaticResource PictureInPictureIcon}" Content="{l:Text hybrid.screen.pictureInPicture}"
+                                      menus:FlyoutMenu.CloseOnClick="True"
+                                      Command="{Binding PictureInPictureCommand}"
+                                      IsVisible="{Binding !IsInPictureInPicture}"/>
+            </StackPanel>
+            <menus:MenuItemButton Icon="{StaticResource PinIcon}" Content="{l:Text hybrid.screen.returnToTile}"
+                                  menus:FlyoutMenu.CloseOnClick="True"
+                                  Command="{Binding ReturnToTileCommand}"
+                                  IsVisible="{Binding !IsInTile}"/>
+        </StackPanel>
+
         <!-- The sound of the user who shows the screen, the same settings as in the lists of peers.
              There is nothing to adjust about ourselves -->
         <StackPanel Spacing="2" IsVisible="{Binding HasSoundControls}">
