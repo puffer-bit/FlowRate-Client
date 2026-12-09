@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:listViews="clr-namespace:Client.Mobile.Views.Sessions.List"
@@ -134,10 +135,11 @@
             <Image Source="{StaticResource DashInCircleIcon}"/>
             <TextBlock Text="{Binding ErrorMessage}"/>
         </StackPanel>
-        <StackPanel Classes="placeholder" IsVisible="{Binding IsEmpty}">
-            <Image Source="{StaticResource TipIcon}"/>
-            <TextBlock Text="{l:Text sessions.empty.plain}"/>
-        </StackPanel>
+        <!-- Shown while the server has no sessions, the same as an empty list everywhere -->
+        <emptyStates:EmptyState IsVisible="{Binding IsEmpty}"
+                                Icon="{StaticResource HybridSessionIcon}"
+                                Title="{l:Text sessions.empty.title}"
+                                Text="{l:Text sessions.empty.text}"/>
 
         <!-- A tap opens a chat or joins a voice session; the visible session stays selected. -->
         <ListBox Classes="sessionsList byContent"

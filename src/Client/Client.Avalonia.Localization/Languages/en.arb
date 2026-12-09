@@ -1364,13 +1364,8 @@
   "sessions.connectionLost.title": "Connection lost",
   "sessions.connectionLost.text": "Reconnecting to the server. The sessions come back once it answers.",
   "sessions.retrieving": "Retrieving sessions...",
-  "sessions.empty": "No sessions. Create new one with {icon} button.",
-  "@sessions.empty": {
-    "placeholders": {
-      "icon": {}
-    }
-  },
-  "sessions.empty.plain": "No sessions yet.",
+  "sessions.empty.title": "No sessions yet",
+  "sessions.empty.text": "Create the first one with the + button, and it will be here",
   "sessions.muteNotifications": "Mute notifications",
   "sessions.unmuteNotifications": "Unmute notifications",
   "sessions.notificationsMuted": "Notifications are muted",
