@@ -86,6 +86,16 @@ internal partial class StartupScreen : UserControl
     private void OnOpenRepositoryClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) =>
         _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(AppInformation.RepositoryUrl));
 
+    private void OnLogoPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
+        // Handled, so that the press does not drag the window
+        e.Handled = true;
+        Rain.Toggle();
+    }
+
     private void OnContinueClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is Client.ViewModels.Main.MainWindowVM vm)

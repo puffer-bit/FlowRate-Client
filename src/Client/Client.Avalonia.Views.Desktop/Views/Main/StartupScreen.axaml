@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:main="clr-namespace:Client.Views.Main"
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
@@ -24,6 +25,9 @@
     </UserControl.Styles>
 
     <Grid>
+        <!-- Under everything; started by a click on the logo -->
+        <main:IconRain x:Name="Rain" IsHitTestVisible="False" ClipToBounds="True"/>
+
         <!-- Rises into its place when the window opens -->
         <StackPanel x:Name="StartupContent"
                     HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20"
@@ -34,7 +38,8 @@
                    Margin="0,0,0,12"
                    Stretch="Uniform"
                    HorizontalAlignment="Center"
-                   AutomationProperties.Name="FlowRate"/>
+                   AutomationProperties.Name="FlowRate"
+                   PointerPressed="OnLogoPressed"/>
 
             <!-- Turned on the render thread: the end of the start holds the UI thread for a while -->
             <loadingIndicators:ProgressRing IsVisible="{Binding !IsDevelopmentWarningShown}" Width="32" Height="32"
