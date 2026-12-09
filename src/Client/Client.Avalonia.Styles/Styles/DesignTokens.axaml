@@ -1,0 +1,35 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The type scale and corner radii of every host. Use these keys instead of numbers: views take them as
+         StaticResource, the shared styles and controls as DynamicResource, since Android includes its styles
+         before its resources. Sizes of emoji and glyphs, and radii nested inside a frame (the outer radius
+         minus the inset), stay numbers. Colors and shadows follow the theme: see Theming/ThemeResources.cs -->
+
+    <!-- Type scale, smallest first -->
+    <!-- Meta text: times, sizes, counters, column captions -->
+    <x:Double x:Key="MicroFontSize">11</x:Double>
+    <!-- Secondary text: hints, labels over fields, descriptions -->
+    <x:Double x:Key="CaptionFontSize">12</x:Double>
+    <!-- Dense primary text: list rows, toast titles, compact cards -->
+    <x:Double x:Key="SmallFontSize">13</x:Double>
+    <x:Double x:Key="BodyFontSize">14</x:Double>
+    <!-- Titles of sections and cards -->
+    <x:Double x:Key="SectionTitleFontSize">16</x:Double>
+    <x:Double x:Key="DialogTitleFontSize">18</x:Double>
+    <!-- The name a page is about: a profile, a role -->
+    <x:Double x:Key="HeadlineFontSize">20</x:Double>
+    <!-- One per screen at most, e.g. the server name on the connect screen -->
+    <x:Double x:Key="DisplayFontSize">28</x:Double>
+
+    <!-- Corner radii, smallest first -->
+    <!-- Badges, tags, menu items, scroll thumbs -->
+    <CornerRadius x:Key="SmallCornerRadius">4</CornerRadius>
+    <!-- Buttons, fields, drop-downs -->
+    <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+    <!-- Cards, dialogs, flyouts, toasts -->
+    <CornerRadius x:Key="SurfaceCornerRadius">8</CornerRadius>
+    <!-- Large cards, the composer, chat bubbles -->
+    <CornerRadius x:Key="LargeCornerRadius">12</CornerRadius>
+    <!-- Fully rounded: circles, pills and chips of any size -->
+    <CornerRadius x:Key="PillCornerRadius">9999</CornerRadius>
+</ResourceDictionary>

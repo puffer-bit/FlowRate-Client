@@ -29,7 +29,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="chatVm:ChatMessageReaderVM">
                                 <!-- Any press on a reader opens the same menu as an author in the chat -->
-                                <Border Classes="reader-row" Background="Transparent" Cursor="Hand" CornerRadius="6"
+                                <Border Classes="reader-row" Background="Transparent" Cursor="Hand" CornerRadius="{StaticResource ControlCornerRadius}"
                                         PointerReleased="OnReaderPointerReleased">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="6,3">
                                         <avatars:UserAvatar Width="24" Height="24" UserName="{Binding Name}"
@@ -37,7 +37,7 @@
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                   FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                   FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

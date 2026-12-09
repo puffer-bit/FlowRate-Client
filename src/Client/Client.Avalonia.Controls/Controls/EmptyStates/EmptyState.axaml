@@ -15,13 +15,13 @@
                 <StackPanel Spacing="6">
                     <Image Width="72" Height="72" Margin="0,0,0,10" Source="{TemplateBinding Icon}"/>
                     <TextBlock Text="{TemplateBinding Title}"
-                               FontSize="18"
+                               FontSize="{DynamicResource DialogTitleFontSize}"
                                FontWeight="SemiBold"
                                TextAlignment="Center"
                                TextWrapping="WrapWithOverflow"
                                Foreground="{DynamicResource PrimaryTextBrush}"/>
                     <TextBlock Text="{TemplateBinding Text}"
-                               FontSize="13"
+                               FontSize="{DynamicResource SmallFontSize}"
                                TextAlignment="Center"
                                TextWrapping="WrapWithOverflow"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>

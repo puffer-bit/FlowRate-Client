@@ -5,7 +5,7 @@
          and an accent frame -->
     <Style Selector="Button.choiceCard">
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
         <Setter Property="BorderBrush" Value="Transparent"/>

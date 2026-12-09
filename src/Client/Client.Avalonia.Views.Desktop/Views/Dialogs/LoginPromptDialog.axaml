@@ -13,7 +13,7 @@
 
     <Grid RowDefinitions="Auto, Auto, Auto">
         <!-- Shown inside the main window, so the title is part of the content -->
-        <TextBlock Grid.Row="0" Text="{l:Text loginPrompt.title}" FontSize="16" FontWeight="SemiBold" Margin="20,16,20,0"/>
+        <TextBlock Grid.Row="0" Text="{l:Text loginPrompt.title}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Margin="20,16,20,0"/>
 
         <Grid Grid.Row="1" ColumnDefinitions="Auto, *" Margin="20,12,20,0">
             <Image Grid.Column="0" Width="48" Height="48" VerticalAlignment="Top"

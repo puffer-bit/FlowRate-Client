@@ -13,7 +13,7 @@
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="bg" Background="{TemplateBinding Background}" CornerRadius="4">
+                <Border Name="bg" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource SmallCornerRadius}">
                     <Path Name="glyph" Width="10" Height="10" Stretch="None"
                           HorizontalAlignment="Center" VerticalAlignment="Center"
                           Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"

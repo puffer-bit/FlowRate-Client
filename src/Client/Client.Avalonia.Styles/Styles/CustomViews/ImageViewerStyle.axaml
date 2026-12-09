@@ -30,7 +30,7 @@
         <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
     <Style Selector="Border.image-viewer-bar TextBlock.image-viewer-error">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
     </Style>
 </Styles>

@@ -181,7 +181,7 @@
                         <TextBlock Grid.Column="2"
                                    VerticalAlignment="Bottom"
                                    Margin="6,0,6,8"
-                                   FontSize="11"
+                                   FontSize="{StaticResource MicroFontSize}"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    IsVisible="{Binding IsLengthCounterVisible}"
                                    Text="{Binding RemainingCharacters}"/>

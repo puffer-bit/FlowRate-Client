@@ -8,7 +8,7 @@
         <StackPanel Grid.Row="0" Margin="20,16,20,14" Spacing="4">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Image Width="20" Height="20" Source="{StaticResource PencilIcon}" VerticalAlignment="Center"/>
-                <TextBlock Text="{l:Text profile.avatar.editTitle}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text="{l:Text profile.avatar.editTitle}" FontSize="{DynamicResource DialogTitleFontSize}" FontWeight="Bold" VerticalAlignment="Center"/>
             </StackPanel>
             <TextBlock Classes="hint" Text="{l:Text profile.avatar.editHint}" TextWrapping="Wrap"/>
         </StackPanel>

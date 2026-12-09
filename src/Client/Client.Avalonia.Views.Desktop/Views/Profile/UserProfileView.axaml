@@ -23,11 +23,11 @@
         <!-- The sections of the profile: the info, the roles, the note, and later what the chats with the user hold -->
         <Style Selector="Border.section">
             <Setter Property="Padding" Value="14,12"/>
-            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
             <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
         </Style>
         <Style Selector="TextBlock.sectionTitle">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
@@ -41,11 +41,11 @@
             <Setter Property="Opacity" Value="0.75"/>
         </Style>
         <Style Selector="SelectableTextBlock.infoValue">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style Selector="TextBlock.infoCaption">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
 
@@ -54,7 +54,7 @@
             <Setter Property="Margin" Value="4,0"/>
             <Setter Property="Padding" Value="8,10"/>
             <Setter Property="MinHeight" Value="60"/>
-            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -86,7 +86,7 @@
                     <StackPanel Spacing="2" Margin="0,4,0,0" IsVisible="{Binding !IsEditing}">
                         <!-- The robot of a bot stands right after the name -->
                         <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center">
-                            <SelectableTextBlock FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"
+                            <SelectableTextBlock FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold" TextWrapping="Wrap"
                                                  TextAlignment="Center" Text="{Binding Username}"/>
                             <indicators:UserKindBadge Grid.Column="1" Kind="{Binding Kind}" IconSize="22" Margin="6,0,0,0"/>
                         </Grid>
@@ -121,14 +121,14 @@
                                 IsVisible="{Binding CanWriteMessage}" AutomationProperties.Name="{l:Text privateChats.write}">
                             <StackPanel Spacing="6">
                                 <Image Width="20" Height="20" HorizontalAlignment="Center" Source="{StaticResource SendIcon}"/>
-                                <TextBlock FontSize="12" HorizontalAlignment="Center" Text="{l:Text privateChats.write}"/>
+                                <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Center" Text="{l:Text privateChats.write}"/>
                             </StackPanel>
                         </Button>
                         <Button Classes="profileAction" Command="{Binding CallCommand}"
                                 IsVisible="{Binding CanCall}" AutomationProperties.Name="{l:Text calls.start}">
                             <StackPanel Spacing="6">
                                 <Image Width="20" Height="20" HorizontalAlignment="Center" Source="{StaticResource ChatCallStartedIcon}"/>
-                                <TextBlock FontSize="12" HorizontalAlignment="Center" Text="{l:Text calls.start}"/>
+                                <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Center" Text="{l:Text calls.start}"/>
                             </StackPanel>
                         </Button>
                         <!-- The sound of the direct chat with the user, shown by what a click changes it to -->
@@ -137,11 +137,11 @@
                             <Panel>
                                 <StackPanel Spacing="6" IsVisible="{Binding !IsChatMuted}">
                                     <Image Width="20" Height="20" HorizontalAlignment="Center" Source="{StaticResource BellIcon}"/>
-                                    <TextBlock FontSize="12" HorizontalAlignment="Center" Text="{l:Text profile.action.mute}"/>
+                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Center" Text="{l:Text profile.action.mute}"/>
                                 </StackPanel>
                                 <StackPanel Spacing="6" IsVisible="{Binding IsChatMuted}">
                                     <Image Width="20" Height="20" HorizontalAlignment="Center" Source="{StaticResource CrossedBellIcon}"/>
-                                    <TextBlock FontSize="12" HorizontalAlignment="Center" Text="{l:Text profile.action.unmute}"/>
+                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Center" Text="{l:Text profile.action.unmute}"/>
                                 </StackPanel>
                             </Panel>
                         </Button>
@@ -149,7 +149,7 @@
                                 IsVisible="{Binding CanEdit}" AutomationProperties.Name="{l:Text common.edit}">
                             <StackPanel Spacing="6">
                                 <Image Width="20" Height="20" HorizontalAlignment="Center" Source="{StaticResource PencilIcon}"/>
-                                <TextBlock FontSize="12" HorizontalAlignment="Center" Text="{l:Text common.edit}"/>
+                                <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Center" Text="{l:Text common.edit}"/>
                             </StackPanel>
                         </Button>
                     </UniformGrid>
@@ -254,7 +254,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="profileVm:UserRoleVM">
-                                    <Border Padding="10,5" CornerRadius="14" Background="{DynamicResource SurfaceRaisedBrush}">
+                                    <Border Padding="10,5" CornerRadius="{StaticResource PillCornerRadius}" Background="{DynamicResource SurfaceRaisedBrush}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                                                      Fill="{DynamicResource PrimaryTextBrush}"

@@ -47,7 +47,7 @@
                             </Grid>
                             <TextBlock Name="description"
                                        Text="{TemplateBinding Description}"
-                                       FontSize="12"
+                                       FontSize="{DynamicResource CaptionFontSize}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextWrapping="Wrap"
                                        IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>

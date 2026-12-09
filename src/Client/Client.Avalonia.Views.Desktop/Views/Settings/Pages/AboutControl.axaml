@@ -95,21 +95,21 @@
         </Style>
         <Style Selector="Border.latestBadge">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SmallCornerRadius}"/>
             <Setter Property="Padding" Value="6,1"/>
         </Style>
         <Style Selector="Border.latestBadge > TextBlock">
-            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         </Style>
         <Style Selector="Border.releaseChip">
             <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
             <Setter Property="Padding" Value="7,2"/>
         </Style>
         <Style Selector="Border.releaseChip TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
@@ -185,7 +185,7 @@
                                 <Setter Property="Padding" Value="18,8"/>
                                 <Setter Property="Template">
                                     <ControlTemplate>
-                                        <Border Name="ChannelBorder" CornerRadius="6" Background="Transparent"
+                                        <Border Name="ChannelBorder" CornerRadius="{StaticResource ControlCornerRadius}" Background="Transparent"
                                                 Padding="{TemplateBinding Padding}">
                                             <ContentPresenter Name="PART_ContentPresenter"
                                                               Content="{TemplateBinding Content}"
@@ -243,11 +243,11 @@
                                          Width="12" Height="12" Margin="0,18,0,0"
                                          HorizontalAlignment="Center" VerticalAlignment="Top"/>
                                 <Border Grid.Column="1" Classes="releaseCard" Classes.expanded="{Binding #ReleaseExpander.IsExpanded}"
-                                        Classes.latest="{Binding IsLatest}" CornerRadius="10" BorderThickness="1">
+                                        Classes.latest="{Binding IsLatest}" CornerRadius="{StaticResource LargeCornerRadius}" BorderThickness="1">
                                     <Expander Name="ReleaseExpander" Classes="releaseNote"
                                               HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                               IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
-                                              BorderThickness="0" Background="Transparent" CornerRadius="10" Padding="0">
+                                              BorderThickness="0" Background="Transparent" CornerRadius="{StaticResource LargeCornerRadius}" Padding="0">
                                         <Expander.ContentTransition>
                                             <anim:MotionCrossFade Duration="Medium"/>
                                         </Expander.ContentTransition>
@@ -255,13 +255,13 @@
                                             <StackPanel Spacing="6" Margin="2,0">
                                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                                     <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
-                                                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"
+                                                        <TextBlock Text="{Binding Title}" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"
                                                                    VerticalAlignment="Center" TextWrapping="Wrap"/>
                                                         <Border Classes="latestBadge" IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
                                                             <TextBlock Text="{l:Text settings.about.releaseNotes.latest}"/>
                                                         </Border>
                                                     </WrapPanel>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="12" VerticalAlignment="Center"
+                                                    <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
                                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                                 </Grid>
                                                 <!-- What the release is about, while its notes are closed -->
@@ -301,7 +301,7 @@
                                                                     <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasHeading}">
                                                                         <Image Width="15" Height="15" VerticalAlignment="Center"
                                                                                Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                                                                        <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="13"
+                                                                        <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="{StaticResource SmallFontSize}"
                                                                                    VerticalAlignment="Center" TextWrapping="Wrap"
                                                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
                                                                         <Border Classes="releaseChip" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
@@ -316,10 +316,10 @@
                                                                             <DataTemplate x:DataType="pagesVm:ReleaseNoteBlock">
                                                                                 <Grid ColumnDefinitions="Auto,*">
                                                                                     <TextBlock Text="{Binding Marker}" IsVisible="{Binding IsListItem}"
-                                                                                               Width="16" FontSize="13" LineHeight="18"
+                                                                                               Width="16" FontSize="{StaticResource SmallFontSize}" LineHeight="18"
                                                                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                                                                     <releaseText:ReleaseNoteText Grid.Column="1" Markdown="{Binding Markdown}"
-                                                                                         TextWrapping="Wrap" FontSize="13" LineHeight="18"
+                                                                                         TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" LineHeight="18"
                                                                                          Foreground="{DynamicResource PrimaryTextBrush}"/>
                                                                                 </Grid>
                                                                             </DataTemplate>
@@ -330,7 +330,7 @@
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
                                                     <Button Classes="releaseAction" Click="OnReleaseClick" Tag="{Binding Url}" HorizontalAlignment="Left"
-                                                            Padding="8,5" FontSize="12" Background="Transparent"
+                                                            Padding="8,5" FontSize="{StaticResource CaptionFontSize}" Background="Transparent"
                                                             Foreground="{DynamicResource SecondaryTextBrush}">
                                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                                             <Image Source="{StaticResource GitHubIcon}" Width="16" Height="16"/>

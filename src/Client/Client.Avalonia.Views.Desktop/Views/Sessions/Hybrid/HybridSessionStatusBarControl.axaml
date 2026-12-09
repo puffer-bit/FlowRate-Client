@@ -22,7 +22,7 @@
             <Setter Property="Width" Value="36"/>
             <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -93,7 +93,7 @@
                                        TextTrimming="CharacterEllipsis"/>
                 <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding ShortStatusText}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
-                                       FontSize="11"
+                                       FontSize="{StaticResource MicroFontSize}"
                                        TextTrimming="CharacterEllipsis"/>
             </StackPanel>
         </Grid>

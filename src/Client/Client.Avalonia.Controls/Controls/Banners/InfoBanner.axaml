@@ -10,7 +10,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource InfoBannerBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="12" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}" />
 
         <Setter Property="Template">
             <ControlTemplate>
@@ -27,10 +27,10 @@
                             <TextBlock Text="{TemplateBinding Header}"
                                        IsVisible="{TemplateBinding Header, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                        FontWeight="SemiBold"
-                                       FontSize="14"
+                                       FontSize="{DynamicResource BodyFontSize}"
                                        Foreground="{DynamicResource InfoBrush}" />
                             <TextBlock Text="{TemplateBinding Message}"
-                                       FontSize="13"
+                                       FontSize="{DynamicResource SmallFontSize}"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource PrimaryTextBrush}" />
                         </StackPanel>

@@ -38,12 +38,12 @@
         </Style>
         <Style Selector="Border.chip">
             <Setter Property="Padding" Value="6,1"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         </Style>
         <Style Selector="Border.chip TextBlock">
-            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
         </Style>
     </UserControl.Styles>
 
@@ -72,7 +72,7 @@
             <controls:SettingsHeader Text="{l:Text serverSettings.bots.title}" SectionKey="serverSettings.bots"/>
             <ui:SettingsCard Padding="12">
                 <StackPanel Spacing="8">
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                    <TextBlock TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                Text="{l:Text serverSettings.bots.description}"/>
                     <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
                         <TextBox PlaceholderText="{l:Text serverSettings.bots.name}" Text="{Binding Bots.NewBotName}"/>
@@ -85,12 +85,12 @@
                 </StackPanel>
             </ui:SettingsCard>
 
-            <Border Padding="12" CornerRadius="6" BorderThickness="1"
+            <Border Padding="12" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                     BorderBrush="{DynamicResource WarningBrush}" IsVisible="{Binding Bots.HasCode}">
                 <StackPanel Spacing="6">
-                    <TextBlock TextWrapping="Wrap" FontSize="13" Text="{Binding Bots.CodeText}"/>
+                    <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding Bots.CodeText}"/>
                     <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
-                        <SelectableTextBlock FontFamily="monospace" FontSize="16" FontWeight="SemiBold"
+                        <SelectableTextBlock FontFamily="monospace" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                              VerticalAlignment="Center" Text="{Binding Bots.Code}"/>
                         <buttons:CopyButton Grid.Column="1" VerticalAlignment="Center" Text="{Binding Bots.Code}"/>
                         <Button Grid.Column="3" Classes="ghost" Command="{Binding Bots.HideCodeCommand}"
@@ -123,7 +123,7 @@
                                                    Text="{Binding Username}"/>
                                         <indicators:UserKindBadge Kind="{Binding Kind}"/>
                                     </StackPanel>
-                                    <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                Text="{Binding OwnerText}"
                                                IsVisible="{Binding OwnerText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 </StackPanel>
@@ -143,12 +143,12 @@
         <!-- Every user of the server, by name -->
         <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
             <controls:SettingsHeader Text="{l:Text serverSettings.users.section.list}" SectionKey="serverSettings.users.list"/>
-            <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="12"
+            <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="{StaticResource PillCornerRadius}"
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Image Width="14" Height="14" Source="{StaticResource BaseUsersIcon}"/>
-                    <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding CountText}"/>
+                    <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CountText}"/>
                 </StackPanel>
             </Border>
             <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Classes="search"
@@ -156,7 +156,7 @@
                      Text="{Binding Filter}"/>
         </Grid>
 
-        <TextBlock Text="{Binding RangeText}" FontSize="12"
+        <TextBlock Text="{Binding RangeText}" FontSize="{StaticResource CaptionFontSize}"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding !!Users.Count}"/>
 
         <TextBlock Text="{l:Text serverSettings.users.empty}" HorizontalAlignment="Center"
@@ -166,11 +166,11 @@
                                         IsIndeterminate="True"
                                         IsVisible="{Binding IsLoading}"/>
 
-        <Border Padding="10,8" CornerRadius="6" BorderThickness="1"
+        <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                 BorderBrush="{DynamicResource ErrorBrush}"
                 IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                <TextBlock TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Text="{Binding Error}"/>
+                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{Binding Error}"/>
                 <Button Grid.Column="1" Command="{Binding LoadCommand}" Content="{l:Text serverSettings.users.retry}"/>
             </Grid>
         </Border>
@@ -260,10 +260,10 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <SelectableTextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <SelectableTextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                          TextWrapping="Wrap" Text="{Binding BanDetails}"
                                                          IsVisible="{Binding BanDetails, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                    <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                IsVisible="{Binding !Roles.Count}"
                                                Text="{l:Text serverSettings.users.noRoles}"/>
                                     <!-- Highest first, as in the roles tab -->

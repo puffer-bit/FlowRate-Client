@@ -38,13 +38,13 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="menus:GestureKey">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="+" FontSize="12" VerticalAlignment="Center"
+                                    <TextBlock Text="+" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                IsVisible="{Binding !IsFirst}"/>
-                                    <Border MinWidth="26" Padding="6,1" CornerRadius="4" BorderThickness="1,1,1,2"
+                                    <Border MinWidth="26" Padding="6,1" CornerRadius="{StaticResource SmallCornerRadius}" BorderThickness="1,1,1,2"
                                             BorderBrush="{DynamicResource KeycapBorderBrush}"
                                             Background="{DynamicResource KeycapBackgroundBrush}">
-                                        <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding Label}" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                                                    HorizontalAlignment="Center"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
                                     </Border>
@@ -69,7 +69,7 @@
                     IsVisible="{Binding IsTypingKey}">
             <Image Width="14" Height="14" VerticalAlignment="Top" Margin="0,1,0,0"
                    Source="{StaticResource WarningIcon}"/>
-            <TextBlock FontSize="12" TextWrapping="Wrap" MaxWidth="360"
+            <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" MaxWidth="360"
                        Foreground="{DynamicResource WarningBrush}"
                        Text="{l:Text settings.hotKeys.typingWarning}"/>
         </StackPanel>

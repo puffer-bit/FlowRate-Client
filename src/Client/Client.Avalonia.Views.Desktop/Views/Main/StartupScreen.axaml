@@ -44,7 +44,7 @@
             <!-- The stage the start is at; a line of its own height even before the first one is told -->
             <TextBlock IsVisible="{Binding !IsDevelopmentWarningShown}" Text="{Binding StartupStage}"
                        MinHeight="18"
-                       FontSize="13"
+                       FontSize="{StaticResource SmallFontSize}"
                        HorizontalAlignment="Center"
                        Foreground="{DynamicResource SecondaryTextBrush}"/>
             <!-- Stops waiting for the saved server: the interface opens offline -->
@@ -78,7 +78,7 @@
                             </VisualBrush>
                         </Border.OpacityMask>
                     </Border>
-                    <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                 </Grid>
                 <TextBlock Text="{l:Text main.startup.development.message}" TextWrapping="Wrap" TextAlignment="Center"/>
                 <CheckBox Content="{l:Text main.startup.development.hide}" IsChecked="{Binding DoNotShowDevelopmentWarning, Mode=TwoWay}" HorizontalAlignment="Center"/>
@@ -91,7 +91,7 @@
 
         <TextBlock Text="{Binding Version}"
                    Margin="0,0,0,16"
-                   FontSize="11"
+                   FontSize="{StaticResource MicroFontSize}"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Bottom"
                    Foreground="{DynamicResource SecondaryTextBrush}"/>

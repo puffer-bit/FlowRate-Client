@@ -28,7 +28,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="MinHeight" Value="32"/>
         <Setter Property="Padding" Value="8,4,6,4"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SmallCornerRadius}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         <!-- Keyboard focus is shown by the hover background, see :focus-visible -->
@@ -68,13 +68,13 @@
                                 <!-- Set here and not by a /template/ style: the items are not part of this template -->
                                 <DataTemplate x:DataType="menus:GestureKey">
                                     <StackPanel Orientation="Horizontal" Spacing="3">
-                                        <TextBlock Text="+" FontSize="11" VerticalAlignment="Center"
+                                        <TextBlock Text="+" FontSize="{DynamicResource MicroFontSize}" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource KeycapForegroundBrush}"
                                                    IsVisible="{Binding !IsFirst}"/>
-                                        <Border MinWidth="20" Padding="5,1" CornerRadius="4" BorderThickness="1"
+                                        <Border MinWidth="20" Padding="5,1" CornerRadius="{DynamicResource SmallCornerRadius}" BorderThickness="1"
                                                 BorderBrush="{DynamicResource KeycapBorderBrush}"
                                                 Background="{DynamicResource KeycapBackgroundBrush}">
-                                            <TextBlock Text="{Binding Label}" FontSize="11" HorizontalAlignment="Center"
+                                            <TextBlock Text="{Binding Label}" FontSize="{DynamicResource MicroFontSize}" HorizontalAlignment="Center"
                                                        Foreground="{DynamicResource KeycapForegroundBrush}"/>
                                         </Border>
                                     </StackPanel>

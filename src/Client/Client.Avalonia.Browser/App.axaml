@@ -8,6 +8,7 @@
     <Application.Resources>
         <ResourceDictionary>
              <ResourceDictionary.MergedDictionaries>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/DesignTokens.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/UiResources.axaml"/>
                  <!-- The colors of the theme; replaced as a whole by the theme service once the settings are read -->
                  <theming:ThemeResources/>

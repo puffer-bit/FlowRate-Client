@@ -112,7 +112,7 @@
                                            TextTrimming="CharacterEllipsis"/>
                     <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding StatusBar.ShortStatusText, FallbackValue={x:Null}}"
                                            Foreground="{DynamicResource SecondaryTextBrush}"
-                                           FontSize="11"
+                                           FontSize="{StaticResource MicroFontSize}"
                                            TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </Button>

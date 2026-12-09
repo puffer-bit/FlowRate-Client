@@ -13,13 +13,13 @@
                 <Grid ColumnDefinitions="14,*" ColumnSpacing="6" Margin="6,0"
                       ToolTip.Tip="{l:Text chat.pinned.title}">
                     <Image Width="14" Height="14" Source="{StaticResource PinIcon}"/>
-                    <TextBlock Grid.Column="1" Text="{Binding PinsCaption}" FontSize="12" FontWeight="SemiBold"
+                    <TextBlock Grid.Column="1" Text="{Binding PinsCaption}" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
                 </Grid>
                 <TextBlock Text="{l:Text chat.pinned.loading}" IsVisible="{Binding IsLoadingPinnedMessages}"
-                           Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           Margin="6,0" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <TextBlock Text="{l:Text chat.pinned.error}" IsVisible="{Binding HasPinnedMessagesError}"
-                           Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           Margin="6,0" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <!-- Drawn as in the chat: bubbles when the chat shows bubbles -->

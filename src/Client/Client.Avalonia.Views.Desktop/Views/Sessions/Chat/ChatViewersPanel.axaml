@@ -31,7 +31,7 @@
                 <Grid ColumnDefinitions="14,*,Auto" ColumnSpacing="6" Margin="6,0"
                       ToolTip.Tip="{l:Text chat.viewers.title}">
                     <Image Width="14" Height="14" Source="{StaticResource BaseUsersIcon}"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Caption}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                    <TextBlock Grid.Column="1" Text="{Binding Caption}" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
                     <Button Grid.Column="2" Classes="borderless" Padding="4" Width="24" Height="24"
                             ToolTip.Tip="{l:Text chat.viewers.options}"
@@ -49,9 +49,9 @@
                     </Button>
                 </Grid>
                 <TextBlock Text="{l:Text chat.viewers.loading}" IsVisible="{Binding IsLoading}"
-                           Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           Margin="6,0" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <TextBlock Text="{l:Text chat.viewers.error}" IsVisible="{Binding HasError}"
-                           Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           Margin="6,0" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
             <!-- Only the rows in view are made, so a chat of many users opens at once -->
             <ItemsControl Grid.Row="1" ItemsSource="{Binding Users}">
@@ -69,9 +69,9 @@
                     <DataTemplate x:DataType="chatVm:ChatViewerVM">
                         <StackPanel Margin="0,0,0,2">
                             <TextBlock Text="{l:Text profile.status.online}" IsVisible="{Binding ShowOnlineHeader}"
-                                       Margin="6,8,6,4" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                       Margin="6,8,6,4" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                             <TextBlock Text="{l:Text profile.status.offline}" IsVisible="{Binding ShowOfflineHeader}"
-                                       Margin="6,8,6,4" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                       Margin="6,8,6,4" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                         <Button Classes="borderless" Command="{Binding ViewProfile}"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4">
                             <Button.ContextFlyout>

@@ -18,7 +18,7 @@
         <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Background="{TemplateBinding Background}"

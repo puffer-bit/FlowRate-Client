@@ -25,12 +25,12 @@
                     <Viewbox Stretch="Uniform"
                              IsVisible="{Binding Picture, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNull}}">
                         <Border Width="20" Height="20"
-                                CornerRadius="10"
+                                CornerRadius="{DynamicResource PillCornerRadius}"
                                 Background="{TemplateBinding Background}">
                             <Panel>
                                 <avatars:AvatarInitial Name="PART_Initial"
                                                        Text="{TemplateBinding Initial}"
-                                                       FontSize="11"
+                                                       FontSize="{DynamicResource MicroFontSize}"
                                                        FontWeight="SemiBold"
                                                        Foreground="{TemplateBinding Foreground}"/>
                                 <!-- A deleted user: a ghost with a wavy hem, its eyes cut out of the body -->
@@ -52,7 +52,7 @@
                     <!-- Laid out at full size rather than in the Viewbox, so the picture is not scaled up from 20px.
                          The picture is kept at 256px: reduced to a small avatar without mipmaps, its details
                          run together into noise -->
-                    <Border CornerRadius="9999" ClipToBounds="True"
+                    <Border CornerRadius="{DynamicResource PillCornerRadius}" ClipToBounds="True"
                             IsVisible="{Binding Picture, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <Image Source="{TemplateBinding Picture}" Stretch="UniformToFill"
                                RenderOptions.BitmapInterpolationMode="HighQuality"/>
@@ -69,7 +69,7 @@
                             <Border Name="PART_StatusBadge"
                                     Width="8" Height="8"
                                     HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                    CornerRadius="4"
+                                    CornerRadius="{DynamicResource SmallCornerRadius}"
                                     Padding="1.25"
                                     Background="{TemplateBinding StatusBackground}">
                                 <Image Source="{TemplateBinding StatusIcon}"/>
@@ -120,7 +120,7 @@
                          around their avatar -->
                     <Border Name="PART_SpeakingRing"
                             Margin="-3"
-                            CornerRadius="9999"
+                            CornerRadius="{DynamicResource PillCornerRadius}"
                             BorderThickness="2"
                             BorderBrush="{DynamicResource SuccessBrush}"
                             Opacity="0">
@@ -147,7 +147,7 @@
     <Style Selector="avatars|UserAvatar:badge /template/ Border#PART_StatusBadge">
         <Setter Property="Width" Value="9"/>
         <Setter Property="Height" Value="9"/>
-        <Setter Property="CornerRadius" Value="4.5"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
         <Setter Property="Padding" Value="1.5"/>
     </Style>
 

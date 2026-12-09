@@ -31,7 +31,7 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style Selector="Button.typeCard TextBlock.cardTitle">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
@@ -265,12 +265,12 @@
                 </StackPanel>
 
                 <!-- A failure that belongs to no single field -->
-                <Border Padding="10,8" CornerRadius="6" BorderThickness="1"
+                <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                         BorderBrush="{DynamicResource ErrorBrush}"
                         IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
                         <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
-                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="13" Text="{Binding GeneralError}"/>
+                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding GeneralError}"/>
                     </Grid>
                 </Border>
             </StackPanel>

@@ -27,7 +27,7 @@
                     <!-- What the text is about, such as the address a link leads to -->
                     <Border IsVisible="{Binding HasDetail}"
                             Background="{DynamicResource MessageBoxDetailBrush}"
-                            CornerRadius="6" Padding="10, 8">
+                            CornerRadius="{StaticResource ControlCornerRadius}" Padding="10, 8">
                         <!-- What can be copied has a button for it: a phone has no selection to copy from -->
                         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                             <SelectableTextBlock Grid.Column="0" Classes="dialogText" VerticalAlignment="Center"

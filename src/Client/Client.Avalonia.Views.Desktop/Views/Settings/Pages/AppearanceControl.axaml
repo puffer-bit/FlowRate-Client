@@ -29,7 +29,7 @@
                                             IsVisible="{Binding IsMachineTranslated}">
                                     <Image Width="14" Height="14" Source="{StaticResource SparklesIcon}"/>
                                     <TextBlock Text="{l:Text settings.appearance.language.aiTranslated}"
-                                               FontSize="12" VerticalAlignment="Center"
+                                               FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 </StackPanel>
                             </StackPanel>
@@ -82,7 +82,7 @@
                                 Command="{Binding OpenThemeFileCommand}"/>
                     </StackPanel>
                     <TextBlock Text="{Binding ImportError}" IsVisible="{Binding HasImportError}"
-                               Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
                                HorizontalAlignment="Right"/>
                 </StackPanel>
             </ui:SettingsRow>
@@ -137,7 +137,7 @@
                                                     <!-- A color that follows the others says so; a set one can be
                                                          taken back -->
                                                     <TextBlock Text="{l:Text settings.appearance.token.auto}"
-                                                               VerticalAlignment="Center" FontSize="12"
+                                                               VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}"
                                                                Foreground="{DynamicResource SecondaryTextBrush}">
                                                         <TextBlock.IsVisible>
                                                             <MultiBinding Converter="{x:Static BoolConverters.And}">

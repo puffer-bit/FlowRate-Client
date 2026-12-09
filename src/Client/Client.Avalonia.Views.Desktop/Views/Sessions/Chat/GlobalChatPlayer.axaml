@@ -8,12 +8,12 @@
              x:DataType="vm:ChatFileVM"
              Width="440" anim:Presence.Appear="Fade" anim:Presence.Leave="Fade" anim:Presence.Duration="Short"
              IsVisible="False">
-    <Border x:Name="PlayerBorder" Padding="4,0" Margin="0" CornerRadius="6"
+    <Border x:Name="PlayerBorder" Padding="4,0" Margin="0" CornerRadius="{StaticResource ControlCornerRadius}"
             Background="{DynamicResource ColorOverlaySubtle}">
         <Grid x:Name="PlaybackLayout" ColumnDefinitions="Auto,120,*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
-            <TextBlock x:Name="FileNameText" Grid.Column="1" FontSize="11" VerticalAlignment="Center"
+            <TextBlock x:Name="FileNameText" Grid.Column="1" FontSize="{StaticResource MicroFontSize}" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
-            <TextBlock x:Name="TimeText" Grid.Column="3" Text="0:00 / 0:00" FontSize="10"
+            <TextBlock x:Name="TimeText" Grid.Column="3" Text="0:00 / 0:00" FontSize="{StaticResource MicroFontSize}"
                        VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
             <Button x:Name="CloseButton" Grid.Column="6" Classes="ghost" Click="OnClose" Width="24" Height="24" Padding="0"
                     ToolTip.Tip="{l:Text chat.media.close}"
@@ -43,7 +43,7 @@
                                 <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="100"
                                         ValueChanged="OnVolumeChanged" ToolTip.Tip="{l:Text peer.volume}"/>
                                 <TextBlock x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
-                                           TextAlignment="Right" VerticalAlignment="Center" FontSize="11"
+                                           TextAlignment="Right" VerticalAlignment="Center" FontSize="{StaticResource MicroFontSize}"
                                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                             </Grid>
                         </StackPanel>

@@ -73,7 +73,7 @@
         <Border Background="{DynamicResource BackgroundBrush}"
                 CornerRadius="{StaticResource SurfaceCornerRadius}"
                 Padding="1"
-                BoxShadow="{DynamicResource DialogShadow}"
+                BoxShadow="{DynamicResource ElevationHighShadow}"
                 ClipToBounds="True">
             <ContentControl x:Name="DialogContent"/>
         </Border>

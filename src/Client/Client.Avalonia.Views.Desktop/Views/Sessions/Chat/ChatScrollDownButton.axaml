@@ -31,7 +31,7 @@
             <Setter Property="Width" Value="42"/>
             <Setter Property="Height" Value="42"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="CornerRadius" Value="21"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -52,7 +52,7 @@
 
         <Style Selector="Border.chat-unread-badge">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}"/>
             <Setter Property="MinWidth" Value="18"/>
             <Setter Property="Height" Value="18"/>
             <Setter Property="Padding" Value="5,0"/>
@@ -62,7 +62,7 @@
             <Setter Property="IsHitTestVisible" Value="False"/>
         </Style>
         <Style Selector="Border.chat-unread-badge > TextBlock">
-            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -72,7 +72,7 @@
 
     <Panel Classes="chat-scroll-down"
            Classes.visible="{Binding IsScrolledUp}">
-        <Border CornerRadius="21" BoxShadow="{DynamicResource FloatingButtonShadow}">
+        <Border CornerRadius="{StaticResource PillCornerRadius}" BoxShadow="{DynamicResource ElevationLowShadow}">
             <Button Classes="chat-scroll-down-button"
                     Command="{Binding ScrollToEndCommand}"
                     ToolTip.Tip="{l:Text chat.scrollToLatest}"

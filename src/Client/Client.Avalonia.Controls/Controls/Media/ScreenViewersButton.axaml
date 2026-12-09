@@ -18,7 +18,7 @@
                 <StackPanel Spacing="2" MaxWidth="320">
                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,4,8,2">
                         <Image Width="12" Height="12" Source="{DynamicResource EyeIcon}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{l:Text hybrid.screen.viewers}" FontSize="12"
+                        <TextBlock Text="{l:Text hybrid.screen.viewers}" FontSize="{DynamicResource CaptionFontSize}"
                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
                     </StackPanel>
                     <ScrollViewer MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
@@ -49,7 +49,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="media:ScreenViewerItem">
-                        <Border Width="28" Height="28" CornerRadius="14" BorderThickness="2"
+                        <Border Width="28" Height="28" CornerRadius="{DynamicResource PillCornerRadius}" BorderThickness="2"
                                 anim:Presence.Appear="None" anim:Presence.Leave="None"
                                 BorderBrush="{DynamicResource BackgroundBrush}"
                                 Background="{DynamicResource BackgroundBrush}">
@@ -59,7 +59,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Text="{Binding #Root.OverflowText}" VerticalAlignment="Center" FontSize="12"
+            <TextBlock Text="{Binding #Root.OverflowText}" VerticalAlignment="Center" FontSize="{DynamicResource CaptionFontSize}"
                        IsVisible="{Binding #Root.OverflowText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                        Foreground="{DynamicResource SecondaryTextBrush}"/>
         </StackPanel>

@@ -14,7 +14,9 @@ Group views by feature in both Desktop and Mobile: `Main`, `Connections`, `Profi
 
 ## Shared presentation patterns
 
-- `Common/Styles/UiResources.axaml` defines spacing, typography, surface radii, navigation sizes, and session header/sidebar dimensions. Load these resources before the Desktop styles in `App.axaml`.
+- `Client.Avalonia.Styles/Styles/DesignTokens.axaml` defines the type scale (`MicroFontSize` 11 to `DisplayFontSize` 28) and the corner radii (`SmallCornerRadius`, `ControlCornerRadius`, `SurfaceCornerRadius`, `LargeCornerRadius`, `PillCornerRadius`) of every host. Use these keys instead of numbers: `StaticResource` in views, `DynamicResource` in shared styles and controls. Numbers remain for emoji and glyph sizes, chat bubble shapes, and radii nested inside a frame (the outer radius minus the inset). Buttons share the radius of fields.
+- `ThemeResources` defines three shadow heights that follow the theme: `ElevationLowShadow` for buttons floating over content, `ElevationMediumShadow` for toasts and suggestion lists, and `ElevationHighShadow` for dialogs. Flyouts have no shadow: they are popup windows, which would clip it.
+- `Common/Styles/UiResources.axaml` defines spacing, navigation sizes, and session header/sidebar dimensions of the desktop layout. Load these resources and the design tokens before the Desktop styles in `App.axaml`.
 - `StableScrollViewer` reserves a 16px scrollbar gutter even when the bar is hidden. Keep that gutter inside the dialog; reduce the body’s right margin by 16px to align fields with the footer without clipping the bar.
 - `DialogLayout` provides five rows: header, separator, body, separator, and footer. Put a `ScrollViewer` in the body when content can exceed the available height. Keep the action buttons outside that scroller.
 - `DialogHeader` displays an icon, title, optional subtitle, optional close command, and optional status content. The `compact` class gives settings dialogs a tiled icon and section typography. Its content inherits the view's data context.

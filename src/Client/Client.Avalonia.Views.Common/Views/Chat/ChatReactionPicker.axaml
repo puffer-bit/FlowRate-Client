@@ -20,7 +20,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="chat:ChatReactionVM">
-                    <Button Classes="ghost quick-reaction" Classes.selected="{Binding IsMine}" Width="48" Height="44" Padding="4" CornerRadius="8"
+                    <Button Classes="ghost quick-reaction" Classes.selected="{Binding IsMine}" Width="48" Height="44" Padding="4" CornerRadius="{StaticResource SurfaceCornerRadius}"
                             Command="{Binding Choose}" AutomationProperties.Name="{Binding Emoji}">
                         <TextBlock Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}"
                                    FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/>

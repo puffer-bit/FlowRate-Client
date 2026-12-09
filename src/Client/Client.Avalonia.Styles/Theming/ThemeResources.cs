@@ -236,8 +236,18 @@ public sealed class ThemeResources : ResourceDictionary
         // --- Shadows of what floats over the content ---
         this["SessionDragShadow"] = BoxShadows.Parse(Pick("0 8 24 0 #66000000, 0 2 6 0 #40000000",
             "0 8 24 0 #24000000, 0 2 6 0 #14000000"));
-        this["DialogShadow"] = BoxShadows.Parse("0 8 24 0 #66000000");
-        this["FloatingButtonShadow"] = BoxShadows.Parse("0 2 10 0 #40000000");
+        // Three heights: low for buttons floating over the content, medium for toasts and suggestion lists,
+        // high for dialogs and popup menus. Softer on a light background, where a dark shadow reads as dirt
+        var elevationLow = BoxShadows.Parse(Pick("0 2 10 0 #40000000", "0 2 8 0 #1F000000"));
+        var elevationMedium = BoxShadows.Parse(Pick("0 4 16 0 #4D000000, 0 1 3 0 #26000000",
+            "0 4 16 0 #1A000000, 0 1 3 0 #12000000"));
+        var elevationHigh = BoxShadows.Parse(Pick("0 8 24 0 #66000000", "0 8 24 0 #29000000, 0 2 6 0 #14000000"));
+        this["ElevationLowShadow"] = elevationLow;
+        this["ElevationMediumShadow"] = elevationMedium;
+        this["ElevationHighShadow"] = elevationHigh;
+        // The names the views used before the heights
+        this["DialogShadow"] = elevationHigh;
+        this["FloatingButtonShadow"] = elevationLow;
         // The frame of the settings while the experimental features are on: orange, between the warning and the
         // error colors of the theme, so it follows the theme and still reads as a caution
         var experimental = ToColor(Get(ThemeTokens.Warning).Mix(Get(ThemeTokens.Error), 0.4));

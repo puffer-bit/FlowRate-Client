@@ -28,7 +28,7 @@
         <Setter Property="IsVisible" Value="True"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
         <Setter Property="Margin" Value="4,0,0,-1"/>
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
         <Setter Property="ReceiptSize" Value="15"/>
         <Setter Property="StatusSize" Value="14"/>
         <Setter Property="Spacing" Value="3"/>

@@ -18,8 +18,8 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         <Setter Property="Padding" Value="0"/>
-        <Setter Property="CornerRadius" Value="9"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Background="{TemplateBinding Background}"

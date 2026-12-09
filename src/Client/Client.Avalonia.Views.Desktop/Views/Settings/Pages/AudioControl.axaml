@@ -117,7 +117,7 @@
                             <StackPanel IsVisible="{Binding !IsTestRunning}" Spacing="4">
                                 <TextBlock FontWeight="Medium" TextWrapping="Wrap"
                                            Text="{l:Text settings.audio.gatePreview.idle}"/>
-                                <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextWrapping="Wrap" Text="{l:Text settings.audio.gatePreview.startHint}"/>
                             </StackPanel>
                             <StackPanel IsVisible="{Binding IsTestRunning}">
@@ -136,7 +136,7 @@
                                 <StackPanel Spacing="3" VerticalAlignment="Center">
                                     <TextBlock FontWeight="Medium" TextWrapping="Wrap"
                                                Text="{l:Text settings.audio.hearMyself.title}"/>
-                                    <TextBlock FontSize="12" TextWrapping="Wrap"
+                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                Text="{l:Text settings.audio.hearMyself.description}"/>
                                 </StackPanel>
@@ -152,12 +152,12 @@
                                                       MarkerBrush="{DynamicResource PrimaryTextBrush}"
                                                       AutomationProperties.Name="{l:Text settings.audio.inputLevel.title}"/>
                             <Grid ColumnDefinitions="*,*,*" Margin="10,-4,10,0">
-                                <TextBlock FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Text="−60"/>
-                                <TextBlock Grid.Column="1" FontSize="11" HorizontalAlignment="Left"
+                                <TextBlock FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource SecondaryTextBrush}" Text="−60"/>
+                                <TextBlock Grid.Column="1" FontSize="{StaticResource MicroFontSize}" HorizontalAlignment="Left"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="−40"/>
-                                <TextBlock Grid.Column="2" FontSize="11" HorizontalAlignment="Left"
+                                <TextBlock Grid.Column="2" FontSize="{StaticResource MicroFontSize}" HorizontalAlignment="Left"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="−20"/>
-                                <TextBlock Grid.Column="2" FontSize="11" HorizontalAlignment="Right"
+                                <TextBlock Grid.Column="2" FontSize="{StaticResource MicroFontSize}" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.audio.gatePreview.scaleMax}"/>
                             </Grid>
                             <StackPanel Spacing="6" IsVisible="{Binding IsVoiceGateEnabled}"
@@ -165,7 +165,7 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap"
                                                Text="{l:Text settings.audio.voiceThreshold.title}"/>
-                                    <Border Grid.Column="1" CornerRadius="5" Padding="8,4" Margin="8,0,0,0"
+                                    <Border Grid.Column="1" CornerRadius="{StaticResource SmallCornerRadius}" Padding="8,4" Margin="8,0,0,0"
                                             Background="{DynamicResource SettingsCardBackgroundBrush}">
                                         <TextBlock FontWeight="SemiBold"
                                                    Text="{Binding VoiceGateThresholdDb, StringFormat={}{0:0} dB}"/>
@@ -177,16 +177,16 @@
                                         TickFrequency="1" IsSnapToTickEnabled="True"
                                         AutomationProperties.Name="{l:Text settings.audio.voiceThreshold.title}"/>
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-                                    <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
                                                Text="{l:Text settings.audio.gatePreview.moreSensitive}"/>
-                                    <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap" TextAlignment="Right"
+                                    <TextBlock Grid.Column="1" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" TextAlignment="Right"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                Text="{l:Text settings.audio.gatePreview.lessSensitive}"/>
                                 </Grid>
-                                <TextBlock Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap"
+                                <TextBlock Margin="0,6,0,0" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                            Text="{l:Text settings.audio.gatePreview.tuneHint}"/>
-                                <TextBlock IsVisible="{Binding IsAdaptiveThresholdEnabled}" FontSize="12" TextWrapping="Wrap"
+                                <TextBlock IsVisible="{Binding IsAdaptiveThresholdEnabled}" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                            Text="{l:Text settings.audio.gatePreview.adaptiveHint}"/>
                             </StackPanel>

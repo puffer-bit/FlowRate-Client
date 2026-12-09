@@ -21,12 +21,12 @@
             </Panel>
             <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                 <TextBlock Text="{Binding PokeTitle}"
-                           FontSize="15"
+                           FontSize="{StaticResource SectionTitleFontSize}"
                            FontWeight="SemiBold"
                            TextTrimming="CharacterEllipsis"/>
                 <TextBlock Text="{l:Text peer.poke.subtitle}"
                            TextWrapping="Wrap"
-                           FontSize="12"
+                           FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
         </Grid>

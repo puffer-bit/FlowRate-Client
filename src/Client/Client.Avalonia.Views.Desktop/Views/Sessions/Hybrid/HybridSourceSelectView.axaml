@@ -25,7 +25,7 @@
         </Style>
         <Style Selector="Border.sources">
             <Setter Property="Height" Value="120"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="ClipToBounds" Value="True"/>
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
         </Style>
@@ -248,12 +248,12 @@
                                        Header="{l:Text source.bitrate.encoderOverride.title}"
                                        Message="{Binding EncoderBitrateWarning}"/>
 
-                <Border Padding="10,8" CornerRadius="6" BorderThickness="1"
+                <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                         BorderBrush="{DynamicResource ErrorBrush}"
                         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
                         <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
-                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="13" Text="{Binding Error}"/>
+                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding Error}"/>
                     </Grid>
                 </Border>
             </StackPanel>

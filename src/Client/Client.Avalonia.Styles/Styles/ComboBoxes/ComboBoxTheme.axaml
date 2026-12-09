@@ -9,7 +9,7 @@
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         <Setter Property="Padding" Value="12,6"/>
         <Setter Property="Margin" Value="0,1"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SmallCornerRadius}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
@@ -153,7 +153,7 @@
                                     Background="{DynamicResource ComboBoxDropDownBackground}"
                                     BorderBrush="{DynamicResource ComboBoxDropDownBorderBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="6"
+                                    CornerRadius="{DynamicResource ControlCornerRadius}"
                                     Padding="4,3">
                                 <!-- The opening animation moves this transform; animations cannot animate RenderTransform itself -->
                                 <Border.RenderTransform>

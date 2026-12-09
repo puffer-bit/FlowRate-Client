@@ -20,7 +20,7 @@
         <Style Selector="Button.segment">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SmallCornerRadius}"/>
             <Setter Property="Padding" Value="8,0"/>
             <Setter Property="Margin" Value="2,3"/>
             <Setter Property="MinWidth" Value="26"/>
@@ -29,7 +29,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
         </Style>
         <Style Selector="Button.segment /template/ ContentPresenter">
-            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SmallCornerRadius}"/>
         </Style>
         <Style Selector="Button.segment:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
@@ -93,7 +93,7 @@
         </Style>
         <!-- A hint, such as a detached stream, is in the main text color of the theme -->
         <Style Selector="TextBlock.noticeLabel">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
@@ -115,7 +115,7 @@
         <Style Selector=":is(Control).swap.on"><Setter Property="Opacity" Value="1"/></Style>
 
         <Style Selector="TextBlock.segmentText">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
@@ -247,7 +247,7 @@
                             </menus:LazyFlyout.ContentTemplate>
                         </Flyout>
                     </Button.Flyout>
-                    <indicators:PingIndicator FontSize="12"
+                    <indicators:PingIndicator FontSize="{StaticResource CaptionFontSize}"
                                               Foreground="{DynamicResource SecondaryTextBrush}"
                                               RoundTrip="{Binding ServerRoundTrip}"/>
                 </Button>

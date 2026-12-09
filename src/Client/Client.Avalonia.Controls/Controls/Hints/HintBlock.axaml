@@ -21,7 +21,7 @@
                     </Panel>
                     <TextBlock x:Name="PART_Text"
                                Grid.Column="1"
-                               FontSize="13"
+                               FontSize="{DynamicResource SmallFontSize}"
                                Foreground="{TemplateBinding Foreground}"
                                TextWrapping="Wrap"
                                Text="{TemplateBinding Text}"/>

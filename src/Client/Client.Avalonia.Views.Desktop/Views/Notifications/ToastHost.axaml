@@ -30,72 +30,76 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate DataType="notificationVm:ToastVM">
+                <!-- The shadow is on a frame of its own: the clip of the card, which rounds the stripe, would cut it -->
                 <Border Classes="toast"
                         Width="320"
                         CornerRadius="{StaticResource SurfaceCornerRadius}"
-                        ClipToBounds="True"
-                        BorderThickness="1"
-                        BorderBrush="{DynamicResource FlyoutBorderBrush}"
-                        Background="{DynamicResource FlyoutBackgroundBrush}"
+                        BoxShadow="{DynamicResource ElevationMediumShadow}"
                         anim:Presence.Appear="Rise"
                         anim:Presence.Leave="Fade"
                         anim:Presence.IsLeaving="{Binding IsLeaving}"
                         PointerEntered="Toast_PointerEntered"
                         PointerExited="Toast_PointerExited">
-                    <Grid ColumnDefinitions="4, Auto, *, Auto">
-                        <Border Grid.Column="0" Classes="stripe"
-                                Classes.success="{Binding IsSuccess}"
-                                Classes.warning="{Binding IsWarning}"
-                                Classes.error="{Binding IsError}"/>
+                    <Border CornerRadius="{StaticResource SurfaceCornerRadius}"
+                            ClipToBounds="True"
+                            BorderThickness="1"
+                            BorderBrush="{DynamicResource FlyoutBorderBrush}"
+                            Background="{DynamicResource FlyoutBackgroundBrush}">
+                        <Grid ColumnDefinitions="4, Auto, *, Auto">
+                            <Border Grid.Column="0" Classes="stripe"
+                                    Classes.success="{Binding IsSuccess}"
+                                    Classes.warning="{Binding IsWarning}"
+                                    Classes.error="{Binding IsError}"/>
 
-                        <Panel Grid.Column="1" Width="20" Height="20" Margin="12,12,10,12" VerticalAlignment="Top">
-                            <Image Source="{StaticResource IInCircleIcon}" IsVisible="{Binding IsInfo}"/>
-                            <Image Source="{StaticResource MarkInCircleIcon}" IsVisible="{Binding IsSuccess}"/>
-                            <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding IsWarning}"/>
-                            <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding IsError}"/>
-                        </Panel>
+                            <Panel Grid.Column="1" Width="20" Height="20" Margin="12,12,10,12" VerticalAlignment="Top">
+                                <Image Source="{StaticResource IInCircleIcon}" IsVisible="{Binding IsInfo}"/>
+                                <Image Source="{StaticResource MarkInCircleIcon}" IsVisible="{Binding IsSuccess}"/>
+                                <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding IsWarning}"/>
+                                <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding IsError}"/>
+                            </Panel>
 
-                        <StackPanel Grid.Column="2" Spacing="3" Margin="0,11" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Title}"
-                                       FontSize="13"
-                                       FontWeight="SemiBold"
-                                       TextWrapping="Wrap"
-                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Text="{Binding Message}"
-                                       IsVisible="{Binding HasMessage}"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"
-                                       MaxLines="4"
-                                       TextTrimming="CharacterEllipsis"
-                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0"
-                                        IsVisible="{Binding HasActions}" IsEnabled="{Binding AreActionsEnabled}">
-                                <Button Command="{Binding PrimaryCommand}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Image Width="16" Height="16" VerticalAlignment="Center"
-                                               IsVisible="{Binding PrimaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                               Source="{Binding PrimaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                                        <TextBlock Text="{Binding PrimaryLabel}" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding SecondaryCommand}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Image Width="16" Height="16" VerticalAlignment="Center"
-                                               IsVisible="{Binding SecondaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                               Source="{Binding SecondaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                                        <TextBlock Text="{Binding SecondaryLabel}" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
+                            <StackPanel Grid.Column="2" Spacing="3" Margin="0,11" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}"
+                                           FontSize="{StaticResource SmallFontSize}"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="{Binding Message}"
+                                           IsVisible="{Binding HasMessage}"
+                                           FontSize="{StaticResource CaptionFontSize}"
+                                           TextWrapping="Wrap"
+                                           MaxLines="4"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0"
+                                            IsVisible="{Binding HasActions}" IsEnabled="{Binding AreActionsEnabled}">
+                                    <Button Command="{Binding PrimaryCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Image Width="16" Height="16" VerticalAlignment="Center"
+                                                   IsVisible="{Binding PrimaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                   Source="{Binding PrimaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                                            <TextBlock Text="{Binding PrimaryLabel}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding SecondaryCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Image Width="16" Height="16" VerticalAlignment="Center"
+                                                   IsVisible="{Binding SecondaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                   Source="{Binding SecondaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                                            <TextBlock Text="{Binding SecondaryLabel}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
-                        </StackPanel>
 
-                        <Button Grid.Column="3" Classes="borderless close"
-                                Width="16" Height="16" Margin="8,12,10,0"
-                                VerticalAlignment="Top"
-                                Command="{Binding CloseCommand}" IsVisible="{Binding !HasActions}">
-                            <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
-                        </Button>
-                    </Grid>
+                            <Button Grid.Column="3" Classes="borderless close"
+                                    Width="16" Height="16" Margin="8,12,10,0"
+                                    VerticalAlignment="Top"
+                                    Command="{Binding CloseCommand}" IsVisible="{Binding !HasActions}">
+                                <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                            </Button>
+                        </Grid>
+                    </Border>
                 </Border>
             </DataTemplate>
         </ItemsControl.ItemTemplate>

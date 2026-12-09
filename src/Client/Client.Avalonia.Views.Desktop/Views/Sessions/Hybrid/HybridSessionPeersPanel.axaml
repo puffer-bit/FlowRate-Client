@@ -34,7 +34,7 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="8" Spacing="6">
             <TextBlock Margin="4,0" Text="{l:Text privateChats.members}"
-                       Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12"/>
+                       Foreground="{DynamicResource SecondaryTextBrush}" FontSize="{StaticResource CaptionFontSize}"/>
             <ListBox Classes="peersList"
                      ItemsSource="{Binding PeerList?.Peers}"
                      SelectedItem="{Binding PeerList?.SelectedPeer}">
@@ -49,8 +49,8 @@
             <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding HasCallMembers}">
                 <Grid ColumnDefinitions="*,Auto" Margin="4,0">
                     <TextBlock VerticalAlignment="Center" Text="{l:Text calls.notInCall}"
-                               Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12"/>
-                    <Button Grid.Column="1" Classes="ghost" Padding="6,2" CornerRadius="6"
+                               Foreground="{DynamicResource SecondaryTextBrush}" FontSize="{StaticResource CaptionFontSize}"/>
+                    <Button Grid.Column="1" Classes="ghost" Padding="6,2" CornerRadius="{StaticResource ControlCornerRadius}"
                             Command="{Binding RingEveryone}"
                             ToolTip.Tip="{l:Text calls.ringEveryone}"
                             AutomationProperties.Name="{l:Text calls.ringEveryone}">
@@ -64,7 +64,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="hybridVm:CallMemberVM">
-                            <Border Background="Transparent" CornerRadius="6" Padding="4,3">
+                            <Border Background="Transparent" CornerRadius="{StaticResource ControlCornerRadius}" Padding="4,3">
                                 <Border.ContextFlyout>
                                     <Flyout Placement="BottomEdgeAlignedRight">
                                         <!-- Built when the menu first opens, not with every row -->
@@ -101,11 +101,11 @@
                                                    ToolTip.Tip="{l:Text privateChats.owner}"/>
                                             <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="16"/>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding StatusText}" FontSize="10"
+                                        <TextBlock Text="{Binding StatusText}" FontSize="{StaticResource MicroFontSize}"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                                    Classes.ringing="{Binding IsRinging}"/>
                                     </StackPanel>
-                                    <Button Grid.Column="2" Classes="ghost" Padding="4" CornerRadius="6"
+                                    <Button Grid.Column="2" Classes="ghost" Padding="4" CornerRadius="{StaticResource ControlCornerRadius}"
                                             VerticalAlignment="Center"
                                             IsVisible="{Binding !IsRinging}"
                                             Command="{Binding Ring}"

@@ -22,13 +22,13 @@
         </Style>
         <Style Selector="RadioButton.permissionState">
             <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Name="StateBorder" Padding="{TemplateBinding Padding}" CornerRadius="5"
+                    <Border Name="StateBorder" Padding="{TemplateBinding Padding}" CornerRadius="{StaticResource SmallCornerRadius}"
                             Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="1">
                         <ContentPresenter Content="{TemplateBinding Content}"
@@ -83,7 +83,7 @@
 
         <Grid Grid.Row="2" ColumnDefinitions="180,1,*" IsEnabled="{Binding !IsBusy}">
             <Grid Margin="12,16,12,12" RowDefinitions="Auto,*" RowSpacing="10">
-                <TextBlock Margin="8,0" Classes="hint" FontSize="12" FontWeight="SemiBold"
+                <TextBlock Margin="8,0" Classes="hint" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                            Text="{l:Text serverSettings.roles.section.roles}"/>
                 <ListBox Grid.Row="1" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}"
                          Background="Transparent" Padding="0">
@@ -109,12 +109,12 @@
             <Border Grid.Column="1" Classes="divider vertical"/>
 
             <Grid Grid.Column="2" Margin="20,16,20,12" RowDefinitions="Auto,Auto,*" RowSpacing="12">
-                <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding SelectedRole?.Name}"
+                <TextBlock FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Text="{Binding SelectedRole?.Name}"
                            TextTrimming="CharacterEllipsis"/>
-                <Border Grid.Row="1" Padding="10,8" CornerRadius="6"
+                <Border Grid.Row="1" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}"
                         Background="{DynamicResource SettingsCardBackgroundBrush}"
                         IsVisible="{Binding !SelectedRole?.IsEditable, TargetNullValue=False}">
-                    <TextBlock Classes="hint" TextWrapping="Wrap" FontSize="12"
+                    <TextBlock Classes="hint" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
                                Text="{l:Text serverSettings.roles.cannotEdit}"/>
                 </Border>
                 <common:StableScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -148,7 +148,7 @@
 
         <!-- Footer -->
         <Grid Grid.Row="4" Margin="24,14" ColumnDefinitions="*, Auto" ColumnSpacing="12">
-            <TextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13"
+            <TextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}"
                        Foreground="{DynamicResource ErrorBrush}" Text="{Binding GeneralError}"
                        IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 

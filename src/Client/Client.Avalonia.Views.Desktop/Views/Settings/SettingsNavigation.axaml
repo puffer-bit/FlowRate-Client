@@ -63,9 +63,9 @@
             <ListBox.ItemTemplate>
                 <DataTemplate DataType="settingsVm:SettingSearchResultVM">
                     <StackPanel Spacing="2" Margin="2,1">
-                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Medium"
+                        <TextBlock Text="{Binding Title}" FontSize="{StaticResource SmallFontSize}" FontWeight="Medium"
                                    TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap"/>
-                        <TextBlock Classes="path" Text="{Binding Path}" FontSize="11"
+                        <TextBlock Classes="path" Text="{Binding Path}" FontSize="{StaticResource MicroFontSize}"
                                    TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DataTemplate>
@@ -99,7 +99,7 @@
                     <Setter Property="MinHeight" Value="30"/>
                 </Style>
                 <Style Selector="Grid.tab.sub > TextBlock">
-                    <Setter Property="FontSize" Value="13"/>
+                    <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
                     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                 </Style>
                 <Style Selector="ListBoxItem:selected Grid.tab.sub > TextBlock">

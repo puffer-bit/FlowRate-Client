@@ -39,7 +39,7 @@
                         </avatars:UserAvatar>
 
                         <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
-                            <SelectableTextBlock VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                            <SelectableTextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                  Text="{Binding UserId, StringFormat='ID: {0}'}"
                                                  IsVisible="{Binding UserId, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                             <WrapPanel ItemSpacing="8" LineSpacing="8">
