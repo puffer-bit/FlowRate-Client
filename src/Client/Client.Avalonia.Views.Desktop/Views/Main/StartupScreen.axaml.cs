@@ -86,6 +86,15 @@ internal partial class StartupScreen : UserControl
     private void OnOpenRepositoryClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) =>
         _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(AppInformation.RepositoryUrl));
 
+    // The start is over, however the screen left: with its fade or without one
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == IsVisibleProperty && !change.GetNewValue<bool>())
+            Rain?.Stop();
+    }
+
     private void OnLogoPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)

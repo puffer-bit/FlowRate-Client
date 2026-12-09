@@ -2,21 +2,29 @@ using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 
 namespace Client.Views.Main;
 
 /// <summary>
-/// A waterfall of random icons of the application over the whole background.
+/// A waterfall of random icons of the application over the whole background: they tumble, bounce off
+/// the bottom once and fly away from the pointer.
 /// </summary>
 internal sealed class IconRain : Control
 {
     private const double AreaPerDrop = 9000;
+    private const double Gravity = 500;
+    private const double PointerReach = 220;
+    private const double PointerPush = 4000;
 
     private readonly List<IImage> _icons = [];
     private readonly List<Drop> _drops = [];
     private TimeSpan? _lastFrame;
+    private TopLevel? _topLevel;
+    private Point? _pointer;
     private bool _isRunning;
     private bool _isPouring;
     private int _run;
@@ -49,17 +57,32 @@ internal sealed class IconRain : Control
             return;
 
         _isRunning = true;
+        // The rain takes no input itself, so the pointer is watched on the whole window
+        _topLevel = TopLevel.GetTopLevel(this);
+        _topLevel?.AddHandler(PointerMovedEvent, OnWindowPointerMoved, handledEventsToo: true);
+        _topLevel?.AddHandler(PointerExitedEvent, OnWindowPointerExited, RoutingStrategies.Direct, true);
         RequestFrame(++_run);
     }
 
-    private void Stop()
+    /// <summary>
+    /// Ends the waterfall at once: no icons, no frames, nothing watched on the window.
+    /// </summary>
+    public void Stop()
     {
         _isRunning = false;
         _isPouring = false;
         _lastFrame = null;
+        _topLevel?.RemoveHandler(PointerMovedEvent, OnWindowPointerMoved);
+        _topLevel?.RemoveHandler(PointerExitedEvent, OnWindowPointerExited);
+        _topLevel = null;
+        _pointer = null;
         _drops.Clear();
         InvalidateVisual();
     }
+
+    private void OnWindowPointerMoved(object? sender, PointerEventArgs e) => _pointer = e.GetPosition(this);
+
+    private void OnWindowPointerExited(object? sender, PointerEventArgs e) => _pointer = null;
 
     private void RequestFrame(int run) => TopLevel.GetTopLevel(this)?.RequestAnimationFrame(time => OnFrame(time, run));
 
@@ -82,8 +105,8 @@ internal sealed class IconRain : Control
         for (var i = _drops.Count - 1; i >= 0; i--)
         {
             var drop = _drops[i];
-            drop.Y += drop.Speed * seconds;
-            if (drop.Y <= Bounds.Height)
+            Move(ref drop, seconds);
+            if (drop.Y <= Bounds.Height && drop.X + drop.Size >= 0 && drop.X <= Bounds.Width)
                 _drops[i] = drop;
             else if (_isPouring)
                 _drops[i] = NewDrop(-drop.Size);
@@ -99,6 +122,39 @@ internal sealed class IconRain : Control
 
         InvalidateVisual();
         RequestFrame(run);
+    }
+
+    private void Move(ref Drop drop, double seconds)
+    {
+        if (_pointer is { } pointer)
+        {
+            var dx = drop.X + drop.Size / 2 - pointer.X;
+            var dy = drop.Y + drop.Size / 2 - pointer.Y;
+            var distance = Math.Sqrt(dx * dx + dy * dy);
+            if (distance is > 0 and < PointerReach)
+            {
+                // The closer to the pointer, the harder the push
+                var push = (1 - distance / PointerReach) * PointerPush * seconds;
+                drop.SpeedX += dx / distance * push;
+                drop.SpeedY += dy / distance * push;
+                drop.Spin += dx / distance * push;
+            }
+        }
+
+        drop.SpeedY += Gravity * seconds;
+        drop.X += drop.SpeedX * seconds;
+        drop.Y += drop.SpeedY * seconds;
+        drop.Angle += drop.Spin * seconds;
+
+        var floor = Bounds.Height - drop.Size;
+        if (!drop.HasBounced && drop.SpeedY > 0 && drop.Y >= floor)
+        {
+            drop.HasBounced = true;
+            drop.Y = floor;
+            drop.SpeedY *= -0.35;
+            drop.SpeedX += (Random.Shared.NextDouble() - 0.5) * 160;
+            drop.Spin *= 2;
+        }
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -121,9 +177,14 @@ internal sealed class IconRain : Control
 
             // Moved by a transform and drawn at the origin: a drawing scaled into a rectangle elsewhere
             // has its position scaled too, and the rectangle cuts a part of it off
-            using (context.PushTransform(Matrix.CreateTranslation(drop.X, drop.Y)))
+            var width = size.Width * scale;
+            var height = size.Height * scale;
+            var transform = Matrix.CreateTranslation(-width / 2, -height / 2)
+                            * Matrix.CreateRotation(drop.Angle * Math.PI / 180)
+                            * Matrix.CreateTranslation(drop.X + drop.Size / 2, drop.Y + drop.Size / 2);
+            using (context.PushTransform(transform))
             using (context.PushOpacity(drop.Opacity))
-                context.DrawImage(drop.Icon, new Rect(0, 0, size.Width * scale, size.Height * scale));
+                context.DrawImage(drop.Icon, new Rect(0, 0, width, height));
         }
     }
 
@@ -138,7 +199,10 @@ internal sealed class IconRain : Control
             X = Random.Shared.NextDouble() * Math.Max(0, Bounds.Width - size),
             Y = y,
             Size = size,
-            Speed = 120 + depth * 260 + Random.Shared.NextDouble() * 60,
+            SpeedY = 60 + depth * 160 + Random.Shared.NextDouble() * 60,
+            SpeedX = (Random.Shared.NextDouble() - 0.5) * 30,
+            Angle = Random.Shared.NextDouble() * 360,
+            Spin = (Random.Shared.NextDouble() - 0.5) * 180,
             Opacity = 0.25 + depth * 0.45
         };
     }
@@ -177,7 +241,11 @@ internal sealed class IconRain : Control
         public double X;
         public double Y;
         public double Size;
-        public double Speed;
+        public double SpeedX;
+        public double SpeedY;
+        public double Angle;
+        public double Spin;
+        public bool HasBounced;
         public double Opacity;
     }
 }
