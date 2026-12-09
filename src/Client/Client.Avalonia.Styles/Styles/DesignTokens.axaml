@@ -32,4 +32,18 @@
     <CornerRadius x:Key="LargeCornerRadius">12</CornerRadius>
     <!-- Fully rounded: circles, pills and chips of any size -->
     <CornerRadius x:Key="PillCornerRadius">9999</CornerRadius>
+
+    <!-- Spacing. Gaps and paddings are steps of 4: 4, 8, 12, 16, 20, 24 -->
+    <!-- Between items in a list or a stack of cards -->
+    <x:Double x:Key="ItemSpacing">8</x:Double>
+    <!-- Between the parts of a page: a header and its card, a card and a hint -->
+    <x:Double x:Key="BlockSpacing">12</x:Double>
+    <!-- Inside a card of its own (an item of a list, an empty state) -->
+    <Thickness x:Key="CardPadding">16,12</Thickness>
+    <!-- Inside a row of a settings card -->
+    <Thickness x:Key="SettingsRowPadding">16,12</Thickness>
+    <!-- Inside a dialog, around its content -->
+    <Thickness x:Key="DialogPadding">20</Thickness>
+    <!-- Above a section that follows another; with BlockSpacing it parts sections by 20 -->
+    <Thickness x:Key="SectionMargin">0,8,0,0</Thickness>
 </ResourceDictionary>

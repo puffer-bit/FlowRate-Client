@@ -68,10 +68,11 @@
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding ServersPage.HasNoMatches}"/>
         
-        <TextBlock IsVisible="{Binding !CoordinatorSessions.Count}"
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource SecondaryTextBrush}"
-                   Text="{l:Text settings.accounting.noServers}"/>
+        <ui:SettingsCard Padding="{StaticResource CardPadding}" IsVisible="{Binding !CoordinatorSessions.Count}">
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       Text="{l:Text settings.accounting.noServers}"/>
+        </ui:SettingsCard>
         
         <ItemsControl x:Name="Servers" ItemsSource="{Binding ServersPage.Items}">
             <ItemsControl.ItemsPanel>
@@ -82,7 +83,7 @@
             
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:SavedCoordinatorModel">
-                    <ui:SettingsCard Padding="12">
+                    <ui:SettingsCard Padding="{StaticResource CardPadding}">
                         <Grid ColumnDefinitions="Auto, *, Auto" RowDefinitions="Auto, Auto" ColumnSpacing="12">
                             <Image Grid.Row="0" Grid.Column="0" Width="28" Height="28" VerticalAlignment="Center"
                                    Source="{StaticResource ServerIcon}"/>
@@ -179,8 +180,8 @@
         <hints:HintBlock Text="{l:Text settings.accounting.serversHint}"/>
 
         <!-- Encrypted backups of the accounts, as files or through a shared folder -->
-        <StackPanel Spacing="8" IsVisible="{Binding AreBackupsAvailable}">
-            <TextBlock FontWeight="SemiBold" Text="{l:Text settings.backup.title}"/>
+        <StackPanel Spacing="{StaticResource BlockSpacing}" Margin="{StaticResource SectionMargin}" IsVisible="{Binding AreBackupsAvailable}">
+            <controls:SettingsHeader Text="{l:Text settings.backup.title}"/>
             <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.backup.hint}"/>
             <WrapPanel Orientation="Horizontal">
                 <Button Margin="0,0,8,4" Content="{l:Text settings.backup.import}" Command="{Binding ImportBackupCommand}"/>
@@ -211,10 +212,11 @@
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding CertificatesPage.HasNoMatches}"/>
         
-        <TextBlock IsVisible="{Binding !TrustedCertificates.Count}"
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource SecondaryTextBrush}"
-                   Text="{l:Text settings.accounting.noCertificates}"/>
+        <ui:SettingsCard Padding="{StaticResource CardPadding}" IsVisible="{Binding !TrustedCertificates.Count}">
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       Text="{l:Text settings.accounting.noCertificates}"/>
+        </ui:SettingsCard>
         
         <ItemsControl x:Name="Certificates" ItemsSource="{Binding CertificatesPage.Items}">
             <ItemsControl.ItemsPanel>
@@ -225,7 +227,7 @@
             
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="pagesVm:TrustedCertificateItem">
-                    <ui:SettingsCard Padding="12">
+                    <ui:SettingsCard Padding="{StaticResource CardPadding}">
                         <Grid ColumnDefinitions="Auto, *, Auto" RowDefinitions="Auto, Auto" ColumnSpacing="12">
                             <Image Grid.Row="0" Grid.Column="0" Width="28" Height="28" VerticalAlignment="Center"
                                    Source="{StaticResource KeyIcon}"/>

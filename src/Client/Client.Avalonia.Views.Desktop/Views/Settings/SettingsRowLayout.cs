@@ -9,7 +9,7 @@ namespace Client.Views.Settings;
 public sealed class SettingsRowLayout : AvaloniaObject
 {
     // Narrower than this, an editor on the right leaves the title too little room
-    private const double StackedWidth = 600;
+    private const double StackedWidth = 560;
 
     public static readonly AttachedProperty<bool> IsAdaptiveProperty =
         AvaloniaProperty.RegisterAttached<SettingsRowLayout, SettingsRow, bool>("IsAdaptive");

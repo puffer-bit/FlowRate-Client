@@ -24,7 +24,7 @@
     <Style Selector="settings|SettingsPage">
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
-                <StackPanel Spacing="10"/>
+                <StackPanel Spacing="{DynamicResource BlockSpacing}"/>
             </ItemsPanelTemplate>
         </Setter>
         <Setter Property="Template">
@@ -40,7 +40,7 @@
 
     <!-- A section that follows another one stands a little further from it -->
     <Style Selector="settings|SettingsPage > controls|SettingsHeader">
-        <Setter Property="Margin" Value="0,6,0,0"/>
+        <Setter Property="Margin" Value="{DynamicResource SectionMargin}"/>
     </Style>
     <Style Selector="settings|SettingsPage > controls|SettingsHeader:nth-child(1)">
         <Setter Property="Margin" Value="0"/>

@@ -6,7 +6,7 @@
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              x:DataType="settingsVm:SettingsWindowVM"
              x:Class="Client.Views.Settings.SettingsNavigation"
-             Width="220" ClipToBounds="True">
+             Width="240" ClipToBounds="True">
 
     <UserControl.Transitions>
         <Transitions>
