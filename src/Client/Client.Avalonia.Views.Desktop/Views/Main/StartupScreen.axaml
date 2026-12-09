@@ -5,6 +5,7 @@
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              x:DataType="mainVm:MainWindowVM"
              x:Class="Client.Views.Main.StartupScreen"
              Background="{DynamicResource BackgroundBrush}"
@@ -91,11 +92,33 @@
             </StackPanel>
         </StackPanel>
 
-        <TextBlock Text="{Binding Version}"
-                   Margin="0,0,0,16"
-                   FontSize="{StaticResource MicroFontSize}"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Bottom"
-                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+        <StackPanel Orientation="Horizontal" Spacing="8"
+                    Margin="16,0,0,16"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom">
+            <Image Width="20" Height="20" VerticalAlignment="Center"
+                   Source="{Binding SystemIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock FontSize="{StaticResource MicroFontSize}"
+                           Foreground="{DynamicResource SecondaryTextBrush}">
+                    <Run Text="{Binding SystemName}"/>
+                    <Run Text="·"/>
+                    <Run Text="{Binding SystemArchitecture}"/>
+                </TextBlock>
+                <TextBlock Text="{Binding BuildVersion}"
+                           FontSize="{StaticResource MicroFontSize}"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Button Click="OnOpenRepositoryClick"
+                Margin="0,0,16,16"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Image Width="16" Height="16" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
+                <TextBlock Text="{l:Text main.menu.updater.github}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
     </Grid>
 </UserControl>

@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
+using Client.Tools.AppInfo;
 using Client.Avalonia.Styles.Animation;
 using Client.Avalonia.Styles.Scaling;
 
@@ -81,6 +82,9 @@ internal partial class StartupScreen : UserControl
                 context.DrawImage(startup, destination);
         }
     }
+
+    private void OnOpenRepositoryClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) =>
+        _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(AppInformation.RepositoryUrl));
 
     private void OnContinueClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
     {
