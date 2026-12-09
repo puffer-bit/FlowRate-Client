@@ -39,4 +39,22 @@ public sealed class RoleEditorTests
         editor.PermissionSearch = "";
         Assert.Equal(editor.Permissions.Count, editor.FilteredPermissions.Count);
     });
+
+    [Fact]
+    public Task SavingARole_KeepsPermissionsThisClientDoesNotKnow() => TestUiThread.RunAsync(() =>
+    {
+        // A permission a newer server added, past every bit this client knows
+        var unknown = (Permission)(1UL << 40);
+        var role = new RoleModel(2, "Moderators", null, 1, Permission.ManageMessages | unknown, false, 0);
+        var admin = new RoleModel(3, "Admin", null, 2, Permission.Administrator, false, 0);
+        var editor = new RoleEditorVM();
+        editor.Load(role, new CoordinatorPermissions([role, admin], [admin.Id]));
+
+        Assert.False(editor.IsDirty);
+        editor.Name = "Helpers";
+        Assert.Equal(role.Permissions, editor.ToChange().Permissions);
+
+        editor.Permissions.Single(option => option.Permission == Permission.ManageMessages).IsChecked = false;
+        Assert.Equal(unknown, editor.ToChange().Permissions);
+    });
 }
