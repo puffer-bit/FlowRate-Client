@@ -184,6 +184,13 @@ public partial class MainWindowVM : ReactiveObject
         }
     }
 
+    /// <summary>The server the startup connects to, shown in bold inside <see cref="StartupStage"/>.</summary>
+    public string? StartupServerName
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>What the startup screen says the application is busy with, until it is initialized.</summary>
     public string? StartupStage
     {

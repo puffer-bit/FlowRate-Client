@@ -4,6 +4,7 @@
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
+             xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              x:DataType="mainVm:MainWindowVM"
              x:Class="Client.Views.Main.StartupScreen"
              Background="{DynamicResource BackgroundBrush}"
@@ -42,11 +43,12 @@
                                             Foreground="{DynamicResource ProgressRingBrush}"/>
 
             <!-- The stage the start is at; a line of its own height even before the first one is told -->
-            <TextBlock IsVisible="{Binding !IsDevelopmentWarningShown}" Text="{Binding StartupStage}"
-                       MinHeight="18"
-                       FontSize="{StaticResource SmallFontSize}"
-                       HorizontalAlignment="Center"
-                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+            <text:EmphasisTextBlock IsVisible="{Binding !IsDevelopmentWarningShown}" Source="{Binding StartupStage}"
+                                    Emphasis="{Binding StartupServerName}"
+                                    MinHeight="18"
+                                    FontSize="{StaticResource SmallFontSize}"
+                                    HorizontalAlignment="Center"
+                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
             <!-- Stops waiting for the saved server: the interface opens offline -->
             <Button Content="{l:Text main.startup.skipConnection}" HorizontalAlignment="Center" MinWidth="110"
                     IsVisible="{Binding !IsDevelopmentWarningShown}"

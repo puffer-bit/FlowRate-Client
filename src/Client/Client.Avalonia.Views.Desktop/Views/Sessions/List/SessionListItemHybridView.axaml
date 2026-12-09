@@ -16,6 +16,13 @@
              d:DataContext="{d:DesignInstance Type=listVm:HybridSessionVM, IsDesignTimeCreatable=True}"
              x:Name="Root">
     
+    <UserControl.Styles>
+        <!-- Greyed while the application has no voice to enter it with -->
+        <Style Selector="Border.noVoice">
+            <Setter Property="Opacity" Value="0.5"/>
+        </Style>
+    </UserControl.Styles>
+
     <Control.Resources>
         <converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter"/>
     </Control.Resources>
@@ -25,6 +32,7 @@
           anim:Presence.IsLeaving="{Binding IsLeaving}">
         <Border Classes="sessionHeader"
             Classes.entered="{Binding IsEntered}"
+            Classes.noVoice="{Binding IsVoiceUnavailable}"
             Classes.shown="{Binding IsShown}"
             Classes.dragged="{Binding IsDragged}"
             Classes.dropTarget="{Binding IsDropTarget}"
@@ -143,7 +151,8 @@
 
         <!-- The line runs down from the center of the session icon and ties the peers to it -->
         <Border Grid.Row="1"
-                Classes="peersBranch">
+                Classes="peersBranch"
+                Classes.noVoice="{Binding IsVoiceUnavailable}">
             <Border.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="!!Peers.Count"/><Binding Path="IsChecked" ElementName="PeersToggle"/>
             </MultiBinding></Border.IsVisible>

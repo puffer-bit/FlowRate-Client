@@ -115,6 +115,10 @@
         <Style Selector="Grid.peerRow.afk :is(Control).afkDim">
             <Setter Property="Opacity" Value="0.35"/>
         </Style>
+        <!-- Greyed while the application has no voice to enter it with -->
+        <Style Selector="Border.noVoice">
+            <Setter Property="Opacity" Value="0.5"/>
+        </Style>
     </UserControl.Styles>
 
     <!-- The sessions of the server: the placeholders, or the list with its categories and who is in
@@ -170,6 +174,7 @@
                           anim:Presence.IsLeaving="{Binding IsLeaving}">
                         <!-- A tap on the header enters the session, or brings it back on screen -->
                         <Border Grid.Row="0" Classes="sessionHeader" Classes.shown="{Binding IsShown}"
+                                Classes.noVoice="{Binding IsVoiceUnavailable}"
                                 Tapped="OnHybridSessionTapped">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Panel Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center">
@@ -203,7 +208,8 @@
 
                         <!-- Who is in the session. Not a list box: a tap on a peer opens its menu -->
                         <Border Grid.Row="1"
-                                Classes="peersBranch">
+                                Classes="peersBranch"
+                                Classes.noVoice="{Binding IsVoiceUnavailable}">
                             <Border.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                                     <Binding Path="!!Peers.Count"/>

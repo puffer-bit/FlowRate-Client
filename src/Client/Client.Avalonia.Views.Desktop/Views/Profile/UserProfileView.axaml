@@ -79,7 +79,15 @@
                                         Status="{Binding Status}"
                                         IsMobile="{Binding IsMobile}">
                         <avatars:UserAvatar.Overlay>
-                            <avatars:AvatarEditButton Command="{Binding ChangeAvatarCommand}" IsVisible="{Binding IsCurrentUser}"/>
+                            <!-- Only while editing: otherwise a tap on the avatar is left to what shows it whole -->
+                            <avatars:AvatarEditButton Command="{Binding ChangeAvatarCommand}">
+                                <avatars:AvatarEditButton.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="IsCurrentUser"/>
+                                        <Binding Path="IsEditing"/>
+                                    </MultiBinding>
+                                </avatars:AvatarEditButton.IsVisible>
+                            </avatars:AvatarEditButton>
                         </avatars:UserAvatar.Overlay>
                     </avatars:UserAvatar>
 

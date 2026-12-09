@@ -55,6 +55,9 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
             peer.SetSessionControls(controls);
     }
 
+    /// <summary>The application runs without voice, as with --no-media: the session cannot be entered.</summary>
+    public bool IsVoiceUnavailable => !Client.Core.Media.MediaRuntime.IsVoiceEnabled;
+
     public bool IsShown
     {
         get;

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
              xmlns:notificationVm="clr-namespace:Client.ViewModels.Notifications;assembly=Client.Avalonia.ViewModels"
@@ -68,7 +69,7 @@
                 <Template>
                     <StackPanel Spacing="2" MaxWidth="320" x:DataType="mainVm:StatusNoticeVM">
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                        <TextBlock text:CodeText.Source="{Binding Text}" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" Opacity="0.7"/>
                     </StackPanel>
                 </Template>
@@ -130,7 +131,7 @@
         <Flyout x:Key="FullAppCard" Placement="TopEdgeAlignedLeft">
             <StackPanel Spacing="8" MaxWidth="320" Margin="4" x:DataType="mainVm:StatusNoticeVM">
                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding Text}" TextWrapping="Wrap"
+                <TextBlock text:CodeText.Source="{Binding Text}" TextWrapping="Wrap"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <Button Classes="primary" HorizontalAlignment="Left" Click="OnDownloadApp"
                         AutomationProperties.Name="{l:Text main.downloadApp}">

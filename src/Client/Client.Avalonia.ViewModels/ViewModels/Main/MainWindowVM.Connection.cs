@@ -93,8 +93,8 @@ public partial class MainWindowVM
             return;
         }
 
-        StartupStage = Strings.Format("main.startup.stage.connecting", ("host", coordinator.Name is { Length: > 0 } name
-            ? name : coordinator.Address));
+        StartupServerName = coordinator.Name is { Length: > 0 } name ? name : coordinator.Address;
+        StartupStage = Strings.Format("main.startup.stage.connecting", ("host", StartupServerName));
         await StatusLine.SetAsync(Connecting, true);
         var session = _coordinatorFactory.CreateCoordinatorSession();
         LoginPromptVM.Attach(session, AskLogin);

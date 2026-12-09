@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:common="clr-namespace:Client.Views.Common"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
@@ -83,7 +84,10 @@
             </ListBoxItem>
             <ListBoxItem IsVisible="{Binding CanViewSettings}">
                 <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.sfu}" AutomationProperties.Name="{l:Text serverSettings.tab.sfu}">
-                    <Image Source="{StaticResource NetIcon}"/>
+                    <!-- The mast of the connection statistics, with every arc lit -->
+                    <indicators:SignalIndicator Level="3" VerticalAlignment="Center"
+                                                Width="{StaticResource NavigationIconSize}"
+                                                Height="{StaticResource NavigationIconSize}"/>
                     <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.sfu}"/>
                 </Grid>
             </ListBoxItem>

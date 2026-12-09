@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:Client.Avalonia.Controls.Text"
         xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
         xmlns:settings="clr-namespace:Client.Avalonia.Controls.Settings">
     <Design.PreviewWith>
@@ -39,14 +40,14 @@
                                        Source="{TemplateBinding Icon}"
                                        IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 <TextBlock Name="title" Grid.Column="1"
-                                           Text="{TemplateBinding Title}"
+                                           text:CodeText.Source="{TemplateBinding Title}"
                                            FontWeight="Medium"
                                            VerticalAlignment="Center"
                                            Foreground="{TemplateBinding Foreground}"
                                            TextWrapping="Wrap"/>
                             </Grid>
                             <TextBlock Name="description"
-                                       Text="{TemplateBinding Description}"
+                                       text:CodeText.Source="{TemplateBinding Description}"
                                        FontSize="{DynamicResource CaptionFontSize}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextWrapping="Wrap"

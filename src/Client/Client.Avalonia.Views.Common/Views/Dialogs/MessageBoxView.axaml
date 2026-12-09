@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:buttons="clr-namespace:Client.Avalonia.Controls.Buttons;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
@@ -24,7 +25,7 @@
                 <Image Grid.Column="0" Classes="dialogIcon" VerticalAlignment="Top"
                        Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                 <StackPanel Grid.Column="1" Classes="dialogBody" Spacing="10" VerticalAlignment="Top">
-                    <SelectableTextBlock Classes="dialogText" Text="{Binding Text}" TextWrapping="Wrap"/>
+                    <SelectableTextBlock Classes="dialogText" text:CodeText.Source="{Binding Text}" TextWrapping="Wrap"/>
                     <!-- What the text is about, such as the address a link leads to -->
                     <Border IsVisible="{Binding HasDetail}"
                             Background="{DynamicResource MessageBoxDetailBrush}"
