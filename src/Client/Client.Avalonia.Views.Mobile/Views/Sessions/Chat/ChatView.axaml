@@ -578,7 +578,7 @@
                                                 <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
                                                            MaxWidth="260" IsVisible="{Binding IsCompressionForced}"/>
                                                 <Separator IsVisible="{Binding IsImage}"/>
-                                                <menus:MenuItemButton Focusable="False" Classes="danger" Icon="{StaticResource CloseIcon}"
+                                                <menus:MenuItemButton Focusable="False" Classes="danger" Icon="{StaticResource TrashIcon}"
                                                                       Content="{l:Text chat.attach.detach}"
                                                                       menus:FlyoutMenu.CloseOnClick="True" Click="OnDetachClick"/>
                                             </StackPanel>

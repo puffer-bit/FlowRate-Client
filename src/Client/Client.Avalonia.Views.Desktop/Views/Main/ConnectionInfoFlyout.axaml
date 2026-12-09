@@ -50,7 +50,7 @@
 
         <!-- Always TLS; the shield tells whether the system or the user vouches for the server -->
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-            <Panel Grid.Column="0" Width="22" Height="22" VerticalAlignment="Center">
+            <Panel Grid.Column="0" Width="32" Height="32" VerticalAlignment="Center">
                 <Image Source="{StaticResource GreenShieldIcon}" IsVisible="{Binding IsCertificateVerified}"/>
                 <Image Source="{StaticResource OrangeShieldIcon}" IsVisible="{Binding !IsCertificateVerified}"/>
             </Panel>
