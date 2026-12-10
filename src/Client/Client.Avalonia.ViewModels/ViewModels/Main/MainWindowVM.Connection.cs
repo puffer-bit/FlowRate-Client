@@ -265,8 +265,9 @@ public partial class MainWindowVM
         var connectWindow = _createConnectWindow();
         if (account is var (coordinatorId, userId))
             connectWindow.PreferAccount(coordinatorId, userId);
-        // Only a connected server is left by a new connect: one still connecting was dropped above
-        if (_coordinatorSession is { ConnectionStatus: CoordinatorState.Connected })
+        // Only a connected server is left by a new connect: one still connecting was dropped above, and one the user is
+        // disconnecting from is left anyway
+        if (_coordinatorSession is { ConnectionStatus: CoordinatorState.Connected } connected && connected != _disconnecting)
             connectWindow.WarnAboutLeavingConnectedServer();
         prepare?.Invoke(connectWindow);
         var newCoordinator = await ShowConnectWindow.Handle(connectWindow);
@@ -285,20 +286,33 @@ public partial class MainWindowVM
         }
     }
 
+    // The server the user is disconnecting from: it stays connected until its socket is closed, and a connect window
+    // opened meanwhile must not warn about leaving it
+    private ICoordinatorSession? _disconnecting;
+
     // Asked for by the user: the server left on purpose must not notify this device any more
     private async Task Disconnect()
     {
-        if (_coordinatorSession != null)
-            await _pushRegistration.UnregisterAsync(_coordinatorSession);
-
         var session = _coordinatorSession;
-        await DisconnectFromCoordinator();
-        await SetStatus("main.status.offline", false);
-        session?.Dispose();
+        _disconnecting = session;
+        try
+        {
+            if (session != null)
+                await _pushRegistration.UnregisterAsync(session);
 
-        // A connect may have replaced it meanwhile
-        if (_coordinatorSession == session)
-            _coordinatorSession = null;
+            await DisconnectFromCoordinator();
+            await SetStatus("main.status.offline", false);
+            session?.Dispose();
+
+            // A connect may have replaced it meanwhile
+            if (_coordinatorSession == session)
+                _coordinatorSession = null;
+        }
+        finally
+        {
+            if (_disconnecting == session)
+                _disconnecting = null;
+        }
     }
 
     private async Task FinalizeCoordinatorConnection()

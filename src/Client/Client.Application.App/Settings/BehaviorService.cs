@@ -53,6 +53,12 @@ public class BehaviorService : IBehaviorService
     public Task RecordConnectionAsync(string coordinatorId, int userId) =>
         _accountingSettingsRepository.SetLastConnectionAsync(coordinatorId, userId);
 
+    public Task<string?> GetSkippedUpdateVersionAsync() =>
+        _behaviorSettingsRepository.GetSkippedUpdateVersionAsync();
+
+    public Task SetSkippedUpdateVersionAsync(string? version) =>
+        _behaviorSettingsRepository.SetSkippedUpdateVersionAsync(version);
+
     public async Task<BehaviorSettings> GetSettingsAsync()
     {
         return await _behaviorSettingsRepository.GetAsync();

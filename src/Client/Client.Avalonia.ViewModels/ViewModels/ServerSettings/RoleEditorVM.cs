@@ -156,9 +156,18 @@ public sealed class RoleEditorVM : ReactiveObject
         ApplyAccess(permissions);
     }
 
-    public RoleChange ToChange() => new(Name.Trim(), SelectedColor,
-        Permissions.Where(option => option.IsChecked)
-            .Aggregate(Permission.None, (all, option) => all | option.Permission));
+    /// <remarks>
+    /// Permissions this client shows no option for, added by a newer server, stay as the role has them: saving a
+    /// name or colour must not take them away.
+    /// </remarks>
+    public RoleChange ToChange()
+    {
+        var shown = Permissions.Aggregate(Permission.None, (all, option) => all | option.Permission);
+        var checkedPermissions = Permissions.Where(option => option.IsChecked)
+            .Aggregate(Permission.None, (all, option) => all | option.Permission);
+        var hidden = (Role?.Permissions ?? Permission.None) & ~shown;
+        return new(Name.Trim(), SelectedColor, checkedPermissions | hidden);
+    }
 
     private void ApplyAccess(CoordinatorPermissions permissions)
     {

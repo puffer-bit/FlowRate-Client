@@ -33,6 +33,11 @@ internal sealed partial class DatabaseInitializer : IDatabaseInitializer
         _logger = logger;
     }
 
+    // The migrations are numbered without gaps, so their count is the latest version
+    private static readonly Lazy<int> KnownSchemaVersion = new(() => LoadMigrations().Count);
+
+    public int SchemaVersion => KnownSchemaVersion.Value;
+
     public async Task<DatabaseState> VerifyDatabaseAsync()
     {
         try

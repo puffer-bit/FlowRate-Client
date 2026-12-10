@@ -373,6 +373,25 @@
         </DrawingGroup>
     </DrawingImage>
 
+    <!-- Red stop frame with a raised palm in the text colour of the theme. Source: Icons/Drafts/StopHandIcon.svg -->
+    <DrawingImage x:Key="StopHandIcon">
+        <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
+            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
+            <GeometryDrawing Geometry="M8.17 2.76 H15.83 L21.24 8.17 V15.83 L15.83 21.24 H8.17 L2.76 15.83 V8.17 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#F44336" Thickness="1.5" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M7.6 8.2 V12.5 M9.9 6.6 V12 M12.2 6.3 V12 M14.5 7.4 V12.5">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="2" LineCap="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="{DynamicResource PrimaryTextBrush}"
+                             Geometry="M6.6 11.6 H15.5 V13.6 C16.1 12.9 16.3 11.9 16.8 11.3 C17.4 10.6 18.5 11 18.2 12 C17.7 13.6 16.8 15.6 15.4 17 C14.4 17.9 13.1 18.4 11.5 18.4 H10.8 C8.4 18.4 6.6 16.7 6.6 14.4 Z"/>
+        </DrawingGroup>
+    </DrawingImage>
+
     <!-- Red circle with white bar (stop / forbidden). Source: Icons/BrickInCircleIcon.svg -->
     <DrawingImage x:Key="BrickInCircleIcon">
         <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">

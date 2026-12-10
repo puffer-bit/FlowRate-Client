@@ -373,6 +373,8 @@ public partial class MainWindowVM : ReactiveObject
         _hybridServices = hybridServices;
         _lastSession = lastSession;
         Updater = updater;
+        // The updater asks with the dialogs of the main window
+        updater?.ShowMessageBox.RegisterHandler(async context => context.SetOutput(await ShowMessageBox.Handle(context.Input)));
         _createConnectWindow = createConnectWindow;
         _createSettings = createSettings;
         _logger = loggerFactory.CreateLogger<MainWindowVM>();
