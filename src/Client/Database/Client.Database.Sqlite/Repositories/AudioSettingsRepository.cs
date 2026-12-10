@@ -102,7 +102,7 @@ internal sealed class AudioSettingsRepository : IAudioSettingsRepository
     {
         await using var connection = await _database.OpenAsync();
         return await connection.QueryFirstOrDefaultAsync<double?>(
-            "SELECT ChatAudioVolume FROM AudioSettings WHERE Id = 1") ?? 1.0;
+            "SELECT ChatAudioVolume FROM AudioSettings WHERE Id = 1") ?? 0.67;
     }
 
     public async Task UpdateChatAudioVolumeAsync(double volume)
@@ -119,7 +119,7 @@ internal sealed class AudioSettingsRepository : IAudioSettingsRepository
     {
         await using var connection = await _database.OpenAsync();
         return await connection.QueryFirstOrDefaultAsync<double?>(
-            "SELECT ChatVideoVolume FROM AudioSettings WHERE Id = 1") ?? 1.0;
+            "SELECT ChatVideoVolume FROM AudioSettings WHERE Id = 1") ?? 0.67;
     }
 
     public async Task UpdateChatVideoVolumeAsync(double volume)

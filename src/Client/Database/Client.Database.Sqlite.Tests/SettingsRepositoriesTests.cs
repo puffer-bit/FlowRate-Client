@@ -15,7 +15,7 @@ public class SettingsRepositoriesTests
     {
         await using var database = await TestDatabase.CreateMigratedAsync();
         var repository = new AudioSettingsRepository(database.Database);
-        Assert.Equal(1, await repository.GetChatAudioVolumeAsync());
+        Assert.Equal(0.67, await repository.GetChatAudioVolumeAsync());
 
         await repository.UpdateChatAudioVolumeAsync(0.25);
         await repository.SaveAsync(new AudioSettings { InputVolume = 1.5, SoundsVolume = 0.4 });
@@ -46,7 +46,7 @@ public class SettingsRepositoriesTests
     {
         await using var database = await TestDatabase.CreateMigratedAsync();
         var repository = new AudioSettingsRepository(database.Database);
-        Assert.Equal(1, await repository.GetChatVideoVolumeAsync());
+        Assert.Equal(0.67, await repository.GetChatVideoVolumeAsync());
 
         await repository.UpdateChatAudioVolumeAsync(0.8);
         await repository.UpdateChatVideoVolumeAsync(0.25);
