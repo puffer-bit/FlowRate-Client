@@ -184,7 +184,7 @@
 
                 <!-- Not selectable: a drag over the text scrolls the list.
                      An edited message ends with a pencil, right after its last word -->
-                <text:TrailingMarkPanel IsVisible="{Binding HasPlainText}">
+                <text:TrailingMarkPanel IsVisible="{Binding HasPlainText}" Classes.meta-below="{Binding IsMetaBelow}">
                     <Grid>
                         <sharedChat:ChatCodeBlockBackground Target="{Binding #MessageTextBlock}" IsHitTestVisible="False"/>
                         <TextBlock Classes="msg-body" Classes.jumbo="{Binding IsJumboEmoji}"
