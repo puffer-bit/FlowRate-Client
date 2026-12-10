@@ -38,7 +38,10 @@ public sealed class StatusNoticeVM : ReactiveObject
     /// <summary>Where it stands in the row: the notices go by it. Has no say in the color.</summary>
     public StatusNoticePriority Priority { get; }
 
-    public bool IsSpecial => Level == StatusNoticeLevel.Special;
+    /// <summary>On a colored background of its own: purple, green for <see cref="IsRelease"/>.</summary>
+    public bool IsSpecial => Level is StatusNoticeLevel.Special or StatusNoticeLevel.Release;
+
+    public bool IsRelease => Level == StatusNoticeLevel.Release;
     public bool IsWarning => Level == StatusNoticeLevel.Warning;
     public bool IsInfo => Level == StatusNoticeLevel.Info;
 
@@ -98,6 +101,9 @@ public enum StatusNoticeLevel
 {
     /// <summary>On a colored background of its own, as the mark of a dev build.</summary>
     Special,
+
+    /// <summary>As <see cref="Special"/>, in green: the mark of a release build.</summary>
+    Release,
     Warning,
     Info,
 

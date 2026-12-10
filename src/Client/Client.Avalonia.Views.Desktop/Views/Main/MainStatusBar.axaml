@@ -60,6 +60,19 @@
             <Setter Property="Background" Value="#561B66"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
+        <!-- The mark of a release build is the same one in green -->
+        <Style Selector="Button.segment.special.release">
+            <Setter Property="Background" Value="#1E6B34"/>
+        </Style>
+        <Style Selector="Button.segment.special.release /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1E6B34"/>
+        </Style>
+        <Style Selector="Button.segment.special.release:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#26823F"/>
+        </Style>
+        <Style Selector="Button.segment.special.release:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#17542A"/>
+        </Style>
 
         <!-- A special notice: its icon, its title unless only icons are asked for, and on hover what it means -->
         <Style Selector="Button.notice" x:DataType="mainVm:StatusNoticeVM">

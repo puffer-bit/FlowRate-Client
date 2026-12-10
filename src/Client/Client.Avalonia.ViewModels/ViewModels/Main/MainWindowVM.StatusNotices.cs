@@ -51,7 +51,7 @@ public partial class MainWindowVM
         {
             Detail = BuildVersion
         };
-        ReleaseBuildNotice = new StatusNoticeVM(StatusNoticeLevel.Special, StatusNoticePriority.Special, "DevBuildIcon",
+        ReleaseBuildNotice = new StatusNoticeVM(StatusNoticeLevel.Release, StatusNoticePriority.Special, "DevBuildIcon",
             () => Strings.Get("main.releaseBuild"), () => Strings.Get("main.releaseBuild.tip"), OpenAboutCommand,
             !IsDevBuild)
         {
