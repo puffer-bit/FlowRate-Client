@@ -107,7 +107,8 @@ if ($Dev) {
     $version = "$version-dev.$Stamp"
 }
 # Only a release goes without the mark of a dev build in the status bar; a local build has it too
-$devArguments = if ($Dev) { @() } else { @("-p:ReleaseBuild=true") }
+# @(...) around the if: an if returning a one-element array unrolls it to a string, which splats char by char
+$devArguments = @(if (-not $Dev) { "-p:ReleaseBuild=true" })
 $versionDir = Join-Path "dist" $version
 
 # The notes of every release end with the protocol of its client in a comment the updater reads: a
@@ -314,7 +315,7 @@ function New-Release([string]$rid, [string]$publishDir) {
     if (Test-Path $output) { Remove-Item -Recurse -Force $output }
     New-Item -ItemType Directory -Force -Path $output, $last | Out-Null
     # Packed here for Linux: vpk builds the AppImage on Windows as well
-    $directive = if ($os -eq "linux") { @("[linux]") } else { @() }
+    $directive = @(if ($os -eq "linux") { "[linux]" })
     $exe = if ($os -eq "linux") { "FlowRate" } else { "FlowRate.exe" }
     $packIcon = $icon
     if ($os -eq "linux") {
