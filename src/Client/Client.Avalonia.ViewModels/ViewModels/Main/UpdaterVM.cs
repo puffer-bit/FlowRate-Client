@@ -6,6 +6,7 @@ using Client.Application.Settings;
 using Client.Application.Tasks;
 using Client.Avalonia.Localization;
 using Client.Services;
+using Client.ViewModels.Dialogs;
 using Microsoft.Extensions.Logging;
 using ReactiveUI;
 using Shared.Protocol;
@@ -34,7 +35,6 @@ public sealed partial class UpdaterVM : ReactiveObject
             this.RaisePropertyChanged(nameof(IsBusy));
             this.RaisePropertyChanged(nameof(CanSkip));
             this.RaisePropertyChanged(nameof(CanDownload));
-            IsRestartConfirming = false;
         }
     }
 
@@ -114,21 +114,9 @@ public sealed partial class UpdaterVM : ReactiveObject
     public bool CanSkip => IsAvailable && !IsSkipped;
 
     /// <summary>
-    /// The first press of Restart for a breaking release only asks to press again.
+    /// Asks before a breaking release is downloaded: once downloaded, it is installed at the next start anyway.
     /// </summary>
-    public bool IsRestartConfirming
-    {
-        get;
-        private set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(RestartText));
-        }
-    }
-
-    public string RestartText => Strings.Get(IsRestartConfirming
-        ? "main.menu.updater.restartConfirm"
-        : "main.menu.updater.restart");
+    public Interaction<MessageBoxVM, Result> ShowMessageBox { get; } = new();
 
     /// <summary>
     /// Whether this copy can update itself; a build run from the sources cannot.
@@ -328,6 +316,11 @@ public sealed partial class UpdaterVM : ReactiveObject
         if (!IsSupported || Update is not { } update || IsIncompatible)
             return;
 
+        if (IsBreaking && await ShowMessageBox.Handle(new MessageBoxVM(Icon.Warning, Buttons.YesNo,
+                Strings.Format("main.updater.breakingConfirm", ("warning", BreakingText), ("version", update.Version)),
+                Strings.Get("common.warning"))) != Result.Yes)
+            return;
+
         Progress = 0;
         State = UpdaterState.Downloading;
         using var task = _tasks?.Begin(TrackedTaskKind.Download, TrackedTaskStage.Downloading,
@@ -364,13 +357,6 @@ public sealed partial class UpdaterVM : ReactiveObject
     {
         if (!IsSupported || Update is not { } update)
             return;
-
-        // Servers that are not updated refuse a breaking release: it is applied on the second press
-        if (IsBreaking && !IsRestartConfirming)
-        {
-            IsRestartConfirming = true;
-            return;
-        }
 
         try
         {
