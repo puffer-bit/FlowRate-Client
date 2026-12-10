@@ -156,7 +156,7 @@ protocol=$(sed -n 's/.*public const int Current = \([0-9]*\);.*/\1/p' "$PROTOCOL
 [[ -n "$protocol" ]] || { echo "error: no protocol version in $PROTOCOL_FILE" >&2; exit 1; }
 # And the latest migration of the database: a client whose database is newer does not install the release
 MIGRATIONS_DIR=src/Client/Database/Client.Database.Sqlite/Migrations
-schema=$(find "$MIGRATIONS_DIR" -maxdepth 1 -name '[0-9]*_*.sql' -printf '%f\n' | sed 's/_.*//' | sort -n | tail -n1)
+schema=$(find "$MIGRATIONS_DIR" -maxdepth 1 -name '[0-9]*_*.sql' -exec basename {} \; | sed 's/_.*//' | sort -n | tail -n1)
 [[ -n "$schema" ]] || { echo "error: no migrations in $MIGRATIONS_DIR" >&2; exit 1; }
 schema=$((10#$schema))
 release_notes_file="$PUBLISH_ROOT/release-notes.md"
