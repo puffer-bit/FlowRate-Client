@@ -9,7 +9,7 @@
         <RootNamespace>Client.Droid</RootNamespace>
         <ApplicationId>com.flowrate.client</ApplicationId>
         <ApplicationVersion>4</ApplicationVersion>
-        <ApplicationDisplayVersion>0.8.2</ApplicationDisplayVersion>
+        <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
         <AndroidPackageFormat>apk</AndroidPackageFormat>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     </PropertyGroup>
