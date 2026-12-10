@@ -12,6 +12,11 @@ public interface ISessionListRow
     bool IsFolded { get; }
 
     /// <summary>
+    /// The part of the colored zone of a category the row draws.
+    /// </summary>
+    CategoryZone Zone { get; set; }
+
+    /// <summary>
     /// The row is being dragged to another place; the list dims it meanwhile.
     /// </summary>
     bool IsDragged { get; set; }

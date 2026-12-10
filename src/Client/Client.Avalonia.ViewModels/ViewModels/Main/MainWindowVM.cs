@@ -184,6 +184,13 @@ public partial class MainWindowVM : ReactiveObject
         }
     }
 
+    /// <summary>The server the startup connects to, shown in bold inside <see cref="StartupStage"/>.</summary>
+    public string? StartupServerName
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>What the startup screen says the application is busy with, until it is initialized.</summary>
     public string? StartupStage
     {
@@ -225,8 +232,16 @@ public partial class MainWindowVM : ReactiveObject
     private TaskCompletionSource<bool>? _developmentWarningAnswer;
     public void ContinueStartup() => _developmentWarningAnswer?.TrySetResult(true);
 
-    /// <summary>The version under the startup screen.</summary>
+    /// <summary>The version in the corner of the startup screen.</summary>
     public string Version { get; } = AppInformation.GetClientVersion();
+
+    /// <summary>The release of the system as it names itself, with the distribution on Linux.</summary>
+    public string SystemName { get; } = System.Runtime.InteropServices.RuntimeInformation.OSDescription;
+
+    public string SystemArchitecture { get; } =
+        System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+
+    public string? SystemIconKey => CurrentPlatform.IconKey;
 
     // The content is laid out from the start under the startup screen, not at its end
     public bool MenuVisibility => !IsContentFullScreen;

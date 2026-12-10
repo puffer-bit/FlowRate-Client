@@ -117,6 +117,23 @@ public partial class SessionsListVM
                 if (ReferenceEquals(chat.Model, model))
                     ApplyDirectPeer(chat, other);
             });
+        else if (coordinator.IsUserDeleted(otherId))
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (ReferenceEquals(chat.Model, model))
+                    ApplyDeletedPeer(chat);
+            });
+    }
+
+    /// <summary>A direct chat whose other member was deleted is shown as a ghost.</summary>
+    private static void ApplyDeletedPeer(ChatSessionVM chat)
+    {
+        chat.DisplayName = Strings.Get("chat.deletedUser");
+        chat.AvatarUrl = null;
+        chat.PeerStatus = null;
+        chat.PeerIsMobile = false;
+        chat.PeerKind = default;
+        chat.IsPeerDeleted = true;
     }
 
     /// <summary>A direct chat is shown as the other member: their name, avatar and status.</summary>

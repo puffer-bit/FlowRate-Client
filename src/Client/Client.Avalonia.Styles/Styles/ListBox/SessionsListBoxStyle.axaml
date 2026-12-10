@@ -23,23 +23,30 @@
         <Setter Property="anim:Presence.Appear" Value="Drop"/>
     </Style>
 
-    <!-- The container itself stays transparent so peers are not covered by the session selection -->
+    <!-- The container takes no highlight of its own, so peers are not covered by the session selection;
+         it shows only the color of the category zone -->
     <Style Selector="ListBox.sessionsList > ListBoxItem /template/ ContentPresenter">
-        <Setter Property="Background" Value="Transparent"/>
+        <!-- The color of a category zone fades in and out -->
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Short}"/>
+            </Transitions>
+        </Setter>
+        <Setter Property="Background" Value="{Binding $parent[ListBoxItem].Background}"/>
     </Style>
     <Style Selector="ListBox.sessionsList > ListBoxItem:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Background" Value="{Binding $parent[ListBoxItem].Background}"/>
     </Style>
     <!-- Keeps the regular text color: only the session header is filled, not the peers below it -->
     <Style Selector="ListBox.sessionsList > ListBoxItem:selected /template/ ContentPresenter">
-        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Background" Value="{Binding $parent[ListBoxItem].Background}"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
     </Style>
 
     <Style Selector="Border.sessionHeader">
         <Setter Property="Padding" Value="8,2"/>
         <Setter Property="MinHeight" Value="36"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         <Setter Property="Background" Value="Transparent"/>
         <!-- Always there, so the outline of the entered session does not move the content -->
         <Setter Property="BorderThickness" Value="1"/>
@@ -102,7 +109,7 @@
     </Style>
     <Style Selector="Border.unreadBadge">
         <Setter Property="Background" Value="{DynamicResource UnreadBadgeBrush}"/>
-        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
         <Setter Property="MinWidth" Value="18"/>
         <Setter Property="Height" Value="18"/>
         <Setter Property="Padding" Value="5,0"/>
@@ -113,7 +120,7 @@
         <Setter Property="Background" Value="{DynamicResource MentionBadgeBrush}"/>
     </Style>
     <Style Selector="Border.sessionHeader Border.unreadBadge > TextBlock">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource UnreadBadgeTextBrush}"/>
         <!-- The counter changes and goes away at once, without the fade of the header text -->
@@ -126,7 +133,7 @@
     </Style>
     <Style Selector="TextBlock.sessionCounter">
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
     <Style Selector="ListBox.sessionsList:not(.byContent) > ListBoxItem:selected TextBlock.sessionCounter, Border.sessionHeader.shown TextBlock.sessionCounter">
@@ -158,7 +165,7 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Margin" Value="0,1"/>
         <Setter Property="MinHeight" Value="0"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="RenderTransform" Value="translate(0px, 0px)"/>
         <!-- The row is cut, not squeezed over its neighbours, while its height animates -->
@@ -171,7 +178,7 @@
     </Style>
 
     <Style Selector="TextBlock.peerName">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
@@ -185,7 +192,7 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="Transitions">
             <Transitions>
                 <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
@@ -211,7 +218,7 @@
     <Style Selector="Border.categoryHeader">
         <Setter Property="Padding" Value="4,2,8,2"/>
         <Setter Property="MinHeight" Value="30"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
@@ -226,7 +233,7 @@
         </Setter>
     </Style>
     <Style Selector="Border.categoryHeader TextBlock.categoryName">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="LetterSpacing" Value="0.6"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -311,7 +318,7 @@
     </Style>
     <Style Selector="Border.sessionDragGhost">
         <Setter Property="Padding" Value="8,7,14,7"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource LargeCornerRadius}"/>
         <Setter Property="BoxShadow" Value="{DynamicResource SessionDragShadow}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Background" Value="{DynamicResource SessionDragGhostBrush}"/>
@@ -324,7 +331,7 @@
     </Style>
     <Style Selector="Border.sessionDragIcon">
         <Setter Property="Padding" Value="6"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         <Setter Property="Background" Value="{DynamicResource SessionDropTargetBrush}"/>
     </Style>
 </Styles>

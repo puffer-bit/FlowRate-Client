@@ -44,7 +44,7 @@
             <Setter Property="BorderThickness" Value="2"/>
         </Style>
         <Style Selector="hybridViews|HybridScreenTile.highlightOwn Border.streamTile.own > Border.streamTileContent">
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
         </Style>
         <!-- Pointer tracking on the tile keeps the reach identical on cards and watched screens. -->
         <Style Selector="Panel.streamBarZone">
@@ -93,12 +93,12 @@
                 <TextBlock Text="{Binding SharingLabel}"
                            IsVisible="{Binding !IsSelf}"
                            HorizontalAlignment="Center"
-                           FontSize="12"
+                           FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <TextBlock Text="{Binding OwnLabel}"
                            IsVisible="{Binding IsSelf}"
                            HorizontalAlignment="Center"
-                           FontSize="12"
+                           FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <Button Classes="primary"
                         HorizontalAlignment="Center"

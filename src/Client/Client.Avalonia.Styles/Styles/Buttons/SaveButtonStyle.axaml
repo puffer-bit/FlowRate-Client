@@ -3,7 +3,7 @@
 
     <Style Selector="Button.save">
         <Setter Property="Background" Value="{DynamicResource ColorSave}"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="Padding" Value="10 6"/>
     </Style>
 

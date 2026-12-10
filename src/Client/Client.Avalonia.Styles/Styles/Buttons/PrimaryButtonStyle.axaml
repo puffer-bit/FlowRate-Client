@@ -8,7 +8,7 @@
     
     <Style Selector="Button.primary">
         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="Padding" Value="10 6"/>
     </Style>
 

@@ -33,7 +33,7 @@
                         <loadingIndicators:ProgressRing Width="18" Height="18" MinWidth="18" MinHeight="18"
                                                         IsIndeterminate="True" BorderThickness="2"
                                                         Foreground="{DynamicResource ProgressRingBrush}"/>
-                        <TextBlock VerticalAlignment="Center" FontSize="12"
+                        <TextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Text="{l:Text settings.loading}"/>
                     </StackPanel>

@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Disposables;
 using Avalonia;
@@ -6,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Client.Avalonia.Controls.Settings;
+using Client.Avalonia.Styles.Animation;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using Client.Views.Dialogs;
@@ -40,6 +42,24 @@ internal partial class SettingsView : ViewControl<SettingsWindowVM>
 
                     interaction.SetOutput(RxVoid.Default);
                 }).DisposeWith(disposables);
+
+                // The section a link named: after the dialog has appeared, so that the slide to it is seen
+                var viewModel = ViewModel!;
+                void ShowWhenLoaded()
+                {
+                    if (viewModel.IsLoaded)
+                        DispatcherTimer.RunOnce(viewModel.ShowLinkedSection, Motion.Get(MotionDuration.Medium));
+                }
+
+                void OnLoadedChanged(object? sender, PropertyChangedEventArgs e)
+                {
+                    if (e.PropertyName == nameof(SettingsWindowVM.IsLoaded))
+                        ShowWhenLoaded();
+                }
+
+                viewModel.PropertyChanged += OnLoadedChanged;
+                Disposable.Create(() => viewModel.PropertyChanged -= OnLoadedChanged).DisposeWith(disposables);
+                ShowWhenLoaded();
 
                 ViewModel!.CloseWindow.RegisterCloseHandler(this).DisposeWith(disposables);
             });

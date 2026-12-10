@@ -137,12 +137,12 @@
                 </controls:ExpandableSection>
 
                 <!-- A failure that belongs to no single field -->
-                <Border Padding="10,8" CornerRadius="6" BorderThickness="1"
+                <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                         BorderBrush="{DynamicResource ErrorBrush}"
                         IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
                         <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
-                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="13" Text="{Binding GeneralError}"/>
+                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding GeneralError}"/>
                     </Grid>
                 </Border>
             </StackPanel>
@@ -152,7 +152,7 @@
 
         <!-- Footer -->
         <Grid Grid.Row="4" Classes="dialogFooter" ColumnDefinitions="*, Auto">
-            <SelectableTextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold"
+            <SelectableTextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"
                                  Text="{Binding SessionId, StringFormat='ID: {0}'}"/>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">

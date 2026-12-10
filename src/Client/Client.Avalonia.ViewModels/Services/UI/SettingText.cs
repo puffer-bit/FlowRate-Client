@@ -73,14 +73,14 @@ public static class SettingText
             foreach (var setting in settings)
             {
                 var key = $"{tab}.{setting}";
-                var text = new SettingSearchText(Title(key), Description(key), Strings.Get(sectionKey));
+                var text = new SettingSearchText(Plain(Title(key))!, Plain(Description(key)), Strings.Get(sectionKey));
 
                 // English is matched as well once the interface is in another language
                 var invariant = Strings.Current == Strings.Invariant
                     ? null
                     : new SettingSearchText(
-                        Strings.FindInvariant($"settings.{key}.title") ?? text.Title,
-                        Strings.FindInvariant($"settings.{key}.description"),
+                        Plain(Strings.FindInvariant($"settings.{key}.title")) ?? text.Title,
+                        Plain(Strings.FindInvariant($"settings.{key}.description")),
                         Strings.FindInvariant(sectionKey) ?? text.Section);
 
                 entries.Add(new SettingSearchEntry(key, text, invariant));
@@ -89,6 +89,9 @@ public static class SettingText
 
         return entries;
     }
+
+    // The search shows and matches the texts without the marks of code, see CodeText
+    private static string? Plain(string? text) => text?.Replace("`", "");
 
     private static string Title(string key) => Strings.Get($"settings.{key}.title");
 

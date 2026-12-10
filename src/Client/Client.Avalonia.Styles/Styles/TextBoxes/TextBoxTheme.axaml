@@ -29,7 +29,7 @@
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="bg" Background="Transparent" CornerRadius="4">
+                <Border Name="bg" Background="Transparent" CornerRadius="{DynamicResource SmallCornerRadius}">
                     <Panel Width="16" Height="16"
                            HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Path Stretch="None"

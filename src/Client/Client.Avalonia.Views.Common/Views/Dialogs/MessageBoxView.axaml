@@ -1,5 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:buttons="clr-namespace:Client.Avalonia.Controls.Buttons;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
@@ -23,20 +25,17 @@
                 <Image Grid.Column="0" Classes="dialogIcon" VerticalAlignment="Top"
                        Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                 <StackPanel Grid.Column="1" Classes="dialogBody" Spacing="10" VerticalAlignment="Top">
-                    <SelectableTextBlock Classes="dialogText" Text="{Binding Text}" TextWrapping="Wrap"/>
+                    <SelectableTextBlock Classes="dialogText" text:CodeText.Source="{Binding Text}" TextWrapping="Wrap"/>
                     <!-- What the text is about, such as the address a link leads to -->
                     <Border IsVisible="{Binding HasDetail}"
                             Background="{DynamicResource MessageBoxDetailBrush}"
-                            CornerRadius="6" Padding="10, 8">
+                            CornerRadius="{StaticResource ControlCornerRadius}" Padding="10, 8">
                         <!-- What can be copied has a button for it: a phone has no selection to copy from -->
                         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                             <SelectableTextBlock Grid.Column="0" Classes="dialogText" VerticalAlignment="Center"
                                                  Text="{Binding Detail}" TextWrapping="Wrap"/>
-                            <Button Grid.Column="1" Classes="borderless iconButton dialogCopy" VerticalAlignment="Top"
-                                    IsVisible="{Binding CanCopyDetail}" Click="OnCopyDetailClick"
-                                    ToolTip.Tip="{l:Text common.copy}" AutomationProperties.Name="{l:Text common.copy}">
-                                <Image Source="{StaticResource CopyIcon}"/>
-                            </Button>
+                            <buttons:CopyButton Grid.Column="1" VerticalAlignment="Top" Width="32" Height="32" IconSize="18"
+                                                IsVisible="{Binding CanCopyDetail}" Text="{Binding CopyText}"/>
                         </Grid>
                     </Border>
                     <ContentControl IsVisible="{Binding HasBanForm}" Content="{Binding BanForm}">

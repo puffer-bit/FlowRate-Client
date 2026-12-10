@@ -135,6 +135,8 @@ public sealed class FlowRateLinkTests
     public void SettingsLinkNamesItsTab()
     {
         Assert.Equal(new SettingsLink("about"), FlowRateLinks.Parse(FlowRateLinks.Settings("about")));
+        Assert.Equal(new SettingsLink("audio", "audio.output"),
+            FlowRateLinks.Parse(FlowRateLinks.Settings("audio", "audio.output")));
         Assert.Equal(new SettingsLink(null), FlowRateLinks.Parse("flowrate://settings"));
         Assert.Equal(new SettingsLink(null), FlowRateLinks.Parse("flowrate:settings?tab="));
     }

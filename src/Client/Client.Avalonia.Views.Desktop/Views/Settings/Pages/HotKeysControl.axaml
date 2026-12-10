@@ -19,7 +19,7 @@
             <Setter Property="MinWidth" Value="180"/>
             <Setter Property="MinHeight" Value="30"/>
             <Setter Property="Padding" Value="10,2"/>
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="{DynamicResource HotKeyFieldBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource HotKeyFieldBorderBrush}"/>
@@ -39,7 +39,7 @@
         </Style>
         <!-- Asks for a click, so an empty field does not read as a disabled one -->
         <Style Selector="TextBlock.placeholder">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource HotKeyFieldRecordingBrush}"/>

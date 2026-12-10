@@ -31,7 +31,18 @@ public sealed partial class ChatComposerVM : ReactiveObject, IDisposable
 {
     public string InputWatermark => CanWrite
         ? Strings.Format("chat.input.watermark", ("chat", _chatName))
-        : Strings.Get("chat.input.noPermission");
+        : Strings.Get(IsPeerDeleted ? "chat.input.peerDeleted" : "chat.input.noPermission");
+
+    /// <summary>The other member of a direct chat was deleted; <see cref="CanWrite"/> is off with it.</summary>
+    public bool IsPeerDeleted
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(InputWatermark));
+        }
+    }
 
     /// <summary>The roles of the current user let it write in the chat.</summary>
     public bool CanWrite

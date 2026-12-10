@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:buttons="clr-namespace:Client.Avalonia.Controls.Buttons;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -38,12 +39,12 @@
         </Style>
         <Style Selector="Border.chip">
             <Setter Property="Padding" Value="6,1"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         </Style>
         <Style Selector="Border.chip TextBlock">
-            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
         </Style>
     </UserControl.Styles>
 
@@ -67,88 +68,15 @@
             </ui:SettingsRow>
         </ui:SettingsCard>
 
-        <!-- The bots of the server, for users who may manage them: a new one shows its login code once -->
-        <StackPanel Spacing="8" IsVisible="{Binding Bots.CanManage}" IsEnabled="{Binding !Bots.IsBusy}">
-            <controls:SettingsHeader Text="{l:Text serverSettings.bots.title}" SectionKey="serverSettings.bots"/>
-            <ui:SettingsCard Padding="12">
-                <StackPanel Spacing="8">
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
-                               Text="{l:Text serverSettings.bots.description}"/>
-                    <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
-                        <TextBox PlaceholderText="{l:Text serverSettings.bots.name}" Text="{Binding Bots.NewBotName}"/>
-                        <CheckBox Grid.Column="1" VerticalAlignment="Center" Content="{l:Text serverSettings.bots.debug}"
-                                  IsChecked="{Binding Bots.NewBotIsDebug}"
-                                  ToolTip.Tip="{l:Text serverSettings.bots.debug.description}"/>
-                        <Button Grid.Column="2" Command="{Binding Bots.CreateCommand}"
-                                Content="{l:Text serverSettings.bots.create}"/>
-                    </Grid>
-                </StackPanel>
-            </ui:SettingsCard>
-
-            <Border Padding="12" CornerRadius="6" BorderThickness="1"
-                    BorderBrush="{DynamicResource WarningBrush}" IsVisible="{Binding Bots.HasCode}">
-                <StackPanel Spacing="6">
-                    <TextBlock TextWrapping="Wrap" FontSize="13" Text="{Binding Bots.CodeText}"/>
-                    <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
-                        <SelectableTextBlock FontFamily="monospace" FontSize="16" FontWeight="SemiBold"
-                                             VerticalAlignment="Center" Text="{Binding Bots.Code}"/>
-                        <buttons:CopyButton Grid.Column="1" VerticalAlignment="Center" Text="{Binding Bots.Code}"/>
-                        <Button Grid.Column="3" Classes="ghost" Command="{Binding Bots.HideCodeCommand}"
-                                Content="{l:Text common.hide}"/>
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <TextBlock Text="{l:Text serverSettings.bots.empty}" HorizontalAlignment="Center" Margin="0,8"
-                       Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding Bots.IsEmpty}"/>
-
-            <ItemsControl ItemsSource="{Binding Bots.Bots}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Spacing="8"/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="serverSettingsVm:ServerBotRowVM">
-                        <ui:SettingsCard Padding="12">
-                            <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="12">
-                                <avatars:UserAvatar Width="28" Height="28" VerticalAlignment="Center"
-                                                    UserName="{Binding Username}"
-                                                    AvatarUrl="{Binding AvatarUrl}"
-                                                    Status="{Binding Status}"
-                                                    StatusBackground="{DynamicResource SettingsCardBackgroundBrush}"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                                   Text="{Binding Username}"/>
-                                        <indicators:UserKindBadge Kind="{Binding Kind}"/>
-                                    </StackPanel>
-                                    <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
-                                               Text="{Binding OwnerText}"
-                                               IsVisible="{Binding OwnerText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                </StackPanel>
-                                <Button Grid.Column="2" VerticalAlignment="Center"
-                                        Command="{Binding NewCodeCommand}" CommandParameter="{Binding}"
-                                        Content="{l:Text serverSettings.bots.newCode}"/>
-                                <Button Grid.Column="3" VerticalAlignment="Center" Classes="danger"
-                                        Command="{Binding DeleteCommand}" CommandParameter="{Binding}"
-                                        Content="{l:Text serverSettings.bots.delete}"/>
-                            </Grid>
-                        </ui:SettingsCard>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </StackPanel>
-
         <!-- Every user of the server, by name -->
         <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
             <controls:SettingsHeader Text="{l:Text serverSettings.users.section.list}" SectionKey="serverSettings.users.list"/>
-            <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="12"
+            <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="{StaticResource PillCornerRadius}"
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Image Width="14" Height="14" Source="{StaticResource BaseUsersIcon}"/>
-                    <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding CountText}"/>
+                    <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CountText}"/>
                 </StackPanel>
             </Border>
             <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Classes="search"
@@ -156,7 +84,7 @@
                      Text="{Binding Filter}"/>
         </Grid>
 
-        <TextBlock Text="{Binding RangeText}" FontSize="12"
+        <TextBlock Text="{Binding RangeText}" FontSize="{StaticResource CaptionFontSize}"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding !!Users.Count}"/>
 
         <TextBlock Text="{l:Text serverSettings.users.empty}" HorizontalAlignment="Center"
@@ -166,11 +94,11 @@
                                         IsIndeterminate="True"
                                         IsVisible="{Binding IsLoading}"/>
 
-        <Border Padding="10,8" CornerRadius="6" BorderThickness="1"
+        <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                 BorderBrush="{DynamicResource ErrorBrush}"
                 IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                <TextBlock TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Text="{Binding Error}"/>
+                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{Binding Error}"/>
                 <Button Grid.Column="1" Command="{Binding LoadCommand}" Content="{l:Text serverSettings.users.retry}"/>
             </Grid>
         </Border>
@@ -260,10 +188,10 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <SelectableTextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <SelectableTextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                          TextWrapping="Wrap" Text="{Binding BanDetails}"
                                                          IsVisible="{Binding BanDetails, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                    <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                IsVisible="{Binding !Roles.Count}"
                                                Text="{l:Text serverSettings.users.noRoles}"/>
                                     <!-- Highest first, as in the roles tab -->

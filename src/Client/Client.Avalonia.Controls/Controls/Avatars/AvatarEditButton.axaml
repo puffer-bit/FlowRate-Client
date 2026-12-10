@@ -6,7 +6,7 @@
         Cursor="Hand" Padding="0" BorderThickness="0" Background="Transparent"
         HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-        MinWidth="0" MinHeight="0" CornerRadius="9999"
+        MinWidth="0" MinHeight="0" CornerRadius="{DynamicResource PillCornerRadius}"
         ToolTip.Tip="{l:Text profile.avatar.choose}" AutomationProperties.Name="{l:Text profile.avatar.choose}">
     <Button.Styles>
         <Style Selector="Button /template/ Panel#EditHint">
@@ -30,14 +30,14 @@
     </Button.Styles>
     <Button.Template>
         <ControlTemplate>
-            <Border Background="Transparent" CornerRadius="9999" ClipToBounds="True">
+            <Border Background="Transparent" CornerRadius="{DynamicResource PillCornerRadius}" ClipToBounds="True">
                 <Panel Name="EditHint" IsHitTestVisible="False">
                     <Panel.Transitions>
                         <Transitions>
                             <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
                         </Transitions>
                     </Panel.Transitions>
-                    <Border Background="{DynamicResource DialogBackdropBrush}" CornerRadius="9999"/>
+                    <Border Background="{DynamicResource DialogBackdropBrush}" CornerRadius="{DynamicResource PillCornerRadius}"/>
                     <Image Name="EditPencil" Width="20" Height="20" Source="{StaticResource PencilOnImageIcon}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Panel>

@@ -84,7 +84,7 @@
                     <Border Background="Transparent">
                         <Border Background="{TemplateBinding Background}"
                                 Margin="{TemplateBinding Padding}"
-                                CornerRadius="4"/>
+                                CornerRadius="{DynamicResource SmallCornerRadius}"/>
                     </Border>
                 </ControlTemplate>
             </Setter>

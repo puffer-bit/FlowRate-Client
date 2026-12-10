@@ -14,7 +14,7 @@
         <Style Selector="Button.outgoing-ring">
             <Setter Property="Padding" Value="0"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -67,8 +67,8 @@
                             </Panel>
                         </Button>
                         <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
-                                Padding="7,2,7,3" CornerRadius="9" Background="#8C000000">
-                            <TextBlock Text="{Binding OutgoingStatusText}" FontSize="11" Foreground="White"/>
+                                Padding="7,2,7,3" CornerRadius="{StaticResource PillCornerRadius}" Background="#8C000000">
+                            <TextBlock Text="{Binding OutgoingStatusText}" FontSize="{StaticResource MicroFontSize}" Foreground="White"/>
                         </Border>
                         <Image Source="{StaticResource WarningIcon}" Width="20" Height="20" Margin="8"
                                HorizontalAlignment="Right" VerticalAlignment="Top"

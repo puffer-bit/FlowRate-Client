@@ -30,7 +30,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Background="Transparent">
-                    <Border Width="18" Height="18" CornerRadius="9"
+                    <Border Width="18" Height="18" CornerRadius="{DynamicResource PillCornerRadius}"
                             Background="{DynamicResource SliderThumbBrush}"
                             BorderBrush="{DynamicResource SliderThumbBorderBrush}"
                             BorderThickness="1">

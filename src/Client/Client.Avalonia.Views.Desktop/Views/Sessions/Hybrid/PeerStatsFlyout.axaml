@@ -10,7 +10,7 @@
     <UserControl.Styles>
         <Style Selector="TextBlock.caption">
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
         </Style>
         <Style Selector="TextBlock.figure">
             <Setter Property="FontWeight" Value="SemiBold"/>

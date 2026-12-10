@@ -70,7 +70,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="debug.archive">
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock VerticalAlignment="Center" FontSize="12" MaxWidth="260" TextWrapping="Wrap"
+                    <TextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}" MaxWidth="260" TextWrapping="Wrap"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                Text="{Binding ArchiveText}"/>
                     <Button MinWidth="90" HorizontalContentAlignment="Center"

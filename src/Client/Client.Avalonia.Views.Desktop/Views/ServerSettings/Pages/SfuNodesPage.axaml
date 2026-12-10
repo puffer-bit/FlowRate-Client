@@ -34,30 +34,29 @@
                             Background="{DynamicResource SettingsCardBackgroundBrush}"
                             BorderBrush="{DynamicResource SettingsCardBorderBrush}">
                         <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="12">
-                            <!-- The node's connection as it was when the settings were opened: the bars take the
-                                 color of the ping like in the status bar of the main window, and stay unlit without one -->
-                            <Panel Grid.Column="0" VerticalAlignment="Center">
-                                <Image Width="24" Height="24"
-                                       Source="{StaticResource NetIcon}"
-                                       IsVisible="{Binding !HasConnection}"/>
-                                <indicators:PingIndicator FontSize="12"
-                                                          Foreground="{DynamicResource SecondaryTextBrush}"
-                                                          RoundTrip="{Binding RoundTrip}"
-                                                          IsVisible="{Binding HasConnection}"
-                                                          ToolTip.Tip="{l:Text serverSettings.sfu.ping.tooltip}"/>
-                            </Panel>
+                            <!-- The node's connection as it was when the settings were opened: the mast takes the
+                                 color and the arcs of the ping, and stays unlit without one -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" MinWidth="48"
+                                        ToolTip.Tip="{l:Text serverSettings.sfu.ping.tooltip}">
+                                <indicators:SignalIndicator Width="28" Height="28" Level="{Binding SignalLevel}"
+                                                            HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding RoundTripText}" HorizontalAlignment="Center"
+                                           FontSize="{StaticResource CaptionFontSize}"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           IsVisible="{Binding HasConnection}"/>
+                            </StackPanel>
 
                             <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding Address}" FontSize="12"
+                                <TextBlock Text="{Binding Address}" FontSize="{StaticResource CaptionFontSize}"
                                            Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                <TextBlock Classes="connection" Text="{Binding ConnectionText}" FontSize="12"
+                                <TextBlock Classes="connection" Text="{Binding ConnectionText}" FontSize="{StaticResource CaptionFontSize}"
                                            Classes.problem="{Binding IsConnectionProblem}"
                                            IsVisible="{Binding HasConnection}"
                                            ToolTip.Tip="{Binding ConnectionError}"/>
                             </StackPanel>
 
-                            <TextBlock Grid.Column="2" FontSize="12" VerticalAlignment="Center"
+                            <TextBlock Grid.Column="2" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        Text="{l:Text serverSettings.sfu.disabled}"
                                        IsVisible="{Binding IsDisabled}"/>

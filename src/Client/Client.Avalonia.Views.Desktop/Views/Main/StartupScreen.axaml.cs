@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
+using Client.Tools.AppInfo;
 using Client.Avalonia.Styles.Animation;
 using Client.Avalonia.Styles.Scaling;
 
@@ -80,6 +81,28 @@ internal partial class StartupScreen : UserControl
             using (context.PushOpacity(1 - Math.Clamp(GetValue(ProgressProperty), 0, 1)))
                 context.DrawImage(startup, destination);
         }
+    }
+
+    private void OnOpenRepositoryClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) =>
+        _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(AppInformation.RepositoryUrl));
+
+    // The start is over, however the screen left: with its fade or without one
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == IsVisibleProperty && !change.GetNewValue<bool>())
+            Rain?.Stop();
+    }
+
+    private void OnLogoPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
+        // Handled, so that the press does not drag the window
+        e.Handled = true;
+        Rain.Toggle();
     }
 
     private void OnContinueClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)

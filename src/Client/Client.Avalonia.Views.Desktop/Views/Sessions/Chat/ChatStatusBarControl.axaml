@@ -27,7 +27,7 @@
             <Setter Property="RenderTransform" Value="{x:Null}"/>
         </Style>
         <Style Selector="ToggleButton.viewersToggle">
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
         </Style>
@@ -60,14 +60,15 @@
                         <avatars:UserAvatar Width="36" Height="36" HorizontalAlignment="Center" VerticalAlignment="Center"
                                             UserName="{Binding Name}" AvatarUrl="{Binding AvatarUrl}"
                                             Status="{Binding PeerStatus}"
-                                            IsMobile="{Binding PeerIsMobile}" IsVisible="{Binding HasAvatar}"/>
+                                            IsMobile="{Binding PeerIsMobile}" IsVisible="{Binding HasAvatar}"
+                                            IsDeleted="{Binding IsPeerDeleted}"/>
                     </Panel>
 
                     <!-- Name with the chat status under it, as in Telegram -->
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                         <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
                             <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding Name}"
-                                                   FontSize="15"
+                                                   FontSize="{StaticResource SectionTitleFontSize}"
                                                    FontWeight="SemiBold"
                                                    TextTrimming="CharacterEllipsis"/>
                             <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding PeerKind}"/>
@@ -89,7 +90,7 @@
                                        Classes="chat-status"
                                        Classes.typing="{Binding IsTyping}"
                                        Text="{Binding StatusText}"
-                                       FontSize="12"
+                                       FontSize="{StaticResource CaptionFontSize}"
                                        VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis"
                                        MaxLines="1"/>
@@ -99,7 +100,7 @@
             </Button>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                 <!-- A phone to start a call; a door to join the one running without us -->
-                <Button Classes="ghost" Width="36" Height="36" Padding="8" CornerRadius="6"
+                <Button Classes="ghost" Width="36" Height="36" Padding="8" CornerRadius="{StaticResource ControlCornerRadius}"
                         IsVisible="{Binding CanHaveCalls}" Command="{Binding CallCommand}" ToolTip.Tip="{Binding CallTip}"
                         AutomationProperties.Name="{Binding CallTip}">
                     <Panel>

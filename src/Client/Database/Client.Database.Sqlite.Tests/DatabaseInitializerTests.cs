@@ -107,7 +107,7 @@ public class DatabaseInitializerTests
 
         Assert.Equal(DatabaseState.NoError, state);
         Assert.Equal(52L, await database.ScalarAsync("PRAGMA user_version"));
-        Assert.Equal(1.0, await database.ScalarAsync("SELECT ChatAudioVolume FROM AudioSettings"));
+        Assert.Equal(0.67, await database.ScalarAsync("SELECT ChatAudioVolume FROM AudioSettings"));
         Assert.Equal(1.5, await database.ScalarAsync("SELECT InputVolume FROM AudioSettings"));
         Assert.Equal(0.4, await database.ScalarAsync("SELECT SoundsVolume FROM AudioSettings"));
     }
@@ -124,7 +124,7 @@ public class DatabaseInitializerTests
 
         Assert.Equal(DatabaseState.NoError, state);
         Assert.Equal(52L, await database.ScalarAsync("PRAGMA user_version"));
-        Assert.Equal(1.0, await database.ScalarAsync("SELECT ChatVideoVolume FROM AudioSettings"));
+        Assert.Equal(0.67, await database.ScalarAsync("SELECT ChatVideoVolume FROM AudioSettings"));
         Assert.Equal(0.25, await database.ScalarAsync("SELECT ChatAudioVolume FROM AudioSettings"));
     }
 

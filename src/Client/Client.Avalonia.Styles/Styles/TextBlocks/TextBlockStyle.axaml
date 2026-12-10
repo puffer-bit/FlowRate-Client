@@ -18,24 +18,24 @@
 
     <!-- A small label above a group of controls, e.g. a column heading -->
     <Style Selector="TextBlock.caption">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
 
     <!-- Texts of a form: the label over a field, a hint under it and what is wrong with its value -->
     <Style Selector="TextBlock.fieldLabel">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource OverlayStrongBrush}"/>
     </Style>
     <Style Selector="TextBlock.hint">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style Selector="TextBlock.fieldError">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>

@@ -61,7 +61,7 @@
 
         <!-- The corners of the window, see MainWindow -->
         <Style Selector="^ /template/ Border#PART_WindowBorder">
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         </Style>
         <Style Selector="^:has-shadow /template/ Border#PART_WindowBorder">
             <Setter Property="BoxShadow" Value="{DynamicResource WindowShadow}"/>

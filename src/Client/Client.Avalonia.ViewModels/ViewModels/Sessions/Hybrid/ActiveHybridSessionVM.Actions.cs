@@ -357,6 +357,7 @@ public partial class ActiveHybridSessionVM
             ResolveDisplayedName(userId), _playbackService, (target, isWatched) => _ = SetScreenWatchedAsync(target.UserId, isWatched),
             ToggleExpanded)
         {
+            Codec = Model.Media.ScreenCodec,
             // Another screen is expanded over the surface right now
             AvatarUrl = ResolveAvatarUrl(userId),
             PictureShownChanged = OnPictureShownChanged,

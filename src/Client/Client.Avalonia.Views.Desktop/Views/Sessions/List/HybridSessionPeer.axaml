@@ -84,7 +84,7 @@
             </Grid>
             <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding AfkReason}"
                                    IsVisible="{Binding AfkReason, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                   FontSize="11"
+                                   FontSize="{StaticResource MicroFontSize}"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    TextTrimming="CharacterEllipsis"/>
         </StackPanel>

@@ -9,7 +9,7 @@
         <Setter Property="HorizontalAlignment" Value="Center"/>
     </Style>
     <Style Selector=":is(UserControl).messageBox TextBlock.dialogTitle">
-        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontSize" Value="{StaticResource SectionTitleFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector=":is(UserControl).messageBox Image.dialogIcon">
@@ -18,10 +18,6 @@
     </Style>
     <Style Selector=":is(UserControl).messageBox StackPanel.dialogBody">
         <Setter Property="Margin" Value="20, 0, 0, 0"/>
-    </Style>
-    <Style Selector=":is(UserControl).messageBox Button.dialogCopy > Image">
-        <Setter Property="Width" Value="16"/>
-        <Setter Property="Height" Value="16"/>
     </Style>
 
     <!-- The buttons in a row at the right, as desktop dialogs have them -->

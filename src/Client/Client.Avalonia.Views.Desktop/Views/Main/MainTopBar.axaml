@@ -19,7 +19,7 @@
             <Style Selector="Button.topBar">
                 <Setter Property="Height" Value="28"/>
                 <Setter Property="Padding" Value="8,0,10,0"/>
-                <Setter Property="CornerRadius" Value="6"/>
+                <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
@@ -51,7 +51,7 @@
                 <Setter Property="Height" Value="16"/>
             </Style>
             <Style Selector="Button.topBar AccessText">
-                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
                 <Setter Property="VerticalAlignment" Value="Center"/>
             </Style>
         </Border.Styles>
@@ -107,7 +107,7 @@
                     <Flyout Placement="BottomEdgeAlignedLeft">
                         <StackPanel x:DataType="mainVm:UpdaterVM" Spacing="2" MinWidth="240">
                             <TextBlock Margin="10,6,10,4" MaxWidth="320" HorizontalAlignment="Left" TextWrapping="Wrap"
-                                       FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                       FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                        Text="{Binding StatusText}"/>
                             <TextBlock Margin="10,0,10,6" MaxWidth="320" HorizontalAlignment="Left" TextWrapping="Wrap"
                                        FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource WarningBrush}"

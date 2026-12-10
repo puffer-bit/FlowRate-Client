@@ -140,6 +140,13 @@ internal sealed partial class TrayService : IDisposable
 
         _window.PropertyChanged += OnWindowPropertyChanged;
         _window.Closing += OnWindowClosing;
+        InWindowDialog.BringUp = window =>
+        {
+            if (window == _window)
+                ShowWindow();
+            else
+                window.Activate();
+        };
         if (_window is MainWindow mainWindow)
             mainWindow.CloseRequested += OnCloseRequested;
     }

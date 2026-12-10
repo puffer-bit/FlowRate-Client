@@ -93,8 +93,8 @@ public partial class MainWindowVM
             return;
         }
 
-        StartupStage = Strings.Format("main.startup.stage.connecting", ("host", coordinator.Name is { Length: > 0 } name
-            ? name : coordinator.Address));
+        StartupServerName = coordinator.Name is { Length: > 0 } name ? name : coordinator.Address;
+        StartupStage = Strings.Format("main.startup.stage.connecting", ("host", StartupServerName));
         await StatusLine.SetAsync(Connecting, true);
         var session = _coordinatorFactory.CreateCoordinatorSession();
         LoginPromptVM.Attach(session, AskLogin);
@@ -255,7 +255,8 @@ public partial class MainWindowVM
             _coordinatorSession.ConnectionStatus != CoordinatorState.Connected)
         {
             await _connectionCancellationSource.CancelAsync();
-            UnsubscribeFromCoordinator();
+            // Left as a disconnect leaves it: the list kept for the reconnect must not stay once it is given up
+            await DisconnectFromCoordinator(isQuiet: true);
             _coordinatorSession.Dispose();
             _coordinatorSession = null;
             _connectionCancellationSource = new();
@@ -891,8 +892,9 @@ public partial class MainWindowVM
             case CoordinatorState.PasskeyRequired:
                 PostDisconnect(Strings.Get("main.reconnect.passkeyRequired"));
                 return;
-            // Told by OnDeviceEnded
+            // A reconnect ends with it, e.g. the account was deleted: told by OnDeviceEnded, left here
             case CoordinatorState.DeviceEnded:
+                Dispatcher.UIThread.Post(() => _ = DisconnectFromCoordinator());
                 return;
             // Only a reconnect reports it here: banned while online, the user is disconnected and comes back
             case CoordinatorState.Denied:

@@ -8,7 +8,7 @@
         <Style Selector="Button.emoji-cell, Button.emoji-category">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -44,8 +44,8 @@
                  AutomationProperties.Name="{l:Text chat.emoji.search}"
                  TextChanged="OnSearchChanged"/>
         <TextBlock Grid.Row="1" x:Name="SelectionNotice" IsVisible="False" TextWrapping="Wrap"
-                   FontSize="12" Foreground="{DynamicResource WarningBrush}"/>
-        <TextBlock Grid.Row="2" x:Name="CategoryTitle" FontSize="12"
+                   FontSize="{DynamicResource CaptionFontSize}" Foreground="{DynamicResource WarningBrush}"/>
+        <TextBlock Grid.Row="2" x:Name="CategoryTitle" FontSize="{DynamicResource CaptionFontSize}"
                    Foreground="{DynamicResource SecondaryTextBrush}" Margin="4,0"/>
         <Panel Grid.Row="3">
             <!-- Only visible rows are realized. Each row has a small, width-dependent set of cells. -->

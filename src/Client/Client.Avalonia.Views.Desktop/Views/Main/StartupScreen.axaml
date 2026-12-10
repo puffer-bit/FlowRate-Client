@@ -2,8 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:main="clr-namespace:Client.Views.Main"
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
+             xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              x:DataType="mainVm:MainWindowVM"
              x:Class="Client.Views.Main.StartupScreen"
              Background="{DynamicResource BackgroundBrush}"
@@ -22,6 +25,9 @@
     </UserControl.Styles>
 
     <Grid>
+        <!-- Under everything; started by a click on the logo -->
+        <main:IconRain x:Name="Rain" IsHitTestVisible="False" ClipToBounds="True"/>
+
         <!-- Rises into its place when the window opens -->
         <StackPanel x:Name="StartupContent"
                     HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20"
@@ -32,7 +38,8 @@
                    Margin="0,0,0,12"
                    Stretch="Uniform"
                    HorizontalAlignment="Center"
-                   AutomationProperties.Name="FlowRate"/>
+                   AutomationProperties.Name="FlowRate"
+                   PointerPressed="OnLogoPressed"/>
 
             <!-- Turned on the render thread: the end of the start holds the UI thread for a while -->
             <loadingIndicators:ProgressRing IsVisible="{Binding !IsDevelopmentWarningShown}" Width="32" Height="32"
@@ -42,11 +49,12 @@
                                             Foreground="{DynamicResource ProgressRingBrush}"/>
 
             <!-- The stage the start is at; a line of its own height even before the first one is told -->
-            <TextBlock IsVisible="{Binding !IsDevelopmentWarningShown}" Text="{Binding StartupStage}"
-                       MinHeight="18"
-                       FontSize="13"
-                       HorizontalAlignment="Center"
-                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+            <text:EmphasisTextBlock IsVisible="{Binding !IsDevelopmentWarningShown}" Source="{Binding StartupStage}"
+                                    Emphasis="{Binding StartupServerName}"
+                                    MinHeight="18"
+                                    FontSize="{StaticResource SmallFontSize}"
+                                    HorizontalAlignment="Center"
+                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
             <!-- Stops waiting for the saved server: the interface opens offline -->
             <Button Content="{l:Text main.startup.skipConnection}" HorizontalAlignment="Center" MinWidth="110"
                     IsVisible="{Binding !IsDevelopmentWarningShown}"
@@ -78,7 +86,7 @@
                             </VisualBrush>
                         </Border.OpacityMask>
                     </Border>
-                    <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                 </Grid>
                 <TextBlock Text="{l:Text main.startup.development.message}" TextWrapping="Wrap" TextAlignment="Center"/>
                 <CheckBox Content="{l:Text main.startup.development.hide}" IsChecked="{Binding DoNotShowDevelopmentWarning, Mode=TwoWay}" HorizontalAlignment="Center"/>
@@ -89,11 +97,33 @@
             </StackPanel>
         </StackPanel>
 
-        <TextBlock Text="{Binding Version}"
-                   Margin="0,0,0,16"
-                   FontSize="11"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Bottom"
-                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+        <StackPanel Orientation="Horizontal" Spacing="8"
+                    Margin="16,0,0,16"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom">
+            <Image Width="20" Height="20" VerticalAlignment="Center"
+                   Source="{Binding SystemIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock FontSize="{StaticResource MicroFontSize}"
+                           Foreground="{DynamicResource SecondaryTextBrush}">
+                    <Run Text="{Binding SystemName}"/>
+                    <Run Text="·"/>
+                    <Run Text="{Binding SystemArchitecture}"/>
+                </TextBlock>
+                <TextBlock Text="{Binding BuildVersion}"
+                           FontSize="{StaticResource MicroFontSize}"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Button Click="OnOpenRepositoryClick"
+                Margin="0,0,16,16"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Image Width="16" Height="16" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
+                <TextBlock Text="{l:Text main.menu.updater.github}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
     </Grid>
 </UserControl>

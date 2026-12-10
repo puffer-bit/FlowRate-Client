@@ -111,5 +111,10 @@ public class UserCardVM : ReactiveObject
     {
         IsReady = false;
         UserId = null;
+        // Nobody is signed in: the card is as it was before the first login
+        _wasAttached = false;
+        Username = Strings.Get("profile.name.placeholder");
+        AvatarUrl = null;
+        IsMobile = false;
     }
 }

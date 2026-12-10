@@ -48,7 +48,7 @@
                                        TextTrimming="CharacterEllipsis"/>
                 <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding StatusText}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
-                                       FontSize="11"
+                                       FontSize="{StaticResource MicroFontSize}"
                                        TextTrimming="CharacterEllipsis"/>
             </StackPanel>
         </Grid>

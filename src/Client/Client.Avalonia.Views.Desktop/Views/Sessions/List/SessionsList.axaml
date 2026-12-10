@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:common="clr-namespace:Client.Views.Common"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -26,6 +27,11 @@
         <!-- The rows of a collapsed category stay in the list, hidden, and drop in again on expanding -->
         <Style Selector="ListBox.sessionsList > ListBoxItem" x:DataType="listVm:ISessionListRow">
             <Setter Property="IsVisible" Value="{Binding !IsFolded}"/>
+            <!-- The colored zone of a category -->
+            <Setter Property="Background" Value="{Binding Zone.Background}"/>
+            <Setter Property="CornerRadius" Value="{Binding Zone.Corners}"/>
+            <Setter Property="Margin" Value="{Binding Zone.Margin}"/>
+            <Setter Property="Padding" Value="{Binding Zone.Padding}"/>
         </Style>
     </UserControl.Styles>
 
@@ -56,16 +62,28 @@
         <common:StatePanel IsVisible="{Binding IsReconnecting}" IsBusy="True" Title="{l:Text sessions.connectionLost.title}" Text="{l:Text sessions.connectionLost.text}"/>
         <common:StatePanel IsVisible="{Binding IsLoading}" IsBusy="True" Text="{l:Text sessions.retrieving}"/>
         <common:StatePanel IsVisible="{Binding IsFailed}" Icon="{StaticResource DashInCircleIcon}" Text="{Binding ErrorMessage}"/>
-        <common:StatePanel IsVisible="{Binding IsEmpty}" Icon="{StaticResource TipIcon}">
-            <TextBlock>
-                <Run x:Name="EmptyHintBeforeIcon"/>
-                <InlineUIContainer>
-                    <Image Width="24" Height="24"
-                         Source="{StaticResource PlusIcon}"/>
-                </InlineUIContainer>
-                <Run x:Name="EmptyHintAfterIcon"/>
-            </TextBlock>
-        </common:StatePanel>
+        <!-- Shown while the server has no sessions, the same as an empty list everywhere -->
+        <emptyStates:EmptyState Icon="{StaticResource HybridSessionIcon}" TextIcon="{StaticResource PlusIcon}"
+                                Title="{l:Text sessions.empty.title}"
+                                Text="{l:Text sessions.empty.text}">
+            <emptyStates:EmptyState.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="IsEmpty"/>
+                    <Binding Path="!IsPrivateMode"/>
+                </MultiBinding>
+            </emptyStates:EmptyState.IsVisible>
+        </emptyStates:EmptyState>
+        <!-- Private chats and groups have their own words -->
+        <emptyStates:EmptyState Icon="{StaticResource SendIcon}" TextIcon="{StaticResource PlusIcon}"
+                                Title="{l:Text privateChats.emptyList.title}"
+                                Text="{l:Text privateChats.emptyList.text}">
+            <emptyStates:EmptyState.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="IsEmpty"/>
+                    <Binding Path="IsPrivateMode"/>
+                </MultiBinding>
+            </emptyStates:EmptyState.IsVisible>
+        </emptyStates:EmptyState>
         <ListBox x:Name="SessionsListBox"
                  Classes="sessionsList byContent"
                  ItemsSource="{Binding Rows}"

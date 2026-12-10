@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Client.Application.Coordinator;
 using Client.Core.Chat;
@@ -34,6 +36,33 @@ public sealed class SessionCategoryVM : ReactiveObject, ISessionListRow
     }
 
     public bool IsFolded => false;
+
+    public CategoryZone Zone
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = CategoryZone.None;
+
+    /// <summary>
+    /// The color of the zone, or null for none. Chosen by the user for this device only.
+    /// </summary>
+    public CategoryColor? Color
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            foreach (var choice in ColorChoices)
+                choice.IsSelected = choice.Color == value;
+            this.RaisePropertyChanged(nameof(HasColor));
+        }
+    }
+
+    public bool HasColor => Color != null;
+
+    public IReadOnlyList<CategoryColorChoiceVM> ColorChoices { get; }
+
+    public ReactiveCommand<RxVoid, RxVoid> ResetColorCommand { get; }
 
     /// <summary>The roles of the current user let it rename and delete categories.</summary>
     public bool CanManage
@@ -130,10 +159,15 @@ public sealed class SessionCategoryVM : ReactiveObject, ISessionListRow
         Action<SessionCategoryVM> toggleCollapse,
         Func<SessionCategoryVM, string, Task> rename,
         Func<SessionCategoryVM, Task> delete,
-        Action<SessionCategoryVM> createSession)
+        Action<SessionCategoryVM> createSession,
+        Action<SessionCategoryVM, CategoryColor?> setColor)
     {
         Id = id;
         Name = name;
+        ColorChoices = CategoryColor.All
+            .Select(color => new CategoryColorChoiceVM(color, chosen => setColor(this, chosen)))
+            .ToList();
+        ResetColorCommand = ReactiveCommand.Create(() => setColor(this, null));
 
         ToggleCollapseCommand = ReactiveCommand.Create(() => toggleCollapse(this));
         BeginRenameCommand = ReactiveCommand.Create(BeginRename);

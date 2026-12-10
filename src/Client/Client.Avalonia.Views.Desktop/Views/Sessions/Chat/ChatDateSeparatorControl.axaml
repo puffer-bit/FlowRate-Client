@@ -14,14 +14,14 @@
             <Border Grid.Column="0" Height="1" VerticalAlignment="Center"
                     Background="{DynamicResource SurfaceRaisedBrush}"/>
             <TextBlock Grid.Column="1" Text="{Binding DateText}"
-                       FontSize="12" FontWeight="Medium"
+                       FontSize="{StaticResource CaptionFontSize}" FontWeight="Medium"
                        Foreground="{DynamicResource ColorTextTertiary}"/>
             <Border Grid.Column="2" Height="1" VerticalAlignment="Center"
                     Background="{DynamicResource SurfaceRaisedBrush}"/>
         </Grid>
         <!-- Among bubbles: the date on a pill in the middle -->
         <Border Classes="date-pill">
-            <TextBlock Text="{Binding DateText}" FontSize="12" FontWeight="Medium"/>
+            <TextBlock Text="{Binding DateText}" FontSize="{StaticResource CaptionFontSize}" FontWeight="Medium"/>
         </Border>
     </Panel>
     

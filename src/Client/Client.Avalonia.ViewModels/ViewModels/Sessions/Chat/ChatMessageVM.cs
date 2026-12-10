@@ -220,7 +220,23 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
                 return;
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsJumboEmoji));
+            this.RaisePropertyChanged(nameof(IsMetaBelow));
         }
+    }
+
+    /// <summary>
+    /// In a bubble the time goes under the text, at the right, instead of after its last word: for large emoji
+    /// alone in the bubble, and for a text that ends with a code block, whose box it would cover.
+    /// </summary>
+    public bool IsMetaBelow => Body is { } body
+        && ((IsJumboEmoji && !HasReply && !HasAlbum && !HasFiles) || EndsWithCodeBlock(body));
+
+    private static bool EndsWithCodeBlock(ChatMessageBody body)
+    {
+        var document = ChatMarkdown.Render(body);
+        int end = document.Text.TrimEnd().Length;
+        return end > 0 && document.Styles.Any(span =>
+            span.Style.HasFlag(ChatTextStyle.CodeBlock) && span.Start + span.Length >= end);
     }
 
     /// <summary>
