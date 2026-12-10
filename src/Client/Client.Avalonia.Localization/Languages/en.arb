@@ -894,6 +894,8 @@
   "main.connection.open": "Connection details",
   "main.devBuild": "Dev build",
   "main.devBuild.tip": "A development build, not a release: things may break.",
+  "main.releaseBuild": "Release build",
+  "main.releaseBuild.tip": "A release build.",
   "main.winterBuild": "Winter mode",
   "main.connection.server": "Server",
   "main.connection.ping": "Ping",

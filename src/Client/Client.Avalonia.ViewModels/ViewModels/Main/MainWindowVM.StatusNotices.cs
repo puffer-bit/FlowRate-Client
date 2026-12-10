@@ -11,7 +11,7 @@ using ReactiveUI;
 namespace Client.ViewModels.Main;
 
 /// <summary>
-/// The special notices at the left of the status bar: the dev build, the modes of the launch, a winter build and the
+/// The special notices at the left of the status bar: the dev or release build, the modes of the launch, a winter build and the
 /// streams of our session drawn in windows of their own. They go by priority, see <see cref="StatusNoticePriority"/>.
 /// </summary>
 public partial class MainWindowVM
@@ -20,6 +20,7 @@ public partial class MainWindowVM
     private ActiveHybridSessionVM? _noticeSession;
 
     public StatusNoticeVM DevBuildNotice { get; private set; } = null!;
+    public StatusNoticeVM ReleaseBuildNotice { get; private set; } = null!;
     public StatusNoticeVM BrowserModeNotice { get; private set; } = null!;
     public StatusNoticeVM SafeModeNotice { get; private set; } = null!;
     public StatusNoticeVM MediaDisabledNotice { get; private set; } = null!;
@@ -50,6 +51,12 @@ public partial class MainWindowVM
         {
             Detail = BuildVersion
         };
+        ReleaseBuildNotice = new StatusNoticeVM(StatusNoticeLevel.Special, StatusNoticePriority.Special, "DevBuildIcon",
+            () => Strings.Get("main.releaseBuild"), () => Strings.Get("main.releaseBuild.tip"), OpenAboutCommand,
+            !IsDevBuild)
+        {
+            Detail = BuildVersion
+        };
         SafeModeNotice = new StatusNoticeVM(StatusNoticeLevel.Warning, StatusNoticePriority.Warning,
             "SafeModeNoticeIcon", () => Strings.Get("settings.mode.safe.title"), () => SafeModeText,
             ExplainSafeModeCommand, IsSafeMode);
@@ -75,7 +82,7 @@ public partial class MainWindowVM
         [
             .. new[]
                 {
-                    DevBuildNotice, SafeModeNotice, MediaDisabledNotice, SoftwareRenderingNotice, BrowserModeNotice,
+                    DevBuildNotice, ReleaseBuildNotice, SafeModeNotice, MediaDisabledNotice, SoftwareRenderingNotice, BrowserModeNotice,
                     WinterNotice, DetachedStreamsNotice
                 }
                 // Stable: within one priority the order above stays

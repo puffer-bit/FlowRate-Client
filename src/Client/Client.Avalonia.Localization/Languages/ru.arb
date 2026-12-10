@@ -682,6 +682,8 @@
   "main.connection.open": "Сведения о подключении",
   "main.devBuild": "Dev-сборка",
   "main.devBuild.tip": "Сборка для разработки, не релиз: что-то может работать нестабильно.",
+  "main.releaseBuild": "Release-сборка",
+  "main.releaseBuild.tip": "Релизная сборка.",
   "main.winterBuild": "Режим зимы",
   "main.connection.server": "Сервер",
   "main.connection.ping": "Пинг",

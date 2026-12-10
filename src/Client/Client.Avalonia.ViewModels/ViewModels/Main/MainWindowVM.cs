@@ -132,13 +132,13 @@ public partial class MainWindowVM : ReactiveObject
     /// </summary>
     public NotificationCenterVM Notifications { get; }
 
-    /// <summary>Not a release: the status bar starts with a mark of it.</summary>
+    /// <summary>Not a release: the status bar starts with a mark of a dev build, otherwise of a release one.</summary>
     public bool IsDevBuild { get; } = AppInformation.IsDevBuild();
 
-    /// <summary>The mark of a dev build opens the About tab of the settings, by its link.</summary>
+    /// <summary>The mark of a build opens the About tab of the settings, by its link.</summary>
     public ReactiveCommand<RxVoid, RxVoid> OpenAboutCommand { get; }
 
-    /// <summary>The version with its build and commit, for the mark of a dev build.</summary>
+    /// <summary>The version with its build and commit, for the mark of a build.</summary>
     public string BuildVersion { get; } = AppInformation.GetClientBuildVersion();
 
     /// <summary>The uploads, downloads and compressions in progress, for the status bar.</summary>
