@@ -55,7 +55,8 @@ public partial class ChatAudioPlayer : UserControl
             if (!_seeking)
             {
                 SeekSlider.Maximum = Math.Max(1, duration);
-                SeekSlider.Value = position;
+                // Until the length is known the position has nothing to be a part of
+                SeekSlider.Value = duration > 0 ? position : 0;
             }
             SeekSlider.IsEnabled = duration > 0;
             if (!_changingVolume)

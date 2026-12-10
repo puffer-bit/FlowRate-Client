@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
+using Client.Application.Sessions.Hybrid;
 using Client.Avalonia.Localization;
 using Client.Core.Media;
 using ReactiveUI;
@@ -68,7 +69,7 @@ public partial class ActiveHybridSessionVM
         {
             _cameraInput = null;
             _cameraSettings = null;
-            await _hybridSession.StopCameraAsync();
+            await _connection.StopCameraAsync();
             StatusBar.IsCameraOn = false;
             return;
         }
@@ -99,14 +100,12 @@ public partial class ActiveHybridSessionVM
                 catch (UnhandledInteractionException<VideoSourceSelectWindowVM, ScreenShareRequest?>) { return; }
             }
             if (request?.Input is not CameraVideoInput input || IsClosed) return;
-            var result = await _hybridSession.StartCameraAsync(input, request.Settings);
+            var result = await _connection.StartCameraAsync(input, request.Settings);
             if (IsClosed) return;
+
+            // A failure is told and given up through OnMediaFailed
             if (!result.IsSuccess)
-            {
-                if (!result.IsRejected)
-                    NotifyScreenShareError(Strings.Format("camera.startFailed", ("reason", result)));
                 return;
-            }
             _cameraInput = input;
             _cameraSettings = request.Settings;
             StatusBar.IsCameraOn = true;
@@ -135,7 +134,8 @@ public partial class ActiveHybridSessionVM
             if (IsClosed || cameras.Count < 2 || _cameraInput != current) return;
             var index = cameras.ToList().FindIndex(device => device.Id == current.DeviceId);
             var next = new CameraVideoInput(cameras[(index + 1) % cameras.Count].Id);
-            var result = await _hybridSession.SwitchCameraAsync(next, settings);
+            // Switched by the connection, which keeps it over reconnects
+            var result = await _connection.StartCameraAsync(next, settings);
             if (IsClosed) return;
             if (result.IsSuccess)
             {
@@ -144,15 +144,13 @@ public partial class ActiveHybridSessionVM
                     await _cameraPreferences.SaveAsync((await _cameraPreferences.GetAsync()) with { DeviceId = next.DeviceId });
                 return;
             }
-            // A capture that could not switch was stopped and could not start again
+            // A capture that could not switch was stopped and could not start again; told through OnMediaFailed
             if (!_hybridSession.IsCameraStarted)
             {
                 _cameraInput = null;
                 _cameraSettings = null;
                 StatusBar.IsCameraOn = false;
             }
-            if (!result.IsRejected)
-                NotifyScreenShareError(Strings.Format("camera.startFailed", ("reason", result)));
         }
         catch (Exception)
         {
@@ -175,6 +173,7 @@ public partial class ActiveHybridSessionVM
             ToggleExpanded)
         {
             SourceType = MediaSourceType.Camera,
+            Codec = Model.Media.CameraCodec,
             AvatarUrl = ResolveAvatarUrl(userId),
             PictureShownChanged = OnPictureShownChanged,
             CanPopOut = Client.Core.ApplicationRuntime.SupportsStreamWindows,
@@ -192,7 +191,7 @@ public partial class ActiveHybridSessionVM
     /// <summary>Shows the camera of a user or hides it, from its tile or from a list of peers.</summary>
     private void SetCameraWatched(ScreenStreamVM stream, bool watched)
     {
-        _hybridSession.SetCameraWatch(stream.UserId, watched);
+        _connection.SetCameraWatch(stream.UserId, watched);
         stream.IsWatched = watched;
         if (watched) return;
         SetPlacement(stream, StreamPlacement.Tile);
@@ -216,22 +215,5 @@ public partial class ActiveHybridSessionVM
         _cameraDecodings.TryRemove(userId, out _);
         if (!_cameraStreamsByUser.TryRemove(userId, out var stream)) return;
         RemoveStreamTile(stream);
-    }
-
-    private async Task RestoreCameraAsync()
-    {
-        if (_cameraInput is not { } input || _cameraSettings is not { } settings || IsClosed) return;
-        if (!_hybridSession.IsCameraStarted)
-        {
-            var result = await _hybridSession.StartCameraAsync(input, settings);
-            StatusBar.IsCameraOn = result.IsSuccess;
-            if (!result.IsSuccess)
-            {
-                _cameraInput = null;
-                _cameraSettings = null;
-                if (!result.IsRejected)
-                    NotifyScreenShareError(Strings.Format("camera.startFailed", ("reason", result)));
-            }
-        }
     }
 }

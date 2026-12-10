@@ -104,6 +104,7 @@ public partial class MainView : UserControl
         SessionMoveMenu.Dismissed += () => TryClose(SessionMoveMenu);
         ChatMuteMenu.Dismissed += () => TryClose(ChatMuteMenu);
         CategoryMenu.Dismissed += () => TryClose(CategoryMenu);
+        CategoryColorMenu.Dismissed += () => TryClose(CategoryColorMenu);
         StatusMenu.Dismissed += () => TryClose(StatusMenu);
         PeerMenu.Dismissed += () => TryClose(PeerMenu);
         PokeMenu.Dismissed += () => TryClose(PokeMenu);
@@ -743,6 +744,22 @@ public partial class MainView : UserControl
             category.BeginRename();
     }
 
+    // The menu of the category gives way to the choice of its color
+    private void OnCategoryColorMenuClick(object? sender, RoutedEventArgs e)
+    {
+        var category = CategoryMenu.DataContext as SessionCategoryVM;
+        TryClose(CategoryMenu);
+
+        if (category == null)
+            return;
+
+        CategoryColorMenu.DataContext = category;
+        CategoryColorMenu.IsOpen = true;
+    }
+
+    // The command of the item sets the color
+    private void OnCategoryColorClick(object? sender, RoutedEventArgs e) => TryClose(CategoryColorMenu);
+
     private void OnCategoryUpClick(object? sender, RoutedEventArgs e) => MoveCategoryBy(-1);
 
     private void OnCategoryDownClick(object? sender, RoutedEventArgs e) => MoveCategoryBy(1);
@@ -866,7 +883,7 @@ public partial class MainView : UserControl
 
         // Menus close before navigating away from the current screen.
         if (TryCloseServerMenu() || TryCloseChatMenu() || TryClose(HybridSessionMenu) || TryClose(SessionMoveMenu)
-            || TryClose(CategoryMenu)
+            || TryClose(CategoryMenu) || TryClose(CategoryColorMenu)
             || TryClose(StatusMenu) || TryClose(PeerMenu) || TryClose(PokeMenu) || TryClose(AfkMenu)
             || TryClose(PeerStatsMenu) || TryClose(AudioDevicesMenu) || TryClose(SharedMenu))
         {

@@ -26,4 +26,5 @@ public enum SoundEvent
     Afk,
     PushToTalkStart,
     PushToTalkStop,
+    Warning,
 }

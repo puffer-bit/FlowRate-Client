@@ -23,12 +23,38 @@ internal sealed class Program
         Client.Application.Security.EcdsaKeys.Factory = () => new Platform.BouncyCastleECDsa();
         Client.Application.Security.AesGcmCiphers.Factory = (key, tagLength) => new Platform.BouncyCastleAesGcm(key, tagLength);
 
+        // The data folder main.js mounted over IndexedDB and the keyring of the page, see Platform/Storage
+        await Platform.Storage.BrowserStorage.LoadAsync();
+        await Platform.Storage.BrowserSecureStorage.LoadAsync();
+
         // The audio of the page, then the peer connection of the voice that takes it, see Platform/Audio and
         // Platform/Media
         await Platform.Audio.BrowserAudio.LoadAsync();
         await Platform.Media.BrowserMediaPeer.LoadModuleAsync();
 
+        TakeLinks(args);
+
         await BuildAvaloniaApp().StartBrowserAppAsync("out");
+    }
+
+    /// <summary>
+    /// The links main.js found on the site: --link, the one after the # of the address, opened as a link the system
+    /// hands over; --server-link, the server the site belongs to, offered when no server is saved.
+    /// </summary>
+    private static void TakeLinks(string[] args)
+    {
+        for (var i = 0; i + 1 < args.Length; i += 2)
+        {
+            switch (args[i])
+            {
+                case "--link":
+                    Client.Services.IncomingLinks.Post(args[i + 1]);
+                    break;
+                case "--server-link":
+                    Client.Services.IncomingLinks.PostSiteServer(args[i + 1]);
+                    break;
+            }
+        }
     }
 
     public static AppBuilder BuildAvaloniaApp()

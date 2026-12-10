@@ -85,6 +85,8 @@ internal static class CoordinatorEventMapper
         HybridSessionPeerAfkChangedNotification changed =>
             new PeerAfkChangedEvent(changed.SessionId, changed.UserId, changed.IsAfk,
                 changed.IsAfk ? changed.Reason : null),
+        HybridSessionPeerListeningChangedNotification changed =>
+            new PeerListeningChangedEvent(changed.SessionId, changed.UserId, changed.IsListening),
         HybridSessionPeerPokedNotification poked =>
             new PeerPokedEvent(poked.SessionId, poked.UserId, poked.InitiatorUserId, poked.Message),
 

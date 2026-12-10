@@ -1,6 +1,7 @@
 <UserControl xmlns:images="clr-namespace:Client.Avalonia.Controls.Images;assembly=Client.Avalonia.Controls"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns="https://github.com/avaloniaui"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:common="clr-namespace:Client.Mobile.Views.Common"
              xmlns:icons="clr-namespace:Client.Avalonia.Icons;assembly=Client.Avalonia.Assets"
@@ -58,31 +59,6 @@
         <Style Selector="Border.category-icon > Image">
             <Setter Property="Width" Value="22"/>
             <Setter Property="Height" Value="22"/>
-        </Style>
-        <!-- A sub-item of the category above it, which leads to a section of its page: lower, without an
-             icon and in secondary text, set in by a line under the icon of the category -->
-        <Style Selector="Button.category.sub">
-            <Setter Property="MinHeight" Value="44"/>
-            <Setter Property="Padding" Value="4,6,12,6"/>
-        </Style>
-        <Style Selector="Button.category.sub TextBlock">
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <!-- A straight line down the sub-items -->
-        <Style Selector="Path.sub-item-guide">
-            <Setter Property="Width" Value="44"/>
-            <Setter Property="Stretch" Value="None"/>
-            <Setter Property="VerticalAlignment" Value="Stretch"/>
-            <Setter Property="Data" Value="M 32,0 L 32,60"/>
-            <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="Opacity" Value="0.6"/>
-            <Setter Property="StrokeThickness" Value="2"/>
-            <Setter Property="StrokeLineCap" Value="Round"/>
-            <Setter Property="StrokeJoin" Value="Round"/>
-        </Style>
-        <Style Selector="Path.sub-item-guide.last">
-            <Setter Property="Data" Value="M 32,0 L 32,44"/>
         </Style>
         <Style Selector="Path.category-arrow">
             <Setter Property="Width" Value="6"/>
@@ -376,29 +352,6 @@
                             </Grid>
                         </Button>
 
-                        <!-- Its sub-items, as DebugAndLogsControlVM.Anchors: they lead to the sections of its
-                             page and are set in by a line under its icon -->
-                        <StackPanel>
-                            <Grid ColumnDefinitions="Auto, *">
-                                <Path Grid.Column="0" Classes="sub-item-guide"/>
-                                <Button Grid.Column="1" Classes="borderless category sub" Tag="debug.journal" Click="OnDebugAnchorClick">
-                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
-                                        <TextBlock Grid.Column="0" Text="{l:Text settings.debug.section.journal}"/>
-                                        <Path Grid.Column="1" Classes="category-arrow"/>
-                                    </Grid>
-                                </Button>
-                            </Grid>
-                            <Grid ColumnDefinitions="Auto, *">
-                                <Path Grid.Column="0" Classes="sub-item-guide last"/>
-                                <Button Grid.Column="1" Classes="borderless category sub" Tag="debug.mediaOverlay" Click="OnDebugAnchorClick">
-                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
-                                        <TextBlock Grid.Column="0" Text="{l:Text settings.debug.anchors.media}"/>
-                                        <Path Grid.Column="1" Classes="category-arrow"/>
-                                    </Grid>
-                                </Button>
-                            </Grid>
-                        </StackPanel>
-
                         <Button Classes="borderless category" Click="OnExperimentalClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
@@ -689,6 +642,26 @@
         <!-- Voice routing and the sounds of the interface. -->
         <ui:SettingsPage Grid.Row="2" x:Name="AudioPage" IsVisible="False"
                          x:DataType="pagesVm:AudioControlVM">
+            <ui:SettingsPage.Resources>
+                <DataTemplate x:Key="AttenuationGroupTemplate" x:DataType="pagesVm:AttenuationGroupVM">
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding WhenOthersSpeak}"
+                                  Content="{l:Text settings.audio.attenuation.whenOthersSpeak}"/>
+                        <Slider Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="100"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                IsEnabled="{Binding WhenOthersSpeak}" Value="{Binding WhenOthersSpeakPercent}"/>
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" MinWidth="48" TextAlignment="Right"
+                                   Text="{Binding WhenOthersSpeakPercent, StringFormat={}{0:0}%}"/>
+                        <CheckBox Grid.Row="1" VerticalAlignment="Center" IsChecked="{Binding WhenISpeak}"
+                                  Content="{l:Text settings.audio.attenuation.whenISpeak}"/>
+                        <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="100"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                IsEnabled="{Binding WhenISpeak}" Value="{Binding WhenISpeakPercent}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" MinWidth="48" TextAlignment="Right"
+                                   Text="{Binding WhenISpeakPercent, StringFormat={}{0:0}%}"/>
+                    </Grid>
+                </DataTemplate>
+            </ui:SettingsPage.Resources>
             <ui:SettingsCard>
                 <media:CallAudioDevicePicker Margin="12"/>
             </ui:SettingsCard>
@@ -730,6 +703,31 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ui:SettingsRow>
+            </ui:SettingsCard>
+
+            <!-- Sounds made quieter while someone speaks: each group on its own, for our speech and the others' -->
+            <controls:SettingsHeader services:SettingText.Section="audio.attenuation"
+                                     IsVisible="{Binding Attenuation, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <ui:SettingsCard IsVisible="{Binding Attenuation, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationMedia" ContentPlacement="Below">
+                    <ContentControl Content="{Binding Attenuation.Media}" ContentTemplate="{StaticResource AttenuationGroupTemplate}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationUiSounds" ContentPlacement="Below">
+                    <ContentControl Content="{Binding Attenuation.UiSounds}" ContentTemplate="{StaticResource AttenuationGroupTemplate}"/>
+                </ui:SettingsRow>
+                <!-- Only where the platform lets the volume of the other applications be changed -->
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationSystem" ContentPlacement="Below"
+                                IsVisible="{Binding Attenuation.IsSystemSupported}">
+                    <ContentControl Content="{Binding Attenuation.System}" ContentTemplate="{StaticResource AttenuationGroupTemplate}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationExcludedApps" ContentPlacement="Below"
+                                IsVisible="{Binding Attenuation.IsSystemSupported}">
+                    <TextBox AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="72"
+                             HorizontalContentAlignment="Left" VerticalContentAlignment="Top"
+                             Text="{Binding Attenuation.ExcludedAppsText}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="audio.attenuationWindowsHint"
+                                IsVisible="{Binding Attenuation.IsWindowsHintVisible}"/>
             </ui:SettingsCard>
         </ui:SettingsPage>
 
@@ -1198,13 +1196,11 @@
                         Background="{DynamicResource SettingsCardBackgroundBrush}">
                     <TextBlock Text="{l:Text settings.about.releaseNotes.error}" TextWrapping="Wrap"/>
                 </Border>
-                <Border IsVisible="{Binding IsEmpty}" Padding="18" CornerRadius="8"
-                        Background="{DynamicResource SettingsCardBackgroundBrush}">
-                    <TextBlock Text="{l:Text settings.about.releaseNotes.empty}" TextWrapping="Wrap"
-                               Foreground="{DynamicResource SecondaryTextBrush}"/>
-                </Border>
+                <emptyStates:EmptyState IsVisible="{Binding IsEmpty}"
+                                        Icon="{StaticResource SparklesIcon}"
+                                        Title="{l:Text settings.about.releaseNotes.empty}"/>
                 <!-- A timeline: a thread down the left, a dot on it for each release, the newest filled -->
-                <Grid>
+                <Grid IsVisible="{Binding !!Releases.Count}">
                     <Border Width="2" HorizontalAlignment="Left" Margin="9,22,0,22" CornerRadius="1"
                             Background="{DynamicResource SettingsCardBorderBrush}"/>
                     <ItemsControl ItemsSource="{Binding Releases}">

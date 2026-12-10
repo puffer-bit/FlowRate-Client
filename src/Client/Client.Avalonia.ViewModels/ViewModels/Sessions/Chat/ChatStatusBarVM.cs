@@ -93,14 +93,35 @@ public class ChatStatusBarVM : ReactiveObject, IDisposable
         var running = isConnected && CanHaveCalls ? _callCoordinator!.ChatCalls.GetValueOrDefault(_session.Id) : null;
         IsCallRunning = running != null;
         IsInCall = running is { IsSelectedDevice: true };
-        CanCall = CanHaveCalls && Client.Core.Media.MediaRuntime.IsVoiceEnabled && isConnected;
+        CanCall = CanHaveCalls && Client.Core.Media.MediaRuntime.IsVoiceEnabled && isConnected && !IsPeerDeleted;
     }
 
     public bool IsDirect => _session.Kind == ChatKind.Direct;
     /// <summary>The chat is shown with an avatar: the other member's in a direct chat, its own in a group.</summary>
     public bool HasAvatar => _session.IsPrivate;
     public bool HasViewers => Viewers != null;
-    public string Name => IsDirect ? _peer?.DisplayName ?? _peer?.Username ?? string.Empty : _session.Name;
+    public string Name => !IsDirect ? _session.Name
+        : IsPeerDeleted ? Strings.Get("chat.deletedUser") : _peer?.DisplayName ?? _peer?.Username ?? string.Empty;
+
+    /// <summary>The other member of a direct chat was deleted: nobody is left to write or call.</summary>
+    public bool IsPeerDeleted
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The other member of a direct chat was deleted: shown as a ghost, without a status.</summary>
+    public void ApplyDeletedPeer()
+    {
+        _peer = null;
+        IsPeerDeleted = true;
+        this.RaisePropertyChanged(nameof(Name));
+        this.RaisePropertyChanged(nameof(AvatarUrl));
+        this.RaisePropertyChanged(nameof(PeerStatus));
+        this.RaisePropertyChanged(nameof(PeerIsMobile));
+        this.RaisePropertyChanged(nameof(PeerKind));
+        UpdateCallAccess();
+    }
     public string? AvatarUrl => IsDirect ? _peer?.AvatarUrl : _session.AvatarUrl;
     public Shared.Enums.User.UserStatus? PeerStatus => _peer?.Status;
     public bool PeerIsMobile => _peer?.IsMobile == true;

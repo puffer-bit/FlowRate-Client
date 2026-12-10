@@ -83,6 +83,19 @@ public class StorageControlVM : ReactiveObject, ISettingVM
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>What all the data takes of the room the platform gives it; null where it sets none.</summary>
+    public string? QuotaUsageText
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public bool HasQuota
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public bool HasChatCache
     {
         get;
@@ -218,6 +231,12 @@ public class StorageControlVM : ReactiveObject, ISettingVM
         MediaCacheUsageText = Strings.Format("settings.storage.mediaUsage",
             ("size", SizeText.Format(usage.MediaBytes)),
             ("limit", SizeText.Format(StorageSettings.MediaCacheLimitChoices[MediaCacheLimitIndex] * Megabyte)));
+
+        HasQuota = usage.Quota != null;
+        if (usage.Quota is { } quota)
+            QuotaUsageText = Strings.Format(
+                quota.IsPersistent ? "settings.storage.browserUsage" : "settings.storage.browserUsage.notPersistent",
+                ("used", SizeText.Format(quota.UsedBytes)), ("total", SizeText.Format(quota.TotalBytes)));
     }
 
     private StorageSettings ToSettings() => new()

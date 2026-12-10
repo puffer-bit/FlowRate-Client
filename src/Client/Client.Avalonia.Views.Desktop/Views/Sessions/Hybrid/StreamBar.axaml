@@ -39,7 +39,7 @@
             <Grid Grid.Column="0" ColumnDefinitions="Auto, *" ColumnSpacing="6" HorizontalAlignment="Left">
                 <Image Grid.Column="0" Width="18" Height="18" VerticalAlignment="Center"
                        Source="{Binding KindIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
-                       ToolTip.Tip="{Binding SharingLabel}"/>
+                       ToolTip.Tip="{Binding KindHint}"/>
                 <TextBlock Grid.Column="1"
                            Text="{Binding DisplayedName}"
                            MaxWidth="160"

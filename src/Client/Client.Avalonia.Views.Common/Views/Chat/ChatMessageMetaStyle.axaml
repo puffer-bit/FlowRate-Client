@@ -2,7 +2,13 @@
      phone; the rows place them with the classes of ChatMessageViewStyle -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:chat="clr-namespace:Client.Avalonia.Controls.Chat;assembly=Client.Avalonia.Controls">
+        xmlns:chat="clr-namespace:Client.Avalonia.Controls.Chat;assembly=Client.Avalonia.Controls"
+        xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls">
+
+    <!-- Large emoji alone and a closing code block take the time of a bubble under them -->
+    <Style Selector="Border.msg-root.bubble text|TrailingMarkPanel.meta-below">
+        <Setter Property="IsMarkBelow" Value="True"/>
+    </Style>
 
     <Style Selector="chat|ChatMessageMeta">
         <Setter Property="FailedBrush" Value="{DynamicResource ErrorBrush}"/>
@@ -28,7 +34,7 @@
         <Setter Property="IsVisible" Value="True"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
         <Setter Property="Margin" Value="4,0,0,-1"/>
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
         <Setter Property="ReceiptSize" Value="15"/>
         <Setter Property="StatusSize" Value="14"/>
         <Setter Property="Spacing" Value="3"/>

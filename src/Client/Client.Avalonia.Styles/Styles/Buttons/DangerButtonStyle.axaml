@@ -4,7 +4,7 @@
     <!-- Основной стиль danger -->
     <Style Selector="Button.danger">
         <Setter Property="Background" Value="{DynamicResource ColorDanger}"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="Padding" Value="10 6"/>
     </Style>
 

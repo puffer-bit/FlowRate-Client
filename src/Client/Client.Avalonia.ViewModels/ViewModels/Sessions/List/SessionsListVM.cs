@@ -351,14 +351,12 @@ public partial class SessionsListVM : ReactiveObject
         Unsubscribe();
         var attachId = _attachId;
         var session = _coordinatorSession = coordinatorSession;
-        await _readTracker.AttachAsync(session.GetCurrentUser().CoordinatorInstanceId, session.GetCurrentUser().Id);
+        // The server counts: the tracker keeps what it sends from now on, the chats take it when they come
+        await _readTracker.AttachAsync(session);
         if (attachId != _attachId)
             return;
         _coordinatorSubscriptions
-            // Before the list, so that no message comes between the counts and the subscription
-            .Add(() => session.TextMessageAdded += _readTracker.OnMessageAdded,
-                () => session.TextMessageAdded -= _readTracker.OnMessageAdded)
-            // Before the list as well: a layout newer than the one the list comes with replaces it
+            // Before the list: a layout newer than the one the list comes with replaces it
             .Add(() => session.SessionLayoutChanged += OnSessionLayoutChanged,
                 () => session.SessionLayoutChanged -= OnSessionLayoutChanged);
         await LoadSessionList(session, attachId);
@@ -390,13 +388,14 @@ public partial class SessionsListVM : ReactiveObject
                 () => session.HybridSessionPeerAfkChanged -= UpdatePeerAfk)
             .Add(() => session.HybridSessionUpdated += OnHybridSessionUpdated,
                 () => session.HybridSessionUpdated -= OnHybridSessionUpdated)
-            .Add(() => session.UserUpdated += OnUserUpdated, () => session.UserUpdated -= OnUserUpdated);
+            .Add(() => session.UserUpdated += OnUserUpdated, () => session.UserUpdated -= OnUserUpdated)
+            .Add(() => session.UserDeleted += OnUserDeleted, () => session.UserDeleted -= OnUserDeleted);
 
         // The server tells of the running calls right after the login, before the list and the
         // subscription above: they are taken from what the coordinator heard, with their peers
         FollowCalls();
 
-        await LoadReadStates(session, attachId);
+        ApplyReadStates();
     }
 
     public void DetachCoordinator()
@@ -443,12 +442,13 @@ public partial class SessionsListVM : ReactiveObject
                 if (Drafts != null)
                     await Drafts.LoadAsync(coordinatorInstanceId);
                 var collapsedCategoryIds = await _preferences.LoadCollapsedCategoriesAsync(coordinatorInstanceId);
+                var categoryColors = await _preferences.LoadCategoryColorsAsync(coordinatorInstanceId);
                 var privateMode = await _preferences.LoadPrivateModeAsync(coordinatorInstanceId);
                 if (attachId != _attachId) return;
                 IsPrivateMode = privateMode;
 
                 ClearList();
-                SetLayout(result.Value.Layout, collapsedCategoryIds);
+                SetLayout(result.Value.Layout, collapsedCategoryIds, categoryColors);
 
                 foreach (var sessionModel in result.Value.Sessions.Values)
                 {
@@ -475,6 +475,20 @@ public partial class SessionsListVM : ReactiveObject
                 {
                     if (_serverLayout.FindCategory(categoryId) == null)
                         _ = _preferences.SaveCategoryCollapseAsync(coordinatorInstanceId, categoryId, false);
+                }
+
+                foreach (var categoryId in categoryColors.Keys)
+                {
+                    if (_serverLayout.FindCategory(categoryId) == null)
+                        _ = _preferences.SaveCategoryColorAsync(coordinatorInstanceId, categoryId, null);
+                }
+
+                // Detached while the last session was being added: the list is not the one on screen any more
+                if (attachId != _attachId)
+                {
+                    if (_coordinatorSession == null && !IsStale)
+                        ClearList();
+                    return;
                 }
 
                 State = SessionsListState.Loaded;

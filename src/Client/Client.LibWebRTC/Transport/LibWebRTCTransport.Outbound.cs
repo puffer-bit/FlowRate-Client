@@ -53,7 +53,6 @@ public sealed partial class LibWebRTCTransport
         IMediaPeer? peer;
         OfferRound round;
         List<Slot> offeredSlots;
-        int knownCount;
 
         lock (_lock)
         {
@@ -66,7 +65,6 @@ public sealed partial class LibWebRTCTransport
                 send.Slot = ClaimSendingSlot(send);
 
             offeredSlots = _slots.ToList();
-            knownCount = offeredSlots.Count;
             round = new OfferRound();
             _offerRound = round;
         }
@@ -129,7 +127,9 @@ public sealed partial class LibWebRTCTransport
 
         var offer = LocalOffer.Parse(localOffer);
         var added = pending.OfType<PendingSend>().Where(send => send.Slot == null).ToList();
-        var addedSections = offer.Sections.Skip(knownCount).ToList();
+        // The peer puts the sections it adds last. Not counted from our slots: a slot of a voice the SFU announced
+        // meanwhile is ours already, but not the peer's until the round of the SFU that waits for this one
+        var addedSections = offer.Sections.Skip(Math.Max(0, offer.Sections.Count - added.Count)).ToList();
 
         lock (_lock)
         {
@@ -138,11 +138,33 @@ public sealed partial class LibWebRTCTransport
 
             for (var index = 0; index < added.Count && index < addedSections.Count; index++)
             {
-                var slot = new Slot { Mid = addedSections[index].Mid, IsSend = true, Kind = added[index].Kind };
+                var mid = addedSections[index].Mid;
+                var taken = _slots.Where(item => item.Mid == mid).ToList();
+
+                var slot = new Slot { Mid = mid, IsSend = true, Kind = added[index].Kind };
                 _slots.Add(slot);
                 offeredSlots.Add(slot);
                 added[index].Slot = slot;
+
+                // A slot the peer did not know had the mid the peer gave to its new section: the slot moves to
+                // another one, which the round of the SFU that waits brings to the peer
+                foreach (var moved in taken)
+                {
+                    moved.Mid = NextMid();
+                    LogSlotMidMoved(_sessionId, mid, moved.Mid);
+                }
             }
+
+            // The sections of the peer in its order, then the slots it has yet to hear of: the m-lines of the next
+            // round of the SFU must keep the order the peer has
+            var known = offer.Sections
+                .Select(section => _slots.FirstOrDefault(item => item.Mid == section.Mid))
+                .OfType<Slot>()
+                .ToList();
+            var unknown = _slots.Except(known).ToList();
+            _slots.Clear();
+            _slots.AddRange(known);
+            _slots.AddRange(unknown);
 
             foreach (var send in pending.OfType<PendingSend>())
                 send.Offered = send.Slot != null ? offer.Find(send.Slot.Mid) : null;
@@ -285,7 +307,7 @@ public sealed partial class LibWebRTCTransport
             case AudioOutboundStart { SourceType: MediaSourceType.Screen } sound:
             {
                 // A screen is heard as it plays: nothing of the microphone, its gate or its volume applies
-                if (_audio?.CreateCapture(sound.Input, _sessionId.ToString(CultureInfo.InvariantCulture)) is not { } capture)
+                if (CreateSoundCapture(sound.Input) is not { } capture)
                 {
                     LogSoundCaptureFailed(_sessionId, sound.Input);
                     return null;
@@ -320,12 +342,17 @@ public sealed partial class LibWebRTCTransport
     private OutgoingVideo? CreateVideo(IMediaPeer peer, MediaSourceType sourceType, VideoCodec codec, VideoInput input,
         ScreenShareSettings settings)
     {
-        var ownCapture = peer.CreateVideoCapture(input, settings);
-        var capture = ownCapture ?? _video?.CreateCapture(input, settings, codec, _sessionId.ToString(CultureInfo.InvariantCulture));
+        // Pictures the host encodes itself go out as they are, whatever the engine
+        var ownCapture = input is EncodedVideoInput ? null : peer.CreateVideoCapture(input, settings);
+        var capture = input is EncodedVideoInput encoded
+            ? encoded.CreateCapture(codec, settings)
+            : ownCapture ?? _video?.CreateCapture(input, settings, codec, _sessionId.ToString(CultureInfo.InvariantCulture));
 
         if (capture == null)
         {
-            LogCaptureFailed(_sessionId, input, codec, "Failed to create the capture; see the media backend logs");
+            LogCaptureFailed(_sessionId, input, codec, _video == null
+                ? "No media engine captures it: register one with AddGStreamerMedia(), or send an EncodedVideoInput"
+                : "Failed to create the capture; see the media backend logs");
             return null;
         }
 
@@ -622,11 +649,16 @@ public sealed partial class LibWebRTCTransport
         }
 
         // Outside the lock: stopping the old capture waits for its thread
-        if (_audio?.CreateCapture(input, _sessionId.ToString(CultureInfo.InvariantCulture)) is { } capture)
+        if (CreateSoundCapture(input) is { } capture)
             sound.Replace(capture);
         else
             LogSoundCaptureFailed(_sessionId, input);
     }
+
+    // The sound a host writes itself needs no media engine
+    private IAudioCapture? CreateSoundCapture(AudioInput input) => input is PcmAudioInput pcm
+        ? new PcmAudioCapture(pcm)
+        : _audio?.CreateCapture(input, _sessionId.ToString(CultureInfo.InvariantCulture));
 
     public void SetVoiceGate(string outboundId, VoiceGateOptions? voiceGate) =>
         FindOutboundPeer(outboundId)?.SetVoiceGate(voiceGate);

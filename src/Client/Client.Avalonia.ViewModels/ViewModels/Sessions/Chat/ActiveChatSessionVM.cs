@@ -69,7 +69,7 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
         {
             this.RaiseAndSetIfChanged(ref field, value);
             if (!value)
-                UnreadBelowCount = 0;
+                ClearUnreadBelow();
             UpdateReading();
         }
     }
@@ -102,6 +102,27 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
     }
 
     public bool HasUnreadBelow => UnreadBelowCount > 0;
+
+    // The messages counted in UnreadBelowCount: a deleted one leaves the count
+    private readonly HashSet<int> _unreadBelow = [];
+
+    private void AddUnreadBelow(int messageId)
+    {
+        if (_unreadBelow.Add(messageId))
+            UnreadBelowCount = _unreadBelow.Count;
+    }
+
+    private void RemoveUnreadBelow(int messageId)
+    {
+        if (_unreadBelow.Remove(messageId))
+            UnreadBelowCount = _unreadBelow.Count;
+    }
+
+    private void ClearUnreadBelow()
+    {
+        _unreadBelow.Clear();
+        UnreadBelowCount = 0;
+    }
 
     public ChatStatusBarVM StatusBar { get; }
 
@@ -296,6 +317,8 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
                 () => coordinatorSession.PermissionsChanged -= OnPermissionsChanged)
             .Add(() => coordinatorSession.UserUpdated += OnUserUpdated,
                 () => coordinatorSession.UserUpdated -= OnUserUpdated)
+            .Add(() => coordinatorSession.UserDeleted += OnUserDeleted,
+                () => coordinatorSession.UserDeleted -= OnUserDeleted)
             .Add(() => coordinatorSession.ChatSessionReconfigured += OnChatSessionReconfigured,
                 () => coordinatorSession.ChatSessionReconfigured -= OnChatSessionReconfigured)
             .Add(() => readTracker.StateChanged += OnReadStateChanged, () => readTracker.StateChanged -= OnReadStateChanged);
@@ -598,8 +621,8 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
     }
 
     /// <summary>
-    /// Tells the tracker whether the user reads the chat now, and when so, that everything
-    /// loaded is read, provided the window reaches the live end.
+    /// When the user reads the chat now, everything loaded is read, provided the window reaches the live end:
+    /// the counts go to zero here at once and the position goes to the server, which counts for every device.
     /// </summary>
     private void UpdateReading()
     {
@@ -608,12 +631,10 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
             return;
 
         bool isReading = IsOnScreen && !IsScrolledUp && !IsInitialLoading && !HasNewerMessages;
-        _readTracker.SetReading(Id, isReading);
         if (isReading && _messageVms.Count > 0)
         {
             _readTracker.MarkRead(Id, _newestMessageId);
-            if (_hasReceipts)
-                _receipts!.ReportRead(Id, _newestMessageId);
+            _receipts?.ReportRead(Id, _newestMessageId);
         }
     }
 
@@ -776,6 +797,22 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
         }
     });
 
+    // Raised on the transport thread
+    private void OnUserDeleted(int userId) => Dispatcher.UIThread.Post(() =>
+    {
+        if (!_isDisposed && _model.Kind == ChatKind.Direct && userId != _currentUserId && _model.MemberIds.Contains(userId))
+            ApplyDeletedPeer();
+    });
+
+    // The other member of a direct chat is gone: the chat stays to be read, but takes no messages or calls
+    private void ApplyDeletedPeer()
+    {
+        Name = Strings.Get("chat.deletedUser");
+        StatusBar.ApplyDeletedPeer();
+        Composer.IsPeerDeleted = true;
+        ApplyAccess(_coordinatorSession.Permissions);
+    }
+
     private async Task UpdateChatNameAsync(ChatSessionModel model)
     {
         if (model.Kind == ChatKind.Direct)
@@ -789,6 +826,12 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
                         Name = other.DisplayName ?? other.Username;
                         StatusBar.ApplyPeer(other);
                     }
+                });
+            else if (_coordinatorSession.IsUserDeleted(otherId))
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!_isDisposed && ReferenceEquals(_model, model))
+                        ApplyDeletedPeer();
                 });
         }
         else Name = model.Name;
@@ -814,7 +857,7 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
     private void ApplyAccess(CoordinatorPermissions permissions)
     {
         var granted = permissions.InSession(_model);
-        Composer.CanWrite = granted.HasFlag(Permission.SendMessages);
+        Composer.CanWrite = granted.HasFlag(Permission.SendMessages) && !Composer.IsPeerDeleted;
         foreach (var message in _messageVms.Values.Concat(PinnedMessages.Select(row => row.Content)))
         {
             message.IsReactionAllowed = !_model.IsReadOnly && !_model.IsArchived;
@@ -838,7 +881,6 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
         DisposeReaders(_messageVms.Values);
         foreach (var outgoing in _outgoingVms.Values)
             outgoing.DetachOutgoing();
-        _readTracker.SetReading(Id, false);
 
         Composer.Dispose();
         ImageViewer = null;

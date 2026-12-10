@@ -44,6 +44,18 @@ public class PeerModel
     /// </summary>
     public bool IsCameraActive { get; set; }
 
+    /// <summary>
+    /// The server sends the peer media of the session (a voice, a camera, a watched screen share or its sound).
+    /// Shown on bots only, as a recording mark: a person receives the voices all the time.
+    /// </summary>
+    public bool IsListening { get; set; }
+
     /// <summary>The users whose screen shares this peer watches.</summary>
     public IReadOnlyList<int> WatchedScreenShares { get; init; } = [];
+
+    /// <summary>
+    /// A copy for one view model: the same notification reaches several lists, and each changes its own peer,
+    /// so a shared instance would make the second list see the change as already applied and skip its update.
+    /// </summary>
+    public PeerModel Copy() => (PeerModel)MemberwiseClone();
 }

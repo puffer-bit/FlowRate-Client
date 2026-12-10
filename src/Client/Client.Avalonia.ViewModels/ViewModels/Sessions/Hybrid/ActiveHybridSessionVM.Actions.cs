@@ -6,6 +6,7 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Application.Ports;
+using Client.Application.Sessions.Hybrid;
 using Client.Application.Sounds;
 using Client.Avalonia.Localization;
 using Client.Avalonia.Styles.Animation;
@@ -128,7 +129,7 @@ public partial class ActiveHybridSessionVM
         _screenSettings = request.Settings;
         _screenAudioInput = request.AudioInput;
 
-        var result = await _hybridSession.ChangeScreenShareAsync(request.Input, request.Settings, request.AudioInput);
+        var result = await _connection.ChangeScreenShareAsync(request.Input, request.Settings, request.AudioInput);
 
         // The track was rebuilt on the new source, so the old one can go; the system has closed it already
         if (request.Input != sharedInput)
@@ -141,7 +142,8 @@ public partial class ActiveHybridSessionVM
             StatusBar.IsScreenShareOn = true;
         else
         {
-            // The session has stopped the share already
+            // The session has stopped the share already; the connection is not to bring it back
+            await _connection.StopScreenShareAsync();
             _sounds.Play(SoundEvent.ScreenShareStop);
             StatusBar.IsScreenShareOn = false;
             ReleaseScreenInput();
@@ -194,26 +196,30 @@ public partial class ActiveHybridSessionVM
         return (request, dialog.IsSharedInputLost);
     }
 
-    /// <param name="isSilent">Starts it without the sound, as when the share only moves to a new track.</param>
-    private async Task StartScreenShareAsync(VideoInput input, ScreenShareSettings settings, AudioInput? audioInput,
-        bool isSilent = false)
+    /// <summary>
+    /// Asks the connection for the screen, which keeps it over reconnects and changes of the media settings; a
+    /// failure is told and given up through <see cref="OnScreenShareFailedAsync"/>.
+    /// </summary>
+    private async Task StartScreenShareAsync(VideoInput input, ScreenShareSettings settings, AudioInput? audioInput)
     {
-        var result = await _hybridSession.StartScreenShareAsync(input, settings, audioInput);
+        var result = await _connection.StartScreenShareAsync(input, settings, audioInput);
+
+        if (IsClosed || !result.IsSuccess)
+            return;
+
+        StatusBar.IsScreenShareOn = true;
+        await RememberBroadcastAsync(false);
+        _sounds.Play(SoundEvent.ScreenShareStart);
+    }
+
+    /// <summary>The screen did not start, asked just now or brought back after a reconnect: it is given up.</summary>
+    private async Task OnScreenShareFailedAsync(RequestResult result)
+    {
+        // Stopped first: the source goes back to the system only once nothing tries to capture it
+        await _connection.StopScreenShareAsync();
 
         if (IsClosed)
             return;
-
-        if (result.IsSuccess)
-        {
-            StatusBar.IsScreenShareOn = true;
-            if (!isSilent)
-                await RememberBroadcastAsync(false);
-
-            if (!isSilent)
-                _sounds.Play(SoundEvent.ScreenShareStart);
-
-            return;
-        }
 
         StatusBar.IsScreenShareOn = false;
         var userId = _coordinatorSession.GetCurrentUser().Id;
@@ -239,7 +245,7 @@ public partial class ActiveHybridSessionVM
         StatusBar.IsScreenShareOn = false;
 
         // The track goes first: closing the source under a running capture makes it report an error
-        await _hybridSession.StopScreenShareAsync();
+        await _connection.StopScreenShareAsync();
 
         ReleaseScreenInput();
     }
@@ -351,6 +357,7 @@ public partial class ActiveHybridSessionVM
             ResolveDisplayedName(userId), _playbackService, (target, isWatched) => _ = SetScreenWatchedAsync(target.UserId, isWatched),
             ToggleExpanded)
         {
+            Codec = Model.Media.ScreenCodec,
             // Another screen is expanded over the surface right now
             AvatarUrl = ResolveAvatarUrl(userId),
             PictureShownChanged = OnPictureShownChanged,
@@ -392,6 +399,7 @@ public partial class ActiveHybridSessionVM
     private void RemoveScreenStream(int userId)
     {
         _wantedScreens.Remove(userId);
+        _connection.ForgetScreenWatch(userId);
 
         if (!_screenStreamsByUser.TryRemove(userId, out var stream))
             return;
@@ -478,7 +486,8 @@ public partial class ActiveHybridSessionVM
 
         try
         {
-            result = await _hybridSession.SetScreenWatchAsync(userId, isWatched);
+            // Kept by the connection, which watches it again after a reconnect
+            result = await _connection.SetScreenWatchAsync(userId, isWatched);
         }
         finally
         {
@@ -496,18 +505,6 @@ public partial class ActiveHybridSessionVM
         // A rejection is reported by the main window
         if (isWatched && !result.IsRejected)
             NotifyScreenShareError(Strings.Format("hybrid.screen.watchFailed", ("reason", result)));
-    }
-
-    /// <summary>
-    /// Asks again for the screens that were watched before the transport was rebuilt.
-    /// </summary>
-    private async Task RestoreWatchedScreensAsync()
-    {
-        foreach (var userId in _wantedScreens.ToArray())
-        {
-            if (!_hybridSession.IsWatchingScreen(userId))
-                await SetScreenWatchedAsync(userId, true);
-        }
     }
 
     // Raised on any thread

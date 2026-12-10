@@ -27,11 +27,11 @@
                                       Margin="0,0,10,0" VerticalAlignment="Center"
                                       IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                     <Panel Grid.Column="1" Width="40" Height="22" VerticalAlignment="Center">
-                        <Border Name="track" CornerRadius="11"
+                        <Border Name="track" CornerRadius="{DynamicResource PillCornerRadius}"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="1"/>
-                        <Border Name="fill" CornerRadius="11" Background="{TemplateBinding Foreground}"/>
+                        <Border Name="fill" CornerRadius="{DynamicResource PillCornerRadius}" Background="{TemplateBinding Foreground}"/>
                         <!-- The switch moves the inner panel by the width of this one, which is half of the pill -->
                         <Canvas Name="PART_SwitchKnob" Width="20" Height="22" HorizontalAlignment="Left">
                             <Panel Name="PART_MovingKnobs" Width="20" Height="22">

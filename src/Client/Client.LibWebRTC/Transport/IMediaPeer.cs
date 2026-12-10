@@ -88,6 +88,12 @@ public interface IMediaPeer : IDisposable
     /// <summary>The playback volume of the voice of a section, 0 silences it.</summary>
     void SetVolume(string mid, double volume);
 
+    /// <summary>
+    /// Starts or stops handing the sound of each voice to <see cref="IMediaPeerListener.OnVoiceAudio"/>.
+    /// </summary>
+    /// <returns>False where the peer cannot.</returns>
+    bool SetVoiceReceiving(bool isReceiving) => false;
+
     /// <summary>Reads the statistics once; see <see cref="IMediaPeerListener.OnStats"/>.</summary>
     /// <param name="isDetailed">
     /// The reading should carry the counters of the streams as well, not only the levels. A peer whose
@@ -115,6 +121,15 @@ public interface IMediaPeerListener
     /// thread of its stream. It is only valid during the call.
     /// </summary>
     void OnVideoFrame(string mid, RawVideoFrame frame)
+    {
+    }
+
+    /// <summary>
+    /// 10 ms of the voice of a section before its playback volume, while
+    /// <see cref="IMediaPeer.SetVoiceReceiving"/> asks for it. Comes on the audio thread that plays the
+    /// voices, and is only valid during the call.
+    /// </summary>
+    void OnVoiceAudio(string mid, ReadOnlySpan<short> samples, int sampleRate, int channels)
     {
     }
 }

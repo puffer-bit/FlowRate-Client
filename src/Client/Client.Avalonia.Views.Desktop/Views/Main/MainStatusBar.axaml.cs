@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Client.ViewModels.Main;
 
 namespace Client.Views.Main;
@@ -47,6 +49,15 @@ internal partial class MainStatusBar : UserControl
             var button = new Button();
             button.Classes.AddRange(["segment", "notice"]);
             button.Classes.Set("special", notice.IsSpecial);
+            // A passive notice only shows its icon and title: no hover, no tooltip, no click, no focus
+            if (notice.IsPassive)
+            {
+                button.IsHitTestVisible = false;
+                button.Focusable = false;
+            }
+
+            if (notice.OffersFullApp)
+                button.Click += (_, _) => ShowFullAppCard(notice, button);
 
             var reveal = new WidthReveal { DataContext = notice, Child = button, IsRevealed = notice.IsShown };
             // Held as long as the bar, as the notices are
@@ -57,5 +68,25 @@ internal partial class MainStatusBar : UserControl
             };
             Notices.Children.Insert(index++, reveal);
         }
+    }
+
+    // From the menu of the "…" button: the menu closes, the card opens over the button in its place
+    private void OnOverflowedNoticeClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: StatusNoticeVM { OffersFullApp: true } notice })
+            Dispatcher.UIThread.Post(() => ShowFullAppCard(notice, MoreButton));
+    }
+
+    private void ShowFullAppCard(StatusNoticeVM notice, Control target)
+    {
+        var card = (Flyout)Resources["FullAppCard"]!;
+        ((Control)card.Content!).DataContext = notice;
+        card.ShowAt(target);
+    }
+
+    private void OnDownloadApp(object? sender, RoutedEventArgs e)
+    {
+        ((Flyout)Resources["FullAppCard"]!).Hide();
+        DownloadAppLink.Open(this);
     }
 }

@@ -19,7 +19,7 @@
                         <Image Source="{StaticResource HashIcon}" IsVisible="{Binding !IsGroup}"/>
                         <avatars:UserAvatar Width="80" Height="80" UserName="{Binding Name}" AvatarUrl="{Binding AvatarUrl}" IsVisible="{Binding IsGroup}"/>
                     </Panel>
-                    <SelectableTextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold"
+                    <SelectableTextBlock Grid.Column="1" FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold"
                                          VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Name}"/>
                 </Grid>
                 <StackPanel Spacing="6">

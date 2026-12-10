@@ -83,7 +83,7 @@
                                                       IsVisible="{Binding CanEditSession, TargetNullValue=False}"
                                                       Command="{Binding EditSessionCommand}"
                                                       CommandParameter="{Binding Model}"/>
-                                <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text sessionPermissions.title}"
+                                <menus:MenuItemButton Icon="{StaticResource GreenShieldIcon}" Content="{l:Text sessionPermissions.title}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       IsVisible="{Binding CanEditPermissions, TargetNullValue=False}"
                                                       Command="{Binding EditPermissionsCommand}"
@@ -174,7 +174,8 @@
                 <avatars:UserAvatar Grid.Column="0" Width="32" Height="32" VerticalAlignment="Center"
                                     UserName="{Binding DisplayName}" AvatarUrl="{Binding AvatarUrl}"
                                     Status="{Binding PeerStatus}"
-                                    IsMobile="{Binding PeerIsMobile}" IsVisible="{Binding IsPrivate}"/>
+                                    IsMobile="{Binding PeerIsMobile}" IsVisible="{Binding IsPrivate}"
+                                    IsDeleted="{Binding IsPeerDeleted}"/>
 
                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                     <!-- A group says so before its name; a running call colors the name -->
@@ -184,7 +185,7 @@
                                ToolTip.Tip="{l:Text privateChats.group}"/>
                         <!-- Who is in the call: unfolds them under the chat as a voice channel shows its peers -->
                         <Button Grid.Column="2" Classes="ghost callPeersToggle" Padding="4,0" Margin="4,0,0,0"
-                                CornerRadius="4" VerticalAlignment="Center"
+                                CornerRadius="{StaticResource SmallCornerRadius}" VerticalAlignment="Center"
                                 Classes.expanded="{Binding IsCallExpanded}"
                                 IsVisible="{Binding !!CallPeers?.Peers.Count, FallbackValue=False, TargetNullValue=False}"
                                 Command="{Binding ToggleCallExpanded}"
@@ -209,9 +210,9 @@
                         </Grid>
                     </Grid>
                     <TextBlock Text="{Binding LastMessagePreview}" IsVisible="{Binding ShowsLastMessagePreview}"
-                               Classes="sessionPreview" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                               Classes="sessionPreview" FontSize="{StaticResource CaptionFontSize}" TextTrimming="CharacterEllipsis"/>
                     <!-- What was typed and not sent takes the place of the last message -->
-                    <TextBlock IsVisible="{Binding ShowsDraft}" Classes="sessionPreview" FontSize="12"
+                    <TextBlock IsVisible="{Binding ShowsDraft}" Classes="sessionPreview" FontSize="{StaticResource CaptionFontSize}"
                                TextTrimming="CharacterEllipsis">
                         <Run Text="{Binding DraftLabel}" Foreground="{DynamicResource ErrorBrush}"/><Run Text="{Binding DraftPreview}"/>
                     </TextBlock>
@@ -221,7 +222,7 @@
                 <!-- Mentions take the place of the plain counter. A muted chat shows its crossed bell in
                      the same place: it has no plain counter, and a mention outranks the bell -->
                 <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding LastMessageTime}" IsVisible="{Binding IsPrivate}" FontSize="10" Classes="sessionPreview"/>
+                    <TextBlock Text="{Binding LastMessageTime}" IsVisible="{Binding IsPrivate}" FontSize="{StaticResource MicroFontSize}" Classes="sessionPreview"/>
                     <Panel>
                     <Image Width="18" Height="18"
                            IsVisible="{Binding ShowsMutedMark}"

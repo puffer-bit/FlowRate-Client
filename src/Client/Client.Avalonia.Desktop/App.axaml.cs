@@ -105,6 +105,8 @@ public partial class App : global::Avalonia.Application
                 globalHotKeys.Dispose();
                 Services.GetRequiredService<ChatAudioSession>().Dispose();
                 Services.GetRequiredService<ChatVideoSession>().Dispose();
+                // Gives back the volumes of the other applications
+                Services.GetRequiredService<Client.Application.Attenuation.SystemAudioAttenuator>().Dispose();
                 _trayService?.Dispose();
                 _memoryTrimmer?.Dispose();
             };
@@ -144,13 +146,19 @@ public partial class App : global::Avalonia.Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    // An error in the corner of the window is heard as well as seen, unless the notifications are silenced
+    // An error or a warning in the corner of the window is heard as well as seen, unless the notifications are silenced
     private static void PlayErrorNotifications(INotificationService notifications, ISoundService sounds)
     {
         ((INotifyCollectionChanged)notifications.Notifications).CollectionChanged += (_, e) =>
         {
-            if (!notifications.IsSoundMuted && e.NewItems?.OfType<ToastVM>().Any(toast => toast.IsError) == true)
+            if (notifications.IsSoundMuted || e.NewItems is null)
+                return;
+
+            var toasts = e.NewItems.OfType<ToastVM>().ToList();
+            if (toasts.Any(toast => toast.IsError))
                 sounds.Play(SoundEvent.Error);
+            else if (toasts.Any(toast => toast.IsWarning))
+                sounds.Play(SoundEvent.Warning);
         };
     }
 
@@ -175,6 +183,13 @@ public partial class App : global::Avalonia.Application
         services.AddSingleton<AutoIdleService>();
         if (OperatingSystem.IsMacOS())
             services.AddSingleton<IProcessActivityService, MacProcessActivityService>();
+        // The other applications made quieter while someone speaks; macOS has no way to change their volume
+        if (OperatingSystem.IsWindows())
+            services.AddSingleton<Client.Application.Ports.IAppAudioMixer, WindowsAppAudioMixer>();
+        else if (OperatingSystem.IsLinux())
+            // Null without a sound server, which leaves the other applications alone
+            services.AddSingleton<Client.Application.Ports.IAppAudioMixer>(_ =>
+                (OperatingSystem.IsLinux() ? LinuxAppAudioMixer.TryCreate() : null)!);
         services.AddSingleton<ChatAudioSession>();
         services.AddSingleton<ChatVideoSession>();
         // The players of the views know the sessions by their interfaces

@@ -21,6 +21,9 @@ public sealed partial class GstAudioDeviceProvider
     [LoggerMessage(LogLevel.Error, "Failed to refresh audio devices")]
     private partial void LogRefreshFailed(Exception exception);
 
+    [LoggerMessage(LogLevel.Error, "Failed to create the PipeWire source for {Node}")]
+    private partial void LogPipeWireSourceFailed(Exception exception, string node);
+
     [LoggerMessage(LogLevel.Trace, "Input device '{Name}' ({DeviceClass}): id '{Id}', properties: {Properties}")]
     private static partial void LogInputDevice(ILogger logger, string name, string deviceClass, string id,
         string properties);

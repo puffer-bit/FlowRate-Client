@@ -25,6 +25,7 @@
         <ProjectReference Include="..\Client.WebRTC\Client.WebRTC.csproj" />
         <ProjectReference Include="..\Client.LibWebRTC\Client.LibWebRTC.csproj" />
         <ProjectReference Include="..\Client.GStreamer\Client.GStreamer.csproj" />
+        <ProjectReference Include="..\Client.Hybrid\Client.Hybrid.csproj" />
     </ItemGroup>
 
 </Project>

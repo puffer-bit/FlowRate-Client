@@ -121,6 +121,9 @@
                          Button.newTheme:pointerover /template/ ContentPresenter,
                          Button.newTheme:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent"/>
+            <!-- The hovered card shows its frame only, as the theme cards do: no outline of the button around the label -->
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
         </Style>
 
         <!-- Lines of text in the miniature window of a theme card -->

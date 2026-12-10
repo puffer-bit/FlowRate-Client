@@ -72,6 +72,9 @@ EVENTS = {
                            (0.130, 0, [0, 7], 1.0, 0, 0.17, 0.7, 0.010)],
     # Error: a low dissonant cluster, twice.
     "error":              [(0.00, -2, [0, 1, 6], 1.0, 0, 0.10, 1.4, 0), (0.17, -2, [0, 1, 6], 1.0, 0, 0.10, 1.4, 0)],
+    # Warning: three short knocks on an open fifth, higher than the error and without its clash.
+    "warning":            [(0.00, 12, [0, 7], 0.85, 0, 0.06, 1.2, 0), (0.11, 12, [0, 7], 0.9, 0, 0.06, 1.2, 0),
+                           (0.22, 12, [0, 7], 1.0, 0, 0.12, 1.2, 0)],
     # Poke: two quick knocks on the same bright note, like a tap on the shoulder.
     "poke":               [(0.00, 19, [0, 12], 0.9, -3, 0.06, 1.2, 0, 0.010), (0.11, 19, [0, 12], 1.0, -3, 0.07, 1.2, 0, 0.010)],
     # AFK: an open chord sinking slowly and dimming, like drifting off.

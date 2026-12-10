@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Disposables;
 using Avalonia;
@@ -6,11 +7,13 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Client.Avalonia.Controls.Settings;
+using Client.Avalonia.Styles.Animation;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using Client.Views.Dialogs;
 using Client.Views.Common;
 using Client.ViewModels.Settings;
+using Client.Services;
 
 namespace Client.Views.Settings;
 
@@ -40,6 +43,24 @@ internal partial class SettingsView : ViewControl<SettingsWindowVM>
                     interaction.SetOutput(RxVoid.Default);
                 }).DisposeWith(disposables);
 
+                // The section a link named: after the dialog has appeared, so that the slide to it is seen
+                var viewModel = ViewModel!;
+                void ShowWhenLoaded()
+                {
+                    if (viewModel.IsLoaded)
+                        DispatcherTimer.RunOnce(viewModel.ShowLinkedSection, Motion.Get(MotionDuration.Medium));
+                }
+
+                void OnLoadedChanged(object? sender, PropertyChangedEventArgs e)
+                {
+                    if (e.PropertyName == nameof(SettingsWindowVM.IsLoaded))
+                        ShowWhenLoaded();
+                }
+
+                viewModel.PropertyChanged += OnLoadedChanged;
+                Disposable.Create(() => viewModel.PropertyChanged -= OnLoadedChanged).DisposeWith(disposables);
+                ShowWhenLoaded();
+
                 ViewModel!.CloseWindow.RegisterCloseHandler(this).DisposeWith(disposables);
             });
         }
@@ -61,9 +82,26 @@ internal partial class SettingsView : ViewControl<SettingsWindowVM>
         }, DispatcherPriority.Background);
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        ExperimentalFeatures.Changed += OnExperimentalChanged;
+        ShowExperimentalFrame();
+    }
+
+    private void OnExperimentalChanged() => Dispatcher.UIThread.Post(ShowExperimentalFrame);
+
+    // While the experimental features are on, the dialog of the settings is framed in orange; the overlay
+    // fades the frame in and out
+    private void ShowExperimentalFrame() =>
+        this.FindAncestorOfType<DialogOverlay>()?.Classes.Set("experimental", ExperimentalFeatures.IsEnabled);
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+
+        ExperimentalFeatures.Changed -= OnExperimentalChanged;
         
         // The dialog is gone, however it was closed: stop the microphone test and device watching
         ViewModel?.Dispose();

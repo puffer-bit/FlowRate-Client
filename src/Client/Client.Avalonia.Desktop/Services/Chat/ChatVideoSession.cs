@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.GStreamer.Video;
+using Client.Application.Attenuation;
 using Client.Application.Ports.Repositories;
 using Client.ViewModels.Sessions.Chat;
 
@@ -34,6 +35,7 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
     private (string Coordinator, int FileId)? _key;
     private bool _disposed;
     private readonly ChatMediaPlayback? _global;
+    private readonly AttenuationFollower _attenuation;
 
     public event Action? Changed;
     public double Volume { get; private set; } = 1;
@@ -127,16 +129,19 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
             ClearLastFrame();
             try
             {
-                _playback = Open(_source, Volume, position, playing);
+                _playback = Open(_source, PlaybackVolume, position, playing);
                 Refresh();
             }
             catch (Exception exception) { Fail(exception); }
         });
     }
 
-    public ChatVideoSession(IAudioSettingsRepository? settings, ILogger<ChatVideoSession>? logger = null, ChatMediaPlayback? global = null)
+    public ChatVideoSession(IAudioSettingsRepository? settings, ILogger<ChatVideoSession>? logger = null, ChatMediaPlayback? global = null,
+        IAttenuationController? attenuation = null)
     {
         _global = global;
+        _attenuation = new AttenuationFollower(attenuation, AttenuationTarget.Media,
+            action => Dispatcher.UIThread.Post(action), ApplyAttenuation);
         _settings = settings;
         _logger = logger;
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
@@ -145,6 +150,15 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
     }
 
     public bool IsCurrent(ChatFileVM? file) => file != null && _key == file.PlaybackKey;
+
+    /// <summary>The volume the user chose, made quieter while someone speaks.</summary>
+    private double PlaybackVolume => Volume * _attenuation.Factor;
+
+    private void ApplyAttenuation()
+    {
+        try { _playback?.SetVolume(PlaybackVolume); }
+        catch (Exception exception) { Fail(exception); }
+    }
 
     public Task InitializeAsync() => _initialization ??= LoadVolumeAsync();
 
@@ -168,7 +182,7 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
         if (_disposed)
             return;
         Volume = double.IsFinite(volume) ? Math.Clamp(volume, 0, 1) : 1;
-        try { _playback?.SetVolume(Volume); }
+        try { _playback?.SetVolume(PlaybackVolume); }
         catch (Exception exception) { Fail(exception); }
         Changed?.Invoke();
 
@@ -235,7 +249,7 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
             }
             _source = source;
             _file = file;
-            _playback = Open(source, Volume);
+            _playback = Open(source, PlaybackVolume);
             _timer.Start();
             Refresh();
         }
@@ -304,7 +318,7 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
         if (_source == null)
             return;
         _parked = null;
-        _playback = Open(_source, Volume, position);
+        _playback = Open(_source, PlaybackVolume, position);
         _timer.Start();
         Refresh();
     }
@@ -353,6 +367,7 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
     public void Dispose()
     {
         _disposed = true;
+        _attenuation.Dispose();
         VideoSurfaceSupport.Failed -= OnSurfaceFailed;
         Stop();
     }

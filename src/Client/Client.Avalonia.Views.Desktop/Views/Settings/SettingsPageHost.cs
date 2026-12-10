@@ -65,6 +65,9 @@ public sealed class SettingsPageHost : Control
         CurrentView?.SetCurrentValue(IsVisibleProperty, false);
         CurrentView = view;
         view?.SetCurrentValue(IsVisibleProperty, true);
+        // A page built just now is visible from the start, so nothing else tells the layout about it:
+        // the first page of a window that was laid out without one would stay empty
+        InvalidateMeasure();
     }
 
     private Control? GetOrBuild(object page, bool isShown)

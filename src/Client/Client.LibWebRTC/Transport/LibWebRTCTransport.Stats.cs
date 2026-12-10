@@ -1,4 +1,3 @@
-using System.Globalization;
 using Client.Application.Ports;
 using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
@@ -138,8 +137,10 @@ public sealed partial class LibWebRTCTransport
 
                 int? userId = mid == null
                     ? _isMicrophoneMuted ? null : _outbounds.Values.FirstOrDefault()?.UserId
-                    : int.TryParse(mid, CultureInfo.InvariantCulture, out var mline) && mline < _slots.Count &&
-                      _slots[mline].InboundId is { } inboundId && _inbounds.TryGetValue(inboundId, out var inbound) &&
+                    // By the mid, never by the index: since the peer offers too, a slot can move to another mid
+                    // and the slots follow the order of the peer's m-lines, not their mids
+                    : _slots.FirstOrDefault(slot => slot.Mid == mid) is { InboundId: { } inboundId } &&
+                      _inbounds.TryGetValue(inboundId, out var inbound) &&
                       inbound.SourceType == MediaSourceType.Microphone
                         ? inbound.UserId
                         : null;

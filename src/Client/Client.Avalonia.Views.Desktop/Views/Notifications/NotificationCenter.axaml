@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
@@ -37,7 +38,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="4" Margin="8,6,6,6">
             <TextBlock Grid.Column="0"
                        Text="{l:Text notification.center.title}"
-                       FontSize="14"
+                       FontSize="{StaticResource BodyFontSize}"
                        FontWeight="SemiBold"
                        VerticalAlignment="Center"/>
             <!-- The sound of notifications; one button, shown by the state it would change -->
@@ -67,13 +68,10 @@
             </Button>
         </Grid>
 
-        <TextBlock Grid.Row="1"
-                   Margin="8,18,8,24"
-                   HorizontalAlignment="Center"
-                   Text="{l:Text notification.center.empty}"
-                   FontSize="12"
-                   Foreground="{DynamicResource SecondaryTextBrush}"
-                   IsVisible="{Binding !HasHistory}"/>
+        <emptyStates:EmptyState Grid.Row="1"
+                                IsVisible="{Binding !HasHistory}"
+                                Icon="{StaticResource BellIcon}"
+                                Title="{l:Text notification.center.empty}"/>
 
         <!-- Up to a hundred entries: only those in view are built -->
         <ItemsControl Grid.Row="1"
@@ -95,7 +93,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="notificationVm:ToastVM">
-                        <Border Classes="entry" CornerRadius="4" ClipToBounds="True" Margin="0,0,0,2">
+                        <Border Classes="entry" CornerRadius="{StaticResource SmallCornerRadius}" ClipToBounds="True" Margin="0,0,0,2">
                             <Grid ColumnDefinitions="3, Auto, *, Auto">
                                 <Border Grid.Column="0" Classes="stripe"
                                         Classes.success="{Binding IsSuccess}"
@@ -111,12 +109,12 @@
 
                                 <StackPanel Grid.Column="2" Spacing="2" Margin="0,8" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Title}"
-                                               FontSize="13"
+                                               FontSize="{StaticResource SmallFontSize}"
                                                TextWrapping="Wrap"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
                                     <TextBlock Text="{Binding Message}"
                                                IsVisible="{Binding HasMessage}"
-                                               FontSize="12"
+                                               FontSize="{StaticResource CaptionFontSize}"
                                                TextWrapping="Wrap"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 </StackPanel>
@@ -124,7 +122,7 @@
                                 <Panel Grid.Column="3" Margin="8,9,8,0" MinWidth="32" VerticalAlignment="Top">
                                     <TextBlock Classes="time"
                                                Text="{Binding TimeText}"
-                                               FontSize="11"
+                                               FontSize="{StaticResource MicroFontSize}"
                                                HorizontalAlignment="Right"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     <Button Classes="borderless remove"

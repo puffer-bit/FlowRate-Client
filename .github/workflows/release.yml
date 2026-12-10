@@ -1,10 +1,12 @@
-# Builds the desktop client for Linux, Windows and macOS and the Android .apk and publishes them as a GitHub release, run by hand from the
+# Builds the desktop client for Linux, Windows and macOS, the Android .apk and the browser client
+# (FlowRateClient-<version>-web.zip) and publishes them as a GitHub release, run by hand from the
 # Actions tab: by default the pre-release v<version>-dev.<UTC yyMMddHHmm>, which clients set to the dev builds
 # update to; with prerelease off the release v<version>, which becomes the latest one and reaches every client.
 #
 # The build is build.yml; every platform goes to one release under one tag, on the commit that was built.
 # The description is the one GitHub generates (the changes since the previous release); nothing goes
-# into the packages.
+# into the packages. A release whose client speaks a higher protocol than the previous release of its
+# kind (the mark publish.sh puts in the notes of releases.*.json) is titled "⚠ Breaking".
 name: Release
 
 on:
@@ -18,6 +20,10 @@ on:
         description: Compile ahead of time (NativeAOT) instead of the JIT build
         type: boolean
         default: true
+      winter:
+        description: Winter build, the snowflake in the icons and snow behind the stream tiles
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -44,6 +50,7 @@ jobs:
     with:
       aot: ${{ inputs.aot }}
       dev: ${{ inputs.prerelease }}
+      winter: ${{ inputs.winter }}
 
   release:
     name: Publish
@@ -67,6 +74,27 @@ jobs:
         run: |
           if [[ $PRERELEASE == true ]]; then kind=--prerelease; else kind=--latest; fi
           ls -l assets
+
+          # The protocol mark of the notes of a releases.*.json feed
+          protocol_of() { grep -ho 'flowrate-protocol: [0-9]*' "$@" 2>/dev/null | grep -o '[0-9]*$' | sort -n | tail -n1 || true; }
+          protocol=$(protocol_of assets/releases.*.json)
+          # The previous release of the same kind: a dev build is compared with any, a release with releases
+          if [[ $PRERELEASE == true ]]; then filter='.[0].tagName'; else filter='map(select(.isPrerelease | not)) | .[0].tagName'; fi
+          previous=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,isPrerelease --jq "$filter" || true)
+          previous_protocol=
+          if [[ -n "$previous" && "$previous" != null ]]; then
+              mkdir -p previous
+              gh release download "$previous" --repo "$GITHUB_REPOSITORY" --pattern 'releases.*.json' --dir previous || true
+              previous_protocol=$(protocol_of previous/releases.*.json)
+          fi
+          title="FlowRate $VERSION"
+          notes=()
+          if [[ -n "$protocol" && -n "$previous_protocol" ]] && (( protocol > previous_protocol )); then
+              title="⚠ Breaking: $title"
+              notes=(--notes "**⚠ Breaking:** protocol $previous_protocol → $protocol, this client only works with updated servers.")
+          fi
+          echo "Protocol ${protocol:-?}, previous release ${previous:-none} with ${previous_protocol:-?}"
+
           gh release create "v$VERSION" assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              "$kind" --title "FlowRate $VERSION" --generate-notes
-          echo "### [FlowRate $VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION)" >> "$GITHUB_STEP_SUMMARY"
+              "$kind" --title "$title" --generate-notes ${notes[@]+"${notes[@]}"}
+          echo "### [$title]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION)" >> "$GITHUB_STEP_SUMMARY"

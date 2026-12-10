@@ -1,0 +1,195 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
+             xmlns:hybrid="clr-namespace:Client.Views.Sessions.Hybrid"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             x:Class="Client.Views.Sessions.Hybrid.HybridSessionLogsView"
+             MaxWidth="1100" MaxHeight="760">
+    <UserControl.Styles>
+        <Style Selector="ListBox.journal ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+        <!-- A row is read, not chosen -->
+        <Style Selector="ListBox.journal ListBoxItem /template/ ContentPresenter, ListBox.journal ListBoxItem:selected /template/ ContentPresenter, ListBox.journal ListBoxItem:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBox.journal ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        </Style>
+        <Style Selector=":is(TextBlock).mono">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
+        </Style>
+        <Style Selector="TextBlock.meta">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+
+        <!-- The level: a pill, and for warnings and errors a stripe and a tint of the whole row -->
+        <Style Selector="Border.level">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SmallCornerRadius}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
+        </Style>
+        <Style Selector="Border.level > TextBlock">
+            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+        <Style Selector="Border.level.warning">
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="Border.level.warning > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="Border.level.error">
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+        <Style Selector="Border.level.error > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+        <Style Selector="Border.tint, Border.stripe">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="Border.tint">
+            <Setter Property="Opacity" Value="0.08"/>
+        </Style>
+        <Style Selector="Border.tint.warning, Border.stripe.warning">
+            <Setter Property="IsVisible" Value="True"/>
+            <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="Border.tint.error, Border.stripe.error">
+            <Setter Property="IsVisible" Value="True"/>
+            <Setter Property="Background" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+
+        <!-- The filter of levels: one of a few, side by side -->
+        <Style Selector="ListBox.segments ListBoxItem">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
+        </Style>
+        <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
+        </Style>
+        <Style Selector="ListBox.segments TextBlock.count">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Opacity" Value="0.7"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <dialogs:DialogHeader x:Name="Header" Grid.Row="0" Icon="{StaticResource LogsIcon}"
+                              Title="{l:Text hybrid.logs.open}"/>
+
+        <Grid Grid.Row="1" Margin="16,0,16,12" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+            <TextBox x:Name="Search" VerticalAlignment="Center" PlaceholderText="{l:Text hybrid.logs.search}"/>
+            <Border Grid.Column="1" Padding="3" CornerRadius="{StaticResource SurfaceCornerRadius}"
+                    Background="{DynamicResource SurfaceBrush}">
+                <ListBox x:Name="Levels" Classes="segments" SelectionMode="AlwaysSelected" SelectedIndex="0"
+                         Background="Transparent" BorderThickness="0" Padding="0">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2"/></ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBoxItem>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{l:Text hybrid.logs.all}"/>
+                            <TextBlock x:Name="AllCount" Classes="count"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{l:Text hybrid.logs.warnings}"/>
+                            <TextBlock x:Name="WarningCount" Classes="count"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{l:Text hybrid.logs.errors}"/>
+                            <TextBlock x:Name="ErrorCount" Classes="count"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                </ListBox>
+            </Border>
+            <Button x:Name="Clear" Grid.Column="2" VerticalAlignment="Stretch" VerticalContentAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Image Width="14" Height="14" Source="{DynamicResource TrashIcon}"/>
+                    <TextBlock Text="{l:Text hybrid.logs.clear}"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Border Grid.Row="2" Margin="16,0" ClipToBounds="True" BorderThickness="1"
+                BorderBrush="{DynamicResource SettingsCardBorderBrush}"
+                CornerRadius="{StaticResource SurfaceCornerRadius}">
+            <Panel>
+                <ListBox x:Name="Journal" Classes="journal" Background="Transparent" BorderThickness="0" Padding="0,4"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="hybrid:LogRow">
+                            <Panel Background="Transparent">
+                                <Panel.ContextFlyout>
+                                    <Flyout Placement="Pointer">
+                                        <StackPanel Spacing="2">
+                                            <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text common.copy}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True" Click="OnCopyRow"/>
+                                            <Separator/>
+                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True" Click="OnDeleteRow"/>
+                                        </StackPanel>
+                                    </Flyout>
+                                </Panel.ContextFlyout>
+                                <Border Classes="tint" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}"/>
+                                <Border Classes="stripe" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}"
+                                        Width="3" HorizontalAlignment="Left"/>
+                                <Grid Margin="12,5" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                                    <TextBlock Classes="mono meta" Margin="0,1,0,0" Text="{Binding Time}"/>
+                                    <Border Grid.Column="1" Classes="level" VerticalAlignment="Top"
+                                            Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}">
+                                        <TextBlock Text="{Binding Level}"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="2" Spacing="2">
+                                        <SelectableTextBlock Classes="mono" ContextFlyout="{x:Null}" TextWrapping="Wrap" Text="{Binding Entry.Message}"/>
+                                        <TextBlock Classes="meta" FontSize="{StaticResource MicroFontSize}"
+                                                   Text="{Binding Entry.ShortCategory}" ToolTip.Tip="{Binding Entry.Category}"
+                                                   HorizontalAlignment="Left"/>
+                                        <Expander IsVisible="{Binding HasException}" Margin="0,4,0,0"
+                                                  HorizontalAlignment="Stretch" Header="{l:Text hybrid.logs.stackTrace}">
+                                            <SelectableTextBlock Classes="mono" ContextFlyout="{x:Null}" TextWrapping="Wrap" Text="{Binding Entry.Exception}"/>
+                                        </Expander>
+                                    </StackPanel>
+                                </Grid>
+                            </Panel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <emptyStates:EmptyState x:Name="NoEvents" Icon="{StaticResource LogsIcon}"
+                                        Title="{l:Text hybrid.logs.empty.title}" Text="{l:Text hybrid.logs.empty}"/>
+                <emptyStates:EmptyState x:Name="NoMatches" Icon="{StaticResource FindIcon}"
+                                        Title="{l:Text hybrid.logs.noMatches}"/>
+                <Button x:Name="Latest" Classes="primary" IsVisible="False" Margin="0,0,0,12"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                        Content="{l:Text hybrid.logs.latest}"/>
+            </Panel>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="16,10,16,14" ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="Shown" Classes="meta" VerticalAlignment="Center"/>
+            <Button x:Name="Copy" Grid.Column="1">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Image x:Name="CopyImage" Width="14" Height="14" Source="{DynamicResource CopyIcon}"/>
+                    <TextBlock Text="{l:Text common.copy}"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Grid>
+</UserControl>

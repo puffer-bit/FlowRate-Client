@@ -739,6 +739,9 @@
                     <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text sessions.category.createSession}"
                                           IsVisible="{Binding CanCreateSessions}"
                                           Click="OnCategoryCreateSessionClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource PaintRollerIcon}" Content="{l:Text sessions.category.color}"
+                                          Click="OnCategoryColorMenuClick"/>
+
                     <!-- Arranging categories is for the roles that manage sessions -->
                     <StackPanel Spacing="2" IsVisible="{Binding CanManage}">
                         <menus:MenuItemButton Icon="{StaticResource PencilIcon}" Content="{l:Text sessions.category.rename}"
@@ -752,6 +755,44 @@
                                               Content="{l:Text sessions.category.delete}"
                                               Click="OnCategoryDeleteClick"/>
                     </StackPanel>
+                </StackPanel>
+            </common:PopupMenu>
+
+            <!-- The colors of a category, opened from its menu -->
+            <common:PopupMenu x:Name="CategoryColorMenu"
+                               DataContext="{x:Null}"
+                               x:DataType="listVm:SessionCategoryVM">
+                <StackPanel Spacing="2">
+                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                               Text="{l:Text sessions.category.color}"/>
+                    <ItemsControl ItemsSource="{Binding ColorChoices}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="listVm:CategoryColorChoiceVM">
+                                <Button Classes="ghost" Width="48" Height="44" Padding="0"
+                                        HorizontalAlignment="Center"
+                                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                        CornerRadius="{DynamicResource SurfaceCornerRadius}"
+                                        Click="OnCategoryColorClick"
+                                        Command="{Binding SelectCommand}">
+                                    <!-- The ring marks the color the category has -->
+                                    <Panel Width="30" Height="30">
+                                        <Ellipse Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="2"
+                                                 IsVisible="{Binding IsSelected}"/>
+                                        <Ellipse Width="22" Height="22" Fill="{Binding Color.Brush}"/>
+                                    </Panel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Separator IsVisible="{Binding HasColor}"/>
+                    <menus:MenuItemButton Icon="{StaticResource CrossIcon}" Content="{l:Text sessions.category.color.none}"
+                                          IsVisible="{Binding HasColor}"
+                                          Command="{Binding ResetColorCommand}"
+                                          Click="OnCategoryColorClick"/>
                 </StackPanel>
             </common:PopupMenu>
 

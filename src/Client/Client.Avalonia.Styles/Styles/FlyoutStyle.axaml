@@ -10,7 +10,7 @@
         <Setter Property="anim:Presence.Duration" Value="Short"/>
         <Setter Property="Padding" Value="4"/>
         <Setter Property="MinWidth" Value="200"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="BorderBrush" Value="{DynamicResource FlyoutBorderBrush}"/>
         <Setter Property="Background" Value="{DynamicResource FlyoutBackgroundBrush}"/>
@@ -30,7 +30,7 @@
 
     <Style Selector="FlyoutPresenter Border.menu-island">
         <Setter Property="Padding" Value="4"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="BorderBrush" Value="{DynamicResource FlyoutBorderBrush}"/>
         <Setter Property="Background" Value="{DynamicResource FlyoutBackgroundBrush}"/>
@@ -46,7 +46,7 @@
     <!-- A caption inside a menu, e.g. above a slider; aligned with the item labels -->
     <Style Selector="FlyoutPresenter TextBlock.menuLabel">
         <Setter Property="Margin" Value="8,4,8,0"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
 
@@ -55,7 +55,7 @@
         <Setter Property="Margin" Value="8,4,8,4"/>
         <Setter Property="MaxWidth" Value="260"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
     </Style>
 

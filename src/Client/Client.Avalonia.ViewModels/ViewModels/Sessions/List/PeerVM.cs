@@ -127,6 +127,12 @@ public class PeerVM : ReactiveObject
     public bool CanWatchCamera => IsCameraOn && IsInEnteredSession;
 
     /// <summary>
+    /// A bot receives media of the session (voices, cameras or a screen), as the server tells: the recording mark.
+    /// Not shown for people, who receive the voices all the time.
+    /// </summary>
+    public bool ShowsListeningMark => PeerData.IsListening && Kind.IsBot();
+
+    /// <summary>
     /// The peer belongs to the session we are in.
     /// </summary>
     public bool IsInEnteredSession
@@ -251,7 +257,7 @@ public class PeerVM : ReactiveObject
         _ban = ban;
         _admit = admit;
         ViewProfileCommand = viewProfileCommand;
-        PeerData = peerData;
+        PeerData = peerData.Copy();
         _hasMicrophoneState = peerData.State == HybridSessionPeerState.Connected;
         IsCurrentUser = isCurrentUser;
         UserData = userData;
@@ -460,6 +466,7 @@ public class PeerVM : ReactiveObject
         UserData = userModel;
         this.RaisePropertyChanged(nameof(DisplayedName));
         this.RaisePropertyChanged(nameof(Kind));
+        this.RaisePropertyChanged(nameof(ShowsListeningMark));
         this.RaisePropertyChanged(nameof(IsBanned));
         this.RaisePropertyChanged(nameof(IsFrozen));
         this.RaisePropertyChanged(nameof(PokeTitle));
@@ -474,7 +481,8 @@ public class PeerVM : ReactiveObject
         UpdateAfk(peerModel.IsAfk, peerModel.AfkReason);
         UpdateScreenShare(peerModel.IsScreenShareActive);
         UpdateCamera(peerModel.IsCameraActive);
-        PeerData = peerModel;
+        UpdateListening(peerModel.IsListening);
+        PeerData = peerModel.Copy();
         this.RaisePropertyChanged(nameof(PeerData));
     }
 
@@ -530,6 +538,14 @@ public class PeerVM : ReactiveObject
         PeerData.IsCameraActive = isActive;
         this.RaisePropertyChanged(nameof(IsCameraOn));
         this.RaisePropertyChanged(nameof(CanWatchCamera));
+    }
+
+    public void UpdateListening(bool isListening)
+    {
+        if (IsLeaving || PeerData.IsListening == isListening)
+            return;
+        PeerData.IsListening = isListening;
+        this.RaisePropertyChanged(nameof(ShowsListeningMark));
     }
 
     public void UpdatePeerStatus(HybridSessionPeerState newState)

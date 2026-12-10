@@ -87,7 +87,18 @@ public class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
     /// <summary>Starts the chat's call, joins the running one, or shows it when we are in it.</summary>
     public ReactiveCommand<RxVoid, RxVoid>? CallCommand { get; set; }
     public bool CanCall => Model is ChatSessionModel { Kind: ChatKind.Direct or ChatKind.Group }
-        && Client.Core.Media.MediaRuntime.IsVoiceEnabled;
+        && Client.Core.Media.MediaRuntime.IsVoiceEnabled && !IsPeerDeleted;
+
+    /// <summary>The other member of a direct chat was deleted: shown as a ghost, without calls.</summary>
+    public bool IsPeerDeleted
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(CanCall));
+        }
+    }
     public string CallText => Strings.Get(IsEntered ? "calls.open" : HasActiveCall ? "calls.join" : "calls.start");
     public bool IsPrivate => Model is ChatSessionModel { IsPrivate: true };
     public string LastMessageTime => (Model as ChatSessionModel)?.LastMessage?.SentTime.ToLocalTime().ToString("HH:mm") ?? "";
@@ -161,6 +172,12 @@ public class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    public CategoryZone Zone
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = CategoryZone.None;
 
     public bool IsFolded
     {

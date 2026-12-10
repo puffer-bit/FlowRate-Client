@@ -10,6 +10,12 @@ public static class AppInformation
     public const string RepositoryUrl = "https://github.com/puffer-bit/FlowRate-Client";
 
     /// <summary>
+    /// Where the full application is downloaded, as the browser version offers it: the latest release, and for a
+    /// dev build the list of releases, as its server may want a dev release.
+    /// </summary>
+    public static string DownloadUrl => IsDevBuild() ? $"{RepositoryUrl}/releases" : $"{RepositoryUrl}/releases/latest";
+
+    /// <summary>
     /// The version a host knows better than the entry assembly: Android has no entry assembly and gives the
     /// version name of its package here at its start.
     /// </summary>

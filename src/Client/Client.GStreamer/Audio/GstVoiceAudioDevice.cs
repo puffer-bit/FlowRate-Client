@@ -109,6 +109,7 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
                     return null;
                 });
                 _outputBinding = VoicePlaybackSink.BindDevice(_pipeline);
+                devices.InputDevicesChanged += OnInputDevicesChanged;
                 _bus = new GstBusWatcher(_pipeline.GetBus(),
                     MessageType.Element | MessageType.Error | MessageType.Warning | MessageType.Latency,
                     OnMessage, "native audio", logger);
@@ -147,7 +148,11 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
             var (error, debug) = message.Type == MessageType.Error ? message.ParseError() : message.ParseWarning();
             logger.LogWarning("Native audio {Type}: {Message} ({Debug})", message.Type, error.Message, debug);
             var failedPipeline = Volatile.Read(ref _pipeline);
-            if (message.Type == MessageType.Error)
+            if (message.Type == MessageType.Error && IsFromCapture(message))
+                // A microphone that went away ends its branch, not the call: the peers send silence
+                // until the device is back
+                ThreadPool.QueueUserWorkItem(_ => DropCapture(failedPipeline));
+            else if (message.Type == MessageType.Error)
                 ThreadPool.QueueUserWorkItem(_ =>
                 {
                     // Subscribers may close a peer and stop the pipeline. Never do that on the
@@ -159,6 +164,55 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
                     }
                     catch (Exception failure) { logger.LogWarning(failure, "Native audio failure handler failed"); }
                 });
+        }
+    }
+
+    private static bool IsFromCapture(Message message) =>
+        GstNative.GetPath(GstNative.GetMessageSource(message)).Contains($"/{GstProcessedMicrophone.BranchName}/",
+            StringComparison.Ordinal);
+
+    private void DropCapture(Pipeline? failedPipeline)
+    {
+        lock (_lock)
+        {
+            if (failedPipeline == null || !ReferenceEquals(_pipeline, failedPipeline))
+                return;
+            if (Interlocked.Exchange(ref _capture, null) is not { } capture)
+                return;
+            logger.LogWarning("Microphone capture stopped; waiting for the device to come back");
+            capture.Dispose();
+            _captureSettings = null;
+        }
+    }
+
+    // Stops the capture of an unplugged microphone and starts it again when the device is back
+    private void OnInputDevicesChanged()
+    {
+        try
+        {
+            lock (_lock)
+            {
+                if (_pipeline == null || _owners.Length == 0 ||
+                    _owners[^1].Settings is not { Input: DeviceAudioInput { DeviceId: { } deviceId } } options)
+                    return;
+                var isConnected = devices.GetInputDevices().Any(device => device.Id == deviceId);
+                if (!isConnected && _capture != null)
+                {
+                    logger.LogInformation("Microphone {Device} disconnected", deviceId);
+                    Interlocked.Exchange(ref _capture, null)?.Dispose();
+                    _captureSettings = null;
+                }
+                else if (isConnected && _capture == null)
+                {
+                    logger.LogInformation("Microphone {Device} connected, restarting the capture", deviceId);
+                    Rebuild(options);
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            // Raised on the thread pool, where an exception would end the process
+            logger.LogWarning(error, "Failed to follow the microphone after a device change");
         }
     }
 
@@ -275,6 +329,7 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
     {
         lock (_lock)
         {
+            devices.InputDevicesChanged -= OnInputDevicesChanged;
             _owners = [];
             Interlocked.Exchange(ref _capture, null)?.Dispose();
             _captureSettings = null;

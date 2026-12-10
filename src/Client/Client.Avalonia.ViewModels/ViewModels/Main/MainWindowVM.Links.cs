@@ -77,7 +77,7 @@ public partial class MainWindowVM
                     await ApproveDeviceLinkAsync(approval);
                     break;
                 case SettingsLink settings:
-                    await OpenSettingsAsync(settings.Tab);
+                    await OpenSettingsAsync(settings.Tab, settings.Section);
                     break;
                 case ThemeLink theme:
                     await InstallThemeAsync(theme);
@@ -102,12 +102,12 @@ public partial class MainWindowVM
     }
 
     /// <summary>Opens the settings on the tab the link names, as the settings know it: "about", "audio"…</summary>
-    private async Task OpenSettingsAsync(string? tab)
+    private async Task OpenSettingsAsync(string? tab, string? section)
     {
         var settings = _createSettings();
         if (Enum.TryParse<Client.ViewModels.Settings.SettingTabType>(tab, ignoreCase: true, out var type)
             && type != Client.ViewModels.Settings.SettingTabType.Undefined)
-            settings.ShowTab(type);
+            settings.ShowTab(type, section);
         await ShowSettings.Handle(settings);
     }
 

@@ -11,7 +11,7 @@ namespace Client.Services;
 
 internal sealed class SingleInstance : IDisposable
 {
-    private readonly Mutex _mutex;
+    private readonly FileStream? _lock;
     private readonly string _pipeName;
     private readonly CancellationTokenSource _shutdown = new();
     private readonly object _gate = new();
@@ -29,22 +29,22 @@ internal sealed class SingleInstance : IDisposable
         // macOS, whose $TMPDIR alone takes about 50: the full hash of the user makes it too long
         var user = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Environment.UserName)))[..16];
         _pipeName = $"FlowRate.Desktop.{user}";
-        // A named mutex is scoped to the session by default, and on Unix that is the process session
-        // (getsid): every terminal, and every launch from the desktop menu, has its own one, so a second
-        // instance never saw the first. The pipe is per user anyway, so the mutex is too there.
-        // On Windows the session is the logon session, which stays the scope there
-        _mutex = new Mutex(false, _pipeName, new NamedWaitHandleOptions
-        {
-            CurrentUserOnly = true,
-            CurrentSessionOnly = OperatingSystem.IsWindows(),
-        });
+        // A lock on a file, not a named mutex: on Unix that is a file in /tmp/.dotnet which the runtime and other
+        // processes delete (it was gone under a running client, so every next launch became a primary one and
+        // opened its own window), and its scope is the process session. The system drops the lock when the
+        // process dies, on every platform
+        var directory = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR");
+        if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
+            directory = Path.GetTempPath();
         try
         {
-            IsPrimary = _mutex.WaitOne(0);
-        }
-        catch (AbandonedMutexException)
-        {
+            _lock = new FileStream(Path.Combine(directory, _pipeName + ".lock"), FileMode.OpenOrCreate,
+                FileAccess.ReadWrite, FileShare.None);
             IsPrimary = true;
+        }
+        catch (IOException)
+        {
+            IsPrimary = false;
         }
 
         if (IsPrimary)
@@ -169,9 +169,7 @@ internal sealed class SingleInstance : IDisposable
         }
         finally
         {
-            if (IsPrimary)
-                _mutex.ReleaseMutex();
-            _mutex.Dispose();
+            _lock?.Dispose();
             _shutdown.Dispose();
         }
     }

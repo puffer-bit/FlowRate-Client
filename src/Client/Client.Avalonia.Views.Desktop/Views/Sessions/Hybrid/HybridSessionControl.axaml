@@ -68,6 +68,8 @@
                         </Ellipse>
                     </Canvas>
                 </Viewbox>
+                <!-- Faint snow over the glows and under the tiles, in a winter build only -->
+                <hybridViews:Snowfall Foreground="{DynamicResource PrimaryTextBrush}"/>
             </Panel>
 
             <!-- VIDEO + NOTIFICATIONS OVERLAY -->
@@ -78,6 +80,17 @@
                     <Border.ContextFlyout>
                         <Flyout Placement="Pointer">
                             <StackPanel Spacing="2">
+                                <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}"
+                                                      Content="{l:Text camera.start}"
+                                                      IsVisible="{Binding !StatusBar.IsCameraOn}"
+                                                      IsEnabled="{Binding StatusBar.CanUseCamera}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      Command="{Binding StatusBar.ToggleCameraCommand}"/>
+                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource VideoCameraIcon}"
+                                                      Content="{l:Text camera.stop}"
+                                                      IsVisible="{Binding StatusBar.IsCameraOn}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      Command="{Binding StatusBar.ToggleCameraCommand}"/>
                                 <menus:MenuItemButton Icon="{StaticResource ScreenShareIcon}"
                                                       Content="{l:Text hybrid.screen.start}"
                                                       IsVisible="{Binding !StatusBar.IsScreenShareOn}"

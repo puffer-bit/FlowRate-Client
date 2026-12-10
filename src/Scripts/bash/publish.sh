@@ -12,7 +12,8 @@
 #        ./publish.sh linux-x64           the target also goes without --target
 #        ./publish.sh --aot               compiled ahead of time (NativeAOT) instead of the JIT build
 #        ./publish.sh --gstreamer         rebuild the linux-x64 or osx-arm64 GStreamer runtime too
-#        ./publish.sh --notes FILE        what is new in this version, Markdown, shown by the updater
+#        ./publish.sh --notes FILE        what is new in this version, Markdown, shown by the updater; the
+#                                         protocol of the client is added to it as a hidden mark
 #        ./publish.sh --dev               a development build: <version>-dev.<UTC yyMMddHHmm>
 #        ./publish.sh --dev --stamp STAMP the dev build stamped STAMP (yyMMddHHmm) instead of now: the
 #                                         builds of one release on Linux and Windows share it
@@ -147,6 +148,18 @@ version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$PROJECT" | head -n1)
 dev_arguments=(-p:ReleaseBuild=true)
 (( dev )) && dev_arguments=()
 version_dir="dist/$version"
+
+# The notes of every release end with the protocol of its client in a comment the updater reads: a
+# client of a lower protocol warns that the release only works with updated servers
+PROTOCOL_FILE=src/Shared/Shared.Core/Protocol/ProtocolVersion.cs
+protocol=$(sed -n 's/.*public const int Current = \([0-9]*\);.*/\1/p' "$PROTOCOL_FILE" | head -n1)
+[[ -n "$protocol" ]] || { echo "error: no protocol version in $PROTOCOL_FILE" >&2; exit 1; }
+# And the latest migration of the database: a client whose database is newer does not install the release
+MIGRATIONS_DIR=src/Client/Database/Client.Database.Sqlite/Migrations
+schema=$(find "$MIGRATIONS_DIR" -maxdepth 1 -name '[0-9]*_*.sql' -printf '%f\n' | sed 's/_.*//' | sort -n | tail -n1)
+[[ -n "$schema" ]] || { echo "error: no migrations in $MIGRATIONS_DIR" >&2; exit 1; }
+schema=$((10#$schema))
+release_notes_file="$PUBLISH_ROOT/release-notes.md"
 
 # Makes sure artifacts/<rid> holds a GStreamer runtime, building the Linux one when needed
 prepare_gstreamer() {
@@ -292,7 +305,9 @@ release() {
     rm -rf "$output"
     mkdir -p "$output" "$last"
     [[ -n "${GITHUB_TOKEN:-}" ]] && token=(--token "$GITHUB_TOKEN")
-    [[ -n "$notes" ]] && release_notes=(--releaseNotes "$notes")
+    mkdir -p "$PUBLISH_ROOT"
+    { [[ -n "$notes" ]] && cat "$notes" && echo; echo "<!-- flowrate-protocol: $protocol -->"; echo "<!-- flowrate-schema: $schema -->"; } > "$release_notes_file"
+    release_notes=(--releaseNotes "$release_notes_file")
     (( dev )) && pre=(--pre)
 
     if [[ "$os" == linux ]]; then

@@ -16,4 +16,7 @@ public sealed partial class UpdaterVM
 
     [LoggerMessage(LogLevel.Error, "Could not apply update {Version}")]
     private partial void LogApplyFailed(Exception exception, string version);
+
+    [LoggerMessage(LogLevel.Warning, "Could not read or save the skipped update")]
+    private partial void LogSkipFailed(Exception exception);
 }

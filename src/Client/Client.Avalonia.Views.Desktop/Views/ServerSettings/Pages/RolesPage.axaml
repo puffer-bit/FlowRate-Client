@@ -14,7 +14,7 @@
     <UserControl.Styles>
         <Style Selector="Border.card">
             <Setter Property="Padding" Value="14,10"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
@@ -34,7 +34,7 @@
             <Setter Property="Width" Value="26"/>
             <Setter Property="Height" Value="26"/>
             <Setter Property="Padding" Value="2"/>
-            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}"/>
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -46,7 +46,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <Style Selector="TextBlock.permissionDescription">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
@@ -63,7 +63,7 @@
                     </Button>
                 </Grid>
 
-                <TextBlock Text="{l:Text serverSettings.roles.hierarchyHint}" TextWrapping="Wrap" FontSize="12"
+                <TextBlock Text="{l:Text serverSettings.roles.hierarchyHint}" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <!-- Highest first: a role manages only the roles below it -->
                 <Border Classes="card" Padding="4">
@@ -119,10 +119,10 @@
 
             </StackPanel>
             <StackPanel x:Name="RoleEditor" Grid.Column="1" Spacing="10">
-                <Border Padding="10,8" CornerRadius="6" BorderThickness="1"
+                <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                         BorderBrush="{DynamicResource ErrorBrush}"
                         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <TextBlock TextWrapping="Wrap" FontSize="13" Text="{Binding Error}"/>
+                    <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding Error}"/>
                 </Border>
 
                 <!-- The chosen role; each change is saved on its own, apart from the settings of the other tabs -->
@@ -138,11 +138,11 @@
                                              Fill="{Binding Editor.SelectedColor, Converter={x:Static converters:RoleColorConverter.Instance}}"
                                              IsVisible="{Binding Editor.SelectedColor, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 </Panel>
-                                <TextBlock Grid.Column="1" Text="{Binding Editor.Name}" FontSize="20" FontWeight="SemiBold"
+                                <TextBlock Grid.Column="1" Text="{Binding Editor.Name}" FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis"/>
                             </Grid>
                             <TextBlock Text="{l:Text serverSettings.roles.unsaved}" IsVisible="{Binding Editor.IsDirty}"
-                                       Foreground="{DynamicResource WarningBrush}" FontSize="12"/>
+                                       Foreground="{DynamicResource WarningBrush}" FontSize="{StaticResource CaptionFontSize}"/>
                         </StackPanel>
                         <Button Grid.Column="1" Classes="ghost" Command="{Binding ReloadCommand}"
                                 IsVisible="{Binding Editor.IsDirty}" Content="{l:Text common.cancel}"/>
@@ -150,11 +150,11 @@
                                 IsVisible="{Binding Editor.CanEdit}" Content="{l:Text serverSettings.roles.save}"/>
                     </Grid>
 
-                    <Border Padding="10,8" CornerRadius="6" BorderThickness="1"
+                    <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                             BorderBrush="{DynamicResource WarningBrush}"
                             IsVisible="{Binding Editor.IsChangedElsewhere}">
                         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                            <TextBlock TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center"
+                            <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center"
                                        Text="{l:Text serverSettings.roles.changedElsewhere}"/>
                             <Button Grid.Column="1" Command="{Binding ReloadCommand}"
                                     Content="{l:Text serverSettings.changedElsewhere.load}"/>

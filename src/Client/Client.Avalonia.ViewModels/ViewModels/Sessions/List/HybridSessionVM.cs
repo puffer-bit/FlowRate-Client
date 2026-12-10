@@ -55,6 +55,9 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
             peer.SetSessionControls(controls);
     }
 
+    /// <summary>The application runs without voice, as with --no-media: the session cannot be entered.</summary>
+    public bool IsVoiceUnavailable => !Client.Core.Media.MediaRuntime.IsVoiceEnabled;
+
     public bool IsShown
     {
         get;
@@ -66,6 +69,12 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    public CategoryZone Zone
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = CategoryZone.None;
 
     public bool IsFolded
     {
@@ -487,6 +496,9 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
         if (peer != null)
             peer.IsWatchingCamera = _screenWatch.GetCamera(Model.Id, userId).IsWatched;
     }
+
+    public void UpdatePeerListening(int userId, bool isListening) =>
+        Peers.FirstOrDefault(p => p.PeerData.UserId == userId)?.UpdateListening(isListening);
 
     public void UpdatePeerCamera(int userId, bool isActive)
     {

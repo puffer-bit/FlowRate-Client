@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -19,7 +21,7 @@ namespace Client.Services.Updates;
 /// channel it was packed in, so a JIT build stays JIT and an AOT build stays AOT. Development builds
 /// are GitHub pre-releases with versions like "0.6.0-dev.2610211130".
 /// </summary>
-internal sealed class VelopackUpdater : IAppUpdater
+internal sealed partial class VelopackUpdater : IAppUpdater
 {
     /// <summary>
     /// Names a folder or an address with releases to take instead of GitHub: a release is tried out
@@ -55,9 +57,30 @@ internal sealed class VelopackUpdater : IAppUpdater
         var target = found.TargetFullRelease;
         // The changes alone are downloaded when there is a chain of them from this version
         var size = found.DeltasToTarget.Length > 0 ? found.DeltasToTarget.Sum(delta => delta.Size) : target.Size;
-        return new AppUpdate(target.Version.ToString(), size,
-            string.IsNullOrWhiteSpace(target.NotesMarkdown) ? null : target.NotesMarkdown);
+        var notes = string.IsNullOrWhiteSpace(target.NotesMarkdown) ? null : target.NotesMarkdown;
+        return new AppUpdate(target.Version.ToString(), size, notes,
+            ReadMark(notes, "protocol"), ReadMark(notes, "schema"));
     }
+
+    /// <summary>
+    /// A number the build adds to the notes of the release as "&lt;!-- flowrate-NAME: N --&gt;": the protocol of
+    /// its client and the latest migration of its database; null when the mark is not there.
+    /// </summary>
+    internal static int? ReadMark(string? notes, string name)
+    {
+        if (notes == null)
+            return null;
+        foreach (Match match in Mark().Matches(notes))
+        {
+            if (match.Groups[1].Value == name
+                && int.TryParse(match.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var value))
+                return value;
+        }
+        return null;
+    }
+
+    [GeneratedRegex(@"<!--\s*flowrate-([a-z]+):\s*(\d+)\s*-->")]
+    private static partial Regex Mark();
 
     public Task DownloadAsync(AppUpdate update, Action<int> progress, CancellationToken cancellationToken = default)
     {

@@ -319,6 +319,8 @@ public class BehaviorAutoConnectionTests
             Connections.Add((coordinatorId, userId));
             return Task.CompletedTask;
         }
+        public Task<string?> GetSkippedUpdateVersionAsync() => Task.FromResult<string?>(null);
+        public Task SetSkippedUpdateVersionAsync(string? version) => Task.CompletedTask;
         public Task<BehaviorSettings> GetSettingsAsync() => Task.FromResult(Settings);
         public Task SaveSettingsAsync(BehaviorSettings settings)
         {

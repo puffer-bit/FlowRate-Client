@@ -25,8 +25,9 @@ public sealed partial class FlowRateClient : IAsyncDisposable
     private bool _isOnline;
 
     internal FlowRateClient(FlowRateServer server, ICoordinatorSession session, SavedDevices devices,
-        ILogger<FlowRateClient> logger)
+        ILogger<FlowRateClient> logger, IServiceProvider? services = null)
     {
+        Services = services;
         Server = server;
         Session = session;
         _devices = devices;
@@ -37,6 +38,9 @@ public sealed partial class FlowRateClient : IAsyncDisposable
     }
 
     public FlowRateServer Server { get; }
+
+    /// <summary>The services of the host, for the packages that build on the client, such as hybrid sessions.</summary>
+    internal IServiceProvider? Services { get; }
 
     /// <summary>The connection to the coordinator: users, chats, sessions and voice.</summary>
     public ICoordinatorSession Session { get; }

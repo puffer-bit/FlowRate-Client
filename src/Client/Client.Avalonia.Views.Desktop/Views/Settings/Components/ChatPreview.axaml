@@ -19,7 +19,7 @@
             <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="ClipToBounds" Value="True"/>
             <Setter Property="MaxWidth" Value="620"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -28,7 +28,7 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource PeerItemHoverBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
         </Style>
         <Style Selector="Border.chatPreview Border.send">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
@@ -49,13 +49,13 @@
                     <Grid Classes="date-lines" ColumnDefinitions="*, Auto, *" ColumnSpacing="10" Margin="16,10">
                         <Border Grid.Column="0" Height="1" VerticalAlignment="Center"
                                 Background="{DynamicResource SurfaceRaisedBrush}"/>
-                        <TextBlock Grid.Column="1" Text="{l:Text date.today}" FontSize="12" FontWeight="Medium"
+                        <TextBlock Grid.Column="1" Text="{l:Text date.today}" FontSize="{StaticResource CaptionFontSize}" FontWeight="Medium"
                                    Foreground="{DynamicResource ColorTextTertiary}"/>
                         <Border Grid.Column="2" Height="1" VerticalAlignment="Center"
                                 Background="{DynamicResource SurfaceRaisedBrush}"/>
                     </Grid>
                     <Border Classes="date-pill">
-                        <TextBlock Text="{l:Text date.today}" FontSize="12" FontWeight="Medium"/>
+                        <TextBlock Text="{l:Text date.today}" FontSize="{StaticResource CaptionFontSize}" FontWeight="Medium"/>
                     </Border>
                 </Panel>
 
@@ -186,7 +186,7 @@
                     <Grid ColumnDefinitions="Auto, *, Auto" Margin="4">
                         <Image Grid.Column="0" Width="20" Height="20" Margin="8" VerticalAlignment="Center"
                                Source="{StaticResource ClipIcon}"/>
-                        <TextBlock Grid.Column="1" Margin="6,0" FontSize="14" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="1" Margin="6,0" FontSize="{StaticResource BodyFontSize}" VerticalAlignment="Center"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Text="{l:Text settings.appearance.preview.chat.input}"/>
                         <Border Grid.Column="2" Classes="send">

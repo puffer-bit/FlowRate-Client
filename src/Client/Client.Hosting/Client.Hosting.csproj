@@ -10,6 +10,7 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="Client.Application.Tests" />
+        <InternalsVisibleTo Include="Client.Hybrid" />
     </ItemGroup>
 
     <ItemGroup>

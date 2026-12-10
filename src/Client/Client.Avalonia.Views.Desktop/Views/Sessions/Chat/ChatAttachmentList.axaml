@@ -90,20 +90,25 @@
                                                           Command="{Binding ToggleMetadataCommand}" IsChecked="{Binding IsMetadataStripped}">
 
                                     </menus:MenuItemButton>
-                                    <!-- The resolution of a compressed video -->
-                                    <ItemsControl ItemsSource="{Binding VideoSides}" IsVisible="{Binding CanChooseVideoSide}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate DataType="chatVm:ChatVideoSideOptionVM">
-                                                <menus:MenuItemButton Focusable="False" Content="{Binding Label}"
-                                                                      Command="{Binding $parent[ItemsControl].((chatVm:ChatAttachmentVM)DataContext)?.ChooseVideoSideCommand}"
-                                                                      CommandParameter="{Binding Side}" IsChecked="{Binding IsSelected}">
-
-                                                </menus:MenuItemButton>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                    <!-- The resolution of a compressed video, in a submenu shown on hover -->
+                                    <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.video.quality}"
+                                                          IsVisible="{Binding CanChooseVideoSide}">
+                                        <menus:MenuItemButton.Flyout>
+                                            <Flyout Placement="RightEdgeAlignedTop">
+                                                <ItemsControl MinWidth="120" ItemsSource="{Binding VideoSides}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="chatVm:ChatVideoSideOptionVM">
+                                                            <menus:MenuItemButton Focusable="False" Content="{Binding Label}"
+                                                                                  Command="{Binding $parent[ItemsControl].((chatVm:ChatAttachmentVM)DataContext)?.ChooseVideoSideCommand}"
+                                                                                  CommandParameter="{Binding Side}" IsChecked="{Binding IsSelected}"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Flyout>
+                                        </menus:MenuItemButton.Flyout>
+                                    </menus:MenuItemButton>
                                     <Separator IsVisible="{Binding HasMediaOptions}"/>
-                                    <menus:MenuItemButton Focusable="False" Classes="danger" Icon="{StaticResource CloseIcon}"
+                                    <menus:MenuItemButton Focusable="False" Classes="danger" Icon="{StaticResource TrashIcon}"
                                                           Content="{l:Text chat.attach.detach}"
                                                           menus:FlyoutMenu.CloseOnClick="True"
                                                           Click="OnDetachClick"/>

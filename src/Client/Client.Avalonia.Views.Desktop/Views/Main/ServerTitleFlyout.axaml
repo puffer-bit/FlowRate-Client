@@ -12,12 +12,12 @@
     <UserControl.Styles>
         <!-- A fact about the server: what it is on the left, the value on the right -->
         <Style Selector="TextBlock.infoLabel">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
         <Style Selector="TextBlock.infoValue">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
@@ -36,7 +36,7 @@
 
             <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                 <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding DisplayName}"
-                                       FontSize="14"
+                                       FontSize="{StaticResource BodyFontSize}"
                                        FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis"/>
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -48,7 +48,7 @@
         </Grid>
 
         <!-- A few facts about the server -->
-        <Border Margin="4,0,4,4" Padding="10,8" CornerRadius="6"
+        <Border Margin="4,0,4,4" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}"
                 Background="{DynamicResource MenuItemHoverBrush}">
             <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ColumnSpacing="12" RowSpacing="6">
                 <TextBlock Grid.Row="0" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.platform}"/>

@@ -14,9 +14,19 @@ public class TrailingMarkPanel : Panel
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<TrailingMarkPanel, double>(nameof(Spacing), 4);
 
+    /// <summary>The mark goes on a line of its own under the text, at the right.</summary>
+    public static readonly StyledProperty<bool> IsMarkBelowProperty =
+        AvaloniaProperty.Register<TrailingMarkPanel, bool>(nameof(IsMarkBelow));
+
     static TrailingMarkPanel()
     {
-        AffectsMeasure<TrailingMarkPanel>(SpacingProperty);
+        AffectsMeasure<TrailingMarkPanel>(SpacingProperty, IsMarkBelowProperty);
+    }
+
+    public bool IsMarkBelow
+    {
+        get => GetValue(IsMarkBelowProperty);
+        set => SetValue(IsMarkBelowProperty, value);
     }
 
     /// <summary>
@@ -46,7 +56,7 @@ public class TrailingMarkPanel : Panel
 
         // Rounded up: a width rounded to pixels below the end would put the mark on a line that has no room
         double markEnd = Math.Ceiling(GetLastLine(text).End + Spacing + markSize.Width);
-        return markEnd <= availableSize.Width
+        return markEnd <= availableSize.Width && !IsMarkBelow
             ? new Size(Math.Max(textSize.Width, markEnd), textSize.Height)
             : new Size(Math.Max(textSize.Width, markSize.Width), textSize.Height + markSize.Height);
     }
@@ -72,7 +82,9 @@ public class TrailingMarkPanel : Panel
         // The line of its own exists only when the measure made room for it; a panel as wide as it asked, give or
         // take a rounding, keeps the mark on the last line
         bool hasRoomBelow = finalSize.Height >= textHeight + markSize.Height - 0.5;
-        if (x + markSize.Width <= finalSize.Width + 1 || !hasRoomBelow)
+        if (IsMarkBelow && hasRoomBelow)
+            mark.Arrange(new Rect(new Point(Math.Max(0, finalSize.Width - markSize.Width), textHeight), markSize));
+        else if (x + markSize.Width <= finalSize.Width + 1 || !hasRoomBelow)
         {
             // A panel given less than it measured for (a recycled row while the list scrolls fast) keeps the mark
             // inside its edge until the next pass lays it out for the new width

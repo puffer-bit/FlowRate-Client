@@ -91,7 +91,8 @@ public partial class SettingsView : UserControl
             services.GetRequiredService<IAudioService>(),
             services.GetRequiredService<IMicrophoneTester>(),
             services.GetRequiredService<ISoundService>(),
-            services.GetRequiredService<ISoundPackCatalog>());
+            services.GetRequiredService<ISoundPackCatalog>(),
+            services.GetService<Client.Application.Attenuation.IAttenuationService>());
         _storage = new StorageControlVM(services.GetRequiredService<IStorageService>(),
             services.GetRequiredService<IDebugAndLogService>());
         _debug = new DebugAndLogsControlVM(services.GetRequiredService<IDebugAndLogService>());
@@ -371,17 +372,6 @@ public partial class SettingsView : UserControl
         // The size of the files changes all the time
         _debug?.LoadCommand.Execute().Subscribe();
         _ = ShowPageAsync(DebugPage, "settings.debug.name");
-    }
-
-    // A sub-item of logging and debug: its page, at the section the sub-item names
-    private async void OnDebugAnchorClick(object? sender, RoutedEventArgs e)
-    {
-        if ((sender as Control)?.Tag is not string section)
-            return;
-
-        _debug?.LoadCommand.Execute().Subscribe();
-        await ShowPageAsync(DebugPage, "settings.debug.name");
-        Dispatcher.UIThread.Post(() => DebugPage.ScrollTo(section), DispatcherPriority.Loaded);
     }
 
     // Through the documents of the system: the folder of the journal is the application's own

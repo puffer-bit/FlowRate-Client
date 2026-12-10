@@ -9,7 +9,7 @@
         <Setter Property="Padding" Value="8,3"/>
         <Setter Property="Margin" Value="0,0,4,4"/>
         <Setter Property="MinHeight" Value="28"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource LargeCornerRadius}"/>
         <Setter Property="Background" Value="{DynamicResource MsgReplyBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
     </Style>
@@ -28,7 +28,7 @@
     <Style Selector="Border.msg-root">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Padding" Value="6,6,12,6"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="Transitions">
             <Transitions>
@@ -79,7 +79,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style Selector=":is(TextBlock).msg-username">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
     </Style>
@@ -88,7 +88,7 @@
         <Setter Property="FontStyle" Value="Italic"/>
     </Style>
     <Style Selector="TextBlock.msg-time">
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
         <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
     </Style>
@@ -119,7 +119,7 @@
          matches the exact type only. Wrap (not WrapWithOverflow) also breaks a word longer than
          the line, such as a link, instead of letting it run out of the message -->
     <Style Selector=":is(TextBlock).msg-body">
-        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <!-- A message of a few emoji alone is a picture: large, and all of it in the emoji font, so that
@@ -136,7 +136,7 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Margin" Value="0,2,0,2"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="MaxWidth" Value="520"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -171,7 +171,7 @@
     <Style Selector="Border.msg-reply-body">
         <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
         <Setter Property="BorderThickness" Value="3,0,0,0"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="Padding" Value="8,4,10,5"/>
     </Style>
     <Style Selector="Button.msg-reply.deleted Border.msg-reply-body">
@@ -179,7 +179,7 @@
     </Style>
 
     <Style Selector="TextBlock.msg-reply-username">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource ColorAccentHover}"/>
         <Setter Property="MaxLines" Value="1"/>
@@ -196,7 +196,7 @@
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
     <Style Selector="TextBlock.msg-reply-text">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         <Setter Property="MaxLines" Value="1"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -207,7 +207,7 @@
     </Style>
     <Style Selector="TextBlock.msg-deleted-text">
         <Setter Property="FontStyle" Value="Italic"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         <Setter Property="MaxLines" Value="1"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -224,7 +224,7 @@
     <Style Selector="Button.msg-image">
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Margin" Value="0,0,4,4"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -256,7 +256,7 @@
         <Setter Property="Margin" Value="0,4,0,0"/>
     </Style>
     <Style Selector="Border.msg-album">
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         <Setter Property="ClipToBounds" Value="True"/>
     </Style>
     <Style Selector="Border.msg-album ItemsControl.msg-images">
@@ -281,7 +281,7 @@
         <Setter Property="Background" Value="{DynamicResource MsgReplyBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
         <Setter Property="BorderThickness" Value="3,0,0,0"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="Padding" Value="8,5,10,7"/>
         <Setter Property="Margin" Value="0,4,0,2"/>
         <Setter Property="MaxWidth" Value="420"/>
@@ -300,14 +300,14 @@
         <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
     <Style Selector="TextBlock.msg-link-site">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource ColorAccentHover}"/>
         <Setter Property="MaxLines" Value="1"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
     <Style Selector="TextBlock.msg-link-title">
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -315,7 +315,7 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
     <Style Selector="TextBlock.msg-link-description">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="MaxLines" Value="4"/>
@@ -327,13 +327,13 @@
         <Setter Property="Height" Value="56"/>
         <Setter Property="Margin" Value="10,2,0,0"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="ClipToBounds" Value="True"/>
         <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
     <Style Selector="Border.msg-link-picture">
         <Setter Property="Margin" Value="0,6,0,0"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="ClipToBounds" Value="True"/>
         <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
@@ -352,7 +352,7 @@
         <Setter Property="VerticalAlignment" Value="Top"/>
     </Style>
     <Style Selector="SelectableTextBlock.msg-app-link-code">
-        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontSize" Value="{DynamicResource DialogTitleFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontFamily" Value="monospace"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
@@ -374,7 +374,7 @@
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="Margin" Value="0,0,0,4"/>
         <Setter Property="Width" Value="260"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
         <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -402,7 +402,7 @@
     <Style Selector="Button.msg-file Border.msg-file-icon">
         <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="36"/>
-        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
         <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
     <Style Selector="Button.msg-file Border.msg-file-icon Image">
@@ -416,11 +416,11 @@
         <Setter Property="MaxLines" Value="1"/>
     </Style>
     <Style Selector="Button.msg-file TextBlock.msg-file-size">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
     <Style Selector="Button.msg-file TextBlock.msg-file-error">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
     </Style>
     <Style Selector="Button.msg-file ProgressBar">
@@ -439,7 +439,7 @@
         <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
         <Setter Property="Padding" Value="4"/>
         <Setter Property="Margin" Value="0,0,6,6"/>
         <Setter Property="Width" Value="220"/>
@@ -450,7 +450,7 @@
     <Style Selector="Border.chat-attachment Border.chat-attachment-thumbnail">
         <Setter Property="Width" Value="40"/>
         <Setter Property="Height" Value="40"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SmallCornerRadius}"/>
         <Setter Property="ClipToBounds" Value="True"/>
         <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
     </Style>
@@ -464,14 +464,14 @@
         <Setter Property="MaxLines" Value="1"/>
     </Style>
     <Style Selector="Border.chat-attachment TextBlock.chat-attachment-name">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
     </Style>
     <Style Selector="Border.chat-attachment TextBlock.chat-attachment-size">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
     <Style Selector="Border.chat-attachment TextBlock.chat-attachment-error">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
     </Style>
     <Style Selector="Border.chat-attachment ProgressBar">
@@ -507,7 +507,7 @@
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
         <!-- Only the mark itself: the plate, border and states of the global button styles would draw a square
              around the round mark, and a frame under the pointer -->
         <Setter Property="Template">
@@ -716,7 +716,7 @@
         <Setter Property="IsVisible" Value="False"/>
     </Style>
     <Style Selector="StackPanel.msg-bubble-meta TextBlock.msg-bubble-time">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
     </Style>
@@ -764,7 +764,7 @@
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="Margin" Value="0,10"/>
         <Setter Property="Padding" Value="10,3,10,4"/>
-        <Setter Property="CornerRadius" Value="11"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
     </Style>
     <Style Selector="Panel.msg-date.bubble Border.date-pill">
@@ -823,7 +823,7 @@
         <Setter Property="VerticalAlignment" Value="Bottom"/>
         <Setter Property="Margin" Value="0,0,6,6"/>
         <Setter Property="Padding" Value="6,1,6,2"/>
-        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
         <Setter Property="Background" Value="#80000000"/>
     </Style>
     <Style Selector="Border.msg-root.bubble Border.msg-media-meta StackPanel.msg-bubble-meta">

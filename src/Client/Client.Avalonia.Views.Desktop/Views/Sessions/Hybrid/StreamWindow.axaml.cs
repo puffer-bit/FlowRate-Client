@@ -43,7 +43,7 @@ public partial class StreamWindow : Window
         ShowInTaskbar = !isPictureInPicture;
         ApplyChrome();
         FullScreenButton.IsVisible = !isPictureInPicture;
-        ResizeGrip.IsVisible = isPictureInPicture;
+        ResizeGrips.IsVisible = isPictureInPicture;
         Picture.IsLarge = !isPictureInPicture;
         Picture.AspectChanged += OnAspectChanged;
 
@@ -215,10 +215,10 @@ public partial class StreamWindow : Window
 
     private void OnResizeGripPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (e.Source is not Control { Tag: WindowEdge edge } || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        BeginResizeDrag(WindowEdge.SouthEast, e);
+        BeginResizeDrag(edge, e);
         e.Handled = true;
     }
 

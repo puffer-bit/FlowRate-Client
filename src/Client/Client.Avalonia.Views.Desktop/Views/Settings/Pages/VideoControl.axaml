@@ -66,9 +66,20 @@
 
         <ui:SettingsCard>
             <ui:SettingsRow Title="{l:Text video.target}">
-                <ComboBox MinWidth="180" SelectedIndex="{Binding VideoTargetIndex}">
-                    <ComboBoxItem Content="{l:Text video.target.screen}"/>
-                    <ComboBoxItem Content="{l:Text video.target.camera}"/>
+                <!-- Items with an icon show as a fixed-size picture in the closed box: Stretch would center it -->
+                <ComboBox MinWidth="180" HorizontalContentAlignment="Left" SelectedIndex="{Binding VideoTargetIndex}">
+                    <ComboBoxItem>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Width="18" Height="18" Source="{StaticResource ScreenShareIcon}"/>
+                            <TextBlock VerticalAlignment="Center" Text="{l:Text video.target.screen}"/>
+                        </StackPanel>
+                    </ComboBoxItem>
+                    <ComboBoxItem>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Width="18" Height="18" Source="{StaticResource VideoCameraIcon}"/>
+                            <TextBlock VerticalAlignment="Center" Text="{l:Text video.target.camera}"/>
+                        </StackPanel>
+                    </ComboBoxItem>
                 </ComboBox>
             </ui:SettingsRow>
         </ui:SettingsCard>

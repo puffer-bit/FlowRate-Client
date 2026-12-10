@@ -9,8 +9,8 @@ namespace Client.Application.Chat;
 /// <summary>
 /// Read receipts of direct chats and groups on the attached coordinator. Keeps, for each chat, the furthest
 /// position the other members have read up to: positions only grow, so an own message is read by someone
-/// when its id is not above it. Also tells the server how far this device has read, one request per chat
-/// at a time with the newest position, since the unread counts themselves are kept on the device.
+/// when its id is not above it. Also tells the server how far this device has read in any chat, channels
+/// included, one request per chat at a time with the newest position: the server counts the unread messages.
 /// Kept in memory only; attaching asks the server again. Events are raised outside the lock, on any thread.
 /// </summary>
 public sealed class ChatReceipts(ILogger<ChatReceipts>? logger = null)
@@ -75,7 +75,7 @@ public sealed class ChatReceipts(ILogger<ChatReceipts>? logger = null)
     }
 
     /// <summary>
-    /// This device has read a direct chat or a group up to <paramref name="messageId"/>. Positions not
+    /// This device has read a chat up to <paramref name="messageId"/>. Positions not
     /// above the one reported are dropped; while a report is on the way, only the newest one waits.
     /// </summary>
     public void ReportRead(int chatId, int messageId)

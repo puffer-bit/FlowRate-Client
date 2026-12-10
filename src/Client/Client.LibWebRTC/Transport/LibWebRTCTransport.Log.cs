@@ -74,6 +74,9 @@ public sealed partial class LibWebRTCTransport
     [LoggerMessage(LogLevel.Error, "[Session {SessionId}] Our offer has {Found} new sections, {Expected} were added")]
     private partial void LogOfferSectionsMismatch(int sessionId, int found, int expected);
 
+    [LoggerMessage(LogLevel.Debug, "[Session {SessionId}] Our offer took mid {Mid}; the slot that had it moves to {NewMid}")]
+    private partial void LogSlotMidMoved(int sessionId, string mid, string newMid);
+
     [LoggerMessage(LogLevel.Warning, "[Session {SessionId}] The server took no {MediaType} of {SourceType} offered in section {Mid}")]
     private partial void LogOutboundRefused(int sessionId, MediaType mediaType, MediaSourceType sourceType, string mid);
 

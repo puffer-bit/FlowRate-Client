@@ -219,25 +219,29 @@
     <Style Selector="Button#CompactSearchButton"><Setter Property="IsVisible" Value="False"/></Style>
     <Style Selector="Grid.settingsFrame.collapsedNavigation TextBox#SearchBox"><Setter Property="IsVisible" Value="False"/></Style>
     <Style Selector="Grid.settingsFrame.collapsedNavigation Button#CompactSearchButton"><Setter Property="IsVisible" Value="True"/></Style>
+    <!-- The same proportions as EmptyState, so the states of a list look alike -->
     <Style Selector="common|StatePanel">
-        <Setter Property="Margin" Value="16"/>
+        <Setter Property="MaxWidth" Value="340"/>
+        <Setter Property="Margin" Value="24"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="anim:Presence.Appear" Value="Rise"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <StackPanel Spacing="12">
-                    <Image Width="56" Height="56" Margin="0,0,0,4" Source="{TemplateBinding Icon}"
+                <StackPanel Spacing="6">
+                    <Image Width="72" Height="72" Margin="0,0,0,10" Source="{TemplateBinding Icon}"
                            IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <loading:ProgressRing Width="40" Height="40" MinWidth="0" MinHeight="0" BorderThickness="4"
+                    <loading:ProgressRing Width="40" Height="40" Margin="0,0,0,10" MinWidth="0" MinHeight="0" BorderThickness="4"
                                           Foreground="{DynamicResource ProgressRingBrush}" IsIndeterminate="True"
                                           IsVisible="{TemplateBinding IsBusy}"/>
-                    <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
+                    <TextBlock Text="{TemplateBinding Title}" FontSize="{DynamicResource DialogTitleFontSize}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"
                                IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                    <TextBlock Text="{TemplateBinding Text}" Foreground="{DynamicResource SecondaryTextBrush}"
+                    <TextBlock Text="{TemplateBinding Text}" FontSize="{DynamicResource SmallFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                TextAlignment="Center" TextWrapping="Wrap"
                                IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                    <ContentPresenter Name="PART_ContentPresenter" Margin="0,10,0,0" Content="{TemplateBinding Content}"
                                       ContentTemplate="{TemplateBinding ContentTemplate}"
                                       HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"/>

@@ -104,6 +104,13 @@ public interface IHybridSession : IDisposable
     /// <summary>Tells the others that we are away, and why, or that we are back; kept here whatever the server answers.</summary>
     Task<RequestResult> SetAfkAsync(bool isAfk, string? reason);
 
+    /// <summary>
+    /// Asks the server for the voices and the cameras of the others, or gives them up: a person receives them from
+    /// joining on, a bot only after asking. The tracks of a kind given up stop here once the server answers. The
+    /// server forgets it with the transport, so it is asked again after a rejoin.
+    /// </summary>
+    Task<RequestResult> SetMediaSubscriptionAsync(bool voices, bool cameras);
+
     /// <summary>Pokes another peer of the session, with a message if there is one.</summary>
     Task<RequestResult> PokeAsync(int userId, string? message);
 
@@ -137,7 +144,7 @@ public interface IHybridSession : IDisposable
     bool IsCameraStarted { get; }
     IReadOnlyCollection<int> CameraUsers { get; }
     event Action<int, bool>? CameraChanged;
-    Task<RequestResult> StartCameraAsync(CameraVideoInput input, ScreenShareSettings settings);
+    Task<RequestResult> StartCameraAsync(VideoInput input, ScreenShareSettings settings);
     Task<RequestResult> StopCameraAsync();
 
     /// <summary>
@@ -145,7 +152,7 @@ public interface IHybridSession : IDisposable
     /// capture cannot switch while it runs, the camera is stopped and started again with
     /// <paramref name="settings"/>.
     /// </summary>
-    Task<RequestResult> SwitchCameraAsync(CameraVideoInput input, ScreenShareSettings settings);
+    Task<RequestResult> SwitchCameraAsync(VideoInput input, ScreenShareSettings settings);
     bool IsWatchingCamera(int userId);
     void SetCameraWatch(int userId, bool isWatching);
 
@@ -242,4 +249,49 @@ public interface IHybridSession : IDisposable
     /// microphone nothing happens.
     /// </summary>
     void SetVoiceGate(VoiceGateOptions? voiceGate);
+
+    /// <summary>
+    /// The sound of each voice we receive, by user, while <see cref="SetAudioReceiving"/> asks for it: kept over
+    /// the reconnects. Raised on the audio thread of the transport, which plays the voices: a handler must not
+    /// block.
+    /// </summary>
+    event ReceivedAudioHandler? AudioReceived;
+
+    bool IsAudioReceiving { get; }
+
+    /// <summary>
+    /// The sound of each screen we watch, by the user who shows it, in stereo, while <see cref="SetAudioReceiving"/>
+    /// asks for it; raised as <see cref="AudioReceived"/> is.
+    /// </summary>
+    event ReceivedAudioHandler? ScreenAudioReceived
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>Starts or stops <see cref="AudioReceived"/> and <see cref="ScreenAudioReceived"/>.</summary>
+    /// <returns>False where the transport cannot hand the voices out, such as a libwebrtc built before 0.8.2.</returns>
+    bool SetAudioReceiving(bool isReceiving);
+
+    /// <summary>
+    /// Every encoded picture of a screen or a camera we watch, before its decoder. Raised on the thread that delivers
+    /// them; the data is only valid during the call.
+    /// </summary>
+    event InboundVideoPacketHandler? EncodedVideoReceived
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>
+    /// Decodes the screens and cameras we watch into <see cref="VideoFrameReady"/>, or only hands them out encoded;
+    /// kept over the reconnects. On by default.
+    /// </summary>
+    void SetVideoDecoding(bool isDecoding)
+    {
+    }
+
+    /// <summary>Asks the user for a keyframe of their screen or camera, for a decoder of the host that starts.</summary>
+    /// <returns>False when we do not receive it.</returns>
+    bool RequestKeyFrame(int userId, MediaSourceType sourceType) => false;
 }

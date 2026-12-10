@@ -25,7 +25,31 @@
         <Style Selector="indicators|VoiceGateMeter.voiceDetected">
             <Setter Property="LevelBrush" Value="{DynamicResource SuccessBrush}"/>
         </Style>
+        <!-- A row with no title needs no room under one -->
+        <Style Selector="ui|SettingsRow.untitled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
     </UserControl.Styles>
+    <UserControl.Resources>
+        <DataTemplate x:Key="AttenuationGroupTemplate" x:DataType="pagesVm:AttenuationGroupVM">
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+                <CheckBox VerticalAlignment="Center" IsChecked="{Binding WhenOthersSpeak}"
+                          Content="{l:Text settings.audio.attenuation.whenOthersSpeak}"/>
+                <Slider Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="100"
+                        TickFrequency="5" IsSnapToTickEnabled="True"
+                        IsEnabled="{Binding WhenOthersSpeak}" Value="{Binding WhenOthersSpeakPercent}"/>
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" MinWidth="48" TextAlignment="Right"
+                           Text="{Binding WhenOthersSpeakPercent, StringFormat={}{0:0}%}"/>
+                <CheckBox Grid.Row="1" VerticalAlignment="Center" IsChecked="{Binding WhenISpeak}"
+                          Content="{l:Text settings.audio.attenuation.whenISpeak}"/>
+                <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="100"
+                        TickFrequency="5" IsSnapToTickEnabled="True"
+                        IsEnabled="{Binding WhenISpeak}" Value="{Binding WhenISpeakPercent}"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" MinWidth="48" TextAlignment="Right"
+                           Text="{Binding WhenISpeakPercent, StringFormat={}{0:0}%}"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
 
     <ui:SettingsPage>
         <controls:SettingsHeader services:SettingText.Section="audio.microphone"/>
@@ -97,7 +121,7 @@
                             <StackPanel IsVisible="{Binding !IsTestRunning}" Spacing="4">
                                 <TextBlock FontWeight="Medium" TextWrapping="Wrap"
                                            Text="{l:Text settings.audio.gatePreview.idle}"/>
-                                <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextWrapping="Wrap" Text="{l:Text settings.audio.gatePreview.startHint}"/>
                             </StackPanel>
                             <StackPanel IsVisible="{Binding IsTestRunning}">
@@ -116,7 +140,7 @@
                                 <StackPanel Spacing="3" VerticalAlignment="Center">
                                     <TextBlock FontWeight="Medium" TextWrapping="Wrap"
                                                Text="{l:Text settings.audio.hearMyself.title}"/>
-                                    <TextBlock FontSize="12" TextWrapping="Wrap"
+                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                Text="{l:Text settings.audio.hearMyself.description}"/>
                                 </StackPanel>
@@ -132,12 +156,12 @@
                                                       MarkerBrush="{DynamicResource PrimaryTextBrush}"
                                                       AutomationProperties.Name="{l:Text settings.audio.inputLevel.title}"/>
                             <Grid ColumnDefinitions="*,*,*" Margin="10,-4,10,0">
-                                <TextBlock FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Text="−60"/>
-                                <TextBlock Grid.Column="1" FontSize="11" HorizontalAlignment="Left"
+                                <TextBlock FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource SecondaryTextBrush}" Text="−60"/>
+                                <TextBlock Grid.Column="1" FontSize="{StaticResource MicroFontSize}" HorizontalAlignment="Left"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="−40"/>
-                                <TextBlock Grid.Column="2" FontSize="11" HorizontalAlignment="Left"
+                                <TextBlock Grid.Column="2" FontSize="{StaticResource MicroFontSize}" HorizontalAlignment="Left"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="−20"/>
-                                <TextBlock Grid.Column="2" FontSize="11" HorizontalAlignment="Right"
+                                <TextBlock Grid.Column="2" FontSize="{StaticResource MicroFontSize}" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.audio.gatePreview.scaleMax}"/>
                             </Grid>
                             <StackPanel Spacing="6" IsVisible="{Binding IsVoiceGateEnabled}"
@@ -145,7 +169,7 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap"
                                                Text="{l:Text settings.audio.voiceThreshold.title}"/>
-                                    <Border Grid.Column="1" CornerRadius="5" Padding="8,4" Margin="8,0,0,0"
+                                    <Border Grid.Column="1" CornerRadius="{StaticResource SmallCornerRadius}" Padding="8,4" Margin="8,0,0,0"
                                             Background="{DynamicResource SettingsCardBackgroundBrush}">
                                         <TextBlock FontWeight="SemiBold"
                                                    Text="{Binding VoiceGateThresholdDb, StringFormat={}{0:0} dB}"/>
@@ -157,16 +181,16 @@
                                         TickFrequency="1" IsSnapToTickEnabled="True"
                                         AutomationProperties.Name="{l:Text settings.audio.voiceThreshold.title}"/>
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-                                    <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
                                                Text="{l:Text settings.audio.gatePreview.moreSensitive}"/>
-                                    <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap" TextAlignment="Right"
+                                    <TextBlock Grid.Column="1" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" TextAlignment="Right"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                Text="{l:Text settings.audio.gatePreview.lessSensitive}"/>
                                 </Grid>
-                                <TextBlock Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap"
+                                <TextBlock Margin="0,6,0,0" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                            Text="{l:Text settings.audio.gatePreview.tuneHint}"/>
-                                <TextBlock IsVisible="{Binding IsAdaptiveThresholdEnabled}" FontSize="12" TextWrapping="Wrap"
+                                <TextBlock IsVisible="{Binding IsAdaptiveThresholdEnabled}" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                            Text="{l:Text settings.audio.gatePreview.adaptiveHint}"/>
                             </StackPanel>
@@ -254,7 +278,7 @@
             </ui:SettingsRow>
             <!-- Folded and unfolded by the arrow of the row above, which the page remembers, and folded
                  with the rows above while the sounds are off -->
-            <ui:SettingsRow ContentPlacement="Below">
+            <ui:SettingsRow Classes="untitled" ContentPlacement="Below">
                 <ui:SettingsRow.IsExpanded>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="AreSoundsEnabled"/>
@@ -278,6 +302,31 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ui:SettingsRow>
+        </ui:SettingsCard>
+
+        <!-- Sounds made quieter while someone speaks: each group on its own, for our speech and the others' -->
+        <controls:SettingsHeader services:SettingText.Section="audio.attenuation"
+                                 IsVisible="{Binding Attenuation, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <ui:SettingsCard IsVisible="{Binding Attenuation, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ui:SettingsRow services:SettingText.Key="audio.attenuationMedia" ContentPlacement="Below">
+                <ContentControl Content="{Binding Attenuation.Media}" ContentTemplate="{StaticResource AttenuationGroupTemplate}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="audio.attenuationUiSounds" ContentPlacement="Below">
+                <ContentControl Content="{Binding Attenuation.UiSounds}" ContentTemplate="{StaticResource AttenuationGroupTemplate}"/>
+            </ui:SettingsRow>
+            <!-- Only where the platform lets the volume of the other applications be changed -->
+            <ui:SettingsRow services:SettingText.Key="audio.attenuationSystem" ContentPlacement="Below"
+                            IsVisible="{Binding Attenuation.IsSystemSupported}">
+                <ContentControl Content="{Binding Attenuation.System}" ContentTemplate="{StaticResource AttenuationGroupTemplate}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="audio.attenuationExcludedApps" ContentPlacement="Below"
+                            IsVisible="{Binding Attenuation.IsSystemSupported}">
+                <TextBox AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="72"
+                         HorizontalContentAlignment="Left" VerticalContentAlignment="Top"
+                         Text="{Binding Attenuation.ExcludedAppsText}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="audio.attenuationWindowsHint"
+                            IsVisible="{Binding Attenuation.IsWindowsHintVisible}"/>
         </ui:SettingsCard>
     </ui:SettingsPage>
 </UserControl>

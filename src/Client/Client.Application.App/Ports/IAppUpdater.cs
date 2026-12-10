@@ -46,4 +46,11 @@ public interface IAppUpdater
 /// <param name="Version">Its version, "0.6.0".</param>
 /// <param name="Size">The size of the download in bytes: of the changes alone where they can be applied.</param>
 /// <param name="Notes">What is new in it, Markdown; null when the release tells nothing.</param>
-public sealed record AppUpdate(string Version, long Size, string? Notes);
+/// <param name="Protocol">
+/// The protocol version its client speaks, from the mark the build puts in the notes; null for a release
+/// without one, taken as an ordinary update.
+/// </param>
+/// <param name="Schema">
+/// The latest database migration its client knows, from the same notes; null for a release without the mark.
+/// </param>
+public sealed record AppUpdate(string Version, long Size, string? Notes, int? Protocol = null, int? Schema = null);

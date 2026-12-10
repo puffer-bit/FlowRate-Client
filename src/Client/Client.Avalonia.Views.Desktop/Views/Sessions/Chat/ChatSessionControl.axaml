@@ -23,6 +23,10 @@
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageViewStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Sessions/Chat/ChatMessageControlStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageMetaStyle.axaml"/>
+        <!-- A style and not a value of the element: the end of a leave clears the value the element has -->
+        <Style Selector="Border#DropOverlay">
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
     </UserControl.Styles>
 
     <Control.DataTemplates>
@@ -31,7 +35,8 @@
         </DataTemplate>
     </Control.DataTemplates>
     
-    <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="*, Auto">
+    <!-- Transparent so that files can be dropped on the empty space too: what has no background is not hit -->
+    <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="*, Auto" Background="Transparent">
         <ContentControl
             Grid.Row="0" Grid.ColumnSpan="2"
             Content="{Binding StatusBar}"
@@ -142,5 +147,23 @@
                 </DataTemplate>
             </ContentControl.ContentTemplate>
         </ContentControl>
+
+        <!-- Shown while files are dragged over the chat: it takes no pointer, so the drop goes through it -->
+        <Border x:Name="DropOverlay" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="2"
+                IsVisible="False" Padding="12"
+                anim:Presence.Appear="Fade" anim:Presence.Leave="Fade"
+                Background="{DynamicResource BackgroundBrush}">
+            <Panel>
+                <Rectangle Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" StrokeDashArray="4,3"
+                           RadiusX="12" RadiusY="12"/>
+                <StackPanel Spacing="8" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Width="48" Height="48" Source="{StaticResource ClipIcon}"/>
+                    <TextBlock Text="{l:Text chat.drop.title}" TextAlignment="Center" TextWrapping="Wrap"
+                               FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{l:Text chat.drop.text}" TextAlignment="Center" TextWrapping="Wrap"
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                </StackPanel>
+            </Panel>
+        </Border>
     </Grid>
 </UserControl>

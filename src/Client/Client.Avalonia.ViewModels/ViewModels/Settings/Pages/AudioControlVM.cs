@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Client.Application.Ports;
 using Client.Application.Settings;
 using Client.Application.Settings.Search;
+using Client.Application.Attenuation;
 using Client.Application.Sounds;
 using Client.Avalonia.Localization;
 using Client.Core.Media;
@@ -39,7 +40,7 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         SoundEvent.PushToTalkStart, SoundEvent.PushToTalkStop,
         // Screen sharing and other status changes.
         SoundEvent.ScreenShareStart, SoundEvent.ScreenShareStop,
-        SoundEvent.Afk, SoundEvent.Error
+        SoundEvent.Afk, SoundEvent.Warning, SoundEvent.Error
     ];
 
     public string Name => SettingText.TabName("audio");
@@ -48,7 +49,8 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     [
         new("audio.microphone", "settings.audio.section.microphone"),
         new("audio.output", "settings.audio.section.output"),
-        new("audio.sounds", "settings.audio.section.sounds")
+        new("audio.sounds", "settings.audio.section.sounds"),
+        new("audio.attenuation", "settings.audio.section.attenuation")
     ];
 
     public bool IsEnabled => true;
@@ -90,7 +92,13 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
             "echoCancellation", "autoGainControl", "voiceGate", "testMicrophone", "inputLevel",
             "voiceThreshold", "hearMyself", "voiceDetection", "adaptiveThreshold"]),
         ("output", ["outputDevice", "outputVolume"]),
-        ("sounds", ["soundsEnabled", "soundsVolume", "soundPack", "soundEvents"]));
+        ("sounds", ["soundsEnabled", "soundsVolume", "soundPack", "soundEvents"]),
+        ("attenuation", Attenuation?.IsSystemSupported == true
+            ? ["attenuationMedia", "attenuationUiSounds", "attenuationSystem", "attenuationExcludedApps"]
+            : ["attenuationMedia", "attenuationUiSounds"]));
+
+    /// <summary>Sounds made quieter while someone speaks; null where the application has no such service.</summary>
+    public AttenuationVM? Attenuation { get; }
 
     public ObservableCollection<AudioInputDeviceItem> InputDevices { get; } = new();
 
@@ -280,8 +288,14 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     private bool _isUpdating = true;
 
     public AudioControlVM(IAudioService audioService, IMicrophoneTester microphoneTester, ISoundService soundService,
-        ISoundPackCatalog soundPackCatalog)
+        ISoundPackCatalog soundPackCatalog, IAttenuationService? attenuation = null)
     {
+        if (attenuation != null)
+        {
+            Attenuation = new AttenuationVM(attenuation);
+            _ = LoadAttenuationAsync(Attenuation);
+        }
+
         _soundPackCatalog = soundPackCatalog;
 
         // Not disposed with the rest: a late toggle of an item would throw on it
@@ -764,8 +778,21 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
         target.DisabledSounds = source.DisabledSounds;
     }
 
+    private static async Task LoadAttenuationAsync(AttenuationVM attenuation)
+    {
+        try
+        {
+            await attenuation.LoadAsync();
+        }
+        catch (Exception)
+        {
+            // The defaults stay shown; the stored settings still apply
+        }
+    }
+
     public void Dispose()
     {
+        Attenuation?.Dispose();
         _microphoneTester.LevelChanged -= OnInputLevelChanged;
         _microphoneTester.GateChanged -= OnTestGateChanged;
         _microphoneTester.Failed -= OnTestFailed;

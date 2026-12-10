@@ -22,6 +22,20 @@ public sealed class SfuNodeOptionVM : ReactiveObject
     /// </summary>
     public TimeSpan? RoundTrip { get; }
 
+    /// <summary>
+    /// The arcs of the mast: 3 under 100 ms, 2 under 200 ms, 1 when slower or when the node cannot be
+    /// reached, 0 while nothing is known.
+    /// </summary>
+    public int SignalLevel => IsConnectionProblem ? 1 : RoundTrip?.TotalMilliseconds switch
+    {
+        null => 0,
+        < 100 => 3,
+        < 200 => 2,
+        _ => 1
+    };
+
+    public string RoundTripText => RoundTrip is { } value ? $"{Math.Ceiling(value.TotalMilliseconds):0} ms" : "— ms";
+
     /// <summary>Whether the server had the node's connection state; not for a disabled or unknown node.</summary>
     public bool HasConnection { get; }
 

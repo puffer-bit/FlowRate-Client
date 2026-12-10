@@ -15,6 +15,8 @@
         <!-- The provider declares sqlite3_config and sqlite3_db_config, which take varargs WebAssembly cannot call.
              Microsoft.Data.Sqlite never calls them -->
         <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);WASM0001</MSBuildWarningsAsMessages>
+        <!-- The data folder lives in IndexedDB: IDBFS and the file system object for wwwroot/storage.js -->
+        <EmccExtraLDFlags>$(EmccExtraLDFlags) -lidbfs.js</EmccExtraLDFlags>
         <!-- Without AOT the code runs in the IL interpreter of the browser runtime: dialogs and lists
              stutter. A Release publish compiles it to WebAssembly (several minutes); Debug stays fast to build -->
         <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
@@ -22,7 +24,7 @@
         <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
         <InvariantGlobalization>true</InvariantGlobalization>
         <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
-        <Version>0.8.1</Version>
+        <Version>1.0.0</Version>
     </PropertyGroup>
 
     <ItemGroup>
@@ -34,6 +36,10 @@
         <!-- The native Skia of the SkiaSharp the view models take, not the older one of Avalonia.Skia -->
         <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
         <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.148.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmccExportedRuntimeMethod Include="FS" />
     </ItemGroup>
 
     <!-- No Client.GStreamer or Client.OpenAL: what the view models need of them is in the Platform folder
@@ -56,5 +62,8 @@
         <ProjectReference Include="..\Client.LibWebRTC\Client.LibWebRTC.csproj" />
         <ProjectReference Include="..\Client.Tools\Client.Tools.csproj" />
     </ItemGroup>
+
+    <!-- The number of the build and its commit after the version, as in the desktop and Android apps -->
+    <Import Project="..\BuildNumber.targets" />
 
 </Project>

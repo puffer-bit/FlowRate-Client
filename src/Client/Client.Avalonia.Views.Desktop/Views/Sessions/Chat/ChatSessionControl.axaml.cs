@@ -1,3 +1,4 @@
+using Client.Avalonia.Styles.Animation;
 using Client.Avalonia.Localization;
 using Client.Services;
 using System;
@@ -22,6 +23,7 @@ namespace Client.Views.Sessions.Chat;
 public partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
 {
     private readonly ChatScrollController _scroll;
+    private IDisposable? _dropOverlayHide;
 
     internal ChatSelectionController Selection { get; }
 
@@ -33,7 +35,9 @@ public partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
 
         // Files dropped anywhere on the chat are attached to the message being typed
         DragDrop.SetAllowDrop(this, true);
+        AddHandler(DragDrop.DragEnterEvent, OnDragOver);
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
+        AddHandler(DragDrop.DragLeaveEvent, OnDragLeave);
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 
@@ -182,14 +186,43 @@ public partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
         return file == null ? null : await file.OpenWriteAsync();
     }
 
-    private static void OnDragOver(object? sender, DragEventArgs e)
+    private void OnDragOver(object? sender, DragEventArgs e)
     {
-        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+        var hasFiles = e.DataTransfer.Contains(DataFormat.File);
+        e.DragEffects = hasFiles ? DragDropEffects.Copy : DragDropEffects.None;
+        ShowDropOverlay(hasFiles);
         e.Handled = true;
+    }
+
+    // Also raised on the way from one part of the chat to another, where entering the next one follows
+    // before anything is drawn
+    private void OnDragLeave(object? sender, DragEventArgs e) => ShowDropOverlay(false);
+
+    // Fades in and out, as long as the animation settings say
+    private void ShowDropOverlay(bool isShown)
+    {
+        _dropOverlayHide?.Dispose();
+        _dropOverlayHide = null;
+
+        if (isShown)
+        {
+            Presence.SetIsLeaving(DropOverlay, false);
+            DropOverlay.IsVisible = true;
+        }
+        else if (DropOverlay.IsVisible)
+        {
+            Presence.SetIsLeaving(DropOverlay, true);
+            _dropOverlayHide = DispatcherTimer.RunOnce(() =>
+            {
+                DropOverlay.IsVisible = false;
+                Presence.SetIsLeaving(DropOverlay, false);
+            }, Presence.LeaveTime);
+        }
     }
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {
+        ShowDropOverlay(false);
         if (ViewModel is not { } vm || e.DataTransfer.TryGetFiles() is not { } files)
             return;
 

@@ -41,6 +41,9 @@ class Peer : public libwebrtc::RTCPeerConnectionObserver {
 
   void SetVolume(const std::string& mid, double volume) { voices_.SetVolume(mid, volume); }
 
+  // See fr_peer_set_voice_receiver
+  void SetVoiceReceiver(fr_voice_audio_callback on_audio) { voices_.SetReceiver(on_audio, context_); }
+
   // Reads the statistics once; they come in callbacks.stats
   void RequestStats();
 

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:listViews="clr-namespace:Client.Mobile.Views.Sessions.List"
@@ -53,15 +54,27 @@
         <!-- Placeholders shown in place of the list, one at a time -->
         <Style Selector="StackPanel.placeholder">
             <Setter Property="Orientation" Value="Vertical"/>
-            <Setter Property="Spacing" Value="12"/>
+            <Setter Property="Spacing" Value="6"/>
             <Setter Property="Margin" Value="24"/>
+            <Setter Property="MaxWidth" Value="340"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="anim:Presence.Appear" Value="Rise"/>
         </Style>
         <Style Selector="StackPanel.placeholder > Image">
-            <Setter Property="Width" Value="56"/>
-            <Setter Property="Height" Value="56"/>
-            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Width" Value="72"/>
+            <Setter Property="Height" Value="72"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <!-- The proportions of EmptyState, so the states of a list look alike -->
+        <Style Selector="StackPanel.placeholder > TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+        </Style>
+        <Style Selector="StackPanel.placeholder > TextBlock.title">
+            <Setter Property="FontSize" Value="{DynamicResource DialogTitleFontSize}"/>
+        </Style>
+        <Style Selector="StackPanel.placeholder > loadingIndicators|ProgressRing">
+            <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
         <Style Selector="StackPanel.placeholder TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
@@ -82,6 +95,11 @@
         <!-- The rows of a collapsed category stay in the list, hidden, and drop in again on expanding -->
         <Style Selector="ListBox.sessionsList > ListBoxItem" x:DataType="listVm:ISessionListRow">
             <Setter Property="IsVisible" Value="{Binding !IsFolded}"/>
+            <!-- The colored zone of a category -->
+            <Setter Property="Background" Value="{Binding Zone.Background}"/>
+            <Setter Property="CornerRadius" Value="{Binding Zone.Corners}"/>
+            <Setter Property="Margin" Value="{Binding Zone.Margin}"/>
+            <Setter Property="Padding" Value="{Binding Zone.Padding}"/>
         </Style>
         <!-- Category headers tall enough for a finger -->
         <Style Selector="Border.categoryHeader">
@@ -102,6 +120,10 @@
         <Style Selector="Grid.peerRow.afk :is(Control).afkDim">
             <Setter Property="Opacity" Value="0.35"/>
         </Style>
+        <!-- Greyed while the application has no voice to enter it with -->
+        <Style Selector="Border.noVoice">
+            <Setter Property="Opacity" Value="0.5"/>
+        </Style>
     </UserControl.Styles>
 
     <!-- The sessions of the server: the placeholders, or the list with its categories and who is in
@@ -112,7 +134,7 @@
             <TextBlock Classes="title" Text="{l:Text sessions.notConnected.title}"/>
             <TextBlock Text="{l:Text sessions.notConnected.text}"/>
             <Button Classes="primary" Command="{Binding ConnectCommand}"
-                    HorizontalAlignment="Center" MinWidth="140" MinHeight="44" Margin="0,4,0,0"
+                    HorizontalAlignment="Center" MinWidth="140" MinHeight="44" Margin="0,10,0,0"
                     HorizontalContentAlignment="Center">
                 <TextBlock Text="{l:Text connect.button}" Foreground="{DynamicResource OnAccentTextBrush}"/>
             </Button>
@@ -134,10 +156,11 @@
             <Image Source="{StaticResource DashInCircleIcon}"/>
             <TextBlock Text="{Binding ErrorMessage}"/>
         </StackPanel>
-        <StackPanel Classes="placeholder" IsVisible="{Binding IsEmpty}">
-            <Image Source="{StaticResource TipIcon}"/>
-            <TextBlock Text="{l:Text sessions.empty.plain}"/>
-        </StackPanel>
+        <!-- Shown while the server has no sessions, the same as an empty list everywhere -->
+        <emptyStates:EmptyState IsVisible="{Binding IsEmpty}"
+                                Icon="{StaticResource HybridSessionIcon}" TextIcon="{StaticResource PlusIcon}"
+                                Title="{l:Text sessions.empty.title}"
+                                Text="{l:Text sessions.empty.text}"/>
 
         <!-- A tap opens a chat or joins a voice session; the visible session stays selected. -->
         <ListBox Classes="sessionsList byContent"
@@ -156,6 +179,7 @@
                           anim:Presence.IsLeaving="{Binding IsLeaving}">
                         <!-- A tap on the header enters the session, or brings it back on screen -->
                         <Border Grid.Row="0" Classes="sessionHeader" Classes.shown="{Binding IsShown}"
+                                Classes.noVoice="{Binding IsVoiceUnavailable}"
                                 Tapped="OnHybridSessionTapped">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Panel Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center">
@@ -189,7 +213,8 @@
 
                         <!-- Who is in the session. Not a list box: a tap on a peer opens its menu -->
                         <Border Grid.Row="1"
-                                Classes="peersBranch">
+                                Classes="peersBranch"
+                                Classes.noVoice="{Binding IsVoiceUnavailable}">
                             <Border.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                                     <Binding Path="!!Peers.Count"/>
@@ -269,6 +294,10 @@
                                                 <Image Width="20" Height="20" Classes="afkDim"
                                                        Source="{StaticResource VideoCameraIcon}"
                                                        IsVisible="{Binding IsCameraOn}" anim:IconSwap.Animate="True"/>
+                                                <!-- A bot receives media of the session -->
+                                                <Image Width="20" Height="20"
+                                                       Source="{StaticResource RecordingIcon}"
+                                                       IsVisible="{Binding ShowsListeningMark}" anim:IconSwap.Animate="True"/>
 
                                                 <!-- The user stepped away from the keyboard: the mark stands for their microphone and sound -->
                                                 <Image Width="20" Height="20"

@@ -8,6 +8,7 @@ using Client.Core.Users;
 using Client.Avalonia.Controls.Media;
 using Client.Services;
 using ReactiveUI;
+using Shared.Enums.WebRTC;
 using Shared.Models.Media;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
@@ -24,15 +25,45 @@ public sealed class ScreenStreamVM : ReactiveObject
     public void UpdateTexts()
     {
         this.RaisePropertyChanged(nameof(SharingLabel));
+        this.RaisePropertyChanged(nameof(KindHint));
         this.RaisePropertyChanged(nameof(OwnLabel));
         this.RaisePropertyChanged(nameof(PlacementLabel));
     }
+    /// <summary>Whether the statistics over the picture of this stream are expanded.</summary>
+    public StreamPerfOverlay.PerfExpansion PerfExpansion { get; } = new();
+
     public bool IsCamera => SourceType == MediaSourceType.Camera;
     public bool HasSoundControls => !IsSelf && !IsCamera;
 
     /// <summary>What is shown, a screen or a camera, as the key of its icon.</summary>
     public string KindIconKey => IsCamera ? "VideoCameraIcon" : "ScreenShareIcon";
     public string SharingLabel => Client.Avalonia.Localization.Strings.Get(IsCamera ? "camera.sharing" : "hybrid.screen.sharing");
+
+    /// <summary>The codec the session sends screens or cameras with, as <see cref="SourceType"/> says.</summary>
+    public WebRTCVideoCodecs Codec
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            this.RaisePropertyChanged(nameof(KindHint));
+        }
+    }
+
+    /// <summary>What is shown and with which codec, told over the icon of its kind.</summary>
+    public string KindHint => $"{SharingLabel} · {CodecName}";
+
+    // As the transport takes it: what it does not offer is sent as H.264
+    private string CodecName => Codec switch
+    {
+        WebRTCVideoCodecs.VP8 => "VP8",
+        WebRTCVideoCodecs.AV1 => "AV1",
+        _ => "H.264"
+    };
+
     public string OwnLabel => Client.Avalonia.Localization.Strings.Get(IsCamera ? "camera.own" : "hybrid.screen.own");
 
     /// <summary>

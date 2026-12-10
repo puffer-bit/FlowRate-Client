@@ -138,8 +138,9 @@ public sealed class CreateSessionWindowVM : ReactiveObject, IDisposable
             var users = await _coordinatorSession.GetUsers(_editingGroup.MemberIds);
             if (_disposed) return;
             foreach (var id in _editingGroup.MemberIds)
-                SelectedMembers.Add(new ChatMemberChoiceVM(id, users.TryGetValue(id, out var user) ? user.DisplayName ?? user.Username : id.ToString())
-                    { Kind = user?.Kind ?? default });
+                SelectedMembers.Add(new ChatMemberChoiceVM(id, users.TryGetValue(id, out var user) ? user.DisplayName ?? user.Username
+                        : _coordinatorSession.IsUserDeleted(id) ? Strings.Get("chat.deletedUser") : id.ToString())
+                    { Kind = user?.Kind ?? default, IsDeleted = user == null && _coordinatorSession.IsUserDeleted(id) });
             SelectedOwner = SelectedMembers.FirstOrDefault(member => member.Id == _editingGroup.OwnerUserId);
             RefreshMemberSelection();
         }

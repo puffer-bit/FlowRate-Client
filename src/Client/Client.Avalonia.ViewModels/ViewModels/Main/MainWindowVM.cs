@@ -184,6 +184,13 @@ public partial class MainWindowVM : ReactiveObject
         }
     }
 
+    /// <summary>The server the startup connects to, shown in bold inside <see cref="StartupStage"/>.</summary>
+    public string? StartupServerName
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>What the startup screen says the application is busy with, until it is initialized.</summary>
     public string? StartupStage
     {
@@ -225,8 +232,16 @@ public partial class MainWindowVM : ReactiveObject
     private TaskCompletionSource<bool>? _developmentWarningAnswer;
     public void ContinueStartup() => _developmentWarningAnswer?.TrySetResult(true);
 
-    /// <summary>The version under the startup screen.</summary>
+    /// <summary>The version in the corner of the startup screen.</summary>
     public string Version { get; } = AppInformation.GetClientVersion();
+
+    /// <summary>The release of the system as it names itself, with the distribution on Linux.</summary>
+    public string SystemName { get; } = System.Runtime.InteropServices.RuntimeInformation.OSDescription;
+
+    public string SystemArchitecture { get; } =
+        System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+
+    public string? SystemIconKey => CurrentPlatform.IconKey;
 
     // The content is laid out from the start under the startup screen, not at its end
     public bool MenuVisibility => !IsContentFullScreen;
@@ -234,7 +249,12 @@ public partial class MainWindowVM : ReactiveObject
     public UserModel? User
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            // Our own speech is told apart from the others' by the user we are
+            _attenuation?.SetCurrentUser(value?.Id);
+        }
     }
 
     /// <summary>
@@ -305,6 +325,8 @@ public partial class MainWindowVM : ReactiveObject
     private readonly ILogger<MainWindowVM> _logger;
     // Where a shared theme is installed; absent in tests
     private readonly Client.Application.Settings.IAppearanceService? _appearance;
+    // Absent in tests
+    private readonly Client.Application.Attenuation.IAttenuationController? _attenuation;
 
     public MainWindowVM(
         IBehaviorService behaviorService,
@@ -332,8 +354,10 @@ public partial class MainWindowVM : ReactiveObject
         AutoIdleService? autoIdle = null,
         Client.Application.Tasks.ITaskTracker? taskTracker = null,
         Client.Application.Settings.IAppearanceService? appearance = null,
-        UpdaterVM? updater = null)
+        UpdaterVM? updater = null,
+        Client.Application.Attenuation.IAttenuationController? attenuation = null)
     {
+        _attenuation = attenuation;
         _appearance = appearance;
         _autoIdle = autoIdle;
         ChatReads = new ChatReadTracker(chatReads, loggerFactory.CreateLogger<ChatReadTracker>());
@@ -349,6 +373,8 @@ public partial class MainWindowVM : ReactiveObject
         _hybridServices = hybridServices;
         _lastSession = lastSession;
         Updater = updater;
+        // The updater asks with the dialogs of the main window
+        updater?.ShowMessageBox.RegisterHandler(async context => context.SetOutput(await ShowMessageBox.Handle(context.Input)));
         _createConnectWindow = createConnectWindow;
         _createSettings = createSettings;
         _logger = loggerFactory.CreateLogger<MainWindowVM>();
@@ -638,6 +664,10 @@ public partial class MainWindowVM : ReactiveObject
 
         // A link the application was opened with to connect somewhere takes the place of the saved server
         var startupLink = ListenForLinks();
+        // The server whose page the browser client came from fills the connect form, while none is saved yet
+        if (startupLink == null && IncomingLinks.TakeSiteServer() is { } siteServer
+            && !(await _accounting.GetAllSavedCoordinatorsAsync()).Any())
+            startupLink = siteServer;
 
         Task connecting = Task.CompletedTask;
         var skipped = CancellationToken.None;

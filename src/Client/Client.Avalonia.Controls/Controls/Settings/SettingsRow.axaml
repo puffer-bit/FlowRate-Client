@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:Client.Avalonia.Controls.Text"
         xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
         xmlns:settings="clr-namespace:Client.Avalonia.Controls.Settings">
     <Design.PreviewWith>
@@ -19,7 +20,7 @@
     </Design.PreviewWith>
 
     <Style Selector="settings|SettingsRow">
-        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="Padding" Value="{DynamicResource SettingsRowPadding}"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         <Setter Property="Template">
             <ControlTemplate>
@@ -39,15 +40,15 @@
                                        Source="{TemplateBinding Icon}"
                                        IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 <TextBlock Name="title" Grid.Column="1"
-                                           Text="{TemplateBinding Title}"
+                                           text:CodeText.Source="{TemplateBinding Title}"
                                            FontWeight="Medium"
                                            VerticalAlignment="Center"
                                            Foreground="{TemplateBinding Foreground}"
                                            TextWrapping="Wrap"/>
                             </Grid>
                             <TextBlock Name="description"
-                                       Text="{TemplateBinding Description}"
-                                       FontSize="12"
+                                       text:CodeText.Source="{TemplateBinding Description}"
+                                       FontSize="{DynamicResource CaptionFontSize}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextWrapping="Wrap"
                                        IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>

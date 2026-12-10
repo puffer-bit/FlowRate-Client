@@ -31,7 +31,7 @@
             <TextBlock Grid.Column="1"
                        Margin="0,11"
                        VerticalAlignment="Center"
-                       FontSize="13"
+                       FontSize="{StaticResource SmallFontSize}"
                        TextWrapping="Wrap"
                        MaxLines="4"
                        TextTrimming="CharacterEllipsis"

@@ -216,7 +216,8 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         ILanguageService languageService,
         ICollapsedSectionsRepository collapsedSectionsRepository,
         IReleaseNotesSource releaseNotes,
-        Client.Application.Sync.IAccountBackupService? backups = null)
+        Client.Application.Sync.IAccountBackupService? backups = null,
+        Client.Application.Attenuation.IAttenuationService? attenuation = null)
     {
         _collapsedSectionsRepository = collapsedSectionsRepository;
         CloseWindow = new Interaction<RxVoid, RxVoid>();
@@ -228,7 +229,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         SettingList.Add(new AccountingControlVM(accountingService, databaseSecurity, backups));
         var behavior = new BehaviorControlVM(behaviorService, accountingService);
         SettingList.Add(behavior);
-        SettingList.Add(new AudioControlVM(audioService, microphoneTester, soundService, soundPackCatalog));
+        SettingList.Add(new AudioControlVM(audioService, microphoneTester, soundService, soundPackCatalog, attenuation));
         SettingList.Add(new VideoControlVM(videoService, mediaCapabilities));
         SettingList.Add(new AppearanceControlVM(appearanceService, themeService));
         SettingList.Add(new StorageControlVM(storageService, debugAndLogService));
@@ -275,10 +276,13 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
 
     // The tab to open once the settings are loaded, as a link asks for
     private SettingTabType? _tabToShow;
+    // And the section of it to slide to, once the view is there to do it
+    private string? _sectionToShow;
 
     /// <summary>Opens a tab, as a link into the settings asks; once loaded if they are not yet.</summary>
-    public void ShowTab(SettingTabType type)
+    public void ShowTab(SettingTabType type, string? sectionKey = null)
     {
+        _sectionToShow = sectionKey;
         // Taken by the loading when it has not picked the first tab yet. It may have already: the
         // collapsed sections it reads before can be there at once, while the window is being created
         _tabToShow = type;
@@ -287,6 +291,20 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
 
         if (SettingList.FirstOrDefault(tab => tab.Type == type && tab.IsEnabled) is { } setting)
             SelectedSetting = setting;
+    }
+
+    /// <summary>
+    /// Picks the sub-item of the section a link named, which slides the page to it. The view calls it once
+    /// the settings are loaded and shown: before that there is nothing to scroll.
+    /// </summary>
+    public void ShowLinkedSection()
+    {
+        var item = NavigationItems.FirstOrDefault(line => line.Setting == SelectedSetting
+                                                          && line.Anchor?.SectionKey == _sectionToShow
+                                                          && line.IsSubItem);
+        _sectionToShow = null;
+        if (item != null)
+            SelectedNavigationItem = item;
     }
 
     // The window opens as soon as the tab it shows first has loaded; a slow tab, as the audio one
@@ -303,7 +321,13 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
 
         SelectedSetting = SettingList.FirstOrDefault(c => c.IsEnabled && (_tabToShow == null || c.Type == _tabToShow))
                           ?? SettingList.FirstOrDefault(c => c.IsEnabled);
-        await _displaying;
+        // Another tab may be picked meanwhile, as by a link: the window waits for the one it ends up with
+        Task shown;
+        do
+        {
+            shown = _displaying;
+            await shown;
+        } while (shown != _displaying);
 
         IsLoaded = true;
     }

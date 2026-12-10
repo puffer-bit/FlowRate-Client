@@ -11,6 +11,16 @@
              x:Class="Client.Views.Settings.Pages.StorageControl"
              x:DataType="pagesVm:StorageControlVM">
     <ui:SettingsPage>
+        <!-- The browser version: all the data of the page, out of the room the browser gives the site -->
+        <controls:SettingsHeader services:SettingText.Section="storage.browser" IsVisible="{Binding HasQuota}"/>
+        <ui:SettingsCard IsVisible="{Binding HasQuota}">
+            <ui:SettingsRow services:SettingText.Key="storage.browserSpace">
+                <TextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" MaxWidth="260"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           Text="{Binding QuotaUsageText}"/>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+
         <controls:SettingsHeader services:SettingText.Section="storage.messages"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="storage.keepMessages">
@@ -25,7 +35,7 @@
             <ui:SettingsRow services:SettingText.Key="storage.clearMessages"
                             IsExpanded="{Binding IsChatCacheEnabled}">
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock VerticalAlignment="Center" FontSize="12"
+                    <TextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                Text="{Binding ChatCacheUsageText}"/>
                     <Button MinWidth="90" HorizontalContentAlignment="Center"
@@ -42,7 +52,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="storage.clearMedia">
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock VerticalAlignment="Center" FontSize="12"
+                    <TextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                Text="{Binding MediaCacheUsageText}"/>
                     <Button MinWidth="90" HorizontalContentAlignment="Center"
@@ -55,7 +65,7 @@
         <ui:SettingsCard IsVisible="{Binding HasLogFiles}">
             <ui:SettingsRow services:SettingText.Key="storage.files" IsVisible="{Binding HasLogFiles}">
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock VerticalAlignment="Center" FontSize="12"
+                    <TextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                Text="{Binding LogFilesText}"/>
                     <Button MinWidth="90" HorizontalContentAlignment="Center"
