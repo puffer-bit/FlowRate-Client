@@ -173,6 +173,7 @@ public partial class ActiveHybridSessionVM
             ToggleExpanded)
         {
             SourceType = MediaSourceType.Camera,
+            Codec = Model.Media.CameraCodec,
             AvatarUrl = ResolveAvatarUrl(userId),
             PictureShownChanged = OnPictureShownChanged,
             CanPopOut = Client.Core.ApplicationRuntime.SupportsStreamWindows,

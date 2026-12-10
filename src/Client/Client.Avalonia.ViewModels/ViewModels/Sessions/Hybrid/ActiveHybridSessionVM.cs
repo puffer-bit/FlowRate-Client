@@ -586,7 +586,12 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             // The connection restarts our tracks for the new settings; the others restart theirs the same way, and
             // the screens that were watched are watched again when they come back
             if (isMediaChanged)
+            {
+                foreach (var stream in ScreenStreams)
+                    stream.Codec = stream.IsCamera ? model.Media.CameraCodec : model.Media.ScreenCodec;
+
                 RememberRestartingScreens();
+            }
         });
     }
 

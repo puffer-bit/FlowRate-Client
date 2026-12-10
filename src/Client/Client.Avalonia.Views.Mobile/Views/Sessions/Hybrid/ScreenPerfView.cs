@@ -92,6 +92,7 @@ public sealed class ScreenPerfView : Panel
         }
 
         _attached = stream;
+        _overlay.Expansion = stream?.PerfExpansion ?? new StreamPerfOverlay.PerfExpansion();
         _overlay.Reset();
 
         if (stream == null)

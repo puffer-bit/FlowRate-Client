@@ -83,7 +83,7 @@
                                                       IsVisible="{Binding CanEditSession, TargetNullValue=False}"
                                                       Command="{Binding EditSessionCommand}"
                                                       CommandParameter="{Binding Model}"/>
-                                <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text sessionPermissions.title}"
+                                <menus:MenuItemButton Icon="{StaticResource GreenShieldIcon}" Content="{l:Text sessionPermissions.title}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       IsVisible="{Binding CanEditPermissions, TargetNullValue=False}"
                                                       Command="{Binding EditPermissionsCommand}"

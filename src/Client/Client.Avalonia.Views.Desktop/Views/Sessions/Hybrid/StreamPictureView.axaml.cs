@@ -3,6 +3,7 @@ using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using Client.Avalonia.Controls.Media;
 using Client.Avalonia.Styles.Animation;
 using Client.Core.Media;
 using Client.ViewModels.Sessions.Hybrid;
@@ -150,6 +151,7 @@ public partial class StreamPictureView : UserControl
         Interlocked.Exchange(ref _frameSize, 0);
         Picture.Clear();
         Picture.SetDecoding(null);
+        Perf.Expansion = stream?.PerfExpansion ?? new StreamPerfOverlay.PerfExpansion();
         Perf.Reset();
 
         if (stream == null)

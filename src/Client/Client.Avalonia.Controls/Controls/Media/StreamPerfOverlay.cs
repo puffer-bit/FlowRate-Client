@@ -1,9 +1,12 @@
 using System.Globalization;
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Client.Avalonia.Controls.Menus;
 using Client.Avalonia.Localization;
 using Client.Avalonia.Styles.Animation;
 using Client.Core.Media;
@@ -17,9 +20,8 @@ namespace Client.Avalonia.Controls.Media;
 /// the process, with graphs of the last half minute. Only what this device measured is shown.
 /// </summary>
 /// <remarks>
-/// Whether the statistics are expanded is one choice for every screen, which starts as the setting
-/// says. Drawn by the control itself: a few dozen text blocks laid out anew every reading would cost
-/// more than the picture under them.
+/// Whether the statistics are expanded is kept by each screen, see <see cref="PerfExpansion"/>. A right click,
+/// or holding a finger, opens a menu that copies them or collapses them.
 /// </remarks>
 public sealed class StreamPerfOverlay : Control
 {
@@ -46,10 +48,29 @@ public sealed class StreamPerfOverlay : Control
     private const int QueueBad = 10;
     private const double LateWarning = 60;
 
+    /// <summary>
+    /// Whether the statistics of one screen are expanded: as last clicked on them, as the setting says until
+    /// then. A screen keeps its own, so that it outlives the views that draw it.
+    /// </summary>
+    public sealed class PerfExpansion
+    {
+        private bool _clicked;
+        private int? _clickedVersion;
+
+        public bool IsExpanded => _clickedVersion == _settingVersion ? _clicked : _isExpandedSetting;
+
+        public void Toggle()
+        {
+            _clicked = !IsExpanded;
+            _clickedVersion = _settingVersion;
+        }
+    }
+
     public static readonly StyledProperty<bool> IsExpandedTileProperty =
         AvaloniaProperty.Register<StreamPerfOverlay, bool>(nameof(IsExpandedTile));
 
-    private static bool _isExpanded = DebugSettings.Current.IsMediaPerfExpanded;
+    // Counts the changes of the setting: a click holds only until the next one
+    private static int _settingVersion;
     private static bool _isExpandedSetting = DebugSettings.Current.IsMediaPerfExpanded;
     private static event Action? ExpandedChanged;
 
@@ -66,6 +87,8 @@ public sealed class StreamPerfOverlay : Control
     private volatile Reading? _reading;
     private Reading? _historyReading;
     private Size _size;
+    // A hold of a finger asks for the menu: lifting it afterwards is not a tap
+    private bool _menuRequested;
 
     static StreamPerfOverlay()
     {
@@ -79,7 +102,7 @@ public sealed class StreamPerfOverlay : Control
                 return;
 
             _isExpandedSetting = DebugSettings.Current.IsMediaPerfExpanded;
-            _isExpanded = _isExpandedSetting;
+            _settingVersion++;
             Dispatcher.UIThread.Post(() => ExpandedChanged?.Invoke());
         };
     }
@@ -90,7 +113,13 @@ public sealed class StreamPerfOverlay : Control
         _timer.Tick += (_, _) => Refresh();
         Cursor = new Cursor(StandardCursorType.Hand);
         IsVisible = false;
+        AddHandler(ContextRequestedEvent, OnContextRequested);
+        // A tap on the statistics is theirs, not one on the picture under them
+        AddHandler(TappedEvent, (_, e) => e.Handled = true);
     }
+
+    /// <summary>Whether the statistics of the screen drawn now are expanded; set before <see cref="Reset"/>.</summary>
+    public PerfExpansion Expansion { get; set; } = new();
 
     /// <summary>The screen fills the view, for <see cref="MediaPerfOverlayMode.ExpandedOnly"/>.</summary>
     public bool IsExpandedTile
@@ -161,12 +190,13 @@ public sealed class StreamPerfOverlay : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        _menuRequested = false;
 
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && e.Pointer.Type == PointerType.Mouse)
+        // A finger toggles as it is lifted, as it may be holding for the menu or starting to scroll
+        if (e.Pointer.Type != PointerType.Mouse || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        _isExpanded = !_isExpanded;
-        ExpandedChanged?.Invoke();
+        ToggleExpanded();
         e.Handled = true;
     }
 
@@ -174,7 +204,76 @@ public sealed class StreamPerfOverlay : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
+
+        if (e.Pointer.Type != PointerType.Mouse && !_menuRequested &&
+            new Rect(Bounds.Size).Contains(e.GetPosition(this)))
+            ToggleExpanded();
+
         e.Handled = true;
+    }
+
+    private void ToggleExpanded()
+    {
+        Expansion.Toggle();
+        ExpandedChanged?.Invoke();
+    }
+
+    private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        _menuRequested = true;
+
+        var copy = new MenuItemButton
+        {
+            Content = Strings.Get("hybrid.screen.perf.copy"),
+            Icon = this.FindResource("CopyIcon") as IImage
+        };
+        var toggle = new MenuItemButton
+        {
+            Content = Strings.Get(Expansion.IsExpanded ? "hybrid.screen.perf.collapse" : "hybrid.screen.perf.expand"),
+            Icon = this.FindResource(Expansion.IsExpanded ? "CollapseIcon" : "ExpandIcon") as IImage
+        };
+        var menu = new Flyout
+        {
+            Content = new StackPanel { Spacing = 2, Children = { copy, new Separator(), toggle } }
+        };
+        copy.Click += async (_, _) =>
+        {
+            // Read before the menu closes, so that it is what was on screen at the click
+            var text = Snapshot();
+            menu.Hide();
+
+            if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+                await clipboard.SetTextAsync(text);
+        };
+        toggle.Click += (_, _) =>
+        {
+            menu.Hide();
+            ToggleExpanded();
+        };
+        menu.ShowAt(this, true);
+        e.Handled = true;
+    }
+
+    /// <summary>The statistics as they are now, as text: all of them, even while collapsed; no graphs.</summary>
+    private string Snapshot()
+    {
+        Build(_reading, ReadFrames?.Invoke(), DebugSettings.Current, true);
+
+        var text = new StringBuilder();
+
+        foreach (var line in _lines.Where(line => line.Kind != LineKind.Graph))
+        {
+            // The graphs are left out, and so is their title
+            if (line.Kind == LineKind.Header && line.Label == Strings.Get("hybrid.screen.perf.graphs"))
+                continue;
+
+            if (line.Kind == LineKind.Header)
+                text.AppendLine();
+
+            text.AppendLine(line.Value == null ? line.Label : $"{line.Label}: {line.Value}");
+        }
+
+        return text.ToString().TrimEnd();
     }
 
     private void Refresh()
@@ -198,7 +297,7 @@ public sealed class StreamPerfOverlay : Control
             AddHistory(reading, frames);
         }
 
-        Build(reading, frames, settings);
+        Build(reading, frames, settings, Expansion.IsExpanded);
         Format();
         InvalidateMeasure();
         InvalidateVisual();
@@ -216,16 +315,16 @@ public sealed class StreamPerfOverlay : Control
 
     // ---- What is shown ----
 
-    private void Build(Reading? reading, FrameStats? frames, DebugSettings settings)
+    private void Build(Reading? reading, FrameStats? frames, DebugSettings settings, bool isExpanded)
     {
         _lines.Clear();
 
         var stream = reading?.Stream;
         var network = reading?.Network;
 
-        _lines.Add(Line.Summary((_isExpanded ? "▾ " : "▸ ") + Summary(stream, network, frames), SummaryLevel(reading, frames)));
+        _lines.Add(Line.Summary((isExpanded ? "▾ " : "▸ ") + Summary(stream, network, frames), SummaryLevel(reading, frames)));
 
-        if (!_isExpanded)
+        if (!isExpanded)
             return;
 
         if (reading == null)
