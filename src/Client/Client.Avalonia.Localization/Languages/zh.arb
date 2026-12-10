@@ -992,6 +992,8 @@
   "sessions.category.none": "无分类",
   "sessions.category.newName": "新分类",
   "sessions.category.namePlaceholder": "分类名称",
+  "sessions.category.color": "区域颜色",
+  "sessions.category.color.none": "无颜色",
   "sessions.category.rename": "重命名",
   "sessions.category.createSession": "在此创建会话",
   "sessions.category.delete": "删除分类",

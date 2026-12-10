@@ -975,6 +975,8 @@
   "sessions.category.none": "Без категории",
   "sessions.category.newName": "Новая категория",
   "sessions.category.namePlaceholder": "Название категории",
+  "sessions.category.color": "Цвет зоны",
+  "sessions.category.color.none": "Без цвета",
   "sessions.category.rename": "Переименовать",
   "sessions.category.createSession": "Создать сессию здесь",
   "sessions.category.delete": "Удалить категорию",

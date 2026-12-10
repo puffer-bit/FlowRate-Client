@@ -9,11 +9,13 @@ namespace Client.ViewModels.Sessions.List;
 
 /// <summary>
 /// What the user chose for the list of a coordinator and is kept between runs: the muted chats and
-/// the collapsed categories. A failed read gives nothing, a failed write is only logged.
+/// the collapsed categories and their colors. A failed read gives nothing, a failed write is only logged.
 /// </summary>
 public sealed partial class SessionListPreferences(IMutedChatsRepository mutedChats,
     ICollapsedSectionsRepository collapsedSections, ILogger<SessionListPreferences> logger)
 {
+    // Kept in the same set of keys as the collapsed sections, one key per colored category
+    private const string CategoryColorKeyPrefix = "sessionCategoryColor:";
     private const string CollapsedCategoryKeyPrefix = "sessionCategory:";
     private readonly ILogger _logger = logger;
 
@@ -73,6 +75,50 @@ public sealed partial class SessionListPreferences(IMutedChatsRepository mutedCh
         }
     }
 
+    public async Task<IReadOnlyDictionary<int, CategoryColor>> LoadCategoryColorsAsync(string coordinatorInstanceId)
+    {
+        var prefix = $"{CategoryColorKeyPrefix}{coordinatorInstanceId}:";
+        var colors = new Dictionary<int, CategoryColor>();
+        try
+        {
+            foreach (var key in await collapsedSections.GetAsync())
+            {
+                if (!key.StartsWith(prefix, StringComparison.Ordinal))
+                    continue;
+
+                var parts = key[prefix.Length..].Split(':');
+                if (parts.Length == 2 && int.TryParse(parts[0], out var id) && CategoryColor.Find(parts[1]) is { } color)
+                    colors[id] = color;
+            }
+        }
+        catch (Exception exception)
+        {
+            LogCategoryColorsLoadFailed(exception);
+        }
+
+        return colors;
+    }
+
+    public async Task SaveCategoryColorAsync(string coordinatorInstanceId, int categoryId, CategoryColor? color)
+    {
+        var prefix = $"{CategoryColorKeyPrefix}{coordinatorInstanceId}:{categoryId}:";
+        try
+        {
+            foreach (var key in await collapsedSections.GetAsync())
+            {
+                if (key.StartsWith(prefix, StringComparison.Ordinal))
+                    await collapsedSections.SetAsync(key, false);
+            }
+
+            if (color != null)
+                await collapsedSections.SetAsync(prefix + color.Key, true);
+        }
+        catch (Exception exception)
+        {
+            LogCategoryColorSaveFailed(exception, categoryId);
+        }
+    }
+
     public async Task<bool> LoadPrivateModeAsync(string coordinatorInstanceId)
     {
         try { return (await collapsedSections.GetAsync()).Contains($"privateChats:{coordinatorInstanceId}"); }
@@ -93,6 +139,12 @@ public sealed partial class SessionListPreferences(IMutedChatsRepository mutedCh
 
     [LoggerMessage(LogLevel.Error, "Failed to save whether chat {ChatId} is muted")]
     private partial void LogChatMuteSaveFailed(Exception exception, int chatId);
+
+    [LoggerMessage(LogLevel.Error, "Failed to load the colors of the session categories")]
+    private partial void LogCategoryColorsLoadFailed(Exception exception);
+
+    [LoggerMessage(LogLevel.Error, "Failed to save the color of session category {CategoryId}")]
+    private partial void LogCategoryColorSaveFailed(Exception exception, int categoryId);
 
     [LoggerMessage(LogLevel.Error, "Failed to load the collapsed session categories")]
     private partial void LogCollapsedCategoriesLoadFailed(Exception exception);

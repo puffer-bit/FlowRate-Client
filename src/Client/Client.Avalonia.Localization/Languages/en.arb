@@ -1396,6 +1396,8 @@
   "sessions.category.none": "No category",
   "sessions.category.newName": "New category",
   "sessions.category.namePlaceholder": "Category name",
+  "sessions.category.color": "Zone color",
+  "sessions.category.color.none": "No color",
   "sessions.category.rename": "Rename",
   "sessions.category.createSession": "Create session here",
   "sessions.category.delete": "Delete category",

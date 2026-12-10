@@ -162,6 +162,12 @@ public class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    public CategoryZone Zone
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = CategoryZone.None;
+
     public bool IsFolded
     {
         get;

@@ -992,6 +992,8 @@
   "sessions.category.none": "Sin categoría",
   "sessions.category.newName": "Nueva categoría",
   "sessions.category.namePlaceholder": "Nombre de la categoría",
+  "sessions.category.color": "Color de la zona",
+  "sessions.category.color.none": "Sin color",
   "sessions.category.rename": "Cambiar nombre",
   "sessions.category.createSession": "Crear sesión aquí",
   "sessions.category.delete": "Eliminar categoría",

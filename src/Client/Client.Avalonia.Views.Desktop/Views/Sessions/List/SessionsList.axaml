@@ -27,6 +27,11 @@
         <!-- The rows of a collapsed category stay in the list, hidden, and drop in again on expanding -->
         <Style Selector="ListBox.sessionsList > ListBoxItem" x:DataType="listVm:ISessionListRow">
             <Setter Property="IsVisible" Value="{Binding !IsFolded}"/>
+            <!-- The colored zone of a category -->
+            <Setter Property="Background" Value="{Binding Zone.Background}"/>
+            <Setter Property="CornerRadius" Value="{Binding Zone.Corners}"/>
+            <Setter Property="Margin" Value="{Binding Zone.Margin}"/>
+            <Setter Property="Padding" Value="{Binding Zone.Padding}"/>
         </Style>
     </UserControl.Styles>
 

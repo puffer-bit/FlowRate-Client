@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -30,6 +31,41 @@
                                                   menus:FlyoutMenu.CloseOnClick="True"
                                                   IsVisible="{Binding CanManage}"
                                                   Command="{Binding BeginRenameCommand}"/>
+                            <menus:MenuItemButton Icon="{StaticResource PaintRollerIcon}" Content="{l:Text sessions.category.color}">
+                                <menus:MenuItemButton.Flyout>
+                                    <Flyout Placement="RightEdgeAlignedTop" FlyoutPresenterClasses="reaction-picker">
+                                        <StackPanel Width="208" Spacing="6" anim:Presence.Appear="Grow">
+                                            <ItemsControl ItemsSource="{Binding ColorChoices}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="listVm:CategoryColorChoiceVM">
+                                                        <Button Classes="ghost" Width="48" Height="44" Padding="0"
+                                                                HorizontalAlignment="Center"
+                                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                                CornerRadius="{DynamicResource SurfaceCornerRadius}"
+                                                                menus:FlyoutMenu.CloseOnClick="True"
+                                                                Command="{Binding SelectCommand}">
+                                                            <!-- The ring marks the color the category has -->
+                                                            <Panel Width="30" Height="30">
+                                                                <Ellipse Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="2"
+                                                                         IsVisible="{Binding IsSelected}"/>
+                                                                <Ellipse Width="22" Height="22" Fill="{Binding Color.Brush}"/>
+                                                            </Panel>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Separator IsVisible="{Binding HasColor}"/>
+                                            <menus:MenuItemButton Icon="{StaticResource CrossIcon}" Content="{l:Text sessions.category.color.none}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                                  IsVisible="{Binding HasColor}"
+                                                                  Command="{Binding ResetColorCommand}"/>
+                                        </StackPanel>
+                                    </Flyout>
+                                </menus:MenuItemButton.Flyout>
+                            </menus:MenuItemButton>
                             <Separator IsVisible="{Binding CanManage}"/>
                             <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text sessions.category.delete}"
                                                   menus:FlyoutMenu.CloseOnClick="True"

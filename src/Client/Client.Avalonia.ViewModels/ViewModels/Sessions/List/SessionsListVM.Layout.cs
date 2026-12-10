@@ -45,6 +45,8 @@ public partial class SessionsListVM
     private readonly Dictionary<int, SessionCategoryVM> _categories = new();
     private readonly HashSet<int> _collapsedCategoryIds = new();
 
+    private readonly Dictionary<int, CategoryColor> _categoryColors = new();
+
     // A category created here: once it shows up, its name is opened for typing
     private int? _categoryToRename;
 
@@ -58,6 +60,7 @@ public partial class SessionsListVM
         PrivateChats = [];
         _categories.Clear();
         _collapsedCategoryIds.Clear();
+        _categoryColors.Clear();
         _serverLayout = SessionLayout.Empty;
         _shownLayout = SessionLayout.Empty;
         while (MoveTargets.Count > 1)
@@ -65,8 +68,11 @@ public partial class SessionsListVM
         RefreshSwitchUnread();
     }
 
-    private void SetLayout(SessionLayout layout, IEnumerable<int> collapsedCategoryIds)
+    private void SetLayout(SessionLayout layout, IEnumerable<int> collapsedCategoryIds,
+        IReadOnlyDictionary<int, CategoryColor> categoryColors)
     {
+        foreach (var (id, color) in categoryColors)
+            _categoryColors[id] = color;
         _collapsedCategoryIds.UnionWith(collapsedCategoryIds);
         _serverLayout = layout;
         _shownLayout = layout;
@@ -224,8 +230,10 @@ public partial class SessionsListVM
 
             _categories[category.Id] = new SessionCategoryVM(category.Id, category.Name,
                 ToggleCategoryCollapse, RenameCategory, DeleteCategory,
-                header => _createSessionCommand.Execute(header.Id).Subscribe())
+                header => _createSessionCommand.Execute(header.Id).Subscribe(),
+                SetCategoryColor)
             {
+                Color = _categoryColors.GetValueOrDefault(category.Id),
                 IsCollapsed = _collapsedCategoryIds.Contains(category.Id),
                 CanManage = Access.CanManageSessions,
                 CanCreateSessions = Access.CanCreateSessions
@@ -277,6 +285,55 @@ public partial class SessionsListVM
                                && !session.IsShown
                                && !session.IsEntered;
         }
+
+        UpdateZones();
+    }
+
+    // A zone runs from the header of a category to the last of its rows in sight
+    private void UpdateZones()
+    {
+        var zoned = new HashSet<ISessionListRow>();
+        foreach (var category in _shownLayout.Categories)
+        {
+            if (!_categories.TryGetValue(category.Id, out var header) || !Rows.Contains(header))
+                continue;
+
+            var rows = new List<ISessionListRow> { header };
+            for (var i = Rows.IndexOf(header) + 1; i > 0 && i < Rows.Count; i++)
+            {
+                if (Rows[i] is not ISessionVM session || _shownLayout.CategoryOf(session.Model.Id) != category.Id)
+                    break;
+
+                if (!session.IsFolded && session is not (HybridSessionVM { CanView: false } or ChatSessionVM { CanView: false }))
+                    rows.Add(session);
+            }
+
+            for (var i = 0; i < rows.Count; i++)
+            {
+                rows[i].Zone = CategoryZone.Of(header.Color, i == 0, i == rows.Count - 1);
+                zoned.Add(rows[i]);
+            }
+        }
+
+        foreach (var row in Rows)
+        {
+            if (!zoned.Contains(row))
+                row.Zone = CategoryZone.None;
+        }
+    }
+
+    private void SetCategoryColor(SessionCategoryVM category, CategoryColor? color)
+    {
+        category.Color = color;
+        if (color == null)
+            _categoryColors.Remove(category.Id);
+        else
+            _categoryColors[category.Id] = color;
+
+        UpdateZones();
+
+        if (CoordinatorInstanceId is { } coordinatorInstanceId)
+            _ = _preferences.SaveCategoryColorAsync(coordinatorInstanceId, category.Id, color);
     }
 
     private void RefreshCategoryCounts()
@@ -493,7 +550,9 @@ public partial class SessionsListVM
         var result = await coordinatorSession.DeleteSessionCategory(category.Id);
         if (result.IsSuccess)
         {
-            _ = _preferences.SaveCategoryCollapseAsync(coordinatorSession.GetCurrentUser().CoordinatorInstanceId, category.Id, false);
+            var coordinatorInstanceId = coordinatorSession.GetCurrentUser().CoordinatorInstanceId;
+            _ = _preferences.SaveCategoryCollapseAsync(coordinatorInstanceId, category.Id, false);
+            _ = _preferences.SaveCategoryColorAsync(coordinatorInstanceId, category.Id, null);
             return;
         }
 

@@ -23,16 +23,23 @@
         <Setter Property="anim:Presence.Appear" Value="Drop"/>
     </Style>
 
-    <!-- The container itself stays transparent so peers are not covered by the session selection -->
+    <!-- The container takes no highlight of its own, so peers are not covered by the session selection;
+         it shows only the color of the category zone -->
     <Style Selector="ListBox.sessionsList > ListBoxItem /template/ ContentPresenter">
-        <Setter Property="Background" Value="Transparent"/>
+        <!-- The color of a category zone fades in and out -->
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Short}"/>
+            </Transitions>
+        </Setter>
+        <Setter Property="Background" Value="{Binding $parent[ListBoxItem].Background}"/>
     </Style>
     <Style Selector="ListBox.sessionsList > ListBoxItem:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Background" Value="{Binding $parent[ListBoxItem].Background}"/>
     </Style>
     <!-- Keeps the regular text color: only the session header is filled, not the peers below it -->
     <Style Selector="ListBox.sessionsList > ListBoxItem:selected /template/ ContentPresenter">
-        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Background" Value="{Binding $parent[ListBoxItem].Background}"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
     </Style>
 

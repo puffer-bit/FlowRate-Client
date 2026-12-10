@@ -992,6 +992,8 @@
   "sessions.category.none": "カテゴリなし",
   "sessions.category.newName": "新しいカテゴリ",
   "sessions.category.namePlaceholder": "カテゴリ名",
+  "sessions.category.color": "ゾーンの色",
+  "sessions.category.color.none": "色なし",
   "sessions.category.rename": "名前を変更",
   "sessions.category.createSession": "ここにセッションを作成",
   "sessions.category.delete": "カテゴリを削除",
