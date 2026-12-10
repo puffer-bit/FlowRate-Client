@@ -140,6 +140,8 @@ public sealed class ScreenAwakeTests
         public Task<AutoConnectChoice> GetAutoConnectChoiceAsync() => Task.FromResult(AutoConnectChoice.Last);
         public Task SetAutoConnectChoiceAsync(AutoConnectChoice choice) => Task.CompletedTask;
         public Task RecordConnectionAsync(string coordinatorId, int userId) => Task.CompletedTask;
+        public Task<string?> GetSkippedUpdateVersionAsync() => Task.FromResult<string?>(null);
+        public Task SetSkippedUpdateVersionAsync(string? version) => Task.CompletedTask;
     }
 
     private sealed class Playback : IPeerPlaybackService
