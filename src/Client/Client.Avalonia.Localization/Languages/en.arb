@@ -2226,6 +2226,7 @@
   "sessionPermissions.roleGone": "A role was deleted meanwhile. Open the dialog again.",
   "sessionPermissions.notAllowed": "You cannot change this role or grant a permission you do not have.",
   "chat.input.noPermission": "You cannot write in this chat",
+  "chat.input.peerDeleted": "This user was deleted",
   "chat.attach.noPermission": "You cannot attach files in this chat",
 
   "loginPrompt.title": "Log in",

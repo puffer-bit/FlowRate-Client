@@ -21,7 +21,8 @@
                     <avatars:UserAvatar Width="44" Height="44"
                                         UserName="{Binding DisplayName}" AvatarUrl="{Binding AvatarUrl}"
                                         Status="{Binding PeerStatus}"
-                                        IsMobile="{Binding PeerIsMobile}" IsVisible="{Binding IsPrivate}"/>
+                                        IsMobile="{Binding PeerIsMobile}" IsVisible="{Binding IsPrivate}"
+                                        IsDeleted="{Binding IsPeerDeleted}"/>
                 </Panel>
 
                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">

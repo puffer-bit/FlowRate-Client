@@ -1703,6 +1703,7 @@
   "sessionPermissions.roleGone": "Роль тем временем удалили. Откройте окно заново.",
   "sessionPermissions.notAllowed": "Нельзя менять эту роль или давать право, которого нет у вас.",
   "chat.input.noPermission": "Вы не можете писать в этот чат",
+  "chat.input.peerDeleted": "Этот пользователь удалён",
   "chat.attach.noPermission": "Вы не можете прикреплять файлы в этом чате",
 
   "loginPrompt.title": "Вход",

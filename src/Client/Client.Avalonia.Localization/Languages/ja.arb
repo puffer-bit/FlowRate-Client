@@ -1500,6 +1500,7 @@
   "sessionPermissions.roleGone": "その間にロールが削除されました。ダイアログを開き直してください。",
   "sessionPermissions.notAllowed": "このロールは変更できないか、持っていない権限は付与できません。",
   "chat.input.noPermission": "このチャットには書き込めません",
+  "chat.input.peerDeleted": "このユーザーは削除されました",
   "chat.attach.noPermission": "このチャットではファイルを添付できません",
 
   "loginPrompt.title": "ログイン",

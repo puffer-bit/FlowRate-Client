@@ -388,7 +388,8 @@ public partial class SessionsListVM : ReactiveObject
                 () => session.HybridSessionPeerAfkChanged -= UpdatePeerAfk)
             .Add(() => session.HybridSessionUpdated += OnHybridSessionUpdated,
                 () => session.HybridSessionUpdated -= OnHybridSessionUpdated)
-            .Add(() => session.UserUpdated += OnUserUpdated, () => session.UserUpdated -= OnUserUpdated);
+            .Add(() => session.UserUpdated += OnUserUpdated, () => session.UserUpdated -= OnUserUpdated)
+            .Add(() => session.UserDeleted += OnUserDeleted, () => session.UserDeleted -= OnUserDeleted);
 
         // The server tells of the running calls right after the login, before the list and the
         // subscription above: they are taken from what the coordinator heard, with their peers

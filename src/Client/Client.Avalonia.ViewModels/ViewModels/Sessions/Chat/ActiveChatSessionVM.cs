@@ -317,6 +317,8 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
                 () => coordinatorSession.PermissionsChanged -= OnPermissionsChanged)
             .Add(() => coordinatorSession.UserUpdated += OnUserUpdated,
                 () => coordinatorSession.UserUpdated -= OnUserUpdated)
+            .Add(() => coordinatorSession.UserDeleted += OnUserDeleted,
+                () => coordinatorSession.UserDeleted -= OnUserDeleted)
             .Add(() => coordinatorSession.ChatSessionReconfigured += OnChatSessionReconfigured,
                 () => coordinatorSession.ChatSessionReconfigured -= OnChatSessionReconfigured)
             .Add(() => readTracker.StateChanged += OnReadStateChanged, () => readTracker.StateChanged -= OnReadStateChanged);
@@ -795,6 +797,22 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
         }
     });
 
+    // Raised on the transport thread
+    private void OnUserDeleted(int userId) => Dispatcher.UIThread.Post(() =>
+    {
+        if (!_isDisposed && _model.Kind == ChatKind.Direct && userId != _currentUserId && _model.MemberIds.Contains(userId))
+            ApplyDeletedPeer();
+    });
+
+    // The other member of a direct chat is gone: the chat stays to be read, but takes no messages or calls
+    private void ApplyDeletedPeer()
+    {
+        Name = Strings.Get("chat.deletedUser");
+        StatusBar.ApplyDeletedPeer();
+        Composer.IsPeerDeleted = true;
+        ApplyAccess(_coordinatorSession.Permissions);
+    }
+
     private async Task UpdateChatNameAsync(ChatSessionModel model)
     {
         if (model.Kind == ChatKind.Direct)
@@ -808,6 +826,12 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
                         Name = other.DisplayName ?? other.Username;
                         StatusBar.ApplyPeer(other);
                     }
+                });
+            else if (_coordinatorSession.IsUserDeleted(otherId))
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!_isDisposed && ReferenceEquals(_model, model))
+                        ApplyDeletedPeer();
                 });
         }
         else Name = model.Name;
@@ -833,7 +857,7 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
     private void ApplyAccess(CoordinatorPermissions permissions)
     {
         var granted = permissions.InSession(_model);
-        Composer.CanWrite = granted.HasFlag(Permission.SendMessages);
+        Composer.CanWrite = granted.HasFlag(Permission.SendMessages) && !Composer.IsPeerDeleted;
         foreach (var message in _messageVms.Values.Concat(PinnedMessages.Select(row => row.Content)))
         {
             message.IsReactionAllowed = !_model.IsReadOnly && !_model.IsArchived;

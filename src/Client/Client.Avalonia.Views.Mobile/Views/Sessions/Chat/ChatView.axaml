@@ -217,7 +217,8 @@
                     <Image Source="{StaticResource HashIcon}" IsVisible="{Binding !StatusBar.HasAvatar}"/>
                     <avatars:UserAvatar Width="40" Height="40" UserName="{Binding StatusBar.Name}" AvatarUrl="{Binding StatusBar.AvatarUrl}"
                                         Status="{Binding StatusBar.PeerStatus}"
-                                        IsMobile="{Binding StatusBar.PeerIsMobile}" IsVisible="{Binding StatusBar.HasAvatar}"/>
+                                        IsMobile="{Binding StatusBar.PeerIsMobile}" IsVisible="{Binding StatusBar.HasAvatar}"
+                                        IsDeleted="{Binding StatusBar.IsPeerDeleted}"/>
                 </Panel>
             </Button>
 

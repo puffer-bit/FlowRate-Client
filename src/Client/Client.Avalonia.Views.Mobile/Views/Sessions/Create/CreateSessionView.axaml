@@ -219,7 +219,8 @@
                                                             Command="{Binding $parent[UserControl].((createVm:CreateSessionWindowVM)DataContext)?.ToggleMemberCommand}"
                                                             CommandParameter="{Binding}">
                                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                                                            <avatars:UserAvatar Width="32" Height="32" UserName="{Binding Name}" AvatarUrl="{Binding AvatarUrl}"/>
+                                                            <avatars:UserAvatar Width="32" Height="32" UserName="{Binding Name}" AvatarUrl="{Binding AvatarUrl}"
+                                                        IsDeleted="{Binding IsDeleted}"/>
                                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                                                 <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
                                                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="Medium"/>

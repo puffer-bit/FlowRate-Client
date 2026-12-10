@@ -120,6 +120,15 @@ public partial class SessionsListVM
                 ApplyDirectPeer(chat, user);
     });
 
+    // Raised on the transport thread
+    private void OnUserDeleted(int userId) => Dispatcher.UIThread.Post(() =>
+    {
+        foreach (var chat in Sessions.OfType<ChatSessionVM>())
+            if (chat.Model is ChatSessionModel { Kind: ChatKind.Direct } model && model.MemberIds.Contains(userId)
+                && userId != _coordinatorSession?.GetCurrentUser().Id)
+                ApplyDeletedPeer(chat);
+    });
+
     private void RemovePeerFromSession(PeerLeftEvent notification) =>
         PostToHybrid(notification.SessionId, session => _ = session.RemovePeerFromSession(notification.UserId));
 

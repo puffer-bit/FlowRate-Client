@@ -1500,6 +1500,7 @@
   "sessionPermissions.roleGone": "Mientras tanto se eliminó un rol. Abre el diálogo de nuevo.",
   "sessionPermissions.notAllowed": "No puedes cambiar este rol ni conceder un permiso que no tienes.",
   "chat.input.noPermission": "No puedes escribir en este chat",
+  "chat.input.peerDeleted": "Este usuario fue eliminado",
   "chat.attach.noPermission": "No puedes adjuntar archivos en este chat",
 
   "loginPrompt.title": "Iniciar sesión",

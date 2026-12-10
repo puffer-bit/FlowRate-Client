@@ -1500,6 +1500,7 @@
   "sessionPermissions.roleGone": "其间有角色被删除。请重新打开对话框。",
   "sessionPermissions.notAllowed": "无法更改此角色，或无法授予自己没有的权限。",
   "chat.input.noPermission": "你不能在此聊天中发言",
+  "chat.input.peerDeleted": "该用户已被删除",
   "chat.attach.noPermission": "你不能在此聊天中附加文件",
 
   "loginPrompt.title": "登录",
