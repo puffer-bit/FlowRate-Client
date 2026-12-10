@@ -25,6 +25,7 @@ You need a running FlowRate server to connect. Ask your community administrator 
 ## Contents
 
 - [What you can do](#what-you-can-do)
+- [Server compatibility](#server-compatibility)
 - [Platforms and packages](#platforms-and-packages)
 - [Getting started](#getting-started)
 - [Chat and formatting](#chat-and-formatting)
@@ -39,12 +40,14 @@ You need a running FlowRate server to connect. Ask your community administrator 
 ### Voice and screen sharing
 
 - Join voice sessions, mute your microphone, deafen playback, and adjust individual participants' volume.
-- Make one-to-one audio calls from personal chats. Incoming calls appear in FlowRate notifications with Accept and Decline buttons. Offline Android recipients receive an encrypted push call notification when FCM or the push relay is configured and their device is registered. Only the recipient hears the repeating ringing signal, until the call is answered, declined, cancelled or times out. Calls use the existing microphone and playback controls, and store their outcome and duration in chat history. Client and coordinator must both support protocol 3.
+- Make one-to-one audio calls from personal chats. Incoming calls appear in FlowRate notifications with Accept and Decline buttons. Offline Android recipients receive an encrypted push call notification when FCM or the push relay is configured and their device is registered. Only the recipient hears the repeating ringing signal, until the call is answered, declined, cancelled or times out. Calls use the existing microphone and playback controls, and store their outcome and duration in chat history.
 - Configure microphone and output devices, voice gating, noise suppression, echo cancellation, and automatic gain control.
 - Use desktop global hotkeys for common voice actions.
 - Share a screen or window from desktop, with audio where supported by the capture backend.
 - Watch screen shares on demand and adjust screen sharing and video settings.
 - Use hardware video paths where the operating system, driver, codec, and capture backend support them.
+- Make media, interface sounds and, on Windows and Linux, other applications quieter while someone speaks (Settings → Audio). Each group has its own switch and amount for your own speech and for others'; only media while others speak is on by default.
+- See which bots receive voice or video: a bot that records or listens carries a mark next to its name.
 
 Camera sharing is available in desktop hybrid sessions alongside screen sharing. Use the small
 arrow beside the broadcast button to choose Camera or Screen; the main button uses the last
@@ -77,8 +80,12 @@ for runtime requirements and validation commands. Android viewing depends on the
 - Switch between English, Russian, Spanish, Japanese, and Chinese.
 - Customize appearance, notification sounds, and application behavior.
 - Protect the local database with optional encryption and, where available, store its password in the system keyring.
-- Receive desktop updates through installed Velopack packages, with separate release and development channels.
+- Receive desktop updates through installed Velopack packages, with separate release and development channels. An update that changes the protocol or cannot open the current database is marked and asks in a dialog before it downloads; such a version can be skipped.
 - Start with temporary diagnostic options without changing saved preferences.
+
+## Server compatibility
+
+FlowRate Client 1.0.0 speaks protocol 4 and needs FlowRate Server 1.0.0 or newer. A server with an older protocol refuses the connection, and so does a 1.0.0 server for clients before 1.0.0. Protocol 4 grows only by optional additions, so later 1.x clients and servers keep working together.
 
 ## Platforms and packages
 
@@ -89,6 +96,8 @@ The packaging scripts target the following platforms:
 | Windows x64 | `Setup.exe`, standalone `.zip` | Installed packages support automatic updates. |
 | Linux x64 | `.AppImage`, standalone `.tar.gz` | Installed packages support automatic updates. |
 | macOS arm64 (Apple silicon) | `Setup.pkg`, `FlowRate.app` in a standalone `.zip` | Installed packages support automatic updates. Signed ad hoc only: allow the first start in System Settings → Privacy & Security, or run `xattr -dr com.apple.quarantine FlowRate.app`. |
+
+A server can also serve the client in the browser: when **Web client** is on in the coordinator settings, opening `https://<server>:<port>/app` starts FlowRate on that server. The browser client keeps its data in the browser's storage (one tab owns it at a time), reloads into a newer version when the server has one, and offers the full application for download from its top bar. See [desktop launch options](#desktop-launch-options) for what browser mode leaves out.
 
 Choose an asset for your platform from [GitHub Releases](https://github.com/puffer-bit/FlowRate-Client/releases). Available assets depend on the release. Desktop JIT and NativeAOT variants use separate update channels.
 
@@ -249,7 +258,7 @@ The libraries published as the `FlowRate.*` NuGet packages stay under the MIT Li
 
 | Under the MIT License | Folder |
 |---|---|
-| `FlowRate.Client.Platform`, `.Core`, `.Application`, `.WebSockets`, `.Api`, `.Hosting`, `.WebRTC`, `.LibWebRTC`, `.GStreamer`, `FlowRate.Client` | `src/Client/Client.<name>` |
+| `FlowRate.Client.Platform`, `.Core`, `.Application`, `.WebSockets`, `.Api`, `.Hosting`, `.WebRTC`, `.LibWebRTC`, `.GStreamer`, `.Hybrid`, `FlowRate.Client` | `src/Client/Client.<name>` |
 | `FlowRate.Shared.Core`, the protocol | `src/Shared` (a separate repository) |
 
 Everything else, the application and its interface on every platform, its storage and its settings, is under the AGPL-3.0.
