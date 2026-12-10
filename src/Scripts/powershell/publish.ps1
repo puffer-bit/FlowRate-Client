@@ -46,7 +46,8 @@ has no NativeAOT variant.
 Rebuild the win-x64 GStreamer runtime even when one already exists.
 
 .PARAMETER Notes
-A Markdown file with what is new in this version, shown by the updater of the client.
+A Markdown file with what is new in this version, shown by the updater of the client. The protocol
+of the client is added to it as a hidden mark.
 
 .PARAMETER Dev
 A development build: the version gets "-dev.<UTC yyMMddHHmm>"; publish it as a GitHub pre-release. Its version is below the release of the same number, so
@@ -108,6 +109,18 @@ if ($Dev) {
 # Only a release goes without the mark of a dev build in the status bar; a local build has it too
 $devArguments = if ($Dev) { @() } else { @("-p:ReleaseBuild=true") }
 $versionDir = Join-Path "dist" $version
+
+# The notes of every release end with the protocol of its client in a comment the updater reads: a
+# client of a lower protocol warns that the release only works with updated servers
+$protocolFile = "src\Shared\Shared.Core\Protocol\ProtocolVersion.cs"
+$protocolMatch = Select-String -Path $protocolFile -Pattern 'public const int Current = (\d+);' | Select-Object -First 1
+if (-not $protocolMatch) { throw "No protocol version in $protocolFile" }
+$protocol = $protocolMatch.Matches[0].Groups[1].Value
+# And the latest migration of the database: a client whose database is newer does not install the release
+$migrationsDir = "src\Client\Database\Client.Database.Sqlite\Migrations"
+$schema = Get-ChildItem -Path $migrationsDir -Filter "*.sql" |
+    Where-Object { $_.Name -match '^(\d+)_' } | ForEach-Object { [int]$Matches[1] } | Sort-Object | Select-Object -Last 1
+if (-not $schema) { throw "No migrations in $migrationsDir" }
 $targets = if ($Target -eq "all") { @("win-x64", "linux-x64", "android") } else { @($Target) }
 
 # The publish profile is <rid>-jit or <rid>-aot; the channel of the release ends in -aot for the latter
@@ -309,7 +322,11 @@ function New-Release([string]$rid, [string]$publishDir) {
         Export-IconPng $packIcon
     }
     $token = if ($env:GITHUB_TOKEN) { @("--token", $env:GITHUB_TOKEN) } else { @() }
-    $releaseNotes = if ($Notes) { @("--releaseNotes", $Notes) } else { @() }
+    $notesFile = Join-Path $publishRoot "release-notes.md"
+    $notesText = if ($Notes) { (Get-Content -Raw $Notes) + "`n" } else { "" }
+    New-Item -ItemType Directory -Force -Path $publishRoot | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path (Get-Location) $notesFile), $notesText + "<!-- flowrate-protocol: $protocol -->`n<!-- flowrate-schema: $schema -->`n")
+    $releaseNotes = @("--releaseNotes", $notesFile)
     $pre = if ($Dev) { @("--pre") } else { @() }
 
     Write-Host "######## Packing $platform in the update channel $channel"

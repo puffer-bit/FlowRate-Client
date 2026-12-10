@@ -95,7 +95,7 @@ public class AttenuationSettingsRepositoryTests
         var state = await new DatabaseInitializer(database.Database, NullLogger<DatabaseInitializer>.Instance).VerifyDatabaseAsync();
 
         Assert.Equal(DatabaseState.NoError, state);
-        Assert.Equal(51L, await database.ScalarAsync("PRAGMA user_version"));
+        Assert.Equal(52L, await database.ScalarAsync("PRAGMA user_version"));
         Assert.Equal(1.5, await database.ScalarAsync("SELECT InputVolume FROM AudioSettings"));
         Assert.Equal(0.4, await database.ScalarAsync("SELECT SoundsVolume FROM AudioSettings"));
         Assert.True((await new AttenuationSettingsRepository(database.Database).GetAsync()).Media.WhenOthersSpeak);

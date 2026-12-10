@@ -143,6 +143,24 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
 
         return row is { LastCoordinatorId: { } coordinatorId } ? (coordinatorId, row.LastUserId) : null;
     }
+
+    public async Task<string?> GetSkippedUpdateVersionAsync()
+    {
+        await using var connection = await _database.OpenAsync();
+
+        return await connection.QueryFirstOrDefaultAsync<string?>(
+            "SELECT SkippedUpdateVersion FROM BehaviorSettings WHERE Id = 1");
+    }
+
+    public async Task SetSkippedUpdateVersionAsync(string? version)
+    {
+        await using var connection = await _database.OpenAsync();
+
+        await connection.ExecuteAsync("""
+            INSERT INTO BehaviorSettings (Id, SkippedUpdateVersion) VALUES (1, @version)
+            ON CONFLICT (Id) DO UPDATE SET SkippedUpdateVersion = excluded.SkippedUpdateVersion
+            """, new { version });
+    }
 }
 
 internal sealed record BehaviorSettingsRow(bool IsAutoConnectEnabled, bool IsFallbackConnectionEnabled,

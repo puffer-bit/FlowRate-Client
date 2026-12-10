@@ -13,4 +13,8 @@ public interface IBehaviorSettingsRepository
 
     /// <summary>The server and account of the last successful connection; the account is unknown for older ones.</summary>
     Task<(string CoordinatorId, int? UserId)?> GetLastConnectionAsync();
+
+    /// <summary>The version of the release the user chose to skip, or null.</summary>
+    Task<string?> GetSkippedUpdateVersionAsync();
+    Task SetSkippedUpdateVersionAsync(string? version);
 }

@@ -21,6 +21,10 @@ public interface IBehaviorService
     /// <summary>Records a successful connection of a saved account, which the "last" choices follow.</summary>
     Task RecordConnectionAsync(string coordinatorId, int userId);
 
+    /// <summary>The version of the release the user chose to skip, or null.</summary>
+    Task<string?> GetSkippedUpdateVersionAsync();
+    Task SetSkippedUpdateVersionAsync(string? version);
+
     Task<BehaviorSettings> GetSettingsAsync();
     Task SaveSettingsAsync(BehaviorSettings settings);
 }

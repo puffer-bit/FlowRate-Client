@@ -72,7 +72,8 @@
                 </StackPanel>
             </Button>
 
-            <!-- The dot tells that a newer release is there; the first line of the menu says what the updater knows -->
+            <!-- The dot tells that a newer release is there, the warning sign that it only works with updated servers;
+                 the first line of the menu says what the updater knows -->
             <Button Classes="topBar" IsVisible="{x:Static core:ApplicationRuntime.SupportsUpdates}" DataContext="{Binding Updater}">
                 <StackPanel x:DataType="mainVm:UpdaterVM" Orientation="Horizontal" Spacing="6">
                     <Panel>
@@ -80,23 +81,53 @@
                         <Ellipse Width="6" Height="6"
                                  HorizontalAlignment="Right" VerticalAlignment="Top"
                                  Margin="0,-1,-2,0"
-                                 Fill="{DynamicResource AccentBrush}"
-                                 IsVisible="{Binding HasUpdate}"/>
+                                 Fill="{DynamicResource AccentBrush}">
+                            <Ellipse.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="HasUpdate"/>
+                                    <Binding Path="!IsBreaking"/>
+                                </MultiBinding>
+                            </Ellipse.IsVisible>
+                        </Ellipse>
+                        <Image Width="10" Height="10"
+                               HorizontalAlignment="Right" VerticalAlignment="Top"
+                               Margin="0,-3,-4,0"
+                               Source="{StaticResource WarningIcon}">
+                            <Image.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="HasUpdate"/>
+                                    <Binding Path="IsBreaking"/>
+                                </MultiBinding>
+                            </Image.IsVisible>
+                        </Image>
                     </Panel>
                     <AccessText Text="{l:Text main.menu.updater}"/>
                 </StackPanel>
                 <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedLeft">
                         <StackPanel x:DataType="mainVm:UpdaterVM" Spacing="2" MinWidth="240">
-                            <TextBlock Margin="10,6,10,4" MaxWidth="320" TextWrapping="Wrap"
+                            <TextBlock Margin="10,6,10,4" MaxWidth="320" HorizontalAlignment="Left" TextWrapping="Wrap"
                                        FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
                                        Text="{Binding StatusText}"/>
+                            <TextBlock Margin="10,0,10,6" MaxWidth="320" HorizontalAlignment="Left" TextWrapping="Wrap"
+                                       FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource WarningBrush}"
+                                       Text="{Binding BreakingText}"
+                                       IsVisible="{Binding IsBreaking}"/>
+                            <TextBlock Margin="10,0,10,6" MaxWidth="320" HorizontalAlignment="Left" TextWrapping="Wrap"
+                                       FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource ErrorBrush}"
+                                       Text="{Binding IncompatibleText}"
+                                       IsVisible="{Binding IsIncompatible}"/>
                             <ProgressBar Margin="10,0,10,6" Minimum="0" Maximum="100" Value="{Binding Progress}"
                                          IsVisible="{Binding IsDownloading}"/>
                             <menus:MenuItemButton Icon="{StaticResource DownloadIcon}"
                                                   Content="{Binding DownloadText}"
                                                   Command="{Binding DownloadCommand}"
-                                                  IsVisible="{Binding IsAvailable}"/>
+                                                  IsVisible="{Binding CanDownload}"
+                                                  menus:FlyoutMenu.CloseOnClick="True"/>
+                            <menus:MenuItemButton Icon="{StaticResource StopHandIcon}"
+                                                  Content="{l:Text main.menu.updater.skip}"
+                                                  Command="{Binding SkipCommand}"
+                                                  IsVisible="{Binding CanSkip}"/>
                             <menus:MenuItemButton Icon="{StaticResource ResetIcon}"
                                                   Content="{l:Text main.menu.updater.restart}"
                                                   Command="{Binding RestartCommand}"
