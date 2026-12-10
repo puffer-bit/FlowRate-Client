@@ -41,6 +41,9 @@ internal sealed class GstProcessedMicrophone : IDisposable
     private long _readerHoleNs;
     private long _lastStreamReport;
 
+    /// <summary>The name of the bin of the microphone in the pipeline.</summary>
+    public const string BranchName = "native_microphone";
+
     public event AudioSamplesHandler? SamplesReady;
 
     public GstProcessedMicrophone(Pipeline pipeline, Element source, double volume,
@@ -49,7 +52,7 @@ internal sealed class GstProcessedMicrophone : IDisposable
     {
         _pipeline = pipeline;
         _logger = logger;
-        _branch = Bin.New("native_microphone");
+        _branch = Bin.New(BranchName);
         try
         {
             // Before BuildMonitor takes the source: the pad of a capture device is restamped from the start

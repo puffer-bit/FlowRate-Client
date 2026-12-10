@@ -208,29 +208,50 @@ public sealed partial class GstAudioDeviceProvider : IAudioDeviceProvider, IDisp
             return null;
 
         var element = device.CreateElement(null);
-        
+        bool isPipeWire;
+
+        using (var factory = element?.GetFactory())
+            isPipeWire = factory?.GetName() is "pipewiresrc" or "pipewiresink";
+
         using (var output = element?.GetStaticPad("src"))
         {
-            if (output != null)
+            if (output != null && !isPipeWire)
                 return AudioDeviceLatency.ConfigureCapture(element);
         }
 
-        // The PipeWire provider creates a pipewiresink for virtual sources ("Audio/Source/Virtual",
-        // e.g. the Easy Effects output), so the source is created by hand for them
+        // A PipeWire source is created by hand: the one of the provider would follow the session
+        // manager to another node when the device is unplugged, and with no microphone left that can be
+        // the monitor of the speakers, which would send the sound of the computer to the call. Also, the
+        // provider creates a pipewiresink for virtual sources ("Audio/Source/Virtual", e.g. the Easy
+        // Effects output).
         element?.Dispose();
         string? nodeName;
 
         using (var deviceProperties = device.GetProperties())
             nodeName = deviceProperties?.GetString("node.name");
-        
-        if (nodeName == null)
+
+        if (nodeName == null || nodeName.Contains('"'))
             return null;
 
-        var source = ElementFactory.Make("pipewiresrc", null);
-        
-        source?.SetProperty("target-object", nodeName);
-        
-        return AudioDeviceLatency.ConfigureCapture(source);
+        return AudioDeviceLatency.ConfigureCapture(CreatePipeWireSource(nodeName));
+    }
+
+    /// <summary>
+    /// A source that stays on its node: when the node goes away, the stream ends instead of moving to
+    /// another one.
+    /// </summary>
+    private Element? CreatePipeWireSource(string nodeName)
+    {
+        try
+        {
+            return Global.ParseLaunch($"pipewiresrc target-object=\"{nodeName}\" " +
+                                      "stream-properties=\"props,node.dont-reconnect=true,node.dont-fallback=true\"");
+        }
+        catch (Exception exception)
+        {
+            LogPipeWireSourceFailed(exception, nodeName);
+            return null;
+        }
     }
 
     private static bool IsInputDevice(Device device)
