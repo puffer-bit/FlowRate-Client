@@ -478,7 +478,16 @@ public sealed partial class LibWebRTCTransport
             _outgoingVideos.Remove(outbound.Id, out previous);
 
             if (replacement != null)
+            {
                 _outgoingVideos[outbound.Id] = replacement;
+
+                // The bitrates of the section bound the estimate of libwebrtc: they follow the new settings, or it
+                // would stay under the ceiling of the first start
+                if (_slots.FirstOrDefault(item => item.IsSend && item.OutboundId == outbound.Id) is { LastCodec: { } last } slot)
+                    slot.LastCodec = SendSections.WithFeedback(
+                        SendSections.VideoCodecOf(outbound, replacement, SendSections.WithoutBitrates(last.FormatParameters)),
+                        slot.HeaderExtensions);
+            }
         }
 
         // Outside the lock: stopping the capture waits for its threads
