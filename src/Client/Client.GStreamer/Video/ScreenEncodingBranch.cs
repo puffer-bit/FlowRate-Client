@@ -109,6 +109,10 @@ internal static class ScreenEncodingBranch
     public static bool EncodesH264High(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder) =>
         codec == VideoCodec.H264 && settings.IsH264HighAllowed && encoder.IsHardware;
 
+    // A 16:9 picture of the height it is expected to have
+    private static long PixelsPerSecond(ScreenShareSettings settings) =>
+        (long)settings.ExpectedHeight * settings.ExpectedHeight * 16 / 9 * settings.Framerate;
+
     private static string Describe(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder,
         string scale, string description = Description) =>
         string.Format(CultureInfo.InvariantCulture, description, settings.Framerate, settings.ScaleHeight,
@@ -209,7 +213,8 @@ internal static class ScreenEncodingBranch
             return null;
 
         var encoder = VideoEncoderSelector.Select(codec, settings.EffectiveBitrateKbps,
-            preferences.GetEncoder(codec), preferences.CodecOverrides);
+            preferences.GetEncoder(codec), preferences.CodecOverrides, PixelsPerSecond(settings),
+            codec == VideoCodec.H264 && settings.IsH264HighAllowed);
 
         if (encoder == null)
             return null;

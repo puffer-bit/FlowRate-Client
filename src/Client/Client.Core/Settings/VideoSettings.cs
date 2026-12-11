@@ -30,8 +30,11 @@ public sealed record VideoSettings
 
     public bool IsDecoderOff(VideoCodec codec) => GetDecoder(codec) == Off;
 
-    /// <summary>H.264 is sent in High where the encoder and the server can; off, always Constrained Baseline.</summary>
-    public bool IsH264HighEncodingEnabled { get; init; } = true;
+    /// <summary>
+    /// H.264 is sent in High where the encoder and the server can; off, always Constrained Baseline.
+    /// Off by default: VideoToolbox stalls on High for up to a second at a time (KNOWN-ISSUES 4е).
+    /// </summary>
+    public bool IsH264HighEncodingEnabled { get; init; }
 
     /// <summary>H.264 High streams are watched where the decoder can; off, they are not watched.</summary>
     public bool IsH264HighDecodingEnabled { get; init; } = true;
