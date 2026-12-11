@@ -86,6 +86,9 @@
         <controls:SettingsHeader services:SettingText.Section="video.decoding"/>
         <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
             <ItemsControl ItemsSource="{Binding Decoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ui:SettingsRow services:SettingText.Key="video.h264HighDecoding">
+                <CheckBox IsChecked="{Binding IsH264HighDecodingEnabled}"/>
+            </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="video.zeroCopy">
                 <CheckBox IsChecked="{Binding IsZeroCopyEnabled}"/>
             </ui:SettingsRow>
@@ -108,7 +111,11 @@
         </ui:SettingsCard>
 
         <controls:SettingsHeader services:SettingText.Section="video.encoding"/>
-        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}"
-                         ItemsSource="{Binding Encoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
+        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
+            <ItemsControl ItemsSource="{Binding Encoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ui:SettingsRow services:SettingText.Key="video.h264HighEncoding">
+                <CheckBox IsChecked="{Binding IsH264HighEncodingEnabled}"/>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
     </ui:SettingsPage>
 </UserControl>

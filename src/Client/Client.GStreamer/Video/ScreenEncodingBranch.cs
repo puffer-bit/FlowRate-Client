@@ -98,13 +98,22 @@ internal static class ScreenEncodingBranch
     /// <param name="Preview">Sink of the preview leg, for a <see cref="VideoFramePump"/>.</param>
     /// <param name="Encoded">Sink of the encoded frames.</param>
     /// <param name="Scaler">Where the picture is scaled and converted for the encoder, for the log.</param>
+    /// <param name="IsH264High">The pictures are H.264 High rather than Constrained Baseline.</param>
     public sealed record Result(Bin Bin, Element Preview, Element Encoded, VideoEncoderChoice Encoder, string Scaler,
-        VideoOutputKind PreviewKind = VideoOutputKind.Memory);
+        VideoOutputKind PreviewKind = VideoOutputKind.Memory, bool IsH264High = false);
+
+    /// <summary>
+    /// Whether the encoder makes H.264 High for these settings: where they allow it and the encoder is a
+    /// hardware one; openh264 makes Constrained Baseline only.
+    /// </summary>
+    public static bool EncodesH264High(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder) =>
+        codec == VideoCodec.H264 && settings.IsH264HighAllowed && encoder.IsHardware;
 
     private static string Describe(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder,
         string scale, string description = Description) =>
         string.Format(CultureInfo.InvariantCulture, description, settings.Framerate, settings.ScaleHeight,
-            encoder.ToLaunchString(EncoderName), VideoCodecPipeline.For(codec).Capture + " ! " + EncodedSink, PreviewMaxHeight,
+            encoder.ToLaunchString(EncoderName),
+            VideoCodecPipeline.For(codec, EncodesH264High(codec, settings, encoder)).Capture + " ! " + EncodedSink, PreviewMaxHeight,
             description == VaDmaBufDescription
                 ? $"appsink name={PreviewSinkName} max-buffers=1 drop=true enable-last-sample=false wait-on-eos=false sync=false async=false processing-deadline=0"
                 : VideoFramePump.SinkDescription(PreviewSinkName),
@@ -194,6 +203,11 @@ internal static class ScreenEncodingBranch
     {
         Bin? ParseBranch(string description) => Parse(description, onError);
         var preferences = videoSettings ?? Client.Core.Settings.VideoSettings.Current;
+
+        // Turned off, the codec is not encoded at all rather than by another element
+        if (preferences.IsEncoderOff(codec))
+            return null;
+
         var encoder = VideoEncoderSelector.Select(codec, settings.EffectiveBitrateKbps,
             preferences.GetEncoder(codec), preferences.CodecOverrides);
 
@@ -267,6 +281,6 @@ internal static class ScreenEncodingBranch
             return null;
         }
 
-        return new Result(branch, preview, encoded, encoder, scaler, previewKind);
+        return new Result(branch, preview, encoded, encoder, scaler, previewKind, EncodesH264High(codec, settings, encoder));
     }
 }

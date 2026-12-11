@@ -170,7 +170,10 @@ public sealed partial class LibWebRTCTransport
                 send.Offered = send.Slot != null ? offer.Find(send.Slot.Mid) : null;
         }
 
-        var offers = pending.Select(send => send?.Offered?.ToOutboundOffer()).ToList();
+        // libwebrtc offers every common H.264 profile, so the offer says the one the encoder makes
+        var offers = pending.Select(send => send?.Offered?.ToOutboundOffer() is { } item
+            ? item with { H264Profile = send.Video?.Capture.Profile ?? H264Profile.ConstrainedBaseline }
+            : null).ToList();
         IReadOnlyList<OutboundTrack?>? published = null;
 
         try
@@ -196,8 +199,11 @@ public sealed partial class LibWebRTCTransport
 
                 // A picture is encoded before the SFU answers: one it takes in another codec, as the settings of
                 // the session changed meanwhile, could not be sent
+                // so is one in another H.264 profile than the encoder makes
                 var isCodecChanged = outbound != null && send.Start is VideoOutboundStart video &&
-                                     RtpCodec.VideoCodecOf(outbound.MimeType) != video.Codec;
+                                     (RtpCodec.VideoCodecOf(outbound.MimeType) != video.Codec ||
+                                      (video.Codec == VideoCodec.H264 && send.Video is { } sent &&
+                                       outbound.Profile != sent.Capture.Profile));
 
                 if (send.Slot is not { } slot || send.Offered is not { } offered || outbound == null || isCodecChanged ||
                     _isDisposed || _peer != peer || !_outbounds.TryAdd(outbound.Id, outbound))
@@ -466,6 +472,14 @@ public sealed partial class LibWebRTCTransport
         }
 
         var replacement = CreateVideo(peer, outbound.SourceType, codec, input, settings);
+
+        // The producer stays in its H.264 profile: pictures of another one need a new share
+        if (replacement != null && codec == VideoCodec.H264 && replacement.Capture.Profile != outbound.Profile)
+        {
+            replacement.Dispose();
+            return false;
+        }
+
         OutgoingVideo? previous;
 
         lock (_lock)

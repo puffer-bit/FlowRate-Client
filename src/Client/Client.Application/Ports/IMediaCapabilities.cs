@@ -51,6 +51,13 @@ public interface IMediaCapabilities
         _ => []
     };
 
+    /// <summary>
+    /// Why a picture in <paramref name="codec"/> and <paramref name="profile"/> cannot be watched here, by
+    /// the settings and the decoder they lead to; <see cref="VideoWatchBlock.None"/> when it can.
+    /// </summary>
+    VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile, VideoSettings settings) =>
+        VideoWatch.BySettings(codec, profile, settings);
+
     /// <summary>Writable parameters of an available screen encoder or decoder.</summary>
     IReadOnlyList<CodecParameter> GetCodecParameters(string factory) => [];
 

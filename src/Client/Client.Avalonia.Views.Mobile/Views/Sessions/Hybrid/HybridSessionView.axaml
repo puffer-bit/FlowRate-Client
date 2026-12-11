@@ -122,6 +122,11 @@
                                                        Text="{Binding DisplayedName}"/>
                                             <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
                                                        Text="{Binding SharingLabel}"/>
+                                            <!-- Why this device does not show the picture -->
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                                       TextWrapping="Wrap"
+                                                       IsVisible="{Binding IsWatchBlocked}"
+                                                       Text="{Binding WatchBlockText}"/>
                                         </StackPanel>
 
                                         <media:ScreenViewersButton x:Name="ViewersButton" Grid.Column="2"
