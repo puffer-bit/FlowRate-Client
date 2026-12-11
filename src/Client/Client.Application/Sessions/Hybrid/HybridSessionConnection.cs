@@ -824,6 +824,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
         var isMediaChanged = model.Media != Model.Media;
         Model = model;
+        _session.SetModel(model);
         _canSpeak = CanSpeakIn(model);
 
         // The server puts the media settings into a track only when it starts, so ours start again
