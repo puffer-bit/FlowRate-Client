@@ -1494,6 +1494,7 @@
       "framerate": {}
     }
   },
+  "source.resolution.native": "Native",
   "source.resolution.hint": "A larger picture is scaled down, a smaller one is sent as it is.",
   "source.field.bitrate": "Bitrate:",
   "source.bitrate.auto": "Auto ({bitrate} kbit/s)",
