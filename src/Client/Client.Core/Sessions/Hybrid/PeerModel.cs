@@ -38,6 +38,9 @@ public class PeerModel
     /// </summary>
     public bool IsScreenAudioActive { get; set; }
 
+    /// <summary>The H.264 profile of the shown screen, while there is one.</summary>
+    public Shared.Models.Media.H264Profile ScreenShareProfile { get; set; }
+
     /// <summary>
     /// Set while the camera of the user is on; the server tells everyone, the track goes only to the
     /// peers of the session.

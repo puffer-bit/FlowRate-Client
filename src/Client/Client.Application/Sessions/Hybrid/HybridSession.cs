@@ -1,4 +1,5 @@
 using Client.Core.Settings;
+using Shared.Protocol;
 using Shared.Enums;
 using Shared.Enums.WebRTC;
 using Shared.Models.Media;
@@ -93,6 +94,9 @@ public partial class HybridSession : IHybridSession
     // Users whose screen we watch, ourselves included; read for every frame on the threads of the tracks
     // The screens we watch, each with whether it comes with its sound
     private readonly ConcurrentDictionary<int, bool> _watchedScreens = new();
+
+    // The H.264 profile of the screens others show, as announced
+    private readonly ConcurrentDictionary<int, H264Profile> _screenProfiles = new();
 
     public event Action<int, bool>? ScreenWatchChanged;
 
@@ -517,7 +521,18 @@ public partial class HybridSession : IHybridSession
     }
 
     private VideoOutboundStart ScreenStart(VideoInput input, ScreenShareSettings settings) =>
-        new(MediaSourceType.Screen, ToVideoCodec(Model.Media.ScreenCodec), input, settings);
+        new(MediaSourceType.Screen, ToVideoCodec(Model.Media.ScreenCodec), input,
+            WithH264High(settings, VideoSettings.Current));
+
+    /// <summary>
+    /// The settings of a start with H.264 High allowed where the user keeps it on and the server takes it;
+    /// the encoder then makes it if it can.
+    /// </summary>
+    private ScreenShareSettings WithH264High(ScreenShareSettings settings, VideoSettings preferences) => settings with
+    {
+        IsH264HighAllowed = preferences.IsH264HighEncodingEnabled &&
+                            (_coordinatorSession.CoordinatorModel?.Features.Contains(ServerFeatures.H264High) ?? false)
+    };
 
     /// <summary>The codec of the settings of the session, which the SFU takes a picture of its source in.</summary>
     private static VideoCodec ToVideoCodec(WebRTCVideoCodecs codec) => codec switch
@@ -573,12 +588,13 @@ public partial class HybridSession : IHybridSession
 
         var transport = _webRTCService;
 
-        // The branch is built anew on the same producer, so the viewers keep receiving it
-        if (!transport.ReplaceOutbound(outbound, input, settings))
+        // The branch is built anew on the same producer, so the viewers keep receiving it. One it cannot take,
+        // as the encoder or its H.264 profile changed, starts the share anew
+        if (!transport.ReplaceOutbound(outbound, input, WithH264High(settings, VideoSettings.Current)))
         {
             LogScreenShareStartFailed(Model.Id, input);
             await StopScreenShareAsync();
-            return ErrorCode.UnsupportedMedia;
+            return await StartScreenShareAsync(input, settings, audioInput);
         }
 
         LogScreenShareChanged(Model.Id, outbound.SSRC);
@@ -665,6 +681,11 @@ public partial class HybridSession : IHybridSession
     }
 
     public bool IsWatchingScreen(int userId) => _watchedScreens.ContainsKey(userId);
+
+    public H264Profile GetScreenProfile(int userId) =>
+        _screenProfiles.TryGetValue(userId, out var profile) ? profile : H264Profile.ConstrainedBaseline;
+
+    public void SetScreenProfile(int userId, H264Profile profile) => _screenProfiles[userId] = profile;
 
     /// <summary>
     /// Tells the height our own screen is shown at, in pixels, so that its preview is made no larger;

@@ -659,7 +659,10 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
                 // The screens shown before we came are known from the peers only
                 if (peer.IsScreenShareActive && peer.UserId != _selfId)
+                {
                     _sharingUsers.Add(peer.UserId);
+                    _session.SetScreenProfile(peer.UserId, peer.ScreenShareProfile);
+                }
 
                 if (peer.UserId == _selfId)
                     ownState = peer.State;

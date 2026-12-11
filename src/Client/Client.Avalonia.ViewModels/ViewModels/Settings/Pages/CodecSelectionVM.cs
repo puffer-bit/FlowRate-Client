@@ -37,9 +37,15 @@ public sealed class CodecSelectionVM : ReactiveObject
         }
     }
 
-    public string? PreferredFactory => SelectedIndex > 0 && SelectedIndex <= _available.Count
-        ? _available[SelectedIndex - 1] : null;
-    public string? EffectiveFactory => PreferredFactory ?? _available.FirstOrDefault();
+    // The choices are Off, then the automatic one, then the elements
+    private const int OffIndex = 0;
+    private const int AutomaticIndex = 1;
+
+    /// <summary>The saved preference: <see cref="VideoSettings.Off"/>, an element, or null for the automatic one.</summary>
+    public string? PreferredFactory => SelectedIndex == OffIndex ? VideoSettings.Off
+        : SelectedIndex > AutomaticIndex && SelectedIndex - AutomaticIndex <= _available.Count
+            ? _available[SelectedIndex - AutomaticIndex - 1] : null;
+    public string? EffectiveFactory => SelectedIndex == OffIndex ? null : PreferredFactory ?? _available.FirstOrDefault();
     public bool CanConfigure => MediaRuntime.IsEnabled && EffectiveFactory is { } factory
         && _getParameters(factory).Count > 0;
 
@@ -52,14 +58,18 @@ public sealed class CodecSelectionVM : ReactiveObject
         var prefix = codec == VideoCodec.H264 ? "" : codec.ToString().ToLowerInvariant();
         var role = isEncoder ? "Encoder" : "Decoder";
         SettingKey = "video." + (prefix.Length == 0 ? role.ToLowerInvariant() : prefix + role);
-        Choices = new string?[] { null }.Concat(available)
-            .Select(factory => VideoControlVM.ChoiceText(factory, available)).ToArray();
+        // Off on top: a codec turned off is neither sent nor watched, nothing falls back
+        Choices = new[] { Client.Avalonia.Localization.Strings.Get("settings.video.off") }
+            .Concat(new string?[] { null }.Concat(available).Select(factory => VideoControlVM.ChoiceText(factory, available)))
+            .ToArray();
     }
 
     public void Load(string? preferred, bool softwareOnly = false)
     {
-        if (softwareOnly)
+        if (softwareOnly && preferred != VideoSettings.Off)
             preferred = _available.FirstOrDefault(VideoElementNames.IsSoftware);
-        SelectedIndex = preferred == null ? 0 : Math.Max(0, _available.ToList().IndexOf(preferred) + 1);
+        SelectedIndex = preferred == VideoSettings.Off ? OffIndex
+            : preferred == null ? AutomaticIndex
+            : _available.ToList().IndexOf(preferred) is >= 0 and var index ? index + AutomaticIndex + 1 : AutomaticIndex;
     }
 }

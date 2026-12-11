@@ -118,6 +118,12 @@ public sealed record ScreenShareSettings
     public string? AudioAppKey { get; init; }
 
     /// <summary>
+    /// H.264 may go out in High where the encoder can: the user did not turn it off and the server takes
+    /// it. Set for each start, never saved.
+    /// </summary>
+    public bool IsH264HighAllowed { get; init; }
+
+    /// <summary>
     /// The bitrate that suits a picture of this size and rate, in kbit/s.
     /// </summary>
     /// <remarks>
@@ -163,6 +169,7 @@ public sealed record ScreenShareSettings
         SourceHeight = SourceHeight is > 0 ? SourceHeight : null,
         BitrateKbps = BitrateKbps is > 0 and <= MaxBitrateKbps ? BitrateKbps : null,
         IsAudioEnabled = IsAudioEnabled,
-        AudioAppKey = string.IsNullOrWhiteSpace(AudioAppKey) ? null : AudioAppKey
+        AudioAppKey = string.IsNullOrWhiteSpace(AudioAppKey) ? null : AudioAppKey,
+        IsH264HighAllowed = IsH264HighAllowed
     };
 }

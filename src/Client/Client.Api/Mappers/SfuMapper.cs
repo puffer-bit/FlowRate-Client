@@ -17,6 +17,7 @@ internal static class SfuMapper
         PayloadType = inbound.PayloadType,
         ClockRate = inbound.ClockRate,
         Channels = inbound.Channels,
+        Profile = inbound.Profile,
         IsNackEnabled = inbound.IsNackEnabled,
         JitterBufferMs = inbound.JitterBufferMs
     };
@@ -32,6 +33,7 @@ internal static class SfuMapper
         PayloadType = outbound.PayloadType,
         ClockRate = outbound.ClockRate,
         Channels = outbound.Channels,
+        Profile = outbound.Profile,
         RtxPayloadType = outbound.RtxPayloadType,
         RtxSSRC = outbound.RtxSSRC,
         TransportCcExtensionId = outbound.TransportCcExtensionId,
