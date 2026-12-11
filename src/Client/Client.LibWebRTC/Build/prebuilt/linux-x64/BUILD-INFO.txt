@@ -1,9 +1,9 @@
 libflowrate_webrtc.so, built by Build/linux/build.sh
-Date:      2026-12-06T10:33:50Z
+Date:      2026-12-11T16:55:53Z
 WebRTC:    webrtc-sdk/webrtc a545de45259b47dfac5f3635863e47cb601f1bb2
 Wrapper:   webrtc-sdk/libwebrtc libwebrtc.m150.7871.06
 Audio:     GStreamer capture/playback, external PCM ABI 1
 Patches:   custom_audio_source_m150 add_libwebrtc_build_target fix_desktop_capture_compile flowrate_keep_sps flowrate_target
-FlowRate:  8cfc94b
-SHA-256:   9555fab4927d792ba88449e034c02b46b619dd501e6a94e195af19bfe139f37f
+FlowRate:  f6be1c0
+SHA-256:   8dfd80534aa479219dbe416ef79eccb9740cdfa553d4a6f49e231262d2fbd96b
 GN args:  target_os="linux" target_cpu="x64" is_debug=false is_component_build=false symbol_level=0 enable_stripping=true enable_iterator_debugging=false treat_warnings_as_errors=false use_custom_libcxx=true use_custom_libcxx_for_host=true use_llvm_libatomic=false use_clang_modules=false use_rtti=true rtc_include_tests=false rtc_build_tools=false rtc_build_examples=false rtc_enable_protobuf=false rtc_use_x11=false rtc_use_pipewire=false rtc_include_internal_audio_device=false libwebrtc_desktop_capture=false
