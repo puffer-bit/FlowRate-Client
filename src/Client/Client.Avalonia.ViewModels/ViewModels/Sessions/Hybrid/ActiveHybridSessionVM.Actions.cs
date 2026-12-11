@@ -374,19 +374,30 @@ public partial class ActiveHybridSessionVM
         }, ScreenRestartTimeout);
     }
 
-    /// <summary>Why the screen of a user cannot be watched here, by its profile and the video settings.</summary>
-    private VideoWatchBlock ScreenWatchBlock(int userId) =>
-        userId == _coordinatorSession.GetCurrentUser().Id ||
-        !Enum.TryParse<VideoCodec>(Model.Media.ScreenCodec.ToString(), out var codec)
-            ? VideoWatchBlock.None
-            : _mediaCapabilities.GetWatchBlock(codec, _hybridSession.GetScreenProfile(userId),
-                Client.Core.Settings.VideoSettings.Current);
+    /// <summary>
+    /// Why the screen or the camera of a user cannot be watched here: by the profile announced for it
+    /// and the video settings, the same way for both.
+    /// </summary>
+    private VideoWatchBlock WatchBlockOf(int userId, MediaSourceType source)
+    {
+        var camera = source == MediaSourceType.Camera;
+        var codecName = (camera ? Model.Media.CameraCodec : Model.Media.ScreenCodec).ToString();
+        if (userId == _coordinatorSession.GetCurrentUser().Id || !Enum.TryParse<VideoCodec>(codecName, out var codec))
+            return VideoWatchBlock.None;
+        var settings = Client.Core.Settings.VideoSettings.Current;
+        return _mediaCapabilities.GetWatchBlock(codec, _hybridSession.GetVideoProfile(userId, source),
+            camera ? settings.ForCamera() : settings);
+    }
+
+    private VideoWatchBlock ScreenWatchBlock(int userId) => WatchBlockOf(userId, MediaSourceType.Screen);
 
     /// <summary>The settings changed: a decoder or H.264 High may be turned on or off.</summary>
-    private void UpdateScreenWatchBlocks() => Dispatcher.UIThread.Post(() =>
+    private void UpdateWatchBlocks() => Dispatcher.UIThread.Post(() =>
     {
         foreach (var (userId, stream) in _screenStreamsByUser)
-            stream.WatchBlock = ScreenWatchBlock(userId);
+            stream.WatchBlock = WatchBlockOf(userId, MediaSourceType.Screen);
+        foreach (var (userId, stream) in _cameraStreamsByUser)
+            stream.WatchBlock = WatchBlockOf(userId, MediaSourceType.Camera);
     });
 
     private void AddScreenStream(int userId)

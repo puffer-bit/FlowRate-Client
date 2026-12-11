@@ -99,7 +99,10 @@ public partial class HybridSession
                 case PeerTrackStartedEvent started:
                     // Given with the track, so it never plays at the default volume
                     if (started.Track.SourceType == MediaSourceType.Camera)
+                    {
+                        SetVideoProfile(started.UserId, MediaSourceType.Camera, started.Track.Profile);
                         SetCameraActive(started.UserId, true);
+                    }
                     var channel = ChannelOf(started.Track.SourceType);
                     _webRTCService.RegisterInbound(started.Track, await GetPeerVolumeAsync(started.UserId, channel));
                     if (started.Track.SourceType is MediaSourceType.Microphone or MediaSourceType.Camera)
@@ -117,7 +120,7 @@ public partial class HybridSession
                 case PeerScreenShareStartedEvent started:
                     if (started.UserId != _coordinatorSession.GetCurrentUser().Id)
                     {
-                        _screenProfiles[started.UserId] = started.Profile;
+                        SetVideoProfile(started.UserId, MediaSourceType.Screen, started.Profile);
                         ScreenShareChanged?.Invoke(started.UserId, true);
                     }
 
