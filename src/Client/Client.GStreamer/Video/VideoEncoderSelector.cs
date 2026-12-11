@@ -50,18 +50,26 @@ public static class VideoEncoderSelector
     /// </param>
     /// <param name="Limit">
     /// The properties that bound the size of a frame, by the bitrate, used where the element has them
-    /// (see <see cref="KeyFrameWindowMs"/>).
+    /// (see <see cref="RateBufferMs"/> and <see cref="KeyFrameWindowMs"/>).
     /// </param>
     private sealed record Candidate(string Factory, bool IsHardware, Func<int, (string, string)[]> Properties,
         (string Name, string Value)[]? Tuning = null, Func<int, (string Name, string Value)[]>? Limit = null);
 
     /// <summary>
-    /// How long the biggest frame, a keyframe, may take of the bitrate, in ms. Left to the encoders,
-    /// a keyframe of a screen of text is ten to fifty times the average frame, half a second of the
-    /// uplink sent in one burst, which loses packets and brings the PLI of one more keyframe. Bounded,
-    /// the keyframe comes out blurred and the next few frames sharpen it.
+    /// How long a keyframe may take of the bitrate, in ms, where the encoder bounds the keyframe alone
+    /// (Quick Sync). Left to the encoders, a keyframe of a screen of text is ten to fifty times the
+    /// average frame, half a second of the uplink sent in one burst, which loses packets and brings the
+    /// PLI of one more keyframe. Bounded, the keyframe comes out blurred and the next few frames sharpen it.
     /// </summary>
     private const int KeyFrameWindowMs = 100;
+
+    /// <summary>
+    /// The buffer of the rate control, in ms of the bitrate, where the encoder has one for every frame
+    /// (cpb-size of VA, vbv-buffer-size of NVENC). A buffer of 100 ms starved the frames of a motion,
+    /// which came out in blocks; one of a second lets them borrow from the still frames around them, and
+    /// the pacer spreads the bigger frames over the uplink.
+    /// </summary>
+    private const int RateBufferMs = 1000;
 
     // The properties of Limit, which change with the bitrate
     private static readonly HashSet<string> LimitProperties = ["vbv-buffer-size", "cpb-size", "max-frame-size-i"];
@@ -178,12 +186,12 @@ public static class VideoEncoderSelector
         new(factory, true, kbps => [("bitrate", Format(kbps))],
             [("rate-control", "cbr"), ("rc-mode", "cbr"), ("tune", "ultra-low-latency"),
              ("zero-reorder-delay", "true"), ("zerolatency", "true"), ("gop-size", "-1")],
-            kbps => [("vbv-buffer-size", Format(WindowKbits(kbps)))]);
+            kbps => [("vbv-buffer-size", Format(BufferKbits(kbps)))]);
 
     private static Candidate NvidiaLegacy(string factory) =>
         new(factory, true, kbps => [("bitrate", Format(kbps)), ("preset", "low-latency-hq"), ("zerolatency", "true")],
             [("rc-mode", "cbr"), ("gop-size", "-1")],
-            kbps => [("vbv-buffer-size", Format(WindowKbits(kbps)))]);
+            kbps => [("vbv-buffer-size", Format(BufferKbits(kbps)))]);
 
     // In its low-latency usages AMF makes a keyframe only when asked for one: its GOP size gives
     // keyframes in the transcoding usage only. A GOP of 0, an IDR at the start alone, keeps it so
@@ -195,16 +203,18 @@ public static class VideoEncoderSelector
              ("gop-size", "0")]);
 
     // 1024 frames is the longest GOP VA-API takes; vah264enc of our runtime takes 32767 for I/P frames
-    // (Build/linux/patches), a keyframe every 4 minutes at 144 fps instead of 7 seconds
+    // (Build/linux/patches), a keyframe every 4 minutes at 144 fps instead of 7 seconds. The H.264 one runs
+    // a slower preset than its fastest: one slice and two references give fewer blocks on motion, and
+    // encoding a frame took no longer
     private static Candidate Va(string factory) =>
         new(factory, true, kbps => [("bitrate", Format(kbps)), ("rate-control", "cbr")],
             factory.Contains("h264", StringComparison.Ordinal)
-                ? [("key-int-max", "32767"), ("target-usage", "7"), ("ref-frames", "1"),
-                   ("num-slices", "4"), ("b-frames", "0")]
+                ? [("key-int-max", "32767"), ("target-usage", "4"), ("ref-frames", "2"),
+                   ("num-slices", "1"), ("b-frames", "0")]
                 : factory.Contains("av1", StringComparison.Ordinal)
                     ? [("key-int-max", "1024"), ("hierarchical-level", "1"), ("gf-group-size", "1")]
                     : [("key-int-max", "1024")],
-            kbps => [("cpb-size", Format(WindowKbits(kbps)))]);
+            kbps => [("cpb-size", Format(BufferKbits(kbps)))]);
 
     // Quick Sync bounds a keyframe in kbytes
     private static Candidate Qsv(string factory) =>
@@ -245,6 +255,9 @@ public static class VideoEncoderSelector
 
     // What the bitrate carries in KeyFrameWindowMs, in kbit
     private static int WindowKbits(int kbps) => Math.Max(1, (int)((long)kbps * KeyFrameWindowMs / 1000));
+
+    // What the bitrate carries in RateBufferMs, in kbit
+    private static int BufferKbits(int kbps) => Math.Max(1, (int)((long)kbps * RateBufferMs / 1000));
 
     /// <summary>
     /// Whether the element of <paramref name="factory"/> takes <paramref name="value"/> for
