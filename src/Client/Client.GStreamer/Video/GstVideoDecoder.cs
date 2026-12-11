@@ -52,6 +52,9 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
     private long _perfPushed;
     private long _perfDropped;
 
+    // Each rebuild has a gate of its own whose count starts at 0 again
+    private EncodedFrameGate? _perfGate;
+
     public event Action<RawVideoFrame>? FrameReady;
     public event Action<VideoDecoding>? DecodingChanged;
     public event Action? KeyFrameNeeded;
@@ -117,8 +120,10 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
             running = current;
             pushed = _perfPushed;
             _perfPushed = 0;
-            dropped = current.Gate.Dropped - _perfDropped;
+            var before = ReferenceEquals(_perfGate, current.Gate) ? _perfDropped : 0;
+            _perfGate = current.Gate;
             _perfDropped = current.Gate.Dropped;
+            dropped = _perfDropped - before;
             queued = current.Gate.Queued;
             maxQueued = current.Gate.TakeMaxQueued();
         }
