@@ -27,6 +27,9 @@ namespace Client.ViewModels.Sessions.Hybrid;
 /// </summary>
 public class VideoSourceSelectWindowVM : ReactiveObject
 {
+    // The tallest picture a camera is asked for
+    private const int CameraMaxHeight = 1080;
+
     public bool IsCameraMode { get; }
     public bool ListsScreens => !IsCameraMode && !UsesSystemPicker;
     public ObservableCollection<CameraDevice> Cameras { get; } = new();
@@ -140,6 +143,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(HasSystemInput));
             this.RaisePropertyChanged(nameof(SystemInputSize));
+            UpdateBitrate();
         }
     }
 
@@ -250,6 +254,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
     public ScreenShareSettings Settings => new()
     {
         MaxHeight = Resolutions.First(option => option.IsSelected).Value,
+        SourceHeight = SystemInput is PipeWireVideoInput { Height: > 0 } input ? input.Height : null,
         Framerate = Framerates.First(option => option.IsSelected).Value,
         BitrateKbps = IsCustomBitrate ? ParseCustomBitrate() : null,
         IsAudioEnabled = HasAudioApps ? SelectedAudioApp?.Key != null : IsAudioEnabled,
@@ -347,8 +352,16 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             UpdateAudioApps();
         }
 
-        Resolutions = CreateOptions(ScreenShareSettings.MaxHeights, settings.MaxHeight,
-            height => Strings.Format("source.resolution.value", ("height", height)), () => Resolutions!);
+        // A camera gives no more than 1080 lines, and has no size of its own to keep
+        var heights = IsCameraMode
+            ? ScreenShareSettings.MaxHeights.Where(height => height is > 0 and <= CameraMaxHeight).ToList()
+            : ScreenShareSettings.MaxHeights;
+        Resolutions = CreateOptions(heights,
+            heights.Contains(settings.MaxHeight) ? settings.MaxHeight : ScreenShareSettings.DefaultMaxHeight,
+            height => height == ScreenShareSettings.NativeHeight
+                ? Strings.Get("source.resolution.native")
+                : Strings.Format("source.resolution.value", ("height", height)), () => Resolutions!,
+            height => height is ScreenShareSettings.NativeHeight or >= ScreenShareSettings.HighHeightThreshold);
         Framerates = CreateOptions(ScreenShareSettings.Framerates, settings.Framerate,
             framerate => Strings.Format("source.framerate.value", ("framerate", framerate)), () => Framerates!,
             framerate => framerate > ScreenShareSettings.HighFramerateThreshold);

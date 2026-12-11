@@ -1114,6 +1114,7 @@
   "source.field.framerate": "フレームレート:",
   "source.resolution.value": "{height}p",
   "source.framerate.value": "{framerate} fps",
+  "source.resolution.native": "ネイティブ",
   "source.resolution.hint": "大きい映像は縮小され、小さい映像はそのまま送信されます。",
   "source.field.bitrate": "ビットレート:",
   "source.bitrate.auto": "自動 ({bitrate} kbit/s)",

@@ -1114,6 +1114,7 @@
   "source.field.framerate": "Fotogramas por segundo:",
   "source.resolution.value": "{height}p",
   "source.framerate.value": "{framerate} fps",
+  "source.resolution.native": "Nativa",
   "source.resolution.hint": "Una imagen más grande se reduce; una más pequeña se envía tal cual.",
   "source.field.bitrate": "Tasa de bits:",
   "source.bitrate.auto": "Auto ({bitrate} kbit/s)",

@@ -115,7 +115,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             {
                 Volatile.Write(ref sourceRate.Value, rate);
                 LogCompositorRate(logger, name, rate);
-            }, maxHeight: settings.MaxHeight);
+            }, maxHeight: settings.ScaleHeight);
 
         if (source == null)
         {
