@@ -246,8 +246,9 @@ public static class VideoEncoderSelector
             [("usage", factory == "amfav1enc" ? "low-latency" : "ultra-low-latency"), ("rate-control", "cbr"),
              ("gop-size", "0")]);
 
-    // 1024 frames is the longest GOP VA-API takes; vah264enc of our runtime takes 32767 for I/P frames
-    // (Build/linux/patches), a keyframe every 4 minutes at 144 fps instead of 7 seconds. The H.264 one runs
+    // 1024 frames is the longest GOP VA-API takes; vah264enc (for I/P frames) and vaav1enc of our runtime take
+    // 32767 (Build/linux/patches), a keyframe every 4 minutes at 144 fps instead of 7 seconds. A runtime without
+    // the patches refuses 32767, and the encoder keeps its own longest, 1024. The H.264 one runs
     // a slower preset than its fastest: one slice and two references give fewer blocks on motion, and
     // encoding a frame took no longer
     private static Candidate Va(string factory) =>
@@ -256,7 +257,7 @@ public static class VideoEncoderSelector
                 ? [("key-int-max", "32767"), ("target-usage", "4"), ("ref-frames", "2"),
                    ("num-slices", "1"), ("b-frames", "0")]
                 : factory.Contains("av1", StringComparison.Ordinal)
-                    ? [("key-int-max", "1024"), ("hierarchical-level", "1"), ("gf-group-size", "1")]
+                    ? [("key-int-max", "32767"), ("hierarchical-level", "1"), ("gf-group-size", "1")]
                     : [("key-int-max", "1024")],
             kbps => [("cpb-size", Format(BufferKbits(kbps)))]);
 
