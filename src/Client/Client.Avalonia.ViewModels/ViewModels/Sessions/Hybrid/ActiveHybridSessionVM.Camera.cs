@@ -184,7 +184,8 @@ public partial class ActiveHybridSessionVM
             CanPopOut = Client.Core.ApplicationRuntime.SupportsStreamWindows,
             RequestPlacement = OnPlacementRequested,
             IsHidden = ScreenStreams.Any(other => other.IsExpanded),
-            IsWatched = _hybridSession.IsWatchingCamera(userId)
+            IsWatched = _hybridSession.IsWatchingCamera(userId),
+            WatchBlock = WatchBlockOf(userId, MediaSourceType.Camera)
         };
         _cameraStreamsByUser[userId] = stream;
         _hybridSession.SetVideoShown(userId, MediaSourceType.Camera, stream.IsPictureShown);
@@ -196,6 +197,8 @@ public partial class ActiveHybridSessionVM
     /// <summary>Shows the camera of a user or hides it, from its tile or from a list of peers.</summary>
     private void SetCameraWatched(ScreenStreamVM stream, bool watched)
     {
+        // Its track is not taken here, so there is nothing to show
+        if (watched && stream.IsWatchBlocked) return;
         _connection.SetCameraWatch(stream.UserId, watched);
         stream.IsWatched = watched;
         if (watched) return;

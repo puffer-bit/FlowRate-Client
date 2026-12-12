@@ -95,8 +95,8 @@ public partial class HybridSession : IHybridSession
     // The screens we watch, each with whether it comes with its sound
     private readonly ConcurrentDictionary<int, bool> _watchedScreens = new();
 
-    // The H.264 profile of the screens others show, as announced
-    private readonly ConcurrentDictionary<int, H264Profile> _screenProfiles = new();
+    // The H.264 profile of the screens and cameras others send, as announced
+    private readonly ConcurrentDictionary<(int UserId, MediaSourceType Source), H264Profile> _videoProfiles = new();
 
     public event Action<int, bool>? ScreenWatchChanged;
 
@@ -682,10 +682,11 @@ public partial class HybridSession : IHybridSession
 
     public bool IsWatchingScreen(int userId) => _watchedScreens.ContainsKey(userId);
 
-    public H264Profile GetScreenProfile(int userId) =>
-        _screenProfiles.TryGetValue(userId, out var profile) ? profile : H264Profile.ConstrainedBaseline;
+    public H264Profile GetVideoProfile(int userId, MediaSourceType source) =>
+        _videoProfiles.TryGetValue((userId, source), out var profile) ? profile : H264Profile.ConstrainedBaseline;
 
-    public void SetScreenProfile(int userId, H264Profile profile) => _screenProfiles[userId] = profile;
+    public void SetVideoProfile(int userId, MediaSourceType source, H264Profile profile) =>
+        _videoProfiles[(userId, source)] = profile;
 
     /// <summary>
     /// Tells the height our own screen is shown at, in pixels, so that its preview is made no larger;
