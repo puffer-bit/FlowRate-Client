@@ -358,8 +358,9 @@ public sealed partial class LibWebRTCTransport
 
         var video = new OutgoingVideo(capture, settings, kbps => LogScreenBitrate(_sessionId, kbps));
 
-        // The size is what libwebrtc takes the stream for: the one of the setting, as wide as a usual screen
-        var height = settings.MaxHeight;
+        // The size is what libwebrtc takes the stream for: the one of the setting, as wide as a usual screen.
+        // It only sizes what libwebrtc expects; the viewer takes the real one from the stream itself
+        var height = settings.ExpectedHeight;
         var width = (height * 16 / 9 + 1) & ~1;
 
         if (((IVideoSendSource?)ownCapture ?? peer.CreateVideoSource(width, height, settings.Framerate, video)) is not { } source)

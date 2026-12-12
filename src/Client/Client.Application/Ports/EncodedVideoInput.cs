@@ -82,7 +82,7 @@ public sealed record EncodedVideoInput : VideoInput
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public IScreenCapture CreateCapture(VideoCodec codec, ScreenShareSettings settings) =>
-        new EncodedVideoCapture(this, new EncodedVideoFormat(codec, settings.MaxHeight, settings.Framerate,
+        new EncodedVideoCapture(this, new EncodedVideoFormat(codec, settings.ScaleHeight, settings.Framerate,
             settings.EffectiveBitrateKbps));
 
     // The newest capture takes the input over: a replaced screen starts the new one before it stops the old one
