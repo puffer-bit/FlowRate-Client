@@ -32,7 +32,6 @@ public class CameraSessionTests
         {
             nameof(ICoordinatorSession.StartVideoShareInHybridSession) => Task.FromResult(new RequestResult<OutboundTrack>(CameraTrack)),
             nameof(ICoordinatorSession.StopVideoShareInHybridSession) => Task.FromResult(RequestResult.Success),
-            "get_CoordinatorModel" => null,
             _ => throw new NotSupportedException(name)
         };
         transportStub.Call = (name, args) => name switch

@@ -53,9 +53,20 @@ internal static class VideoOutputSelector
     public static VideoOutput? Select(VideoCodec codec, bool allowGpuSurfaces = true, VideoSettings? settings = null)
     {
         settings ??= VideoSettings.Current;
+        var decoders = VideoDecoderSelector.GetAvailableDecoders(codec);
 
-        if (DecoderOf(codec, settings) is not { } decoder)
+        if (decoders.Count == 0)
             return null;
+
+        var preferred = settings.GetDecoder(codec);
+        string decoder;
+
+        if (!settings.IsHardwareDecodingEnabled)
+            decoder = decoders.FirstOrDefault(IsSoftware) ?? decoders[0];
+        else if (preferred != null && decoders.Contains(preferred))
+            decoder = preferred;
+        else
+            decoder = decoders[0];
 
         if (IsSoftware(decoder))
             return Plain(decoder);
@@ -74,39 +85,6 @@ internal static class VideoOutputSelector
                 : ForCuda(decoder, surfaces);
 
         return Plain(decoder);
-    }
-
-    /// <summary>The decoder the settings lead to; null when they turn it off or the system has none.</summary>
-    public static string? DecoderOf(VideoCodec codec, VideoSettings settings)
-    {
-        if (settings.IsDecoderOff(codec))
-            return null;
-
-        var decoders = VideoDecoderSelector.GetAvailableDecoders(codec);
-
-        if (decoders.Count == 0)
-            return null;
-
-        var preferred = settings.GetDecoder(codec);
-
-        if (!settings.IsHardwareDecodingEnabled)
-            return decoders.FirstOrDefault(IsSoftware) ?? decoders[0];
-
-        return preferred != null && decoders.Contains(preferred) ? preferred : decoders[0];
-    }
-
-    /// <summary>
-    /// Why a picture is not decoded here: by the settings, or as H.264 High goes to openh264, which makes
-    /// Constrained Baseline only.
-    /// </summary>
-    public static VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile, VideoSettings settings)
-    {
-        var block = VideoWatch.BySettings(codec, profile, settings);
-
-        if (block != VideoWatchBlock.None || codec != VideoCodec.H264 || profile != Shared.Models.Media.H264Profile.High)
-            return block;
-
-        return DecoderOf(codec, settings) is "openh264dec" ? VideoWatchBlock.H264HighUnsupported : VideoWatchBlock.None;
     }
 
     private static VideoOutput ForVa(string decoder, VideoSurfaceKinds surfaces) =>

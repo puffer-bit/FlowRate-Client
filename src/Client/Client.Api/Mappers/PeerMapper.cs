@@ -23,7 +23,6 @@ internal static class PeerMapper
             AfkReason = dto.IsAfk ? dto.AfkMessage : null,
             IsScreenShareActive = dto.IsScreenShareActive,
             IsScreenAudioActive = dto.IsScreenAudioActive,
-            ScreenShareProfile = dto.ScreenShareProfile,
             IsCameraActive = dto.IsVideoShareActive,
             IsListening = dto.IsListening,
             WatchedScreenShares = dto.WatchedScreenShares.ToArray()

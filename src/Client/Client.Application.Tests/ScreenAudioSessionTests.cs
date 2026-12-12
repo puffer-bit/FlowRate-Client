@@ -55,8 +55,6 @@ public class ScreenAudioSessionTests
                 case nameof(ICoordinatorSession.StopScreenShareInHybridSession):
                     stops++;
                     return Task.FromResult(RequestResult.Success);
-                case "get_CoordinatorModel":
-                    return null;
                 default:
                     throw new NotSupportedException(name);
             }

@@ -21,22 +21,6 @@ public sealed record VideoSettings
     public static IReadOnlyList<int> PresentationBufferChoices { get; } = [1, 2, 3, 4];
 
     /// <summary>
-    /// The value of an encoder or decoder preference that turns the codec off: a stream of it is neither
-    /// started nor watched, nothing falls back to another element.
-    /// </summary>
-    public const string Off = "off";
-
-    public bool IsEncoderOff(VideoCodec codec) => GetEncoder(codec) == Off;
-
-    public bool IsDecoderOff(VideoCodec codec) => GetDecoder(codec) == Off;
-
-    /// <summary>H.264 is sent in High where the encoder and the server can; off, always Constrained Baseline.</summary>
-    public bool IsH264HighEncodingEnabled { get; init; } = true;
-
-    /// <summary>H.264 High streams are watched where the decoder can; off, they are not watched.</summary>
-    public bool IsH264HighDecodingEnabled { get; init; } = true;
-
-    /// <summary>
     /// Decoding on the GPU when the system has a decoder for it. Off, the software decoder is used
     /// and frames are shown the way they always were.
     /// </summary>

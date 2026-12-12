@@ -41,9 +41,9 @@ public class VideoControlVM : ReactiveObject, ISettingVM
 
     public IReadOnlyList<SettingSearchEntry> SearchEntries => SettingText.Entries("video",
         ("acceleration", ["hardwareAcceleration"]),
-        ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "h264HighDecoding", "zeroCopy"]),
+        ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "zeroCopy"]),
         ("presentation", ["timedPresentation", "presentationBuffer"]),
-        ("encoding", ["encoder", "av1Encoder", "vp8Encoder", "vp9Encoder", "h264HighEncoding"]));
+        ("encoding", ["encoder", "av1Encoder", "vp8Encoder", "vp9Encoder"]));
 
     /// <summary>
     /// The saved choice of hardware acceleration, which applies after a restart. Changing it asks
@@ -186,20 +186,6 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>H.264 goes out in High where the encoder and the server can.</summary>
-    public bool IsH264HighEncodingEnabled
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = true;
-
-    /// <summary>Streams in H.264 High are watched here.</summary>
-    public bool IsH264HighDecodingEnabled
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = true;
-
     public bool IsTimedPresentationEnabled
     {
         get;
@@ -268,7 +254,6 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         var selections = Encoders.Concat(Decoders)
             .Select(selection => selection.WatchProperties(nameof(CodecSelectionVM.SelectedIndex)).Select(_ => 0));
         var presentation = this.WatchProperties(nameof(IsZeroCopyEnabled), nameof(IsTimedPresentationEnabled),
-            nameof(IsH264HighEncodingEnabled), nameof(IsH264HighDecodingEnabled),
             nameof(PresentationBufferIndex)).Select(_ => 0);
         selections.Append(presentation).Merge()
             .Where(_ => !_isUpdating && IsMediaEnabled)
@@ -355,8 +340,6 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         Vp8Encoder = Encoder(VideoCodec.VP8),
         Vp9Encoder = Encoder(VideoCodec.VP9),
         IsZeroCopyEnabled = IsZeroCopyEnabled,
-        IsH264HighEncodingEnabled = IsH264HighEncodingEnabled,
-        IsH264HighDecodingEnabled = IsH264HighDecodingEnabled,
         IsTimedPresentationEnabled = IsTimedPresentationEnabled,
         PresentationBufferFrames = VideoSettings.PresentationBufferChoices[
             Math.Clamp(PresentationBufferIndex, 0, VideoSettings.PresentationBufferChoices.Count - 1)]
@@ -375,8 +358,6 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         foreach (var decoder in Decoders)
             decoder.Load(settings.GetDecoder(decoder.Codec), !settings.IsHardwareDecodingEnabled);
         IsZeroCopyEnabled = settings.IsZeroCopyEnabled;
-        IsH264HighEncodingEnabled = settings.IsH264HighEncodingEnabled;
-        IsH264HighDecodingEnabled = settings.IsH264HighDecodingEnabled;
         IsTimedPresentationEnabled = settings.IsTimedPresentationEnabled;
         PresentationBufferIndex = Math.Max(0,
             VideoSettings.PresentationBufferChoices.ToList().IndexOf(settings.PresentationBufferFrames));

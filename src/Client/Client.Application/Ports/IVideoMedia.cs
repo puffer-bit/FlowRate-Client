@@ -23,14 +23,6 @@ public interface IVideoMedia
     /// <returns>Null when no decoder of the codec is there.</returns>
     IVideoDecoder? CreateDecoder(VideoCodec codec, string name);
 
-    /// <summary>
-    /// Why a picture of the codec and H.264 profile is not decoded here, by the settings and the decoder they
-    /// lead to; <see cref="VideoWatchBlock.None"/> when it is.
-    /// </summary>
-    VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile,
-        Client.Core.Settings.VideoSettings settings) =>
-        VideoWatch.BySettings(codec, profile, settings);
-
     IVideoDecoder? CreateDecoder(VideoCodec codec, string name, Client.Core.Settings.VideoSettings settings) =>
         CreateDecoder(codec, name);
 }
@@ -46,9 +38,6 @@ public interface IScreenCapture : IDisposable
 
     /// <summary>The encoder and where the picture is scaled, for the log.</summary>
     string Description { get; }
-
-    /// <summary>The H.264 profile the pictures are encoded in; Constrained Baseline for other codecs.</summary>
-    Shared.Models.Media.H264Profile Profile => Shared.Models.Media.H264Profile.ConstrainedBaseline;
 
     /// <summary>What is sent, as the sharer sees it: at the size and rate of the capture, in memory.</summary>
     event Action<RawVideoFrame>? PreviewFrameReady;

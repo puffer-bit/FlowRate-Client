@@ -237,15 +237,6 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
                 RtpCodec.VideoCodecOf(inbound.MimeType) is not { } videoCodec)
                 return;
 
-            // Nor where the settings turn its decoder off, or the decoder cannot take its H.264 profile
-            var preferences = inbound.SourceType == MediaSourceType.Camera ? VideoSettings.Current.ForCamera() : VideoSettings.Current;
-            if ((_video?.GetWatchBlock(videoCodec, inbound.Profile, preferences) ??
-                 VideoWatch.BySettings(videoCodec, inbound.Profile, preferences)) is not VideoWatchBlock.None and var block)
-            {
-                LogInboundNotDecoded(_sessionId, inbound.UserId, inbound.SourceType, block);
-                return;
-            }
-
             codec = videoCodec;
         }
         else if (inbound.MediaType != MediaType.Audio)

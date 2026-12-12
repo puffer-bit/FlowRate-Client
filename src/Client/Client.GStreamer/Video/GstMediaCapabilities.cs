@@ -8,12 +8,6 @@ public class GstMediaCapabilities : IMediaCapabilities
 {
     public IReadOnlyList<Client.Core.Settings.CodecParameter> GetCodecParameters(string factory) => CodecParameters.Get(factory);
 
-    public VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile,
-        Client.Core.Settings.VideoSettings settings) =>
-        MediaRuntime.IsEnabled
-            ? VideoOutputSelector.GetWatchBlock(codec, profile, settings)
-            : VideoWatch.BySettings(codec, profile, settings);
-
     public IReadOnlyList<string> GetScreenShareEncoders(VideoCodec codec) =>
         MediaRuntime.IsEnabled ? VideoEncoderSelector.GetAvailableEncoders(codec) : [];
 

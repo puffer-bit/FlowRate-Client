@@ -116,10 +116,7 @@ public partial class HybridSession
                 // start is reported by the call that made it.
                 case PeerScreenShareStartedEvent started:
                     if (started.UserId != _coordinatorSession.GetCurrentUser().Id)
-                    {
-                        _screenProfiles[started.UserId] = started.Profile;
                         ScreenShareChanged?.Invoke(started.UserId, true);
-                    }
 
                     break;
 

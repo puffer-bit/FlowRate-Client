@@ -74,11 +74,6 @@ public partial class ActiveHybridSessionVM
             return;
         }
         if (_cameras == null || _cameraPreferences == null) return;
-        if (EncoderOffMessage(Model.Media.CameraCodec, Client.Core.Settings.VideoSettings.Current.ForCamera()) is { } off)
-        {
-            NotifyScreenShareError(off);
-            return;
-        }
         try
         {
             var preferences = await _cameraPreferences.GetAsync();

@@ -53,9 +53,6 @@ public sealed record RtpCodec
         RtcpFeedback = ["nack", "nack pli", "ccm fir", "goog-remb"]
     };
 
-    /// <summary>The fmtp of H.264 High, at the level the SFU describes it with (5.2).</summary>
-    public const string H264HighFormatParameters = "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=640034";
-
     public static RtpCodec VP8(int payloadType = 97) => new()
     {
         PayloadType = payloadType,
@@ -97,7 +94,7 @@ public sealed record RtpCodec
     /// </summary>
     public static RtpCodec FromInbound(InboundTrack inbound) =>
         FromParameters(inbound.MediaType, inbound.MimeType, inbound.PayloadType, inbound.ClockRate, inbound.Channels,
-            inbound.IsNackEnabled, inbound.Profile);
+            inbound.IsNackEnabled);
 
     /// <summary>
     /// The codec the SFU expects on an outbound track. The SFU asks for lost packets again only
@@ -105,7 +102,7 @@ public sealed record RtpCodec
     /// </summary>
     public static RtpCodec FromOutbound(OutboundTrack outbound) =>
         FromParameters(outbound.MediaType, outbound.MimeType, outbound.PayloadType, outbound.ClockRate, outbound.Channels,
-            outbound.RtxPayloadType != 0, outbound.Profile);
+            outbound.RtxPayloadType != 0);
 
     /// <summary>The encoding name of a MIME type such as video/VP8, or the whole of it without a slash.</summary>
     public static string EncodingNameOf(string mimeType)
@@ -129,7 +126,7 @@ public sealed record RtpCodec
     private const string NackFeedback = "nack";
 
     private static RtpCodec FromParameters(MediaType mediaType, string mimeType, int payloadType, int clockRate, int channels,
-        bool nack, H264Profile profile = H264Profile.ConstrainedBaseline)
+        bool nack)
     {
         var preset = mediaType == MediaType.Audio ? Opus() : H264();
 
@@ -158,7 +155,7 @@ public sealed record RtpCodec
             // The SFU does not pass the format parameters on, and without them the peer would
             // negotiate H.264 in packetization mode 0
             FormatParameters = encodingName.Equals("H264", StringComparison.OrdinalIgnoreCase)
-                ? profile == H264Profile.High ? H264HighFormatParameters : H264().FormatParameters
+                ? H264().FormatParameters
                 : null,
             // Key frames are asked for either way
             RtcpFeedback = nack ? [NackFeedback, "nack pli", "ccm fir"] : ["nack pli", "ccm fir"]

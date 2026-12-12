@@ -74,10 +74,6 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
     public string Description { get; }
 
-    public Shared.Models.Media.H264Profile Profile => _branch.IsH264High
-        ? Shared.Models.Media.H264Profile.High
-        : Shared.Models.Media.H264Profile.ConstrainedBaseline;
-
     public event Action<Exception>? Failed;
     public event Action<RawVideoFrame>? PreviewFrameReady;
     public event Action<EncodedVideoFrame>? EncodedFrameReady;
@@ -92,7 +88,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         _resource = resource;
         _logger = logger;
 
-        Description = $"{branch.Encoder.ToLaunchString()}{(branch.IsH264High ? " (H.264 High)" : "")}, scaled on {branch.Scaler}";
+        Description = $"{branch.Encoder.ToLaunchString()}, scaled on {branch.Scaler}";
         _onEncodedFrame = OnEncodedFrame;
         _perfTaken = _perfStarted;
 

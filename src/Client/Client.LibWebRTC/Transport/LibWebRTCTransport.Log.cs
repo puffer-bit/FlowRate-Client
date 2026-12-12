@@ -91,7 +91,4 @@ public sealed partial class LibWebRTCTransport
 
     [LoggerMessage(LogLevel.Information, "[Session {SessionId}] Sound of the screen sent on ssrc {Ssrc}")]
     private partial void LogScreenSoundStarted(int sessionId, uint ssrc);
-
-    [LoggerMessage(LogLevel.Information, "[Session {SessionId}] The picture of {SourceType} of user {UserId} is not decoded here: {Block}")]
-    private partial void LogInboundNotDecoded(int sessionId, int userId, MediaSourceType sourceType, VideoWatchBlock block);
 }

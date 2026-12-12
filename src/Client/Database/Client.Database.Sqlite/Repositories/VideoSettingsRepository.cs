@@ -26,8 +26,7 @@ internal sealed class VideoSettingsRepository : IVideoSettingsRepository
 
         var row = await connection.QueryFirstOrDefaultAsync<VideoSettingsRow>("""
             SELECT IsHardwareDecodingEnabled, Decoder, Av1Decoder, Vp8Decoder, Vp9Decoder, Encoder, Av1Encoder, Vp8Encoder, Vp9Encoder,
-                   IsZeroCopyEnabled, IsTimedPresentationEnabled, PresentationBufferFrames, IsCodecSettingsWarningAcknowledged,
-                   IsH264HighEncodingEnabled, IsH264HighDecodingEnabled
+                   IsZeroCopyEnabled, IsTimedPresentationEnabled, PresentationBufferFrames, IsCodecSettingsWarningAcknowledged
             FROM VideoSettings WHERE Id = @profile
             """, new { profile });
 
@@ -52,9 +51,7 @@ internal sealed class VideoSettingsRepository : IVideoSettingsRepository
             IsCodecSettingsWarningAcknowledged = row.IsCodecSettingsWarningAcknowledged,
             IsZeroCopyEnabled = row.IsZeroCopyEnabled,
             IsTimedPresentationEnabled = row.IsTimedPresentationEnabled,
-            PresentationBufferFrames = row.PresentationBufferFrames,
-            IsH264HighEncodingEnabled = row.IsH264HighEncodingEnabled,
-            IsH264HighDecodingEnabled = row.IsH264HighDecodingEnabled
+            PresentationBufferFrames = row.PresentationBufferFrames
         }.Normalize();
     }
 
@@ -74,12 +71,10 @@ internal sealed class VideoSettingsRepository : IVideoSettingsRepository
         await connection.ExecuteAsync("""
             INSERT INTO VideoSettings (Id, IsHardwareDecodingEnabled, Decoder, Av1Decoder, Vp8Decoder, Vp9Decoder,
                                        Encoder, Av1Encoder, Vp8Encoder, Vp9Encoder, IsZeroCopyEnabled,
-                                       IsTimedPresentationEnabled, PresentationBufferFrames, IsCodecSettingsWarningAcknowledged,
-                                       IsH264HighEncodingEnabled, IsH264HighDecodingEnabled)
+                                       IsTimedPresentationEnabled, PresentationBufferFrames, IsCodecSettingsWarningAcknowledged)
             VALUES (@profile, @IsHardwareDecodingEnabled, @Decoder, @Av1Decoder, @Vp8Decoder, @Vp9Decoder,
                     @Encoder, @Av1Encoder, @Vp8Encoder, @Vp9Encoder, @IsZeroCopyEnabled,
-                    @IsTimedPresentationEnabled, @PresentationBufferFrames, @IsCodecSettingsWarningAcknowledged,
-                    @IsH264HighEncodingEnabled, @IsH264HighDecodingEnabled)
+                    @IsTimedPresentationEnabled, @PresentationBufferFrames, @IsCodecSettingsWarningAcknowledged)
             ON CONFLICT (Id) DO UPDATE SET
                 IsHardwareDecodingEnabled = excluded.IsHardwareDecodingEnabled,
                 Decoder = excluded.Decoder,
@@ -93,9 +88,7 @@ internal sealed class VideoSettingsRepository : IVideoSettingsRepository
                 IsZeroCopyEnabled = excluded.IsZeroCopyEnabled,
                 IsTimedPresentationEnabled = excluded.IsTimedPresentationEnabled,
                 PresentationBufferFrames = excluded.PresentationBufferFrames,
-                IsCodecSettingsWarningAcknowledged = excluded.IsCodecSettingsWarningAcknowledged,
-                IsH264HighEncodingEnabled = excluded.IsH264HighEncodingEnabled,
-                IsH264HighDecodingEnabled = excluded.IsH264HighDecodingEnabled
+                IsCodecSettingsWarningAcknowledged = excluded.IsCodecSettingsWarningAcknowledged
             """, new
             {
                 profile,
@@ -111,9 +104,7 @@ internal sealed class VideoSettingsRepository : IVideoSettingsRepository
                 settings.IsZeroCopyEnabled,
                 settings.IsTimedPresentationEnabled,
                 settings.IsCodecSettingsWarningAcknowledged,
-                settings.PresentationBufferFrames,
-                settings.IsH264HighEncodingEnabled,
-                settings.IsH264HighDecodingEnabled
+                settings.PresentationBufferFrames
             }, transaction);
 
         await connection.ExecuteAsync("DELETE FROM CodecParameters WHERE Profile = @profile", new { profile }, transaction: transaction);
@@ -126,5 +117,4 @@ internal sealed class VideoSettingsRepository : IVideoSettingsRepository
 internal sealed record VideoSettingsRow(bool IsHardwareDecodingEnabled,
     string? Decoder, string? Av1Decoder, string? Vp8Decoder, string? Vp9Decoder,
     string? Encoder, string? Av1Encoder, string? Vp8Encoder, string? Vp9Encoder,
-    bool IsZeroCopyEnabled, bool IsTimedPresentationEnabled, int PresentationBufferFrames, bool IsCodecSettingsWarningAcknowledged,
-    bool IsH264HighEncodingEnabled, bool IsH264HighDecodingEnabled);
+    bool IsZeroCopyEnabled, bool IsTimedPresentationEnabled, int PresentationBufferFrames, bool IsCodecSettingsWarningAcknowledged);

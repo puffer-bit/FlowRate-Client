@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reactive.Linq;
 using Client.Application.Coordinator.Users;
 using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
@@ -100,23 +99,6 @@ public sealed class ScreenStreamVM : ReactiveObject
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
-
-    /// <summary>Why the picture cannot be watched here; None when it can.</summary>
-    public VideoWatchBlock WatchBlock
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(IsWatchBlocked));
-            this.RaisePropertyChanged(nameof(WatchBlockText));
-        }
-    }
-
-    public bool IsWatchBlocked => WatchBlock != VideoWatchBlock.None;
-
-    /// <summary>Why the picture cannot be watched, for the tile; null when it can.</summary>
-    public string? WatchBlockText => ActiveHybridSessionVM.WatchBlockMessage(WatchBlock);
 
     /// <summary>
     /// The screen is received and drawn.
@@ -385,10 +367,7 @@ public sealed class ScreenStreamVM : ReactiveObject
 
         var isIdle = this.WatchProperty(nameof(IsBusy), stream => !stream.IsBusy);
 
-        var canWatch = this.WatchProperties(nameof(IsBusy), nameof(WatchBlock))
-            .Select(stream => !stream.IsBusy && stream.WatchBlock == VideoWatchBlock.None);
-
-        WatchCommand = ReactiveCommand.Create(() => setWatched(this, true), canWatch);
+        WatchCommand = ReactiveCommand.Create(() => setWatched(this, true), isIdle);
         StopWatchingCommand = ReactiveCommand.Create(() => setWatched(this, false), isIdle);
         ToggleExpandCommand = ReactiveCommand.Create(() => toggleExpand(this),
             this.WatchProperty(nameof(CanExpand), stream => stream.CanExpand));

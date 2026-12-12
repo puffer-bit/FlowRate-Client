@@ -16,9 +16,6 @@ public abstract record MediaTrack
     public required int PayloadType { get; init; }
     public required int ClockRate { get; init; }
     public int Channels { get; init; }
-
-    /// <summary>The H.264 profile of a picture; Constrained Baseline for other codecs.</summary>
-    public H264Profile Profile { get; init; }
 }
 
 /// <summary>

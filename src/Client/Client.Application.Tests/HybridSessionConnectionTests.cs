@@ -98,7 +98,6 @@ public class HybridSessionConnectionTests
                         or nameof(ICoordinatorSession.SetAfkInHybridSession)
                         or nameof(ICoordinatorSession.SetMediaSubscriptionInHybridSession)
                         or nameof(ICoordinatorSession.LeaveSession) => Task.FromResult(RequestResult.Success),
-                    "get_CoordinatorModel" => null,
                     _ => throw new NotSupportedException(name)
                 };
             };

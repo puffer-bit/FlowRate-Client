@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using Client.Application.Ports;
 using Client.Core.Coordinator;
 using Client.Core.Media;
-using Client.Core.Settings;
 using Client.Core.Sessions.Hybrid;
 using Shared.Enums;
 using Microsoft.Extensions.Logging;
@@ -38,7 +37,7 @@ public partial class HybridSession
         {
             (result, outbound) = await StartOutboundAsync(transport,
                 new VideoOutboundStart(MediaSourceType.Camera, ToVideoCodec(Model.Media.CameraCodec), input,
-                    WithH264High(settings, VideoSettings.Current.ForCamera()) with { IsAudioEnabled = false, AudioAppKey = null }),
+                    settings with { IsAudioEnabled = false, AudioAppKey = null }),
                 offer => _coordinatorSession.StartVideoShareInHybridSession(Model.Id, offer),
                 () => _coordinatorSession.StopVideoShareInHybridSession(Model.Id));
         }

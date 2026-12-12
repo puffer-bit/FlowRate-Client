@@ -100,15 +100,6 @@
                            HorizontalAlignment="Center"
                            FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
-                <!-- Why this device does not show the picture: a decoder turned off, or H.264 High it cannot take -->
-                <TextBlock Text="{Binding WatchBlockText}"
-                           IsVisible="{Binding IsWatchBlocked}"
-                           HorizontalAlignment="Center"
-                           TextAlignment="Center"
-                           TextWrapping="Wrap"
-                           MaxWidth="260"
-                           FontSize="{StaticResource CaptionFontSize}"
-                           Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <Button Classes="primary"
                         HorizontalAlignment="Center"
                         Margin="0,4,0,0"

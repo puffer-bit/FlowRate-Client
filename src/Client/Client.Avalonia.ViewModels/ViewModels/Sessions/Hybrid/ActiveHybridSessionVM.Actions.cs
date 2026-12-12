@@ -51,21 +51,6 @@ public partial class ActiveHybridSessionVM
     // How long a screen may take to come back on its new track before it is no longer waited for
     private static readonly TimeSpan ScreenRestartTimeout = TimeSpan.FromSeconds(30);
 
-    /// <summary>The text that tells the encoder of the codec is off in the settings; null when it is on.</summary>
-    private static string? EncoderOffMessage(Shared.Enums.WebRTC.WebRTCVideoCodecs codec, Client.Core.Settings.VideoSettings settings) =>
-        Enum.TryParse<VideoCodec>(codec.ToString(), out var parsed) && settings.IsEncoderOff(parsed)
-            ? Strings.Format("hybrid.encoderOff", ("codec", parsed.ToString()))
-            : null;
-
-    /// <summary>The text that tells why a picture cannot be watched here; null when it can.</summary>
-    internal static string? WatchBlockMessage(VideoWatchBlock block) => block switch
-    {
-        VideoWatchBlock.DecoderOff => Strings.Get("hybrid.screen.blocked.decoderOff"),
-        VideoWatchBlock.H264HighOff => Strings.Get("hybrid.screen.blocked.h264HighOff"),
-        VideoWatchBlock.H264HighUnsupported => Strings.Get("hybrid.screen.blocked.h264HighUnsupported"),
-        _ => null
-    };
-
     private async Task ToggleScreenShare()
     {
         if (!await _broadcastChange.WaitAsync(0)) return;
@@ -79,13 +64,6 @@ public partial class ActiveHybridSessionVM
         if (_screenInput != null)
         {
             await StopScreenShareAsync();
-            return;
-        }
-
-        // Turned off by the user: nothing falls back to another encoder or codec
-        if (EncoderOffMessage(Model.Media.ScreenCodec, Client.Core.Settings.VideoSettings.Current) is { } off)
-        {
-            NotifyScreenShareError(off);
             return;
         }
 
@@ -336,10 +314,6 @@ public partial class ActiveHybridSessionVM
 
         AddScreenStream(userId);
 
-        // A share started again may come in another profile
-        if (_screenStreamsByUser.TryGetValue(userId, out var shown))
-            shown.WatchBlock = ScreenWatchBlock(userId);
-
         if (isRestarting && _restartingScreens.Remove(userId) && _wantedScreens.Contains(userId))
             _ = SetScreenWatchedAsync(userId, true);
     });
@@ -374,21 +348,6 @@ public partial class ActiveHybridSessionVM
         }, ScreenRestartTimeout);
     }
 
-    /// <summary>Why the screen of a user cannot be watched here, by its profile and the video settings.</summary>
-    private VideoWatchBlock ScreenWatchBlock(int userId) =>
-        userId == _coordinatorSession.GetCurrentUser().Id ||
-        !Enum.TryParse<VideoCodec>(Model.Media.ScreenCodec.ToString(), out var codec)
-            ? VideoWatchBlock.None
-            : _mediaCapabilities.GetWatchBlock(codec, _hybridSession.GetScreenProfile(userId),
-                Client.Core.Settings.VideoSettings.Current);
-
-    /// <summary>The settings changed: a decoder or H.264 High may be turned on or off.</summary>
-    private void UpdateScreenWatchBlocks() => Dispatcher.UIThread.Post(() =>
-    {
-        foreach (var (userId, stream) in _screenStreamsByUser)
-            stream.WatchBlock = ScreenWatchBlock(userId);
-    });
-
     private void AddScreenStream(int userId)
     {
         if (_screenStreamsByUser.ContainsKey(userId))
@@ -405,8 +364,7 @@ public partial class ActiveHybridSessionVM
             CanPopOut = Client.Core.ApplicationRuntime.SupportsStreamWindows,
             RequestPlacement = OnPlacementRequested,
             IsHidden = ScreenStreams.Any(other => other.IsExpanded),
-            IsWatched = _hybridSession.IsWatchingScreen(userId),
-            WatchBlock = ScreenWatchBlock(userId)
+            IsWatched = _hybridSession.IsWatchingScreen(userId)
         };
 
         if (stream.IsSelf)
@@ -507,10 +465,6 @@ public partial class ActiveHybridSessionVM
     private async Task SetScreenWatchedAsync(int userId, bool isWatched)
     {
         if (IsClosed || !_screenStreamsByUser.TryGetValue(userId, out var stream) || stream.IsBusy)
-            return;
-
-        // A picture this device does not decode is not asked for, from the tile or from a list of peers
-        if (isWatched && stream.IsWatchBlocked)
             return;
 
         if (isWatched)
