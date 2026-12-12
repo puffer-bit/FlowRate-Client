@@ -32,7 +32,7 @@ public sealed record ScreenShareSettings
     public const int MaxBitrateKbps = 999_999;
 
     // What a picture of 1080 lines takes at 30 frames per second, the others are counted from it
-    private const int ReferenceBitrateKbps = 4000;
+    private const int ReferenceBitrateKbps = 6000;
     private const int ReferenceHeight = 1080;
     private const int ReferenceFramerate = 30;
 
@@ -129,8 +129,8 @@ public sealed record ScreenShareSettings
     /// <remarks>
     /// It follows the number of pixels, which goes with the square of the height. Up to 60 frames per
     /// second twice the frames take far less than twice the bits, since neighbouring frames of a screen
-    /// differ little; above it the bits follow the frames (1080p60 5700, 1080p144 13600, 1440p60 10100,
-    /// 2160p60 22600, 2160p144 54300).
+    /// differ little; above it the bits follow the frames (1080p60 8500, 1080p144 20400, 1440p60 15100,
+    /// 2160p60 33900, 2160p144 81500).
     /// </remarks>
     public int RecommendedBitrateKbps
     {
