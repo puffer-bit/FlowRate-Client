@@ -64,12 +64,6 @@ internal static class SendSections
                 $"minptime=10;useinbandfec={(outbound.IsFecEnabled ? 1 : 0)};usedtx={(outbound.IsDtxEnabled ? 1 : 0)};maxaveragebitrate={VoiceBitrate}")
     };
 
-    /// <summary>The format parameters without the bitrates <see cref="VideoCodecOf"/> adds.</summary>
-    public static string WithoutBitrates(string formatParameters) => string.Join(';',
-        formatParameters.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(parameter => !parameter.StartsWith("x-google-", StringComparison.OrdinalIgnoreCase) ||
-                                !parameter.Contains("-bitrate=", StringComparison.OrdinalIgnoreCase)));
-
     /// <summary>
     /// The codec of a section we send a screen or a camera in. libwebrtc takes the bitrates of the remote
     /// description as the bounds of its estimate: it starts at the one the user set, never goes above
