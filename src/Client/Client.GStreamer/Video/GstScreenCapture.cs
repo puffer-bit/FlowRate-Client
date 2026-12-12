@@ -71,6 +71,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     private readonly GstFrameLimiter? _frameLimiter;
     private readonly EncoderFramerateGovernor? _framerateGovernor;
 
+    private VaEncoderKeepAlive? _keepAlive;
     private GstBusWatcher? _bus;
     private AppSinkReader? _encodedReader;
     private VideoFramePump? _previewPump;
@@ -228,6 +229,11 @@ internal sealed partial class GstScreenCapture : IScreenCapture
                 LogStartFailed(_logger, _name);
                 return false;
             }
+
+            _keepAlive = VaEncoderKeepAlive.Start(_branch.Encoder.Factory);
+
+            if (_keepAlive != null)
+                LogKeepAlive(_logger, _name, _branch.Encoder.Factory);
         }
 
         if (_isCamera && (!_firstPicture.Task.Wait(TimeSpan.FromSeconds(5)) || !_firstPicture.Task.Result))
@@ -479,6 +485,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         _previewPump?.Dispose();
         _resource?.Dispose();
 
+        _keepAlive?.Dispose();
         _pipeline.SetState(State.Null);
         _bus?.Dispose();
 

@@ -46,6 +46,9 @@ internal sealed partial class GstScreenCapture
         "{SinceBitrateMs} ms after the last change of the bitrate (null: none)")]
     private static partial void LogUnaskedKeyFrame(ILogger logger, string name, int bytes, long? sinceBitrateMs);
 
+    [LoggerMessage(LogLevel.Information, "[Capture {Name}] Keeping the video engine awake beside {Factory}")]
+    private static partial void LogKeepAlive(ILogger logger, string name, string factory);
+
     [LoggerMessage(LogLevel.Debug, "[Capture {Name}] Encoder caps: {Caps}")]
     private static partial void LogEncodedCaps(ILogger logger, string name, string caps);
 
