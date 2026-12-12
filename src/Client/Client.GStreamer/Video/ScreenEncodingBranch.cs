@@ -54,15 +54,12 @@ internal static class ScreenEncodingBranch
         VideoFramePump.FrameCaps + ",height=[2,{4}],pixel-aspect-ratio=1/1 ! {5}";
 
     // CaptureBridge already limits the variable-rate PipeWire stream. Do not pace it
-    // again or retain another GPU surface before the tee. The encoder queue holds two
-    // frames: the VA encoder's time per frame jitters well past one frame interval at
-    // 144 fps, and with a single slot every slow frame cost the next one (about 136 of 144
-    // measured on an RX 7700 XT under a game, 141-143 with two). The preview keeps a
+    // again or retain another GPU surface before the tee. Each consumer has its own
     // single-frame queue; the encoder's output is never dropped.
     private const string VaDmaBufDescription =
         "tee name=split " +
 
-        "split. ! queue name=" + EncoderQueueName + " max-size-buffers=2 leaky=downstream ! {6}" +
+        "split. ! queue name=" + EncoderQueueName + " max-size-buffers=1 leaky=downstream ! {6}" +
         "{2} ! " +
         "{3} " +
 
