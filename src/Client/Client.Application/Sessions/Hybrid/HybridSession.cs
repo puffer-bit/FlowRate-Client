@@ -18,8 +18,6 @@ public partial class HybridSession : IHybridSession
 {
     public HybridSessionModel Model { get; private set; }
 
-    public void SetModel(HybridSessionModel model) => Model = model;
-
     public HybridSessionState State
     {
         get;
