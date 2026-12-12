@@ -65,14 +65,14 @@ public static class VideoEncoderSelector
 
     /// <summary>
     /// The buffer of the rate control, in ms of the bitrate, where the encoder has one for every frame
-    /// (cpb-size of VA, vbv-buffer-size of NVENC). A buffer of 100 ms starved the frames of a motion,
+    /// (cpb-size of VA; NVENC keeps its own, see Nvidia). A buffer of 100 ms starved the frames of a motion,
     /// which came out in blocks; one of a second lets them borrow from the still frames around them, and
     /// the pacer spreads the bigger frames over the uplink.
     /// </summary>
     private const int RateBufferMs = 1000;
 
     // The properties of Limit, which change with the bitrate
-    private static readonly HashSet<string> LimitProperties = ["vbv-buffer-size", "cpb-size", "max-frame-size-i"];
+    private static readonly HashSet<string> LimitProperties = ["cpb-size", "max-frame-size-i"];
 
     // Whether the element of a factory takes a property with a value, once found out
     private static readonly ConcurrentDictionary<(string Factory, string Name, string Value), bool> Accepted = new();
@@ -181,17 +181,19 @@ public static class VideoEncoderSelector
     //
     // Keyframes are made only when asked for (see GstScreenCapture): every encoder that has a GOP of
     // its own gets the longest there is, since its default (30 to 90 frames) made several keyframes a
-    // second at a high rate, each one a burst
+    // second at a high rate, each one a burst.
+    //
+    // NVENC keeps its own VBV buffer, about one frame in CBR: GStreamer 1.28 takes a change of
+    // vbv-buffer-size as a new rate control and starts the encoder over, and a buffer sized by a
+    // bitrate that later falls lets out bursts larger than the link takes
     private static Candidate Nvidia(string factory) =>
         new(factory, true, kbps => [("bitrate", Format(kbps))],
             [("rate-control", "cbr"), ("rc-mode", "cbr"), ("tune", "ultra-low-latency"),
-             ("zero-reorder-delay", "true"), ("zerolatency", "true"), ("gop-size", "-1")],
-            kbps => [("vbv-buffer-size", Format(BufferKbits(kbps)))]);
+             ("zero-reorder-delay", "true"), ("zerolatency", "true"), ("gop-size", "-1")]);
 
     private static Candidate NvidiaLegacy(string factory) =>
         new(factory, true, kbps => [("bitrate", Format(kbps)), ("preset", "low-latency-hq"), ("zerolatency", "true")],
-            [("rc-mode", "cbr"), ("gop-size", "-1")],
-            kbps => [("vbv-buffer-size", Format(BufferKbits(kbps)))]);
+            [("rc-mode", "cbr"), ("gop-size", "-1")]);
 
     // In its low-latency usages AMF makes a keyframe only when asked for one: its GOP size gives
     // keyframes in the transcoding usage only. A GOP of 0, an IDR at the start alone, keeps it so
