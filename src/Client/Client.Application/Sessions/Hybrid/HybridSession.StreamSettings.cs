@@ -24,6 +24,12 @@ public partial class HybridSession
                 new VideoSettings()) != VideoWatchBlock.NoDecoder)
             .ToArray();
 
+    public InboundStreamSettings ReceiveSettings => new()
+    {
+        IsVideoNackEnabled = MediaTransferSettings.Current.IsVideoNackEnabled,
+        IsAudioNackEnabled = MediaTransferSettings.Current.IsAudioNackEnabled
+    };
+
     public VideoCodec GetSendCodec(MediaSourceType source, ScreenShareSettings settings) => CanChooseStreamSettings
         ? settings.Codec ?? VideoSending.Automatic(source, Model.Media)
         : VideoSending.OfSession(source, Model.Media);
@@ -39,7 +45,17 @@ public partial class HybridSession
         ScreenShareSettings settings) => CanChooseStreamSettings
         ? new OutboundStreamSettings
         {
-            VideoCodec = SendCodecOf(source, input, settings).ToProtocol(), IsRtxEnabled = settings.IsRtxEnabled
+            VideoCodec = SendCodecOf(source, input, settings).ToProtocol(), IsRtxEnabled = settings.IsRtxEnabled,
+            KeyFrameRequestDelayMs = MediaTransferSettings.Current.KeyFrameRequestDelayMs
+        }
+        : null;
+
+    // The pauses of a screen are part of its sound: only a voice goes quiet
+    private OutboundStreamSettings? SoundSettingsOf(MediaSourceType source) => CanChooseStreamSettings
+        ? new OutboundStreamSettings
+        {
+            IsFecEnabled = MediaTransferSettings.Current.IsFecEnabled,
+            IsDtxEnabled = source == MediaSourceType.Microphone && MediaTransferSettings.Current.IsVoiceDtxEnabled
         }
         : null;
 }

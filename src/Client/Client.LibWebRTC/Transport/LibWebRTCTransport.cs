@@ -139,6 +139,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
             _transportParameters = transportParameters;
             _peer = _createPeer(new PeerListener(this));
             peer = _peer;
+            MediaTransferSettings.Changed += ApplyJitterBuffers;
 
             // Under the lock, so a Disconnect or Dispose coming at once finds it and stops it
             _statsTimer = new Timer(_ => RequestStats(), null, StatsSchedule.StatsInterval, StatsSchedule.StatsInterval);
@@ -157,6 +158,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         lock (_lock)
         {
+            MediaTransferSettings.Changed -= ApplyJitterBuffers;
             peer = _peer;
             _peer = null;
         }
@@ -177,6 +179,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
                 return;
 
             _isDisposed = true;
+            MediaTransferSettings.Changed -= ApplyJitterBuffers;
             peer = _peer;
             _peer = null;
             streams = _videoStreams.Values.ToList();
@@ -508,6 +511,33 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         foreach (var (mid, volume) in volumes)
             peer?.SetVolume(mid, volume);
+    }
+
+    /// <summary>
+    /// Has each section hold what it receives as long as the settings want. The sound of a screen follows its
+    /// picture, so that the two stay together.
+    /// </summary>
+    private void ApplyJitterBuffers()
+    {
+        var settings = MediaTransferSettings.Current;
+        List<(string Mid, int MinDelayMs)> buffers = [];
+        IMediaPeer? peer;
+
+        lock (_lock)
+        {
+            peer = _peer;
+
+            foreach (var slot in _slots)
+            {
+                // Told every time, as the volumes: one told before its receiver was there would miss it
+                if (slot.InboundId is { } inboundId && _inbounds.TryGetValue(inboundId, out var inbound))
+                    buffers.Add((slot.Mid, inbound.SourceType == MediaSourceType.Microphone
+                        ? settings.VoiceBufferMs : settings.VideoBufferMs));
+            }
+        }
+
+        foreach (var (mid, delay) in buffers)
+            peer?.SetJitterBuffer(mid, delay);
     }
 
     private double GetVolume(InboundTrack inbound) =>

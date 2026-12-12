@@ -240,6 +240,25 @@
             </ui:SettingsRow>
         </ui:SettingsCard>
 
+        <!-- How the sound goes over a lossy network -->
+        <controls:SettingsHeader services:SettingText.Section="audio.transfer"
+                                 IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}" IsEnabled="{Binding IsVoiceEnabled}">
+            <ui:SettingsRow services:SettingText.Key="audio.fec">
+                <CheckBox IsChecked="{Binding Transfer.IsFecEnabled}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="audio.voiceDtx">
+                <CheckBox IsChecked="{Binding Transfer.IsVoiceDtxEnabled}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="audio.audioNack">
+                <CheckBox IsChecked="{Binding Transfer.IsAudioNackEnabled}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="audio.voiceBuffer">
+                <ComboBox MinWidth="120" ItemsSource="{Binding Transfer.VoiceBufferChoices}"
+                          SelectedIndex="{Binding Transfer.VoiceBufferIndex}"/>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+
         <controls:SettingsHeader services:SettingText.Section="audio.sounds"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="audio.soundsEnabled">

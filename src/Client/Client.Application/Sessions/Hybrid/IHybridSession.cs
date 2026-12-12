@@ -181,6 +181,9 @@ public interface IHybridSession : IDisposable
     /// </summary>
     IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? DecodedCodecs => null;
 
+    /// <summary>How the server sends us the streams of the others, told when we join.</summary>
+    Shared.Models.Media.InboundStreamSettings ReceiveSettings => new();
+
     /// <summary>
     /// The server sends our streams the way we ask, so the codec and the resending are ours to choose; otherwise they
     /// are those of the session.

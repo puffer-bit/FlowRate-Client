@@ -17,12 +17,12 @@ internal partial class CoordinatorGateway
     }
 
     public async Task<TransportParameters?> JoinHybridSession(int sessionId, string clientEpoch, bool isCameraOnDemand,
-        IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs)
+        IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs, InboundStreamSettings receiveSettings)
     {
         var request = new HybridSessionJoinRequest(sessionId)
         {
             ClientEpoch = clientEpoch, IsCameraOnDemand = isCameraOnDemand,
-            DecodedCodecs = decodedCodecs?.ToList()
+            DecodedCodecs = decodedCodecs?.ToList(), ReceiveSettings = receiveSettings
         };
         var response = await SendRequestAsync<HybridSessionJoinResponse>(request);
 

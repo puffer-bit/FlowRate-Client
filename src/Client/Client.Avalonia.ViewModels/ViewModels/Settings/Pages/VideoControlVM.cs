@@ -33,7 +33,8 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         new("video.acceleration", "settings.video.section.acceleration"),
         new("video.decoding", "settings.video.section.decoding"),
         new("video.presentation", "settings.video.section.presentation"),
-        new("video.encoding", "settings.video.section.encoding")
+        new("video.encoding", "settings.video.section.encoding"),
+        new("video.transfer", "settings.video.section.transfer")
     ];
 
     public bool IsEnabled => true;
@@ -43,7 +44,11 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         ("acceleration", ["hardwareAcceleration"]),
         ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "h264HighDecoding", "zeroCopy"]),
         ("presentation", ["timedPresentation", "presentationBuffer"]),
-        ("encoding", ["encoder", "av1Encoder", "vp8Encoder", "vp9Encoder", "h264HighEncoding"]));
+        ("encoding", ["encoder", "av1Encoder", "vp8Encoder", "vp9Encoder", "h264HighEncoding"]),
+        ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]));
+
+    /// <summary>How the pictures go over a lossy network; null where the application does not set it.</summary>
+    public MediaTransferVM? Transfer { get; }
 
     /// <summary>
     /// The saved choice of hardware acceleration, which applies after a restart. Changing it asks
@@ -241,8 +246,9 @@ public class VideoControlVM : ReactiveObject, ISettingVM
     // Set while the view model fills its own properties, so that only user changes get saved
     private bool _isUpdating = true;
 
-    public VideoControlVM(IVideoService videoService, IMediaCapabilities mediaCapabilities)
+    public VideoControlVM(IVideoService videoService, IMediaCapabilities mediaCapabilities, MediaTransferVM? transfer = null)
     {
+        Transfer = transfer;
         _videoService = videoService;
         _mediaCapabilities = mediaCapabilities;
 
@@ -327,6 +333,8 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         _isUpdating = false;
 
         await SaveSettingsAsync(() => defaults);
+        if (Transfer != null)
+            await Transfer.ResetVideoAsync();
     }
 
     private VideoSettings ToSettings()

@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddSingleton<IPlatformSpecificService, PlatformSpecificService>();
         services.AddSingleton<IStorageService, StorageService>();
         services.AddSingleton<IVideoService, VideoService>();
+        services.AddSingleton<IMediaTransferService, MediaTransferService>();
         services.AddSingleton<IDatabaseSecurityService, DatabaseSecurityService>();
 
         // A platform with a keyring registers its own after this one

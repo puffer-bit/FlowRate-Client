@@ -18,8 +18,7 @@ internal static class SfuMapper
         ClockRate = inbound.ClockRate,
         Channels = inbound.Channels,
         Profile = inbound.Profile,
-        IsNackEnabled = inbound.IsNackEnabled,
-        JitterBufferMs = inbound.JitterBufferMs
+        IsNackEnabled = inbound.IsNackEnabled
     };
 
     public static OutboundTrack ToModel(this Outbound outbound) => new()
@@ -38,7 +37,6 @@ internal static class SfuMapper
         RtxSSRC = outbound.RtxSSRC,
         TransportCcExtensionId = outbound.TransportCcExtensionId,
         IsFecEnabled = outbound.IsFecEnabled,
-        FecLossPercent = outbound.FecLossPercent,
         IsDtxEnabled = outbound.IsDtxEnabled
     };
 

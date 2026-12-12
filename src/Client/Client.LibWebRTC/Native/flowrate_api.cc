@@ -61,6 +61,10 @@ void fr_peer_capture(fr_peer* peer, const int16_t* samples, int frames, int samp
 
 void fr_peer_set_volume(fr_peer* peer, const char* mid, double volume) { PeerOf(peer)->SetVolume(mid, volume); }
 
+void fr_peer_set_jitter_buffer(fr_peer* peer, const char* mid, int min_delay_ms) {
+  PeerOf(peer)->SetJitterBuffer(mid, min_delay_ms);
+}
+
 void fr_peer_request_stats(fr_peer* peer) { PeerOf(peer)->RequestStats(); }
 
 void fr_peer_set_voice_receiver(fr_peer* peer, fr_voice_audio_callback on_audio) {

@@ -676,6 +676,20 @@
             <ui:SettingsCard>
                 <media:CallAudioDevicePicker Margin="12"/>
             </ui:SettingsCard>
+            <!-- How the sound goes over a lossy network. No buffer: Android does not let it be set -->
+            <controls:SettingsHeader services:SettingText.Section="audio.transfer"
+                                     IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ui:SettingsRow services:SettingText.Key="audio.fec">
+                    <ToggleSwitch IsChecked="{Binding Transfer.IsFecEnabled}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="audio.voiceDtx">
+                    <ToggleSwitch IsChecked="{Binding Transfer.IsVoiceDtxEnabled}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="audio.audioNack">
+                    <ToggleSwitch IsChecked="{Binding Transfer.IsAudioNackEnabled}"/>
+                </ui:SettingsRow>
+            </ui:SettingsCard>
             <controls:SettingsHeader services:SettingText.Section="audio.sounds"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="audio.soundsEnabled">
@@ -766,6 +780,18 @@
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="video.cameraResending">
                     <ToggleSwitch IsChecked="{Binding IsRtxEnabled}"/>
+                </ui:SettingsRow>
+            </ui:SettingsCard>
+            <!-- How the pictures go over a lossy network. No buffer: Android does not let it be set -->
+            <controls:SettingsHeader services:SettingText.Section="video.transfer"
+                                     IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ui:SettingsRow services:SettingText.Key="video.videoNack">
+                    <ToggleSwitch IsChecked="{Binding Transfer.IsVideoNackEnabled}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="video.keyFrameDelay">
+                    <ComboBox MinWidth="120" ItemsSource="{Binding Transfer.KeyFrameRequestDelayChoices}"
+                              SelectedIndex="{Binding Transfer.KeyFrameRequestDelayIndex}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
         </ui:SettingsPage>

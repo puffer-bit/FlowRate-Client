@@ -28,7 +28,11 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
     public bool IsEnabled => true;
 
     public IReadOnlyList<SettingSearchEntry> SearchEntries =>
-        SettingText.Entries("video", ("camera", ["cameraCodec", "cameraResending"]));
+        SettingText.Entries("video", ("camera", ["cameraCodec", "cameraResending"]),
+            ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]));
+
+    /// <summary>How the pictures go over a lossy network; null where the application does not set it.</summary>
+    public MediaTransferVM? Transfer { get; }
 
     // Which codec the automatic choice comes to depends on the session
     public IReadOnlyList<VideoCodecOptionVM> Codecs { get; } = VideoCodecOptionVM.CreateAll(MediaSourceType.Camera, null);
@@ -68,8 +72,10 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
     // Set while the view model fills its own properties, so that only user changes get saved
     private bool _isUpdating = true;
 
-    public CameraSendingControlVM(ICameraPreferencesRepository preferences, IMediaCapabilities capabilities)
+    public CameraSendingControlVM(ICameraPreferencesRepository preferences, IMediaCapabilities capabilities,
+        MediaTransferVM? transfer = null)
     {
+        Transfer = transfer;
         _preferences = preferences;
         _capabilities = capabilities;
         SelectedCodec = Codecs[0];
@@ -103,5 +109,7 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
         IsRtxEnabled = true;
         _isUpdating = false;
         await SaveAsync();
+        if (Transfer != null)
+            await Transfer.ResetVideoAsync();
     }
 }

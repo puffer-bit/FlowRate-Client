@@ -89,6 +89,12 @@ public interface IMediaPeer : IDisposable
     void SetVolume(string mid, double volume);
 
     /// <summary>
+    /// The least time the packets of a section we receive are held before they play, in ms; 0 leaves it to the
+    /// jitter buffer alone. Does nothing where the platform has no such setting, as Android.
+    /// </summary>
+    void SetJitterBuffer(string mid, int minDelayMs) { }
+
+    /// <summary>
     /// Starts or stops handing the sound of each voice to <see cref="IMediaPeerListener.OnVoiceAudio"/>.
     /// </summary>
     /// <returns>False where the peer cannot.</returns>

@@ -203,7 +203,8 @@ public interface ICoordinatorGateway : IDisposable
         DtlsParameters dtlsParameters);
 
     Task<TransportParameters?> JoinHybridSession(int sessionId,
-        string clientEpoch, bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs);
+        string clientEpoch, bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs,
+        Shared.Models.Media.InboundStreamSettings receiveSettings);
     Task<OutboundTrack> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);
     Task StopVideoShareInHybridSession(int sessionId);
     Task<OutboundTrack> StartVoiceShareInHybridSession(int sessionId, OutboundOffer offer);

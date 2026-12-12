@@ -117,5 +117,22 @@
                 <CheckBox IsChecked="{Binding IsH264HighEncodingEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
+
+        <!-- How the pictures go over a lossy network -->
+        <controls:SettingsHeader services:SettingText.Section="video.transfer"
+                                 IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}" IsEnabled="{Binding IsMediaEnabled}">
+            <ui:SettingsRow services:SettingText.Key="video.videoNack">
+                <CheckBox IsChecked="{Binding Transfer.IsVideoNackEnabled}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="video.videoBuffer">
+                <ComboBox MinWidth="120" ItemsSource="{Binding Transfer.VideoBufferChoices}"
+                          SelectedIndex="{Binding Transfer.VideoBufferIndex}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="video.keyFrameDelay">
+                <ComboBox MinWidth="120" ItemsSource="{Binding Transfer.KeyFrameRequestDelayChoices}"
+                          SelectedIndex="{Binding Transfer.KeyFrameRequestDelayIndex}"/>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
     </ui:SettingsPage>
 </UserControl>

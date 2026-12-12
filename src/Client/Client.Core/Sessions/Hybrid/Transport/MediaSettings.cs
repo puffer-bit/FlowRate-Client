@@ -8,8 +8,8 @@ namespace Client.Core.Sessions.Hybrid;
 /// Bitrate, frame rate and resolution are not here; they are picked when a stream starts.
 /// </summary>
 /// <remarks>
-/// Shown and changed in the session settings. Streams do not read them here: the server puts what
-/// applies to a track into it when the track starts.
+/// Only of servers before protocol 4.2: the later ones take them from each stream and listener, and name the
+/// defaults here. Kept as they came, since a change of the session has to send them back.
 /// </remarks>
 public sealed record MediaSettings(
     WebRTCVideoCodecs CameraCodec = WebRTCVideoCodecs.VP8,

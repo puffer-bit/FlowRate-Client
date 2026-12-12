@@ -612,7 +612,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             // Off the caller's thread: a platform lists its decoders slowly the first time
             var decodedCodecs = await Task.Run(() => _session.DecodedCodecs, cancellationToken).ConfigureAwait(false);
             var (result, parameters) = await _coordinator.JoinHybridSession(Model.Id, _session.ClientEpoch,
-                    _session.IsCameraOnDemand, decodedCodecs)
+                    _session.IsCameraOnDemand, decodedCodecs, _session.ReceiveSettings)
                 .WaitAsync(cancellationToken).ConfigureAwait(false);
 
             // Left before the server answered: only the join itself is undone
