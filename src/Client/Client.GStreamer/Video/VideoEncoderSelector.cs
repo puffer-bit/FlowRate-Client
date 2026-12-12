@@ -247,8 +247,7 @@ public static class VideoEncoderSelector
              ("gop-size", "0")]);
 
     // 1024 frames is the longest GOP VA-API takes; vah264enc (for I/P frames) and vaav1enc of our runtime take
-    // 32767 (Build/linux/patches), a keyframe every 4 minutes at 144 fps instead of 7 seconds. A runtime without
-    // the patches refuses 32767, and the encoder keeps its own longest, 1024. The H.264 one runs
+    // 32767 (Build/linux/patches), a keyframe every 4 minutes at 144 fps instead of 7 seconds. The H.264 one runs
     // a slower preset than its fastest: one slice and two references give fewer blocks on motion, and
     // encoding a frame took no longer
     private static Candidate Va(string factory) =>
