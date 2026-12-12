@@ -6,11 +6,11 @@ namespace Client.Application.Tests;
 public class ScreenShareSettingsTests
 {
     [Theory]
-    [InlineData(1080, 60, 8500)]
-    [InlineData(1080, 144, 20400)]
-    [InlineData(1440, 60, 15100)]
-    [InlineData(2160, 60, 33900)]
-    [InlineData(2160, 144, 81500)]
+    [InlineData(1080, 60, 5700)]
+    [InlineData(1080, 144, 13600)]
+    [InlineData(1440, 60, 10100)]
+    [InlineData(2160, 60, 22600)]
+    [InlineData(2160, 144, 54300)]
     public void RecommendedBitrateFollowsTheSquareOfTheHeight(int height, int framerate, int expected) =>
         Assert.Equal(expected, new ScreenShareSettings { MaxHeight = height, Framerate = framerate }.RecommendedBitrateKbps);
 

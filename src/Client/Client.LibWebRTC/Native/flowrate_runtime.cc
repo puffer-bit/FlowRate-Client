@@ -42,17 +42,13 @@ bool Runtime::Initialize() {
   //   we offered without them, transport-cc included. Without feedback on the voice there is no
   //   estimate before a screen starts and no probe when it does: the screen took 45-60 s to reach
   //   its bitrate, with up to 1.3 s in the pacer. With it, the screen is at its bitrate in 4-5 s
-  // - VideoRateControl alr_probing, alr_interval 2 s: a screen that sends less than the estimate
-  //   allows, as one that stands still, is probed, and the estimate climbs in steps of two. Without
-  //   it a drop of the estimate came back only as fast as the screen sent: 1.9 to 24 Mbit/s took 50 s
   std::vector<libwebrtc::string> trials;
   const char* custom = std::getenv("FLOWRATE_WEBRTC_FIELD_TRIALS");
   trials.emplace_back(custom != nullptr ? custom
                                         : "WebRTC-Bwe-ProbingConfiguration/abort_further:true,"
-                                          "skip_if_est_larger_than_fraction_of_max:1.0,alr_interval:2s/"
+                                          "skip_if_est_larger_than_fraction_of_max:1.0/"
                                           "WebRTC-ForcePlayoutDelay/min_ms:0,max_ms:0/"
-                                          "WebRTC-HeaderExtensionNegotiateMemory/Disabled/"
-                                          "WebRTC-VideoRateControl/alr_probing:true/");
+                                          "WebRTC-HeaderExtensionNegotiateMemory/Disabled/");
 
   libwebrtc::LibWebRTC::InitializeWithFieldTrials(libwebrtc::vector<libwebrtc::string>(trials));
 
