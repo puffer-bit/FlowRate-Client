@@ -175,7 +175,9 @@ public sealed record PeerPokedEvent(int SessionId, int UserId, int InitiatorUser
     : HybridSessionPeerEvent(SessionId, UserId);
 
 /// <param name="HasAudio">The share carries the sound of the shared application or system.</param>
-public sealed record PeerScreenShareStartedEvent(int SessionId, int UserId, bool HasAudio = false)
+/// <param name="Profile">The H.264 profile of the picture.</param>
+public sealed record PeerScreenShareStartedEvent(int SessionId, int UserId, bool HasAudio = false,
+    Shared.Models.Media.H264Profile Profile = Shared.Models.Media.H264Profile.ConstrainedBaseline)
     : HybridSessionPeerEvent(SessionId, UserId);
 
 /// <summary>The camera of the peer is on; told to everyone, its track comes on its own to the peers of the session.</summary>

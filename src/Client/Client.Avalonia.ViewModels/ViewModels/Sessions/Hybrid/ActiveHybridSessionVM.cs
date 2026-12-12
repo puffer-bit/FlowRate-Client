@@ -269,6 +269,8 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         };
         _subscriptions.Add(() => Strings.LanguageChanged += UpdateVideoTexts,
             () => Strings.LanguageChanged -= UpdateVideoTexts);
+        _subscriptions.Add(() => Client.Core.Settings.VideoSettings.Changed += UpdateScreenWatchBlocks,
+            () => Client.Core.Settings.VideoSettings.Changed -= UpdateScreenWatchBlocks);
         // Corrected by our own peer as soon as the server reports it
         IsAdmitted = !hybridSessionModel.IsApprovalRequested
                      || _coordinatorSession.Permissions.CanInSession(Permission.ApproveMembers);
