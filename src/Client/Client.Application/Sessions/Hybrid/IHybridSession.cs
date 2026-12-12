@@ -176,15 +176,11 @@ public interface IHybridSession : IDisposable
 
     bool IsWatchingScreen(int userId);
 
-    /// <summary>
-    /// The H.264 profile of the screen or camera a user sends, as announced; Constrained Baseline
-    /// when unknown. Whether the video can be watched here is decided by it, before any track comes.
-    /// </summary>
-    Shared.Models.Media.H264Profile GetVideoProfile(int userId, MediaSourceType source) =>
-        Shared.Models.Media.H264Profile.ConstrainedBaseline;
+    /// <summary>The H.264 profile of the screen a user shows, as announced; Constrained Baseline when unknown.</summary>
+    Shared.Models.Media.H264Profile GetScreenProfile(int userId) => Shared.Models.Media.H264Profile.ConstrainedBaseline;
 
-    /// <summary>Notes the profile of a video sent before we came, known from the peers only.</summary>
-    void SetVideoProfile(int userId, MediaSourceType source, Shared.Models.Media.H264Profile profile) { }
+    /// <summary>Notes the profile of a screen shown before we came, known from the peers only.</summary>
+    void SetScreenProfile(int userId, Shared.Models.Media.H264Profile profile) { }
 
     /// <summary>
     /// Tells the height our own screen is shown at, in pixels, so that its preview is made no larger;

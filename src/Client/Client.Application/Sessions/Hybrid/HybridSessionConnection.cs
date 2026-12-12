@@ -661,11 +661,8 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
                 if (peer.IsScreenShareActive && peer.UserId != _selfId)
                 {
                     _sharingUsers.Add(peer.UserId);
-                    _session.SetVideoProfile(peer.UserId, MediaSourceType.Screen, peer.ScreenShareProfile);
+                    _session.SetScreenProfile(peer.UserId, peer.ScreenShareProfile);
                 }
-
-                if (peer.IsCameraActive && peer.UserId != _selfId)
-                    _session.SetVideoProfile(peer.UserId, MediaSourceType.Camera, peer.CameraProfile);
 
                 if (peer.UserId == _selfId)
                     ownState = peer.State;
