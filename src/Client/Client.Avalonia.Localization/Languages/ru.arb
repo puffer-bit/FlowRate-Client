@@ -857,6 +857,7 @@
   "hybrid.screen.blocked.decoderOff": "Декодер этого кодека выключен в настройках видео",
   "hybrid.screen.blocked.h264HighOff": "Стрим в H.264 High — он выключен в настройках видео",
   "hybrid.screen.blocked.h264HighUnsupported": "Стрим в H.264 High — ваш декодер его не поддерживает",
+  "hybrid.screen.blocked.noDecoder": "Стрим в {codec} — на этом устройстве он не воспроизводится",
   "hybrid.encoderOff": "Кодировщик {codec} выключен в настройках видео",
   "hybrid.screen.stopWatching": "Прекратить просмотр",
   "hybrid.screen.popOut": "Открыть в отдельном окне",

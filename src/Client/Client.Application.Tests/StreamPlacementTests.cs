@@ -33,6 +33,20 @@ public sealed class StreamPlacementTests
     });
 
     [Fact]
+    public Task AStreamWithoutADecoderNamesItsCodecAndIsNotWatched() => TestUiThread.RunAsync(() =>
+    {
+        var stream = new ScreenStreamVM(1, false, "user", new Playback(), (_, _) => { }, _ => { })
+        {
+            Codec = Shared.Enums.WebRTC.WebRTCVideoCodecs.AV1,
+            WatchBlock = Client.Core.Media.VideoWatchBlock.NoDecoder
+        };
+
+        Assert.True(stream.IsWatchBlocked);
+        Assert.Contains("AV1", stream.WatchBlockText);
+        Assert.False(((System.Windows.Input.ICommand)stream.WatchCommand).CanExecute(null));
+    });
+
+    [Fact]
     public Task ThePlacementCommandsAskTheSession() => TestUiThread.RunAsync(() =>
     {
         var asked = new List<StreamPlacement>();
