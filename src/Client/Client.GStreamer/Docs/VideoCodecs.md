@@ -154,7 +154,7 @@ the whole branch.
 | NVENC (`nvd3d11`, `nvcuda`) | kbit/s | `rate-control=cbr` / `rc-mode=cbr`, `tune=ultra-low-latency`, `zero-reorder-delay=true` / `zerolatency=true` (names depend on plugin version) | `gop-size=-1` | `vbv-buffer-size` |
 | NVENC, older (`nvh264enc`) | kbit/s | `preset=low-latency-hq`, `zerolatency=true`, `rc-mode=cbr` | `gop-size=-1` | `vbv-buffer-size` |
 | AMF | kbit/s | `usage=ultra-low-latency` (`usage=low-latency` for `amfav1enc`, which has no ultra low latency usage), `rate-control=cbr` | only when asked in this usage; `gop-size=0` (an IDR at the start alone) where the usage is not taken | |
-| VA-API | kbit/s | `rate-control=cbr` | `key-int-max=1024` | `cpb-size` |
+| VA-API | kbit/s | `rate-control=cbr` | `key-int-max=32767` for H.264 and AV1, which the runtime's patches allow (`Build/linux/patches`; an unpatched runtime keeps 1024); `key-int-max=1024` for the others | `cpb-size` |
 | Quick Sync | kbit/s | `rate-control=cbr`, `low-latency=true` | `gop-size=65535` | `max-frame-size-i` |
 | Media Foundation | kbit/s | `low-latency=true`, `rc-mode=cbr` | the encoder's own | |
 | OpenH264 | bit/s | `usage-type=screen`, `rate-control=bitrate`, `complexity=low` | `gop-size=2147483647`, `scene-change-detection=false` | |
@@ -245,6 +245,8 @@ remain available in the existing capture logs and media statistics.
   burst every 2 seconds, which lost packets on a slow uplink.
 - `SetBitrate` sets the bitrate properties the encoder got when it was made, and the frame size
   bound, for the new rate. An encoder that does not take them while it runs keeps its bitrate.
+  Upstream, `vah264enc` and `vaav1enc` start a new GOP (a keyframe) on every such change; the
+  runtime's patches send the new rate control with the next frame instead.
 
 ## The decoder
 
