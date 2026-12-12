@@ -1171,6 +1171,7 @@
   "hybrid.screen.blocked.decoderOff": "The decoder of this codec is turned off in the video settings",
   "hybrid.screen.blocked.h264HighOff": "Shared in H.264 High, which is turned off in the video settings",
   "hybrid.screen.blocked.h264HighUnsupported": "Shared in H.264 High, which your decoder cannot play",
+  "hybrid.screen.blocked.noDecoder": "Shared in {codec}, which this device cannot play",
   "hybrid.encoderOff": "The {codec} encoder is turned off in the video settings",
   "hybrid.screen.stopWatching": "Stop watching",
   "hybrid.screen.popOut": "Open in a separate window",

@@ -96,17 +96,22 @@ internal static class VideoOutputSelector
     }
 
     /// <summary>
-    /// Why a picture is not decoded here: by the settings, or as H.264 High goes to openh264, which makes
-    /// Constrained Baseline only.
+    /// Why a picture is not decoded here: by the settings, with no decoder of the codec, or as H.264 High
+    /// goes to openh264, which makes Constrained Baseline only.
     /// </summary>
     public static VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile, VideoSettings settings)
     {
         var block = VideoWatch.BySettings(codec, profile, settings);
 
-        if (block != VideoWatchBlock.None || codec != VideoCodec.H264 || profile != Shared.Models.Media.H264Profile.High)
+        if (block != VideoWatchBlock.None)
             return block;
 
-        return DecoderOf(codec, settings) is "openh264dec" ? VideoWatchBlock.H264HighUnsupported : VideoWatchBlock.None;
+        return DecoderOf(codec, settings) switch
+        {
+            null => VideoWatchBlock.NoDecoder,
+            "openh264dec" when profile == Shared.Models.Media.H264Profile.High => VideoWatchBlock.H264HighUnsupported,
+            _ => VideoWatchBlock.None
+        };
     }
 
     private static VideoOutput ForVa(string decoder, VideoSurfaceKinds surfaces) =>

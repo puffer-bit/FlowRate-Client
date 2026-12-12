@@ -15,7 +15,10 @@ public enum VideoWatchBlock
     H264HighOff,
 
     /// <summary>The picture is H.264 High, and the decoder in use makes Constrained Baseline only.</summary>
-    H264HighUnsupported
+    H264HighUnsupported,
+
+    /// <summary>This device has no decoder of the codec.</summary>
+    NoDecoder
 }
 
 public static class VideoWatch

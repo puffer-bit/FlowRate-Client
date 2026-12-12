@@ -51,6 +51,7 @@ public sealed class ScreenStreamVM : ReactiveObject
 
             field = value;
             this.RaisePropertyChanged(nameof(KindHint));
+            this.RaisePropertyChanged(nameof(WatchBlockText));
         }
     }
 
@@ -116,7 +117,7 @@ public sealed class ScreenStreamVM : ReactiveObject
     public bool IsWatchBlocked => WatchBlock != VideoWatchBlock.None;
 
     /// <summary>Why the picture cannot be watched, for the tile; null when it can.</summary>
-    public string? WatchBlockText => ActiveHybridSessionVM.WatchBlockMessage(WatchBlock);
+    public string? WatchBlockText => ActiveHybridSessionVM.WatchBlockMessage(WatchBlock, CodecName);
 
     /// <summary>
     /// The screen is received and drawn.

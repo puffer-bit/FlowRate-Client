@@ -590,7 +590,10 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             if (isMediaChanged)
             {
                 foreach (var stream in ScreenStreams)
+                {
                     stream.Codec = stream.IsCamera ? model.Media.CameraCodec : model.Media.ScreenCodec;
+                    stream.WatchBlock = WatchBlockOf(stream.UserId, stream.SourceType);
+                }
 
                 RememberRestartingScreens();
             }

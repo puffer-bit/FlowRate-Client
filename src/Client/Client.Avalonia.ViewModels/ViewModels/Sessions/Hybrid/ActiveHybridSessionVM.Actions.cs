@@ -58,11 +58,12 @@ public partial class ActiveHybridSessionVM
             : null;
 
     /// <summary>The text that tells why a picture cannot be watched here; null when it can.</summary>
-    internal static string? WatchBlockMessage(VideoWatchBlock block) => block switch
+    internal static string? WatchBlockMessage(VideoWatchBlock block, string codec) => block switch
     {
         VideoWatchBlock.DecoderOff => Strings.Get("hybrid.screen.blocked.decoderOff"),
         VideoWatchBlock.H264HighOff => Strings.Get("hybrid.screen.blocked.h264HighOff"),
         VideoWatchBlock.H264HighUnsupported => Strings.Get("hybrid.screen.blocked.h264HighUnsupported"),
+        VideoWatchBlock.NoDecoder => Strings.Format("hybrid.screen.blocked.noDecoder", ("codec", codec)),
         _ => null
     };
 
@@ -381,9 +382,16 @@ public partial class ActiveHybridSessionVM
     private VideoWatchBlock WatchBlockOf(int userId, MediaSourceType source)
     {
         var camera = source == MediaSourceType.Camera;
-        var codecName = (camera ? Model.Media.CameraCodec : Model.Media.ScreenCodec).ToString();
-        if (userId == _coordinatorSession.GetCurrentUser().Id || !Enum.TryParse<VideoCodec>(codecName, out var codec))
+        if (userId == _coordinatorSession.GetCurrentUser().Id)
             return VideoWatchBlock.None;
+
+        // As the transport takes it: what it does not offer is sent as H.264
+        var codec = (camera ? Model.Media.CameraCodec : Model.Media.ScreenCodec) switch
+        {
+            Shared.Enums.WebRTC.WebRTCVideoCodecs.VP8 => VideoCodec.VP8,
+            Shared.Enums.WebRTC.WebRTCVideoCodecs.AV1 => VideoCodec.AV1,
+            _ => VideoCodec.H264
+        };
         var settings = Client.Core.Settings.VideoSettings.Current;
         return _mediaCapabilities.GetWatchBlock(codec, _hybridSession.GetVideoProfile(userId, source),
             camera ? settings.ForCamera() : settings);
