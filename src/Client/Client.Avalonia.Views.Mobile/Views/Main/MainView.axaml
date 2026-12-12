@@ -453,6 +453,7 @@
 
                     <!-- Our own screen is watched the same way, as a preview -->
                     <menus:MenuItemButton Icon="{StaticResource EyeIcon}" Content="{l:Text hybrid.screen.watch}"
+                                          IsEnabled="{Binding ScreenBlockText, Converter={x:Static ObjectConverters.IsNull}}"
                                           Command="{Binding ToggleScreenWatch}"
                                           Click="OnPeerMenuClick">
                         <menus:MenuItemButton.IsVisible>
@@ -462,6 +463,16 @@
                             </MultiBinding>
                         </menus:MenuItemButton.IsVisible>
                     </menus:MenuItemButton>
+                    <!-- Why this device cannot show it -->
+                    <TextBlock Margin="16,0,16,8" FontSize="13" TextWrapping="Wrap"
+                               Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding ScreenBlockText}">
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="CanWatchScreen"/>
+                                <Binding Path="ScreenBlockText" Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
                     <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text hybrid.screen.stopWatching}"
                                           Command="{Binding ToggleScreenWatch}"
                                           Click="OnPeerMenuClick">
@@ -475,6 +486,7 @@
 
                     <!-- The camera of the user, ours as well, shown and hidden the same way -->
                     <menus:MenuItemButton Icon="{StaticResource EyeIcon}" Content="{l:Text camera.watch}"
+                                          IsEnabled="{Binding CameraBlockText, Converter={x:Static ObjectConverters.IsNull}}"
                                           Command="{Binding ToggleCameraWatch}"
                                           Click="OnPeerMenuClick">
                         <menus:MenuItemButton.IsVisible>
@@ -484,6 +496,16 @@
                             </MultiBinding>
                         </menus:MenuItemButton.IsVisible>
                     </menus:MenuItemButton>
+                    <!-- Why this device cannot show it -->
+                    <TextBlock Margin="16,0,16,8" FontSize="13" TextWrapping="Wrap"
+                               Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding CameraBlockText}">
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="CanWatchCamera"/>
+                                <Binding Path="CameraBlockText" Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
                     <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text camera.stopWatching}"
                                           Command="{Binding ToggleCameraWatch}"
                                           Click="OnPeerMenuClick">
@@ -498,7 +520,7 @@
                     <StackPanel Spacing="2" IsVisible="{Binding SelfSession, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
                                               Command="{Binding SelfSession?.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
-                                              IsVisible="{Binding !SelfSession?.IsCameraOn, TargetNullValue=False}" IsEnabled="{Binding SelfSession?.CanUseCamera, TargetNullValue=False}"/>
+                                              IsVisible="{Binding !SelfSession?.IsCameraOn, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
                                               Command="{Binding SelfSession?.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
                                               IsVisible="{Binding SelfSession?.IsCameraOn, TargetNullValue=False}"/>

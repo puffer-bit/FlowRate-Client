@@ -127,6 +127,10 @@
                                                        TextWrapping="Wrap"
                                                        IsVisible="{Binding IsWatchBlocked}"
                                                        Text="{Binding WatchBlockText}"/>
+                                            <!-- Our own camera: who of the participants cannot play its codec -->
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                                       TextWrapping="Wrap" Text="{Binding AudienceNote}"
+                                                       IsVisible="{Binding AudienceNote, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                         </StackPanel>
 
                                         <media:ScreenViewersButton x:Name="ViewersButton" Grid.Column="2"
@@ -338,7 +342,18 @@
             </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12" Margin="0,12,0,20">
+        <StackPanel Grid.Row="2" Margin="0,12,0,20" Spacing="8">
+        <!-- Why the button of the camera does nothing: a finger gets no tooltip -->
+        <TextBlock Margin="24,0" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
+                   Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding StatusBar.CameraBlockText}">
+            <TextBlock.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="StatusBar.CanUseCamera"/>
+                    <Binding Path="StatusBar.CameraBlockText" Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                </MultiBinding>
+            </TextBlock.IsVisible>
+        </TextBlock>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
             <Button Classes="voice-action" Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit}"
                     Command="{Binding StatusBar.ToggleMicrophoneCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleMicrophone}">
@@ -376,6 +391,7 @@
                     ToolTip.Tip="{l:Text main.voice.leave}">
                 <Image Width="24" Height="24" Source="{StaticResource DoorWithRedArrowIcon}"/>
             </Button>
+        </StackPanel>
         </StackPanel>
 
         <!-- One screen over the whole display; back or the button closes it. Two fingers or a double tap

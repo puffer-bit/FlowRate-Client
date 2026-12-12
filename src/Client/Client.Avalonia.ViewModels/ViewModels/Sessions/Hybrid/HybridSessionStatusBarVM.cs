@@ -13,6 +13,33 @@ public class HybridSessionStatusBarVM : ReactiveObject
 {
     public int SessionId { get; init; }
     public bool CanUseCamera { get; init; }
+
+    /// <summary>Why a screen cannot be shared from here, for its disabled button; null when it can.</summary>
+    public string? ScreenBlockText
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(BroadcastHint));
+        }
+    }
+
+    /// <summary>Why the camera cannot be sent from here, for its disabled button; null when it can.</summary>
+    public string? CameraBlockText
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(BroadcastHint));
+        }
+    }
+
+    /// <summary>What the button that repeats the last broadcast does, or why it does not.</summary>
+    public string BroadcastHint =>
+        (IsBroadcastOn ? null : LastWasCamera ? CameraBlockText : ScreenBlockText) ?? Strings.Get("broadcast.toggle");
+
     public bool IsBroadcastBusy
     {
         get;
@@ -31,6 +58,7 @@ public class HybridSessionStatusBarVM : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsBroadcastOn));
             this.RaisePropertyChanged(nameof(BroadcastIconKey));
+            this.RaisePropertyChanged(nameof(BroadcastHint));
         }
     }
     public bool IsCameraOn
@@ -40,6 +68,7 @@ public class HybridSessionStatusBarVM : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsBroadcastOn));
+            this.RaisePropertyChanged(nameof(BroadcastHint));
         }
     }
     public bool IsBroadcastOn => LastWasCamera ? IsCameraOn : IsScreenShareOn;
@@ -326,6 +355,7 @@ public class HybridSessionStatusBarVM : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsBroadcastOn));
+            this.RaisePropertyChanged(nameof(BroadcastHint));
         }
     }
 
@@ -390,6 +420,7 @@ public class HybridSessionStatusBarVM : ReactiveObject
     {
         AfkPresets = GetAfkPresets();
         this.RaisePropertyChanged(nameof(AfkHint));
+        this.RaisePropertyChanged(nameof(BroadcastHint));
 
         if (_state != null)
         {

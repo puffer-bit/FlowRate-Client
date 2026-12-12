@@ -15,6 +15,22 @@ public static class VideoCodecs
         _ => VideoCodec.H264
     };
 
+    /// <summary>The codec by its name in the protocol.</summary>
+    public static WebRTCVideoCodecs ToProtocol(this VideoCodec codec) => codec switch
+    {
+        VideoCodec.VP8 => WebRTCVideoCodecs.VP8,
+        VideoCodec.VP9 => WebRTCVideoCodecs.VP9,
+        VideoCodec.AV1 => WebRTCVideoCodecs.AV1,
+        _ => WebRTCVideoCodecs.H264
+    };
+
+    /// <summary>The codec as the user is told of it.</summary>
+    public static string DisplayName(this VideoCodec codec) => codec == VideoCodec.H264 ? "H.264" : codec.ToString();
+
+    /// <summary>The codec saved by its name; null, the automatic choice, for none or one no longer known.</summary>
+    public static VideoCodec? Parse(string? name) =>
+        Enum.TryParse<VideoCodec>(name, out var codec) && Enum.IsDefined(codec) ? codec : null;
+
     /// <summary>What a track of ours or of another peer says of how its picture is sent.</summary>
     public static VideoStreamInfo ToStreamInfo(this MediaTrack track) => new()
     {

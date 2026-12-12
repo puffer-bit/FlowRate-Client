@@ -1,3 +1,6 @@
+using Client.Core.Media;
+using Shared.Models.Media;
+
 namespace Client.Application.Sessions.Hybrid;
 
 public sealed class ScreenWatchService : IScreenWatchService
@@ -7,6 +10,11 @@ public sealed class ScreenWatchService : IScreenWatchService
 
     // The cameras that are on, with whether each is shown
     private readonly Dictionary<(int SessionId, int UserId), bool> _cameras = [];
+
+    // The pictures this device cannot show
+    private readonly Dictionary<(int SessionId, int UserId, MediaSourceType Source), (VideoWatchBlock, VideoCodec)> _blocks = [];
+
+    public event Action<int, int>? BlockChanged;
 
     public event Action<int, int, bool>? Changed;
 
@@ -81,6 +89,34 @@ public sealed class ScreenWatchService : IScreenWatchService
 
         if (isChanged)
             CameraChanged?.Invoke(sessionId, userId);
+    }
+
+    public (VideoWatchBlock Block, VideoCodec Codec) GetBlock(int sessionId, int userId, MediaSourceType source)
+    {
+        lock (_lock)
+            return _blocks.GetValueOrDefault((sessionId, userId, source));
+    }
+
+    public void SetBlock(int sessionId, int userId, MediaSourceType source, VideoWatchBlock block, VideoCodec codec)
+    {
+        var key = (sessionId, userId, source);
+
+        lock (_lock)
+        {
+            if (block == VideoWatchBlock.None)
+            {
+                if (!_blocks.Remove(key))
+                    return;
+            }
+            else
+            {
+                if (_blocks.TryGetValue(key, out var previous) && previous == (block, codec))
+                    return;
+                _blocks[key] = (block, codec);
+            }
+        }
+
+        BlockChanged?.Invoke(sessionId, userId);
     }
 
     public void RequestCamera(int sessionId, int userId, bool isWatching) =>

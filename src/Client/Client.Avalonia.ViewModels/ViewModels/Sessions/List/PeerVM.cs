@@ -5,6 +5,7 @@ using Client.Core.Sessions.Hybrid;
 using Client.Core.Users;
 using Client.ViewModels.Sessions.Hybrid;
 using ReactiveUI;
+using Client.Core.Media;
 using Shared.Enums;
 using Shared.Enums.User;
 using Shared.Validation;
@@ -125,6 +126,27 @@ public class PeerVM : ReactiveObject
 
     /// <summary>The camera can be shown or hidden from here: it is on in the session we are in.</summary>
     public bool CanWatchCamera => IsCameraOn && IsInEnteredSession;
+
+    /// <summary>Why the screen of the user cannot be watched here; null when it can.</summary>
+    public string? ScreenBlockText
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Why the camera of the user cannot be shown here; null when it can.</summary>
+    public string? CameraBlockText
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public void SetWatchBlocks((VideoWatchBlock Block, VideoCodec Codec) screen,
+        (VideoWatchBlock Block, VideoCodec Codec) camera)
+    {
+        ScreenBlockText = MediaBlockMessages.Get(screen.Block, screen.Codec);
+        CameraBlockText = MediaBlockMessages.Get(camera.Block, camera.Codec);
+    }
 
     /// <summary>
     /// A bot receives media of the session (voices, cameras or a screen), as the server tells: the recording mark.

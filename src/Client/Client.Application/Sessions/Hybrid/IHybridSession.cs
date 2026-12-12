@@ -176,6 +176,21 @@ public interface IHybridSession : IDisposable
     bool IsCameraOnDemand => false;
 
     /// <summary>
+    /// The video codecs this device decodes, whatever the settings, told to the others with each join; null when not
+    /// known. The first call may take a while.
+    /// </summary>
+    IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? DecodedCodecs => null;
+
+    /// <summary>
+    /// The server sends our streams the way we ask, so the codec and the resending are ours to choose; otherwise they
+    /// are those of the session.
+    /// </summary>
+    bool CanChooseStreamSettings => false;
+
+    /// <summary>The codec a screen or a camera of ours would be sent in with the settings.</summary>
+    VideoCodec GetSendCodec(MediaSourceType source, ScreenShareSettings settings) => VideoCodec.H264;
+
+    /// <summary>
     /// Asks for the cameras that are on, once the transport is up and we are let in; again on each new transport.
     /// Nothing without <see cref="IsCameraOnDemand"/>.
     /// </summary>
@@ -186,6 +201,12 @@ public interface IHybridSession : IDisposable
     /// Raised on any thread.
     /// </summary>
     event Action<int, bool>? ScreenShareChanged;
+
+    /// <summary>
+    /// Raised with a user id before the share of the user stops only to start again at once, in another codec.
+    /// Raised on any thread.
+    /// </summary>
+    event Action<int>? ScreenShareRestarting;
 
     /// <summary>
     /// Starts or stops watching the screen a user shows. Nobody's screen is received until it is

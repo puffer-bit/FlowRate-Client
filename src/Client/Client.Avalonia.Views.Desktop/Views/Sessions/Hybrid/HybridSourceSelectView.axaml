@@ -310,6 +310,41 @@
                     </StackPanel>
                 </Border>
 
+                <!-- How the stream is sent, where the server takes it from us; automatic suits most -->
+                <Border Classes="formSection" IsVisible="{Binding CanChooseCodec}">
+                    <StackPanel Spacing="10">
+                        <StackPanel Classes="formSectionHeader">
+                            <Image Source="{StaticResource GearIcon}"/>
+                            <TextBlock Text="{l:Text source.section.advanced}"/>
+                        </StackPanel>
+                        <Grid ColumnDefinitions="126, *" ColumnSpacing="12">
+                            <TextBlock Classes="fieldLabel" VerticalAlignment="Center" Text="{l:Text source.field.codec}"/>
+                            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding Codecs}" SelectedItem="{Binding SelectedCodec}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="hybridVm:VideoCodecOptionVM">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </Grid>
+                        <CheckBox IsChecked="{Binding IsRtxEnabled}" Content="{l:Text source.resending}"
+                                  ToolTip.Tip="{l:Text source.resending.hint}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- The codec is of no use here: the start waits for another one -->
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" Text="{Binding CodecBlockText}"
+                           IsVisible="{Binding CodecBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding AudienceNote}"
+                           IsVisible="{Binding AudienceNote, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                <TextBlock Classes="hint" TextWrapping="Wrap" Text="{l:Text source.codec.restart}"
+                           IsVisible="{Binding IsRestartingShare}"/>
+
+                <banners:WarningBanner IsVisible="{Binding IsEncodedInSoftware}"
+                                       Header="{l:Text source.softwareEncoding.title}"
+                                       Message="{l:Text source.softwareEncoding.message}"/>
+
                 <banners:WarningBanner IsVisible="{Binding IsScreenAccessDenied}"
                                        Header="{l:Text source.access.title}"
                                        Message="{l:Text source.access.macOS}"/>

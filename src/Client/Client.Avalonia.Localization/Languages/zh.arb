@@ -870,7 +870,6 @@
   "hybrid.status.waitingForVoiceServer": "语音服务器不可用。正在等待其恢复...",
   "hybrid.status.waiting": "正在等待...",
   "hybrid.join.noVoiceServer": "无法加入会话。\n\n会话的语音服务器不可用。请稍后再试。",
-  "hybrid.hardwareAccelerationUnavailable": "无法使用硬件加速。",
   "hybrid.join.failed": "无法加入会话。\n\n错误代码：{code}",
   "hybrid.join.timedOut": "无法加入会话。\n\n等待超时。",
   "hybrid.microphone.startFailed": "无法开启麦克风：{reason}",

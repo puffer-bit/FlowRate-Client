@@ -202,6 +202,24 @@ public final class MediaPeer {
         return decodedCodecs.contains(codec);
     }
 
+    // The codecs the device encodes, asked once as the decoded ones
+    private static Set<String> encodedCodecs;
+
+    /** Whether libwebrtc encodes the codec here, with MediaCodec or in software; "H264", "VP8", "AV1". */
+    public static synchronized boolean encodes(Context context, String codec) {
+        if (encodedCodecs == null) {
+            initialize(context);
+
+            // The factory the camera is encoded with, see createFactory
+            Set<String> codecs = new HashSet<>();
+            for (VideoCodecInfo info : new DefaultVideoEncoderFactory(null, true, true).getSupportedCodecs())
+                codecs.add(info.name);
+            encodedCodecs = codecs;
+        }
+
+        return encodedCodecs.contains(codec);
+    }
+
     public MediaPeer(Listener listener) {
         this.listener = listener;
 

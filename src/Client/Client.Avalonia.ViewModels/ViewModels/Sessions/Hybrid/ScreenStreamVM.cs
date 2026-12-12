@@ -29,6 +29,7 @@ public sealed class ScreenStreamVM : ReactiveObject
         this.RaisePropertyChanged(nameof(KindHint));
         this.RaisePropertyChanged(nameof(OwnLabel));
         this.RaisePropertyChanged(nameof(PlacementLabel));
+        this.RaisePropertyChanged(nameof(WatchBlockText));
     }
     /// <summary>Whether the statistics over the picture of this stream are expanded.</summary>
     public StreamPerfOverlay.PerfExpansion PerfExpansion { get; } = new();
@@ -56,15 +57,8 @@ public sealed class ScreenStreamVM : ReactiveObject
     }
 
     /// <summary>What is shown and with which codec, told over the icon of its kind.</summary>
-    public string KindHint => $"{SharingLabel} · {CodecName}";
-
-    // As the transport takes it: what it does not offer is sent as H.264
-    private string CodecName => Codec switch
-    {
-        WebRTCVideoCodecs.VP8 => "VP8",
-        WebRTCVideoCodecs.AV1 => "AV1",
-        _ => "H.264"
-    };
+    public string KindHint => $"{SharingLabel} · {Codec.ToVideoCodec().DisplayName()}" +
+                              (AudienceNote == null ? "" : $"\n{AudienceNote}");
 
     public string OwnLabel => Client.Avalonia.Localization.Strings.Get(IsCamera ? "camera.own" : "hybrid.screen.own");
 
@@ -117,7 +111,18 @@ public sealed class ScreenStreamVM : ReactiveObject
     public bool IsWatchBlocked => WatchBlock != VideoWatchBlock.None;
 
     /// <summary>Why the picture cannot be watched, for the tile; null when it can.</summary>
-    public string? WatchBlockText => ActiveHybridSessionVM.WatchBlockMessage(WatchBlock, CodecName);
+    public string? WatchBlockText => MediaBlockMessages.Get(WatchBlock, Codec.ToVideoCodec());
+
+    /// <summary>How many of the participants cannot play our own picture in its codec; null when all can.</summary>
+    public string? AudienceNote
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(KindHint));
+        }
+    }
 
     /// <summary>
     /// The screen is received and drawn.

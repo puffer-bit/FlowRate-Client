@@ -203,7 +203,7 @@ public interface ICoordinatorGateway : IDisposable
         DtlsParameters dtlsParameters);
 
     Task<TransportParameters?> JoinHybridSession(int sessionId,
-        string clientEpoch, bool isCameraOnDemand);
+        string clientEpoch, bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs);
     Task<OutboundTrack> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);
     Task StopVideoShareInHybridSession(int sessionId);
     Task<OutboundTrack> StartVoiceShareInHybridSession(int sessionId, OutboundOffer offer);
@@ -212,7 +212,7 @@ public interface ICoordinatorGateway : IDisposable
     /// <param name="audioOffer">The sound of the shared application or system, null for none.</param>
     Task<ScreenShareOutbounds> StartScreenShareInHybridSession(int sessionId,
         OutboundOffer offer, OutboundOffer? audioOffer);
-    Task StopScreenShareInHybridSession(int sessionId);
+    Task StopScreenShareInHybridSession(int sessionId, bool isRestarting);
     Task<ScreenShareInbounds?> SetVideoWatchInHybridSession(int sessionId,
         int userId, MediaSourceType source, bool isWatching);
     Task ResumeInboundsInHybridSession(int sessionId, IReadOnlyList<string> inboundIds);

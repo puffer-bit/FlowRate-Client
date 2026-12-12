@@ -1092,7 +1092,6 @@
   "hybrid.status.waitingForVoiceServer": "The voice server is unavailable. Waiting for it to come back...",
   "hybrid.status.waiting": "Waiting...",
   "hybrid.join.noVoiceServer": "Failed to join session.\n\nThe voice server of the session is unavailable. Try again later.",
-  "hybrid.hardwareAccelerationUnavailable": "Failed to use hardware acceleration.",
   "hybrid.join.failed": "Failed to join session.\n\nError code: {code}",
   "@hybrid.join.failed": {
     "placeholders": {
@@ -1168,11 +1167,6 @@
   "hybrid.peer.listening": "The bot receives the voices, cameras or screens of this session",
   "hybrid.screen.own": "Your stream",
   "hybrid.screen.watch": "Watch",
-  "hybrid.screen.blocked.decoderOff": "The decoder of this codec is turned off in the video settings",
-  "hybrid.screen.blocked.h264HighOff": "Shared in H.264 High, which is turned off in the video settings",
-  "hybrid.screen.blocked.h264HighUnsupported": "Shared in H.264 High, which your decoder cannot play",
-  "hybrid.screen.blocked.noDecoder": "Shared in {codec}, which this device cannot play",
-  "hybrid.encoderOff": "The {codec} encoder is turned off in the video settings",
   "hybrid.screen.stopWatching": "Stop watching",
   "hybrid.screen.popOut": "Open in a separate window",
   "hybrid.screen.pictureInPicture": "Picture in picture",
@@ -1506,6 +1500,54 @@
   },
   "source.resolution.native": "Native",
   "source.resolution.hint": "A larger picture is scaled down, a smaller one is sent as it is.",
+  "media.block.decoderOff": "The decoder of this codec is turned off in the video settings",
+  "media.block.h264HighOff": "Shared in H.264 High, which is turned off in the video settings",
+  "media.block.h264HighUnsupported": "Shared in H.264 High, which your decoder cannot play",
+  "media.block.noDecoder": "Shared in {codec}, which this device cannot play",
+  "@media.block.noDecoder": {
+    "placeholders": {
+      "codec": {}
+    }
+  },
+  "media.block.encoderOff": "The {codec} encoder is turned off in the video settings",
+  "@media.block.encoderOff": {
+    "placeholders": {
+      "codec": {}
+    }
+  },
+  "media.block.noEncoder": "This device has no encoder for {codec}",
+  "@media.block.noEncoder": {
+    "placeholders": {
+      "codec": {}
+    }
+  },
+  "media.block.noCamera": "The camera is not supported here",
+  "media.block.noScreenCapture": "Screen sharing is not supported here",
+  "media.audience.cannotDecode": "{count, plural, one{{count} participant cannot play {codec}} other{{count} participants cannot play {codec}}}",
+  "@media.audience.cannotDecode": {
+    "placeholders": {
+      "count": {},
+      "codec": {}
+    }
+  },
+  "source.section.advanced": "Advanced",
+  "source.field.codec": "Codec:",
+  "source.codec.auto": "Auto ({codec})",
+  "@source.codec.auto": {
+    "placeholders": {
+      "codec": {}
+    }
+  },
+  "source.resending": "Resend lost packets",
+  "source.resending.hint": "Fewer breaks in the picture on a bad network, for a little more traffic.",
+  "source.codec.restart": "The stream will restart: viewers will briefly lose the picture.",
+  "source.softwareEncoding.title": "No hardware encoder",
+  "source.softwareEncoding.message": "The processor will encode the picture in this codec, which loads it a lot.",
+  "settings.video.section.camera": "Camera",
+  "settings.video.cameraCodec.title": "Codec",
+  "settings.video.cameraCodec.description": "Auto suits most. Applies when the camera is turned on the next time.",
+  "settings.video.cameraResending.title": "Resend lost packets",
+  "settings.video.cameraResending.description": "Fewer breaks in the picture on a bad network, for a little more traffic.",
   "source.field.bitrate": "Bitrate:",
   "source.bitrate.auto": "Auto ({bitrate} kbit/s)",
   "@source.bitrate.auto": {

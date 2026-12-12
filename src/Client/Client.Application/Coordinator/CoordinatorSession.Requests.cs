@@ -109,8 +109,8 @@ public partial class CoordinatorSession
         SendAsync(() => _gateway.ChangeSessionPermissions(sessionId, overrides));
 
     public Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
-        bool isCameraOnDemand) =>
-        SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch, isCameraOnDemand));
+        bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs) =>
+        SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch, isCameraOnDemand, decodedCodecs));
 
     public Task<RequestResult> ConnectHybridSessionTransport(int sessionId,
         DtlsParameters dtlsParameters) =>
@@ -135,8 +135,8 @@ public partial class CoordinatorSession
         int sessionId, OutboundOffer offer, OutboundOffer? audioOffer) =>
         SendAsync(() => _gateway.StartScreenShareInHybridSession(sessionId, offer, audioOffer));
 
-    public Task<RequestResult> StopScreenShareInHybridSession(int sessionId) =>
-        SendAsync(() => _gateway.StopScreenShareInHybridSession(sessionId));
+    public Task<RequestResult> StopScreenShareInHybridSession(int sessionId, bool isRestarting = false) =>
+        SendAsync(() => _gateway.StopScreenShareInHybridSession(sessionId, isRestarting));
 
     public Task<RequestResult<ScreenShareInbounds?>> SetVideoWatchInHybridSession(
         int sessionId, int userId, MediaSourceType source, bool isWatching) =>

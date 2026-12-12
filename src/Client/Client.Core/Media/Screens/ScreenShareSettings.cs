@@ -120,6 +120,12 @@ public sealed record ScreenShareSettings
     /// </summary>
     public string? AudioAppKey { get; init; }
 
+    /// <summary>The codec the user picked, or null for <see cref="VideoSending.Automatic"/>.</summary>
+    public VideoCodec? Codec { get; init; }
+
+    /// <summary>Lost packets are sent again when the viewers ask, which takes some bitrate more.</summary>
+    public bool IsRtxEnabled { get; init; } = true;
+
     /// <summary>
     /// H.264 may go out in High where the encoder can: the user did not turn it off and the server takes
     /// it. Set for each start, never saved.
@@ -175,6 +181,8 @@ public sealed record ScreenShareSettings
         BitrateKbps = BitrateKbps is > 0 and <= MaxBitrateKbps ? BitrateKbps : null,
         IsAudioEnabled = IsAudioEnabled,
         AudioAppKey = string.IsNullOrWhiteSpace(AudioAppKey) ? null : AudioAppKey,
+        Codec = Codec,
+        IsRtxEnabled = IsRtxEnabled,
         IsH264HighAllowed = IsH264HighAllowed
     };
 }

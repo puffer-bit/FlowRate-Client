@@ -58,6 +58,15 @@ public interface IMediaCapabilities
     VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile, VideoSettings settings) =>
         VideoWatch.BySettings(codec, profile, settings);
 
+    /// <summary>Why a picture cannot be sent in <paramref name="codec"/> from here: by the settings, then by the encoders.</summary>
+    VideoSendBlock GetSendBlock(VideoCodec codec, VideoSettings settings) =>
+        VideoSending.BySettings(codec, settings) is not VideoSendBlock.None and var block ? block
+        : GetScreenShareEncoders(codec).Count == 0 ? VideoSendBlock.NoEncoder
+        : VideoSendBlock.None;
+
+    /// <summary>Whether this device encodes the codec in hardware.</summary>
+    bool HasHardwareEncoder(VideoCodec codec) => HasHardwareScreenShareEncoder;
+
     /// <summary>Writable parameters of an available screen encoder or decoder.</summary>
     IReadOnlyList<CodecParameter> GetCodecParameters(string factory) => [];
 

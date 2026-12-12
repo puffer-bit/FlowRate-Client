@@ -270,7 +270,8 @@ public class SettingsRepositoriesTests
         await using var database = await TestDatabase.CreateMigratedAsync();
         var preferences = new CameraPreferencesRepository(database.Database);
         Assert.False((await preferences.GetAsync()).LastWasCamera);
-        var choice = new CameraPreferences { DeviceId = "usb-camera", LastWasCamera = true, MaxHeight = 480, Framerate = 60 };
+        var choice = new CameraPreferences { DeviceId = "usb-camera", LastWasCamera = true, MaxHeight = 480, Framerate = 60,
+            Codec = VideoCodec.AV1, IsRtxEnabled = false };
         await preferences.SaveAsync(choice);
         Assert.Equal(choice, await new CameraPreferencesRepository(database.Database).GetAsync());
         var repository = new VideoSettingsRepository(database.Database);

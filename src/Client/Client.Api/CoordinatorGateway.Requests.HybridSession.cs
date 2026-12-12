@@ -16,11 +16,13 @@ internal partial class CoordinatorGateway
         return response.Peers.ToDictionary(pair => pair.Key, pair => pair.Value.ToModel());
     }
 
-    public async Task<TransportParameters?> JoinHybridSession(int sessionId, string clientEpoch, bool isCameraOnDemand)
+    public async Task<TransportParameters?> JoinHybridSession(int sessionId, string clientEpoch, bool isCameraOnDemand,
+        IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs)
     {
         var request = new HybridSessionJoinRequest(sessionId)
         {
-            ClientEpoch = clientEpoch, IsCameraOnDemand = isCameraOnDemand
+            ClientEpoch = clientEpoch, IsCameraOnDemand = isCameraOnDemand,
+            DecodedCodecs = decodedCodecs?.ToList()
         };
         var response = await SendRequestAsync<HybridSessionJoinResponse>(request);
 
@@ -54,8 +56,8 @@ internal partial class CoordinatorGateway
         return new ScreenShareOutbounds(response.Outbound.ToModel(), response.AudioOutbound?.ToModel());
     }
 
-    public Task StopScreenShareInHybridSession(int sessionId) =>
-        SendRequestAsync<HybridSessionStopScreenShareResponse>(new HybridSessionStopScreenShareRequest(sessionId));
+    public Task StopScreenShareInHybridSession(int sessionId, bool isRestarting) =>
+        SendRequestAsync<HybridSessionStopScreenShareResponse>(new HybridSessionStopScreenShareRequest(sessionId, isRestarting));
 
     public async Task<ScreenShareInbounds?> SetVideoWatchInHybridSession(int sessionId, int userId,
         MediaSourceType source, bool isWatching)

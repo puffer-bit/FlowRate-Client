@@ -25,7 +25,7 @@
     <Grid ColumnDefinitions="*,16" ColumnSpacing="1" IsEnabled="{Binding !IsBroadcastBusy}">
         <Button Grid.Column="0" Classes="broadcast hybridAction barAction" Classes.sharing="{Binding IsBroadcastOn}"
                 Command="{Binding ToggleBroadcastCommand}"
-                ToolTip.Tip="{l:Text broadcast.toggle}" AutomationProperties.Name="{l:Text broadcast.toggle}">
+                ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding BroadcastHint}" AutomationProperties.Name="{l:Text broadcast.toggle}">
             <Image Classes="broadcastIcon" anim:IconSwap.Animate="True" Source="{Binding BroadcastIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
         </Button>
         <Button Grid.Column="1" Classes="broadcast arrow hybridAction barAction" ToolTip.Tip="{l:Text broadcast.choose}"
@@ -34,13 +34,16 @@
                 <Flyout Placement="TopEdgeAlignedRight">
                     <StackPanel Spacing="2">
                         <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
-                            IsVisible="{Binding !IsCameraOn}" IsEnabled="{Binding CanUseCamera}"
+                            IsVisible="{Binding !IsCameraOn}"
+                            ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding CameraBlockText}"
                             Command="{Binding ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"/>
                         <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.stop}"
                             IsVisible="{Binding IsCameraOn}" Command="{Binding ToggleCameraCommand}"
                             menus:FlyoutMenu.CloseOnClick="True"/>
                         <menus:MenuItemButton Icon="{StaticResource ScreenShareIcon}" Content="{l:Text broadcast.screen.start}"
-                            IsVisible="{Binding !IsScreenShareOn}" Command="{Binding ToggleScreenShareCommand}"
+                            IsVisible="{Binding !IsScreenShareOn}"
+                            ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ScreenBlockText}"
+                            Command="{Binding ToggleScreenShareCommand}"
                             menus:FlyoutMenu.CloseOnClick="True"/>
                         <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text hybrid.screen.change}"
                             IsVisible="{Binding IsScreenShareOn}" Command="{Binding ChangeScreenShareCommand}"
