@@ -1,0 +1,161 @@
+--- a/subprojects/gst-plugins-bad/sys/va/gstvaav1enc.c
++++ b/subprojects/gst-plugins-bad/sys/va/gstvaav1enc.c
+@@ -104,6 +104,10 @@
+ #define DEFAULT_BASE_QINDEX  128
+ 
+ #define MAX_KEY_FRAME_INTERVAL  1024
++/* FlowRate patch: the longest key frame interval. frame_num only orders the
++ * references and is written as an order hint modulo its bits, as already
++ * past 256 frames, so a longer GOP needs no other change. */
++#define MAX_LONG_KEY_FRAME_INTERVAL  32767
+ #define MAX_GF_GROUP_SIZE  32
+ #define HIGHEST_PYRAMID_LEVELS  6
+ #define INVALID_PYRAMID_LEVEL  -1
+@@ -284,6 +288,10 @@
+     guint32 mbbrc;
+   } rc;
+ 
++  /* A bitrate change while running, taken by the next frame without
++   * a new GOP (FlowRate patch) */
++  gint rc_update;
++
+   struct
+   {
+     gboolean enable_cdef;
+@@ -1634,7 +1642,7 @@
+   GstVaAV1EncFrame *va_frame = _enc_frame (frame);
+   gint slot;
+   gint lowest_slot;
+-  gint lowest_frame_num = MAX_KEY_FRAME_INTERVAL + 1;
++  gint lowest_frame_num = MAX_LONG_KEY_FRAME_INTERVAL + 1;
+   gint i;
+ 
+   if (va_frame->type & FRAME_TYPE_REPEAT)
+@@ -1659,7 +1667,7 @@
+      frame num. GF frame should not be kicked out because we always
+      set GOLDEN to GF frame.
+      3. If still not find, we drop ourself. */
+-  lowest_frame_num = MAX_KEY_FRAME_INTERVAL + 1;
++  lowest_frame_num = MAX_LONG_KEY_FRAME_INTERVAL + 1;
+   slot = lowest_slot = -1;
+   for (i = 0; i < GST_AV1_NUM_REF_FRAMES; i++) {
+     GstVaAV1EncFrame *va_f;
+@@ -2043,8 +2051,8 @@
+         GST_VIDEO_INFO_FPS_D (&base->in_info);
+   }
+ 
+-  if (self->gop.keyframe_interval > MAX_KEY_FRAME_INTERVAL)
+-    self->gop.keyframe_interval = MAX_KEY_FRAME_INTERVAL;
++  if (self->gop.keyframe_interval > MAX_LONG_KEY_FRAME_INTERVAL)
++    self->gop.keyframe_interval = MAX_LONG_KEY_FRAME_INTERVAL;
+ 
+   if (self->gop.gf_group_size >= self->gop.keyframe_interval)
+     self->gop.gf_group_size = self->gop.keyframe_interval - 1;
+@@ -2775,6 +2783,36 @@
+   return TRUE;
+ }
+ 
++/* FlowRate patch: recomputes the rate control from the properties while
++ * the encoder runs, as a reconfig would, but keeps the GOP. */
++static gboolean
++_av1_update_rate_control (GstVaAV1Enc * self)
++{
++  switch (self->rc.rc_ctrl_mode) {
++    case VA_RC_CBR:
++    case VA_RC_VBR:
++    case VA_RC_VCM:
++    case VA_RC_QVBR:
++      break;
++    default:
++      return FALSE;
++  }
++
++  GST_OBJECT_LOCK (self);
++  self->rc.target_percentage = self->prop.target_percentage;
++  self->rc.cpb_size = self->prop.cpb_size;
++  GST_OBJECT_UNLOCK (self);
++
++  if (!_av1_ensure_rate_control (self))
++    return FALSE;
++
++  GST_INFO_OBJECT (self, "Rate control updated without a new GOP: "
++      "target %u kbps, max %u kbps, CPB %u bits", self->rc.target_bitrate,
++      self->rc.max_bitrate, self->rc.cpb_length_bits);
++
++  return TRUE;
++}
++
+ static gboolean
+ gst_va_av1_enc_reconfig (GstVaBaseEnc * base)
+ {
+@@ -3901,6 +3939,22 @@
+ 
+     _av1_find_ref_to_update (base, gst_frame);
+ 
++    /* FlowRate patch: the bitrate changed while running. A key frame takes
++     * the new values below with its HRD; any other frame sends only the rate
++     * control: new HRD values mid-GOP reset the buffer fullness. */
++    if (g_atomic_int_compare_and_exchange (&self->rc_update, TRUE, FALSE)) {
++      if (!_av1_update_rate_control (self)) {
++        g_atomic_int_set (&base->reconf, TRUE);
++      } else if (va_frame->frame_num != 0) {
++        if (!gst_va_base_enc_add_rate_control_parameter (base,
++                va_frame->base.picture,
++                self->rc.rc_ctrl_mode, self->rc.max_bitrate_bits,
++                self->rc.target_percentage, self->rc.base_qindex,
++                self->rc.min_qindex, self->rc.max_qindex, self->rc.mbbrc))
++          return GST_FLOW_ERROR;
++      }
++    }
++
+     if (!self->inside_tu &&
+         (self->packed_headers & VA_ENC_PACKED_HEADER_RAW_DATA)) {
+       _av1_add_td (self, va_frame);
+@@ -4242,8 +4296,12 @@
+       break;
+     case PROP_BITRATE:
+       self->prop.bitrate = g_value_get_uint (value);
++      /* FlowRate patch: while running, without a reconfig (a new GOP) */
++      if (no_effect)
++        g_atomic_int_set (&self->rc_update, TRUE);
++      else
++        g_atomic_int_set (&GST_VA_BASE_ENC (self)->reconf, TRUE);
+       no_effect = FALSE;
+-      g_atomic_int_set (&GST_VA_BASE_ENC (self)->reconf, TRUE);
+       break;
+     case PROP_NUM_TILE_COLS:
+       self->prop.num_tile_cols = g_value_get_uint (value);
+@@ -4261,13 +4319,21 @@
+       break;
+     case PROP_TARGET_PERCENTAGE:
+       self->prop.target_percentage = g_value_get_uint (value);
++      /* FlowRate patch: while running, without a reconfig (a new GOP) */
++      if (no_effect)
++        g_atomic_int_set (&self->rc_update, TRUE);
++      else
++        g_atomic_int_set (&GST_VA_BASE_ENC (self)->reconf, TRUE);
+       no_effect = FALSE;
+-      g_atomic_int_set (&GST_VA_BASE_ENC (self)->reconf, TRUE);
+       break;
+     case PROP_CPB_SIZE:
+       self->prop.cpb_size = g_value_get_uint (value);
++      /* FlowRate patch: while running, without a reconfig (a new GOP) */
++      if (no_effect)
++        g_atomic_int_set (&self->rc_update, TRUE);
++      else
++        g_atomic_int_set (&GST_VA_BASE_ENC (self)->reconf, TRUE);
+       no_effect = FALSE;
+-      g_atomic_int_set (&GST_VA_BASE_ENC (self)->reconf, TRUE);
+       break;
+     case PROP_RATE_CONTROL:
+       self->prop.rc_ctrl = g_value_get_enum (value);
+@@ -4493,7 +4559,8 @@
+   properties[PROP_KEYFRAME_INT] = g_param_spec_uint ("key-int-max",
+       "Key frame maximal interval",
+       "The maximal distance between two keyframes. It decides the size of GOP"
+-      " (0: auto-calculate)", 0, MAX_KEY_FRAME_INTERVAL, 60, param_flags);
++      " (0: auto-calculate)", 0, MAX_LONG_KEY_FRAME_INTERVAL, 60,
++      param_flags);
+ 
+   /**
+    * GstVaAV1Enc:gf-group-size:
