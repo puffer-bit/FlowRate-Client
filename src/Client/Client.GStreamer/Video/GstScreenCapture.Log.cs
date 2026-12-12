@@ -38,6 +38,10 @@ internal sealed partial class GstScreenCapture
     private static partial void LogEncodedRate(ILogger logger, string name, double rate, int keyframes, int unasked,
         int requests, int merged);
 
+    [LoggerMessage(LogLevel.Information, "[Capture {Name}] The encoder is fed at {Framerate:0.#} fps " +
+        "(limited: {IsLimited}), at a target of {TargetKbps} kbit/s")]
+    private static partial void LogFramerateLimit(ILogger logger, string name, double framerate, bool isLimited, int targetKbps);
+
     [LoggerMessage(LogLevel.Information, "[Capture {Name}] The encoder made a keyframe nobody asked for, {Bytes} bytes, " +
         "{SinceBitrateMs} ms after the last change of the bitrate (null: none)")]
     private static partial void LogUnaskedKeyFrame(ILogger logger, string name, int bytes, long? sinceBitrateMs);
