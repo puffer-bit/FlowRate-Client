@@ -1048,7 +1048,6 @@
   "source.field.framerate": "Частота кадров:",
   "source.resolution.value": "{height}p",
   "source.framerate.value": "{framerate} к/с",
-  "source.resolution.native": "Нативное",
   "source.resolution.hint": "Изображение крупнее будет уменьшено, меньшее отправляется как есть.",
   "source.field.bitrate": "Битрейт:",
   "source.bitrate.auto": "Авто ({bitrate} кбит/с)",

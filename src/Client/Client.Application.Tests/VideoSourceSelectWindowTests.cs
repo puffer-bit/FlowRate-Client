@@ -53,23 +53,6 @@ public class VideoSourceSelectWindowTests
         Assert.NotEqual(originalLabel, vm.AutoBitrateLabel);
     }
 
-    [Fact]
-    public void ScreensOfferLargeAndNativeHeightsWhileCamerasStopAt1080()
-    {
-        var screen = Create(new ScreenShareSettings { MaxHeight = ScreenShareSettings.NativeHeight });
-        var camera = new VideoSourceSelectWindowVM(null, null, null, false,
-            new ScreenShareSettings { MaxHeight = 2160 }, new DismissedPrompts(), cameras: [new("first", "First camera")]);
-
-        Assert.Equal([480, 720, 1080, 1440, 2160, ScreenShareSettings.NativeHeight],
-            screen.Resolutions.Select(option => option.Value));
-        Assert.Equal(ScreenShareSettings.NativeHeight, screen.Settings.MaxHeight);
-        Assert.True(screen.Resolutions.Single(option => option.Value == 2160).IsDemanding);
-        Assert.False(screen.Resolutions.Single(option => option.Value == 1440).IsDemanding);
-
-        Assert.Equal([480, 720, 1080], camera.Resolutions.Select(option => option.Value));
-        Assert.Equal(ScreenShareSettings.DefaultMaxHeight, camera.Settings.MaxHeight);
-    }
-
     [Theory]
     [InlineData("1", 1)]
     [InlineData("999999", 999999)]

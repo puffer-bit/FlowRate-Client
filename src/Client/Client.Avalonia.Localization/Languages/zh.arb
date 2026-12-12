@@ -1114,7 +1114,6 @@
   "source.field.framerate": "帧率：",
   "source.resolution.value": "{height}p",
   "source.framerate.value": "{framerate} fps",
-  "source.resolution.native": "原生",
   "source.resolution.hint": "较大的画面会被缩小，较小的画面按原样发送。",
   "source.field.bitrate": "码率：",
   "source.bitrate.auto": "自动（{bitrate} kbit/s）",

@@ -103,12 +103,12 @@ internal static class ScreenEncodingBranch
 
     private static string Describe(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder,
         string scale, string description = Description) =>
-        string.Format(CultureInfo.InvariantCulture, description, settings.Framerate, settings.ScaleHeight,
+        string.Format(CultureInfo.InvariantCulture, description, settings.Framerate, settings.MaxHeight,
             encoder.ToLaunchString(EncoderName), VideoCodecPipeline.For(codec).Capture + " ! " + EncodedSink, PreviewMaxHeight,
             description == VaDmaBufDescription
                 ? $"appsink name={PreviewSinkName} max-buffers=1 drop=true enable-last-sample=false wait-on-eos=false sync=false async=false processing-deadline=0"
                 : VideoFramePump.SinkDescription(PreviewSinkName),
-            string.Format(CultureInfo.InvariantCulture, scale, settings.ScaleHeight),
+            string.Format(CultureInfo.InvariantCulture, scale, settings.MaxHeight),
             (VideoSurfaceSupport.Supports(VideoSurfaceKinds.DmaBuf) && VideoSourceFactory.Nv12DmaBufExportCaps() != null)
                 ? "vapostproc ! video/x-raw(memory:DMABuf),format=DMA_DRM ! capsfilter name=preview_caps"
                 : "vapostproc ! " + VideoFramePump.FrameCaps);
