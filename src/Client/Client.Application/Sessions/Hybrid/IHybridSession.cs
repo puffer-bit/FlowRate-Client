@@ -11,6 +11,9 @@ namespace Client.Application.Sessions.Hybrid;
 public interface IHybridSession : IDisposable
 {
     HybridSessionModel Model { get; }
+
+    /// <summary>Takes the session as the server changed it: the tracks started after it follow its media settings.</summary>
+    void SetModel(HybridSessionModel model);
     
     HybridSessionState State { get; }
     
