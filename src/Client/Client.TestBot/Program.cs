@@ -32,8 +32,11 @@ if (options == null)
     return 0;
 }
 
-// The bot runs on the GStreamer installed on the system, not on the bundle of the client
-GstNativeLibraryResolver.Register(useInstalledRuntime: true);
+// The bot runs on the GStreamer installed on the system, not on the bundle of the client, unless
+// FLOWRATE_BOT_BUNDLED_GST=1 asks for the bundle: an older system one may differ, as the VA-API
+// encoders of 1.24 that ignore most keyframe requests
+var installedGst = Environment.GetEnvironmentVariable("FLOWRATE_BOT_BUNDLED_GST") != "1";
+GstNativeLibraryResolver.Register(useInstalledRuntime: installedGst);
 
 // Branches are built for these kinds whenever the decoder can deliver them
 if (options.GpuFrames)
@@ -87,7 +90,7 @@ if (options.DeleteBots)
     }
 }
 
-if (!GStreamerRuntime.Load(services.GetRequiredService<ILogger<GstLoader>>(), useInstalledRuntime: true))
+if (!GStreamerRuntime.Load(services.GetRequiredService<ILogger<GstLoader>>(), useInstalledRuntime: installedGst))
 {
     ProgramLog.GStreamerInitFailed(logger);
     return 1;
