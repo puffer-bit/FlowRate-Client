@@ -17,12 +17,6 @@ if (args.Contains("--video-codec-settings"))
     Console.WriteLine("Codec settings smoke checks passed.");
     return;
 }
-if (args.Contains("--h264-load"))
-{
-    CodecSettingsSmokeChecks.RunH264Load();
-    Console.WriteLine("H.264 load smoke checks passed.");
-    return;
-}
 if (args.Contains("--camera"))
 {
     CameraSmokeChecks.Run();

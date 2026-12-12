@@ -319,10 +319,9 @@ public class VideoSettingsTests
         var service = new VideoService(new VideoSettings());
         var video = new VideoControlVM(service, new Capabilities());
         await video.LoadCommand.Execute().ToTask();
-        Assert.False(video.IsH264HighEncodingEnabled);
+        Assert.True(video.IsH264HighEncodingEnabled);
         Assert.True(video.IsH264HighDecodingEnabled);
 
-        video.IsH264HighEncodingEnabled = true;
         video.IsH264HighDecodingEnabled = false;
         Assert.True(service.Settings.IsH264HighEncodingEnabled);
         Assert.False(service.Settings.IsH264HighDecodingEnabled);

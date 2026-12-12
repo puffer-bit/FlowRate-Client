@@ -93,7 +93,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         _logger = logger;
 
         Description = $"{branch.Encoder.ToLaunchString()}{(branch.IsH264High ? " (H.264 High)" : "")}, scaled on {branch.Scaler}";
-        _onEncodedFrame = branch.IsH264High ? OnHighFrame : OnEncodedFrame;
+        _onEncodedFrame = OnEncodedFrame;
         _perfTaken = _perfStarted;
 
         using (var encoder = branch.Bin.GetByName(ScreenEncodingBranch.EncoderName))
@@ -226,21 +226,6 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         }
         LogStarted(_logger, _name, Description);
         return true;
-    }
-
-    // On the thread of the reader. The SPS before a keyframe of High asks the decoder to hold back no
-    // more frames than there are references, see H264SpsBuffering
-    private unsafe void OnHighFrame(EncodedVideoFrame frame)
-    {
-        if (!frame.IsKeyFrame ||
-            H264SpsBuffering.Rewrite(new ReadOnlySpan<byte>((void*)frame.Data, frame.Length)) is not { } accessUnit)
-        {
-            OnEncodedFrame(frame);
-            return;
-        }
-
-        fixed (byte* data = accessUnit)
-            OnEncodedFrame(new EncodedVideoFrame((IntPtr)data, accessUnit.Length, frame.Timestamp, true));
     }
 
     // On the thread of the reader

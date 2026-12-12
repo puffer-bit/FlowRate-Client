@@ -76,20 +76,11 @@ public static class VideoEncoderSelector
 
     // Whether the element of a factory takes a property with a value, once found out
     private static readonly ConcurrentDictionary<(string Factory, string Name, string Value), bool> Accepted = new();
-    private static readonly ConcurrentDictionary<string, bool> MesaEncoders = new();
-
-    /// <summary>
-    /// Pixels a second above which the VA H.264 encoder runs its fast preset with one reference: a
-    /// fifth over 1080p60. At 1080p144 the default preset of radeonsi took 11.3 ms a frame against a
-    /// budget of 6.9 ms, the balanced one 6.3 ms, for 0.1–0.5 dB of PSNR at the same bitrate.
-    /// </summary>
-    internal const long HeavyPixelsPerSecond = 1920L * 1080 * 60 * 6 / 5;
+    private static readonly ConcurrentDictionary<string, bool> MesaAv1Encoders = new();
 
     /// <param name="preferred">The factory to use when this system has it, before the usual order.</param>
-    /// <param name="pixelsPerSecond">What the encoder is to take, for its preset; 0 when not known.</param>
-    /// <param name="isH264High">H.264 is made in High, see <see cref="VaH264Load"/>.</param>
     public static VideoEncoderChoice? Select(VideoCodec codec, int bitrateKbps, string? preferred = null,
-        IReadOnlyList<CodecPropertyOverride>? encoderOverrides = null, long pixelsPerSecond = 0, bool isH264High = false)
+        IReadOnlyList<CodecPropertyOverride>? encoderOverrides = null)
     {
         var candidates = GetCandidates(codec).ToList();
         var first = candidates.FindIndex(candidate => candidate.Factory == preferred);
@@ -118,9 +109,6 @@ public static class VideoEncoderSelector
                 : [];
 
             List<(string Name, string Value)> properties = [..candidate.Properties(bitrateKbps), ..tuning, ..driverTuning, ..limit];
-
-            if (candidate.Factory is "vah264enc" or "vah264lpenc")
-                VaH264Load(properties, candidate.Factory, pixelsPerSecond, isH264High);
             var saved = encoderOverrides ?? VideoSettings.Current.CodecOverrides;
             var overrides = CodecParameters.GetOverrides(candidate.Factory, saved);
             foreach (var item in overrides)
@@ -134,39 +122,9 @@ public static class VideoEncoderSelector
         return null;
     }
 
-    private static bool IsMesaAv1(string factory) =>
-        factory.Contains("av1", StringComparison.Ordinal) && IsMesa(factory);
-
-    // One reference wherever the picture is heavy or High: a decoder of High holds back as many frames
-    // as it may need to reorder (VideoToolbox, see H264SpsBuffering), and a second reference costs time.
-    // A heavy picture gets the fastest preset VA lets choose. radeonsi reads target-usage as packed bits
-    // (va_private.h vlVaQualityBits): bits 1-2 the preset (0 speed, 1 balance, 2 quality, 3 high
-    // quality), bit 3 pre-encoding, bit 4 VBAQ; 4 is the quality preset, 3 the balanced one, and speed
-    // takes 0 or 8, which GStreamer does not let through. Intel reads 1 as the best quality, 7 as the fastest
-    private static void VaH264Load(List<(string Name, string Value)> properties, string factory, long pixelsPerSecond,
-        bool isH264High)
-    {
-        var isHeavy = pixelsPerSecond > HeavyPixelsPerSecond;
-
-        if (isHeavy || isH264High)
-            Replace(properties, factory, "ref-frames", "1");
-
-        if (isHeavy)
-            Replace(properties, factory, "target-usage", IsMesa(factory) ? "3" : "7");
-    }
-
-    private static void Replace(List<(string Name, string Value)> properties, string factory, string name, string value)
-    {
-        if (!Accepts(factory, name, value))
-            return;
-
-        properties.RemoveAll(property => property.Name == name);
-        properties.Add((name, value));
-    }
-
-    private static bool IsMesa(string factory) => OperatingSystem.IsLinux() &&
-        factory.StartsWith("va", StringComparison.Ordinal) &&
-        MesaEncoders.GetOrAdd(factory, name =>
+    private static bool IsMesaAv1(string factory) => OperatingSystem.IsLinux() &&
+        factory.StartsWith("va", StringComparison.Ordinal) && factory.Contains("av1", StringComparison.Ordinal) &&
+        MesaAv1Encoders.GetOrAdd(factory, name =>
         {
             using var encoder = ElementFactory.Make(name, null);
             return encoder != null && GstVaContext.UsesMesaGallium(encoder);
