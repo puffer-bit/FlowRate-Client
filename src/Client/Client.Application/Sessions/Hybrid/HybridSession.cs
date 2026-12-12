@@ -391,7 +391,8 @@ public partial class HybridSession : IHybridSession
         var (result, outbound) = await StartOutboundAsync(transport,
             new AudioOutboundStart(MediaSourceType.Microphone, input, inputVolume, voiceGate, noiseSuppression,
                 isEchoCancellationEnabled, isAutoGainControlEnabled),
-            offer => _coordinatorSession.StartVoiceShareInHybridSession(Model.Id, offer),
+            offer => _coordinatorSession.StartVoiceShareInHybridSession(Model.Id,
+                offer with { Settings = SoundSettingsOf(MediaSourceType.Microphone) }),
             () => _coordinatorSession.StopVoiceShareInHybridSession(Model.Id));
 
         if (outbound == null)
@@ -480,7 +481,9 @@ public partial class HybridSession : IHybridSession
 
             offer = offer with { Settings = StreamSettingsOf(MediaSourceType.Screen, input, settings) };
             var (requestResult, outbounds) = await _coordinatorSession.StartScreenShareInHybridSession(Model.Id, offer,
-                offers.Count > 1 ? offers[1] : null);
+                offers.Count > 1 && offers[1] is { } audioOffer
+                    ? audioOffer with { Settings = SoundSettingsOf(MediaSourceType.Screen) }
+                    : null);
             result = requestResult;
 
             if (!requestResult.IsSuccess || outbounds == null)
@@ -635,7 +638,7 @@ public partial class HybridSession : IHybridSession
                     return null;
 
                 var (result, outbounds) = await _coordinatorSession.StartScreenShareInHybridSession(Model.Id,
-                    screenOffer, offer);
+                    screenOffer, offer with { Settings = SoundSettingsOf(MediaSourceType.Screen) });
 
                 // A server that cannot add it leaves the share silent rather than restarting it under its viewers
                 return result.IsSuccess && outbounds?.Audio is { } audio ? [audio] : null;
@@ -1153,7 +1156,7 @@ public partial class HybridSession : IHybridSession
         try
         {
             (result, parameters) = await _coordinatorSession.JoinHybridSession(Model.Id, ClientEpoch,
-                IsCameraOnDemand, DecodedCodecs);
+                IsCameraOnDemand, DecodedCodecs, ReceiveSettings);
         }
         catch (Exception exception)
         {

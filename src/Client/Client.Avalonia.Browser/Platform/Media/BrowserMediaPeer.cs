@@ -102,6 +102,8 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
 
     public void SetVolume(string mid, double volume) => Run(() => SetVolumeJs(_peer, mid, volume));
 
+    public void SetJitterBuffer(string mid, int minDelayMs) => Run(() => SetJitterBufferJs(_peer, mid, minDelayMs));
+
     public void RequestStats(bool isDetailed) => Run(() => RequestStatsJs(_peer));
 
     public void Dispose()
@@ -213,6 +215,9 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
 
     [JSImport("setVolume", ModuleName)]
     private static partial void SetVolumeJs(JSObject peer, string mid, double volume);
+
+    [JSImport("setJitterBuffer", ModuleName)]
+    private static partial void SetJitterBufferJs(JSObject peer, string mid, int minDelayMs);
 
     [JSImport("requestStats", ModuleName)]
     private static partial void RequestStatsJs(JSObject peer);

@@ -122,3 +122,9 @@ Run the headless `Client.Media.SmokeChecks` executable after building; see `../R
 and the mix, for `AudioReceived` of the SDK. All three prebuilts are built with it. An older library still
 works, the export is optional: the client finds it missing and `SetAudioReceiving` returns false, nothing
 else changes.
+
+## Receive buffers (1.1.0)
+
+1.1.0 adds `fr_peer_set_jitter_buffer`: the least time the packets of a section are held, from the settings of
+the application. All three prebuilts are built with it. An older library still works: the export is optional
+and the buffers stay automatic. `windows/verify.ps1` asks for every function of the header though.

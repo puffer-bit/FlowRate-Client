@@ -308,6 +308,24 @@ public class SettingsRepositoriesTests
     }
 
     [Fact]
+    public async Task MediaTransferSettingsRoundTrip()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var repository = new MediaTransferSettingsRepository(database.Database);
+        Assert.Equal(new MediaTransferSettings(), await repository.GetAsync());
+
+        var changed = new MediaTransferSettings
+        {
+            IsVideoNackEnabled = false, IsAudioNackEnabled = true, VideoBufferMs = 300, VoiceBufferMs = 60,
+            KeyFrameRequestDelayMs = 250, IsFecEnabled = false, IsVoiceDtxEnabled = false
+        };
+        await repository.SaveAsync(new MediaTransferSettings());
+        await repository.SaveAsync(changed);
+
+        Assert.Equal(changed, await repository.GetAsync());
+    }
+
+    [Fact]
     public async Task VideoSettingsRoundTrip()
     {
         await using var database = await TestDatabase.CreateMigratedAsync();

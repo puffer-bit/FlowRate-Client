@@ -343,8 +343,10 @@ public interface ICoordinatorSession : IDisposable
     /// <see cref="Shared.Protocol.ServerFeatures.CameraOnDemand"/>, older ones send every camera.
     /// </param>
     /// <param name="decodedCodecs">The video codecs this device decodes, told to the others; null for not told.</param>
+    /// <param name="receiveSettings">How the server sends us the streams of the others; older ones go by the session.</param>
     Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
-        bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs);
+        bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs,
+        Shared.Models.Media.InboundStreamSettings receiveSettings);
 
     Task<RequestResult> ConnectHybridSessionTransport(int sessionId, DtlsParameters dtlsParameters);
     Task<RequestResult<OutboundTrack>> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);

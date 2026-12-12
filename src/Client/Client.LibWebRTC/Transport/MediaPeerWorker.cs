@@ -123,6 +123,7 @@ public sealed class MediaPeerWorker : IMediaPeer
     public void StopMicrophone() => Enqueue(peer => peer.StopMicrophone());
     public void SetVoiceGate(VoiceGateOptions? voiceGate) => Enqueue(peer => peer.SetVoiceGate(voiceGate));
     public void SetVolume(string mid, double volume) => Enqueue(peer => peer.SetVolume(mid, volume));
+    public void SetJitterBuffer(string mid, int minDelayMs) => Enqueue(peer => peer.SetJitterBuffer(mid, minDelayMs));
     public void RequestStats(bool isDetailed) => Enqueue(peer => peer.RequestStats(isDetailed));
 
     public void Dispose()

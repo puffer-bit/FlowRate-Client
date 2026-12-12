@@ -109,8 +109,10 @@ public partial class CoordinatorSession
         SendAsync(() => _gateway.ChangeSessionPermissions(sessionId, overrides));
 
     public Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
-        bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs) =>
-        SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch, isCameraOnDemand, decodedCodecs));
+        bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs,
+        Shared.Models.Media.InboundStreamSettings receiveSettings) =>
+        SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch, isCameraOnDemand, decodedCodecs,
+            receiveSettings));
 
     public Task<RequestResult> ConnectHybridSessionTransport(int sessionId,
         DtlsParameters dtlsParameters) =>

@@ -104,6 +104,7 @@ public static class DependencyInjection
             provider.GetRequiredService<IBehaviorService>(),
             provider.GetRequiredService<IStorageService>(),
             provider.GetRequiredService<IVideoService>(),
+            provider.GetRequiredService<IMediaTransferService>(),
             provider.GetRequiredService<IMediaCapabilities>(),
             provider.GetRequiredService<IAudioService>(),
             provider.GetRequiredService<IMicrophoneTester>(),

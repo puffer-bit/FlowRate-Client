@@ -204,6 +204,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         IBehaviorService behaviorService,
         IStorageService storageService,
         IVideoService videoService,
+        IMediaTransferService mediaTransferService,
         IMediaCapabilities mediaCapabilities,
         IAudioService audioService,
         IMicrophoneTester microphoneTester,
@@ -229,8 +230,9 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         SettingList.Add(new AccountingControlVM(accountingService, databaseSecurity, backups));
         var behavior = new BehaviorControlVM(behaviorService, accountingService);
         SettingList.Add(behavior);
-        SettingList.Add(new AudioControlVM(audioService, microphoneTester, soundService, soundPackCatalog, attenuation));
-        SettingList.Add(new VideoControlVM(videoService, mediaCapabilities));
+        var transfer = new MediaTransferVM(mediaTransferService);
+        SettingList.Add(new AudioControlVM(audioService, microphoneTester, soundService, soundPackCatalog, attenuation, transfer));
+        SettingList.Add(new VideoControlVM(videoService, mediaCapabilities, transfer));
         SettingList.Add(new AppearanceControlVM(appearanceService, themeService));
         SettingList.Add(new StorageControlVM(storageService, debugAndLogService));
         SettingList.Add(new HotKeysControlVM(hotKeysService));

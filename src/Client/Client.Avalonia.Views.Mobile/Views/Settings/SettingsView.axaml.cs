@@ -88,14 +88,15 @@ public partial class SettingsView : UserControl
             services.GetRequiredService<IAppearanceService>(),
             services.GetRequiredService<IThemeService>());
         _behavior = new BehaviorControlVM(services.GetRequiredService<IBehaviorService>(), services.GetRequiredService<IAccountingService>());
+        var transfer = new MediaTransferVM(services.GetRequiredService<IMediaTransferService>());
         _audio = new AudioControlVM(
             services.GetRequiredService<IAudioService>(),
             services.GetRequiredService<IMicrophoneTester>(),
             services.GetRequiredService<ISoundService>(),
             services.GetRequiredService<ISoundPackCatalog>(),
-            services.GetService<Client.Application.Attenuation.IAttenuationService>());
+            services.GetService<Client.Application.Attenuation.IAttenuationService>(), transfer);
         _video = new CameraSendingControlVM(services.GetRequiredService<ICameraPreferencesRepository>(),
-            services.GetRequiredService<IMediaCapabilities>());
+            services.GetRequiredService<IMediaCapabilities>(), transfer);
         _storage = new StorageControlVM(services.GetRequiredService<IStorageService>(),
             services.GetRequiredService<IDebugAndLogService>());
         _debug = new DebugAndLogsControlVM(services.GetRequiredService<IDebugAndLogService>());

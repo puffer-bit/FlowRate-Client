@@ -49,6 +49,7 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     [
         new("audio.microphone", "settings.audio.section.microphone"),
         new("audio.output", "settings.audio.section.output"),
+        new("audio.transfer", "settings.audio.section.transfer"),
         new("audio.sounds", "settings.audio.section.sounds"),
         new("audio.attenuation", "settings.audio.section.attenuation")
     ];
@@ -92,10 +93,14 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
             "echoCancellation", "autoGainControl", "voiceGate", "testMicrophone", "inputLevel",
             "voiceThreshold", "hearMyself", "voiceDetection", "adaptiveThreshold"]),
         ("output", ["outputDevice", "outputVolume"]),
+        ("transfer", ["fec", "voiceDtx", "audioNack", "voiceBuffer"]),
         ("sounds", ["soundsEnabled", "soundsVolume", "soundPack", "soundEvents"]),
         ("attenuation", Attenuation?.IsSystemSupported == true
             ? ["attenuationMedia", "attenuationUiSounds", "attenuationSystem", "attenuationExcludedApps"]
             : ["attenuationMedia", "attenuationUiSounds"]));
+
+    /// <summary>How the sound goes over a lossy network; null where the application does not set it.</summary>
+    public MediaTransferVM? Transfer { get; }
 
     /// <summary>Sounds made quieter while someone speaks; null where the application has no such service.</summary>
     public AttenuationVM? Attenuation { get; }
@@ -288,8 +293,10 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
     private bool _isUpdating = true;
 
     public AudioControlVM(IAudioService audioService, IMicrophoneTester microphoneTester, ISoundService soundService,
-        ISoundPackCatalog soundPackCatalog, IAttenuationService? attenuation = null)
+        ISoundPackCatalog soundPackCatalog, IAttenuationService? attenuation = null, MediaTransferVM? transfer = null)
     {
+        Transfer = transfer;
+
         if (attenuation != null)
         {
             Attenuation = new AttenuationVM(attenuation);
@@ -767,6 +774,8 @@ public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
             defaults = saved;
         }
         await _audioService.SaveSettingsAsync(defaults);
+        if (Transfer != null)
+            await Transfer.ResetAudioAsync();
         await LoadAsync();
     }
 

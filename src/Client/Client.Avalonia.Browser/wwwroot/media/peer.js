@@ -228,6 +228,14 @@ class Peer {
         this.voices.set(mid, { element, source, analyser, gain, peak: 0 });
     }
 
+    // The least time the packets of a section are held, in ms; 0 leaves it to the browser, as does one
+    // without the property
+    setJitterBuffer(mid, minDelayMs) {
+        const receiver = this.connection.getTransceivers().find(transceiver => transceiver.mid === mid)?.receiver;
+        if (receiver !== undefined && 'jitterBufferTarget' in receiver)
+            receiver.jitterBufferTarget = minDelayMs > 0 ? minDelayMs : null;
+    }
+
     setVolume(mid, volume) {
         this.volumes.set(mid, volume);
         const voice = this.voices.get(mid);
@@ -381,6 +389,10 @@ export function setVoiceGate(peer, thresholdDb, isAdaptiveThresholdEnabled) {
 
 export function setVolume(peer, mid, volume) {
     peer.setVolume(mid, volume);
+}
+
+export function setJitterBuffer(peer, mid, minDelayMs) {
+    peer.setJitterBuffer(mid, minDelayMs);
 }
 
 export function requestStats(peer) {
