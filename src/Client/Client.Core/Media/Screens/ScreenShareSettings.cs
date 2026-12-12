@@ -53,7 +53,10 @@ public sealed record ScreenShareSettings
     /// <summary>
     /// The frame rates the user chooses from, in frames per second.
     /// </summary>
-    public static IReadOnlyList<int> Framerates { get; } = [15, 30, 60, 144];
+    public static IReadOnlyList<int> Framerates { get; } = [15, 30, 60, 120];
+
+    // The highest rate before 120 replaced it; settings saved with it keep a high rate
+    private const int FormerHighFramerate = 144;
 
     /// <summary>
     /// Rates above this one load the GPUs and the network of everyone involved and are worth a warning.
@@ -129,8 +132,8 @@ public sealed record ScreenShareSettings
     /// <remarks>
     /// It follows the number of pixels, which goes with the square of the height. Up to 60 frames per
     /// second twice the frames take far less than twice the bits, since neighbouring frames of a screen
-    /// differ little; above it the bits follow the frames (1080p60 8500, 1080p144 20400, 1440p60 15100,
-    /// 2160p60 33900, 2160p144 81500).
+    /// differ little; above it the bits follow the frames (1080p60 8500, 1080p120 17000, 1440p60 15100,
+    /// 2160p60 33900, 2160p120 67900).
     /// </remarks>
     public int RecommendedBitrateKbps
     {
@@ -165,7 +168,9 @@ public sealed record ScreenShareSettings
     public ScreenShareSettings Normalize() => new()
     {
         MaxHeight = MaxHeights.Contains(MaxHeight) ? MaxHeight : DefaultMaxHeight,
-        Framerate = Framerates.Contains(Framerate) ? Framerate : DefaultFramerate,
+        Framerate = Framerates.Contains(Framerate) ? Framerate
+            : Framerate == FormerHighFramerate ? Framerates[^1]
+            : DefaultFramerate,
         SourceHeight = SourceHeight is > 0 ? SourceHeight : null,
         BitrateKbps = BitrateKbps is > 0 and <= MaxBitrateKbps ? BitrateKbps : null,
         IsAudioEnabled = IsAudioEnabled,

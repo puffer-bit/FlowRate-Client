@@ -1522,7 +1522,7 @@
   "source.audio.app.empty": "No application is playing sound right now. Start the playback and it appears in the list.",
   "source.bitrate.unit": "kbit/s",
   "source.highFramerate.title": "High frame rate",
-  "source.highFramerate.message": "Sharing at 144 fps asks a lot of everyone involved: your GPU encodes far more frames, the stream needs a fast and stable connection, and viewers see the full rate only on a monitor of 144 Hz or more. On slower computers or connections the picture may stutter.",
+  "source.highFramerate.message": "Sharing at 120 fps asks a lot of everyone involved: your GPU encodes far more frames, the stream needs a fast and stable connection, and viewers see the full rate only on a monitor of 120 Hz or more. On slower computers or connections the picture may stutter.",
   "createSession.title": "New session",
   "createSession.hint": "Choose what the session is for and give it a name.",
   "createSession.field.type": "Type:",

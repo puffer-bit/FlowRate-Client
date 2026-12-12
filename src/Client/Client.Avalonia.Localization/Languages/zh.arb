@@ -1128,7 +1128,7 @@
   "source.audio.app.empty": "当前没有应用程序在播放声音。开始播放后，它会出现在列表中。",
   "source.bitrate.unit": "kbit/s",
   "source.highFramerate.title": "高帧率",
-  "source.highFramerate.message": "以 144 fps 共享对所有人要求都很高：你的显卡要编码多得多的帧，直播需要快速稳定的网络，观众只有在 144 Hz 及以上的显示器上才能看到完整帧率。在较慢的电脑或网络上画面可能会卡顿。",
+  "source.highFramerate.message": "以 120 fps 共享对所有人要求都很高：你的显卡要编码多得多的帧，直播需要快速稳定的网络，观众只有在 120 Hz 及以上的显示器上才能看到完整帧率。在较慢的电脑或网络上画面可能会卡顿。",
 
   "settings.title": "设置",
   "settings.loading": "正在加载数据...",
