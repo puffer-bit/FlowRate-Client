@@ -104,8 +104,12 @@ Lost packets are resent as RTX, on the RTX payload type and SSRC of our offer (i
 producer takes over; without them the SFU answers without NACK. Where the SFU reads the transport-wide sequence number (it says so with each outbound track),
 every section we send in carries it, and libwebrtc estimates the bandwidth by the delays of its
 transport-cc feedback; an SFU that reads none is offered none, as libwebrtc would take the missing
-feedback for a network that delivers nothing. A screen that starts after the voice is probed up to its
-bitrate within a second or so. One that starts in the very round of the microphone used to be probed
+feedback for a network that delivers nothing. The first round is offered on behalf of the SFU, with
+audio sections that carry no header extensions; libwebrtc remembers that negotiation and would offer
+every later audio section without them, the voice without transport-cc. The field trial
+`WebRTC-HeaderExtensionNegotiateMemory/Disabled/` keeps it offering them: with feedback on the voice,
+the estimate is known before a screen starts, and a screen reaches its bitrate in 4-5 s instead of
+45-60 s. One that starts in the very round of the microphone used to be probed
 while only the voice was allocated, at twice its bitrate, and the result of that probe replaced the
 start bitrate: the field trial `WebRTC-Bwe-ProbingConfiguration/abort_further:true/` stops that probe.
 The same trial skips a probe when the estimate already exceeds its maximum: otherwise the default
