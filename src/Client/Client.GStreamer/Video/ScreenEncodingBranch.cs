@@ -27,10 +27,6 @@ internal static class ScreenEncodingBranch
     public const string EncodedSinkName = "encoded";
     public const string EncoderName = "encoder";
 
-    // The queue before the scaler and the encoder, where frames are dropped to lower the rate of an
-    // encoder that cannot go down to its bitrate, see EncoderFramerateGovernor
-    public const string EncoderQueueName = "encoder_queue";
-
     // Where the capture comes in after the pacing, for the rate it delivers
     public const string SplitName = "split";
 
@@ -45,7 +41,7 @@ internal static class ScreenEncodingBranch
         "queue max-size-buffers=2 leaky=downstream ! " +
         "videorate drop-only=true max-rate={0} ! tee name=split " +
 
-        "split. ! queue name=" + EncoderQueueName + " max-size-buffers=1 leaky=downstream ! {6}" +
+        "split. ! queue max-size-buffers=1 leaky=downstream ! {6}" +
         "{2} ! " +
         "{3} " +
 
@@ -59,7 +55,7 @@ internal static class ScreenEncodingBranch
     private const string VaDmaBufDescription =
         "tee name=split " +
 
-        "split. ! queue name=" + EncoderQueueName + " max-size-buffers=1 leaky=downstream ! {6}" +
+        "split. ! queue max-size-buffers=1 leaky=downstream ! {6}" +
         "{2} ! " +
         "{3} " +
 
