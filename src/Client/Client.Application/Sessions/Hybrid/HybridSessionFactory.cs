@@ -15,11 +15,14 @@ public class HybridSessionFactory : IHybridSessionFactory
     private readonly ILogger<HybridSession> _sessionLogger;
     private readonly ILogger<MediaPerfJournal> _perfLogger;
     private readonly IMediaPerfRecords _perfRecords;
+    private readonly IMediaCapabilities? _capabilities;
 
     public HybridSessionFactory(IWebRTCTransportFactory transportFactory, IPeerPlaybackService peerPlayback,
         IVoiceActivityService voiceActivity, IScreenWatchService screenWatch, ILogger<HybridSession> sessionLogger,
-        ILogger<MediaPerfJournal> perfLogger, IMediaPerfRecords perfRecords)
+        ILogger<MediaPerfJournal> perfLogger, IMediaPerfRecords perfRecords,
+        IMediaCapabilities? capabilities = null)
     {
+        _capabilities = capabilities;
         _perfLogger = perfLogger;
         _perfRecords = perfRecords;
         _transportFactory = transportFactory;
@@ -33,5 +36,6 @@ public class HybridSessionFactory : IHybridSessionFactory
         ICoordinatorSession coordinatorSession,
         bool isPlaybackEnabled = true) =>
         new HybridSession(hybridSessionModel, coordinatorSession, _transportFactory, _sessionLogger, isPlaybackEnabled,
-            _peerPlayback, _voiceActivity, _screenWatch, _perfLogger, _perfRecords);
+            _peerPlayback, _voiceActivity, _screenWatch, _perfLogger, _perfRecords,
+            _capabilities);
 }

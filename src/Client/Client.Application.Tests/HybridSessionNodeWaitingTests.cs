@@ -24,6 +24,7 @@ public class HybridSessionNodeWaitingTests
         coordinatorStub.Call = (name, _) => name switch
         {
             "get_ConnectionStatus" => CoordinatorState.Connected,
+            "get_CoordinatorModel" => null,
             nameof(ICoordinatorSession.JoinHybridSession) => join(),
             _ => throw new NotSupportedException(name)
         };

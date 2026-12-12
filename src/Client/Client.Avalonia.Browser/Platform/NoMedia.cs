@@ -28,6 +28,10 @@ internal sealed class NoMediaCapabilities : IMediaCapabilities
     public IReadOnlyList<string> ScreenShareEncoders => [];
     public IReadOnlyList<string> ScreenShareAv1Encoders => [];
     public bool CanCaptureScreenAudio => false;
+
+    // No pictures are shown in the browser, so none are asked for
+    public VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile, VideoSettings settings) =>
+        VideoWatchBlock.NoDecoder;
 }
 
 internal sealed class SilentAudioPlayerService : IAudioPlayerService

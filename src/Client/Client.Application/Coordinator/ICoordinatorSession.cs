@@ -338,7 +338,12 @@ public interface ICoordinatorSession : IDisposable
     Task<RequestResult> MoveSession(int sessionId, int? categoryId, int index);
     Task<RequestResult> MoveSessionCategory(int categoryId, int index);
     
-    Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch);
+    /// <param name="isCameraOnDemand">
+    /// Receives only the cameras asked for with <see cref="SetVideoWatchInHybridSession"/>; for a server with
+    /// <see cref="Shared.Protocol.ServerFeatures.CameraOnDemand"/>, older ones send every camera.
+    /// </param>
+    Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
+        bool isCameraOnDemand);
 
     Task<RequestResult> ConnectHybridSessionTransport(int sessionId, DtlsParameters dtlsParameters);
     Task<RequestResult<OutboundTrack>> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);
@@ -350,8 +355,9 @@ public interface ICoordinatorSession : IDisposable
     Task<RequestResult<ScreenShareOutbounds>> StartScreenShareInHybridSession(int sessionId,
         OutboundOffer offer, OutboundOffer? audioOffer);
     Task<RequestResult> StopScreenShareInHybridSession(int sessionId);
-    Task<RequestResult<ScreenShareInbounds?>> SetScreenShareWatchInHybridSession(int sessionId,
-        int userId, bool isWatching);
+    /// <summary>Starts or stops receiving the screen of a user, with its sound, or the camera.</summary>
+    Task<RequestResult<ScreenShareInbounds?>> SetVideoWatchInHybridSession(int sessionId,
+        int userId, MediaSourceType source, bool isWatching);
 
     /// <summary>
     /// Tells the SFU that the transport is ready to receive the given inbound tracks. The SFU sends

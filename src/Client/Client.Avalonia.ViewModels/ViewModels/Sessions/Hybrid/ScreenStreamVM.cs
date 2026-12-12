@@ -40,7 +40,7 @@ public sealed class ScreenStreamVM : ReactiveObject
     public string KindIconKey => IsCamera ? "VideoCameraIcon" : "ScreenShareIcon";
     public string SharingLabel => Client.Avalonia.Localization.Strings.Get(IsCamera ? "camera.sharing" : "hybrid.screen.sharing");
 
-    /// <summary>The codec the session sends screens or cameras with, as <see cref="SourceType"/> says.</summary>
+    /// <summary>The codec the screen or the camera is sent in.</summary>
     public WebRTCVideoCodecs Codec
     {
         get;

@@ -609,7 +609,8 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
         try
         {
-            var (result, parameters) = await _coordinator.JoinHybridSession(Model.Id, _session.ClientEpoch)
+            var (result, parameters) = await _coordinator.JoinHybridSession(Model.Id, _session.ClientEpoch,
+                    _session.IsCameraOnDemand)
                 .WaitAsync(cancellationToken).ConfigureAwait(false);
 
             // Left before the server answered: only the join itself is undone
@@ -661,11 +662,11 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
                 if (peer.IsScreenShareActive && peer.UserId != _selfId)
                 {
                     _sharingUsers.Add(peer.UserId);
-                    _session.SetVideoProfile(peer.UserId, MediaSourceType.Screen, peer.ScreenShareProfile);
+                    _session.SetVideoStream(peer.UserId, MediaSourceType.Screen, peer.ScreenShareStream);
                 }
 
                 if (peer.IsCameraActive && peer.UserId != _selfId)
-                    _session.SetVideoProfile(peer.UserId, MediaSourceType.Camera, peer.CameraProfile);
+                    _session.SetVideoStream(peer.UserId, MediaSourceType.Camera, peer.CameraStream);
 
                 if (peer.UserId == _selfId)
                     ownState = peer.State;
@@ -1036,6 +1037,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             await ApplyScreenAsync().ConfigureAwait(false);
             await ApplyCameraAsync().ConfigureAwait(false);
             await ApplyMediaSubscriptionAsync().ConfigureAwait(false);
+            _session.WatchCameras();
             await ApplyWatchesAsync().ConfigureAwait(false);
 
             if (IsReady)

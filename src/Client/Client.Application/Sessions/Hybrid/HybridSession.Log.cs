@@ -34,6 +34,15 @@ public partial class HybridSession
     [LoggerMessage(LogLevel.Information, "[Session {SessionId}] Screen of user {UserId} watched: {IsWatched}")]
     private partial void LogScreenWatchChanged(int sessionId, int userId, bool isWatched);
 
+    [LoggerMessage(LogLevel.Information, "[Session {SessionId}] Camera of user {UserId} received: {IsReceived}")]
+    private partial void LogCameraReceivedChanged(int sessionId, int userId, bool isReceived);
+
+    [LoggerMessage(LogLevel.Warning, "[Session {SessionId}] The camera of user {UserId} was not given: {Error}, attempt {Attempt}")]
+    private partial void LogCameraRequestFailed(int sessionId, int userId, ErrorCode? error, int attempt);
+
+    [LoggerMessage(LogLevel.Warning, "[Session {SessionId}] The cameras that are on could not be listed: {Error}, attempt {Attempt}")]
+    private partial void LogCameraListFailed(int sessionId, ErrorCode? error, int attempt);
+
     [LoggerMessage(LogLevel.Information, "[Session {SessionId}] Screen audio started, ssrc {Ssrc}")]
     private partial void LogScreenAudioStarted(int sessionId, uint ssrc);
 

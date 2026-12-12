@@ -591,7 +591,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             {
                 foreach (var stream in ScreenStreams)
                 {
-                    stream.Codec = stream.IsCamera ? model.Media.CameraCodec : model.Media.ScreenCodec;
+                    stream.Codec = _hybridSession.GetVideoStream(stream.UserId, stream.SourceType).Codec;
                     stream.WatchBlock = WatchBlockOf(stream.UserId, stream.SourceType);
                 }
 

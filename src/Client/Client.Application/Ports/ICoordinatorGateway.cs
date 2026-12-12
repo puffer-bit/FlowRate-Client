@@ -203,7 +203,7 @@ public interface ICoordinatorGateway : IDisposable
         DtlsParameters dtlsParameters);
 
     Task<TransportParameters?> JoinHybridSession(int sessionId,
-        string clientEpoch);
+        string clientEpoch, bool isCameraOnDemand);
     Task<OutboundTrack> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);
     Task StopVideoShareInHybridSession(int sessionId);
     Task<OutboundTrack> StartVoiceShareInHybridSession(int sessionId, OutboundOffer offer);
@@ -213,8 +213,8 @@ public interface ICoordinatorGateway : IDisposable
     Task<ScreenShareOutbounds> StartScreenShareInHybridSession(int sessionId,
         OutboundOffer offer, OutboundOffer? audioOffer);
     Task StopScreenShareInHybridSession(int sessionId);
-    Task<ScreenShareInbounds?> SetScreenShareWatchInHybridSession(int sessionId,
-        int userId, bool isWatching);
+    Task<ScreenShareInbounds?> SetVideoWatchInHybridSession(int sessionId,
+        int userId, MediaSourceType source, bool isWatching);
     Task ResumeInboundsInHybridSession(int sessionId, IReadOnlyList<string> inboundIds);
     Task SetMicrophoneMuteInHybridSession(int sessionId, bool isMuted);
     Task SetSoundMuteInHybridSession(int sessionId, bool isMuted);

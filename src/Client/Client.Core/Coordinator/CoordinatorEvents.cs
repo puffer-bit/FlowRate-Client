@@ -175,13 +175,18 @@ public sealed record PeerPokedEvent(int SessionId, int UserId, int InitiatorUser
     : HybridSessionPeerEvent(SessionId, UserId);
 
 /// <param name="HasAudio">The share carries the sound of the shared application or system.</param>
-/// <param name="Profile">The H.264 profile of the picture.</param>
+/// <param name="Stream">How the picture is sent; its codec is Undefined from older servers.</param>
 public sealed record PeerScreenShareStartedEvent(int SessionId, int UserId, bool HasAudio = false,
-    Shared.Models.Media.H264Profile Profile = Shared.Models.Media.H264Profile.ConstrainedBaseline)
+    Shared.Models.Media.VideoStreamInfo? Stream = null)
     : HybridSessionPeerEvent(SessionId, UserId);
 
-/// <summary>The camera of the peer is on; told to everyone, its track comes on its own to the peers of the session.</summary>
-public sealed record PeerCameraStartedEvent(int SessionId, int UserId)
+/// <summary>
+/// The camera of the peer is on; told to everyone. Its track comes once asked for, or on its own from a server
+/// without cameras on request.
+/// </summary>
+/// <param name="Stream">How the picture is sent; its codec is Undefined from older servers.</param>
+public sealed record PeerCameraStartedEvent(int SessionId, int UserId,
+    Shared.Models.Media.VideoStreamInfo? Stream = null)
     : HybridSessionPeerEvent(SessionId, UserId);
 
 /// <summary>The peer started or stopped watching another peer's screen share.</summary>

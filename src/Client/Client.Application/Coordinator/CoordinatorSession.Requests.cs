@@ -108,8 +108,9 @@ public partial class CoordinatorSession
         IReadOnlyList<PermissionOverride> overrides) =>
         SendAsync(() => _gateway.ChangeSessionPermissions(sessionId, overrides));
 
-    public Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch) =>
-        SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch));
+    public Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
+        bool isCameraOnDemand) =>
+        SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch, isCameraOnDemand));
 
     public Task<RequestResult> ConnectHybridSessionTransport(int sessionId,
         DtlsParameters dtlsParameters) =>
@@ -137,9 +138,9 @@ public partial class CoordinatorSession
     public Task<RequestResult> StopScreenShareInHybridSession(int sessionId) =>
         SendAsync(() => _gateway.StopScreenShareInHybridSession(sessionId));
 
-    public Task<RequestResult<ScreenShareInbounds?>> SetScreenShareWatchInHybridSession(
-        int sessionId, int userId, bool isWatching) =>
-        SendAsync(() => _gateway.SetScreenShareWatchInHybridSession(sessionId, userId, isWatching));
+    public Task<RequestResult<ScreenShareInbounds?>> SetVideoWatchInHybridSession(
+        int sessionId, int userId, MediaSourceType source, bool isWatching) =>
+        SendAsync(() => _gateway.SetVideoWatchInHybridSession(sessionId, userId, source, isWatching));
 
     public Task<RequestResult> ResumeInboundsInHybridSession(int sessionId,
         IReadOnlyList<string> inboundIds) =>
