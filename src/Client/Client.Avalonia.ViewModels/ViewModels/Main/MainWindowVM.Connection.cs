@@ -18,7 +18,6 @@ using Client.ViewModels.Sessions;
 using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.ViewModels.Sessions.List;
-using Microsoft.Extensions.Logging;
 using Shared.Enums;
 
 namespace Client.ViewModels.Main;
@@ -284,27 +283,6 @@ public partial class MainWindowVM
 
             _coordinatorSession = newCoordinator;
             await FinalizeCoordinatorConnection();
-        }
-    }
-
-    /// <summary>
-    /// Closes the socket of the server as the application exits, so that the server takes the user out of the
-    /// calls at once instead of after the heartbeat times out. The server is still the one to restore at the
-    /// next start. Waits no longer than <paramref name="timeout"/>, called from the UI thread.
-    /// </summary>
-    public void DisconnectOnExit(TimeSpan timeout)
-    {
-        if (_coordinatorSession is not { } session)
-            return;
-
-        try
-        {
-            // Off the UI thread, which is blocked here: nothing of the close may wait for it
-            Task.Run(session.Disconnect).Wait(timeout);
-        }
-        catch (Exception exception)
-        {
-            _logger.LogWarning(exception, "The server could not be disconnected on exit");
         }
     }
 
