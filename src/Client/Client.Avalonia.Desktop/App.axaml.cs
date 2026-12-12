@@ -99,6 +99,8 @@ public partial class App : global::Avalonia.Application
 
             desktop.Exit += (_, _) =>
             {
+                // First: the server takes the user out of the calls as soon as the socket is closed
+                ((MainWindowVM)mainWindow.DataContext!).DisconnectOnExit(TimeSpan.FromSeconds(1));
                 Services.GetRequiredService<IScreenAwakeService>().Dispose();
                 Services.GetRequiredService<AutoIdleService>().Dispose();
                 Services.GetRequiredService<DesktopUserIdleProvider>().Dispose();
