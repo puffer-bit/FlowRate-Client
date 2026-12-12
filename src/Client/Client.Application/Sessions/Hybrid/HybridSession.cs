@@ -95,8 +95,8 @@ public partial class HybridSession : IHybridSession
     // The screens we watch, each with whether it comes with its sound
     private readonly ConcurrentDictionary<int, bool> _watchedScreens = new();
 
-    // The H.264 profile of the screens and cameras others send, as announced
-    private readonly ConcurrentDictionary<(int UserId, MediaSourceType Source), H264Profile> _videoProfiles = new();
+    // How the screens and cameras of others are sent, as announced, and our own as the SFU took them
+    private readonly ConcurrentDictionary<(int UserId, MediaSourceType Source), VideoStreamInfo> _videoStreams = new();
 
     public event Action<int, bool>? ScreenWatchChanged;
 
@@ -163,8 +163,10 @@ public partial class HybridSession : IHybridSession
         IVoiceActivityService? voiceActivity = null,
         IScreenWatchService? screenWatch = null,
         ILogger<MediaPerfJournal>? perfLogger = null,
-        IMediaPerfRecords? perfRecords = null)
+        IMediaPerfRecords? perfRecords = null,
+        IMediaCapabilities? capabilities = null)
     {
+        _capabilities = capabilities;
         Model = sessionModel;
         _perfJournal = new MediaPerfJournal(sessionModel.Id, (ILogger?)perfLogger ?? logger, perfRecords);
         _coordinatorSession = coordinatorSession;
@@ -498,6 +500,7 @@ public partial class HybridSession : IHybridSession
             return result.IsSuccess ? ErrorCode.UnsupportedMedia : result;
         }
 
+        SetVideoStream(outbound.UserId, MediaSourceType.Screen, outbound.ToStreamInfo());
         _screenOutbound = outbound;
         LogScreenShareStarted(Model.Id, outbound.SSRC);
         transport.SetOutboundPreviewShown(outbound.Id, IsScreenPreviewWanted(outbound.UserId));
@@ -521,7 +524,7 @@ public partial class HybridSession : IHybridSession
     }
 
     private VideoOutboundStart ScreenStart(VideoInput input, ScreenShareSettings settings) =>
-        new(MediaSourceType.Screen, ToVideoCodec(Model.Media.ScreenCodec), input,
+        new(MediaSourceType.Screen, Model.Media.ScreenCodec.ToVideoCodec(), input,
             WithH264High(settings, VideoSettings.Current));
 
     /// <summary>
@@ -532,14 +535,6 @@ public partial class HybridSession : IHybridSession
     {
         IsH264HighAllowed = preferences.IsH264HighEncodingEnabled &&
                             (_coordinatorSession.CoordinatorModel?.Features.Contains(ServerFeatures.H264High) ?? false)
-    };
-
-    /// <summary>The codec of the settings of the session, which the SFU takes a picture of its source in.</summary>
-    private static VideoCodec ToVideoCodec(WebRTCVideoCodecs codec) => codec switch
-    {
-        WebRTCVideoCodecs.VP8 => VideoCodec.VP8,
-        WebRTCVideoCodecs.AV1 => VideoCodec.AV1,
-        _ => VideoCodec.H264
     };
 
     /// <summary>
@@ -682,11 +677,18 @@ public partial class HybridSession : IHybridSession
 
     public bool IsWatchingScreen(int userId) => _watchedScreens.ContainsKey(userId);
 
-    public H264Profile GetVideoProfile(int userId, MediaSourceType source) =>
-        _videoProfiles.TryGetValue((userId, source), out var profile) ? profile : H264Profile.ConstrainedBaseline;
+    public VideoStreamInfo GetVideoStream(int userId, MediaSourceType source)
+    {
+        var stream = _videoStreams.GetValueOrDefault((userId, source)) ?? new VideoStreamInfo();
 
-    public void SetVideoProfile(int userId, MediaSourceType source, H264Profile profile) =>
-        _videoProfiles[(userId, source)] = profile;
+        // An older server does not tell the codec: there it is the one of the session
+        return stream.Codec != WebRTCVideoCodecs.Undefined
+            ? stream
+            : stream with { Codec = source == MediaSourceType.Camera ? Model.Media.CameraCodec : Model.Media.ScreenCodec };
+    }
+
+    public void SetVideoStream(int userId, MediaSourceType source, VideoStreamInfo? stream) =>
+        _videoStreams[(userId, source)] = stream ?? new VideoStreamInfo();
 
     /// <summary>
     /// Tells the height our own screen is shown at, in pixels, so that its preview is made no larger;
@@ -730,7 +732,8 @@ public partial class HybridSession : IHybridSession
             return RequestResult.Success;
 
         var transport = _webRTCService;
-        var (result, inbounds) = await _coordinatorSession.SetScreenShareWatchInHybridSession(Model.Id, userId, isWatching);
+        var (result, inbounds) = await _coordinatorSession.SetVideoWatchInHybridSession(Model.Id, userId,
+            MediaSourceType.Screen, isWatching);
 
         if (!isWatching)
         {
@@ -862,13 +865,20 @@ public partial class HybridSession : IHybridSession
 
     public async Task<RequestResult> SetMediaSubscriptionAsync(bool voices, bool cameras)
     {
+        // Cameras asked for one by one are given up the same way, rather than sent to us all at once
+        if (IsCameraOnDemand)
+        {
+            SetCamerasWanted(cameras);
+            cameras = false;
+        }
+
         var result = await _coordinatorSession.SetMediaSubscriptionInHybridSession(Model.Id, voices, cameras);
 
         // The server drops the inbounds given up without telling: their tracks stop here
         if (result.IsSuccess && (!voices || !cameras))
             await EnqueuePeerWork(() =>
             {
-                DropReceivedTracks(voices ? null : MediaSourceType.Microphone, cameras ? null : MediaSourceType.Camera);
+                DropReceivedTracks(voices ? null : MediaSourceType.Microphone, cameras || IsCameraOnDemand ? null : MediaSourceType.Camera);
                 return Task.FromResult(true);
             });
 
@@ -1134,7 +1144,8 @@ public partial class HybridSession : IHybridSession
 
         try
         {
-            (result, parameters) = await _coordinatorSession.JoinHybridSession(Model.Id, ClientEpoch);
+            (result, parameters) = await _coordinatorSession.JoinHybridSession(Model.Id, ClientEpoch,
+                IsCameraOnDemand);
         }
         catch (Exception exception)
         {

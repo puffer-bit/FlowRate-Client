@@ -156,9 +156,30 @@ public interface IHybridSession : IDisposable
     /// <paramref name="settings"/>.
     /// </summary>
     Task<RequestResult> SwitchCameraAsync(VideoInput input, ScreenShareSettings settings);
+
+    /// <summary>
+    /// Whether the camera of the user is received and shown. One that comes is watched, unless this device does not
+    /// decode it.
+    /// </summary>
     bool IsWatchingCamera(int userId);
+
+    /// <summary>
+    /// Shows the camera of a user or hides it: the server stops sending a hidden one where it has cameras on request
+    /// (<see cref="IsCameraOnDemand"/>).
+    /// </summary>
     void SetCameraWatch(int userId, bool isWatching);
 
+    /// <summary>
+    /// We ask for each camera we watch rather than get them all: the server can, and we are not a bot, which gets the
+    /// cameras by <see cref="SetMediaSubscriptionAsync"/>. Told to the server with each join.
+    /// </summary>
+    bool IsCameraOnDemand => false;
+
+    /// <summary>
+    /// Asks for the cameras that are on, once the transport is up and we are let in; again on each new transport.
+    /// Nothing without <see cref="IsCameraOnDemand"/>.
+    /// </summary>
+    void WatchCameras() { }
 
     /// <summary>
     /// Raised with a user id when the user starts or stops showing a screen, ourselves included.
@@ -177,14 +198,13 @@ public interface IHybridSession : IDisposable
     bool IsWatchingScreen(int userId);
 
     /// <summary>
-    /// The H.264 profile of the screen or camera a user sends, as announced; Constrained Baseline
-    /// when unknown. Whether the video can be watched here is decided by it, before any track comes.
+    /// How the screen or camera of a user is sent, as announced; the codec of the session when the server does not
+    /// tell. Whether the video can be watched here is decided by it, before any track comes.
     /// </summary>
-    Shared.Models.Media.H264Profile GetVideoProfile(int userId, MediaSourceType source) =>
-        Shared.Models.Media.H264Profile.ConstrainedBaseline;
+    Shared.Models.Media.VideoStreamInfo GetVideoStream(int userId, MediaSourceType source) => new();
 
-    /// <summary>Notes the profile of a video sent before we came, known from the peers only.</summary>
-    void SetVideoProfile(int userId, MediaSourceType source, Shared.Models.Media.H264Profile profile) { }
+    /// <summary>Notes how a video sent before we came is sent, known from the peers only.</summary>
+    void SetVideoStream(int userId, MediaSourceType source, Shared.Models.Media.VideoStreamInfo? stream) { }
 
     /// <summary>
     /// Tells the height our own screen is shown at, in pixels, so that its preview is made no larger;

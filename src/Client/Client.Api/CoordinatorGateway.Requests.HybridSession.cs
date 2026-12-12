@@ -16,9 +16,12 @@ internal partial class CoordinatorGateway
         return response.Peers.ToDictionary(pair => pair.Key, pair => pair.Value.ToModel());
     }
 
-    public async Task<TransportParameters?> JoinHybridSession(int sessionId, string clientEpoch)
+    public async Task<TransportParameters?> JoinHybridSession(int sessionId, string clientEpoch, bool isCameraOnDemand)
     {
-        var request = new HybridSessionJoinRequest(sessionId) { ClientEpoch = clientEpoch };
+        var request = new HybridSessionJoinRequest(sessionId)
+        {
+            ClientEpoch = clientEpoch, IsCameraOnDemand = isCameraOnDemand
+        };
         var response = await SendRequestAsync<HybridSessionJoinResponse>(request);
 
         return response.TransportData?.ToModel();
@@ -54,10 +57,10 @@ internal partial class CoordinatorGateway
     public Task StopScreenShareInHybridSession(int sessionId) =>
         SendRequestAsync<HybridSessionStopScreenShareResponse>(new HybridSessionStopScreenShareRequest(sessionId));
 
-    public async Task<ScreenShareInbounds?> SetScreenShareWatchInHybridSession(int sessionId, int userId,
-        bool isWatching)
+    public async Task<ScreenShareInbounds?> SetVideoWatchInHybridSession(int sessionId, int userId,
+        MediaSourceType source, bool isWatching)
     {
-        var request = new HybridSessionSetScreenShareWatchRequest(sessionId, userId, isWatching);
+        var request = new HybridSessionSetScreenShareWatchRequest(sessionId, userId, isWatching, source);
         var response = await SendRequestAsync<HybridSessionSetScreenShareWatchResponse>(request);
 
         return response.Inbound is { } inbound

@@ -67,7 +67,7 @@ public static class DependencyInjection
             provider.GetRequiredService<IWebRTCTransportFactory>(), provider.GetRequiredService<AttenuatedPeerPlayback>(),
             provider.GetRequiredService<IVoiceActivityService>(), provider.GetRequiredService<IScreenWatchService>(),
             provider.GetRequiredService<ILogger<HybridSession>>(), provider.GetRequiredService<ILogger<MediaPerfJournal>>(),
-            provider.GetRequiredService<IMediaPerfRecords>()));
+            provider.GetRequiredService<IMediaPerfRecords>(), provider.GetService<IMediaCapabilities>()));
         services.AddSingleton<ISoundPackCatalog>(new DirectorySoundPackCatalog(
             Path.Combine(dataDirectory, DirectorySoundPackCatalog.FolderName)));
         services.AddSingleton<ISoundService, SoundService>();

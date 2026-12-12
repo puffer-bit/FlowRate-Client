@@ -38,8 +38,8 @@ public class PeerModel
     /// </summary>
     public bool IsScreenAudioActive { get; set; }
 
-    /// <summary>The H.264 profile of the shown screen, while there is one.</summary>
-    public Shared.Models.Media.H264Profile ScreenShareProfile { get; set; }
+    /// <summary>How the shown screen is sent, while there is one; its codec is Undefined from older servers.</summary>
+    public Shared.Models.Media.VideoStreamInfo? ScreenShareStream { get; set; }
 
     /// <summary>
     /// Set while the camera of the user is on; the server tells everyone, the track goes only to the
@@ -47,8 +47,8 @@ public class PeerModel
     /// </summary>
     public bool IsCameraActive { get; set; }
 
-    /// <summary>The H.264 profile of the camera, while it is on.</summary>
-    public Shared.Models.Media.H264Profile CameraProfile { get; set; }
+    /// <summary>How the camera is sent, while it is on; its codec is Undefined from older servers.</summary>
+    public Shared.Models.Media.VideoStreamInfo? CameraStream { get; set; }
 
     /// <summary>
     /// The server sends the peer media of the session (a voice, a camera, a watched screen share or its sound).

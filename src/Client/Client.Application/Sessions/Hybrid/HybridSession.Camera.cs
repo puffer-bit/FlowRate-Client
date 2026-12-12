@@ -37,7 +37,7 @@ public partial class HybridSession
         try
         {
             (result, outbound) = await StartOutboundAsync(transport,
-                new VideoOutboundStart(MediaSourceType.Camera, ToVideoCodec(Model.Media.CameraCodec), input,
+                new VideoOutboundStart(MediaSourceType.Camera, Model.Media.CameraCodec.ToVideoCodec(), input,
                     WithH264High(settings, VideoSettings.Current.ForCamera()) with { IsAudioEnabled = false, AudioAppKey = null }),
                 offer => _coordinatorSession.StartVideoShareInHybridSession(Model.Id, offer),
                 () => _coordinatorSession.StopVideoShareInHybridSession(Model.Id));
@@ -54,6 +54,7 @@ public partial class HybridSession
             if (transport == _webRTCService && !IsDisposed)
             {
                 _cameraOutbound = outbound;
+                SetVideoStream(outbound.UserId, MediaSourceType.Camera, outbound.ToStreamInfo());
                 SetCameraActive(outbound.UserId, true);
                 transport.SetOutboundPreviewShown(outbound.Id, IsCameraPreviewWanted(outbound.UserId));
                 return RequestResult.Success;
@@ -127,14 +128,17 @@ public partial class HybridSession
         if (_cameraOutbound is { } outbound && outbound.UserId == userId)
             _webRTCService.SetOutboundPreviewShown(outbound.Id, IsCameraPreviewWanted(userId));
         _screenWatch?.SetCamera(Model.Id, userId, true, isWatching);
+        RequestCamera(userId);
     }
 
     private void SetCameraActive(int userId, bool active)
     {
-        if (!(active ? _cameraUsers.TryAdd(userId, true) : _cameraUsers.TryRemove(userId, out _)))
+        // One this device does not decode is not watched: its tile says why
+        var isWatched = active && !IsCameraBlocked(userId);
+        if (!(active ? _cameraUsers.TryAdd(userId, isWatched) : _cameraUsers.TryRemove(userId, out _)))
             return;
         // The lists of peers offer to show or hide the camera, so they learn of it too
-        _screenWatch?.SetCamera(Model.Id, userId, active, active);
+        _screenWatch?.SetCamera(Model.Id, userId, active, isWatched);
         CameraChanged?.Invoke(userId, active);
     }
 

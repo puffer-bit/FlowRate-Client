@@ -1,4 +1,5 @@
 using Client.Core.Coordinator;
+using Client.Core.Media;
 using Shared.Models.Media;
 using Client.Core.Users;
 using Shared.Enums;
@@ -28,7 +29,7 @@ public partial class HybridSession
             return;
 
         if (peerEvent is not (PeerTrackStartedEvent or PeerTrackStoppedEvent or PeerLeftEvent
-            or PeerScreenShareStartedEvent))
+            or PeerScreenShareStartedEvent or PeerCameraStartedEvent))
             return;
 
         _ = EnqueuePeerWork(async () =>
@@ -100,7 +101,10 @@ public partial class HybridSession
                     // Given with the track, so it never plays at the default volume
                     if (started.Track.SourceType == MediaSourceType.Camera)
                     {
-                        SetVideoProfile(started.UserId, MediaSourceType.Camera, started.Track.Profile);
+                        // The announcement before it told the rest
+                        var sent = started.Track.ToStreamInfo();
+                        SetVideoStream(started.UserId, MediaSourceType.Camera,
+                            GetVideoStream(started.UserId, MediaSourceType.Camera) with { Codec = sent.Codec, Profile = sent.Profile });
                         SetCameraActive(started.UserId, true);
                     }
                     var channel = ChannelOf(started.Track.SourceType);
@@ -120,8 +124,18 @@ public partial class HybridSession
                 case PeerScreenShareStartedEvent started:
                     if (started.UserId != _coordinatorSession.GetCurrentUser().Id)
                     {
-                        SetVideoProfile(started.UserId, MediaSourceType.Screen, started.Profile);
+                        SetVideoStream(started.UserId, MediaSourceType.Screen, started.Stream);
                         ScreenShareChanged?.Invoke(started.UserId, true);
+                    }
+
+                    break;
+
+                // Announced: we ask for it where the server leaves it to us, elsewhere its track follows
+                case PeerCameraStartedEvent started:
+                    if (started.UserId != _coordinatorSession.GetCurrentUser().Id)
+                    {
+                        SetVideoStream(started.UserId, MediaSourceType.Camera, started.Stream);
+                        await StartCameraOnDemandAsync(started.UserId);
                     }
 
                     break;
@@ -142,6 +156,7 @@ public partial class HybridSession
                 case PeerLeftEvent left:
                     _webRTCService.UnregisterAllUserInbounds(left.UserId);
                     _receivedTracks.RemoveWhere(track => track.UserId == left.UserId);
+                    _receivedCameras.Remove(left.UserId);
                     SetCameraActive(left.UserId, false);
                     SetScreenWatched(left.UserId, false);
 
@@ -149,7 +164,11 @@ public partial class HybridSession
 
                 case PeerTrackStoppedEvent stopped:
                     if (stopped.SourceType == MediaSourceType.Camera)
+                    {
+                        _receivedCameras.Remove(stopped.UserId);
                         SetCameraActive(stopped.UserId, false);
+                    }
+
                     _webRTCService.UnregisterInbound(stopped.UserId, stopped.MediaType, stopped.SourceType);
                     _receivedTracks.Remove((stopped.UserId, stopped.MediaType, stopped.SourceType));
 

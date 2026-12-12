@@ -337,9 +337,12 @@ public partial class ActiveHybridSessionVM
 
         AddScreenStream(userId);
 
-        // A share started again may come in another profile
+        // A share started again may come in another codec or profile
         if (_screenStreamsByUser.TryGetValue(userId, out var shown))
+        {
+            shown.Codec = _hybridSession.GetVideoStream(userId, MediaSourceType.Screen).Codec;
             shown.WatchBlock = ScreenWatchBlock(userId);
+        }
 
         if (isRestarting && _restartingScreens.Remove(userId) && _wantedScreens.Contains(userId))
             _ = SetScreenWatchedAsync(userId, true);
@@ -376,7 +379,7 @@ public partial class ActiveHybridSessionVM
     }
 
     /// <summary>
-    /// Why the screen or the camera of a user cannot be watched here: by the profile announced for it
+    /// Why the screen or the camera of a user cannot be watched here: by how it is announced to be sent
     /// and the video settings, the same way for both.
     /// </summary>
     private VideoWatchBlock WatchBlockOf(int userId, MediaSourceType source)
@@ -385,15 +388,9 @@ public partial class ActiveHybridSessionVM
         if (userId == _coordinatorSession.GetCurrentUser().Id)
             return VideoWatchBlock.None;
 
-        // As the transport takes it: what it does not offer is sent as H.264
-        var codec = (camera ? Model.Media.CameraCodec : Model.Media.ScreenCodec) switch
-        {
-            Shared.Enums.WebRTC.WebRTCVideoCodecs.VP8 => VideoCodec.VP8,
-            Shared.Enums.WebRTC.WebRTCVideoCodecs.AV1 => VideoCodec.AV1,
-            _ => VideoCodec.H264
-        };
+        var stream = _hybridSession.GetVideoStream(userId, source);
         var settings = Client.Core.Settings.VideoSettings.Current;
-        return _mediaCapabilities.GetWatchBlock(codec, _hybridSession.GetVideoProfile(userId, source),
+        return _mediaCapabilities.GetWatchBlock(stream.Codec.ToVideoCodec(), stream.Profile,
             camera ? settings.ForCamera() : settings);
     }
 
@@ -417,7 +414,7 @@ public partial class ActiveHybridSessionVM
             ResolveDisplayedName(userId), _playbackService, (target, isWatched) => _ = SetScreenWatchedAsync(target.UserId, isWatched),
             ToggleExpanded)
         {
-            Codec = Model.Media.ScreenCodec,
+            Codec = _hybridSession.GetVideoStream(userId, MediaSourceType.Screen).Codec,
             // Another screen is expanded over the surface right now
             AvatarUrl = ResolveAvatarUrl(userId),
             PictureShownChanged = OnPictureShownChanged,
