@@ -16,10 +16,9 @@ built on the packages can do too. Its logging (`BotLogging`) is its own for the 
 ## Requirements
 
 - A running coordinator with at least one voice session.
-- GStreamer: the one installed on the system. With `FLOWRATE_BOT_BUNDLED_GST=1` the bot loads the
-  bundled runtime of the client instead, from the `gstreamer/` folder next to the executable (see
-  `Client.GStreamer/Build/README.md`), for tests that need its versions: the VA-API encoders of
-  GStreamer 1.24 ignore most keyframe requests.
+- GStreamer, loaded the same way as in the desktop client: the bundled runtime from the `gstreamer/`
+  folder next to the executable (see `Client.GStreamer/Build/README.md`); Debug builds fall back to
+  an installed one.
 - libwebrtc, the transport of the client: the library of `Client.LibWebRTC`, copied next to the
   executable (committed for linux-x64, see `Client.LibWebRTC/Build/README.md`).
 
