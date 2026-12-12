@@ -37,18 +37,12 @@ bool Runtime::Initialize() {
   // - ForcePlayoutDelay 0: a picture goes to the decoder as soon as it is whole, as in the GStreamer
   //   transport. The timing of libwebrtc otherwise added 10-20 ms on a clean network, and on one
   //   that reorders packets it ran away to 1-2 s
-  // - HeaderExtensionNegotiateMemory off: the first round is offered on behalf of the SFU, with
-  //   audio sections that carry no header extensions, and libwebrtc then kept every audio section
-  //   we offered without them, transport-cc included. Without feedback on the voice there is no
-  //   estimate before a screen starts and no probe when it does: the screen took 45-60 s to reach
-  //   its bitrate, with up to 1.3 s in the pacer. With it, the screen is at its bitrate in 4-5 s
   std::vector<libwebrtc::string> trials;
   const char* custom = std::getenv("FLOWRATE_WEBRTC_FIELD_TRIALS");
   trials.emplace_back(custom != nullptr ? custom
                                         : "WebRTC-Bwe-ProbingConfiguration/abort_further:true,"
                                           "skip_if_est_larger_than_fraction_of_max:1.0/"
-                                          "WebRTC-ForcePlayoutDelay/min_ms:0,max_ms:0/"
-                                          "WebRTC-HeaderExtensionNegotiateMemory/Disabled/");
+                                          "WebRTC-ForcePlayoutDelay/min_ms:0,max_ms:0/");
 
   libwebrtc::LibWebRTC::InitializeWithFieldTrials(libwebrtc::vector<libwebrtc::string>(trials));
 
