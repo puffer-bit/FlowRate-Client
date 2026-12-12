@@ -67,6 +67,10 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     private int _targetKbps;
     private StrongBox<double>? _sourceRate;
 
+    // Lower the rate of a VA-API encoder that cannot go down to its bitrate, see EncoderFramerateGovernor
+    private readonly GstFrameLimiter? _frameLimiter;
+    private readonly EncoderFramerateGovernor? _framerateGovernor;
+
     private GstBusWatcher? _bus;
     private AppSinkReader? _encodedReader;
     private VideoFramePump? _previewPump;
@@ -83,7 +87,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     public event Action<EncodedVideoFrame>? EncodedFrameReady;
 
     private GstScreenCapture(string name, VideoCodec codec, Pipeline pipeline, ScreenEncodingBranch.Result branch,
-        IDisposable? resource, ILogger logger)
+        IDisposable? resource, ILogger logger, int framerate)
     {
         _name = name;
         _codec = codec;
@@ -101,6 +105,13 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
         using (var split = branch.Bin.GetByName(ScreenEncodingBranch.SplitName))
             _captureCounter = split == null ? null : GstBufferCounter.Attach(split, "sink");
+
+        if (branch.Encoder.Factory.StartsWith("va", StringComparison.Ordinal) && framerate > 0)
+        {
+            using var queue = branch.Bin.GetByName(ScreenEncodingBranch.EncoderQueueName);
+            _frameLimiter = queue == null ? null : GstFrameLimiter.Attach(queue, "src");
+            _framerateGovernor = _frameLimiter == null ? null : new EncoderFramerateGovernor(framerate);
+        }
     }
 
     /// <returns>Null when the input cannot be captured or an element is missing.</returns>
@@ -167,7 +178,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         // The pipeline holds them from here on
         source.Element.Dispose();
 
-        return new GstScreenCapture(name, codec, pipeline, branch, source.Resource, logger)
+        return new GstScreenCapture(name, codec, pipeline, branch, source.Resource, logger, settings.Framerate)
         {
             _isCamera = input is CameraVideoInput,
             _targetKbps = settings.EffectiveBitrateKbps,
@@ -282,6 +293,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
         _encodedFrames++;
         CountForPerf(frame);
+        GovernFramerate(frame);
 
         if (Stopwatch.GetElapsedTime(_rateStart) >= RateInterval)
         {
@@ -301,6 +313,17 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         }
 
         EncodedFrameReady?.Invoke(frame);
+    }
+
+    // On the thread of the reader
+    private void GovernFramerate(EncodedVideoFrame frame)
+    {
+        if (_framerateGovernor is not { } governor ||
+            !governor.OnFrame(Stopwatch.GetElapsedTime(_perfStarted), frame.Length, frame.IsKeyFrame, Volatile.Read(ref _targetKbps)))
+            return;
+
+        _frameLimiter!.SetFramerate(governor.IsLimited ? governor.Limit : null);
+        LogFramerateLimit(_logger, _name, governor.Limit, governor.IsLimited, Volatile.Read(ref _targetKbps));
     }
 
     // On the thread of the reader
