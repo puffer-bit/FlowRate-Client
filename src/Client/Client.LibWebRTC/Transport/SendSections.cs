@@ -65,7 +65,7 @@ internal static class SendSections
     };
 
     /// <summary>The format parameters without the bitrates <see cref="VideoCodecOf"/> adds.</summary>
-    public static string WithoutBitrates(string formatParameters) => string.Join(';',
+    public static string WithoutBitrates(string? formatParameters) => formatParameters is null ? string.Empty : string.Join(';',
         formatParameters.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(parameter => !parameter.StartsWith("x-google-", StringComparison.OrdinalIgnoreCase) ||
                                 !parameter.Contains("-bitrate=", StringComparison.OrdinalIgnoreCase)));
