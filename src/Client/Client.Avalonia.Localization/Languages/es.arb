@@ -1128,7 +1128,7 @@
   "source.audio.app.empty": "Ninguna aplicación reproduce sonido ahora mismo. Inicia la reproducción y aparecerá en la lista.",
   "source.bitrate.unit": "kbit/s",
   "source.highFramerate.title": "Fotogramas altos",
-  "source.highFramerate.message": "Transmitir a 144 fps exige mucho a todos: tu GPU codifica muchos más fotogramas, la transmisión necesita una conexión rápida y estable, y los espectadores solo verán la tasa completa en un monitor de 144 Hz o más. En equipos o conexiones lentos la imagen puede dar tirones.",
+  "source.highFramerate.message": "Transmitir a 120 fps exige mucho a todos: tu GPU codifica muchos más fotogramas, la transmisión necesita una conexión rápida y estable, y los espectadores solo verán la tasa completa en un monitor de 120 Hz o más. En equipos o conexiones lentos la imagen puede dar tirones.",
 
   "settings.title": "Ajustes",
   "settings.loading": "Cargando datos...",

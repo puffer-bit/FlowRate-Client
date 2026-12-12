@@ -1128,7 +1128,7 @@
   "source.audio.app.empty": "現在、音声を再生しているアプリケーションはありません。再生を始めるとリストに表示されます。",
   "source.bitrate.unit": "kbit/s",
   "source.highFramerate.title": "高フレームレート",
-  "source.highFramerate.message": "144 fps での配信は全員に高い負荷をかけます。GPU はより多くのフレームをエンコードし、配信には高速で安定した回線が必要です。視聴者が全フレームを見られるのは 144 Hz 以上のモニターだけです。低速な PC や回線では映像がカクつくことがあります。",
+  "source.highFramerate.message": "120 fps での配信は全員に高い負荷をかけます。GPU はより多くのフレームをエンコードし、配信には高速で安定した回線が必要です。視聴者が全フレームを見られるのは 120 Hz 以上のモニターだけです。低速な PC や回線では映像がカクつくことがあります。",
 
   "settings.title": "設定",
   "settings.loading": "データを読み込み中...",

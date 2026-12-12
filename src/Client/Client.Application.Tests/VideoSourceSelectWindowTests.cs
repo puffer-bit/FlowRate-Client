@@ -81,13 +81,13 @@ public class VideoSourceSelectWindowTests
         vm.CustomBitrate = input;
 
         vm.SelectedResolution = vm.Resolutions.Single(option => option.Value == 720);
-        vm.SelectedFramerate = vm.Framerates.Single(option => option.Value == 144);
+        vm.SelectedFramerate = vm.Framerates.Single(option => option.Value == 120);
 
         Assert.True(vm.IsCustomBitrate);
         Assert.Equal(input, vm.CustomBitrate);
         Assert.Equal(expected, vm.Settings.BitrateKbps);
         Assert.Equal(720, vm.Settings.MaxHeight);
-        Assert.Equal(144, vm.Settings.Framerate);
+        Assert.Equal(120, vm.Settings.Framerate);
     }
 
     [Theory]
