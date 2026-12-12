@@ -56,8 +56,11 @@ public static class VideoDecoderSelector
             : OperatingSystem.IsMacOS()
             ? ["vtdec_hw", "openh264dec"]
             : ["vah264dec", "nvh264dec", "openh264dec"],
+        // VideoToolbox decodes AV1 only on the chips from M3 on; the others take dav1d
         VideoCodec.AV1 => OperatingSystem.IsWindows()
             ? ["d3d11av1dec", "nvav1dec", "dav1ddec"]
+            : OperatingSystem.IsMacOS()
+            ? ["vtdec_hw", "dav1ddec"]
             : ["vaav1dec", "nvav1dec", "dav1ddec"],
         VideoCodec.VP8 => ["vp8dec"],
         VideoCodec.VP9 => OperatingSystem.IsWindows()
