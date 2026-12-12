@@ -13,8 +13,8 @@ public class FramePacerTests
     // A manual clock: wall-clock spinning made the timing assertions fail on busy CI runners
     private long _now = Stopwatch.GetTimestamp();
 
-    private FramePacer<string> CreatePacer(bool isTimed = true, int bufferFrames = 2) =>
-        new(_released.Add) { IsTimed = isTimed, BufferFrames = bufferFrames, Clock = () => _now };
+    private FramePacer<string> CreatePacer(bool isTimed = true, int? roomMs = null) =>
+        new(_released.Add) { IsTimed = isTimed, Room = roomMs is { } room ? TimeSpan.FromMilliseconds(room) : null, Clock = () => _now };
 
     [Fact]
     public void UntimedShowsTheNewestAndReleasesTheRest()
@@ -51,11 +51,11 @@ public class FramePacerTests
     [Fact]
     public void TimedFrameWaitsForItsPlace()
     {
-        // A whole second of room: nothing that just arrived is due yet
-        using var pacer = CreatePacer(bufferFrames: 4);
+        // Nothing that just arrived is due yet
+        using var pacer = CreatePacer(roomMs: 100);
 
         pacer.Enqueue("a", 0);
-        pacer.Enqueue("b", 250_000_000);
+        pacer.Enqueue("b", Frame144);
 
         Assert.Null(pacer.Pick());
         Assert.True(pacer.HasPending);
@@ -64,7 +64,7 @@ public class FramePacerTests
     [Fact]
     public void TimedFramesComeOutInOrderOnceDue()
     {
-        using var pacer = CreatePacer(bufferFrames: 1);
+        using var pacer = CreatePacer(roomMs: 7);
 
         // Frames that arrive as fast as their timestamps go are due one interval after arriving
         for (var index = 0; index < 4; index++)
@@ -88,7 +88,7 @@ public class FramePacerTests
     [Fact]
     public void TwoDueFramesAreBothShownOneAfterTheOther()
     {
-        using var pacer = CreatePacer(bufferFrames: 1);
+        using var pacer = CreatePacer(roomMs: 7);
 
         pacer.Enqueue("a", 0);
         SpinFor(Frame144);
@@ -103,23 +103,25 @@ public class FramePacerTests
     }
 
     [Fact]
-    public void QueueCannotGrowBeyondTheBuffer()
+    public void QueueCannotGrowWhenNobodyPicks()
     {
-        using var pacer = CreatePacer(bufferFrames: 2);
+        using var pacer = CreatePacer(roomMs: 100);
 
-        // A burst far ahead of the clock
-        for (var index = 0; index < 20; index++)
+        for (var index = 0; index < 40; index++)
+        {
             pacer.Enqueue($"f{index}", index * Frame144);
+            SpinFor(Frame144);
+        }
 
-        // The buffer and one frame of slack are kept, the oldest are given back at once
-        Assert.Equal(17, _released.Count);
+        // The oldest are given back
+        Assert.Equal(40 - FramePacer<string>.MaxQueued, _released.Count);
         Assert.Equal("f0", _released[0]);
     }
 
     [Fact]
     public void JumpBackStartsTheTimingOver()
     {
-        using var pacer = CreatePacer(bufferFrames: 1);
+        using var pacer = CreatePacer(roomMs: 7);
 
         pacer.Enqueue("a", 5_000_000_000);
         SpinFor(2 * Frame144);
@@ -134,7 +136,7 @@ public class FramePacerTests
     [Fact]
     public void ResetGivesBackWhatWaits()
     {
-        var pacer = CreatePacer(bufferFrames: 4);
+        var pacer = CreatePacer(roomMs: 100);
 
         pacer.Enqueue("a", 0);
         pacer.Enqueue("b", Frame144);
@@ -179,6 +181,84 @@ public class FramePacerTests
         pacer.Enqueue("b", -1);
 
         Assert.Equal(0, pacer.Stats.LateMs);
+    }
+
+    [Fact]
+    public void RoomStaysSmallForASingleLateBunch()
+    {
+        using var pacer = CreatePacer();
+
+        Play(pacer, seconds: 20, lateEvery: int.MaxValue, lateAt: 300);
+
+        Assert.Equal(33, pacer.Stats.RoomMs, 1.0);
+    }
+
+    [Fact]
+    public void RoomGrowsWithRepeatedLatenessAndThenNothingIsDropped()
+    {
+        using var pacer = CreatePacer();
+
+        Play(pacer, seconds: 5, lateEvery: 60);
+        Assert.InRange(pacer.Stats.RoomMs, 80, 100);
+
+        var dropped = pacer.Stats.Dropped;
+        Play(pacer, seconds: 10, lateEvery: 60);
+
+        Assert.Equal(dropped, pacer.Stats.Dropped);
+    }
+
+    [Fact]
+    public void RoomShrinksBackAfterAQuietWhile()
+    {
+        using var pacer = CreatePacer();
+
+        Play(pacer, seconds: 5, lateEvery: 60);
+        Play(pacer, seconds: 20, lateEvery: int.MaxValue);
+        Assert.InRange(pacer.Stats.RoomMs, 80, 100);
+
+        Play(pacer, seconds: 40, lateEvery: int.MaxValue);
+        Assert.Equal(33, pacer.Stats.RoomMs, 1.0);
+    }
+
+    [Fact]
+    public void FixedRoomDoesNotFollowTheNetwork()
+    {
+        using var pacer = CreatePacer(roomMs: 66);
+
+        Play(pacer, seconds: 5, lateEvery: 60);
+
+        Assert.Equal(66, pacer.Stats.RoomMs, 1.0);
+    }
+
+    private long _frame;
+
+    // 60 frames per second on a screen of 120 Hz. Every so many frames the network holds the picture for
+    // 80 ms, as for a packet sent again, and then lets the held frames through at once
+    private void Play(FramePacer<string> pacer, int seconds, int lateEvery, int lateAt = -1)
+    {
+        const long refresh = 1_000_000_000 / 120;
+        var held = new List<long>();
+
+        for (var tick = 0; tick < seconds * 120; tick++)
+        {
+            if (tick % 2 == 0)
+            {
+                var frame = tick / 2;
+                held.Add(_frame++ * 2 * refresh);
+
+                if (!(frame % lateEvery is >= 1 and <= 5 && lateEvery != int.MaxValue) &&
+                    !(lateAt >= 0 && frame >= lateAt && frame < lateAt + 5))
+                {
+                    foreach (var timestamp in held)
+                        pacer.Enqueue("f", timestamp);
+
+                    held.Clear();
+                }
+            }
+
+            pacer.Pick();
+            SpinFor(refresh);
+        }
     }
 
     private void SpinFor(long nanoseconds) =>

@@ -126,6 +126,8 @@ internal sealed class VideoFrameQueue : IDisposable
         var settings = VideoSettings.Current;
 
         _pacer.IsTimed = settings.IsTimedPresentationEnabled;
-        _pacer.BufferFrames = settings.PresentationBufferFrames;
+        _pacer.Room = settings.PresentationBufferMs == VideoSettings.AutomaticBuffer
+            ? null
+            : TimeSpan.FromMilliseconds(settings.PresentationBufferMs);
     }
 }

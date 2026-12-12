@@ -438,7 +438,7 @@ public sealed class StreamPerfOverlay : Control
         if (stream?.Encoder is { InputPerSecond: > 0 } encoder && !encoder.EncodeMs.IsEmpty)
             level = Worse(level, LevelOf(encoder.EncodeMs.P95Ms, 700 / encoder.InputPerSecond, 1000 / encoder.InputPerSecond));
 
-        if (frames is { LateMs: > LateWarning })
+        if (frames is { } shown && IsTooLate(shown))
             level = Worse(level, Level.Warning);
 
         return level;
@@ -581,12 +581,16 @@ public sealed class StreamPerfOverlay : Control
                 receive.DecodedPerSecond > 0 ? LevelOf(decode, 700 / receive.DecodedPerSecond, 1000 / receive.DecodedPerSecond) : Level.Normal);
     }
 
+    private static bool IsTooLate(FrameStats frames) => frames.LateMs > Math.Max(LateWarning, frames.RoomMs);
+
     private void AddRender(FrameStats frames)
     {
         Header("hybrid.screen.perf.render");
         Pair("shown", Invariant($"{frames.ShownPerSecond:F0} / {frames.ReceivedPerSecond:F0} fps"));
         Pair("dropped", frames.Dropped.ToString(CultureInfo.InvariantCulture));
-        Pair("late", Ms(frames.LateMs), frames.LateMs > LateWarning ? Level.Warning : Level.Normal);
+        // Against the room the presenter keeps for late frames
+        Pair("late", frames.RoomMs > 0 ? Invariant($"{frames.LateMs:F0} / {frames.RoomMs:F0} ms") : Ms(frames.LateMs),
+            IsTooLate(frames) ? Level.Warning : Level.Normal);
 
         if (ReadRoute?.Invoke() is { } route)
             _lines.Add(Line.Text(route, Level.Secondary));

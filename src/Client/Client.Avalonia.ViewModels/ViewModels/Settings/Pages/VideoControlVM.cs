@@ -226,7 +226,9 @@ public class VideoControlVM : ReactiveObject, ISettingVM
     } = "";
 
     public IReadOnlyList<string> PresentationBufferChoices { get; } = VideoSettings.PresentationBufferChoices
-        .Select(frames => frames.ToString(CultureInfo.InvariantCulture))
+        .Select(milliseconds => milliseconds == VideoSettings.AutomaticBuffer
+            ? Strings.Get("settings.video.automatic")
+            : Strings.Format("settings.transfer.milliseconds", ("value", milliseconds.ToString(CultureInfo.InvariantCulture))))
         .ToList();
 
     public ReactiveCommand<RxVoid, RxVoid> LoadCommand { get; init; }
@@ -344,7 +346,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
             ? _profiles with { Camera = selected, IsCodecSettingsWarningAcknowledged = _isCodecSettingsWarningAcknowledged,
                 IsZeroCopyEnabled = selected.IsZeroCopyEnabled,
                 IsTimedPresentationEnabled = selected.IsTimedPresentationEnabled,
-                PresentationBufferFrames = selected.PresentationBufferFrames }
+                PresentationBufferMs = selected.PresentationBufferMs }
             : selected with { Camera = _profiles.Camera };
         return _profiles;
     }
@@ -366,7 +368,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         IsH264HighEncodingEnabled = IsH264HighEncodingEnabled,
         IsH264HighDecodingEnabled = IsH264HighDecodingEnabled,
         IsTimedPresentationEnabled = IsTimedPresentationEnabled,
-        PresentationBufferFrames = VideoSettings.PresentationBufferChoices[
+        PresentationBufferMs = VideoSettings.PresentationBufferChoices[
             Math.Clamp(PresentationBufferIndex, 0, VideoSettings.PresentationBufferChoices.Count - 1)]
     };
 
@@ -387,7 +389,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         IsH264HighDecodingEnabled = settings.IsH264HighDecodingEnabled;
         IsTimedPresentationEnabled = settings.IsTimedPresentationEnabled;
         PresentationBufferIndex = Math.Max(0,
-            VideoSettings.PresentationBufferChoices.ToList().IndexOf(settings.PresentationBufferFrames));
+            VideoSettings.PresentationBufferChoices.ToList().IndexOf(settings.PresentationBufferMs));
     }
 
     private string? Encoder(VideoCodec codec) => Encoders.Single(selection => selection.Codec == codec).PreferredFactory;

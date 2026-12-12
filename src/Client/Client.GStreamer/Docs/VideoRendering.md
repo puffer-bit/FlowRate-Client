@@ -224,7 +224,7 @@ the frames in memory from the start.
 A frame the pacer dropped, or that could not be taken in 4 ms, was never read, so its texture is still
 at key 1. The frame remembers whether the renderer took it (`MarkRead`), and the writer takes such a
 texture back with key 1 instead of 0. A texture still held by a frame on screen is skipped. The
-pbuffers are kept by share handle, all let go after a size change or past twelve of them (the
+pbuffers are kept by share handle, all let go after a size change or past twice as many as the writer has (the
 decoder made new textures). All COM calls go through vtable function pointers, which NativeAOT
 allows.
 
@@ -237,12 +237,19 @@ through in a bunch. Drawn the moment they arrive, they stutter.
 
 `FramePacer` places every frame at its timestamp plus a delay: the smallest delay between a timestamp
 and the arrival of its frame seen over the last two seconds (the fastest a frame made it), plus room
-for `PresentationBufferFrames` frames (the smoothed frame interval times the setting). On every
+for the late ones (`PresentationBufferMs`: 33, 66 or 100 ms, or 0 to follow the network). On every
 refresh of the monitor the presenter calls `Pick` and gets the oldest frame whose place has come.
 When two are due, the newer one is shown on the next refresh, which a monitor faster than the stream
 has to spare; only when more than two are due are the oldest dropped. A timestamp that goes back or jumps by more than a second starts the timing
-over. The queue holds at most the buffer plus one frame, so the delay cannot grow and a decoder with a
-fixed pool is never left without buffers.
+over. At most `FramePacer.MaxQueued` (15) frames wait, and `D3D11SharedTextureWriter` has textures for
+all of them; frames overdue by 50 ms are given back even when nobody picks.
+
+The automatic room starts at 33 ms. A lost packet that is sent again holds the picture for a round trip
+and then lets a bunch of frames through, all but the last of which would be dropped. When frames come
+too late twice within 10 s, the room grows at once to how late they were, up to 100 ms (12 frames at
+120 fps). After 30 s without frames that need it, it shrinks by 5 ms a second. Measured 2026-12-13 with
+80 ms of round trip and 0.3% of loss on a 144 Hz screen, a fixed 33 ms against the automatic room:
+1080p60 went from 225 stutters a minute to 4, 120 fps from 795 to 10; without loss the room stays 33 ms.
 
 With pacing off in the settings, or for frames without timestamps, the newest frame is shown.
 

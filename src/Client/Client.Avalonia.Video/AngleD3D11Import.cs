@@ -49,7 +49,7 @@ internal sealed unsafe class AngleD3D11Import : IDisposable
     private const int ReleaseSyncSlot = 9;
 
     // More pbuffers than the decoder has textures means it made new ones: the old ones are let go
-    private const int MaxOpened = 12;
+    private const int MaxOpened = 2 * (FramePacer<object>.MaxQueued + 3);
 
     private static readonly string[] RequiredExtensions =
         ["EGL_ANGLE_d3d_share_handle_client_buffer", "EGL_ANGLE_keyed_mutex", "EGL_ANGLE_query_surface_pointer"];

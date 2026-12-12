@@ -15,10 +15,13 @@ public sealed record VideoSettings
         Camera = null,
         IsZeroCopyEnabled = IsZeroCopyEnabled,
         IsTimedPresentationEnabled = IsTimedPresentationEnabled,
-        PresentationBufferFrames = PresentationBufferFrames
+        PresentationBufferMs = PresentationBufferMs
     };
 
-    public static IReadOnlyList<int> PresentationBufferChoices { get; } = [1, 2, 3, 4];
+    public static IReadOnlyList<int> PresentationBufferChoices { get; } = [AutomaticBuffer, 33, 66, 100];
+
+    /// <summary>The value of <see cref="PresentationBufferMs"/> that follows the network.</summary>
+    public const int AutomaticBuffer = 0;
 
     /// <summary>
     /// The value of an encoder or decoder preference that turns the codec off: a stream of it is neither
@@ -103,17 +106,20 @@ public sealed record VideoSettings
     /// </summary>
     public bool IsTimedPresentationEnabled { get; init; } = true;
 
-    /// <summary>How many frames wait to be shown, which evens out the network at the cost of delay.</summary>
-    public int PresentationBufferFrames { get; init; } = 2;
+    /// <summary>
+    /// How late a frame may be and still be shown in time, in ms, which evens out the network at the cost
+    /// of delay; <see cref="AutomaticBuffer"/> grows with the lateness of the frames.
+    /// </summary>
+    public int PresentationBufferMs { get; init; } = AutomaticBuffer;
 
     /// <summary>
     /// The same settings with every value that cannot be chosen replaced by its default.
     /// </summary>
     public VideoSettings Normalize() => this with
     {
-        PresentationBufferFrames = PresentationBufferChoices.Contains(PresentationBufferFrames)
-            ? PresentationBufferFrames
-            : new VideoSettings().PresentationBufferFrames,
+        PresentationBufferMs = PresentationBufferChoices.Contains(PresentationBufferMs)
+            ? PresentationBufferMs
+            : AutomaticBuffer,
         Decoder = string.IsNullOrWhiteSpace(Decoder) ? null : Decoder,
         Av1Decoder = string.IsNullOrWhiteSpace(Av1Decoder) ? null : Av1Decoder,
         Encoder = string.IsNullOrWhiteSpace(Encoder) ? null : Encoder,
