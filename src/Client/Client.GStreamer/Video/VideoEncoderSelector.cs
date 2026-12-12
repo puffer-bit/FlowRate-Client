@@ -65,11 +65,12 @@ public static class VideoEncoderSelector
 
     /// <summary>
     /// The buffer of the rate control, in ms of the bitrate, where the encoder has one for every frame
-    /// (cpb-size of VA; NVENC keeps its own, see Nvidia). A buffer of 100 ms starved the frames of a motion,
-    /// which came out in blocks; one of a second lets them borrow from the still frames around them, and
-    /// the pacer spreads the bigger frames over the uplink.
+    /// (cpb-size of VA; NVENC keeps its own, see Nvidia). A buffer of a second let the frames of a motion
+    /// borrow from the still frames around them, but sent frames that big in bursts the path to a viewer
+    /// over the internet lost in runs (2-12% of the packets at 35 Mbit/s), each run a freeze. With 100 ms
+    /// a frame stays near the average and the same path lost nothing.
     /// </summary>
-    private const int RateBufferMs = 1000;
+    private const int RateBufferMs = 100;
 
     // The properties of Limit, which change with the bitrate
     private static readonly HashSet<string> LimitProperties = ["cpb-size", "max-frame-size-i"];
