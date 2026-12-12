@@ -126,6 +126,5 @@ else changes.
 ## Receive buffers (1.1.0)
 
 1.1.0 adds `fr_peer_set_jitter_buffer`: the least time the packets of a section are held, from the settings of
-the application. Only `linux-x64` is built with it so far; `win-x64` and `osx-arm64` have to be rebuilt. An older
-library still works: the export is optional and the buffers stay automatic. `windows/verify.ps1` asks for
-every function of the header though, so a Windows publish needs the rebuilt DLL.
+the application. All three prebuilts are built with it. An older library still works: the export is optional
+and the buffers stay automatic. `windows/verify.ps1` asks for every function of the header though.
