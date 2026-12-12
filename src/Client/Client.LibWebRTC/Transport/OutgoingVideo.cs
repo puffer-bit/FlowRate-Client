@@ -20,7 +20,6 @@ internal sealed class OutgoingVideo : IVideoSendListener, IDisposable
     private readonly IScreenCapture _capture;
     private readonly Action<int> _onBitrateChanged;
     private int _bitrateKbps;
-    private int _bitrateChanges;
 
     /// <param name="onBitrateChanged">Told each bitrate the encoder is given, for the log.</param>
     public OutgoingVideo(IScreenCapture capture, ScreenShareSettings settings, Action<int> onBitrateChanged)
@@ -54,7 +53,6 @@ internal sealed class OutgoingVideo : IVideoSendListener, IDisposable
 
         Volatile.Write(ref _bitrateKbps, bitrate);
         _capture.SetBitrate(bitrate);
-        Interlocked.Increment(ref _bitrateChanges);
         _onBitrateChanged(bitrate);
     }
 
@@ -67,12 +65,7 @@ internal sealed class OutgoingVideo : IVideoSendListener, IDisposable
     public bool SwitchInput(VideoInput input) => _capture.SwitchInput(input);
 
     /// <summary>What the encoder and libwebrtc did with the pictures since the previous call.</summary>
-    public (EncoderPerf? Encoder, VideoSendTiming? Timing) TakePerf()
-    {
-        var changes = Interlocked.Exchange(ref _bitrateChanges, 0);
-
-        return (_capture.TakePerf() is { } encoder ? encoder with { BitrateChanges = changes } : null, Source?.TakeTiming());
-    }
+    public (EncoderPerf? Encoder, VideoSendTiming? Timing) TakePerf() => (_capture.TakePerf(), Source?.TakeTiming());
 
     /// <summary>Stops the capture, then the source it pushed into, where the peer did not capture it itself.</summary>
     public void Dispose()

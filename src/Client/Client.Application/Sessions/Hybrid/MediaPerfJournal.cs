@@ -81,10 +81,9 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
         var parts = new List<string>();
 
         if (stream.Encoder is { } encoder)
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"encoder {encoder.Element} via {encoder.Scaler}: {Source(encoder.SourcePerSecond)}" +
-                                $"capture {encoder.CapturedPerSecond:F0} fps, " +
+            parts.Add(string.Create(CultureInfo.InvariantCulture, $"encoder {encoder.Element} via {encoder.Scaler}: capture {encoder.CapturedPerSecond:F0} fps, " +
                                 $"in/out {encoder.InputPerSecond:F0}/{encoder.OutputPerSecond:F0} fps, encode {Latency(encoder.EncodeMs)}, " +
-                                $"{encoder.BitrateKbps:F0}/{encoder.TargetKbps} kbit/s ({encoder.BitrateChanges} changes), {encoder.KeyFrames} keyframes " +
+                                $"{encoder.BitrateKbps:F0}/{encoder.TargetKbps} kbit/s, {encoder.KeyFrames} keyframes " +
                                 $"(max {encoder.MaxKeyFrameBytes / 1024} KB, frame {encoder.AverageFrameBytes / 1024.0:F1} KB)"));
 
         if (stream.Send is { } send)
@@ -220,9 +219,6 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
         ? "?"
         : string.Create(CultureInfo.InvariantCulture, $"{stats.AverageMs:F1}/{stats.MaxMs:F1} ms");
 
-    private static string Source(double? fps) =>
-        fps is { } rate ? string.Create(CultureInfo.InvariantCulture, $"source {rate:F0} fps, ") : "";
-
     private static string Ms(double? value) => value is { } ms ? string.Create(CultureInfo.InvariantCulture, $"{ms:F0} ms") : "?";
 
     private static string Kbps(double? value) => value is { } kbps ? string.Create(CultureInfo.InvariantCulture, $"{kbps:F0} kbit/s") : "?";
@@ -291,14 +287,12 @@ internal static class MediaPerfJson
                     json.WriteStartObject("encoder");
                     json.WriteString("element", encoder.Element);
                     json.WriteString("scaler", encoder.Scaler);
-                    Number(json, "sourceFps", encoder.SourcePerSecond);
                     Number(json, "captureFps", encoder.CapturedPerSecond);
                     Number(json, "inFps", encoder.InputPerSecond);
                     Number(json, "outFps", encoder.OutputPerSecond);
                     Latency(json, "encodeMs", encoder.EncodeMs);
                     Number(json, "kbps", encoder.BitrateKbps);
                     json.WriteNumber("targetKbps", encoder.TargetKbps);
-                    json.WriteNumber("bitrateChanges", encoder.BitrateChanges);
                     json.WriteNumber("keyFrames", encoder.KeyFrames);
                     json.WriteNumber("maxKeyFrameBytes", encoder.MaxKeyFrameBytes);
                     json.WriteNumber("frameBytes", encoder.AverageFrameBytes);

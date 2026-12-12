@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using Client.Application.Ports;
 using Client.Core.Media;
 using Client.GStreamer.Interop;
@@ -65,7 +64,6 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     private long _perfKeyFrameBytes;
     private long _perfMaxKeyFrameBytes;
     private int _targetKbps;
-    private StrongBox<double>? _sourceRate;
 
     private GstBusWatcher? _bus;
     private AppSinkReader? _encodedReader;
@@ -106,16 +104,10 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         // A PipeWire capture keeps its frames on the GPU when the encoder can take them from there
         var isDmaBuf = input is PipeWireVideoInput && ScreenEncodingBranch.CanTakeDmaBuf(codec) &&
             VideoSourceFactory.RgbDmaBufCaps() != null;
-        // What the compositor hands out before any pacing, where the capture reports it (PipeWire)
-        var sourceRate = new StrongBox<double>(double.NaN);
         var source = VideoSourceFactory.Create(input, settings.Framerate,
             exception => LogCaptureFailed(logger, exception, name),
             (rate, caps) => LogCaptureRate(logger, name, rate, settings.Framerate, caps), isDmaBuf,
-            rate =>
-            {
-                Volatile.Write(ref sourceRate.Value, rate);
-                LogCompositorRate(logger, name, rate);
-            }, maxHeight: settings.MaxHeight);
+            rate => LogCompositorRate(logger, name, rate), maxHeight: settings.MaxHeight);
 
         if (source == null)
         {
@@ -166,8 +158,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         return new GstScreenCapture(name, codec, pipeline, branch, source.Resource, logger)
         {
             _isCamera = input is CameraVideoInput,
-            _targetKbps = settings.EffectiveBitrateKbps,
-            _sourceRate = sourceRate
+            _targetKbps = settings.EffectiveBitrateKbps
         };
     }
 
@@ -325,12 +316,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
         return new EncoderPerf(_branch.Encoder.Factory, _branch.Scaler, captured / seconds, input / seconds,
             output / seconds, durations, bytes * 8 / 1000.0 / seconds, Volatile.Read(ref _targetKbps), (int)keyFrames,
-            (int)maxKeyFrame, frames > 0 ? (int)Math.Max(0, (bytes - keyFrameBytes) / frames) : 0)
-        {
-            SourcePerSecond = _sourceRate is { } rate && Volatile.Read(ref rate.Value) is var value && !double.IsNaN(value)
-                ? value
-                : null
-        };
+            (int)maxKeyFrame, frames > 0 ? (int)Math.Max(0, (bytes - keyFrameBytes) / frames) : 0);
     }
 
     // Under the lock: the reader disposes the wrapper of the sink when it stops

@@ -8,10 +8,7 @@ namespace Client.Core.Media;
 /// </summary>
 /// <param name="Element">The element that encodes, such as <c>nvd3d11h264enc</c>.</param>
 /// <param name="Scaler">Where the picture is scaled and converted for it, such as <c>GPU (VA-API)</c>.</param>
-/// <param name="CapturedPerSecond">
-/// Pictures the capture delivered to the branch, after the pacing to the frame rate (videorate, or the
-/// bridge of a PipeWire capture); <see cref="SourcePerSecond"/> is the rate before it.
-/// </param>
+/// <param name="CapturedPerSecond">Pictures the capture delivered, before the pacing to the frame rate.</param>
 /// <param name="InputPerSecond">Pictures that reached the encoder.</param>
 /// <param name="OutputPerSecond">Pictures the encoder put out.</param>
 /// <param name="EncodeMs">From a picture entering the encoder to it coming out encoded.</param>
@@ -20,7 +17,6 @@ namespace Client.Core.Media;
 /// <param name="KeyFrames">Keyframes made in the window.</param>
 /// <param name="MaxKeyFrameBytes">The largest keyframe of the window, 0 without one.</param>
 /// <param name="AverageFrameBytes">The average size of the other pictures.</param>
-/// <param name="BitrateChanges">How often the encoder was given a new bitrate in the window.</param>
 public sealed record EncoderPerf(
     string Element,
     string Scaler,
@@ -32,15 +28,7 @@ public sealed record EncoderPerf(
     int TargetKbps,
     int KeyFrames,
     int MaxKeyFrameBytes,
-    int AverageFrameBytes,
-    int BitrateChanges = 0)
-{
-    /// <summary>
-    /// What the compositor hands out before any pacing, over its last few seconds; null where the
-    /// capture does not report it (only PipeWire does).
-    /// </summary>
-    public double? SourcePerSecond { get; init; }
-}
+    int AverageFrameBytes);
 
 /// <summary>What the decoder of a screen we watch did over a window.</summary>
 /// <param name="Element">The element that decodes, such as <c>vah264dec</c>.</param>
