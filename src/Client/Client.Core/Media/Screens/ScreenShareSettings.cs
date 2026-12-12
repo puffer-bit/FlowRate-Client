@@ -18,10 +18,6 @@ public sealed record ScreenShareSettings
     private const int ReferenceBitrateKbps = 4000;
     private const int ReferenceHeight = 1080;
     private const int ReferenceFramerate = 30;
-
-    // Up to this rate a frame differs little from the one before it; above it the frames get no
-    // smaller, and each one more takes about as many bits
-    private const int LinearFramerate = 60;
     private const int MinRecommendedBitrateKbps = 500;
 
     // How far a bitrate may be from the recommended one before the picture or the viewers suffer
@@ -76,17 +72,15 @@ public sealed record ScreenShareSettings
     /// The bitrate that suits a picture of this size and rate, in kbit/s.
     /// </summary>
     /// <remarks>
-    /// It follows the number of pixels, which goes with the square of the height. Up to 60 frames per
-    /// second twice the frames take far less than twice the bits, since neighbouring frames of a screen
-    /// differ little; above it the bits follow the frames (1080p60 5700, 1080p144 13700).
+    /// It follows the number of pixels, which goes with the square of the height. Twice the frames
+    /// take far less than twice the bits, since neighbouring frames of a screen differ little.
     /// </remarks>
     public int RecommendedBitrateKbps
     {
         get
         {
             var size = Math.Pow((double)MaxHeight / ReferenceHeight, 2);
-            var rate = Math.Sqrt((double)Math.Min(Framerate, LinearFramerate) / ReferenceFramerate) *
-                       Math.Max(1.0, (double)Framerate / LinearFramerate);
+            var rate = Math.Sqrt((double)Framerate / ReferenceFramerate);
 
             return Math.Max(MinRecommendedBitrateKbps, (int)Math.Round(ReferenceBitrateKbps * size * rate / 100) * 100);
         }
