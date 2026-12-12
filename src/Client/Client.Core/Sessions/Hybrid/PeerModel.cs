@@ -50,6 +50,16 @@ public class PeerModel
     /// <summary>How the camera is sent, while it is on; its codec is Undefined from older servers.</summary>
     public Shared.Models.Media.VideoStreamInfo? CameraStream { get; set; }
 
+    /// <summary>The video codecs the device of the user decodes; null when it did not tell.</summary>
+    public IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? DecodedCodecs { get; init; }
+
+    /// <summary>
+    /// The device of the user plays pictures, but not in this codec. False when it did not tell, and for one that
+    /// plays none at all, such as a browser: no other codec would help it.
+    /// </summary>
+    public bool CannotDecode(Shared.Enums.WebRTC.WebRTCVideoCodecs codec) =>
+        DecodedCodecs is { Count: > 0 } decoded && !decoded.Contains(codec);
+
     /// <summary>
     /// The server sends the peer media of the session (a voice, a camera, a watched screen share or its sound).
     /// Shown on bots only, as a recording mark: a person receives the voices all the time.

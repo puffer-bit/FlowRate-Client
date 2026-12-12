@@ -16,7 +16,6 @@ namespace Client.ViewModels.Sessions.Hybrid;
 
 public partial class ActiveHybridSessionVM
 {
-    private readonly System.Threading.SemaphoreSlim _broadcastChange = new(1, 1);
     private readonly ICameraDeviceProvider? _cameras;
     private readonly ICameraPreferencesRepository? _cameraPreferences;
     private CameraVideoInput? _cameraInput;
@@ -35,6 +34,8 @@ public partial class ActiveHybridSessionVM
     {
         StatusBar.UpdateTexts();
         foreach (var stream in ScreenStreams) stream.UpdateTexts();
+        UpdateBroadcastBlocks();
+        UpdateAudienceNotes();
     }
 
     private async Task RememberBroadcastAsync(bool camera)
@@ -55,13 +56,7 @@ public partial class ActiveHybridSessionVM
             await ToggleScreenShare();
     }
 
-    private async Task ToggleCameraAsync()
-    {
-        if (!await _broadcastChange.WaitAsync(0)) return;
-        StatusBar.IsBroadcastBusy = true;
-        try { await ToggleCameraCoreAsync(); }
-        finally { StatusBar.IsBroadcastBusy = false; _broadcastChange.Release(); }
-    }
+    private Task ToggleCameraAsync() => RunBroadcastChangeAsync(ToggleCameraCoreAsync);
 
     private async Task ToggleCameraCoreAsync()
     {
@@ -74,11 +69,6 @@ public partial class ActiveHybridSessionVM
             return;
         }
         if (_cameras == null || _cameraPreferences == null) return;
-        if (EncoderOffMessage(Model.Media.CameraCodec, Client.Core.Settings.VideoSettings.Current.ForCamera()) is { } off)
-        {
-            NotifyScreenShareError(off);
-            return;
-        }
         try
         {
             var preferences = await _cameraPreferences.GetAsync();
@@ -90,17 +80,26 @@ public partial class ActiveHybridSessionVM
                 var camera = cameras.FirstOrDefault(device => device.Id == preferences.DeviceId) ?? cameras.FirstOrDefault();
                 if (camera == null)
                 {
-                    NotifyScreenShareError(Strings.Get("camera.unavailable"));
+                    NotifyBroadcastError(Strings.Get("camera.unavailable"));
                     return;
                 }
+
+                // Picked in the settings: nothing falls back to another codec
+                var codec = _hybridSession.GetSendCodec(MediaSourceType.Camera, preferences.CaptureSettings);
+                if (MediaBlockMessages.Get(_mediaCapabilities.GetSendBlock(codec, SettingsOf(MediaSourceType.Camera)), codec) is { } block)
+                {
+                    NotifyBroadcastError(block);
+                    return;
+                }
+
                 request = new ScreenShareRequest(new CameraVideoInput(camera.Id), preferences.CaptureSettings);
             }
             else
             {
-                var codec = Enum.TryParse<VideoCodec>(Model.Media.CameraCodec.ToString(), out var parsed) ? parsed : VideoCodec.VP8;
                 var dialog = new VideoSourceSelectWindowVM(null, null, null, false, preferences.CaptureSettings,
-                    _dismissedPrompts, mediaCapabilities: _mediaCapabilities, codec: codec,
-                    cameras: cameras, selectedCameraId: preferences.DeviceId);
+                    _dismissedPrompts, mediaCapabilities: _mediaCapabilities,
+                    codec: AutomaticCodec(MediaSourceType.Camera), cameras: cameras, selectedCameraId: preferences.DeviceId,
+                    canChooseCodec: _hybridSession.CanChooseStreamSettings, countCannotDecode: CountCannotDecode);
                 try { request = await SelectSources.Handle(dialog); }
                 catch (UnhandledInteractionException<VideoSourceSelectWindowVM, ScreenShareRequest?>) { return; }
             }
@@ -119,20 +118,21 @@ public partial class ActiveHybridSessionVM
             {
                 DeviceId = input.DeviceId, MaxHeight = request.Settings.MaxHeight,
                 Framerate = request.Settings.Framerate, BitrateKbps = request.Settings.BitrateKbps,
+                Codec = request.Settings.Codec, IsRtxEnabled = request.Settings.IsRtxEnabled,
                 LastWasCamera = true
             });
         }
         catch (Exception)
         {
-            NotifyScreenShareError(Strings.Get("camera.unavailable"));
+            NotifyBroadcastError(Strings.Get("camera.unavailable"));
         }
     }
 
-    private async Task SwitchCameraAsync()
+    private Task SwitchCameraAsync() => RunBroadcastChangeAsync(SwitchCameraCoreAsync);
+
+    private async Task SwitchCameraCoreAsync()
     {
         if (_cameraInput is not { } current || _cameraSettings is not { } settings || _cameras == null) return;
-        if (!await _broadcastChange.WaitAsync(0)) return;
-        StatusBar.IsBroadcastBusy = true;
         try
         {
             var cameras = await Task.Run(_cameras.GetDevices);
@@ -159,9 +159,8 @@ public partial class ActiveHybridSessionVM
         }
         catch (Exception)
         {
-            NotifyScreenShareError(Strings.Get("camera.unavailable"));
+            NotifyBroadcastError(Strings.Get("camera.unavailable"));
         }
-        finally { StatusBar.IsBroadcastBusy = false; _broadcastChange.Release(); }
     }
 
     private void OnCameraChanged(int userId, bool active) => Dispatcher.UIThread.Post(() =>
@@ -173,25 +172,13 @@ public partial class ActiveHybridSessionVM
             return;
         }
         if (_cameraStreamsByUser.ContainsKey(userId)) return;
-        var stream = new ScreenStreamVM(userId, userId == _coordinatorSession.GetCurrentUser().Id,
-            ResolveDisplayedName(userId), _playbackService, (target, watched) => SetCameraWatched(target, watched),
-            ToggleExpanded)
-        {
-            SourceType = MediaSourceType.Camera,
-            Codec = _hybridSession.GetVideoStream(userId, MediaSourceType.Camera).Codec,
-            AvatarUrl = ResolveAvatarUrl(userId),
-            PictureShownChanged = OnPictureShownChanged,
-            CanPopOut = Client.Core.ApplicationRuntime.SupportsStreamWindows,
-            RequestPlacement = OnPlacementRequested,
-            IsHidden = ScreenStreams.Any(other => other.IsExpanded),
-            IsWatched = _hybridSession.IsWatchingCamera(userId),
-            WatchBlock = WatchBlockOf(userId, MediaSourceType.Camera)
-        };
+        var stream = CreateStream(userId, MediaSourceType.Camera, _hybridSession.IsWatchingCamera(userId), SetCameraWatched);
         _cameraStreamsByUser[userId] = stream;
         _hybridSession.SetVideoShown(userId, MediaSourceType.Camera, stream.IsPictureShown);
         if (_cameraDecodings.TryGetValue(userId, out var decoding)) stream.PushDecoding(decoding);
         ScreenStreams.Add(stream);
         UpdateCanExpand();
+        UpdateAudienceNotes();
     });
 
     /// <summary>Shows the camera of a user or hides it, from its tile or from a list of peers.</summary>
@@ -222,6 +209,7 @@ public partial class ActiveHybridSessionVM
     {
         _cameraDecodings.TryRemove(userId, out _);
         if (!_cameraStreamsByUser.TryRemove(userId, out var stream)) return;
+        ForgetWatchBlock(userId, MediaSourceType.Camera);
         RemoveStreamTile(stream);
     }
 }

@@ -199,5 +199,7 @@ public sealed record PeerScreenShareWatchChangedEvent(int SessionId, int UserId,
 public sealed record PeerTrackStartedEvent(int SessionId, int UserId, InboundTrack Track)
     : HybridSessionPeerEvent(SessionId, UserId);
 
-public sealed record PeerTrackStoppedEvent(int SessionId, int UserId, MediaType MediaType, MediaSourceType SourceType)
+/// <param name="IsRestarting">A screen share that starts again at once, in another codec.</param>
+public sealed record PeerTrackStoppedEvent(int SessionId, int UserId, MediaType MediaType, MediaSourceType SourceType,
+    bool IsRestarting = false)
     : HybridSessionPeerEvent(SessionId, UserId);

@@ -12,8 +12,10 @@ using Client.Avalonia.Localization;
 using Client.Core.Media;
 using Client.Core.Settings;
 using Client.Services;
+using Client.Tools.AppInfo;
 using Client.ViewModels.Dialogs;
 using ReactiveUI;
+using Shared.Models.Media;
 
 using Result = Client.ViewModels.Dialogs.Result;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
@@ -222,9 +224,74 @@ public class VideoSourceSelectWindowVM : ReactiveObject
 
     public bool IsAutoBitrate => !IsCustomBitrate;
 
-    public bool IsBitrateOverridden { get; }
-    public string? EncoderBitrateWarning { get; }
+    public bool IsBitrateOverridden
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
+    public string? EncoderBitrateWarning
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The server takes the codec and the resending from us; otherwise they are those of the session.</summary>
+    public bool CanChooseCodec { get; }
+
+    public IReadOnlyList<VideoCodecOptionVM> Codecs { get; }
+
+    public VideoCodecOptionVM SelectedCodec
+    {
+        get;
+        set
+        {
+            if (value == null || field == value)
+                return;
+
+            this.RaiseAndSetIfChanged(ref field, value);
+            UpdateCodec();
+        }
+    }
+
+    /// <summary>The codec the picture goes out in, picked or automatic.</summary>
+    private VideoCodec Codec => CanChooseCodec ? SelectedCodec.Codec ?? _automaticCodec : _automaticCodec;
+
+    /// <summary>Lost packets are sent again.</summary>
+    public bool IsRtxEnabled
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsRestartingShare));
+        }
+    }
+
+    /// <summary>The running share cannot take the change as it goes: it starts again, and its viewers lose the picture for a moment.</summary>
+    public bool IsRestartingShare => IsChangingShare && CanChooseCodec &&
+                                     (Codec != (_openedWith.Codec ?? _automaticCodec) || IsRtxEnabled != _openedWith.IsRtxEnabled);
+
+    /// <summary>Why the codec cannot be sent from here; null when it can.</summary>
+    public string? CodecBlockText
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>How many participants cannot play the codec; null when all can.</summary>
+    public string? AudienceNote
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>A screen would be encoded by the processor, as no video card here takes the codec.</summary>
+    public bool IsEncodedInSoftware
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>
     /// The bitrate as the user typed it, in kbit/s.
@@ -258,7 +325,9 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         Framerate = Framerates.First(option => option.IsSelected).Value,
         BitrateKbps = IsCustomBitrate ? ParseCustomBitrate() : null,
         IsAudioEnabled = HasAudioApps ? SelectedAudioApp?.Key != null : IsAudioEnabled,
-        AudioAppKey = HasAudioApps ? SelectedAudioApp?.Key : _savedAudioAppKey
+        AudioAppKey = HasAudioApps ? SelectedAudioApp?.Key : _savedAudioAppKey,
+        Codec = SelectedCodec.Codec,
+        IsRtxEnabled = IsRtxEnabled
     };
 
     /// <summary>
@@ -297,6 +366,13 @@ public class VideoSourceSelectWindowVM : ReactiveObject
     // The dialog is gone, so a source the system returns from now on has nobody to take it
     private bool _isAbandoned;
 
+    private readonly IMediaCapabilities? _mediaCapabilities;
+    private readonly VideoCodec _automaticCodec;
+    private readonly Func<VideoCodec, int>? _countCannotDecode;
+
+    // The options of the running share, while the dialog changes it
+    private readonly ScreenShareSettings _openedWith;
+
     // What the running share shows, while the dialog changes it; owned by the share
     private readonly VideoInput? _sharedInput;
 
@@ -308,12 +384,16 @@ public class VideoSourceSelectWindowVM : ReactiveObject
     /// <param name="audioApps">The applications the sound is taken from, where it is chosen by its application.</param>
     /// <param name="canShareAudio">The sound of a share can be captured on this system.</param>
     /// <param name="settings">The options the dialog opens with, as they were chosen the last time.</param>
+    /// <param name="codec">The codec of the automatic choice, or of the session where there is no choice.</param>
+    /// <param name="canChooseCodec">The server takes the codec from us.</param>
+    /// <param name="countCannotDecode">How many participants cannot play a codec.</param>
     /// <param name="sharedInput">What the running share shows, when the dialog changes it, offered again.</param>
     public VideoSourceSelectWindowVM(IScreenSourceProvider? screenSourceProvider, IScreenCastClient? screenCastClient,
         IAudioAppProvider? audioApps, bool canShareAudio, ScreenShareSettings settings,
         IDismissedPromptsRepository dismissedPrompts, VideoInput? sharedInput = null,
         IMediaCapabilities? mediaCapabilities = null, VideoCodec codec = VideoCodec.H264,
-        IReadOnlyList<CameraDevice>? cameras = null, string? selectedCameraId = null)
+        IReadOnlyList<CameraDevice>? cameras = null, string? selectedCameraId = null,
+        bool canChooseCodec = false, Func<VideoCodec, int>? countCannotDecode = null)
     {
         IsCameraMode = cameras != null;
         foreach (var camera in cameras ?? [])
@@ -328,10 +408,14 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             SystemInput = sharedInput;
 
         settings = settings.Normalize();
-        var bitrateOverride = mediaCapabilities?.GetScreenShareBitrateOverride(codec, IsCameraMode ? VideoSettings.Current.ForCamera() : VideoSettings.Current);
-        IsBitrateOverridden = bitrateOverride != null;
-        EncoderBitrateWarning = bitrateOverride == null ? null : Strings.Format("source.bitrate.encoderOverride.message",
-            ("encoder", bitrateOverride.Factory));
+        _openedWith = settings;
+        _mediaCapabilities = mediaCapabilities;
+        _automaticCodec = codec;
+        _countCannotDecode = countCannotDecode;
+        CanChooseCodec = canChooseCodec;
+        Codecs = VideoCodecOptionVM.CreateAll(IsCameraMode ? MediaSourceType.Camera : MediaSourceType.Screen, codec);
+        IsRtxEnabled = settings.IsRtxEnabled;
+        SelectedCodec = Codecs.FirstOrDefault(option => option.Codec == settings.Codec) ?? Codecs[0];
 
         HasAudioToggle = canShareAudio && screenSourceProvider != null && screenCastClient == null;
         HasAudioApps = canShareAudio && audioApps != null && screenCastClient != null;
@@ -371,18 +455,39 @@ public class VideoSourceSelectWindowVM : ReactiveObject
 
         EnableAudioCommand = ReactiveCommand.Create(() => { IsAudioEnabled = true; });
         DisableAudioCommand = ReactiveCommand.Create(() => { IsAudioEnabled = false; });
-        SelectAutoBitrateCommand = ReactiveCommand.Create(() => { IsCustomBitrate = false; }, Observable.Return(!IsBitrateOverridden));
-        SelectCustomBitrateCommand = ReactiveCommand.Create(() => { IsCustomBitrate = true; }, Observable.Return(!IsBitrateOverridden));
+        var canSetBitrate = this.WatchProperty(nameof(IsBitrateOverridden), vm => !vm.IsBitrateOverridden);
+        SelectAutoBitrateCommand = ReactiveCommand.Create(() => { IsCustomBitrate = false; }, canSetBitrate);
+        SelectCustomBitrateCommand = ReactiveCommand.Create(() => { IsCustomBitrate = true; }, canSetBitrate);
         SelectWindowsCommand = ReactiveCommand.Create(() => { IsMonitorsMode = false; });
         SelectMonitorsCommand = ReactiveCommand.Create(() => { IsMonitorsMode = true; });
         PickSystemSourceCommand = ReactiveCommand.CreateFromTask(PickSystemSourceAsync);
         CloseCommand = ReactiveCommand.CreateFromTask(async () => { await CloseWindow.Handle(null); });
         GoLive = ReactiveCommand.CreateFromTask(ConfirmAsync,
             this.WatchProperties(nameof(SelectedWindow), nameof(SelectedMonitor), nameof(IsMonitorsMode),
-                    nameof(SystemInput), nameof(IsPicking), nameof(SelectedCamera))
-                .Select(vm => !vm.IsPicking && (IsCameraMode ? vm.SelectedCamera != null : UsesSystemPicker
+                    nameof(SystemInput), nameof(IsPicking), nameof(SelectedCamera), nameof(CodecBlockText))
+                .Select(vm => !vm.IsPicking && vm.CodecBlockText == null && (IsCameraMode ? vm.SelectedCamera != null : UsesSystemPicker
                     ? vm.SystemInput != null
                     : (vm.IsMonitorsMode ? vm.SelectedMonitor : vm.SelectedWindow) != null)));
+    }
+
+    /// <summary>What depends on the codec: whether it can be sent, who can play it, and its encoder.</summary>
+    private void UpdateCodec()
+    {
+        var settings = IsCameraMode ? VideoSettings.Current.ForCamera() : VideoSettings.Current;
+        var bitrateOverride = _mediaCapabilities?.GetScreenShareBitrateOverride(Codec, settings);
+
+        IsBitrateOverridden = bitrateOverride != null;
+        EncoderBitrateWarning = bitrateOverride == null ? null : Strings.Format("source.bitrate.encoderOverride.message",
+            ("encoder", bitrateOverride.Factory));
+        CodecBlockText = _mediaCapabilities == null
+            ? null
+            : MediaBlockMessages.Get(_mediaCapabilities.GetSendBlock(Codec, settings), Codec);
+        AudienceNote = MediaBlockMessages.CannotDecode(_countCannotDecode?.Invoke(Codec) ?? 0, Codec);
+
+        // Turned off on purpose, the acceleration is no news; nor is a camera, small enough for the processor
+        IsEncodedInSoftware = !IsCameraMode && CodecBlockText == null && HardwareAcceleration.IsEnabled &&
+                              _mediaCapabilities?.HasHardwareEncoder(Codec) == false;
+        this.RaisePropertyChanged(nameof(IsRestartingShare));
     }
 
     /// <param name="group">The options made here, of which one is selected at a time.</param>

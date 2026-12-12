@@ -83,7 +83,7 @@
                                 <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}"
                                                       Content="{l:Text camera.start}"
                                                       IsVisible="{Binding !StatusBar.IsCameraOn}"
-                                                      IsEnabled="{Binding StatusBar.CanUseCamera}"
+                                                      ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding StatusBar.CameraBlockText}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       Command="{Binding StatusBar.ToggleCameraCommand}"/>
                                 <menus:MenuItemButton Classes="danger" Icon="{StaticResource VideoCameraIcon}"
@@ -94,6 +94,7 @@
                                 <menus:MenuItemButton Icon="{StaticResource ScreenShareIcon}"
                                                       Content="{l:Text hybrid.screen.start}"
                                                       IsVisible="{Binding !StatusBar.IsScreenShareOn}"
+                                                      ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding StatusBar.ScreenBlockText}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       Command="{Binding StatusBar.ToggleScreenShareCommand}"/>
                                 <menus:MenuItemButton Icon="{StaticResource GearIcon}"
@@ -150,6 +151,7 @@
                             <Button Classes="save"
                                     HorizontalAlignment="Center"
                                     Margin="0,4,0,0"
+                                    ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding StatusBar.ScreenBlockText}"
                                     Command="{Binding StatusBar.ToggleScreenShareCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Image Width="16" Height="16" Source="{StaticResource ScreenShareIcon}"/>

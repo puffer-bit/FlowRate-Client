@@ -209,6 +209,8 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             .Add(() => _audioService.SettingsChanged += OnAudioSettingsChanged, () => _audioService.SettingsChanged -= OnAudioSettingsChanged)
             .Add(() => _voiceActivity.Changed += OnSpeakingChanged, () => _voiceActivity.Changed -= OnSpeakingChanged)
             .Add(() => hybridSession.CameraChanged += OnCameraChanged, () => hybridSession.CameraChanged -= OnCameraChanged)
+            .Add(() => hybridSession.ScreenShareRestarting += OnScreenShareRestarting,
+                () => hybridSession.ScreenShareRestarting -= OnScreenShareRestarting)
             .Add(() => hybridSession.ScreenShareChanged += OnScreenShareChanged,
                 () => hybridSession.ScreenShareChanged -= OnScreenShareChanged)
             .Add(() => hybridSession.ScreenWatchChanged += OnScreenWatchChanged,
@@ -257,20 +259,25 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 this.WatchProperty(nameof(IsTransportConnected), vm => vm.IsTransportConnected)),
             ReactiveCommand.CreateFromTask(ToggleAfk,
                 this.WatchProperty(nameof(IsTransportConnected), vm => vm.IsTransportConnected)),
-            ReactiveCommand.CreateFromTask(ToggleScreenShare, canShareVideo),
+            ReactiveCommand.CreateFromTask(ToggleScreenShare, canShareVideo.CombineLatest(_canToggleScreen, (allowed, can) => allowed && can)),
             ReactiveCommand.CreateFromTask(ChangeScreenShare, canShareVideo))
         {
             SessionId = hybridSessionModel.Id,
-            ToggleBroadcastCommand = ReactiveCommand.CreateFromTask(ToggleBroadcastAsync, canShareVideo),
+            ToggleBroadcastCommand = ReactiveCommand.CreateFromTask(ToggleBroadcastAsync,
+                canShareVideo.CombineLatest(_canToggleBroadcast, (allowed, can) => allowed && can)),
             ToggleCameraCommand = ReactiveCommand.CreateFromTask(ToggleCameraAsync,
-                canShareVideo.Select(allowed => allowed && _cameras != null)),
+                canShareVideo.CombineLatest(_canToggleCamera, (allowed, can) => allowed && can && _cameras != null)),
             SwitchCameraCommand = ReactiveCommand.CreateFromTask(SwitchCameraAsync),
             CanUseCamera = _cameras != null
         };
+        _disposables.Add(StatusBar.WatchProperties(nameof(StatusBar.IsBroadcastBusy), nameof(StatusBar.IsScreenShareOn),
+                nameof(StatusBar.IsCameraOn), nameof(StatusBar.LastWasCamera), nameof(StatusBar.ScreenBlockText),
+                nameof(StatusBar.CameraBlockText))
+            .Subscribe(_ => UpdateBroadcastCommands()));
         _subscriptions.Add(() => Strings.LanguageChanged += UpdateVideoTexts,
             () => Strings.LanguageChanged -= UpdateVideoTexts);
-        _subscriptions.Add(() => Client.Core.Settings.VideoSettings.Changed += UpdateWatchBlocks,
-            () => Client.Core.Settings.VideoSettings.Changed -= UpdateWatchBlocks);
+        _subscriptions.Add(() => Client.Core.Settings.VideoSettings.Changed += OnVideoSettingsChanged,
+            () => Client.Core.Settings.VideoSettings.Changed -= OnVideoSettingsChanged);
         // Corrected by our own peer as soon as the server reports it
         IsAdmitted = !hybridSessionModel.IsApprovalRequested
                      || _coordinatorSession.Permissions.CanInSession(Permission.ApproveMembers);
@@ -373,13 +380,8 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         if (IsClosed)
             return;
 
+        UpdateBroadcastBlocks();
         await RequestMediaAsync();
-
-        // Without a hardware encoder screen sharing falls back to software; turned off on
-        // purpose, that is no news
-        if (!IsClosed && HardwareAcceleration.IsEnabled && !_mediaCapabilities.HasHardwareScreenShareEncoder)
-            ShowPopUp(NotificationPopUpVM.PopUpType.Warning, Strings.Get("hybrid.hardwareAccelerationUnavailable"),
-                "HardwareAccelerationUnavailable");
     }
 
     /// <summary>
@@ -492,7 +494,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 StatusBar.IsCameraOn = false;
                 await _connection.StopCameraAsync();
                 if (!result.IsRejected)
-                    NotifyScreenShareError(Strings.Format("camera.startFailed", ("reason", result)));
+                    NotifyBroadcastError(Strings.Format("camera.startFailed", ("reason", result)));
                 break;
         }
     });
@@ -566,6 +568,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             ParticipantsListVM.AddPeerToSession(peer);
             ParticipantsListVM.UpdateUserModel(peer.UserId, await _coordinatorSession.GetUser(peer.UserId));
             UpdateScreenStreamName(peer.UserId);
+            UpdateAudienceNotes();
         });
     }
 
@@ -590,12 +593,10 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             if (isMediaChanged)
             {
                 foreach (var stream in ScreenStreams)
-                {
-                    stream.Codec = _hybridSession.GetVideoStream(stream.UserId, stream.SourceType).Codec;
-                    stream.WatchBlock = WatchBlockOf(stream.UserId, stream.SourceType);
-                }
+                    UpdateStreamInfo(stream);
 
-                RememberRestartingScreens();
+                UpdateBroadcastBlocks();
+                RememberRestartingScreens([.. _screenStreamsByUser.Keys]);
             }
         });
     }
@@ -661,6 +662,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             RemoveScreenStream(notification.UserId);
             RemoveCameraStream(notification.UserId);
             ParticipantsListVM.RemovePeerFromSession(notification.UserId);
+            UpdateAudienceNotes();
         });
     }
 
@@ -765,6 +767,8 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         _subscriptions.Dispose();
         StatusBar.IsMutedSpeechDetected = false;
         _peerStats.Clear(Model.Id);
+        foreach (var stream in ScreenStreams)
+            ForgetWatchBlock(stream.UserId, stream.SourceType);
 
         // Not when the call already let us go: kicked, ended or taken over by another device
         if (Model.CallId is { } callId && _coordinatorSession.CurrentCall?.CallId == callId)

@@ -162,6 +162,68 @@ public class VideoSourceSelectWindowTests
         finally { VideoSettings.Apply(previous); }
     }
 
+    private static VideoSourceSelectWindowVM CreateWithCodecs(ScreenShareSettings settings, VideoInput? shared = null,
+        Func<VideoCodec, int>? cannotDecode = null) =>
+        new(null, null, null, false, settings, new DismissedPrompts(), shared, new Capabilities(), VideoCodec.H264,
+            canChooseCodec: true, countCannotDecode: cannotDecode);
+
+    [Fact]
+    public void TheCodecIsAutomaticUntilPicked_AndTellsWhoCannotPlayIt()
+    {
+        var vm = CreateWithCodecs(new ScreenShareSettings(), cannotDecode: codec => codec == VideoCodec.AV1 ? 2 : 0);
+
+        Assert.Equal([null, VideoCodec.H264, VideoCodec.AV1], vm.Codecs.Select(option => option.Codec));
+        Assert.Null(vm.Settings.Codec);
+        Assert.True(vm.Settings.IsRtxEnabled);
+        Assert.Null(vm.AudienceNote);
+
+        vm.SelectedCodec = vm.Codecs.Single(option => option.Codec == VideoCodec.AV1);
+        vm.IsRtxEnabled = false;
+
+        Assert.Equal(VideoCodec.AV1, vm.Settings.Codec);
+        Assert.False(vm.Settings.IsRtxEnabled);
+        Assert.Contains("2", vm.AudienceNote);
+        // Nothing runs, so nothing starts again
+        Assert.False(vm.IsRestartingShare);
+    }
+
+    [Fact]
+    public void OnlyAnotherCodecOrResendingRestartsTheRunningShare()
+    {
+        var vm = CreateWithCodecs(new ScreenShareSettings(), new MonitorVideoInput(1));
+        Assert.False(vm.IsRestartingShare);
+
+        // What automatic comes to already
+        vm.SelectedCodec = vm.Codecs.Single(option => option.Codec == VideoCodec.H264);
+        Assert.False(vm.IsRestartingShare);
+        vm.IsRtxEnabled = false;
+        Assert.True(vm.IsRestartingShare);
+        vm.IsRtxEnabled = true;
+        vm.SelectedCodec = vm.Codecs.Single(option => option.Codec == VideoCodec.AV1);
+        Assert.True(vm.IsRestartingShare);
+    }
+
+    [Fact]
+    public async Task ACodecWhoseEncoderIsOffHoldsTheStartUntilAnotherIsPicked()
+    {
+        var previous = VideoSettings.Current;
+        try
+        {
+            VideoSettings.Apply(new VideoSettings { Camera = new VideoSettings { Encoder = VideoSettings.Off } });
+            var vm = new VideoSourceSelectWindowVM(null, null, null, false, new ScreenShareSettings(),
+                new DismissedPrompts(), mediaCapabilities: new Capabilities(), codec: VideoCodec.H264,
+                cameras: [new("first", "First camera")], canChooseCodec: true);
+
+            Assert.NotNull(vm.CodecBlockText);
+            Assert.False(await vm.GoLive.CanExecute.FirstAsync());
+
+            vm.SelectedCodec = vm.Codecs.Single(option => option.Codec == VideoCodec.VP8);
+            Assert.Null(vm.CodecBlockText);
+            Assert.True(await vm.GoLive.CanExecute.FirstAsync());
+        }
+        finally { VideoSettings.Apply(previous); }
+    }
+
     private sealed class Capabilities : IMediaCapabilities
     {
         public bool HasHardwareScreenShareEncoder => true;

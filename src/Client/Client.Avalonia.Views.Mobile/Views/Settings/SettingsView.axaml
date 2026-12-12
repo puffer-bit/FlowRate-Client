@@ -9,6 +9,7 @@
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:releaseText="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:pagesVm="clr-namespace:Client.ViewModels.Settings.Pages;assembly=Client.Avalonia.ViewModels"
+             xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
              xmlns:settingsVm="clr-namespace:Client.ViewModels.Settings;assembly=Client.Avalonia.ViewModels"
              xmlns:services="clr-namespace:Client.Services;assembly=Client.Avalonia.ViewModels"
              xmlns:viewConverters="clr-namespace:Client.Views.Shared.Converters;assembly=Client.Avalonia.Views.Common"
@@ -318,6 +319,16 @@
                                     <Image Source="{StaticResource VoiceIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Text="{l:Text settings.audio.name}"/>
+                                <Path Grid.Column="2" Classes="category-arrow"/>
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="borderless category" Click="OnVideoClick">
+                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                                <Border Grid.Column="0" Classes="category-icon">
+                                    <Image Source="{StaticResource VideoCameraIcon}"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{l:Text settings.video.name}"/>
                                 <Path Grid.Column="2" Classes="category-arrow"/>
                             </Grid>
                         </Button>
@@ -733,6 +744,32 @@
 
         <!-- ====== Servers and security: without the database encryption, which is not implemented anywhere yet ====== -->
         <!-- ====== Data and storage: what of the chats is kept on the phone ====== -->
+        <!-- ====== Video: how our camera is sent ====== -->
+        <ui:SettingsPage Grid.Row="2" x:Name="VideoPage" IsVisible="False"
+                         x:DataType="pagesVm:CameraSendingControlVM">
+            <controls:SettingsHeader services:SettingText.Section="video.camera"/>
+            <ui:SettingsCard>
+                <ui:SettingsRow services:SettingText.Key="video.cameraCodec">
+                    <StackPanel Spacing="4">
+                        <ComboBox MinWidth="140" MinHeight="44" HorizontalAlignment="Right"
+                                  ItemsSource="{Binding Codecs}" SelectedItem="{Binding SelectedCodec}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="hybridVm:VideoCodecOptionVM">
+                                    <TextBlock Text="{Binding Label}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock MaxWidth="200" FontSize="12" TextWrapping="Wrap" TextAlignment="Right"
+                                   Foreground="{DynamicResource ErrorBrush}"
+                                   IsVisible="{Binding IsBlocked}" Text="{Binding BlockText}"/>
+                    </StackPanel>
+                </ui:SettingsRow>
+                <ui:SettingsRow services:SettingText.Key="video.cameraResending">
+                    <ToggleSwitch IsChecked="{Binding IsRtxEnabled}"/>
+                </ui:SettingsRow>
+            </ui:SettingsCard>
+        </ui:SettingsPage>
+
         <ui:SettingsPage Grid.Row="2" x:Name="StoragePage" IsVisible="False"
                          x:DataType="pagesVm:StorageControlVM">
             <controls:SettingsHeader services:SettingText.Section="storage.messages"/>

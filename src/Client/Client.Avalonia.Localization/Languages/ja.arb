@@ -870,7 +870,6 @@
   "hybrid.status.waitingForVoiceServer": "音声サーバーを利用できません。復旧を待っています...",
   "hybrid.status.waiting": "待機中...",
   "hybrid.join.noVoiceServer": "セッションに参加できませんでした。\n\nセッションの音声サーバーを利用できません。しばらくしてからもう一度お試しください。",
-  "hybrid.hardwareAccelerationUnavailable": "ハードウェアアクセラレーションを使用できませんでした。",
   "hybrid.join.failed": "セッションに参加できませんでした。\n\nエラーコード: {code}",
   "hybrid.join.timedOut": "セッションに参加できませんでした。\n\nタイムアウトしました。",
   "hybrid.microphone.startFailed": "マイクをオンにできませんでした: {reason}",

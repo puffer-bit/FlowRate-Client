@@ -100,7 +100,8 @@ internal static class CoordinatorEventMapper
                 started.Stream ?? new() { Profile = started.Profile }),
         HybridSessionPeerMediaChangedNotification { IsActive: false } stopped =>
             new PeerTrackStoppedEvent(stopped.SessionId, stopped.UserId,
-                stopped.Source == MediaSourceType.Microphone ? MediaType.Audio : MediaType.Video, stopped.Source),
+                stopped.Source == MediaSourceType.Microphone ? MediaType.Audio : MediaType.Video, stopped.Source,
+                stopped.IsRestarting),
         HybridSessionPeerScreenShareWatchChangedNotification changed =>
             new PeerScreenShareWatchChangedEvent(changed.SessionId, changed.UserId, changed.SharerUserId,
                 changed.IsWatching),

@@ -147,6 +147,9 @@ public partial class HybridSession
                 case PeerTrackStoppedEvent { SourceType: MediaSourceType.Screen } stopped:
                     if (stopped.UserId != _coordinatorSession.GetCurrentUser().Id)
                     {
+                        if (stopped.IsRestarting)
+                            ScreenShareRestarting?.Invoke(stopped.UserId);
+
                         SetScreenWatched(stopped.UserId, false);
                         ScreenShareChanged?.Invoke(stopped.UserId, false);
                     }

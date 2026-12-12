@@ -102,7 +102,16 @@
                     <Panel>
                         <TextBlock Text="{l:Text hybrid.screen.sharing}" IsVisible="{Binding !CanWatchScreen}"/>
                         <Panel IsVisible="{Binding CanWatchScreen}">
-                            <TextBlock Text="{l:Text hybrid.screen.watch}" IsVisible="{Binding !IsWatchingScreen}"/>
+                            <TextBlock Text="{l:Text hybrid.screen.watch}">
+                                <TextBlock.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="!IsWatchingScreen"/>
+                                        <Binding Path="ScreenBlockText" Converter="{x:Static ObjectConverters.IsNull}"/>
+                                    </MultiBinding>
+                                </TextBlock.IsVisible>
+                            </TextBlock>
+                            <TextBlock Text="{Binding ScreenBlockText}"
+                                       IsVisible="{Binding ScreenBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                             <TextBlock Text="{l:Text hybrid.screen.stopWatching}" IsVisible="{Binding IsWatchingScreen}"/>
                         </Panel>
                     </Panel>
@@ -121,7 +130,16 @@
                     <Panel>
                         <TextBlock Text="{l:Text camera.sharing}" IsVisible="{Binding !CanWatchCamera}"/>
                         <Panel IsVisible="{Binding CanWatchCamera}">
-                            <TextBlock Text="{l:Text camera.watch}" IsVisible="{Binding !IsWatchingCamera}"/>
+                            <TextBlock Text="{l:Text camera.watch}">
+                                <TextBlock.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="!IsWatchingCamera"/>
+                                        <Binding Path="CameraBlockText" Converter="{x:Static ObjectConverters.IsNull}"/>
+                                    </MultiBinding>
+                                </TextBlock.IsVisible>
+                            </TextBlock>
+                            <TextBlock Text="{Binding CameraBlockText}"
+                                       IsVisible="{Binding CameraBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                             <TextBlock Text="{l:Text camera.stopWatching}" IsVisible="{Binding IsWatchingCamera}"/>
                         </Panel>
                     </Panel>

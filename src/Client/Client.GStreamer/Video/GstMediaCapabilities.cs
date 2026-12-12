@@ -23,6 +23,8 @@ public class GstMediaCapabilities : IMediaCapabilities
     // H.264 is the default screen sharing codec.
     public bool HasHardwareScreenShareEncoder => MediaRuntime.IsEnabled && VideoEncoderSelector.HasHardwareEncoder(VideoCodec.H264);
 
+    public bool HasHardwareEncoder(VideoCodec codec) => MediaRuntime.IsEnabled && VideoEncoderSelector.HasHardwareEncoder(codec);
+
     public IReadOnlyList<string> ScreenShareDecoders => GetScreenShareDecoders(VideoCodec.H264);
 
     public IReadOnlyList<string> ScreenShareAv1Decoders => GetScreenShareDecoders(VideoCodec.AV1);

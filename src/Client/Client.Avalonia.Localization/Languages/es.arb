@@ -870,7 +870,6 @@
   "hybrid.status.waitingForVoiceServer": "El servidor de voz no está disponible. Esperando a que vuelva...",
   "hybrid.status.waiting": "Esperando...",
   "hybrid.join.noVoiceServer": "No se pudo entrar en la sesión.\n\nEl servidor de voz de la sesión no está disponible. Inténtalo más tarde.",
-  "hybrid.hardwareAccelerationUnavailable": "No se pudo usar la aceleración por hardware.",
   "hybrid.join.failed": "No se pudo entrar en la sesión.\n\nCódigo de error: {code}",
   "hybrid.join.timedOut": "No se pudo entrar en la sesión.\n\nSe agotó el tiempo de espera.",
   "hybrid.microphone.startFailed": "No se pudo activar el micrófono: {reason}",

@@ -13,6 +13,7 @@ using Client.Core.Users;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Sessions.Hybrid;
 using ReactiveUI;
+using Shared.Models.Media;
 using Shared.Enums;
 
 using Result = Client.ViewModels.Dialogs.Result;
@@ -245,6 +246,7 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
             GetConnectionStats = () => _peerStats.Get(Model.Id, peerModel.UserId)
         };
         added.IsWatchingCamera = _screenWatch.GetCamera(Model.Id, peerModel.UserId).IsWatched;
+        UpdateWatchBlocks(added);
         added.SetSessionControls(_sessionControls);
         ApplyAccess(added);
         Peers.Insert(SortedIndexOf(added), added);
@@ -390,6 +392,10 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
     {
         var isWatching = !peer.IsWatchingScreen;
 
+        // The list tells why
+        if (isWatching && peer.ScreenBlockText != null)
+            return;
+
         _screenWatch.Request(Model.Id, peer.PeerData.UserId, isWatching);
 
         if (isWatching)
@@ -496,6 +502,16 @@ public class HybridSessionVM : ReactiveObject, ISessionVM
         if (peer != null)
             peer.IsWatchingCamera = _screenWatch.GetCamera(Model.Id, userId).IsWatched;
     }
+
+    public void UpdateWatchBlocks(int userId)
+    {
+        if (Peers.FirstOrDefault(p => p.PeerData.UserId == userId && !p.IsLeaving) is { } peer)
+            UpdateWatchBlocks(peer);
+    }
+
+    private void UpdateWatchBlocks(PeerVM peer) => peer.SetWatchBlocks(
+        _screenWatch.GetBlock(Model.Id, peer.PeerData.UserId, MediaSourceType.Screen),
+        _screenWatch.GetBlock(Model.Id, peer.PeerData.UserId, MediaSourceType.Camera));
 
     public void UpdatePeerListening(int userId, bool isListening) =>
         Peers.FirstOrDefault(p => p.PeerData.UserId == userId)?.UpdateListening(isListening);

@@ -26,6 +26,16 @@ internal sealed class AndroidMediaCapabilities : IMediaCapabilities
 
     public bool CanCaptureScreenAudio => false;
 
+    /// <summary>The settings, then whether libwebrtc encodes the codec on this device: H.264 not on every one.</summary>
+    public VideoSendBlock GetSendBlock(VideoCodec codec, VideoSettings settings)
+    {
+        var block = VideoSending.BySettings(codec, settings);
+
+        return block != VideoSendBlock.None ? block
+            : MediaPeer.Encodes(global::Android.App.Application.Context, codec.ToString()) ? VideoSendBlock.None
+            : VideoSendBlock.NoEncoder;
+    }
+
     /// <summary>The settings, then whether libwebrtc decodes the codec on this device: AV1 not on every one.</summary>
     public VideoWatchBlock GetWatchBlock(VideoCodec codec, H264Profile profile, VideoSettings settings)
     {

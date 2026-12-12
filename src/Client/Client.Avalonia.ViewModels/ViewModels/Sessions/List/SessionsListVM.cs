@@ -284,6 +284,7 @@ public partial class SessionsListVM : ReactiveObject
         _screenWatch = screenWatch;
         _screenWatch.Changed += OnScreenWatchChanged;
         _screenWatch.CameraChanged += OnCameraChanged;
+        _screenWatch.BlockChanged += OnWatchBlockChanged;
         _peerStats = peerStats;
         _deleteSessionCommand = ReactiveCommand.CreateFromTask<int>(DeleteSession);
         _toggleChatMuteCommand = ReactiveCommand.CreateFromTask<int>(ToggleChatMute);

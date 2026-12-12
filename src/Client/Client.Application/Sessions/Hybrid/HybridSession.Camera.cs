@@ -37,9 +37,10 @@ public partial class HybridSession
         try
         {
             (result, outbound) = await StartOutboundAsync(transport,
-                new VideoOutboundStart(MediaSourceType.Camera, Model.Media.CameraCodec.ToVideoCodec(), input,
+                new VideoOutboundStart(MediaSourceType.Camera, SendCodecOf(MediaSourceType.Camera, input, settings), input,
                     WithH264High(settings, VideoSettings.Current.ForCamera()) with { IsAudioEnabled = false, AudioAppKey = null }),
-                offer => _coordinatorSession.StartVideoShareInHybridSession(Model.Id, offer),
+                offer => _coordinatorSession.StartVideoShareInHybridSession(Model.Id,
+                    offer with { Settings = StreamSettingsOf(MediaSourceType.Camera, input, settings) }),
                 () => _coordinatorSession.StopVideoShareInHybridSession(Model.Id));
         }
         catch (Exception exception)

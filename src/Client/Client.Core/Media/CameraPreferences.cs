@@ -9,8 +9,14 @@ public sealed record CameraPreferences
     public int? BitrateKbps { get; init; }
     public bool LastWasCamera { get; init; }
 
+    /// <summary>The codec the user picked, or null for <see cref="VideoSending.Automatic"/>.</summary>
+    public VideoCodec? Codec { get; init; }
+
+    public bool IsRtxEnabled { get; init; } = true;
+
     public ScreenShareSettings CaptureSettings => new ScreenShareSettings
     {
-        MaxHeight = MaxHeight, Framerate = Framerate, BitrateKbps = BitrateKbps
+        MaxHeight = MaxHeight, Framerate = Framerate, BitrateKbps = BitrateKbps,
+        Codec = Codec, IsRtxEnabled = IsRtxEnabled
     }.Normalize();
 }

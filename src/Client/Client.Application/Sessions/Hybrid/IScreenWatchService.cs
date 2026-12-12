@@ -1,3 +1,6 @@
+using Client.Core.Media;
+using Shared.Models.Media;
+
 namespace Client.Application.Sessions.Hybrid;
 
 /// <summary>
@@ -56,4 +59,13 @@ public interface IScreenWatchService
     /// Asks the joined session to show the camera of the user or to hide it. Without one nothing happens.
     /// </summary>
     void RequestCamera(int sessionId, int userId, bool isWatching);
+
+    /// <summary>Raised with the session id and the user id when <see cref="GetBlock"/> changed. Raised on any thread.</summary>
+    event Action<int, int>? BlockChanged;
+
+    /// <summary>Why the screen or the camera of the user cannot be watched here, and the codec it is sent in.</summary>
+    (VideoWatchBlock Block, VideoCodec Codec) GetBlock(int sessionId, int userId, MediaSourceType source);
+
+    /// <summary>Records why the picture cannot be watched; None once it can or is gone.</summary>
+    void SetBlock(int sessionId, int userId, MediaSourceType source, VideoWatchBlock block, VideoCodec codec);
 }

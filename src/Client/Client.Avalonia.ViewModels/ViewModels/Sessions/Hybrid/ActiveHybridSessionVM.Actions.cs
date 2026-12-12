@@ -51,42 +51,13 @@ public partial class ActiveHybridSessionVM
     // How long a screen may take to come back on its new track before it is no longer waited for
     private static readonly TimeSpan ScreenRestartTimeout = TimeSpan.FromSeconds(30);
 
-    /// <summary>The text that tells the encoder of the codec is off in the settings; null when it is on.</summary>
-    private static string? EncoderOffMessage(Shared.Enums.WebRTC.WebRTCVideoCodecs codec, Client.Core.Settings.VideoSettings settings) =>
-        Enum.TryParse<VideoCodec>(codec.ToString(), out var parsed) && settings.IsEncoderOff(parsed)
-            ? Strings.Format("hybrid.encoderOff", ("codec", parsed.ToString()))
-            : null;
-
-    /// <summary>The text that tells why a picture cannot be watched here; null when it can.</summary>
-    internal static string? WatchBlockMessage(VideoWatchBlock block, string codec) => block switch
-    {
-        VideoWatchBlock.DecoderOff => Strings.Get("hybrid.screen.blocked.decoderOff"),
-        VideoWatchBlock.H264HighOff => Strings.Get("hybrid.screen.blocked.h264HighOff"),
-        VideoWatchBlock.H264HighUnsupported => Strings.Get("hybrid.screen.blocked.h264HighUnsupported"),
-        VideoWatchBlock.NoDecoder => Strings.Format("hybrid.screen.blocked.noDecoder", ("codec", codec)),
-        _ => null
-    };
-
-    private async Task ToggleScreenShare()
-    {
-        if (!await _broadcastChange.WaitAsync(0)) return;
-        StatusBar.IsBroadcastBusy = true;
-        try { await ToggleScreenShareCoreAsync(); }
-        finally { StatusBar.IsBroadcastBusy = false; _broadcastChange.Release(); }
-    }
+    private Task ToggleScreenShare() => RunBroadcastChangeAsync(ToggleScreenShareCoreAsync);
 
     private async Task ToggleScreenShareCoreAsync()
     {
         if (_screenInput != null)
         {
             await StopScreenShareAsync();
-            return;
-        }
-
-        // Turned off by the user: nothing falls back to another encoder or codec
-        if (EncoderOffMessage(Model.Media.ScreenCodec, Client.Core.Settings.VideoSettings.Current) is { } off)
-        {
-            NotifyScreenShareError(off);
             return;
         }
 
@@ -172,7 +143,7 @@ public partial class ActiveHybridSessionVM
             ReleaseScreenInput();
 
             if (!result.IsRejected)
-                NotifyScreenShareError(Strings.Format("hybrid.screen.startFailed", ("reason", result)));
+                NotifyBroadcastError(Strings.Format("hybrid.screen.startFailed", ("reason", result)));
         }
 
         await _screenShareSettings.SaveAsync(request.Settings);
@@ -194,8 +165,8 @@ public partial class ActiveHybridSessionVM
 
         var dialog = new VideoSourceSelectWindowVM(_screenSourceProvider, _screenCastClient,
             _mediaCapabilities.CanCaptureScreenAudio ? _audioApps : null, _mediaCapabilities.CanCaptureScreenAudio,
-            settings, _dismissedPrompts, sharedInput, _mediaCapabilities,
-            Model.Media.ScreenCodec == Shared.Enums.WebRTC.WebRTCVideoCodecs.AV1 ? VideoCodec.AV1 : VideoCodec.H264);
+            settings, _dismissedPrompts, sharedInput, _mediaCapabilities, AutomaticCodec(MediaSourceType.Screen),
+            canChooseCodec: _hybridSession.CanChooseStreamSettings, countCannotDecode: CountCannotDecode);
         ScreenShareRequest? request = null;
 
         _sourceSelect = dialog;
@@ -253,7 +224,7 @@ public partial class ActiveHybridSessionVM
 
         // A rejection is reported by the main window
         if (!result.IsRejected)
-            NotifyScreenShareError(Strings.Format("hybrid.screen.startFailed", ("reason", result)));
+            NotifyBroadcastError(Strings.Format("hybrid.screen.startFailed", ("reason", result)));
     }
 
     private async Task StopScreenShareAsync()
@@ -340,20 +311,40 @@ public partial class ActiveHybridSessionVM
         // A share started again may come in another codec or profile
         if (_screenStreamsByUser.TryGetValue(userId, out var shown))
         {
-            shown.Codec = _hybridSession.GetVideoStream(userId, MediaSourceType.Screen).Codec;
-            shown.WatchBlock = ScreenWatchBlock(userId);
+            UpdateStreamInfo(shown);
+            UpdateAudienceNotes();
         }
 
-        if (isRestarting && _restartingScreens.Remove(userId) && _wantedScreens.Contains(userId))
-            _ = SetScreenWatchedAsync(userId, true);
+        if (isRestarting && _restartingScreens.Remove(userId) && _wantedScreens.Contains(userId) && shown != null)
+            WatchAgain(shown);
+    });
+
+    /// <summary>Watches on a share that came back, or tells why it cannot be: it may be in another codec now.</summary>
+    private void WatchAgain(ScreenStreamVM stream)
+    {
+        if (stream is { IsWatchBlocked: true, WatchBlockText: { } reason })
+        {
+            // Its last picture does not stay, and the connection does not ask for the new one
+            _ = SetScreenWatchedAsync(stream.UserId, false);
+            OnScreenWatchChanged(stream.UserId, false);
+            NotifyBroadcastError($"{stream.DisplayedName}: {reason}");
+        }
+        else
+            _ = SetScreenWatchedAsync(stream.UserId, true);
+    }
+
+    // Raised before the share stops, on any thread: its tile or window stays where it is
+    private void OnScreenShareRestarting(int userId) => Dispatcher.UIThread.Post(() =>
+    {
+        if (!IsClosed && _screenStreamsByUser.ContainsKey(userId))
+            RememberRestartingScreens(userId);
     });
 
     /// <summary>
     /// Retains the screens, including expanded views, until their replacement tracks arrive.
     /// </summary>
-    private void RememberRestartingScreens()
+    private void RememberRestartingScreens(params int[] screens)
     {
-        var screens = _screenStreamsByUser.Keys.ToArray();
         var version = ++_screenRestartVersion;
 
         foreach (var userId in screens)
@@ -378,52 +369,13 @@ public partial class ActiveHybridSessionVM
         }, ScreenRestartTimeout);
     }
 
-    /// <summary>
-    /// Why the screen or the camera of a user cannot be watched here: by how it is announced to be sent
-    /// and the video settings, the same way for both.
-    /// </summary>
-    private VideoWatchBlock WatchBlockOf(int userId, MediaSourceType source)
-    {
-        var camera = source == MediaSourceType.Camera;
-        if (userId == _coordinatorSession.GetCurrentUser().Id)
-            return VideoWatchBlock.None;
-
-        var stream = _hybridSession.GetVideoStream(userId, source);
-        var settings = Client.Core.Settings.VideoSettings.Current;
-        return _mediaCapabilities.GetWatchBlock(stream.Codec.ToVideoCodec(), stream.Profile,
-            camera ? settings.ForCamera() : settings);
-    }
-
-    private VideoWatchBlock ScreenWatchBlock(int userId) => WatchBlockOf(userId, MediaSourceType.Screen);
-
-    /// <summary>The settings changed: a decoder or H.264 High may be turned on or off.</summary>
-    private void UpdateWatchBlocks() => Dispatcher.UIThread.Post(() =>
-    {
-        foreach (var (userId, stream) in _screenStreamsByUser)
-            stream.WatchBlock = WatchBlockOf(userId, MediaSourceType.Screen);
-        foreach (var (userId, stream) in _cameraStreamsByUser)
-            stream.WatchBlock = WatchBlockOf(userId, MediaSourceType.Camera);
-    });
-
     private void AddScreenStream(int userId)
     {
         if (_screenStreamsByUser.ContainsKey(userId))
             return;
 
-        var stream = new ScreenStreamVM(userId, userId == _coordinatorSession.GetCurrentUser().Id,
-            ResolveDisplayedName(userId), _playbackService, (target, isWatched) => _ = SetScreenWatchedAsync(target.UserId, isWatched),
-            ToggleExpanded)
-        {
-            Codec = _hybridSession.GetVideoStream(userId, MediaSourceType.Screen).Codec,
-            // Another screen is expanded over the surface right now
-            AvatarUrl = ResolveAvatarUrl(userId),
-            PictureShownChanged = OnPictureShownChanged,
-            CanPopOut = Client.Core.ApplicationRuntime.SupportsStreamWindows,
-            RequestPlacement = OnPlacementRequested,
-            IsHidden = ScreenStreams.Any(other => other.IsExpanded),
-            IsWatched = _hybridSession.IsWatchingScreen(userId),
-            WatchBlock = ScreenWatchBlock(userId)
-        };
+        var stream = CreateStream(userId, MediaSourceType.Screen, _hybridSession.IsWatchingScreen(userId),
+            (target, isWatched) => _ = SetScreenWatchedAsync(target.UserId, isWatched));
 
         if (stream.IsSelf)
             stream.PictureHeightChanged = height => _hybridSession.SetScreenPreviewHeight(height);
@@ -461,6 +413,8 @@ public partial class ActiveHybridSessionVM
 
         if (!_screenStreamsByUser.TryRemove(userId, out var stream))
             return;
+
+        ForgetWatchBlock(userId, MediaSourceType.Screen);
 
         RemoveStreamTile(stream);
     }
@@ -566,7 +520,7 @@ public partial class ActiveHybridSessionVM
 
         // A rejection is reported by the main window
         if (isWatched && !result.IsRejected)
-            NotifyScreenShareError(Strings.Format("hybrid.screen.watchFailed", ("reason", result)));
+            NotifyBroadcastError(Strings.Format("hybrid.screen.watchFailed", ("reason", result)));
     }
 
     // Raised on any thread
@@ -670,7 +624,4 @@ public partial class ActiveHybridSessionVM
         if (_screenStreamsByUser.TryGetValue(userId, out var stream))
             stream.PushDecoding(decoding);
     }
-
-    private void NotifyScreenShareError(string text) =>
-        ShowPopUp(NotificationPopUpVM.PopUpType.Error, text, "ScreenShareFailed");
 }

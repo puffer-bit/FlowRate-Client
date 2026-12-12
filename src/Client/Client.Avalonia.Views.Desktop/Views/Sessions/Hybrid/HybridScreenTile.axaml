@@ -109,6 +109,15 @@
                            MaxWidth="260"
                            FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <!-- Our own picture: who of the participants cannot play its codec -->
+                <TextBlock Text="{Binding AudienceNote}"
+                           IsVisible="{Binding AudienceNote, Converter={x:Static ObjectConverters.IsNotNull}}"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxWidth="260"
+                           FontSize="{StaticResource CaptionFontSize}"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <Button Classes="primary"
                         HorizontalAlignment="Center"
                         Margin="0,4,0,0"
