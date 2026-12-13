@@ -31,6 +31,9 @@ internal static class ScreenEncodingBranch
     // encoder that cannot go down to its bitrate, see EncoderFramerateGovernor
     public const string EncoderQueueName = "encoder_queue";
 
+    // The postprocessor of a VA-API encoder, see GstVaStageTimer
+    public const string VaScalerName = "va_scaler";
+
     // Where the capture comes in after the pacing, for the rate it delivers
     public const string SplitName = "split";
 
@@ -96,7 +99,7 @@ internal static class ScreenEncodingBranch
     // Scales and converts for the encoder: on the GPU where the encoder is a VA-API one, whose
     // postprocessor does both, otherwise on the CPU
     private const string CpuScale = "videoscale ! video/x-raw,height=[2,{0}],pixel-aspect-ratio=1/1 ! videoconvert ! ";
-    private const string VaScale = "vapostproc ! video/x-raw(memory:VAMemory),height=[2,{0}],pixel-aspect-ratio=1/1 ! ";
+    private const string VaScale = "vapostproc name=" + VaScalerName + " ! video/x-raw(memory:VAMemory),height=[2,{0}],pixel-aspect-ratio=1/1 ! ";
 
     /// <param name="Bin">A bin with a single sink pad, which ends in its two sinks.</param>
     /// <param name="Preview">Sink of the preview leg, for a <see cref="VideoFramePump"/>.</param>

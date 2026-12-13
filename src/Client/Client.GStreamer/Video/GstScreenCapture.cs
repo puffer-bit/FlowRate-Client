@@ -57,6 +57,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     // The statistics of the media, taken by the transport every window
     private readonly GstCodecTimer? _encoderTimer;
     private readonly GstBufferCounter? _captureCounter;
+    private readonly GstVaStageTimer? _stageTimer;
     private readonly long _perfStarted = Stopwatch.GetTimestamp();
     private long _perfTaken;
     private long _perfBytes;
@@ -105,6 +106,13 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
         using (var split = branch.Bin.GetByName(ScreenEncodingBranch.SplitName))
             _captureCounter = split == null ? null : GstBufferCounter.Attach(split, "sink");
+
+        if (GstVaStageTimer.IsEnabled)
+        {
+            using var scaler = branch.Bin.GetByName(ScreenEncodingBranch.VaScalerName);
+            _stageTimer = scaler == null ? null : GstVaStageTimer.Attach(scaler);
+            LogStageTimer(logger, name, _stageTimer != null);
+        }
 
         if (branch.Encoder.Factory.StartsWith("va", StringComparison.Ordinal) && framerate > 0)
         {
@@ -372,7 +380,8 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             SourcePerSecond = _sourceRate is { } rate && Volatile.Read(ref rate.Value) is var value && !double.IsNaN(value)
                 ? value
                 : null,
-            LimitedPerSecond = (_frameLimiter?.TakeDropped() ?? 0) / seconds
+            LimitedPerSecond = (_frameLimiter?.TakeDropped() ?? 0) / seconds,
+            Stages = _stageTimer?.Take()
         };
     }
 
