@@ -33,6 +33,9 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
     // An encoder or a decoder that lets this share of what comes in through falls behind
     private const double BehindShare = 0.8;
 
+    // An encoder that misses more than this share of the captured pictures is too slow for the rate
+    private const double MissedShare = 0.1;
+
     private readonly Dictionary<(int UserId, MediaSourceType Source, string Kind), DateTimeOffset> _troubles = [];
     private DateTimeOffset _summaryWritten = DateTimeOffset.MinValue;
 
@@ -83,7 +86,9 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
         if (stream.Encoder is { } encoder)
             parts.Add(string.Create(CultureInfo.InvariantCulture, $"encoder {encoder.Element} via {encoder.Scaler}: {Source(encoder.SourcePerSecond)}" +
                                 $"capture {encoder.CapturedPerSecond:F0} fps, " +
-                                $"in/out {encoder.InputPerSecond:F0}/{encoder.OutputPerSecond:F0} fps, encode {Latency(encoder.EncodeMs)}, " +
+                                $"in/out {encoder.InputPerSecond:F0}/{encoder.OutputPerSecond:F0} fps, " +
+                                $"{HeldBack(encoder.LimitedPerSecond)}" +
+                                $"encode {Latency(encoder.EncodeMs)}, " +
                                 $"{encoder.BitrateKbps:F0}/{encoder.TargetKbps} kbit/s ({encoder.BitrateChanges} changes), {encoder.KeyFrames} keyframes " +
                                 $"(max {encoder.MaxKeyFrameBytes / 1024} KB, frame {encoder.AverageFrameBytes / 1024.0:F1} KB)"));
 
@@ -159,15 +164,14 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
         }
     }
 
-    private static IEnumerable<(string Kind, string Text)> Troubles(StreamPerf stream)
+    internal static IEnumerable<(string Kind, string Text)> Troubles(StreamPerf stream)
     {
         if (stream.Encoder is { } encoder && encoder.InputPerSecond >= MinFrames)
         {
-            var budget = 1000 / encoder.InputPerSecond;
-
-            if (encoder.EncodeMs.Count >= MinFrames && encoder.EncodeMs.P95Ms > budget)
-                yield return ("encoder-slow", string.Create(CultureInfo.InvariantCulture, 
-                    $"{encoder.Element} takes {encoder.EncodeMs.P95Ms:F1} ms (p95) a frame, more than the {budget:F1} ms of {encoder.InputPerSecond:F0} fps"));
+            if (encoder.MissedShare > MissedShare)
+                yield return ("encoder-slow", string.Create(CultureInfo.InvariantCulture,
+                    $"{encoder.Element} does not keep up: it took {encoder.InputPerSecond:F0} of {encoder.CapturedPerSecond:F0} fps, " +
+                    $"encode {Latency(encoder.EncodeMs)}"));
 
             if (encoder.OutputPerSecond < encoder.InputPerSecond * BehindShare)
                 yield return ("encoder-behind", string.Create(CultureInfo.InvariantCulture,
@@ -222,6 +226,9 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
 
     private static string Source(double? fps) =>
         fps is { } rate ? string.Create(CultureInfo.InvariantCulture, $"source {rate:F0} fps, ") : "";
+
+    private static string HeldBack(double fps) =>
+        fps > 0 ? string.Create(CultureInfo.InvariantCulture, $"held back {fps:F0} fps, ") : "";
 
     private static string Ms(double? value) => value is { } ms ? string.Create(CultureInfo.InvariantCulture, $"{ms:F0} ms") : "?";
 
@@ -295,6 +302,7 @@ internal static class MediaPerfJson
                     Number(json, "captureFps", encoder.CapturedPerSecond);
                     Number(json, "inFps", encoder.InputPerSecond);
                     Number(json, "outFps", encoder.OutputPerSecond);
+                    Number(json, "limitedFps", encoder.LimitedPerSecond);
                     Latency(json, "encodeMs", encoder.EncodeMs);
                     Number(json, "kbps", encoder.BitrateKbps);
                     json.WriteNumber("targetKbps", encoder.TargetKbps);

@@ -371,7 +371,8 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         {
             SourcePerSecond = _sourceRate is { } rate && Volatile.Read(ref rate.Value) is var value && !double.IsNaN(value)
                 ? value
-                : null
+                : null,
+            LimitedPerSecond = (_frameLimiter?.TakeDropped() ?? 0) / seconds
         };
     }
 

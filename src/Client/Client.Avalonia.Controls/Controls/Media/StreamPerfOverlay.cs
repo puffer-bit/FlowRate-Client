@@ -46,6 +46,10 @@ public sealed class StreamPerfOverlay : Control
     private const double ConcealedBad = 5;
     private const int QueueWarning = 5;
     private const int QueueBad = 10;
+
+    // The share of the captured pictures the encoder was not ready for
+    private const double MissedWarning = 0.1;
+    private const double MissedBad = 0.2;
     private const double LateWarning = 60;
 
     /// <summary>
@@ -435,8 +439,8 @@ public sealed class StreamPerfOverlay : Control
         if (stream?.Decoder is { } decoder)
             level = Worse(level, LevelOf(decoder.MaxQueued, QueueWarning, QueueBad));
 
-        if (stream?.Encoder is { InputPerSecond: > 0 } encoder && !encoder.EncodeMs.IsEmpty)
-            level = Worse(level, LevelOf(encoder.EncodeMs.P95Ms, 700 / encoder.InputPerSecond, 1000 / encoder.InputPerSecond));
+        if (stream?.Encoder is { } encoder)
+            level = Worse(level, LevelOf(encoder.MissedShare, MissedWarning, MissedBad));
 
         if (frames is { } shown && IsTooLate(shown))
             level = Worse(level, Level.Warning);
@@ -544,10 +548,10 @@ public sealed class StreamPerfOverlay : Control
         _lines.Add(Line.Text($"{encoder.Element} · {encoder.Scaler}", Level.Secondary));
         Pair("capture", Invariant($"{encoder.CapturedPerSecond:F0} fps"));
         Pair("inOut", Invariant($"{encoder.InputPerSecond:F0} → {encoder.OutputPerSecond:F0} fps"),
-            encoder.InputPerSecond > 0 && encoder.OutputPerSecond < encoder.InputPerSecond * 0.8 ? Level.Bad : Level.Normal);
-        Pair("encode", Latency(encoder.EncodeMs), encoder.InputPerSecond > 0 && !encoder.EncodeMs.IsEmpty
-            ? LevelOf(encoder.EncodeMs.P95Ms, 700 / encoder.InputPerSecond, 1000 / encoder.InputPerSecond)
-            : Level.Normal);
+            encoder.InputPerSecond > 0 && encoder.OutputPerSecond < encoder.InputPerSecond * 0.8
+                ? Level.Bad
+                : LevelOf(encoder.MissedShare, MissedWarning, MissedBad));
+        Pair("encode", Latency(encoder.EncodeMs));
         Pair("bitrate", $"{FormatKbps(encoder.BitrateKbps)} / {FormatKbps(encoder.TargetKbps)}");
         Pair("keyFrames", encoder.KeyFrames > 0
             ? Invariant($"{encoder.KeyFrames} · {encoder.MaxKeyFrameBytes / 1024.0:F0} KB")

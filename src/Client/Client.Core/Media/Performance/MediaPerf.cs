@@ -40,6 +40,30 @@ public sealed record EncoderPerf(
     /// capture does not report it (only PipeWire does).
     /// </summary>
     public double? SourcePerSecond { get; init; }
+
+    /// <summary>
+    /// Pictures left out on purpose before the encoder, see <see cref="EncoderFramerateGovernor"/>.
+    /// </summary>
+    public double LimitedPerSecond { get; init; }
+
+    /// <summary>
+    /// The share of the captured pictures that were dropped because the encoder was not ready for them,
+    /// from 0 to 1. This tells whether the encoder keeps up; <see cref="EncodeMs"/> does not: an encoder
+    /// that holds a picture longer than the interval between two may still take every one of them.
+    /// </summary>
+    public double MissedShare
+    {
+        get
+        {
+            var missed = CapturedPerSecond - InputPerSecond - LimitedPerSecond;
+
+            // Without an input nothing was measured. A picture on the edge of a window counts as missed
+            // in one and not in the other, which is a large share of a low rate
+            return InputPerSecond > 0 && missed >= MinMissedPerSecond ? missed / CapturedPerSecond : 0;
+        }
+    }
+
+    private const double MinMissedPerSecond = 3;
 }
 
 /// <summary>What the decoder of a screen we watch did over a window.</summary>
