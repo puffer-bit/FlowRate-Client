@@ -55,6 +55,12 @@ public sealed unsafe class GstCodecTimer : IDisposable
     private readonly long[] _timestamps = new long[Slots];
     private readonly long[] _entered = new long[Slots];
     private readonly LatencyWindow _durations = new();
+
+    // The pictures pushed towards the element, the newest over the oldest
+    private readonly long[] _pushedTimestamps = new long[Slots];
+    private readonly long[] _pushedAt = new long[Slots];
+    private readonly LatencyWindow _waits = new();
+    private int _nextPushed;
     private readonly Lock _lock = new();
     private int _oldest;
     private int _waiting;
@@ -65,9 +71,7 @@ public sealed unsafe class GstCodecTimer : IDisposable
     private long _out;
     private volatile bool _isDisposed;
 
-    private GstCodecTimer()
-    {
-    }
+    private GstCodecTimer() => Array.Fill(_pushedTimestamps, ClockTimeNone);
 
     /// <summary>Attaches to the "sink" and "src" pads of the element.</summary>
     /// <returns>Null when the element lacks one of them.</returns>
@@ -117,11 +121,47 @@ public sealed unsafe class GstCodecTimer : IDisposable
         return (entered, left, _durations.Take());
     }
 
+    /// <summary>
+    /// Notes a picture on its way to the element, before it is pushed into the queue in front of it, for
+    /// <see cref="TakeWaits"/>.
+    /// </summary>
+    /// <param name="timestamp">The timestamp of its buffer in nanoseconds, or -1.</param>
+    public void NotePushed(long timestamp)
+    {
+        if (timestamp < 0)
+            return;
+
+        lock (_lock)
+        {
+            _pushedTimestamps[_nextPushed] = timestamp;
+            _pushedAt[_nextPushed] = Stopwatch.GetTimestamp();
+            _nextPushed = (_nextPushed + 1) % Slots;
+        }
+    }
+
+    /// <summary>How long the noted pictures took to reach the element, since the previous take.</summary>
+    public LatencyStats TakeWaits() => _waits.Take();
+
+    // Under the lock
+    private void RememberWait(long timestamp, long now)
+    {
+        var index = timestamp == ClockTimeNone ? -1 : Array.IndexOf(_pushedTimestamps, timestamp);
+
+        if (index < 0)
+            return;
+
+        _pushedTimestamps[index] = ClockTimeNone;
+        _waits.Add(Stopwatch.GetElapsedTime(_pushedAt[index], now).TotalMilliseconds);
+    }
+
     private void Enter(long timestamp)
     {
         lock (_lock)
         {
             _in++;
+
+            var now = Stopwatch.GetTimestamp();
+            RememberWait(timestamp, now);
 
             // An element that keeps more is not one this measures; the oldest go
             if (_waiting == Slots)
@@ -129,7 +169,7 @@ public sealed unsafe class GstCodecTimer : IDisposable
 
             var slot = (_oldest + _waiting) % Slots;
             _timestamps[slot] = timestamp;
-            _entered[slot] = Stopwatch.GetTimestamp();
+            _entered[slot] = now;
             _waiting++;
         }
     }

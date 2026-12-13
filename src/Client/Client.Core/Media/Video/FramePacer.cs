@@ -11,8 +11,10 @@ namespace Client.Core.Media;
 /// holds back and lets through in a bunch. 0 without timestamps.
 /// </param>
 /// <param name="RoomMs">How late a frame may be now and still be shown in time.</param>
+/// <param name="WaitMs">How long a shown frame waited for its place on average, over the last second or so.</param>
+/// <param name="RecentlyDropped">The frames dropped over the last second or so.</param>
 public readonly record struct FrameStats(long Received, long Shown, long Dropped, double ReceivedPerSecond,
-    double ShownPerSecond, double LateMs = 0, double RoomMs = 0);
+    double ShownPerSecond, double LateMs = 0, double RoomMs = 0, double WaitMs = 0, long RecentlyDropped = 0);
 
 /// <summary>
 /// Decides which of the frames that arrived is shown on a refresh of the monitor.
@@ -105,6 +107,12 @@ public sealed class FramePacer<T> : IDisposable where T : class
     private long _rateShown;
     private double _receivedPerSecond;
     private double _shownPerSecond;
+    private long _rateDropped;
+    private long _recentlyDropped;
+
+    // How long the frames shown since the rates were taken had waited
+    private long _waitTicks;
+    private double _waitMs;
 
     /// <param name="release">Gives a frame back that the pacer drops or still holds when disposed.</param>
     public FramePacer(Action<T> release)
@@ -189,6 +197,7 @@ public sealed class FramePacer<T> : IDisposable where T : class
     {
         var now = Clock();
         T? picked = null;
+        var arrivedAt = now;
         List<T>? dropped = null;
 
         lock (_lock)
@@ -201,7 +210,7 @@ public sealed class FramePacer<T> : IDisposable where T : class
                 while (_queue.Count > 1)
                     (dropped ??= []).Add(_queue.Dequeue().Frame);
 
-                picked = _queue.Dequeue().Frame;
+                (picked, _, arrivedAt) = _queue.Dequeue();
             }
             else
             {
@@ -226,11 +235,14 @@ public sealed class FramePacer<T> : IDisposable where T : class
                 }
 
                 if (due > 0)
-                    picked = _queue.Dequeue().Frame;
+                    (picked, _, arrivedAt) = _queue.Dequeue();
             }
 
             if (picked != null)
+            {
                 _shown++;
+                _waitTicks += Math.Max(0, now - arrivedAt);
+            }
 
             if (dropped != null)
                 _dropped += dropped.Count;
@@ -266,6 +278,12 @@ public sealed class FramePacer<T> : IDisposable where T : class
                 {
                     _receivedPerSecond = (_received - _rateReceived) / elapsed;
                     _shownPerSecond = (_shown - _rateShown) / elapsed;
+                    _recentlyDropped = _dropped - _rateDropped;
+                    _waitMs = _shown > _rateShown
+                        ? _waitTicks * 1000.0 / Stopwatch.Frequency / (_shown - _rateShown)
+                        : 0;
+                    _waitTicks = 0;
+                    _rateDropped = _dropped;
                     _rateReceived = _received;
                     _rateShown = _shown;
                     _rateClock.Restart();
@@ -276,7 +294,7 @@ public sealed class FramePacer<T> : IDisposable where T : class
                     : 0;
 
                 return new FrameStats(_received, _shown, _dropped, _receivedPerSecond, _shownPerSecond, lateMs,
-                    IsTimed ? RoomTicks * 1000.0 / Stopwatch.Frequency : 0);
+                    IsTimed ? RoomTicks * 1000.0 / Stopwatch.Frequency : 0, _waitMs, _recentlyDropped);
             }
         }
     }

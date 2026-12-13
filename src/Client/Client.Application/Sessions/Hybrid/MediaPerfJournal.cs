@@ -32,9 +32,8 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
     private const double SpeechPacketsPerSecond = 40;
 
     private const double PacerMs = 100;
-    private const int DecoderQueue = 10;
 
-    // An encoder or a decoder that lets this share of what comes in through falls behind
+    // An encoder that lets this share of what comes in through falls behind
     private const double BehindShare = 0.8;
 
     // An encoder that misses more than this share of the captured pictures is too slow for the rate
@@ -108,7 +107,7 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
         if (stream.Receive is { } receive)
             parts.Add(string.Create(CultureInfo.InvariantCulture, $"receive {receive.BitrateKbps:F0} kbit/s, ") +
                       (receive.Width > 0 ? string.Create(CultureInfo.InvariantCulture, $"{receive.Width}x{receive.Height}, ") : "") +
-                      string.Create(CultureInfo.InvariantCulture, $"loss {receive.LossPercent:F1}%, " +
+                      string.Create(CultureInfo.InvariantCulture, $"loss {receive.LossPercent:F1}% (asked again for {receive.Nacks}), " +
                                 $"jitter {receive.JitterMs:F0} ms, buffer {receive.JitterBufferMs:F0}/{receive.JitterBufferTargetMs ?? 0:F0} ms, " +
                                 $"assembly {receive.AssemblyMs:F1} ms, to decode {receive.ProcessingMs:F0} ms, " +
                                 $"frames {receive.ReceivedPerSecond:F0}/{receive.DecodedPerSecond:F0} fps, dropped {receive.Dropped}, " +
@@ -122,7 +121,8 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
 
         if (stream.Decoder is { } decoder)
             parts.Add(string.Create(CultureInfo.InvariantCulture, $"decoder {decoder.Element}: in/out {decoder.InputPerSecond:F0}/{decoder.OutputPerSecond:F0} fps, " +
-                                $"decode {Latency(decoder.DecodeMs)}, queue {decoder.Queued} (max {decoder.MaxQueued}), " +
+                                $"delay {Latency(decoder.DecodeMs)}, queue {decoder.Queued} (min {decoder.MinQueued}, max {decoder.MaxQueued}), " +
+                                $"waited {Latency(decoder.QueueMs)}, " +
                                 $"dropped {decoder.Dropped}"));
 
         if (stream.Audio is { } audio)
@@ -201,23 +201,17 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
                     $"{encoder.Element} puts out {encoder.OutputPerSecond:F0} of {encoder.InputPerSecond:F0} fps"));
         }
 
-        if (stream.Decoder is { } decoder)
-        {
-            if (decoder.InputPerSecond >= MinFrames && decoder.DecodeMs.Count >= MinFrames &&
-                decoder.DecodeMs.P95Ms > 1000 / decoder.InputPerSecond)
-                yield return ("decoder-slow", string.Create(CultureInfo.InvariantCulture,
-                    $"{decoder.Element} takes {decoder.DecodeMs.P95Ms:F1} ms (p95) a frame at {decoder.InputPerSecond:F0} fps"));
-
-            if (decoder.MaxQueued >= DecoderQueue || decoder.Dropped > 0)
-                yield return ("decoder-behind", string.Create(CultureInfo.InvariantCulture,
-                    $"{decoder.Element} fell behind: up to {decoder.MaxQueued} frames waited, {decoder.Dropped} dropped"));
-        }
+        if (stream.Decoder is { IsBehind: true } decoder)
+            yield return ("decoder-behind", string.Create(CultureInfo.InvariantCulture,
+                $"{decoder.Element} does not keep up: it put out {decoder.OutputPerSecond:F0} of {decoder.InputPerSecond:F0} fps, " +
+                $"{decoder.MinQueued} to {decoder.MaxQueued} frames waited, {decoder.Dropped} dropped"));
 
         if (stream.Receive is { } receive)
         {
             if (receive.Freezes > 0)
                 yield return ("freeze", string.Create(CultureInfo.InvariantCulture,
-                    $"the picture froze {receive.Freezes} times for {receive.FreezeMs:F0} ms, loss {receive.LossPercent:F1}%, " +
+                    $"the picture froze {receive.Freezes} times for {receive.FreezeMs:F0} ms, loss {receive.LossPercent:F1}% " +
+                    $"(asked again for {receive.Nacks}), " +
                     $"buffer {receive.JitterBufferMs:F0} ms"));
 
             if (receive.Packets >= MinFrames && receive.LossPercent >= LossPercent)
@@ -407,7 +401,10 @@ internal static class MediaPerfJson
                     Number(json, "outFps", decoder.OutputPerSecond);
                     Latency(json, "decodeMs", decoder.DecodeMs);
                     json.WriteNumber("queued", decoder.Queued);
+                    json.WriteNumber("minQueued", decoder.MinQueued);
                     json.WriteNumber("maxQueued", decoder.MaxQueued);
+                    Latency(json, "queueMs", decoder.QueueMs);
+                    json.WriteBoolean("behind", decoder.IsBehind);
                     json.WriteNumber("dropped", decoder.Dropped);
                     json.WriteEndObject();
                 }

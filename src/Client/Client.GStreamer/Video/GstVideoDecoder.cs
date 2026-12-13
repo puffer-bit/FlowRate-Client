@@ -51,6 +51,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
     private long _perfTaken = System.Diagnostics.Stopwatch.GetTimestamp();
     private long _perfPushed;
     private long _perfDropped;
+    private double _perfMissedShare;
 
     // Each rebuild has a gate of its own whose count starts at 0 again
     private EncodedFrameGate? _perfGate;
@@ -85,21 +86,30 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
     public void Push(EncodedVideoFrame frame)
     {
         long dropped;
+        bool isStarting;
 
         lock (_lock)
         {
             if (_running is not { } running)
                 return;
 
-            _perfPushed++;
+            running.Timer?.NotePushed(frame.Timestamp);
+            var isKeyFrameNeeded = running.Gate.Push(frame);
+            isStarting = running.Gate.IsStarting;
 
-            if (!running.Gate.Push(frame))
+            // A new decoder was never given the frames before its keyframe
+            if (!isStarting)
+                _perfPushed++;
+
+            if (!isKeyFrameNeeded)
                 return;
 
             dropped = running.Gate.Dropped;
         }
 
-        LogFramesDropped(_logger, _name, dropped);
+        if (!isStarting)
+            LogFramesDropped(_logger, _name, dropped);
+
         KeyFrameNeeded?.Invoke();
     }
 
@@ -111,6 +121,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
         long dropped;
         int queued;
         int maxQueued;
+        int minQueued;
 
         lock (_lock)
         {
@@ -126,6 +137,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
             dropped = _perfDropped - before;
             queued = current.Gate.Queued;
             maxQueued = current.Gate.TakeMaxQueued();
+            minQueued = current.Gate.TakeMinQueued();
         }
 
         var seconds = System.Diagnostics.Stopwatch.GetElapsedTime(Interlocked.Exchange(ref _perfTaken, now), now).TotalSeconds;
@@ -135,8 +147,21 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
 
         var (_, output, durations) = running.Timer?.Take() ?? default;
 
-        return new DecoderPerf(running.Output.Decoder, !VideoElementNames.IsSoftware(running.Output.Decoder),
-            pushed / seconds, output / seconds, durations, queued, maxQueued, Math.Max(0, dropped));
+        var perf = new DecoderPerf(running.Output.Decoder, !VideoElementNames.IsSoftware(running.Output.Decoder),
+            pushed / seconds, output / seconds, durations, queued, maxQueued, Math.Max(0, dropped))
+        {
+            MinQueued = minQueued,
+            QueueMs = running.Timer?.TakeWaits() ?? default,
+            PreviousMissedShare = _perfMissedShare
+        };
+
+        // Without the timer nothing that comes out is counted
+        if (running.Timer == null)
+            return perf with { OutputPerSecond = perf.InputPerSecond };
+
+        _perfMissedShare = perf.MissedShare;
+
+        return perf;
     }
 
     /// <param name="allowGpuSurfaces">False to deliver the frames in memory whatever the screen supports.</param>

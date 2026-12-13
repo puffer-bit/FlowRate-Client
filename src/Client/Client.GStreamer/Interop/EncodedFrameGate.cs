@@ -22,14 +22,26 @@ public sealed class EncodedFrameGate(Element appsrc, ulong maxFrames, ulong maxB
     private bool _isWaitingForKeyFrame;
     private long _lastRequest = -1;
 
-    /// <summary>The frames dropped so far.</summary>
+    /// <summary>The frames dropped so far, without the ones before the first keyframe of a new decoder.</summary>
     public long Dropped { get; private set; }
 
     /// <summary>The frames that waited in the appsrc at the last push.</summary>
     public int Queued { get; private set; }
 
-    /// <summary>The most that waited since <see cref="TakeMaxQueued"/>.</summary>
+    /// <summary>The frames are dropped for a new decoder that needs a keyframe, not because the appsrc is full.</summary>
+    public bool IsStarting { get; private set; }
+
+    // The most and the fewest that waited since they were taken
     private int _maxQueued;
+    private int _minQueued = int.MaxValue;
+
+    /// <summary>The fewest frames that waited at a push since the previous call; 0 without a push.</summary>
+    public int TakeMinQueued()
+    {
+        var min = _minQueued;
+        _minQueued = int.MaxValue;
+        return min == int.MaxValue ? 0 : min;
+    }
 
     public int TakeMaxQueued()
     {
@@ -45,6 +57,7 @@ public sealed class EncodedFrameGate(Element appsrc, ulong maxFrames, ulong maxB
     public void WaitForKeyFrame()
     {
         _isWaitingForKeyFrame = true;
+        IsStarting = true;
         _lastRequest = Stopwatch.GetTimestamp();
     }
 
@@ -57,11 +70,14 @@ public sealed class EncodedFrameGate(Element appsrc, ulong maxFrames, ulong maxB
         if (_isWaitingForKeyFrame && !frame.IsKeyFrame)
             return Drop();
 
+        IsStarting = false;
+
         // Without room the keyframe would only push out the frames before it, and the appsrc would
         // still be full for the ones after it
         var level = GstNative.GetUInt64(appsrc.Handle, LevelProperty);
         Queued = (int)Math.Min(level, int.MaxValue);
         _maxQueued = Math.Max(_maxQueued, Queued);
+        _minQueued = Math.Min(_minQueued, Queued);
 
         // Check every enabled limit here, rather than letting appsrc silently discard a reference
         // frame. Permit a single oversized keyframe when empty so recovery remains possible.
@@ -86,7 +102,8 @@ public sealed class EncodedFrameGate(Element appsrc, ulong maxFrames, ulong maxB
 
     private bool Drop()
     {
-        Dropped++;
+        if (!IsStarting)
+            Dropped++;
 
         if (_lastRequest >= 0 && Stopwatch.GetElapsedTime(_lastRequest) < RequestInterval)
             return false;

@@ -81,7 +81,10 @@ public sealed record EncoderStages(LatencyStats SourceMs, LatencyStats ConvertMs
 /// <param name="Element">The element that decodes, such as <c>vah264dec</c>.</param>
 /// <param name="InputPerSecond">Encoded pictures pushed into it.</param>
 /// <param name="OutputPerSecond">Pictures it put out.</param>
-/// <param name="DecodeMs">From a picture entering the decoder to it coming out decoded.</param>
+/// <param name="DecodeMs">
+/// From a picture entering the decoder to it coming out decoded. This is a delay, not the time the decoder
+/// is busy with one picture, so it does not tell whether the decoder keeps up; <see cref="IsBehind"/> does.
+/// </param>
 /// <param name="Queued">The encoded pictures waiting for it at the last push.</param>
 /// <param name="MaxQueued">The most that waited in the window.</param>
 /// <param name="Dropped">Pictures dropped in the window because it fell behind, up to a keyframe.</param>
@@ -93,7 +96,42 @@ public sealed record DecoderPerf(
     LatencyStats DecodeMs,
     int Queued,
     int MaxQueued,
-    long Dropped);
+    long Dropped)
+{
+    // Pictures that wait all the time, not only while a bunch the network held back is worked off
+    private const int LastingQueue = 3;
+
+    private const double MissedLimit = 0.2;
+    private const double MinInputPerSecond = 10;
+    private const double MinMissedPerSecond = 3;
+
+    /// <summary>The fewest pictures that waited in the window: 0 when the queue ran empty at some point.</summary>
+    public int MinQueued { get; init; }
+
+    /// <summary>How long the pictures waited for the decoder before they entered it.</summary>
+    public LatencyStats QueueMs { get; init; }
+
+    /// <summary><see cref="MissedShare"/> of the window before this one.</summary>
+    public double PreviousMissedShare { get; init; }
+
+    /// <summary>The share of the pictures pushed into the decoder that did not come out in the window, from 0 to 1.</summary>
+    public double MissedShare
+    {
+        get
+        {
+            var missed = InputPerSecond - OutputPerSecond;
+
+            return InputPerSecond >= MinInputPerSecond && missed >= MinMissedPerSecond ? missed / InputPerSecond : 0;
+        }
+    }
+
+    /// <summary>
+    /// The decoder does not keep up: it had pictures dropped, its queue never ran empty, or it put out too
+    /// few of them two windows in a row. One window alone may end in the middle of a bunch.
+    /// </summary>
+    public bool IsBehind => Dropped > 0 || MinQueued >= LastingQueue ||
+                            Math.Min(MissedShare, PreviousMissedShare) > MissedLimit;
+}
 
 /// <summary>
 /// How a picture we receive fared in the transport over a window, from its packets to it being handed

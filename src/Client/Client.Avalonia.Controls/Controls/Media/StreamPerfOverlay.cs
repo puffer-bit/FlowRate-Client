@@ -44,8 +44,6 @@ public sealed class StreamPerfOverlay : Control
     private const double PacerBad = 100;
     private const double ConcealedWarning = 1;
     private const double ConcealedBad = 5;
-    private const int QueueWarning = 5;
-    private const int QueueBad = 10;
 
     // The share of the captured pictures the encoder was not ready for
     private const double MissedWarning = 0.1;
@@ -310,7 +308,7 @@ public sealed class StreamPerfOverlay : Control
     private void AddHistory(Reading reading, FrameStats? frames)
     {
         var now = DateTimeOffset.UtcNow;
-        _history.Enqueue(new GraphPoint(now, Delay(reading.Stream), CodecMs(reading.Stream), Loss(reading),
+        _history.Enqueue(new GraphPoint(now, Delay(reading.Stream, frames), CodecMs(reading.Stream), Loss(reading),
             Bitrate(reading.Stream), frames?.ShownPerSecond));
 
         while (_history.Count > 0 && now - _history.Peek().Time > GraphSpan)
@@ -382,7 +380,7 @@ public sealed class StreamPerfOverlay : Control
         else if (stream?.Encoder is { } encoder)
             parts.Add(Invariant($"{encoder.OutputPerSecond:F0} fps"));
 
-        if (Delay(stream) is { } delay)
+        if (Delay(stream, frames) is { } delay)
             parts.Add(Invariant($"≈{delay:F0} ms"));
 
         if (LossOf(stream) is { } loss)
@@ -398,19 +396,26 @@ public sealed class StreamPerfOverlay : Control
     }
 
     /// <summary>
-    /// What a picture spends on this device: from its first packet to it being decoded for a watched
-    /// screen, from its capture to it leaving for our own.
+    /// What a picture spends on this device: from its first packet to it being shown for a watched screen,
+    /// from the encoder taking it to it leaving for our own, with the stages before the encoder where they
+    /// are measured. The way over the network is not in it.
     /// </summary>
-    private static double? Delay(StreamPerf? stream)
+    private static double? Delay(StreamPerf? stream, FrameStats? frames)
     {
         if (stream?.Receive is { } receive)
             return (receive.WaitMs is { IsEmpty: false } wait ? wait.AverageMs : receive.ProcessingMs) +
-                   (stream.Decoder is { DecodeMs.IsEmpty: false } decoder ? decoder.DecodeMs.P50Ms : receive.DecodeMs ?? 0);
+                   (stream.Decoder is { DecodeMs.IsEmpty: false } decoder
+                       ? decoder.QueueMs.P50Ms + decoder.DecodeMs.P50Ms
+                       : receive.DecodeMs ?? 0) +
+                   (frames?.WaitMs ?? 0);
 
         if (stream?.Encoder is { EncodeMs.IsEmpty: false } encoder)
-            return encoder.EncodeMs.P50Ms + (stream.Send?.QueueMs?.AverageMs ?? 0) + (stream.Send?.PacerMs ?? 0);
+            return (encoder.Stages is { } stages ? stages.SourceMs.P50Ms + stages.ConvertMs.P50Ms : 0) +
+                   encoder.EncodeMs.P50Ms + (stream.Send?.QueueMs?.AverageMs ?? 0) + (stream.Send?.PacerMs ?? 0);
 
-        return stream?.Decoder is { DecodeMs.IsEmpty: false } only ? only.DecodeMs.P50Ms : null;
+        return stream?.Decoder is { DecodeMs.IsEmpty: false } only
+            ? only.QueueMs.P50Ms + only.DecodeMs.P50Ms + (frames?.WaitMs ?? 0)
+            : null;
     }
 
     private static double? CodecMs(StreamPerf? stream) =>
@@ -436,8 +441,8 @@ public sealed class StreamPerfOverlay : Control
         if (stream?.Receive is { Freezes: > 0 })
             level = Level.Bad;
 
-        if (stream?.Decoder is { } decoder)
-            level = Worse(level, LevelOf(decoder.MaxQueued, QueueWarning, QueueBad));
+        if (stream?.Decoder is { IsBehind: true })
+            level = Level.Bad;
 
         if (stream?.Encoder is { } encoder)
             level = Worse(level, LevelOf(encoder.MissedShare, MissedWarning, MissedBad));
@@ -454,7 +459,7 @@ public sealed class StreamPerfOverlay : Control
         Pair("rtt", Ms(network.RoundTripMs), LevelOf(network.RoundTripMs, RoundTripWarning, RoundTripBad));
 
         if (LossOf(stream) is { } loss)
-            Pair("loss", Invariant($"{loss:F1}%"), LevelOf(loss, LossWarning, LossBad));
+            Pair("loss", Invariant($"{loss:F1}%") + AskedAgain(stream?.Receive), LevelOf(loss, LossWarning, LossBad));
 
         if (network.AvailableOutgoingKbps is { } estimate)
             Pair("estimate", FormatKbps(estimate));
@@ -477,13 +482,17 @@ public sealed class StreamPerfOverlay : Control
             }.OfType<string>()), network.IsOverTcp == true ? Level.Warning : Level.Normal);
     }
 
+    // A packet that is sent again in time is not lost, so the loss alone hides them
+    private static string AskedAgain(VideoReceivePerf? receive) =>
+        receive is { Nacks: > 0 } ? Invariant($" · NACK {receive.Nacks}") : "";
+
     private void AddReceive(VideoReceivePerf receive)
     {
         Header("hybrid.screen.perf.transport");
         Pair("bitrate", receive.Width > 0
             ? $"{FormatKbps(receive.BitrateKbps)} · {receive.Width}×{receive.Height}"
             : FormatKbps(receive.BitrateKbps));
-        Pair("loss", Invariant($"{receive.LossPercent:F1}% · {receive.Packets} pkt"),
+        Pair("loss", Invariant($"{receive.LossPercent:F1}% · {receive.Packets} pkt") + AskedAgain(receive),
             LevelOf(receive.LossPercent, LossWarning, LossBad));
         Pair("jitter", Ms(receive.JitterMs));
         Pair("jitterBuffer", receive.JitterBufferTargetMs is { } target
@@ -564,12 +573,11 @@ public sealed class StreamPerfOverlay : Control
         Header("hybrid.screen.perf.decoder");
         _lines.Add(Line.Text($"{decoder.Element} · {(decoder.IsHardware ? "GPU" : "CPU")}", Level.Secondary));
         Pair("inOut", Invariant($"{decoder.InputPerSecond:F0} → {decoder.OutputPerSecond:F0} fps"),
-            decoder.InputPerSecond > 0 && decoder.OutputPerSecond < decoder.InputPerSecond * 0.8 ? Level.Bad : Level.Normal);
-        Pair("decode", Latency(decoder.DecodeMs), decoder.InputPerSecond > 0 && !decoder.DecodeMs.IsEmpty
-            ? LevelOf(decoder.DecodeMs.P95Ms, 700 / decoder.InputPerSecond, 1000 / decoder.InputPerSecond)
-            : Level.Normal);
-        Pair("queue", Invariant($"{decoder.Queued} · max {decoder.MaxQueued}"),
-            LevelOf(decoder.MaxQueued, QueueWarning, QueueBad));
+            decoder.IsBehind ? Level.Bad : Level.Normal);
+        // A delay says nothing of keeping up, so it has no colour
+        Pair("decode", Latency(decoder.DecodeMs));
+        Pair("queue", Invariant($"{decoder.Queued} · max {decoder.MaxQueued}") +
+                      (decoder.QueueMs.IsEmpty ? "" : Invariant($" · {decoder.QueueMs.P50Ms:F1} ms")));
         Pair("dropped", decoder.Dropped.ToString(CultureInfo.InvariantCulture),
             decoder.Dropped > 0 ? Level.Bad : Level.Normal);
     }
@@ -581,8 +589,7 @@ public sealed class StreamPerfOverlay : Control
         Pair("decodedBy", implementation);
 
         if (receive.DecodeMs is { } decode)
-            Pair("decode", Invariant($"{decode:F1} ms"),
-                receive.DecodedPerSecond > 0 ? LevelOf(decode, 700 / receive.DecodedPerSecond, 1000 / receive.DecodedPerSecond) : Level.Normal);
+            Pair("decode", Invariant($"{decode:F1} ms"));
     }
 
     private static bool IsTooLate(FrameStats frames) => frames.LateMs > Math.Max(LateWarning, frames.RoomMs);
@@ -591,7 +598,7 @@ public sealed class StreamPerfOverlay : Control
     {
         Header("hybrid.screen.perf.render");
         Pair("shown", Invariant($"{frames.ShownPerSecond:F0} / {frames.ReceivedPerSecond:F0} fps"));
-        Pair("dropped", frames.Dropped.ToString(CultureInfo.InvariantCulture));
+        Pair("dropped", frames.RecentlyDropped.ToString(CultureInfo.InvariantCulture));
         // Against the room the presenter keeps for late frames
         Pair("late", frames.RoomMs > 0 ? Invariant($"{frames.LateMs:F0} / {frames.RoomMs:F0} ms") : Ms(frames.LateMs),
             IsTooLate(frames) ? Level.Warning : Level.Normal);
