@@ -240,6 +240,8 @@
   "settings.video.presentationBuffer.title": "遅れたフレームの余裕",
   "settings.video.presentationBuffer.description": "不安定な回線で映像を滑らかにしますが、その分だけ遅れます。自動では 33 ms を保ち、フレームが遅れると最大 100 ms まで増えます。配信の音声を再生している間は、音が映像より遅れないよう 100 ms にします。",
   "settings.video.section.encoding": "エンコード",
+  "settings.video.encoderBuffer.title": "エンコード前の余裕",
+  "settings.video.encoderBuffer.description": "エンコーダーが処理中の間、準備のできたフレームを破棄せずに待たせます。処理が間に合っている間は遅延がなく、間に合わないときも遅延は最大でこの時間です。自動は 33 ms です。次の配信から適用されます。",
   "settings.video.encoder.title": "H.264 エンコーダー",
   "settings.video.av1Encoder.title": "AV1 エンコーダー",
   "settings.video.av1Encoder.description": "AV1 での画面共有に使われます。次回の共有から適用されます。",

@@ -37,8 +37,26 @@ internal static class ScreenEncodingBranch
     // Where the capture comes in after the pacing, for the rate it delivers
     public const string SplitName = "split";
 
+    // The leg of the encoder is one for all the branches: {6} scales and converts, then the ready
+    // pictures wait in {1} for the encoder in {2}.
+    private const string EncoderLeg =
+        "split. ! queue name=" + EncoderQueueName + " max-size-buffers=1 leaky=downstream ! {6}{1}" +
+        "{2} ! " +
+        "{3} ";
+
+    // Evens out an encoder that takes longer than a frame now and then: with a single place every
+    // such moment lost a frame. The pictures wait converted, in surfaces of our own, so the capture
+    // gets its buffers back at once. It is empty while the encoder keeps up and drops the oldest when
+    // full. The number of frames bounds the surfaces where the timestamps do not tell the time
+    private const string ReadyQueue =
+        "queue leaky=downstream max-size-bytes=0 max-size-buffers={0} max-size-time={1} ! ";
+
+    // What FrameBuffer.Automatic comes to before the encoder: the queue empties by itself, so there is
+    // nothing to follow
+    private static readonly TimeSpan AutomaticEncoderBuffer = TimeSpan.FromMilliseconds(33);
+
     // videorate turns the uneven capture into a steady rate, which the rate control of the encoders
-    // relies on. Both legs drop instead of queueing: a late frame of a screen is worth nothing.
+    // relies on. Both legs drop what is late: only the encoder has a short queue, see ReadyQueue.
     //
     // Each leg scales for itself, after the tee: a limit placed before it is negotiated against
     // both legs, and the smaller preview would then shrink what is sent as well.
@@ -48,23 +66,19 @@ internal static class ScreenEncodingBranch
         "queue max-size-buffers=2 leaky=downstream ! " +
         "videorate drop-only=true max-rate={0} ! tee name=split " +
 
-        "split. ! queue name=" + EncoderQueueName + " max-size-buffers=1 leaky=downstream ! {6}" +
-        "{2} ! " +
-        "{3} " +
+        EncoderLeg +
 
         "split. ! valve name=" + PreviewValveName + " ! queue max-size-buffers=1 leaky=downstream ! " +
         "videoscale ! videoconvert ! " +
         VideoFramePump.FrameCaps + ",height=[2,{4}],pixel-aspect-ratio=1/1 ! {5}";
 
     // CaptureBridge already limits the variable-rate PipeWire stream. Do not pace it
-    // again or retain another GPU surface before the tee. Each consumer has its own
-    // single-frame queue; the encoder's output is never dropped.
+    // again or retain another GPU surface before the tee. Each consumer takes the capture
+    // through its own single-frame queue; the encoder's output is never dropped.
     private const string VaDmaBufDescription =
         "tee name=split " +
 
-        "split. ! queue name=" + EncoderQueueName + " max-size-buffers=1 leaky=downstream ! {6}" +
-        "{2} ! " +
-        "{3} " +
+        EncoderLeg +
 
         "split. ! valve name=" + PreviewValveName + " ! queue max-size-buffers=1 leaky=downstream ! " +
         "{7} ! {5}";
@@ -78,10 +92,7 @@ internal static class ScreenEncodingBranch
         "queue max-size-buffers=2 leaky=downstream ! video/x-raw(memory:D3D11Memory) ! " +
         "videorate drop-only=true max-rate={0} ! tee name=split " +
 
-        "split. ! queue max-size-buffers=1 leaky=downstream ! " +
-        "d3d11convert ! video/x-raw(memory:D3D11Memory),format=NV12,height=[2,{1}],pixel-aspect-ratio=1/1 ! " +
-        "{2} ! " +
-        "{3} " +
+        EncoderLeg +
 
         "split. ! valve name=" + PreviewValveName + " ! queue max-size-buffers=1 leaky=downstream ! " +
         "d3d11convert ! capsfilter name=" + PreviewSizeName + " ! " +
@@ -97,9 +108,10 @@ internal static class ScreenEncodingBranch
         "appsink name=" + EncodedSinkName + " max-buffers=8 drop=false enable-last-sample=false wait-on-eos=false sync=false async=false";
 
     // Scales and converts for the encoder: on the GPU where the encoder is a VA-API one, whose
-    // postprocessor does both, otherwise on the CPU
+    // postprocessor does both, or takes Direct3D 11 textures, otherwise on the CPU
     private const string CpuScale = "videoscale ! video/x-raw,height=[2,{0}],pixel-aspect-ratio=1/1 ! videoconvert ! ";
     private const string VaScale = "vapostproc name=" + VaScalerName + " ! video/x-raw(memory:VAMemory),height=[2,{0}],pixel-aspect-ratio=1/1 ! ";
+    private const string D3D11Scale = "d3d11convert ! video/x-raw(memory:D3D11Memory),format=NV12,height=[2,{0}],pixel-aspect-ratio=1/1 ! ";
 
     /// <param name="Bin">A bin with a single sink pad, which ends in its two sinks.</param>
     /// <param name="Preview">Sink of the preview leg, for a <see cref="VideoFramePump"/>.</param>
@@ -120,9 +132,18 @@ internal static class ScreenEncodingBranch
     private static long PixelsPerSecond(ScreenShareSettings settings) =>
         (long)settings.ExpectedHeight * settings.ExpectedHeight * 16 / 9 * settings.Framerate;
 
+    private static string DescribeReadyQueue(int framerate, int bufferMs)
+    {
+        var time = Client.Core.Settings.FrameBuffer.ToTime(bufferMs) ?? AutomaticEncoderBuffer;
+        var frames = Math.Max(1, (int)Math.Ceiling(time.TotalSeconds * framerate));
+
+        return string.Format(CultureInfo.InvariantCulture, ReadyQueue, frames, (long)time.TotalNanoseconds);
+    }
+
     private static string Describe(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder,
-        string scale, string description = Description) =>
-        string.Format(CultureInfo.InvariantCulture, description, settings.Framerate, settings.ScaleHeight,
+        int bufferMs, string scale, string description = Description) =>
+        string.Format(CultureInfo.InvariantCulture, description, settings.Framerate,
+            DescribeReadyQueue(settings.Framerate, bufferMs),
             encoder.ToLaunchString(EncoderName),
             VideoCodecPipeline.For(codec, EncodesH264High(codec, settings, encoder)).Capture + " ! " + EncodedSink, PreviewMaxHeight,
             description == VaDmaBufDescription
@@ -237,7 +258,7 @@ internal static class ScreenEncodingBranch
         if (isD3D11Source && D3D11Encoders.Contains(encoder.Factory) &&
             ElementFactory.Find("d3d11convert") != null && ElementFactory.Find("d3d11download") != null)
         {
-            branch = ParseBranch(Describe(codec, settings, encoder, CpuScale, D3D11Description));
+            branch = ParseBranch(Describe(codec, settings, encoder, preferences.EncoderBufferMs, D3D11Scale, D3D11Description));
             scaler = "GPU (Direct3D 11)";
 
             if (branch != null)
@@ -250,7 +271,7 @@ internal static class ScreenEncodingBranch
 
         if (branch == null && isDmaBufSource && scale == VaScale)
         {
-            branch = ParseBranch(Describe(codec, settings, encoder, scale, VaDmaBufDescription));
+            branch = ParseBranch(Describe(codec, settings, encoder, preferences.EncoderBufferMs, scale, VaDmaBufDescription));
             scaler = "GPU (VA-API, DMA-BUF)";
             if (branch != null && VideoSurfaceSupport.Supports(VideoSurfaceKinds.DmaBuf) &&
                 VideoSourceFactory.Nv12DmaBufExportCaps() != null)
@@ -269,7 +290,7 @@ internal static class ScreenEncodingBranch
 
         if (branch == null)
         {
-            branch = ParseBranch(Describe(codec, settings, encoder, scale));
+            branch = ParseBranch(Describe(codec, settings, encoder, preferences.EncoderBufferMs, scale));
             scaler = scale == VaScale ? "GPU (VA-API)" : "CPU";
         }
 
@@ -277,7 +298,7 @@ internal static class ScreenEncodingBranch
         if (branch == null && scale != CpuScale)
         {
             scaler = "CPU";
-            branch = ParseBranch(Describe(codec, settings, encoder, CpuScale));
+            branch = ParseBranch(Describe(codec, settings, encoder, preferences.EncoderBufferMs, CpuScale));
         }
 
         if (branch?.GetByName(PreviewSinkName) is not { } preview)

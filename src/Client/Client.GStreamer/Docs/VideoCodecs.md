@@ -214,6 +214,13 @@ next one is tried (Media Foundation without a GPU refuses textures, for one).
 3. **VA-API**: the frames come in memory, `vapostproc` uploads, scales and converts them.
 4. **CPU**: `videoscale ! videoconvert` and then the encoder, whatever it is.
 
+All of them share the leg of the encoder (`EncoderLeg`): a queue of one frame, the scaling and
+conversion, then a queue of ready frames in front of the encoder. The second one holds
+`VideoSettings.EncoderBufferMs` (33, 66 or 100 ms; automatic is 33) and drops the oldest frame when
+full. It takes up the moments when a frame is encoded for longer than it lasts, and is empty
+otherwise, so it adds no delay to an encoder that keeps up. Screens and cameras have their own value,
+taken when the stream starts. The choices are the ones of the room for late frames (`FrameBuffer`).
+
 The log names the way (`scaled on the GPU (Direct3D 11)`, `GPU (VA-API)`, `CPU`) in the line the
 capture starts with.
 

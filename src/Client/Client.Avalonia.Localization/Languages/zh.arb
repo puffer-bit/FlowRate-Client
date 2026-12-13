@@ -240,6 +240,8 @@
   "settings.video.presentationBuffer.title": "延迟帧的缓冲",
   "settings.video.presentationBuffer.description": "在不稳定的网络上让画面更平滑，但画面也会相应延迟。自动模式保持 33 毫秒，帧迟到时最多增加到 100 毫秒；播放直播声音时保持 100 毫秒，使声音不落后于画面。",
   "settings.video.section.encoding": "编码",
+  "settings.video.encoderBuffer.title": "编码前的缓冲",
+  "settings.video.encoderBuffer.description": "编码器繁忙时，已就绪的帧会等待而不是被丢弃。编码器跟得上时没有延迟，跟不上时延迟最多为此时长。自动为 33 毫秒。从下一次直播开始生效。",
   "settings.video.encoder.title": "H.264 编码器",
   "settings.video.av1Encoder.title": "AV1 编码器",
   "settings.video.av1Encoder.description": "用于 AV1 屏幕共享；从下一次共享开始生效。",

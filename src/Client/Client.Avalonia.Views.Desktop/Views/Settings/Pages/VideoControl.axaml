@@ -105,7 +105,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="video.presentationBuffer"
                             IsExpanded="{Binding IsTimedPresentationEnabled}">
-                <ComboBox MinWidth="120" ItemsSource="{Binding PresentationBufferChoices}"
+                <ComboBox MinWidth="120" ItemsSource="{Binding FrameBufferChoices}"
                           SelectedIndex="{Binding PresentationBufferIndex}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
@@ -113,6 +113,10 @@
         <controls:SettingsHeader services:SettingText.Section="video.encoding"/>
         <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
             <ItemsControl ItemsSource="{Binding Encoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ui:SettingsRow services:SettingText.Key="video.encoderBuffer">
+                <ComboBox MinWidth="120" ItemsSource="{Binding FrameBufferChoices}"
+                          SelectedIndex="{Binding EncoderBufferIndex}"/>
+            </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="video.h264HighEncoding">
                 <CheckBox IsChecked="{Binding IsH264HighEncodingEnabled}"/>
             </ui:SettingsRow>

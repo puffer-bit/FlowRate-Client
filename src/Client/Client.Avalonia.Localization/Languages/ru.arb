@@ -375,6 +375,8 @@
   "settings.video.presentationBuffer.title": "Запас на опоздавшие кадры",
   "settings.video.presentationBuffer.description": "Сглаживает рывки на неровной сети, но картинка на столько же отстаёт. «Автоматически» держит 33 мс и само растёт до 100 мс, когда кадры опаздывают, а пока слышен звук показа, держит 100 мс, чтобы он не отставал от картинки.",
   "settings.video.section.encoding": "Кодирование",
+  "settings.video.encoderBuffer.title": "Запас перед кодированием",
+  "settings.video.encoderBuffer.description": "Готовые кадры ждут, пока кодировщик занят, а не теряются. Пока он успевает, задержки нет; при всплеске картинка отстаёт не больше чем на это время. «Автоматически» — 33 мс. Действует со следующей трансляции.",
   "settings.video.encoder.title": "Кодировщик H.264",
   "settings.video.av1Encoder.title": "Кодировщик AV1",
   "settings.video.av1Encoder.description": "Используется для трансляции экрана с AV1; действует со следующей трансляции.",

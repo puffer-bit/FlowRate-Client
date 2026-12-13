@@ -240,6 +240,8 @@
   "settings.video.presentationBuffer.title": "Margen para fotogramas tardíos",
   "settings.video.presentationBuffer.description": "Suaviza la imagen en una red irregular y la retrasa en la misma medida. El automático mantiene 33 ms y crece hasta 100 ms cuando los fotogramas llegan tarde; mientras se oye la transmisión es de 100 ms, para que el sonido no se retrase.",
   "settings.video.section.encoding": "Codificación",
+  "settings.video.encoderBuffer.title": "Margen antes de codificar",
+  "settings.video.encoderBuffer.description": "Los fotogramas listos esperan mientras el codificador está ocupado en lugar de perderse. No hay retraso mientras da abasto y, si no, es como máximo este tiempo. El automático es de 33 ms. Se aplica a la siguiente transmisión.",
   "settings.video.encoder.title": "Codificador H.264",
   "settings.video.av1Encoder.title": "Codificador AV1",
   "settings.video.av1Encoder.description": "Se usa al compartir tu pantalla con AV1; se aplica a la siguiente vez.",

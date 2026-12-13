@@ -504,6 +504,8 @@
   "settings.video.presentationBuffer.title": "Room for late frames",
   "settings.video.presentationBuffer.description": "Evens out the picture on an uneven network and delays it by as much. The automatic one keeps 33 ms and grows up to 100 ms while frames come late, and is 100 ms while the stream is heard, so that the sound does not lag.",
   "settings.video.section.encoding": "Encoding",
+  "settings.video.encoderBuffer.title": "Room before encoding",
+  "settings.video.encoderBuffer.description": "Ready frames wait while the encoder is busy instead of being dropped. There is no delay while it keeps up, and at most this much when it does not. Automatic is 33 ms. Applies from the next stream.",
   "settings.video.encoder.title": "H.264 encoder",
   "settings.video.av1Encoder.title": "AV1 encoder",
   "settings.video.av1Encoder.description": "Used when sharing your screen with AV1; applies to the next share.",

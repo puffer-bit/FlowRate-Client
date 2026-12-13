@@ -345,17 +345,19 @@ public class SettingsRepositoriesTests
             Vp8Decoder = "vp8dec", Vp9Decoder = "vp9dec",
             IsZeroCopyEnabled = false,
             IsTimedPresentationEnabled = false,
-            PresentationBufferMs = 66
+            PresentationBufferMs = 66,
+            EncoderBufferMs = 100
         };
         await repository.SaveAsync(changed);
 
         Assert.Equal(changed, await repository.GetAsync());
 
         // A buffer that cannot be chosen any more reads as the default one
-        await repository.SaveAsync(changed with { PresentationBufferMs = 9, Decoder = " ", Av1Encoder = " ", Av1Decoder = " " });
+        await repository.SaveAsync(changed with { PresentationBufferMs = 9, EncoderBufferMs = 9, Decoder = " ", Av1Encoder = " ", Av1Decoder = " " });
         var normalized = await repository.GetAsync();
 
         Assert.Equal(new VideoSettings().PresentationBufferMs, normalized.PresentationBufferMs);
+        Assert.Equal(new VideoSettings().EncoderBufferMs, normalized.EncoderBufferMs);
         Assert.Null(normalized.Decoder);
         Assert.Null(normalized.Av1Encoder);
         Assert.Null(normalized.Av1Decoder);

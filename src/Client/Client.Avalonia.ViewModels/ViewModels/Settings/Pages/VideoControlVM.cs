@@ -44,7 +44,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         ("acceleration", ["hardwareAcceleration"]),
         ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "h264HighDecoding", "zeroCopy"]),
         ("presentation", ["timedPresentation", "presentationBuffer"]),
-        ("encoding", ["encoder", "av1Encoder", "vp8Encoder", "vp9Encoder", "h264HighEncoding"]),
+        ("encoding", ["encoder", "av1Encoder", "vp8Encoder", "vp9Encoder", "encoderBuffer", "h264HighEncoding"]),
         ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]));
 
     /// <summary>How the pictures go over a lossy network; null where the application does not set it.</summary>
@@ -211,8 +211,15 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    // Index into PresentationBufferChoices
+    // Index into FrameBufferChoices
     public int PresentationBufferIndex
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    // Index into FrameBufferChoices
+    public int EncoderBufferIndex
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
@@ -225,8 +232,8 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
 
-    public IReadOnlyList<string> PresentationBufferChoices { get; } = VideoSettings.PresentationBufferChoices
-        .Select(milliseconds => milliseconds == VideoSettings.AutomaticBuffer
+    public IReadOnlyList<string> FrameBufferChoices { get; } = FrameBuffer.Choices
+        .Select(milliseconds => milliseconds == FrameBuffer.Automatic
             ? Strings.Get("settings.video.automatic")
             : Strings.Format("settings.transfer.milliseconds", ("value", milliseconds.ToString(CultureInfo.InvariantCulture))))
         .ToList();
@@ -277,7 +284,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
             .Select(selection => selection.WatchProperties(nameof(CodecSelectionVM.SelectedIndex)).Select(_ => 0));
         var presentation = this.WatchProperties(nameof(IsZeroCopyEnabled), nameof(IsTimedPresentationEnabled),
             nameof(IsH264HighEncodingEnabled), nameof(IsH264HighDecodingEnabled),
-            nameof(PresentationBufferIndex)).Select(_ => 0);
+            nameof(PresentationBufferIndex), nameof(EncoderBufferIndex)).Select(_ => 0);
         selections.Append(presentation).Merge()
             .Where(_ => !_isUpdating && IsMediaEnabled)
             .Select(_ => Observable.FromAsync(() => SaveSettingsAsync(ToSettings)))
@@ -368,8 +375,8 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         IsH264HighEncodingEnabled = IsH264HighEncodingEnabled,
         IsH264HighDecodingEnabled = IsH264HighDecodingEnabled,
         IsTimedPresentationEnabled = IsTimedPresentationEnabled,
-        PresentationBufferMs = VideoSettings.PresentationBufferChoices[
-            Math.Clamp(PresentationBufferIndex, 0, VideoSettings.PresentationBufferChoices.Count - 1)]
+        PresentationBufferMs = FrameBuffer.FromIndex(PresentationBufferIndex),
+        EncoderBufferMs = FrameBuffer.FromIndex(EncoderBufferIndex)
     };
 
     private void Apply(VideoSettings settings)
@@ -388,8 +395,8 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         IsH264HighEncodingEnabled = settings.IsH264HighEncodingEnabled;
         IsH264HighDecodingEnabled = settings.IsH264HighDecodingEnabled;
         IsTimedPresentationEnabled = settings.IsTimedPresentationEnabled;
-        PresentationBufferIndex = Math.Max(0,
-            VideoSettings.PresentationBufferChoices.ToList().IndexOf(settings.PresentationBufferMs));
+        PresentationBufferIndex = FrameBuffer.IndexOf(settings.PresentationBufferMs);
+        EncoderBufferIndex = FrameBuffer.IndexOf(settings.EncoderBufferMs);
     }
 
     private string? Encoder(VideoCodec codec) => Encoders.Single(selection => selection.Codec == codec).PreferredFactory;
