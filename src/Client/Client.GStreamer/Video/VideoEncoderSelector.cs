@@ -280,10 +280,18 @@ public static class VideoEncoderSelector
              ("max-keyframe-interval", "2147483647")]);
 
     // openh264 takes bit/s and has a mode tuned for screen content. Its scene change detection makes
-    // a keyframe of a switch of windows, as big as the frame it replaces, but one more burst
+    // a keyframe of a switch of windows, as big as the frame it replaces, but one more burst.
+    //
+    // It encodes a slice in one thread, and a frame is one slice by default: a game in 1080p60 then took
+    // longer than the frame interval on a Ryzen 7 5700X in the slowest 5% of frames (20-23 ms), with four
+    // slices 10 ms for about the same CPU time. The slices cost 0.4-0.8 dB at a low bitrate
     private static readonly Candidate OpenH264 = new("openh264enc", false, kbps =>
         [("bitrate", Format(kbps * 1000)), ("usage-type", "screen"), ("rate-control", "bitrate"), ("complexity", "low")],
-        [("gop-size", "2147483647"), ("scene-change-detection", "false")]);
+        [("gop-size", "2147483647"), ("scene-change-detection", "false"), ("slice-mode", "n-slices"),
+         ("num-slices", Format(OpenH264Threads)), ("multi-thread", Format(OpenH264Threads))]);
+
+    // A weaker CPU is left with room for the game
+    private static int OpenH264Threads => Environment.ProcessorCount >= 8 ? 4 : 2;
 
     // AV1 has no software encoder. svtav1enc of the bundled runtime (GStreamer 1.28.7, SVT-AV1 3.1.2)
     // encodes one frame in the low-delay structure, which CBR needs, and then blocks for good in
