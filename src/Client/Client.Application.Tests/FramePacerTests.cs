@@ -230,6 +230,36 @@ public class FramePacerTests
         Assert.Equal(66, pacer.Stats.RoomMs, 1.0);
     }
 
+    [Fact]
+    public void PictureWithSoundWaitsForItAndCatchesUpSlowlyOnceItIsSilenced()
+    {
+        using var pacer = CreatePacer();
+
+        pacer.HasSound = true;
+        Play(pacer, seconds: 40, lateEvery: int.MaxValue);
+        Assert.Equal(100, pacer.Stats.RoomMs, 1.0);
+
+        var dropped = pacer.Stats.Dropped;
+        pacer.HasSound = false;
+        Play(pacer, seconds: 5, lateEvery: int.MaxValue);
+        Assert.InRange(pacer.Stats.RoomMs, 60, 90);
+        Play(pacer, seconds: 15, lateEvery: int.MaxValue);
+
+        Assert.Equal(33, pacer.Stats.RoomMs, 1.0);
+        Assert.Equal(dropped, pacer.Stats.Dropped);
+    }
+
+    [Fact]
+    public void FixedRoomStaysWithSound()
+    {
+        using var pacer = CreatePacer(roomMs: 66);
+
+        pacer.HasSound = true;
+        Play(pacer, seconds: 5, lateEvery: int.MaxValue);
+
+        Assert.Equal(66, pacer.Stats.RoomMs, 1.0);
+    }
+
     private long _frame;
 
     // 60 frames per second on a screen of 120 Hz. Every so many frames the network holds the picture for

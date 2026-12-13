@@ -188,6 +188,8 @@ public partial class StreamPictureView : UserControl
     // Raised on a thread of the track, and the pixels are only valid during the call
     private void OnFrame(RawVideoFrame frame)
     {
+        // Told with every frame: the sound may be muted or come back at any time
+        Picture.SetHasSound(_stream?.IsSoundHeard == true);
         Picture.PushFrame(frame);
 
         if (frame.Width <= 0 || frame.Height <= 0)

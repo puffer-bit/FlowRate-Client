@@ -136,7 +136,9 @@ public partial class ActiveHybridSessionVM
             RequestPlacement = OnPlacementRequested,
             // Another picture is expanded over the surface right now
             IsHidden = ScreenStreams.Any(other => other.IsExpanded),
-            IsWatched = isWatched
+            IsWatched = isWatched,
+            IsWatchedWithSound = isWatched && source == MediaSourceType.Screen &&
+                                 _hybridSession.HasWatchedScreenAudio(userId)
         };
 
         UpdateStreamInfo(stream);

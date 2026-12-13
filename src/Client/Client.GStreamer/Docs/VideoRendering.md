@@ -251,6 +251,12 @@ too late twice within 10 s, the room grows at once to how late they were, up to 
 80 ms of round trip and 0.3% of loss on a 144 Hz screen, a fixed 33 ms against the automatic room:
 1080p60 went from 225 stutters a minute to 4, 120 fps from 795 to 10; without loss the room stays 33 ms.
 
+While the sound of a watched screen is heard, the automatic room is 100 ms from the start
+(`FramePacer.SoundRoom`): the sound is held by NetEq and by 80 ms of output latency, and on a quiet network,
+where the room was 33 ms, it lagged behind the picture by about 90 ms (2026-12-13, 8 ms measured before the
+output plus its configured latency). Muting the sound lets the room shrink again at 5 ms a second. A fixed room
+is kept as chosen.
+
 With pacing off in the settings, or for frames without timestamps, the newest frame is shown.
 
 The pacer does not fix a frame rate that does not divide the refresh rate (60 fps on 144 Hz shows

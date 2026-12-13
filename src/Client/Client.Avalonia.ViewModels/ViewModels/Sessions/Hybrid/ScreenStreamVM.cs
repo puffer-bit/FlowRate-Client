@@ -330,6 +330,12 @@ public sealed class ScreenStreamVM : ReactiveObject
         }
     }
 
+    /// <summary>The screen is watched with its sound.</summary>
+    public bool IsWatchedWithSound { get; set; }
+
+    /// <summary>The sound of the screen is heard: it has one, not silenced here. Any thread.</summary>
+    public bool IsSoundHeard => IsWatchedWithSound && !IsMuted && Volume > 0;
+
     public double MaxVolume => IsOverdriveEnabled ? PeerPlayback.OverdriveMaxVolume : PeerPlayback.NormalMaxVolume;
 
     private readonly IPeerPlaybackService _playbackService;

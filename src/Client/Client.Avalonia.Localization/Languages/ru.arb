@@ -373,7 +373,7 @@
   "settings.video.timedPresentation.title": "Выравнивание частоты кадров",
   "settings.video.timedPresentation.description": "Кадры показываются по своим меткам времени, вместе с обновлением монитора, а не в момент прихода. Картинка становится плавнее.",
   "settings.video.presentationBuffer.title": "Запас на опоздавшие кадры",
-  "settings.video.presentationBuffer.description": "Сглаживает рывки на неровной сети, но картинка на столько же отстаёт. «Автоматически» держит 33 мс и само растёт до 100 мс, когда кадры опаздывают.",
+  "settings.video.presentationBuffer.description": "Сглаживает рывки на неровной сети, но картинка на столько же отстаёт. «Автоматически» держит 33 мс и само растёт до 100 мс, когда кадры опаздывают, а пока слышен звук показа, держит 100 мс, чтобы он не отставал от картинки.",
   "settings.video.section.encoding": "Кодирование",
   "settings.video.encoder.title": "Кодировщик H.264",
   "settings.video.av1Encoder.title": "Кодировщик AV1",

@@ -49,6 +49,12 @@ public sealed class FramePacer<T> : IDisposable where T : class
     /// <summary>The room that follows the network is never larger.</summary>
     public static readonly TimeSpan MaxRoom = TimeSpan.FromMilliseconds(100);
 
+    /// <summary>
+    /// The least room that follows the network while the sound of the stream is heard. The sound comes out about
+    /// 120 ms later than a picture shown without any room: NetEq holds 20-40 ms and the output 80 ms.
+    /// </summary>
+    public static readonly TimeSpan SoundRoom = MaxRoom;
+
     // Added to how late the latest frame was
     private static readonly long RoomMarginTicks = MillisecondsToTicks(8);
 
@@ -111,6 +117,12 @@ public sealed class FramePacer<T> : IDisposable where T : class
 
     /// <summary>How late a frame may be and still be shown in time; null to follow the network.</summary>
     public TimeSpan? Room { get; set; }
+
+    /// <summary>
+    /// The sound of the stream is heard: the room that follows the network is at least <see cref="SoundRoom"/>, so
+    /// that the sound does not lag behind the picture. A fixed <see cref="Room"/> stays as it is.
+    /// </summary>
+    public bool HasSound { get; set; }
 
     /// <summary>The time source in <see cref="Stopwatch"/> ticks; tests replace it to avoid wall-clock timing.</summary>
     public Func<long> Clock { get; init; } = Stopwatch.GetTimestamp;
@@ -335,7 +347,7 @@ public sealed class FramePacer<T> : IDisposable where T : class
     // pace is not seen
     private void FollowNetwork(long lateness, long now)
     {
-        var min = MillisecondsToTicks(MinRoom.TotalMilliseconds);
+        var min = MillisecondsToTicks((HasSound ? SoundRoom : MinRoom).TotalMilliseconds);
         var needed = Math.Min(lateness + RoomMarginTicks, MillisecondsToTicks(MaxRoom.TotalMilliseconds));
 
         if (needed > min && now - _lateEpisodeAt > LateEpisodeTicks)
@@ -346,6 +358,8 @@ public sealed class FramePacer<T> : IDisposable where T : class
 
         if (needed > _autoRoom && _isLateAgain)
             _autoRoom = needed;
+
+        _autoRoom = Math.Max(min, _autoRoom);
 
         if (needed > min && needed > _autoRoom - RoomSpareTicks)
             _roomNeededAt = now;

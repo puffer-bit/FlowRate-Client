@@ -31,6 +31,11 @@ public class GlVideoPresenter : Control, IVideoPresenter
 
     public FrameStats Stats => _queue.Stats;
 
+    public bool HasSound
+    {
+        set => _queue.HasSound = value;
+    }
+
     public bool PushFrame(RawVideoFrame frame)
     {
         if (_isBroken || !_queue.Enqueue(frame))

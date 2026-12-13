@@ -91,6 +91,13 @@ internal sealed class VideoFrameQueue : IDisposable
 {
     private readonly FramePacer<PendingFrame> _pacer = new(frame => frame.Release());
 
+    /// <summary>The sound of the stream is heard, see <see cref="FramePacer{T}.HasSound"/>.</summary>
+    public bool HasSound
+    {
+        get => _pacer.HasSound;
+        set => _pacer.HasSound = value;
+    }
+
     /// <summary>Takes a frame on the thread of its stream.</summary>
     /// <returns>False when the frame could not be taken.</returns>
     public bool Enqueue(RawVideoFrame frame)

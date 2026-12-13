@@ -238,7 +238,7 @@
   "settings.video.timedPresentation.title": "Regularidad de los fotogramas",
   "settings.video.timedPresentation.description": "Los fotogramas se muestran cuando lo indican sus marcas de tiempo, al refrescar el monitor, y no al llegar. La imagen es más fluida.",
   "settings.video.presentationBuffer.title": "Margen para fotogramas tardíos",
-  "settings.video.presentationBuffer.description": "Suaviza la imagen en una red irregular y la retrasa en la misma medida. El automático mantiene 33 ms y crece hasta 100 ms cuando los fotogramas llegan tarde.",
+  "settings.video.presentationBuffer.description": "Suaviza la imagen en una red irregular y la retrasa en la misma medida. El automático mantiene 33 ms y crece hasta 100 ms cuando los fotogramas llegan tarde; mientras se oye la transmisión es de 100 ms, para que el sonido no se retrase.",
   "settings.video.section.encoding": "Codificación",
   "settings.video.encoder.title": "Codificador H.264",
   "settings.video.av1Encoder.title": "Codificador AV1",

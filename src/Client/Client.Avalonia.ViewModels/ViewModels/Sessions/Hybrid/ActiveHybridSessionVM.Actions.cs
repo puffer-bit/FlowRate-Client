@@ -533,6 +533,7 @@ public partial class ActiveHybridSessionVM
         if (!isWatched && _restartingScreens.Contains(userId) && _wantedScreens.Contains(userId))
             return;
 
+        stream.IsWatchedWithSound = isWatched && _hybridSession.HasWatchedScreenAudio(userId);
         stream.IsWatched = isWatched;
 
         if (isWatched)
