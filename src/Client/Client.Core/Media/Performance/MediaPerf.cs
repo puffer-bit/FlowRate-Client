@@ -178,7 +178,11 @@ public sealed record AudioReceivePerf(
     double ConcealedPercent,
     double AcceleratedPercent,
     double DeceleratedPercent,
-    long FecPackets);
+    long FecPackets)
+{
+    /// <summary>The packets the sender sent in the window: the received and the lost ones.</summary>
+    public long Packets { get; init; }
+}
 
 /// <summary>The connection to the SFU over a window.</summary>
 /// <param name="RoundTripMs">The round trip of the candidate pair in use.</param>

@@ -27,6 +27,10 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
 
     private const double LossPercent = 5;
     private const double ConcealedPercent = 5;
+
+    // A voice goes in 50 packets a second, and in a few while it is silent (DTX)
+    private const double SpeechPacketsPerSecond = 40;
+
     private const double PacerMs = 100;
     private const int DecoderQueue = 10;
 
@@ -37,6 +41,7 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
     private const double MissedShare = 0.1;
 
     private readonly Dictionary<(int UserId, MediaSourceType Source, string Kind), DateTimeOffset> _troubles = [];
+    private Dictionary<int, double> _voicePackets = [];
     private DateTimeOffset _summaryWritten = DateTimeOffset.MinValue;
 
     public void Add(MediaPerfReport report)
@@ -130,6 +135,15 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
                   $"buffer {audio.JitterBufferMs:F0}/{audio.JitterBufferTargetMs ?? 0:F0} ms, concealed {audio.ConcealedPercent:F1}%, " +
                   $"faster/slower {audio.AcceleratedPercent:F1}/{audio.DeceleratedPercent:F1}%, fec {audio.FecPackets}");
 
+    /// <summary>Whether a voice was made up in the middle of speech.</summary>
+    /// <remarks>
+    /// In silence one lost packet leaves a gap of 400 ms, until the next one, that nobody hears. Late packets
+    /// come in the next window, so the rate is the average of two.
+    /// </remarks>
+    public static bool IsVoiceConcealed(double concealedPercent, double packetsPerSecond, double packetsPerSecondBefore) =>
+        concealedPercent >= ConcealedPercent &&
+        (packetsPerSecond + packetsPerSecondBefore) / 2 >= SpeechPacketsPerSecond;
+
     private void CheckTroubles(MediaPerfReport report, DateTimeOffset now)
     {
         var found = new Dictionary<(int UserId, MediaSourceType Source, string Kind), string>();
@@ -140,13 +154,21 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
                 found[(stream.UserId, stream.SourceType, kind)] = text;
         }
 
+        var voicePackets = new Dictionary<int, double>();
+
         foreach (var (userId, voice) in report.Voices)
         {
-            if (voice.ConcealedPercent >= ConcealedPercent)
+            var packets = report.Window > TimeSpan.Zero ? voice.Packets / report.Window.TotalSeconds : 0;
+            var packetsBefore = _voicePackets.TryGetValue(userId, out var before) ? before : packets;
+            voicePackets[userId] = packets;
+
+            if (IsVoiceConcealed(voice.ConcealedPercent, packets, packetsBefore))
                 found[(userId, MediaSourceType.Microphone, "concealed")] =
                     string.Create(CultureInfo.InvariantCulture, $"the voice is {voice.ConcealedPercent:F1}% made up for lost or late packets, loss {voice.LossPercent:F1}%, " +
                               $"buffer {voice.JitterBufferMs:F0} ms");
         }
+
+        _voicePackets = voicePackets;
 
         foreach (var (key, text) in found)
         {

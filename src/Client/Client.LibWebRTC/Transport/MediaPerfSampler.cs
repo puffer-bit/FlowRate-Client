@@ -147,6 +147,13 @@ internal sealed class MediaPerfSampler
         // whole total of the stream would count as lost in one window.
         private double LossPercent(StatsEntry entry)
         {
+            var (received, lost) = Packets(entry);
+
+            return received + lost > 0 ? 100 * lost / (received + lost) : 0;
+        }
+
+        private (double Received, double Lost) Packets(StatsEntry entry)
+        {
             var nowReceived = entry.Number("packetsReceived") ?? 0;
             var nowLost = entry.Number("packetsLost") ?? 0;
             var last = previous.GetValueOrDefault(entry.Id);
@@ -157,7 +164,7 @@ internal sealed class MediaPerfSampler
             var received = restarted ? nowReceived : nowReceived - beforeReceived;
             var lost = Math.Max(0, restarted ? nowLost : nowLost - beforeLost);
 
-            return received + lost > 0 ? 100 * lost / (received + lost) : 0;
+            return (received, lost);
         }
 
         public VideoReceivePerf VideoReceive(StatsEntry entry, VideoReceiveTiming? timing)
@@ -195,6 +202,7 @@ internal sealed class MediaPerfSampler
         public AudioReceivePerf AudioReceive(StatsEntry entry)
         {
             var samples = Delta(entry, "totalSamplesReceived");
+            var (received, lost) = Packets(entry);
 
             double Share(string name) => samples > 0 ? 100 * Delta(entry, name) / samples : 0;
 
@@ -207,7 +215,10 @@ internal sealed class MediaPerfSampler
                 Share("concealedSamples"),
                 Share("removedSamplesForAcceleration"),
                 Share("insertedSamplesForDeceleration"),
-                (long)Delta(entry, "fecPacketsReceived"));
+                (long)Delta(entry, "fecPacketsReceived"))
+            {
+                Packets = (long)(received + lost)
+            };
         }
 
         public VideoSendPerf VideoSend(StatsEntry entry, StatsEntry? remote, VideoSendTiming? timing) => new(
