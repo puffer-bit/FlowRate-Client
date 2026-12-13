@@ -13,8 +13,10 @@ public partial class HybridSession
 {
     private IReadOnlyList<WebRTCVideoCodecs>? _decodedCodecs;
 
-    public bool CanChooseStreamSettings =>
-        _coordinatorSession.CoordinatorModel?.Features.Contains(ServerFeatures.StreamSettings) ?? false;
+    public bool CanChooseStreamSettings => HasServerFeature(ServerFeatures.StreamSettings);
+
+    private bool HasServerFeature(string feature) =>
+        _coordinatorSession.CoordinatorModel?.Features.Contains(feature) ?? false;
 
     // By the device alone: a decoder turned off in the settings is the choice of its user
     public IReadOnlyList<WebRTCVideoCodecs>? DecodedCodecs => _capabilities == null

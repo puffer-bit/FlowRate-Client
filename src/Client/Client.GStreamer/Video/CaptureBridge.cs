@@ -25,7 +25,7 @@ internal sealed class CaptureBridge : IDisposable
     private readonly System.Diagnostics.Stopwatch _rateClock = System.Diagnostics.Stopwatch.StartNew();
     private int _frames;
     private readonly double _frameInterval;
-    private double _nextFrame;
+    private FrameSchedule _schedule;
     private readonly int? _encoderFramerate;
     private Caps? _captureCaps;
     private Caps? _encoderCaps;
@@ -58,27 +58,13 @@ internal sealed class CaptureBridge : IDisposable
     {
         // VFR capture negotiates framerate=0/1. Enforce the configured ceiling here,
         // independent of videorate negotiation, without sleeping or retaining a sample.
-        // Carry the fractional remainder so 165 Hz -> 144 Hz does not become 82.5 Hz.
-        // A frame up to half an interval early still counts as due: when the display rate is close
-        // to the ceiling (60 Hz -> 60, 144 Hz -> 144), the arrival jitter of PipeWire would otherwise
-        // drop every frame that comes a little early, and the rate falls well below the ceiling.
-        // The schedule still advances by one interval per frame, so the average stays at the ceiling,
-        // and two forwarded frames are never closer than half an interval.
-        if (_frameInterval > 0)
-        {
-            var now = Stopwatch.GetTimestamp();
-            var tolerance = _frameInterval / 2;
-            if (now < _nextFrame - tolerance)
-                return;
-            _nextFrame = _nextFrame == 0
-                ? now + _frameInterval
-                : Math.Max(_nextFrame + _frameInterval, now + _frameInterval - tolerance);
-        }
+        if (!_schedule.IsDue(_frameInterval))
+            return;
 
         if (_encoderFramerate is { } framerate)
         {
             // PipeWire's VFR caps say 0/1. VA H.264 substitutes 30 fps for that,
-            // including in the driver's rate control, even when we forward 144 fps.
+            // including in the driver's rate control, even when we forward 120 fps.
             // Advertise the ceiling already enforced above on the encoder side only.
             // Keep the original timestamps, GPU buffer, caps features and segment.
             using var inputCaps = sample.GetCaps();

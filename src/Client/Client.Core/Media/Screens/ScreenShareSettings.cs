@@ -98,12 +98,6 @@ public sealed record ScreenShareSettings
     public bool IsHighFramerate => Framerate > HighFramerateThreshold;
 
     /// <summary>
-    /// 4K or larger, or a native picture of a source that may be one.
-    /// </summary>
-    public bool IsHighResolution => IsNative ? SourceHeight is not { } height || height >= HighHeightThreshold
-        : MaxHeight >= HighHeightThreshold;
-
-    /// <summary>
     /// The bitrate the user set, in kbit/s, or null to use <see cref="RecommendedBitrateKbps"/>. It is
     /// taken as it is, however far from the recommended one.
     /// </summary>

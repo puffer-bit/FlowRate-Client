@@ -29,9 +29,6 @@ public class ScreenShareSettingsTests
             known.RecommendedBitrateKbps);
         Assert.Equal(1440, unknown.ExpectedHeight);
         Assert.True(known.ScaleHeight >= 2160);
-        Assert.True(known.IsHighResolution);
-        Assert.True(unknown.IsHighResolution);
-        Assert.False((known with { SourceHeight = 1440 }).IsHighResolution);
     }
 
     [Theory]

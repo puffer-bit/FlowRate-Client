@@ -538,8 +538,7 @@ public partial class HybridSession : IHybridSession
     /// </summary>
     private ScreenShareSettings WithH264High(ScreenShareSettings settings, VideoSettings preferences) => settings with
     {
-        IsH264HighAllowed = preferences.IsH264HighEncodingEnabled &&
-                            (_coordinatorSession.CoordinatorModel?.Features.Contains(ServerFeatures.H264High) ?? false)
+        IsH264HighAllowed = preferences.IsH264HighEncodingEnabled && HasServerFeature(ServerFeatures.H264High)
     };
 
     /// <summary>

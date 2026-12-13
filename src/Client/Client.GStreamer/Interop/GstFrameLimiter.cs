@@ -11,8 +11,6 @@ namespace Client.GStreamer.Interop;
 /// </summary>
 /// <remarks>
 /// The probe runs for every picture on the streaming thread, so it makes no wrapper and takes no lock.
-/// It keeps the schedule of CaptureBridge: a frame up to half an
-/// interval early still counts as due, so a capture near the limit is not halved by its jitter.
 /// It lives as long as the pad and holds the limiter weakly.
 /// </remarks>
 public sealed unsafe class GstFrameLimiter
@@ -36,7 +34,8 @@ public sealed unsafe class GstFrameLimiter
     private long _interval;
 
     // Only touched by the streaming thread
-    private long _nextFrame;
+    private FrameSchedule _schedule;
+
     private long _dropped;
 
     private GstFrameLimiter()
@@ -68,25 +67,11 @@ public sealed unsafe class GstFrameLimiter
 
     private bool Pass()
     {
-        var interval = Volatile.Read(ref _interval);
-
-        if (interval == 0)
-        {
-            _nextFrame = 0;
+        if (_schedule.IsDue(Volatile.Read(ref _interval)))
             return true;
-        }
 
-        var now = Stopwatch.GetTimestamp();
-        var tolerance = interval / 2;
-
-        if (_nextFrame != 0 && now < _nextFrame - tolerance)
-        {
-            Interlocked.Increment(ref _dropped);
-            return false;
-        }
-
-        _nextFrame = _nextFrame == 0 ? now + interval : Math.Max(_nextFrame + interval, now + interval - tolerance);
-        return true;
+        Interlocked.Increment(ref _dropped);
+        return false;
     }
 
     [UnmanagedCallersOnly]

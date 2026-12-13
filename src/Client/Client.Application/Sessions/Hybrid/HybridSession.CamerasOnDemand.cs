@@ -28,8 +28,7 @@ public partial class HybridSession
     private static readonly TimeSpan CameraRequestRetryDelay = TimeSpan.FromSeconds(2);
 
     public bool IsCameraOnDemand =>
-        (_coordinatorSession.CoordinatorModel?.Features.Contains(ServerFeatures.CameraOnDemand) ?? false) &&
-        !_coordinatorSession.GetCurrentUser().IsBot;
+        HasServerFeature(ServerFeatures.CameraOnDemand) && !_coordinatorSession.GetCurrentUser().IsBot;
 
     public void WatchCameras()
     {

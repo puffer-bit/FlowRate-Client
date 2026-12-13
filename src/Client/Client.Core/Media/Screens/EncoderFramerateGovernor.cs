@@ -16,7 +16,8 @@ namespace Client.Core.Media;
 /// watches what comes out. It lowers the rate after two windows in a row of overshoot (one is often
 /// the encoder settling after a change of bitrate), and raises it after a quiet hold up to what the
 /// size of the recent frames allows, so the rate comes back fast once the estimate recovers, or by a
-/// step where that should still fit, and now and then as a probe. Keyframes are left out: they are asked for and say nothing about the floor.
+/// step where that should still fit, and now and then as a probe. Keyframes are left out: they are
+/// asked for and say nothing about the floor.
 /// </para>
 /// <para>Not thread-safe: fed from the thread of the encoded frames.</para>
 /// </remarks>

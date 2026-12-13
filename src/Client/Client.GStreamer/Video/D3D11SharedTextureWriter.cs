@@ -202,10 +202,7 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         _slots[empty] = created;
 
         // A texture starts out with the writer key
-        if (TryAcquire(created, D3D11SharedVideoFrame.WriterKey, gstDevice))
-            return created;
-
-        return null;
+        return TryAcquire(created, D3D11SharedVideoFrame.WriterKey, gstDevice) ? created : null;
     }
 
     // The mutex works on the context of the device: taken in the middle of a frame of the decoder, it
