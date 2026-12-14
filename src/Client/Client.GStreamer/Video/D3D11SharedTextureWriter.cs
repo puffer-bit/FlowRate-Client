@@ -66,7 +66,7 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         }
         catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
         {
-            LastFailure = exception.Message;
+            Failure = exception.Message;
             IsBroken = true;
             return null;
         }
@@ -298,11 +298,11 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
     private static IntPtr VTable(IntPtr instance, int slot) => ((IntPtr*)*(IntPtr*)instance)[slot];
 
     /// <summary>The step that broke the writer, for the log.</summary>
-    public static string? LastFailure { get; private set; }
+    public string? Failure { get; private set; }
 
     private D3D11SharedVideoFrame? Broken(string reason)
     {
-        LastFailure = reason;
+        Failure = reason;
         IsBroken = true;
         return null;
     }

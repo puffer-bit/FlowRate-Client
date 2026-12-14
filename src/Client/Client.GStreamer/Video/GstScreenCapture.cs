@@ -194,7 +194,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             _previewPump = new VideoFramePump(_branch.Preview, _branch.PreviewKind, $"preview_{_name}",
                 frame => PreviewFrameReady?.Invoke(frame with { Timestamp = -1 }),
                 exception => LogPreviewFrameFailed(_logger, exception, _name),
-                kind =>
+                (kind, _) =>
                 {
                     var reason = $"Cannot deliver {kind} capture preview.";
                     LogPreviewFrameFailed(_logger, new InvalidOperationException(reason), _name);

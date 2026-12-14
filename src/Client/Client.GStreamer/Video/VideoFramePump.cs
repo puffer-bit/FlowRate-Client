@@ -15,11 +15,12 @@ internal sealed class VideoFramePump : IDisposable
     public const string FrameCaps = "video/x-raw,format=BGRA";
 
     private readonly Action<RawVideoFrame> _onFrame;
-    private readonly Action<VideoOutputKind> _onSurfaceFailed;
+    private readonly Action<VideoOutputKind, string?> _onSurfaceFailed;
     private readonly VideoOutputKind _kind;
     private readonly AppSinkReader _reader;
 
-    // What the caps of the stream say, read again only when they change
+    // What the caps of the stream say, read again only when they change. The caps are referenced: the
+    // address of freed ones may be given to the next, of another size
     private IntPtr _capsHandle;
     private VideoCapsInfo _capsInfo;
 
@@ -34,10 +35,11 @@ internal sealed class VideoFramePump : IDisposable
     /// pixels or retains the GPU frame it keeps.
     /// </param>
     /// <param name="onSurfaceFailed">
-    /// Called when frames of a GPU kind cannot be delivered, after which none of that kind come.
+    /// Called on that thread for each frame of a GPU kind that cannot be delivered, with the reason when
+    /// it is known.
     /// </param>
     public VideoFramePump(Element sink, VideoOutputKind kind, string name, Action<RawVideoFrame> onFrame,
-        Action<Exception> onError, Action<VideoOutputKind>? onSurfaceFailed = null)
+        Action<Exception> onError, Action<VideoOutputKind, string?>? onSurfaceFailed = null)
     {
         _kind = kind;
         _onFrame = onFrame;
@@ -47,7 +49,7 @@ internal sealed class VideoFramePump : IDisposable
         if (kind != VideoOutputKind.Memory)
             GstVideoNative.AcceptVideoMeta(sink);
 
-        _onSurfaceFailed = onSurfaceFailed ?? (_ => { });
+        _onSurfaceFailed = onSurfaceFailed ?? ((_, _) => { });
         _reader = new AppSinkReader(sink, name, Deliver, onError);
     }
 
@@ -68,7 +70,8 @@ internal sealed class VideoFramePump : IDisposable
         if (caps.Handle != _capsHandle)
         {
             _capsInfo = VideoCapsInfo.Read(caps);
-            _capsHandle = caps.Handle;
+            ReleaseCaps();
+            _capsHandle = GstVideoNative.Ref(caps.Handle);
         }
 
         if (_capsInfo.Width <= 0 || _capsInfo.Height <= 0)
@@ -81,24 +84,10 @@ internal sealed class VideoFramePump : IDisposable
 
         var timestamp = GstVideoNative.GetPts(buffer.Handle);
 
-        switch (_kind)
-        {
-            case VideoOutputKind.DmaBuf:
-                DeliverDmaBuf(sample, buffer, timestamp);
-                break;
-            case VideoOutputKind.Cuda:
-                DeliverCuda(sample, buffer, timestamp);
-                break;
-            case VideoOutputKind.D3D11:
-                DeliverD3D11(buffer, timestamp);
-                break;
-            case VideoOutputKind.MemoryYuv:
-                DeliverMemoryYuv(sample, buffer, timestamp);
-                break;
-            default:
-                DeliverMemory(buffer, timestamp);
-                break;
-        }
+        if (_kind == VideoOutputKind.Memory)
+            DeliverMemory(buffer, timestamp);
+        else
+            DeliverGpu(sample, buffer, timestamp);
     }
 
     private void DeliverMemory(Gst.Buffer buffer, long timestamp)
@@ -122,60 +111,28 @@ internal sealed class VideoFramePump : IDisposable
         }
     }
 
-    private void DeliverMemoryYuv(Sample sample, Gst.Buffer buffer, long timestamp)
+    private void DeliverGpu(Sample sample, Gst.Buffer buffer, long timestamp)
     {
-        var frame = GstMemoryYuvFrame.TryCreate(sample, buffer.Handle, _capsInfo);
-
-        if (frame == null)
+        GpuVideoFrame? frame = _kind switch
         {
-            _onSurfaceFailed(_kind);
+            VideoOutputKind.DmaBuf => GstDmaBufFrame.TryCreate(sample, buffer.Handle, _capsInfo),
+            VideoOutputKind.Cuda => CudaGlFrame.TryCreate(sample, buffer.Handle, _capsInfo),
+            VideoOutputKind.D3D11 => (_d3d11Writer ??= new D3D11SharedTextureWriter()).Write(buffer.Handle, _capsInfo),
+            _ => GstMemoryYuvFrame.TryCreate(sample, buffer.Handle, _capsInfo)
+        };
+
+        if (frame != null)
+        {
+            Hand(frame, timestamp);
             return;
         }
 
-        Hand(frame, timestamp);
-    }
-
-    private void DeliverDmaBuf(Sample sample, Gst.Buffer buffer, long timestamp)
-    {
-        var frame = GstDmaBufFrame.TryCreate(sample, buffer.Handle, _capsInfo);
-
-        if (frame == null)
-        {
-            _onSurfaceFailed(_kind);
+        // The writer also skips a frame while all its textures are in use
+        if (_d3d11Writer is { IsBroken: false })
             return;
-        }
 
-        Hand(frame, timestamp);
-    }
-
-    private void DeliverCuda(Sample sample, Gst.Buffer buffer, long timestamp)
-    {
-        var frame = CudaGlFrame.TryCreate(sample, buffer.Handle, _capsInfo);
-
-        if (frame == null)
-        {
-            _onSurfaceFailed(_kind);
-            return;
-        }
-
-        Hand(frame, timestamp);
-    }
-
-    private void DeliverD3D11(Gst.Buffer buffer, long timestamp)
-    {
-        _d3d11Writer ??= new D3D11SharedTextureWriter();
-
-        var frame = _d3d11Writer.Write(buffer.Handle, _capsInfo);
-
-        if (frame == null)
-        {
-            if (_d3d11Writer.IsBroken)
-                _onSurfaceFailed(_kind);
-
-            return;
-        }
-
-        Hand(frame, timestamp);
+        // Told for every frame, not once: the first may come before the decoder knows this pump
+        _onSurfaceFailed(_kind, _d3d11Writer?.Failure);
     }
 
     // The callback retains what it keeps; the reference of the pump goes back right after
@@ -198,66 +155,14 @@ internal sealed class VideoFramePump : IDisposable
     {
         _reader.Dispose();
         _d3d11Writer?.Dispose();
-    }
-}
-
-/// <summary>
-/// What the caps of a video stream say about its frames.
-/// </summary>
-internal readonly record struct VideoCapsInfo(int Width, int Height, string? Format, uint DrmFourcc,
-    ulong DrmModifier, VideoColorMatrix Matrix, bool IsFullRange)
-{
-    public static VideoCapsInfo Read(Caps caps)
-    {
-        using var structure = caps.GetStructure(0);
-
-        structure.GetInt("width", out var width);
-        structure.GetInt("height", out var height);
-
-        var (fourcc, modifier) = ParseDrmFormat(structure.GetString("drm-format"));
-        var (matrix, isFullRange) = ParseColorimetry(structure.GetString("colorimetry"));
-
-        return new VideoCapsInfo(width, height, structure.GetString("format"), fourcc, modifier, matrix, isFullRange);
+        ReleaseCaps();
     }
 
-    // "NV12:0x0200000000000004", or "NV12" for a linear layout
-    private static (uint Fourcc, ulong Modifier) ParseDrmFormat(string? value)
+    private void ReleaseCaps()
     {
-        if (string.IsNullOrEmpty(value))
-            return (0, 0);
+        var caps = Interlocked.Exchange(ref _capsHandle, IntPtr.Zero);
 
-        var parts = value.Split(':');
-        var name = parts[0].PadRight(4)[..4];
-        var fourcc = (uint)name[0] | (uint)name[1] << 8 | (uint)name[2] << 16 | (uint)name[3] << 24;
-        ulong modifier = 0;
-
-        if (parts.Length > 1)
-        {
-            var text = parts[1].StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? parts[1][2..] : parts[1];
-            ulong.TryParse(text, System.Globalization.NumberStyles.HexNumber, null, out modifier);
-        }
-
-        return (fourcc, modifier);
-    }
-
-    // A name such as "bt709", or "range:matrix:transfer:primaries" with GstVideoColorRange 1 for full
-    // and GstVideoColorMatrix 4 or 5 for BT.601
-    private static (VideoColorMatrix, bool) ParseColorimetry(string? value)
-    {
-        if (string.IsNullOrEmpty(value))
-            return (VideoColorMatrix.Bt709, false);
-
-        var parts = value.Split(':');
-
-        if (parts.Length >= 2)
-            return (parts[1] is "4" or "5" ? VideoColorMatrix.Bt601 : VideoColorMatrix.Bt709, parts[0] == "1");
-
-        return value switch
-        {
-            "bt601" or "smpte170m" => (VideoColorMatrix.Bt601, false),
-            "jpeg" => (VideoColorMatrix.Bt601, true),
-            "sRGB" => (VideoColorMatrix.Bt709, true),
-            _ => (VideoColorMatrix.Bt709, false)
-        };
+        if (caps != IntPtr.Zero)
+            GstVideoNative.Unref(caps);
     }
 }

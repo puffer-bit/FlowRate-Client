@@ -141,7 +141,7 @@ internal sealed class PipeWireFeed : IDisposable
                     delivered = 0;
                     presented = 0;
                     clock.Restart();
-                }, onError, kind => onError(new InvalidOperationException($"Cannot deliver {kind} PipeWire frames.")));
+                }, onError, (kind, _) => onError(new InvalidOperationException($"Cannot deliver {kind} PipeWire frames.")));
             }
             _bus = new GstBusWatcher(_pipeline.GetBus(), MessageType.Error | MessageType.Warning,
                 message =>

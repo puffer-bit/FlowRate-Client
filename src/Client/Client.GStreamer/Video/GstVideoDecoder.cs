@@ -262,14 +262,12 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
     }
 
     // A pump found its frames cannot be delivered as they come; on its own thread
-    private void OnPumpSurfaceFailed(VideoOutputKind kind)
+    private void OnPumpSurfaceFailed(VideoOutputKind kind, string? reason)
     {
-        VideoSurfaceSupport.ReportFailure(ToSurfaceKind(kind),
-            kind == VideoOutputKind.D3D11 ? D3D11SharedTextureWriter.LastFailure : null);
-
-        // Reported already when the kind was taken out of the supported ones, but a kind the screen
-        // never claimed to support is rebuilt here
-        ScheduleRebuild(kind);
+        // First, for the reason of this stream rather than of the one that failed before it. The rebuild
+        // waits for this thread, so it finds the kind taken out of the supported ones
+        ScheduleRebuild(kind, reason);
+        VideoSurfaceSupport.ReportFailure(ToSurfaceKind(kind), reason);
     }
 
     // The screen found a kind does not work; on whatever thread it found out
@@ -281,7 +279,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
             running = _running;
 
         if (running?.Output.Kind is { } kind && kind != VideoOutputKind.Memory && (ToSurfaceKind(kind) & kinds) != 0)
-            ScheduleRebuild(kind);
+            ScheduleRebuild(kind, VideoSurfaceSupport.FailureReason);
     }
 
     private static VideoSurfaceKinds ToSurfaceKind(VideoOutputKind kind) => kind switch
@@ -293,7 +291,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
         _ => VideoSurfaceKinds.None
     };
 
-    private void ScheduleRebuild(VideoOutputKind kind)
+    private void ScheduleRebuild(VideoOutputKind kind, string? reason)
     {
         Running? previous;
 
@@ -307,7 +305,6 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
             previous = running;
         }
 
-        var reason = VideoSurfaceSupport.FailureReason;
         LogSurfaceFailed(_logger, _name, kind, reason);
 
         // Off the thread of the pump, which disposing the pump waits for
