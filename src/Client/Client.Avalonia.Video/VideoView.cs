@@ -138,6 +138,11 @@ public class VideoView : Panel
             if (decoding == null || _active is not { } active)
                 return null;
 
+            if (decoding.IsStopped)
+                return Strings.Format("hybrid.screen.stats.stopped",
+                    ("name", VideoElementNames.Of(decoding.Decoder)),
+                    ("reason", decoding.FailureReason ?? Strings.Get("hybrid.screen.stats.noReason")));
+
             var surface = _surface;
             var isZeroCopy = surface is VideoSurfaceKinds.DmaBuf or VideoSurfaceKinds.CudaGl or VideoSurfaceKinds.D3D11Shared;
             var route = isZeroCopy

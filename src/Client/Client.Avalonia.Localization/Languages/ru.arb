@@ -394,6 +394,7 @@
   "hybrid.screen.stats.memory": "через память",
   "hybrid.screen.stats.memoryBitmap": "через память, отрисовка без OpenGL",
   "hybrid.screen.stats.fallback": "{way} не сработал, кадры идут через память: {reason}",
+  "hybrid.screen.stats.stopped": "{name} остановился, кадров больше не будет: {reason}",
   "hybrid.screen.stats.noReason": "причина в журнале",
   "hybrid.screen.perf.network": "Сеть",
   "hybrid.screen.perf.transport": "Транспорт",

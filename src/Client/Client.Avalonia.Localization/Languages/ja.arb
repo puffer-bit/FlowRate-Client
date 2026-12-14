@@ -259,6 +259,7 @@
   "hybrid.screen.stats.memory": "メモリ経由",
   "hybrid.screen.stats.memoryBitmap": "メモリ経由、OpenGL なしで描画",
   "hybrid.screen.stats.fallback": "{way} が動作しなかったため、フレームはメモリを経由します: {reason}",
+  "hybrid.screen.stats.stopped": "{name} が停止したため、フレームはもう届きません: {reason}",
   "hybrid.screen.stats.noReason": "理由はログにあります",
   "hybrid.screen.perf.network": "ネットワーク",
   "hybrid.screen.perf.transport": "トランスポート",

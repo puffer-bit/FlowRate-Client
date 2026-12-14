@@ -259,6 +259,7 @@
   "hybrid.screen.stats.memory": "por la memoria",
   "hybrid.screen.stats.memoryBitmap": "por la memoria, dibujado sin OpenGL",
   "hybrid.screen.stats.fallback": "{way} no funcionó, los fotogramas pasan por la memoria: {reason}",
+  "hybrid.screen.stats.stopped": "{name} se detuvo, no llegan más fotogramas: {reason}",
   "hybrid.screen.stats.noReason": "el motivo está en el registro",
   "hybrid.screen.perf.network": "Red",
   "hybrid.screen.perf.transport": "Transporte",

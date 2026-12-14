@@ -568,6 +568,13 @@
       "reason": {}
     }
   },
+  "hybrid.screen.stats.stopped": "{name} stopped, no more frames come: {reason}",
+  "@hybrid.screen.stats.stopped": {
+    "placeholders": {
+      "name": {},
+      "reason": {}
+    }
+  },
   "hybrid.screen.stats.noReason": "the reason is in the log",
   "hybrid.screen.perf.network": "Network",
   "hybrid.screen.perf.transport": "Transport",

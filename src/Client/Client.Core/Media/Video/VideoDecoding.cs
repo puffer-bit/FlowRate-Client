@@ -21,6 +21,9 @@ public sealed record VideoDecoding(
     VideoSurfaceKinds FailedSurface = VideoSurfaceKinds.None,
     string? FailureReason = null)
 {
+    /// <summary>The stream could not go on after <see cref="FailedSurface"/> failed: no more frames come.</summary>
+    public bool IsStopped { get; init; }
+
     /// <summary>The frames reach the screen without passing through memory.</summary>
     public bool IsZeroCopy => Surface is VideoSurfaceKinds.DmaBuf or VideoSurfaceKinds.CudaGl or VideoSurfaceKinds.D3D11Shared;
 }

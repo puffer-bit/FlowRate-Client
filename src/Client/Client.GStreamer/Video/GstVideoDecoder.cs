@@ -1,16 +1,13 @@
 using Client.Application.Ports;
 using Client.Core.Media;
 using Client.Core.Settings;
-using Client.GStreamer.Interop;
-using Gst;
 using Microsoft.Extensions.Logging;
 
 namespace Client.GStreamer.Video;
 
 /// <summary>
-/// Decodes one watched stream in a pipeline of its own, from an appsrc the encoded frames are pushed
-/// into, through the chain <see cref="VideoOutputSelector"/> picks, to the frames of a
-/// <see cref="VideoFramePump"/>.
+/// Decodes one watched stream in a <see cref="DecoderPipeline"/> of its own, the way
+/// <see cref="VideoOutputSelector"/> picks.
 /// </summary>
 /// <remarks>
 /// When GPU frames of the chosen kind fail, on the side of the pump or of the screen, the pipeline is
@@ -20,41 +17,18 @@ namespace Client.GStreamer.Video;
 /// </remarks>
 internal sealed partial class GstVideoDecoder : IVideoDecoder
 {
-    private const string SourceName = "input";
-    private const string SinkName = "frames";
-    private const string DecoderName = "decoder";
-
-    // Past a few queued frames the frames up to the next keyframe are dropped and one is asked for, so
-    // a decoder that fell behind, or a stalled drawing, cannot leave the picture late for good, nor
-    // broken until the sender's own next keyframe. The frames keep the timestamps of their stream,
-    // and nothing waits for the clock. Allow retransmission bursts without the old two seconds of
-    // capacity at 60 fps. The gate enforces time and byte limits without silently losing references.
-    private const int MaxQueuedFrames = 60;
-    private const ulong MaxQueuedBytes = 8 * 1024 * 1024;
-    private const ulong MaxQueuedTime = 500_000_000;
-
-    private static readonly string Description =
-        "appsrc name=" + SourceName + " is-live=true format=time do-timestamp=false max-buffers=" + MaxQueuedFrames + " " +
-        "max-bytes=" + MaxQueuedBytes + " max-time=" + MaxQueuedTime + " leaky-type=none block=false caps=\"{0}\" ! {1}{2} ! {3}";
-
     private readonly VideoCodec _codec;
     private readonly string _name;
     private readonly ILogger _logger;
     // Keep codec preferences stable when rebuilding after a surface failure.
     private readonly VideoSettings _settings;
+
+    // Guards the pipeline, its gate and the statistics. A pipeline is never disposed under it: that waits
+    // for the thread of the pump, which may be waiting for the lock
     private readonly Lock _lock = new();
-
-    private Running? _running;
+    private readonly DecoderStatistics _statistics = new();
+    private DecoderPipeline? _pipeline;
     private bool _isDisposed;
-
-    // The statistics of the media, over the pipelines of the decoder: a rebuild keeps counting
-    private long _perfTaken = System.Diagnostics.Stopwatch.GetTimestamp();
-    private long _perfPushed;
-    private long _perfDropped;
-    private double _perfMissedShare;
-
-    // Each rebuild has a gate of its own whose count starts at 0 again
-    private EncodedFrameGate? _perfGate;
 
     public event Action<RawVideoFrame>? FrameReady;
     public event Action<VideoDecoding>? DecodingChanged;
@@ -73,12 +47,11 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
     {
         var decoder = new GstVideoDecoder(codec, name, logger, settings ?? VideoSettings.Current);
 
-        if (decoder.Build(true) is not { } running)
+        if (decoder.Build(true) is not { } pipeline)
             return null;
 
-        decoder._running = running;
+        decoder._pipeline = pipeline;
         VideoSurfaceSupport.Failed += decoder.OnSurfaceFailed;
-        LogDecoding(logger, name, running.Output.ToString(), running.Output.Kind);
 
         return decoder;
     }
@@ -90,21 +63,21 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
 
         lock (_lock)
         {
-            if (_running is not { } running)
+            if (_pipeline is not { } pipeline)
                 return;
 
-            running.Timer?.NotePushed(frame.Timestamp);
-            var isKeyFrameNeeded = running.Gate.Push(frame);
-            isStarting = running.Gate.IsStarting;
+            pipeline.Timer?.NotePushed(frame.Timestamp);
+            var isKeyFrameNeeded = pipeline.Gate.Push(frame);
+            isStarting = pipeline.Gate.IsStarting;
 
             // A new decoder was never given the frames before its keyframe
             if (!isStarting)
-                _perfPushed++;
+                _statistics.NotePushed();
 
             if (!isKeyFrameNeeded)
                 return;
 
-            dropped = running.Gate.Dropped;
+            dropped = pipeline.Gate.Dropped;
         }
 
         if (!isStarting)
@@ -115,146 +88,38 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
 
     public DecoderPerf? TakePerf()
     {
-        var now = System.Diagnostics.Stopwatch.GetTimestamp();
-        Running? running;
-        long pushed;
-        long dropped;
-        int queued;
-        int maxQueued;
-        int minQueued;
-
         lock (_lock)
-        {
-            if (_isDisposed || _running is not { } current)
-                return null;
-
-            running = current;
-            pushed = _perfPushed;
-            _perfPushed = 0;
-            var before = ReferenceEquals(_perfGate, current.Gate) ? _perfDropped : 0;
-            _perfGate = current.Gate;
-            _perfDropped = current.Gate.Dropped;
-            dropped = _perfDropped - before;
-            queued = current.Gate.Queued;
-            maxQueued = current.Gate.TakeMaxQueued();
-            minQueued = current.Gate.TakeMinQueued();
-        }
-
-        var seconds = System.Diagnostics.Stopwatch.GetElapsedTime(Interlocked.Exchange(ref _perfTaken, now), now).TotalSeconds;
-
-        if (seconds <= 0)
-            return null;
-
-        var (_, output, durations) = running.Timer?.Take() ?? default;
-
-        var perf = new DecoderPerf(running.Output.Decoder.Factory, !VideoElementNames.IsSoftware(running.Output.Decoder.Factory),
-            pushed / seconds, output / seconds, durations, queued, maxQueued, Math.Max(0, dropped))
-        {
-            MinQueued = minQueued,
-            QueueMs = running.Timer?.TakeWaits() ?? default,
-            PreviousMissedShare = _perfMissedShare
-        };
-
-        // Without the timer nothing that comes out is counted
-        if (running.Timer == null)
-            return perf with { OutputPerSecond = perf.InputPerSecond };
-
-        _perfMissedShare = perf.MissedShare;
-
-        return perf;
+            return _pipeline is { } pipeline ? _statistics.Take(pipeline) : null;
     }
 
     /// <param name="allowGpuSurfaces">False to deliver the frames in memory whatever the screen supports.</param>
     /// <param name="failedSurface">The GPU kind the previous pipeline failed with, for <see cref="DecodingChanged"/>.</param>
     /// <param name="failureReason">Why it failed, when that is known.</param>
-    private Running? Build(bool allowGpuSurfaces, VideoSurfaceKinds failedSurface = VideoSurfaceKinds.None,
+    private DecoderPipeline? Build(bool allowGpuSurfaces, VideoSurfaceKinds failedSurface = VideoSurfaceKinds.None,
         string? failureReason = null)
     {
-        var output = VideoOutputSelector.Select(_codec, allowGpuSurfaces, _settings);
-
-        if (output == null)
+        if (VideoOutputSelector.Select(_codec, allowGpuSurfaces, _settings) is not { } chosen)
         {
             LogNoDecoder(_logger, _name, _codec);
             return null;
         }
 
-        var pipeline = Parse(output);
-
-        // An element of the chosen chain is missing after all: the plain chain needs none of them
-        if (pipeline == null && output.Kind != VideoSurfaceKinds.None)
-        {
-            output = VideoOutputSelector.Plain(output.Decoder);
-            pipeline = Parse(output);
-        }
-
-        if (pipeline == null)
-        {
-            LogBuildFailed(_logger, _name);
-            return null;
-        }
-
-        var source = pipeline.GetByName(SourceName)!;
-        var sink = pipeline.GetByName(SinkName)!;
-        var bus = new GstBusWatcher(pipeline.GetBus(), MessageType.Error | MessageType.Warning, OnMessage,
-            $"decoder_{_name}", _logger);
-
         // The first frame of each pipeline is logged and reported: whether the picture got through is
         // not told otherwise
         var isFirstFrame = true;
-        var decoding = new VideoDecoding(output.Decoder.Factory, !VideoElementNames.IsSoftware(output.Decoder.Factory),
-            output.Kind, failedSurface, failureReason);
-        var pump = new VideoFramePump(sink, output.Kind, $"video_{_name}",
-            frame =>
+
+        return DecoderPipeline.Create(_codec, chosen, _name, _logger, _settings, (output, frame) =>
+        {
+            if (isFirstFrame)
             {
-                if (isFirstFrame)
-                {
-                    isFirstFrame = false;
-                    LogFirstFrame(_logger, _name, frame.Width, frame.Height, output.Kind);
-                    DecodingChanged?.Invoke(decoding);
-                }
+                isFirstFrame = false;
+                LogFirstFrame(_logger, _name, frame.Width, frame.Height, output.KindName);
+                DecodingChanged?.Invoke(new VideoDecoding(output.Decoder.Factory, !output.Decoder.IsSoftware,
+                    output.Kind, failedSurface, failureReason));
+            }
 
-                FrameReady?.Invoke(frame);
-            },
-            exception => LogFrameFailed(_logger, exception, _name),
-            OnPumpSurfaceFailed);
-
-        GstCodecTimer? timer;
-
-        using (var decoder = pipeline.GetByName(DecoderName))
-            timer = decoder == null ? null : GstCodecTimer.Attach(decoder);
-
-        var running = new Running(pipeline, source, pump, bus, output, timer);
-
-        if (pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
-        {
-            LogStartFailed(_logger, _name);
-            running.Dispose();
-            return null;
-        }
-
-        return running;
-    }
-
-    private Pipeline? Parse(VideoOutput output)
-    {
-        // The parser fills in the caps the decoders negotiate on, such as the profile
-        var codec = VideoCodecPipeline.For(_codec);
-        var description = string.Format(System.Globalization.CultureInfo.InvariantCulture, Description,
-            codec.Caps, codec.Parse, output.ToLaunchString(DecoderName), VideoFramePump.SinkDescription(SinkName));
-
-        try
-        {
-            var pipeline = Global.ParseLaunch(description) as Pipeline;
-            using var decoder = pipeline?.GetByName(DecoderName);
-            if (decoder != null)
-                CodecParameters.Apply(decoder, output.Decoder.Factory, _settings.CodecOverrides);
-            return pipeline;
-        }
-        catch (Exception)
-        {
-            // A missing element fails the parse
-            return null;
-        }
+            FrameReady?.Invoke(frame);
+        }, OnPumpSurfaceFailed);
     }
 
     // A pump found its frames cannot be delivered as they come; on its own thread
@@ -267,87 +132,87 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
     }
 
     // The screen found a kind does not work; on whatever thread it found out
-    private void OnSurfaceFailed(VideoSurfaceKinds kinds)
+    private void OnSurfaceFailed(VideoSurfaceKinds kinds) => ScheduleRebuild(kinds, VideoSurfaceSupport.FailureReason);
+
+    private void ScheduleRebuild(VideoSurfaceKinds kinds, string? reason)
     {
-        Running? running;
-
-        lock (_lock)
-            running = _running;
-
-        if (running?.Output.Kind is { } kind && (kind & kinds) != 0)
-            ScheduleRebuild(kind, VideoSurfaceSupport.FailureReason);
-    }
-
-    private void ScheduleRebuild(VideoSurfaceKinds kind, string? reason)
-    {
-        Running? previous;
+        DecoderPipeline previous;
 
         lock (_lock)
         {
             // Only the first report of a pipeline rebuilds it
-            if (_isDisposed || _running is not { } running || running.Output.Kind != kind || running.IsReplaced)
+            if (_pipeline is not { IsReplaced: false } pipeline || (pipeline.Output.Kind & kinds) == 0)
                 return;
 
-            running.IsReplaced = true;
-            previous = running;
+            pipeline.IsReplaced = true;
+            previous = pipeline;
         }
 
-        LogSurfaceFailed(_logger, _name, kind, reason);
+        LogSurfaceFailed(_logger, _name, previous.Output.KindName, reason);
 
         // Off the thread of the pump, which disposing the pump waits for
-        System.Threading.Tasks.Task.Run(() => Rebuild(previous, kind, reason));
+        Task.Run(() => Rebuild(previous, reason));
     }
 
-    private void Rebuild(Running previous, VideoSurfaceKinds failedSurface, string? failureReason)
+    private void Rebuild(DecoderPipeline previous, string? failureReason)
     {
+        DecoderPipeline? pipeline = null;
+
         try
         {
             lock (_lock)
             {
-                if (_running == previous)
-                    _running = null;
+                // Disposed meanwhile, along with the pipeline
+                if (_pipeline != previous)
+                    return;
+
+                _pipeline = null;
             }
 
             previous.Dispose();
-
-            var running = Build(false, failedSurface, failureReason);
-
-            lock (_lock)
-            {
-                if (_isDisposed)
-                {
-                    running?.Dispose();
-                    return;
-                }
-
-                _running = running;
-
-                // A new decoder starts from a keyframe, and everything before one would only break it
-                running?.Gate.WaitForKeyFrame();
-            }
-
-            if (running == null)
-                return;
-
-            LogDecoding(_logger, _name, running.Output.ToString(), running.Output.Kind);
-            KeyFrameNeeded?.Invoke();
+            pipeline = Build(false, previous.Output.Kind, failureReason);
         }
         catch (Exception exception)
         {
             LogRebuildFailed(_logger, exception, _name);
         }
-    }
 
-    private void OnMessage(Message message)
-    {
-        var (error, debug) = message.Type == MessageType.Error ? message.ParseError() : message.ParseWarning();
-        LogPipelineMessage(_logger, _name, message.Type, GstNative.GetPath(GstNative.GetMessageSource(message)),
-            error.Message, debug);
+        bool isDisposed;
+
+        lock (_lock)
+        {
+            isDisposed = _isDisposed;
+
+            if (!isDisposed)
+            {
+                _pipeline = pipeline;
+
+                // A new decoder starts from a keyframe, and everything before one would only break it
+                pipeline?.Gate.WaitForKeyFrame();
+            }
+        }
+
+        if (isDisposed)
+        {
+            pipeline?.Dispose();
+            return;
+        }
+
+        if (pipeline != null)
+        {
+            KeyFrameNeeded?.Invoke();
+            return;
+        }
+
+        LogStopped(_logger, _name);
+        var decoder = previous.Output.Decoder;
+        DecodingChanged?.Invoke(new VideoDecoding(decoder.Factory, !decoder.IsSoftware, VideoSurfaceKinds.None,
+            previous.Output.Kind, failureReason) { IsStopped = true });
     }
 
     public void Dispose()
     {
-        Running? running;
+        DecoderPipeline? pipeline;
 
         lock (_lock)
         {
@@ -355,39 +220,11 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
                 return;
 
             _isDisposed = true;
-            running = _running;
-            _running = null;
+            pipeline = _pipeline;
+            _pipeline = null;
         }
 
         VideoSurfaceSupport.Failed -= OnSurfaceFailed;
-        running?.Dispose();
-    }
-
-    /// <summary>One pipeline of the decoder, until it is replaced or the decoder is disposed.</summary>
-    private sealed class Running(Pipeline pipeline, Element source, VideoFramePump pump, GstBusWatcher bus,
-        VideoOutput output, GstCodecTimer? timer) : IDisposable
-    {
-        public GstCodecTimer? Timer { get; } = timer;
-
-        public Element Source { get; } = source;
-
-        public VideoOutput Output { get; } = output;
-
-        public EncodedFrameGate Gate { get; } = new(source, MaxQueuedFrames, MaxQueuedBytes, MaxQueuedTime);
-
-        /// <summary>A rebuild of this pipeline was scheduled.</summary>
-        public bool IsReplaced { get; set; }
-
-        public void Dispose()
-        {
-            Timer?.Dispose();
-
-            // Stopped first: the pump must not pull from a sink that is shutting down
-            pump.Dispose();
-            pipeline.SetState(State.Null);
-            bus.Dispose();
-            Source.Dispose();
-            pipeline.Dispose();
-        }
+        pipeline?.Dispose();
     }
 }

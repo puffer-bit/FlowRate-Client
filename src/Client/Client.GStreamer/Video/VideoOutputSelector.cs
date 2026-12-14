@@ -18,6 +18,9 @@ internal sealed record VideoOutput(VideoDecoderElement Decoder, VideoSurfaceKind
     /// <param name="decoderName">Names the decoder in its pipeline.</param>
     public string ToLaunchString(string decoderName) => $"{Decoder.Factory} name={decoderName} ! {Tail}";
 
+    /// <summary>The form of the frames for the log.</summary>
+    public string KindName => Kind == VideoSurfaceKinds.None ? "BGRA" : Kind.ToString();
+
     public override string ToString() => $"{Decoder.Factory} ! {Tail}";
 }
 

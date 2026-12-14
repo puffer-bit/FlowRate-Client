@@ -259,6 +259,7 @@
   "hybrid.screen.stats.memory": "经过内存",
   "hybrid.screen.stats.memoryBitmap": "经过内存，不使用 OpenGL 绘制",
   "hybrid.screen.stats.fallback": "{way} 未能工作，帧改为经过内存：{reason}",
+  "hybrid.screen.stats.stopped": "{name} 已停止，不再有新帧：{reason}",
   "hybrid.screen.stats.noReason": "原因见日志",
   "hybrid.screen.perf.network": "网络",
   "hybrid.screen.perf.transport": "传输",
