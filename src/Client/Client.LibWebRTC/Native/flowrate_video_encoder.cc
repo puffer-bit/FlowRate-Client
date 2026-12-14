@@ -62,6 +62,9 @@ class PassthroughEncoder : public webrtc::VideoEncoder {
     if (picture->id() <= last_id_)
       return WEBRTC_VIDEO_CODEC_OK;
 
+    // libwebrtc left pictures out on the way, as while the network is down: the ones after them refer to
+    // them, and the viewers do not notice it, since no packet is missing
+    const bool is_after_gap = last_id_ > 0 && picture->id() > last_id_ + 1;
     last_id_ = picture->id();
 
     // The time of a frame is its push, see EncodedVideoSource::Push
@@ -71,7 +74,7 @@ class PassthroughEncoder : public webrtc::VideoEncoder {
                                     (*frame_types)[0] == webrtc::VideoFrameType::kVideoFrameKey;
 
     // The picture goes out all the same: the keyframe follows in a moment
-    if (is_keyframe_wanted && !picture->is_keyframe())
+    if ((is_keyframe_wanted || is_after_gap) && !picture->is_keyframe())
       link_->RequestKeyFrame();
 
     webrtc::EncodedImage image;
