@@ -88,6 +88,7 @@ internal sealed partial class DecoderPipeline : IDisposable
             return pipeline;
         }
 
+        pipeline._bus.Drain(failure => LogPipelineMessage(logger, name, failure));
         LogStartFailed(logger, name, output);
         pipeline.Dispose();
         return null;

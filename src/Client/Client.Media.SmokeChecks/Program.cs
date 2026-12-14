@@ -68,6 +68,11 @@ if (args.Contains("--raw-video"))
     await RawVideoSmokeChecks.Run();
     return;
 }
+if (args.Contains("--pipeline-failures"))
+{
+    PipelineFailureSmokeChecks.Run();
+    return;
+}
 if (args.Contains("--video-av1"))
 {
     VideoAv1SmokeChecks.Run();

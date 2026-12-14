@@ -114,7 +114,10 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
                     MessageType.Element | MessageType.Latency | GstFailure.Types,
                     OnMessage, "native audio", logger);
                 if (_pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
+                {
+                    _bus.Drain(failure => logger.LogWarning("Native audio: {Failure}", failure));
                     throw new InvalidOperationException("Cannot start native audio playback");
+                }
                 return true;
             }
             catch (Exception error)

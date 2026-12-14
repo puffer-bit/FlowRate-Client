@@ -133,6 +133,7 @@ internal sealed partial class GstAudioCapture : IAudioCapture
 
             if (_pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
             {
+                _bus.Drain(failure => LogPipelineMessage(_logger, _name, failure));
                 LogStartFailed(_logger, _name);
                 return false;
             }

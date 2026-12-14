@@ -6,7 +6,7 @@ namespace Client.GStreamer.Interop;
 /// What an error or a warning on the bus of a pipeline tells.
 /// </summary>
 /// <param name="IsError">False for a warning, after which the pipeline goes on.</param>
-/// <param name="Source">The path of the element that posted it, e.g. "/capture_1/encoder".</param>
+/// <param name="Source">The path of the element that posted it, see <see cref="GstNative.GetPath"/>.</param>
 /// <param name="Message">The text for the user of the library.</param>
 /// <param name="Debug">Where it happened in the element, and often the real reason.</param>
 public sealed record GstFailure(bool IsError, string Source, string Message, string? Debug)
