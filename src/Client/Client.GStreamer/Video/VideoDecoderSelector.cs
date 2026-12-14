@@ -49,22 +49,24 @@ public static class VideoDecoderSelector
     private static IEnumerable<string> GetCandidates(VideoCodec codec) =>
         GetAllCandidates(codec).Where(factory => GStreamerSettings.AllowHardwareCodecs || VideoElementNames.IsSoftware(factory));
 
+    // On Windows the ones after the software decoder are on trial: picked by hand, never by themselves.
+    // They deliver in memory (VideoOutputSelector.Plain)
     private static string[] GetAllCandidates(VideoCodec codec) => codec switch
     {
         VideoCodec.H264 => OperatingSystem.IsWindows()
-            ? ["d3d11h264dec", "nvh264dec", "openh264dec"]
+            ? ["d3d11h264dec", "nvh264dec", "openh264dec", "d3d12h264dec", "qsvh264dec"]
             : OperatingSystem.IsMacOS()
             ? ["vtdec_hw", "openh264dec"]
             : ["vah264dec", "nvh264dec", "openh264dec"],
         // VideoToolbox decodes AV1 only on the chips from M3 on; the others take dav1d
         VideoCodec.AV1 => OperatingSystem.IsWindows()
-            ? ["d3d11av1dec", "nvav1dec", "dav1ddec"]
+            ? ["d3d11av1dec", "nvav1dec", "dav1ddec", "d3d12av1dec"]
             : OperatingSystem.IsMacOS()
             ? ["vtdec_hw", "dav1ddec"]
             : ["vaav1dec", "nvav1dec", "dav1ddec"],
         VideoCodec.VP8 => ["vp8dec"],
         VideoCodec.VP9 => OperatingSystem.IsWindows()
-            ? ["d3d11vp9dec", "vp9dec"]
+            ? ["d3d11vp9dec", "vp9dec", "d3d12vp9dec"]
             : ["vavp9dec", "vp9dec"],
         _ => throw new ArgumentOutOfRangeException(nameof(codec), codec, null)
     };

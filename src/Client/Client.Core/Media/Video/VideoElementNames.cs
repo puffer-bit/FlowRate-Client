@@ -16,6 +16,7 @@ public static class VideoElementNames
     public static string Of(string element) => element switch
     {
         _ when element.StartsWith("d3d11", StringComparison.Ordinal) => "Direct3D 11",
+        _ when element.StartsWith("d3d12", StringComparison.Ordinal) => "Direct3D 12",
         _ when element.StartsWith("nv", StringComparison.Ordinal) =>
             element.EndsWith("enc", StringComparison.Ordinal) ? "NVIDIA NVENC" : "NVIDIA NVDEC",
         _ when element.StartsWith("va", StringComparison.Ordinal) => "VA-API",

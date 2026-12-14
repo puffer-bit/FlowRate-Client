@@ -180,11 +180,11 @@ public static class VideoEncoderSelector
         GetCandidates(codec).Where(c => ElementFactory.Find(c.Factory) != null).Select(c => c.Factory).ToList();
 
     /// <summary>
-    /// Whether a hardware encoder for <paramref name="codec"/> is available, i.e. whether the device and its
-    /// driver registered one. Without it <see cref="Select"/> falls back to software encoding.
+    /// Whether <see cref="Select"/> takes a hardware encoder for <paramref name="codec"/> by itself, i.e. whether
+    /// the device and its driver registered one that comes before the software encoding.
     /// </summary>
     public static bool HasHardwareEncoder(VideoCodec codec) =>
-        GetCandidates(codec).Any(c => c.IsHardware && ElementFactory.Find(c.Factory) != null);
+        GetCandidates(codec).FirstOrDefault(c => ElementFactory.Find(c.Factory) != null) is { IsHardware: true };
 
     // Saved parameters of a hardware encoder stay known while acceleration is off
     internal static bool IsKnownEncoder(string factory) =>
@@ -204,7 +204,7 @@ public static class VideoEncoderSelector
     {
         VideoCodec.H264 => OperatingSystem.IsWindows()
             ? [Nvidia("nvd3d11h264enc"), NvidiaLegacy("nvh264enc"), Qsv("qsvh264enc"), Amf("amfh264enc"),
-               MediaFoundation("mfh264enc"), OpenH264]
+               MediaFoundation("mfh264enc"), OpenH264, Direct3D12("d3d12h264enc")]
             : OperatingSystem.IsMacOS()
             ? [VideoToolbox("vtenc_h264_hw"), OpenH264]
             : [Nvidia("nvcudah264enc"), NvidiaLegacy("nvh264enc"), Va("vah264enc"), Va("vah264lpenc"), OpenH264],
@@ -266,6 +266,11 @@ public static class VideoEncoderSelector
         new(factory, true, kbps => [("bitrate", Format(kbps)), ("rate-control", "cbr")],
             [("low-latency", "true"), ("gop-size", "65535")],
             kbps => [("max-frame-size-i", Format(Math.Max(1, WindowKbits(kbps) / 8)))]);
+
+    // On trial, so it comes after the software encoder and is only picked by hand. A GOP of 0 has no
+    // keyframes of its own
+    private static Candidate Direct3D12(string factory) =>
+        new(factory, true, kbps => [("bitrate", Format(kbps)), ("rate-control", "cbr")], [("gop-size", "0")]);
 
     // Left to the driver, the GOP of Media Foundation is a keyframe every second or two
     private static Candidate MediaFoundation(string factory) =>
