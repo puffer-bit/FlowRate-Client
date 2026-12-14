@@ -170,6 +170,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         _screenShareSettings = services.ScreenShareSettings;
         _cameras = services.Cameras;
         _cameraPreferences = services.CameraPreferences;
+        _encoderRuns = services.EncoderRuns;
         _dismissedPrompts = services.DismissedPrompts;
         _coordinatorSession = coordinatorSession;
         _audioPlayerService = services.AudioPlayer;
@@ -522,6 +523,8 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             if (IsClosed)
                 return;
 
+            MeasureEncoder(report);
+
             foreach (var stream in ScreenStreams)
             {
                 stream.PushPerf(report);
@@ -790,6 +793,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
         if (_screenInput is PipeWireVideoInput pipeWire)
             pipeWire.Remote.Dispose();
 
+        FinishEncoderRun();
         _screenInput = null;
         _screenSettings = null;
         _screenAudioInput = null;

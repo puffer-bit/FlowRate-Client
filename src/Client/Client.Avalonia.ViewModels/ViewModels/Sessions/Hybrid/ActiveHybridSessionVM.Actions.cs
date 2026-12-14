@@ -163,10 +163,13 @@ public partial class ActiveHybridSessionVM
         if (_screenCastClient == null && _screenSourceProvider == null)
             return (null, false);
 
+        var encoderRuns = await GetEncoderRunsAsync();
+
         var dialog = new VideoSourceSelectWindowVM(_screenSourceProvider, _screenCastClient,
             _mediaCapabilities.CanCaptureScreenAudio ? _audioApps : null, _mediaCapabilities.CanCaptureScreenAudio,
             settings, _dismissedPrompts, sharedInput, _mediaCapabilities, AutomaticCodec(MediaSourceType.Screen),
-            canChooseCodec: _hybridSession.CanChooseStreamSettings, countCannotDecode: CountCannotDecode);
+            canChooseCodec: _hybridSession.CanChooseStreamSettings, countCannotDecode: CountCannotDecode,
+            encoderRuns: encoderRuns);
         ScreenShareRequest? request = null;
 
         _sourceSelect = dialog;
@@ -250,6 +253,7 @@ public partial class ActiveHybridSessionVM
     private void ReleaseScreenInput()
     {
         var input = _screenInput;
+        FinishEncoderRun();
         _screenInput = null;
         _screenSettings = null;
         _screenAudioInput = null;

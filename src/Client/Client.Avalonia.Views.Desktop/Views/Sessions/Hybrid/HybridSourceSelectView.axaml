@@ -310,24 +310,44 @@
                     </StackPanel>
                 </Border>
 
-                <!-- How the stream is sent, where the server takes it from us; automatic suits most -->
+                <!-- How the stream is sent, where the server takes it from us -->
                 <Border Classes="formSection" IsVisible="{Binding CanChooseCodec}">
                     <StackPanel Spacing="10">
                         <StackPanel Classes="formSectionHeader">
                             <Image Source="{StaticResource GearIcon}"/>
-                            <TextBlock Text="{l:Text source.section.advanced}"/>
+                            <TextBlock Text="{l:Text source.section.codec}"/>
                         </StackPanel>
-                        <Grid ColumnDefinitions="126, *" ColumnSpacing="12">
-                            <TextBlock Classes="fieldLabel" VerticalAlignment="Center" Text="{l:Text source.field.codec}"/>
-                            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
-                                      ItemsSource="{Binding Codecs}" SelectedItem="{Binding SelectedCodec}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="hybridVm:VideoCodecOptionVM">
-                                        <TextBlock Text="{Binding Label}"/>
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Codecs}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="6"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="hybridVm:VideoCodecOptionVM">
+                                    <Button Classes="choiceCard" Classes.selected="{Binding IsSelected}"
+                                            HorizontalContentAlignment="Stretch" Padding="10,8"
+                                            IsEnabled="{Binding IsAvailable}" Command="{Binding SelectCommand}"
+                                            AutomationProperties.Name="{Binding Label}">
+                                        <StackPanel Spacing="2">
+                                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Label}"/>
+                                                <Border Grid.Column="1" Padding="6,1" CornerRadius="{StaticResource ControlCornerRadius}"
+                                                        Background="{DynamicResource AccentBrush}" IsVisible="{Binding IsRecommended}">
+                                                    <TextBlock FontSize="{StaticResource SmallFontSize}"
+                                                               Foreground="{DynamicResource OnAccentTextBrush}"
+                                                               Text="{l:Text source.codec.recommended}"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Details}"
+                                                       IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding AdviceText}"
+                                   IsVisible="{Binding AdviceText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                         <CheckBox IsChecked="{Binding IsRtxEnabled}" Content="{l:Text source.resending}"
                                   ToolTip.Tip="{l:Text source.resending.hint}"/>
                     </StackPanel>

@@ -25,7 +25,17 @@ public sealed class CodecSelectionVM : ReactiveObject
 
     public VideoCodec Codec { get; }
     public string SettingKey { get; }
-    public IReadOnlyList<string> Choices { get; }
+    public IReadOnlyList<string> Choices
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    private readonly IReadOnlyList<string> _installedChoices;
+
+    // The saved element that this system does not have now; kept, and told of by the last choice
+    private string? _missing;
+
     public int SelectedIndex
     {
         get;
@@ -44,8 +54,10 @@ public sealed class CodecSelectionVM : ReactiveObject
     /// <summary>The saved preference: <see cref="VideoSettings.Off"/>, an element, or null for the automatic one.</summary>
     public string? PreferredFactory => SelectedIndex == OffIndex ? VideoSettings.Off
         : SelectedIndex > AutomaticIndex && SelectedIndex - AutomaticIndex <= _available.Count
-            ? _available[SelectedIndex - AutomaticIndex - 1] : null;
-    public string? EffectiveFactory => SelectedIndex == OffIndex ? null : PreferredFactory ?? _available.FirstOrDefault();
+            ? _available[SelectedIndex - AutomaticIndex - 1]
+        : SelectedIndex > AutomaticIndex ? _missing : null;
+    public string? EffectiveFactory => SelectedIndex == OffIndex ? null
+        : PreferredFactory is { } preferred && preferred != _missing ? preferred : _available.FirstOrDefault();
     public bool CanConfigure => MediaRuntime.IsEnabled && EffectiveFactory is { } factory
         && _getParameters(factory).Count > 0;
 
@@ -59,7 +71,7 @@ public sealed class CodecSelectionVM : ReactiveObject
         var role = isEncoder ? "Encoder" : "Decoder";
         SettingKey = "video." + (prefix.Length == 0 ? role.ToLowerInvariant() : prefix + role);
         // Off on top: a codec turned off is neither sent nor watched, nothing falls back
-        Choices = new[] { Client.Avalonia.Localization.Strings.Get("settings.video.off") }
+        Choices = _installedChoices = new[] { Client.Avalonia.Localization.Strings.Get("settings.video.off") }
             .Concat(new string?[] { null }.Concat(available).Select(factory => VideoControlVM.ChoiceText(factory, available)))
             .ToArray();
     }
@@ -68,7 +80,17 @@ public sealed class CodecSelectionVM : ReactiveObject
     {
         if (softwareOnly && preferred != VideoSettings.Off)
             preferred = _available.FirstOrDefault(VideoElementNames.IsSoftware);
-        SelectedIndex = preferred == VideoSettings.Off ? OffIndex
+
+        var missing = preferred == null || preferred == VideoSettings.Off || _available.Contains(preferred) ? null : preferred;
+        if (missing != _missing)
+        {
+            _missing = missing;
+            Choices = missing == null ? _installedChoices
+                : [.._installedChoices, VideoControlVM.MissingText(missing, _available)];
+        }
+
+        SelectedIndex = missing != null ? Choices.Count - 1
+            : preferred == VideoSettings.Off ? OffIndex
             : preferred == null ? AutomaticIndex
             : _available.ToList().IndexOf(preferred) is >= 0 and var index ? index + AutomaticIndex + 1 : AutomaticIndex;
     }

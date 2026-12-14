@@ -114,7 +114,7 @@ public sealed record ScreenShareSettings
     /// </summary>
     public string? AudioAppKey { get; init; }
 
-    /// <summary>The codec the user picked, or null for <see cref="VideoSending.Automatic"/>.</summary>
+    /// <summary>The codec the user picked, or null until they do: then <see cref="VideoSending.Automatic"/>.</summary>
     public VideoCodec? Codec { get; init; }
 
     /// <summary>Lost packets are sent again when the viewers ask, which takes some bitrate more.</summary>

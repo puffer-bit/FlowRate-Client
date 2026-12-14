@@ -510,7 +510,20 @@
   "settings.video.av1Encoder.title": "AV1 encoder",
   "settings.video.av1Encoder.description": "Used when sharing your screen with AV1; applies to the next share.",
   "settings.video.encoder.description": "Used for your own screen share; applies to the next share.",
-  "settings.video.automaticChoice": "Automatic: {choice}",
+  "settings.video.choice.replaced": "{element}: not available, used instead: {choice}",
+  "@settings.video.choice.replaced": {
+    "placeholders": {
+      "element": {},
+      "choice": {}
+    }
+  },
+  "settings.video.choice.missing": "{element}: not available",
+  "@settings.video.choice.missing": {
+    "placeholders": {
+      "element": {}
+    }
+  },
+  "settings.video.automaticChoice": "Recommended: {choice}",
   "@settings.video.automaticChoice": {
     "placeholders": {
       "choice": {}
@@ -1521,12 +1534,54 @@
       "codec": {}
     }
   },
-  "source.section.advanced": "Advanced",
-  "source.field.codec": "Codec:",
-  "source.codec.auto": "Auto ({codec})",
-  "@source.codec.auto": {
+  "source.section.codec": "Codec",
+  "source.codec.recommended": "Recommended",
+  "source.codec.advice": "{codec} is recommended: {reason}",
+  "@source.codec.advice": {
+    "placeholders": {
+      "codec": {},
+      "reason": {}
+    }
+  },
+  "source.codec.reason.usual": "it suits this frame rate best.",
+  "source.codec.reason.highFramerate": "it is the smoothest at a high frame rate.",
+  "source.codec.reason.camera": "it suits a camera best.",
+  "source.codec.reason.hardware": "your video card encodes it, not the processor.",
+  "source.codec.reason.otherFellBehind": "{codec} did not keep up with such a stream before.",
+  "@source.codec.reason.otherFellBehind": {
     "placeholders": {
       "codec": {}
+    }
+  },
+  "source.codec.reason.otherUnavailable": "{codec} cannot be sent from this device now.",
+  "@source.codec.reason.otherUnavailable": {
+    "placeholders": {
+      "codec": {}
+    }
+  },
+  "source.codec.encoder.gpu": "Encoded by the video card ({name})",
+  "@source.codec.encoder.gpu": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "source.codec.encoder.cpu": "Encoded by the processor ({name})",
+  "@source.codec.encoder.cpu": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "source.codec.run.keptUp": "Kept up at {mode}",
+  "@source.codec.run.keptUp": {
+    "placeholders": {
+      "mode": {}
+    }
+  },
+  "source.codec.run.fellBehind": "Lost {percent}% of the frames at {mode}",
+  "@source.codec.run.fellBehind": {
+    "placeholders": {
+      "mode": {},
+      "percent": {}
     }
   },
   "source.resending": "Resend lost packets",
@@ -1560,7 +1615,7 @@
   "settings.video.keyFrameDelay.description": "How often viewers may ask for a full picture of your screen or camera. Less often saves bitrate, but a viewer who lost the picture waits longer. Applies from the next time you share.",
   "settings.video.section.camera": "Camera",
   "settings.video.cameraCodec.title": "Codec",
-  "settings.video.cameraCodec.description": "Auto suits most. Applies when the camera is turned on the next time.",
+  "settings.video.cameraCodec.description": "Applies when the camera is turned on the next time.",
   "settings.video.cameraResending.title": "Resend lost packets",
   "settings.video.cameraResending.description": "Fewer breaks in the picture on a bad network, for a little more traffic.",
   "source.field.bitrate": "Bitrate:",

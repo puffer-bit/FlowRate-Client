@@ -7,6 +7,7 @@ using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
 using Client.Application.Settings.Search;
 using Client.Core.Media;
+using Client.Core.Sessions.Hybrid;
 using Client.Core.Settings;
 using Client.Services;
 using Client.ViewModels.Sessions.Hybrid;
@@ -34,8 +35,13 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
     /// <summary>How the pictures go over a lossy network; null where the application does not set it.</summary>
     public MediaTransferVM? Transfer { get; }
 
-    // Which codec the automatic choice comes to depends on the session
-    public IReadOnlyList<VideoCodecOptionVM> Codecs { get; } = VideoCodecOptionVM.CreateAll(MediaSourceType.Camera, null);
+    // Every server that takes a codec from us names this one for a camera
+    private static readonly VideoCodec Recommended = VideoSending.Automatic(MediaSourceType.Camera, MediaSettings.Default);
+
+    public IReadOnlyList<VideoCodecOptionVM> Codecs { get; } =
+        VideoCodecOptionVM.CreateAll(MediaSourceType.Camera, Recommended);
+
+    private VideoCodecOptionVM RecommendedCodec => Codecs.First(option => option.IsRecommended);
 
     public VideoCodecOptionVM SelectedCodec
     {
@@ -58,9 +64,8 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
     } = true;
 
     /// <summary>Why the picked codec cannot be sent from this device; null when it can.</summary>
-    public string? BlockText => SelectedCodec.Codec is { } codec
-        ? MediaBlockMessages.Get(_capabilities.GetSendBlock(codec, VideoSettings.Current.ForCamera()), codec)
-        : null;
+    public string? BlockText => MediaBlockMessages.Get(
+        _capabilities.GetSendBlock(SelectedCodec.Codec, VideoSettings.Current.ForCamera()), SelectedCodec.Codec);
 
     public bool IsBlocked => BlockText != null;
 
@@ -78,7 +83,7 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
         Transfer = transfer;
         _preferences = preferences;
         _capabilities = capabilities;
-        SelectedCodec = Codecs[0];
+        SelectedCodec = RecommendedCodec;
         LoadCommand = ReactiveCommand.CreateFromTask(LoadAsync);
 
         this.WatchProperties(nameof(SelectedCodec), nameof(IsRtxEnabled))
@@ -92,7 +97,7 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
     {
         _isUpdating = true;
         var preferences = await _preferences.GetAsync();
-        SelectedCodec = Codecs.FirstOrDefault(option => option.Codec == preferences.Codec) ?? Codecs[0];
+        SelectedCodec = Codecs.FirstOrDefault(option => option.Codec == preferences.Codec) ?? RecommendedCodec;
         IsRtxEnabled = preferences.IsRtxEnabled;
         _isUpdating = false;
     }
@@ -105,7 +110,7 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
     public async Task ResetAllAsync()
     {
         _isUpdating = true;
-        SelectedCodec = Codecs[0];
+        SelectedCodec = RecommendedCodec;
         IsRtxEnabled = true;
         _isUpdating = false;
         await SaveAsync();

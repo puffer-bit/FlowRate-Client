@@ -300,6 +300,11 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         : Strings.Format(VideoElementNames.IsSoftware(element) ? "settings.video.choice.cpu" : "settings.video.choice.gpu",
             ("name", VideoElementNames.Of(element)), ("element", element));
 
+    // An element picked before that is gone, with what is used in its place
+    internal static string MissingText(string element, IReadOnlyList<string> available) => available.Count == 0
+        ? Strings.Format("settings.video.choice.missing", ("element", element))
+        : Strings.Format("settings.video.choice.replaced", ("element", element), ("choice", ChoiceText(available[0], available)));
+
     // What this computer can show without copying, as the screen found out when the window opened
     private static string ZeroCopyStatusText()
     {

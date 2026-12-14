@@ -769,7 +769,12 @@
                                   ItemsSource="{Binding Codecs}" SelectedItem="{Binding SelectedCodec}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="hybridVm:VideoCodecOptionVM">
-                                    <TextBlock Text="{Binding Label}"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock VerticalAlignment="Center" Text="{Binding Label}"/>
+                                        <TextBlock VerticalAlignment="Center" FontSize="12"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                   IsVisible="{Binding IsRecommended}" Text="{l:Text source.codec.recommended}"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>

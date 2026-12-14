@@ -167,24 +167,73 @@ public class VideoSourceSelectWindowTests
         new(null, null, null, false, settings, new DismissedPrompts(), shared, new Capabilities(), VideoCodec.H264,
             canChooseCodec: true, countCannotDecode: cannotDecode);
 
-    [Fact]
-    public void TheCodecIsAutomaticUntilPicked_AndTellsWhoCannotPlayIt()
-    {
-        var vm = CreateWithCodecs(new ScreenShareSettings(), cannotDecode: codec => codec == VideoCodec.AV1 ? 2 : 0);
+    private static void Pick(VideoSourceSelectWindowVM vm, VideoCodec codec) =>
+        vm.Codecs.Single(option => option.Codec == codec).SelectCommand.Execute().Subscribe();
 
-        Assert.Equal([null, VideoCodec.H264, VideoCodec.AV1], vm.Codecs.Select(option => option.Codec));
-        Assert.Null(vm.Settings.Codec);
+    private static VideoSourceSelectWindowVM CreateWithHardware(ScreenShareSettings settings, params EncoderRun[] runs) =>
+        new(null, null, null, false, settings, new DismissedPrompts(), null, new Capabilities { H264Encoder = "vah264enc" },
+            VideoCodec.H264, canChooseCodec: true, encoderRuns: runs);
+
+    [Fact]
+    public void ThePickedCodecIsSent_AndTellsWhoCannotPlayIt()
+    {
+        var vm = CreateWithCodecs(new ScreenShareSettings { Codec = VideoCodec.H264 },
+            cannotDecode: codec => codec == VideoCodec.AV1 ? 2 : 0);
+
+        Assert.Equal([VideoCodec.H264, VideoCodec.AV1], vm.Codecs.Select(option => option.Codec));
+        Assert.Equal(VideoCodec.H264, vm.Settings.Codec);
         Assert.True(vm.Settings.IsRtxEnabled);
         Assert.Null(vm.AudienceNote);
 
-        vm.SelectedCodec = vm.Codecs.Single(option => option.Codec == VideoCodec.AV1);
+        Pick(vm, VideoCodec.AV1);
         vm.IsRtxEnabled = false;
 
         Assert.Equal(VideoCodec.AV1, vm.Settings.Codec);
+        Assert.Equal(VideoCodec.AV1, vm.Codecs.Single(option => option.IsSelected).Codec);
         Assert.False(vm.Settings.IsRtxEnabled);
         Assert.Contains("2", vm.AudienceNote);
         // Nothing runs, so nothing starts again
         Assert.False(vm.IsRestartingShare);
+    }
+
+    [Fact]
+    public void TheRecommendedCodecIsSelectedOnlyUntilTheUserPicksOne()
+    {
+        var vm = CreateWithHardware(new ScreenShareSettings { Framerate = 60 });
+        Assert.Equal(VideoCodec.H264, vm.Settings.Codec);
+
+        vm.SelectedFramerate = vm.Framerates.Single(option => option.Value == 120);
+        Assert.Equal(VideoCodec.AV1, vm.Codecs.Single(option => option.IsRecommended).Codec);
+        Assert.Equal(VideoCodec.AV1, vm.Settings.Codec);
+
+        Pick(vm, VideoCodec.H264);
+        vm.SelectedFramerate = vm.Framerates.Single(option => option.Value == 60);
+        vm.SelectedFramerate = vm.Framerates.Single(option => option.Value == 120);
+        Assert.Equal(VideoCodec.AV1, vm.Codecs.Single(option => option.IsRecommended).Codec);
+        Assert.Equal(VideoCodec.H264, vm.Settings.Codec);
+
+        // Nor is one saved before replaced
+        vm = CreateWithHardware(new ScreenShareSettings { Framerate = 120, Codec = VideoCodec.H264 });
+        Assert.Equal(VideoCodec.H264, vm.Settings.Codec);
+    }
+
+    [Fact]
+    public void AnEncoderThatFellBehindIsTold_AndTheOtherCodecRecommended()
+    {
+        var vm = CreateWithHardware(new ScreenShareSettings { MaxHeight = 1440, Framerate = 120 },
+            new EncoderRun("vaav1enc", 1440, 120, 0.23));
+
+        Assert.Equal(VideoCodec.H264, vm.Codecs.Single(option => option.IsRecommended).Codec);
+        Assert.Contains("23", vm.Codecs.Single(option => option.Codec == VideoCodec.AV1).Details);
+        Assert.NotNull(vm.AdviceText);
+    }
+
+    [Fact]
+    public void AServerWithoutTheChoiceLeavesTheSavedCodec()
+    {
+        var vm = new VideoSourceSelectWindowVM(null, null, null, false, new ScreenShareSettings { Framerate = 120 },
+            new DismissedPrompts(), mediaCapabilities: new Capabilities());
+        Assert.Null(vm.Settings.Codec);
     }
 
     [Fact]
@@ -194,12 +243,12 @@ public class VideoSourceSelectWindowTests
         Assert.False(vm.IsRestartingShare);
 
         // What automatic comes to already
-        vm.SelectedCodec = vm.Codecs.Single(option => option.Codec == VideoCodec.H264);
+        Pick(vm, VideoCodec.H264);
         Assert.False(vm.IsRestartingShare);
         vm.IsRtxEnabled = false;
         Assert.True(vm.IsRestartingShare);
         vm.IsRtxEnabled = true;
-        vm.SelectedCodec = vm.Codecs.Single(option => option.Codec == VideoCodec.AV1);
+        Pick(vm, VideoCodec.AV1);
         Assert.True(vm.IsRestartingShare);
     }
 
@@ -210,14 +259,14 @@ public class VideoSourceSelectWindowTests
         try
         {
             VideoSettings.Apply(new VideoSettings { Camera = new VideoSettings { Encoder = VideoSettings.Off } });
-            var vm = new VideoSourceSelectWindowVM(null, null, null, false, new ScreenShareSettings(),
+            var vm = new VideoSourceSelectWindowVM(null, null, null, false, new ScreenShareSettings { Codec = VideoCodec.H264 },
                 new DismissedPrompts(), mediaCapabilities: new Capabilities(), codec: VideoCodec.H264,
                 cameras: [new("first", "First camera")], canChooseCodec: true);
 
             Assert.NotNull(vm.CodecBlockText);
             Assert.False(await vm.GoLive.CanExecute.FirstAsync());
 
-            vm.SelectedCodec = vm.Codecs.Single(option => option.Codec == VideoCodec.VP8);
+            Pick(vm, VideoCodec.VP8);
             Assert.Null(vm.CodecBlockText);
             Assert.True(await vm.GoLive.CanExecute.FirstAsync());
         }
@@ -229,7 +278,8 @@ public class VideoSourceSelectWindowTests
         public bool HasHardwareScreenShareEncoder => true;
         public IReadOnlyList<string> ScreenShareDecoders => [];
         public IReadOnlyList<string> ScreenShareAv1Decoders => [];
-        public IReadOnlyList<string> ScreenShareEncoders => ["openh264enc"];
+        public string H264Encoder { get; init; } = "openh264enc";
+        public IReadOnlyList<string> ScreenShareEncoders => [H264Encoder];
         public IReadOnlyList<string> ScreenShareAv1Encoders => ["vaav1enc", "qsvav1enc", "svtav1enc"];
         public IReadOnlyList<string> GetScreenShareEncoders(VideoCodec codec) => codec switch
         {

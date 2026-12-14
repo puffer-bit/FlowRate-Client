@@ -149,15 +149,17 @@ public class VideoSettingsTests
     }
 
     [Fact]
-    public async Task UnavailableAv1CodecsLoadAsAutomatic()
+    public async Task UnavailableAv1CodecsAreToldOfWithoutSaving()
     {
         var service = new VideoService(new VideoSettings { Av1Encoder = "missing", Av1Decoder = "missing" });
         var video = new VideoControlVM(service, new Capabilities());
 
         await video.LoadCommand.Execute().ToTask();
 
-        Assert.Equal(1, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
-        Assert.Equal(1, video.Decoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
+        Assert.Equal(4, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
+        var decoder = video.Decoders.Single(item => item.Codec == VideoCodec.AV1);
+        Assert.Equal(decoder.Choices.Count - 1, decoder.SelectedIndex);
+        Assert.Contains("missing", decoder.Choices[^1]);
         Assert.Equal(0, service.SaveCount);
     }
 
@@ -311,6 +313,23 @@ public class VideoSettingsTests
         var reloaded = new VideoControlVM(new VideoService(service.Settings), new Capabilities());
         await reloaded.LoadCommand.Execute().ToTask();
         Assert.Equal(0, reloaded.Encoders.Single(item => item.Codec == VideoCodec.H264).SelectedIndex);
+    }
+
+    [Fact]
+    public async Task AnElementThatIsGoneIsToldOfAndKept()
+    {
+        var service = new VideoService(new VideoSettings { Av1Encoder = "goneav1enc" });
+        var video = new VideoControlVM(service, new Capabilities());
+        await video.LoadCommand.Execute().ToTask();
+        var encoder = video.Encoders.Single(item => item.Codec == VideoCodec.AV1);
+
+        Assert.Contains("goneav1enc", encoder.Choices[encoder.SelectedIndex]);
+        Assert.Equal("vaav1enc", encoder.EffectiveFactory);
+
+        video.IsZeroCopyEnabled = !video.IsZeroCopyEnabled;
+        Assert.Equal("goneav1enc", service.Settings.Av1Encoder);
+        encoder.SelectedIndex = 1;
+        Assert.Null(service.Settings.Av1Encoder);
     }
 
     [Fact]

@@ -11,6 +11,21 @@ namespace Client.Database.Sqlite.Tests;
 public class SettingsRepositoriesTests
 {
     [Fact]
+    public async Task TheLastEncoderRunOfASizeAndRateIsKept()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var repository = new EncoderRunsRepository(database.Database);
+        Assert.Empty(await repository.GetAsync());
+
+        await repository.SaveAsync(new EncoderRun("vaav1enc", 1440, 120, 0.25));
+        await repository.SaveAsync(new EncoderRun("vaav1enc", 1440, 60, 0));
+        await repository.SaveAsync(new EncoderRun("vaav1enc", 1440, 120, 0.05));
+
+        Assert.Equal([new("vaav1enc", 1440, 60, 0), new("vaav1enc", 1440, 120, 0.05)],
+            (await repository.GetAsync()).OrderBy(run => run.Framerate));
+    }
+
+    [Fact]
     public async Task ChatAudioVolumePersistsWithoutOverwritingOtherAudioSettings()
     {
         await using var database = await TestDatabase.CreateMigratedAsync();

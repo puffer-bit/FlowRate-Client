@@ -64,6 +64,14 @@ public interface IMediaCapabilities
         : GetScreenShareEncoders(codec).Count == 0 ? VideoSendBlock.NoEncoder
         : VideoSendBlock.None;
 
+    /// <summary>The encoder the settings lead to: the picked one while it is there, or the first; null without any.</summary>
+    string? GetEncoder(VideoCodec codec, VideoSettings settings)
+    {
+        var available = GetScreenShareEncoders(codec);
+        return settings.GetEncoder(codec) is { } preferred && available.Contains(preferred)
+            ? preferred : available.FirstOrDefault();
+    }
+
     /// <summary>Whether this device encodes the codec in hardware.</summary>
     bool HasHardwareEncoder(VideoCodec codec) => HasHardwareScreenShareEncoder;
 
@@ -73,12 +81,7 @@ public interface IMediaCapabilities
     /// <summary>The valid bitrate override of the encoder that will be used for this share.</summary>
     CodecPropertyOverride? GetScreenShareBitrateOverride(VideoCodec codec, VideoSettings settings)
     {
-        if (!MediaRuntime.IsEnabled)
-            return null;
-        var available = GetScreenShareEncoders(codec);
-        var encoder = settings.GetEncoder(codec) is { } preferred && available.Contains(preferred)
-            ? preferred : available.FirstOrDefault();
-        if (encoder == null)
+        if (!MediaRuntime.IsEnabled || GetEncoder(codec, settings) is not { } encoder)
             return null;
         var parameters = GetCodecParameters(encoder);
         return CodecParameter.ValidateOverrides(encoder, parameters, settings.CodecOverrides)

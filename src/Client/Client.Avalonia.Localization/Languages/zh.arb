@@ -246,7 +246,7 @@
   "settings.video.av1Encoder.title": "AV1 编码器",
   "settings.video.av1Encoder.description": "用于 AV1 屏幕共享；从下一次共享开始生效。",
   "settings.video.encoder.description": "用于你自己的屏幕共享；从下一次共享开始生效。",
-  "settings.video.automaticChoice": "自动：{choice}",
+  "settings.video.automaticChoice": "推荐：{choice}",
   "settings.video.choice.gpu": "{name}，显卡（{element}）",
   "settings.video.choice.cpu": "{name}，处理器（{element}）",
   "settings.video.zeroCopyStatus.title": "在这台电脑上",

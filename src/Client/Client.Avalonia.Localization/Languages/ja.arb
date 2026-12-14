@@ -246,7 +246,7 @@
   "settings.video.av1Encoder.title": "AV1 エンコーダー",
   "settings.video.av1Encoder.description": "AV1 での画面共有に使われます。次回の共有から適用されます。",
   "settings.video.encoder.description": "自分の画面共有に使われます。次回の共有から適用されます。",
-  "settings.video.automaticChoice": "自動: {choice}",
+  "settings.video.automaticChoice": "推奨: {choice}",
   "settings.video.choice.gpu": "{name}、グラフィックカード ({element})",
   "settings.video.choice.cpu": "{name}、プロセッサー ({element})",
   "settings.video.zeroCopyStatus.title": "このコンピューター",
