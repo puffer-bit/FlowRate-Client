@@ -260,6 +260,58 @@ public class FramePacerTests
         Assert.Equal(66, pacer.Stats.RoomMs, 1.0);
     }
 
+    [Fact]
+    public void EvenFramesHaveNoStutters()
+    {
+        using var pacer = CreatePacer();
+        _ = ReadPace(pacer);
+        Play(pacer, seconds: 3, lateEvery: int.MaxValue);
+
+        var pace = ReadPace(pacer);
+        Assert.NotNull(pace);
+        Assert.Equal(0, pace.Value.Stutters);
+        Assert.InRange(pace.Value.WorstLateMs, 0, 10);
+    }
+
+    [Fact]
+    public void FramesHeldLongerThanTheRoomAreStutters()
+    {
+        // 80 ms late with a room of 20
+        using var pacer = CreatePacer(roomMs: 20);
+        Play(pacer, seconds: 3, lateEvery: 60);
+
+        var pace = ReadPace(pacer);
+        Assert.NotNull(pace);
+        Assert.InRange(pace.Value.Stutters, 1, 6);
+        Assert.True(pace.Value.WorstLateMs >= FramePaceStutterMs);
+    }
+
+    [Fact]
+    public void StillScreenDoesNotStutter()
+    {
+        using var pacer = CreatePacer();
+
+        // Five frames a second, each shown on time
+        for (var frame = 0; frame < 25; frame++)
+        {
+            pacer.Enqueue("f", frame * 200_000_000L);
+            SpinFor(40_000_000);
+            Assert.NotNull(pacer.Pick());
+            SpinFor(160_000_000);
+        }
+
+        Assert.Equal(0, ReadPace(pacer)?.Stutters);
+    }
+
+    private const double FramePaceStutterMs = 30;
+
+    // The rates are taken once a second of the real time has passed
+    private static FramePace? ReadPace(FramePacer<string> pacer)
+    {
+        Thread.Sleep(1050);
+        return pacer.Stats.Pace;
+    }
+
     private long _frame;
 
     // 60 frames per second on a screen of 120 Hz. Every so many frames the network holds the picture for

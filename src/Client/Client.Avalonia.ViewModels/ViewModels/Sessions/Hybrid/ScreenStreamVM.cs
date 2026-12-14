@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using Client.Analyzers.Streams;
 using Client.Application.Coordinator.Users;
 using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
@@ -56,8 +57,11 @@ public sealed class ScreenStreamVM : ReactiveObject
         }
     }
 
+    /// <summary>The name of <see cref="Codec"/>, such as "H.264".</summary>
+    public string CodecName => Codec.ToVideoCodec().DisplayName();
+
     /// <summary>What is shown and with which codec, told over the icon of its kind.</summary>
-    public string KindHint => $"{SharingLabel} · {Codec.ToVideoCodec().DisplayName()}" +
+    public string KindHint => $"{SharingLabel} · {CodecName}" +
                               (AudienceNote == null ? "" : $"\n{AudienceNote}");
 
     public string OwnLabel => Client.Avalonia.Localization.Strings.Get(IsCamera ? "camera.own" : "hybrid.screen.own");
@@ -138,8 +142,7 @@ public sealed class ScreenStreamVM : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
 
             // What was wrong with the stream before tells nothing about it once watched again
-            _analyzer = null;
-            Issues = [];
+            ForgetIssues();
         }
     }
 
@@ -158,8 +161,7 @@ public sealed class ScreenStreamVM : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
 
             // A paused stream gets no frames, which tells nothing about how it fares
-            _analyzer = null;
-            Issues = [];
+            ForgetIssues();
             PictureShownChanged?.Invoke(this);
         }
     }
@@ -220,7 +222,7 @@ public sealed class ScreenStreamVM : ReactiveObject
     }
 
     /// <summary>
-    /// What is wrong with the watched stream, one badge per area over the picture.
+    /// What is wrong with the stream, watched or our own: for the badges over the picture and its statistics.
     /// </summary>
     public IReadOnlyList<StreamIssue> Issues
     {
@@ -340,8 +342,11 @@ public sealed class ScreenStreamVM : ReactiveObject
 
     private readonly IPeerPlaybackService _playbackService;
 
-    // Started with the first reading of the transport after watching starts
+    // Started with the first reading after watching starts
     private StreamHealthAnalyzer? _analyzer;
+
+    // The first reading of the transport covers the time before watching started, and is left out
+    private bool _isTransportRead;
 
     // Set while the settings come from the service, so they are not sent back to it
     private bool _isApplyingPlayback;
@@ -457,26 +462,47 @@ public sealed class ScreenStreamVM : ReactiveObject
     /// <param name="now">The time of the reading, on a clock that only goes forward.</param>
     public void Analyze(TransportStatsSample sample, bool isAudioExpected, TimeSpan now)
     {
-        if (!IsWatched || IsSelf || !IsPictureShown)
+        if (!IsWatched || !IsPictureShown)
             return;
 
-        if (_analyzer == null)
+        var analyzer = GetAnalyzer(now);
+
+        if (!_isTransportRead)
         {
-            _analyzer = new StreamHealthAnalyzer(UserId, now, SourceType);
+            _isTransportRead = true;
             return;
         }
 
-        if (_analyzer.Update(sample, ReadFrameStats?.Invoke(), isAudioExpected, now))
-            Issues = _analyzer.Issues;
+        if (analyzer.Update(sample, ReadFrameStats?.Invoke(), isAudioExpected, now))
+            Issues = analyzer.Issues;
+    }
+
+    private StreamHealthAnalyzer GetAnalyzer(TimeSpan now) =>
+        _analyzer ??= new StreamHealthAnalyzer(UserId, now, SourceType, IsSelf);
+
+    private void ForgetIssues()
+    {
+        _analyzer = null;
+        _isTransportRead = false;
+        Issues = [];
     }
 
     /// <summary>Takes the part of a window of the statistics of the media that is about this screen.</summary>
-    public void PushPerf(MediaPerfReport report)
+    /// <param name="now">The time of the reading, on the clock of <see cref="Analyze"/>.</param>
+    public void PushPerf(MediaPerfReport report, TimeSpan now)
     {
         var stream = IsSelf
             ? report.Streams.FirstOrDefault(perf => perf.IsOwn && perf.SourceType == SourceType)
             : report.Streams.FirstOrDefault(perf =>
                 !perf.IsOwn && perf.UserId == UserId && perf.SourceType == SourceType);
+
+        if (IsWatched && IsPictureShown)
+        {
+            var analyzer = GetAnalyzer(now);
+
+            if (analyzer.UpdatePerf(stream, report.Network, now))
+                Issues = analyzer.Issues;
+        }
 
         Perf = (stream, report.Network);
         PerfChanged?.Invoke(stream, report.Network);

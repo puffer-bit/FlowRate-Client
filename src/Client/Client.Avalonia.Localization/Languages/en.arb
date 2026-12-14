@@ -598,7 +598,6 @@
   "hybrid.screen.perf.decoder": "Decoder",
   "hybrid.screen.perf.render": "Drawing",
   "hybrid.screen.perf.audio": "Sound",
-  "hybrid.screen.perf.graphs": "Last 30 s",
   "hybrid.screen.perf.waiting": "Waiting for statistics…",
   "hybrid.screen.perf.copy": "Copy current values",
   "hybrid.screen.perf.collapse": "Collapse",
@@ -643,6 +642,29 @@
   "hybrid.screen.perf.threads": "Threads",
   "hybrid.screen.perf.decodedBy": "Decoded by",
   "hybrid.screen.perf.toggle": "Expand or fold the statistics",
+  "hybrid.screen.perf.details": "Details",
+  "hybrid.screen.perf.noIssues": "No problems",
+  "hybrid.screen.perf.onGpu": "video card",
+  "hybrid.screen.perf.onCpu": "processor",
+  "hybrid.screen.perf.picture": "Picture",
+  "hybrid.screen.perf.framerate": "Frames",
+  "hybrid.screen.perf.smoothness": "Smoothness",
+  "hybrid.screen.perf.stutters": "Stutters {count} · worst 1% +{ms} ms",
+  "@hybrid.screen.perf.stutters": {
+    "placeholders": {
+      "count": {},
+      "ms": {}
+    }
+  },
+  "hybrid.screen.perf.delay": "Delay here",
+  "hybrid.screen.perf.stage.receive": "Receiving",
+  "hybrid.screen.perf.stage.decoderQueue": "Queue",
+  "hybrid.screen.perf.stage.decode": "Decoding",
+  "hybrid.screen.perf.stage.present": "Frame wait",
+  "hybrid.screen.perf.stage.encode": "Encoding",
+  "hybrid.screen.perf.stage.sendQueue": "Queue",
+  "hybrid.screen.perf.stage.pacer": "Sending",
+  "hybrid.screen.perf.history": "Last 30 s: min / average / max",
   "settings.storage.name": "Data and storage",
   "settings.storage.section.logs": "Journal files",
   "settings.storage.section.messages": "Messages",
@@ -1204,7 +1226,107 @@
   "hybrid.screen.issues.network": "Network",
   "hybrid.screen.issues.source": "Streamer",
   "hybrid.screen.issues.audio": "Sound",
-  "hybrid.screen.issues.performance": "Decoding and drawing",
+  "hybrid.screen.issues.encoder": "Encoding",
+  "hybrid.screen.issues.decoder": "Decoding",
+  "hybrid.screen.issues.render": "Drawing",
+  "hybrid.screen.issues.other": "Other problems",
+  "hybrid.screen.issues.lasts": "Lasts {time}",
+  "@hybrid.screen.issues.lasts": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "hybrid.screen.issues.seconds": "{value} s",
+  "@hybrid.screen.issues.seconds": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "hybrid.screen.issues.minutes": "{value} min",
+  "@hybrid.screen.issues.minutes": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "hybrid.screen.issues.highRoundTrip": "The way to the server and back takes {ms} ms",
+  "@hybrid.screen.issues.highRoundTrip": {
+    "placeholders": {
+      "ms": {}
+    }
+  },
+  "hybrid.screen.issues.bandwidthLimited": "The network holds the quality back, {bitrate} are sent",
+  "@hybrid.screen.issues.bandwidthLimited": {
+    "placeholders": {
+      "bitrate": {}
+    }
+  },
+  "hybrid.screen.issues.sendDelayed": "Packets wait {ms} ms before they are sent",
+  "@hybrid.screen.issues.sendDelayed": {
+    "placeholders": {
+      "ms": {}
+    }
+  },
+  "hybrid.screen.issues.audioConcealed": "{percent}% of the sound is made up for late or lost packets",
+  "@hybrid.screen.issues.audioConcealed": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "hybrid.screen.issues.encoderBehind": "The encoder has no time for {percent}% of the frames",
+  "@hybrid.screen.issues.encoderBehind": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "hybrid.screen.issues.decoderBehind": "The decoder gives {shown} of {received} frames per second",
+  "@hybrid.screen.issues.decoderBehind": {
+    "placeholders": {
+      "shown": {},
+      "received": {}
+    }
+  },
+  "hybrid.screen.issues.short.packetLoss": "Loss {percent}%",
+  "@hybrid.screen.issues.short.packetLoss": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "hybrid.screen.issues.short.highJitter": "Jitter {ms} ms",
+  "@hybrid.screen.issues.short.highJitter": {
+    "placeholders": {
+      "ms": {}
+    }
+  },
+  "hybrid.screen.issues.short.burstyArrival": "Frames in bunches",
+  "hybrid.screen.issues.short.waitingForKeyframe": "Picture is restoring",
+  "hybrid.screen.issues.short.highRoundTrip": "Ping {ms} ms",
+  "@hybrid.screen.issues.short.highRoundTrip": {
+    "placeholders": {
+      "ms": {}
+    }
+  },
+  "hybrid.screen.issues.short.bandwidthLimited": "Network is too slow",
+  "hybrid.screen.issues.short.sendDelayed": "Sending is late",
+  "hybrid.screen.issues.short.noSourceFrames": "Nothing from the streamer",
+  "hybrid.screen.issues.short.noAudio": "No sound",
+  "hybrid.screen.issues.short.audioConcealed": "Sound breaks up",
+  "hybrid.screen.issues.short.encoderBehind": "Encoder is too slow",
+  "hybrid.screen.issues.short.decoderBehind": "Decoder is too slow",
+  "hybrid.screen.issues.short.decoderStalled": "Decoder is stuck",
+  "hybrid.screen.issues.short.rendererBehind": "Drawing is too slow",
+  "hybrid.screen.issues.advice.packetLoss": "Use a cable or move closer to the router, and stop downloads.",
+  "hybrid.screen.issues.advice.highJitter": "Usually it is Wi-Fi or a busy network: try a cable.",
+  "hybrid.screen.issues.advice.waitingForKeyframe": "It recovers by itself. If it repeats, check the connection.",
+  "hybrid.screen.issues.advice.highRoundTrip": "The server is far away, or a VPN makes the way longer.",
+  "hybrid.screen.issues.advice.bandwidthLimited": "Lower the bitrate, the resolution or the frame rate of the share.",
+  "hybrid.screen.issues.advice.noSourceFrames": "The trouble is on the side of the streamer or in their network.",
+  "hybrid.screen.issues.advice.noAudio": "Nothing may be playing there. Ask the streamer to check the sound of the share.",
+  "hybrid.screen.issues.advice.encoderBehind": "Choose another encoder, or lower the resolution or the frame rate of the share.",
+  "hybrid.screen.issues.advice.decoderBehind": "Choose another decoder in the settings, or close what loads the computer.",
+  "hybrid.screen.issues.advice.decoderBehindMobile": "Close other apps, or ask the streamer to lower the resolution or the frame rate.",
+  "hybrid.screen.issues.advice.decoderStalled": "Stop watching and start again. If it repeats, choose another decoder in the settings.",
+  "hybrid.screen.issues.advice.decoderStalledMobile": "Stop watching and start again.",
+  "hybrid.screen.issues.advice.rendererBehind": "Close what loads the video card, or make the picture smaller.",
   "hybrid.screen.issues.packetLoss": "{percent}% of the packets are lost",
   "@hybrid.screen.issues.packetLoss": {
     "placeholders": {

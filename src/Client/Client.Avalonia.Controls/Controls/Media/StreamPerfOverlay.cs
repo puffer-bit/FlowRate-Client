@@ -1,11 +1,11 @@
 using System.Globalization;
-using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Client.Analyzers.Streams;
 using Client.Avalonia.Controls.Menus;
 using Client.Avalonia.Localization;
 using Client.Avalonia.Styles.Animation;
@@ -15,61 +15,72 @@ using Client.Core.Settings;
 namespace Client.Avalonia.Controls.Media;
 
 /// <summary>
-/// The statistics of one screen drawn over its picture: a line of the main values, which a click
-/// expands into the network, the transport, the encoder or decoder, the drawing, the sound and the memory of
-/// the process, with graphs of the last half minute. Only what this device measured is shown.
+/// The statistics of one stream drawn over its picture: a line of the main values and the worst trouble; a click
+/// opens a card that tells what is wrong, what encodes or decodes, and how the frames, the loss and the delay went
+/// over the last half minute; the details below it hold every measurement. Only what this device measured is shown.
 /// </summary>
 /// <remarks>
-/// Whether the statistics are expanded is kept by each screen, see <see cref="PerfExpansion"/>. A right click,
-/// or holding a finger, opens a menu that copies them or collapses them.
+/// What is open is kept by each stream, see <see cref="PerfExpansion"/>. A right click, or holding a finger, opens a
+/// menu that copies the statistics or collapses them. The lines are made by <see cref="StreamPerfLines"/>.
 /// </remarks>
 public sealed class StreamPerfOverlay : Control
 {
     private const double FontSize = 11;
-    private const double Padding = 6;
+    private const double SmallFontSize = 10;
+    private const double Padding = 8;
     private const double ColumnGap = 10;
-    private const double SectionGap = 4;
-    private const double GraphHeight = 24;
-    private const double GraphWidth = 220;
-    private static readonly TimeSpan GraphSpan = TimeSpan.FromSeconds(30);
+    private const double LineGap = 2;
+    private const double SectionGap = 6;
+    private const double DotSize = 7;
+    private const double DotGap = 6;
+    private const double ChevronSize = 8;
+    private const double BarHeight = 6;
+    private const double LegendGap = 10;
 
-    // Thresholds of the colours, close to the ones of the health badges of a screen
-    private const double RoundTripWarning = 150;
-    private const double RoundTripBad = 300;
-    private const double LossWarning = 2;
-    private const double LossBad = 8;
-    private const double BufferWarning = 100;
-    private const double BufferBad = 250;
-    private const double PacerWarning = 30;
-    private const double PacerBad = 100;
-    private const double ConcealedWarning = 1;
-    private const double ConcealedBad = 5;
+    // The card keeps its width whatever the values are
+    private const double CardWidth = 340;
+    private const double MaxLabelWidth = 140;
+    private const double GraphWidth = 78;
 
-    // The share of the captured pictures the encoder was not ready for
-    private const double MissedWarning = 0.1;
-    private const double MissedBad = 0.2;
-    private const double LateWarning = 60;
+    // A gap between two readings the graph does not draw over
+    private static readonly TimeSpan GraphGap = TimeSpan.FromSeconds(5);
+
+    // How often the rates are read while no statistics of the media come
+    private static readonly TimeSpan IdleInterval = TimeSpan.FromSeconds(1);
+
+    // The stages of the delay, told apart by how dense the colour is
+    private static readonly double[] StageOpacities = [1, 0.7, 0.45, 0.25];
+
+    private static readonly FontFeatureCollection TabularDigits = [FontFeature.Parse("tnum")];
 
     /// <summary>
-    /// Whether the statistics of one screen are expanded: as last clicked on them, as the setting says until
-    /// then. A screen keeps its own, so that it outlives the views that draw it.
+    /// What of the statistics of one stream is open: as last clicked on them, as the setting says until
+    /// then. A stream keeps its own, so that it outlives the views that draw it.
     /// </summary>
     public sealed class PerfExpansion
     {
         private bool _clicked;
         private int? _clickedVersion;
 
-        public bool IsExpanded => _clickedVersion == _settingVersion ? _clicked : _isExpandedSetting;
+        /// <summary>The details below the card are open.</summary>
+        internal bool IsDetailed { get; set; }
 
-        public void Toggle()
+        /// <param name="isSmall">A small picture has no room for the card, so it opens there only when asked.</param>
+        internal bool IsExpanded(bool isSmall) =>
+            _clickedVersion == _settingVersion ? _clicked : _isExpandedSetting && !isSmall;
+
+        internal void Toggle(bool isSmall)
         {
-            _clicked = !IsExpanded;
+            _clicked = !IsExpanded(isSmall);
             _clickedVersion = _settingVersion;
         }
     }
 
     public static readonly StyledProperty<bool> IsExpandedTileProperty =
         AvaloniaProperty.Register<StreamPerfOverlay, bool>(nameof(IsExpandedTile));
+
+    public static readonly StyledProperty<bool> IsSmallProperty =
+        AvaloniaProperty.Register<StreamPerfOverlay, bool>(nameof(IsSmall));
 
     // Counts the changes of the setting: a click holds only until the next one
     private static int _settingVersion;
@@ -78,17 +89,22 @@ public sealed class StreamPerfOverlay : Control
 
     private readonly DispatcherTimer _timer;
     private IDisposable? _shownWatch;
-    // The lines being built, and the ones drawn: formatted and measured, swapped in whole, so a render
-    // that comes before the next measure still finds every line ready
-    private readonly List<Line> _lines = [];
-    private IReadOnlyList<Line> _shown = [];
-    private readonly Queue<GraphPoint> _history = new();
+    private readonly StreamPerfHistory _history = new();
     private readonly Typeface _typeface = new(FontFamily.Default);
     private readonly Typeface _boldTypeface = new(FontFamily.Default, weight: FontWeight.SemiBold);
 
-    private volatile Reading? _reading;
-    private Reading? _historyReading;
-    private Size _size;
+    // The lines to lay out, and the ones drawn: swapped in whole by the layout, so a render that comes before it
+    // still finds every line ready
+    private IReadOnlyList<StreamPerfLine> _lines = [];
+    private IReadOnlyList<Row> _rows = [];
+    private double _labelWidth;
+
+    // The collapsed line grows with its values but does not shrink, so it does not twitch
+    private double _lineWidth;
+
+    private volatile Measured? _measured;
+    private TimeSpan _measuredAt;
+    private bool _isShown;
     // A hold of a finger asks for the menu: lifting it afterwards is not a tap
     private bool _menuRequested;
 
@@ -96,6 +112,7 @@ public sealed class StreamPerfOverlay : Control
     {
         AffectsMeasure<StreamPerfOverlay>(IsExpandedTileProperty);
         IsExpandedTileProperty.Changed.AddClassHandler<StreamPerfOverlay>((overlay, _) => overlay.Refresh());
+        IsSmallProperty.Changed.AddClassHandler<StreamPerfOverlay>((overlay, _) => overlay.Refresh());
 
         DebugSettings.Changed += () =>
         {
@@ -111,8 +128,13 @@ public sealed class StreamPerfOverlay : Control
 
     public StreamPerfOverlay()
     {
-        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = DebugSettings.Current.MediaPerfInterval };
-        _timer.Tick += (_, _) => Refresh();
+        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = IdleInterval };
+        _timer.Tick += (_, _) =>
+        {
+            // The statistics refresh the lines as they come
+            if (Now - _measuredAt > DebugSettings.Current.MediaPerfInterval + IdleInterval)
+                Refresh();
+        };
         Cursor = new Cursor(StandardCursorType.Hand);
         IsVisible = false;
         AddHandler(ContextRequestedEvent, OnContextRequested);
@@ -130,30 +152,68 @@ public sealed class StreamPerfOverlay : Control
         set => SetValue(IsExpandedTileProperty, value);
     }
 
+    /// <summary>The picture is small, so the statistics stay one line until they are clicked.</summary>
+    public bool IsSmall
+    {
+        get => GetValue(IsSmallProperty);
+        set => SetValue(IsSmallProperty, value);
+    }
+
     /// <summary>Reads the counters of the frames as they are drawn now, or null while nothing draws them.</summary>
     public Func<FrameStats?>? ReadFrames { get; set; }
 
     /// <summary>Tells how the frames reach the screen, for the drawing part; null where it is not known.</summary>
     public Func<string?>? ReadRoute { get; set; }
 
+    /// <summary>Reads what is wrong with the stream, as the badges show it.</summary>
+    public Func<IReadOnlyList<StreamIssue>>? ReadIssues { get; set; }
+
+    /// <summary>Tells the name of the codec of the stream.</summary>
+    public Func<string?>? ReadCodec { get; set; }
+
+    /// <summary>Tells the size of the frames; null before the first one.</summary>
+    public Func<(int Width, int Height)?>? ReadPictureSize { get; set; }
+
     /// <summary>
     /// Takes the latest window of the statistics of the screen; null while there is none, as before
     /// the first one. Any thread.
     /// </summary>
-    public void SetPerf(StreamPerf? stream, NetworkPerf? network) => _reading = new Reading(stream, network);
+    public void SetPerf(StreamPerf? stream, NetworkPerf? network)
+    {
+        _measured = new Measured(stream, network);
 
+        if (Dispatcher.UIThread.CheckAccess())
+            TakeMeasured();
+        else
+            Dispatcher.UIThread.Post(TakeMeasured);
+    }
+
+    private void TakeMeasured()
+    {
+        if (_measured is not { } measured)
+            return;
+
+        _measuredAt = Now;
+
+        // Kept while the line is hidden or collapsed too: the card opens with its graphs filled
+        if (measured.Stream != null && IsWanted)
+            _history.Add(Read());
+
+        Refresh();
+    }
     /// <summary>Forgets the statistics and the graphs, for another screen.</summary>
     public void Reset()
     {
-        _reading = null;
-        _historyReading = null;
+        _measured = null;
         _history.Clear();
+        _lineWidth = 0;
         Refresh();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        Strings.LanguageChanged += Refresh;
         ExpandedChanged += Refresh;
         DebugSettings.Changed += OnSettingsChanged;
         // The overlay hides itself while the settings leave it out, so it reads only while it is on and shown
@@ -164,15 +224,19 @@ public sealed class StreamPerfOverlay : Control
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        Strings.LanguageChanged -= Refresh;
         ExpandedChanged -= Refresh;
         DebugSettings.Changed -= OnSettingsChanged;
         _shownWatch?.Dispose();
         _shownWatch = null;
+        _isShown = false;
         _timer.Stop();
     }
 
     private void OnShownChanged(bool isShown)
     {
+        _isShown = isShown;
+
         if (!isShown)
         {
             _timer.Stop();
@@ -183,11 +247,7 @@ public sealed class StreamPerfOverlay : Control
         Refresh();
     }
 
-    private void OnSettingsChanged() => Dispatcher.UIThread.Post(() =>
-    {
-        _timer.Interval = DebugSettings.Current.MediaPerfInterval;
-        Refresh();
-    });
+    private void OnSettingsChanged() => Dispatcher.UIThread.Post(Refresh);
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -198,7 +258,7 @@ public sealed class StreamPerfOverlay : Control
         if (e.Pointer.Type != PointerType.Mouse || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        ToggleExpanded();
+        Toggle(e.GetPosition(this));
         e.Handled = true;
     }
 
@@ -209,16 +269,23 @@ public sealed class StreamPerfOverlay : Control
 
         if (e.Pointer.Type != PointerType.Mouse && !_menuRequested &&
             new Rect(Bounds.Size).Contains(e.GetPosition(this)))
-            ToggleExpanded();
+            Toggle(e.GetPosition(this));
 
         e.Handled = true;
     }
 
-    private void ToggleExpanded()
+    private void Toggle(Point position)
     {
-        Expansion.Toggle();
+        if (_rows.Any(row => row.Line.Kind == StreamPerfLineKind.Toggle && position.Y >= row.Top && position.Y < row.Top + row.Height))
+            Expansion.IsDetailed = !Expansion.IsDetailed;
+        else
+            Expansion.Toggle(IsSmall);
+
+        _lineWidth = 0;
         ExpandedChanged?.Invoke();
     }
+
+    private void ToggleExpanded() => Toggle(new Point(-1, -1));
 
     private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
     {
@@ -231,8 +298,8 @@ public sealed class StreamPerfOverlay : Control
         };
         var toggle = new MenuItemButton
         {
-            Content = Strings.Get(Expansion.IsExpanded ? "hybrid.screen.perf.collapse" : "hybrid.screen.perf.expand"),
-            Icon = this.FindResource(Expansion.IsExpanded ? "CollapseIcon" : "ExpandIcon") as IImage
+            Content = Strings.Get(Expansion.IsExpanded(IsSmall) ? "hybrid.screen.perf.collapse" : "hybrid.screen.perf.expand"),
+            Icon = this.FindResource(Expansion.IsExpanded(IsSmall) ? "CollapseIcon" : "ExpandIcon") as IImage
         };
         var menu = new Flyout
         {
@@ -241,7 +308,7 @@ public sealed class StreamPerfOverlay : Control
         copy.Click += async (_, _) =>
         {
             // Read before the menu closes, so that it is what was on screen at the click
-            var text = Snapshot();
+            var text = StreamPerfLines.Report(Read(), _history, DebugSettings.Current);
             menu.Hide();
 
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
@@ -256,644 +323,322 @@ public sealed class StreamPerfOverlay : Control
         e.Handled = true;
     }
 
-    /// <summary>The statistics as they are now, as text: all of them, even while collapsed; no graphs.</summary>
-    private string Snapshot()
+    private static TimeSpan Now => TimeSpan.FromMilliseconds(Environment.TickCount64);
+
+    /// <summary>The settings ask for the statistics of this stream.</summary>
+    private bool IsWanted => DebugSettings.Current.MediaPerfOverlay == MediaPerfOverlayMode.AllStreams ||
+                             (DebugSettings.Current.MediaPerfOverlay == MediaPerfOverlayMode.ExpandedOnly && IsExpandedTile);
+
+    private StreamPerfReading Read() => new(_measured?.Stream, _measured?.Network, ReadFrames?.Invoke())
     {
-        Build(_reading, ReadFrames?.Invoke(), DebugSettings.Current, true);
-
-        var text = new StringBuilder();
-
-        foreach (var line in _lines.Where(line => line.Kind != LineKind.Graph))
-        {
-            // The graphs are left out, and so is their title
-            if (line.Kind == LineKind.Header && line.Label == Strings.Get("hybrid.screen.perf.graphs"))
-                continue;
-
-            if (line.Kind == LineKind.Header)
-                text.AppendLine();
-
-            text.AppendLine(line.Value == null ? line.Label : $"{line.Label}: {line.Value}");
-        }
-
-        return text.ToString().TrimEnd();
-    }
+        Issues = ReadIssues?.Invoke() ?? [],
+        Codec = ReadCodec?.Invoke(),
+        Route = ReadRoute?.Invoke(),
+        PictureSize = ReadPictureSize?.Invoke()
+    };
 
     private void Refresh()
     {
-        var settings = DebugSettings.Current;
-        var isShown = settings.MediaPerfOverlay == MediaPerfOverlayMode.AllStreams ||
-                      (settings.MediaPerfOverlay == MediaPerfOverlayMode.ExpandedOnly && IsExpandedTile);
+        IsVisible = IsWanted;
 
-        IsVisible = isShown;
-
-        if (!isShown)
+        // Nobody sees it: it is refreshed as it is shown again
+        if (!IsVisible || !_isShown)
             return;
 
-        var reading = _reading;
-        var frames = ReadFrames?.Invoke();
-
-        // A point a reading, and a reading only once
-        if (reading != null && !ReferenceEquals(reading, _historyReading))
-        {
-            _historyReading = reading;
-            AddHistory(reading, frames);
-        }
-
-        Build(reading, frames, settings, Expansion.IsExpanded);
-        Format();
+        _lines = StreamPerfLines.Build(Read(), _history, DebugSettings.Current, Expansion.IsExpanded(IsSmall),
+            Expansion.IsDetailed);
         InvalidateMeasure();
         InvalidateVisual();
     }
 
-    private void AddHistory(Reading reading, FrameStats? frames)
+    // ---- Layout ----
+
+    protected override Size MeasureOverride(Size availableSize)
     {
-        var now = DateTimeOffset.UtcNow;
-        _history.Enqueue(new GraphPoint(now, Delay(reading.Stream, frames), CodecMs(reading.Stream), Loss(reading),
-            Bitrate(reading.Stream), frames?.ShownPerSecond));
+        if (_lines.Count == 0)
+            return default;
 
-        while (_history.Count > 0 && now - _history.Peek().Time > GraphSpan)
-            _history.Dequeue();
-    }
+        var isLine = _lines.Count == 1;
+        var width = Math.Min(isLine ? double.PositiveInfinity : CardWidth, availableSize.Width);
+        var inner = Math.Max(0, width - Padding * 2);
 
-    // ---- What is shown ----
+        _labelWidth = isLine
+            ? 0
+            : _lines.Where(line => line.Kind == StreamPerfLineKind.Pair)
+                .Select(line => CreateText(line.Label).Width)
+                .DefaultIfEmpty(0)
+                .Max();
+        _labelWidth = Math.Min(_labelWidth, Math.Min(MaxLabelWidth, inner / 2));
 
-    private void Build(Reading? reading, FrameStats? frames, DebugSettings settings, bool isExpanded)
-    {
-        _lines.Clear();
+        var rows = new List<Row>(_lines.Count);
+        var top = Padding;
 
-        var stream = reading?.Stream;
-        var network = reading?.Network;
-
-        _lines.Add(Line.Summary((isExpanded ? "▾ " : "▸ ") + Summary(stream, network, frames), SummaryLevel(reading, frames)));
-
-        if (!isExpanded)
-            return;
-
-        if (reading == null)
+        foreach (var line in _lines)
         {
-            _lines.Add(Line.Text(Strings.Get("hybrid.screen.perf.waiting"), Level.Secondary));
-        }
-
-        var sections = settings.MediaPerfSections;
-
-        if (sections.HasFlag(MediaPerfSections.Network) && network != null)
-            AddNetwork(network, stream);
-
-        if (sections.HasFlag(MediaPerfSections.Transport))
-        {
-            if (stream?.Receive is { } receive)
-                AddReceive(receive);
-
-            if (stream?.Send is { } send)
-                AddSend(send);
-        }
-
-        if (sections.HasFlag(MediaPerfSections.Codec))
-        {
-            if (stream?.Encoder is { } encoder)
-                AddEncoder(encoder);
-
-            if (stream?.Decoder is { } decoder)
-                AddDecoder(decoder);
-            else if (stream?.Receive is { DecoderImplementation: { } implementation } peerDecoded)
-                AddPeerDecoder(implementation, peerDecoded);
-        }
-
-        if (sections.HasFlag(MediaPerfSections.Render) && frames is { } shown)
-            AddRender(shown);
-
-        if (sections.HasFlag(MediaPerfSections.Audio) && stream?.Audio is { } audio)
-            AddAudio(audio);
-
-        AddMemory();
-
-        if (settings.ShowMediaPerfGraphs && _history.Count > 1)
-            AddGraphs();
-    }
-
-    private static string Summary(StreamPerf? stream, NetworkPerf? network, FrameStats? frames)
-    {
-        var parts = new List<string>();
-
-        if (frames is { } shown)
-            parts.Add(Invariant($"{shown.ShownPerSecond:F0}/{shown.ReceivedPerSecond:F0} fps"));
-        else if (stream?.Encoder is { } encoder)
-            parts.Add(Invariant($"{encoder.OutputPerSecond:F0} fps"));
-
-        if (Delay(stream, frames) is { } delay)
-            parts.Add(Invariant($"≈{delay:F0} ms"));
-
-        if (LossOf(stream) is { } loss)
-            parts.Add(Invariant($"{loss:F1}%"));
-
-        if (Bitrate(stream) is { } kbps)
-            parts.Add(FormatKbps(kbps));
-
-        if (parts.Count == 0 && network?.RoundTripMs is { } roundTrip)
-            parts.Add(Invariant($"RTT {roundTrip:F0} ms"));
-
-        return parts.Count == 0 ? Strings.Get("hybrid.screen.perf.waiting") : string.Join(" · ", parts);
-    }
-
-    /// <summary>
-    /// What a picture spends on this device: from its first packet to it being shown for a watched screen,
-    /// from the encoder taking it to it leaving for our own. The way over the network is not in it.
-    /// </summary>
-    private static double? Delay(StreamPerf? stream, FrameStats? frames)
-    {
-        if (stream?.Receive is { } receive)
-            return (receive.WaitMs is { IsEmpty: false } wait ? wait.AverageMs : receive.ProcessingMs) +
-                   (stream.Decoder is { DecodeMs.IsEmpty: false } decoder
-                       ? decoder.QueueMs.P50Ms + decoder.DecodeMs.P50Ms
-                       : receive.DecodeMs ?? 0) +
-                   (frames?.WaitMs ?? 0);
-
-        if (stream?.Encoder is { EncodeMs.IsEmpty: false } encoder)
-            return encoder.EncodeMs.P50Ms + (stream.Send?.QueueMs?.AverageMs ?? 0) + (stream.Send?.PacerMs ?? 0);
-
-        return stream?.Decoder is { DecodeMs.IsEmpty: false } only
-            ? only.QueueMs.P50Ms + only.DecodeMs.P50Ms + (frames?.WaitMs ?? 0)
-            : null;
-    }
-
-    private static double? CodecMs(StreamPerf? stream) =>
-        stream?.Encoder is { EncodeMs.IsEmpty: false } encoder ? encoder.EncodeMs.P95Ms
-        : stream?.Decoder is { DecodeMs.IsEmpty: false } decoder ? decoder.DecodeMs.P95Ms
-        : stream?.Receive?.DecodeMs;
-
-    private static double? LossOf(StreamPerf? stream) => stream?.Receive?.LossPercent ?? stream?.Send?.LossPercent;
-
-    private static double? Loss(Reading reading) => LossOf(reading.Stream);
-
-    private static double? Bitrate(StreamPerf? stream) =>
-        stream?.Receive?.BitrateKbps ?? stream?.Send?.BitrateKbps ?? stream?.Encoder?.BitrateKbps;
-
-    private static Level SummaryLevel(Reading? reading, FrameStats? frames)
-    {
-        var stream = reading?.Stream;
-        var level = Level.Normal;
-
-        level = Worse(level, LevelOf(LossOf(stream), LossWarning, LossBad));
-        level = Worse(level, LevelOf(reading?.Network?.RoundTripMs, RoundTripWarning, RoundTripBad));
-
-        if (stream?.Receive is { Freezes: > 0 })
-            level = Level.Bad;
-
-        if (stream?.Decoder is { IsBehind: true })
-            level = Level.Bad;
-
-        if (stream?.Encoder is { } encoder)
-            level = Worse(level, LevelOf(encoder.MissedShare, MissedWarning, MissedBad));
-
-        if (frames is { } shown && IsTooLate(shown))
-            level = Worse(level, Level.Warning);
-
-        return level;
-    }
-
-    private void AddNetwork(NetworkPerf network, StreamPerf? stream)
-    {
-        Header("hybrid.screen.perf.network");
-        Pair("rtt", Ms(network.RoundTripMs), LevelOf(network.RoundTripMs, RoundTripWarning, RoundTripBad));
-
-        if (LossOf(stream) is { } loss)
-            Pair("loss", Invariant($"{loss:F1}%") + AskedAgain(stream?.Receive), LevelOf(loss, LossWarning, LossBad));
-
-        if (network.AvailableOutgoingKbps is { } estimate)
-            Pair("estimate", FormatKbps(estimate));
-
-        if (network is { SentKbps: { } sent, ReceivedKbps: { } received })
-            Pair("traffic", $"↑ {FormatKbps(sent)}  ↓ {FormatKbps(received)}");
-
-        var protocol = network.IsOverTcp switch
-        {
-            true => "TCP",
-            false => "UDP",
-            null => null
-        };
-
-        if (protocol != null || network.LocalCandidate != null)
-            Pair("route", string.Join(" ", new[]
+            top += line.Kind switch
             {
-                protocol,
-                network.LocalCandidate != null ? $"{network.LocalCandidate} → {network.RemoteCandidate ?? "?"}" : null
-            }.OfType<string>()), network.IsOverTcp == true ? Level.Warning : Level.Normal);
+                StreamPerfLineKind.Header or StreamPerfLineKind.Toggle => SectionGap,
+                StreamPerfLineKind.Delay => LineGap,
+                _ => 0
+            };
+
+            var row = CreateRow(line, top, inner);
+            rows.Add(row);
+            top += row.Height + LineGap;
+        }
+
+        _rows = rows;
+
+        if (isLine)
+        {
+            var row = rows[0];
+            _lineWidth = Math.Max(_lineWidth, Padding * 2 + DotSize + DotGap * 2 + ChevronSize + row.Label!.Width +
+                                              (row.Value == null ? 0 : DotGap + row.Value.Width));
+            width = Math.Min(Math.Ceiling(_lineWidth), availableSize.Width);
+        }
+
+        return new Size(width, top - LineGap + Padding);
     }
 
-    // A packet that is sent again in time is not lost, so the loss alone hides them
-    private static string AskedAgain(VideoReceivePerf? receive) =>
-        receive is { Nacks: > 0 } ? Invariant($" · NACK {receive.Nacks}") : "";
-
-    private void AddReceive(VideoReceivePerf receive)
+    private Row CreateRow(StreamPerfLine line, double top, double width)
     {
-        Header("hybrid.screen.perf.transport");
-        Pair("bitrate", receive.Width > 0
-            ? $"{FormatKbps(receive.BitrateKbps)} · {receive.Width}×{receive.Height}"
-            : FormatKbps(receive.BitrateKbps));
-        Pair("loss", Invariant($"{receive.LossPercent:F1}% · {receive.Packets} pkt") + AskedAgain(receive),
-            LevelOf(receive.LossPercent, LossWarning, LossBad));
-        Pair("jitter", Ms(receive.JitterMs));
-        Pair("jitterBuffer", receive.JitterBufferTargetMs is { } target
-                ? Invariant($"{receive.JitterBufferMs:F0} / {target:F0} ms")
-                : Ms(receive.JitterBufferMs),
-            LevelOf(receive.JitterBufferMs, BufferWarning, BufferBad));
-        Pair("assembly", Invariant($"{receive.AssemblyMs:F1} ms"));
-        Pair("processing", Ms(receive.ProcessingMs));
+        switch (line.Kind)
+        {
+            case StreamPerfLineKind.Pair:
+                var label = CreateText(line.Label, width: _labelWidth);
+                var value = CreateText(line.Value!,
+                    width: width - _labelWidth - ColumnGap - (line.Graph == null ? 0 : GraphWidth + ColumnGap));
+                return new Row(line, top, Math.Max(label.Height, value.Height)) { Label = label, Value = value };
 
-        if (receive.WaitMs is { IsEmpty: false } wait)
-            Pair("inLibWebRTC", Timing(wait), LevelOf(wait.AverageMs, BufferWarning, BufferBad));
+            case StreamPerfLineKind.Delay:
+                return CreateDelayRow(line, top, width);
 
-        if (receive.HandoffMs is { IsEmpty: false } handoff)
-            Pair("handoff", Timing(handoff), LevelOf(handoff.MaxMs, 5, 20));
+            case StreamPerfLineKind.Summary:
+                var summary = CreateText(line.Label, isBold: true);
+                return new Row(line, top, summary.Height)
+                {
+                    Label = summary,
+                    Value = line.Value == null ? null : CreateText(line.Value, isBold: true)
+                };
 
-        Pair("frames", Invariant($"{receive.ReceivedPerSecond:F0} → {receive.DecodedPerSecond:F0} fps") +
-                       (receive.Dropped > 0 ? Invariant($" · −{receive.Dropped}") : ""),
-            receive.Dropped > 0 ? Level.Warning : Level.Normal);
-        Pair("freezes", Invariant($"{receive.Freezes} · {receive.FreezeMs:F0} ms"),
-            receive.Freezes > 0 ? Level.Bad : Level.Normal);
-        Pair("requests", Invariant($"{receive.Nacks} / {receive.Plis} / {receive.Firs}"),
-            receive.Plis + receive.Firs > 0 ? Level.Warning : Level.Normal);
-        Pair("keyFrames", receive.KeyFrames.ToString(CultureInfo.InvariantCulture));
+            case StreamPerfLineKind.Status:
+                var status = CreateText(line.Label, width: width - DotSize - DotGap, isWrapped: true);
+                return new Row(line, top, status.Height) { Label = status };
+
+            default:
+                var text = CreateText(line.Label, line.Kind != StreamPerfLineKind.Text, width, isWrapped: true);
+                return new Row(line, top, text.Height) { Label = text };
+        }
     }
 
-    private void AddSend(VideoSendPerf send)
+    // The bar and, under it, the name of every stage behind its colour
+    private Row CreateDelayRow(StreamPerfLine line, double top, double width)
     {
-        Header("hybrid.screen.perf.transport");
-        Pair("bitrate", send.TargetKbps is { } target
-            ? $"{FormatKbps(send.BitrateKbps)} / {FormatKbps(target)}"
-            : FormatKbps(send.BitrateKbps));
-        Pair("frames", Invariant($"{send.SentPerSecond:F0} fps"));
-
-        if (send.LossPercent is { } loss)
-            Pair("loss", Invariant($"{loss:F1}%"), LevelOf(loss, LossWarning, LossBad));
-
-        if (send.RoundTripMs is { } roundTrip)
-            Pair("rtt", Ms(roundTrip), LevelOf(roundTrip, RoundTripWarning, RoundTripBad));
-
-        Pair("pacer", Invariant($"{send.PacerMs:F1} ms"), LevelOf(send.PacerMs, PacerWarning, PacerBad));
-
-        if (send.QueueMs is { IsEmpty: false } queue)
-            Pair("queue", Timing(queue), LevelOf(queue.AverageMs, 10, 50));
-
-        if (send.Skipped is { } skipped)
-            Pair("skipped", skipped.ToString(CultureInfo.InvariantCulture), skipped > 0 ? Level.Warning : Level.Normal);
-
-        Pair("resent", send.Retransmitted.ToString(CultureInfo.InvariantCulture));
-        Pair("requests", Invariant($"{send.Nacks} / {send.Plis} / {send.Firs}"),
-            send.Plis + send.Firs > 0 ? Level.Warning : Level.Normal);
-
-        if (send.HugeFrames > 0)
-            Pair("huge", send.HugeFrames.ToString(CultureInfo.InvariantCulture), Level.Warning);
-
-        if (send.QualityLimitation is { } limitation)
-            Pair("limited", limitation, limitation == "none" ? Level.Normal : Level.Warning);
-    }
-
-    private void AddEncoder(EncoderPerf encoder)
-    {
-        Header("hybrid.screen.perf.encoder");
-        _lines.Add(Line.Text($"{encoder.Element} · {encoder.Scaler}", Level.Secondary));
-        Pair("capture", Invariant($"{encoder.CapturedPerSecond:F0} fps"));
-        Pair("inOut", Invariant($"{encoder.InputPerSecond:F0} → {encoder.OutputPerSecond:F0} fps"),
-            encoder.InputPerSecond > 0 && encoder.OutputPerSecond < encoder.InputPerSecond * 0.8
-                ? Level.Bad
-                : LevelOf(encoder.MissedShare, MissedWarning, MissedBad));
-        Pair("encode", Latency(encoder.EncodeMs));
-        Pair("bitrate", $"{FormatKbps(encoder.BitrateKbps)} / {FormatKbps(encoder.TargetKbps)}");
-        Pair("keyFrames", encoder.KeyFrames > 0
-            ? Invariant($"{encoder.KeyFrames} · {encoder.MaxKeyFrameBytes / 1024.0:F0} KB")
-            : "0");
-        Pair("frameBytes", Invariant($"{encoder.AverageFrameBytes / 1024.0:F1} KB"));
-    }
-
-    private void AddDecoder(DecoderPerf decoder)
-    {
-        Header("hybrid.screen.perf.decoder");
-        _lines.Add(Line.Text($"{decoder.Element} · {(decoder.IsHardware ? "GPU" : "CPU")}", Level.Secondary));
-        Pair("inOut", Invariant($"{decoder.InputPerSecond:F0} → {decoder.OutputPerSecond:F0} fps"),
-            decoder.IsBehind ? Level.Bad : Level.Normal);
-        // A delay says nothing of keeping up, so it has no colour
-        Pair("decode", Latency(decoder.DecodeMs));
-        Pair("queue", Invariant($"{decoder.Queued} · max {decoder.MaxQueued}") +
-                      (decoder.QueueMs.IsEmpty ? "" : Invariant($" · {decoder.QueueMs.P50Ms:F1} ms")));
-        Pair("dropped", decoder.Dropped.ToString(CultureInfo.InvariantCulture),
-            decoder.Dropped > 0 ? Level.Bad : Level.Normal);
-    }
-
-    // libwebrtc decodes itself, as on Android
-    private void AddPeerDecoder(string implementation, VideoReceivePerf receive)
-    {
-        Header("hybrid.screen.perf.decoder");
-        Pair("decodedBy", implementation);
-
-        if (receive.DecodeMs is { } decode)
-            Pair("decode", Invariant($"{decode:F1} ms"));
-    }
-
-    private static bool IsTooLate(FrameStats frames) => frames.LateMs > Math.Max(LateWarning, frames.RoomMs);
-
-    private void AddRender(FrameStats frames)
-    {
-        Header("hybrid.screen.perf.render");
-        Pair("shown", Invariant($"{frames.ShownPerSecond:F0} / {frames.ReceivedPerSecond:F0} fps"));
-        Pair("dropped", frames.RecentlyDropped.ToString(CultureInfo.InvariantCulture));
-        // Against the room the presenter keeps for late frames
-        Pair("late", frames.RoomMs > 0 ? Invariant($"{frames.LateMs:F0} / {frames.RoomMs:F0} ms") : Ms(frames.LateMs),
-            IsTooLate(frames) ? Level.Warning : Level.Normal);
-
-        if (ReadRoute?.Invoke() is { } route)
-            _lines.Add(Line.Text(route, Level.Secondary));
-    }
-
-    private void AddAudio(AudioReceivePerf audio)
-    {
-        Header("hybrid.screen.perf.audio");
-        Pair("bitrate", FormatKbps(audio.BitrateKbps));
-        Pair("loss", Invariant($"{audio.LossPercent:F1}%"), LevelOf(audio.LossPercent, LossWarning, LossBad));
-        Pair("jitterBuffer", audio.JitterBufferTargetMs is { } target
-                ? Invariant($"{audio.JitterBufferMs:F0} / {target:F0} ms")
-                : Ms(audio.JitterBufferMs),
-            LevelOf(audio.JitterBufferMs, BufferWarning, BufferBad));
-        Pair("concealed", Invariant($"{audio.ConcealedPercent:F1}%"),
-            LevelOf(audio.ConcealedPercent, ConcealedWarning, ConcealedBad));
-        Pair("stretch", Invariant($"{audio.AcceleratedPercent:F1}% / {audio.DeceleratedPercent:F1}%"));
-        Pair("fec", audio.FecPackets.ToString(CultureInfo.InvariantCulture));
-    }
-
-    // Of the whole process, not of the stream
-    private void AddMemory()
-    {
-        var memory = ProcessMemory.Read();
-
-        Header("hybrid.screen.perf.memory");
-        Pair("resident", FormatMegabytes(memory.ResidentBytes));
-        Pair("gcHeap", $"{FormatMegabytes(memory.HeapBytes)} / {FormatMegabytes(memory.CommittedBytes)}");
-        Pair("threads", memory.Threads.ToString(CultureInfo.InvariantCulture));
-    }
-
-    private void AddGraphs()
-    {
-        Header("hybrid.screen.perf.graphs");
-        Graph("≈ ms", point => point.Delay, Level.Normal);
-        Graph(Strings.Get("hybrid.screen.perf.decode") + " / " + Strings.Get("hybrid.screen.perf.encode") + " p95, ms",
-            point => point.CodecMs, Level.Normal);
-        Graph(Strings.Get("hybrid.screen.perf.loss") + ", %", point => point.Loss, Level.Warning);
-        Graph(Strings.Get("hybrid.screen.perf.bitrate") + ", kbit/s", point => point.Kbps, Level.Good);
-        Graph(Strings.Get("hybrid.screen.perf.shown") + ", fps", point => point.Fps, Level.Secondary);
-    }
-
-    private void Header(string key) => _lines.Add(Line.Header(Strings.Get(key)));
-
-    private void Pair(string key, string value, Level level = Level.Normal) =>
-        _lines.Add(Line.Pair(Strings.Get($"hybrid.screen.perf.{key}"), value, level));
-
-    private void Graph(string label, Func<GraphPoint, double?> select, Level level)
-    {
-        var values = _history.Select(select).ToList();
-
-        if (values.All(value => value == null))
-            return;
-
-        _lines.Add(Line.Graph(label, values, level));
-    }
-
-    private static Level LevelOf(double? value, double warning, double bad) => value switch
-    {
-        null => Level.Normal,
-        _ when value >= bad => Level.Bad,
-        _ when value >= warning => Level.Warning,
-        _ => Level.Normal
-    };
-
-    private static Level Worse(Level a, Level b) => (Level)Math.Max((int)a, (int)b);
-
-    private static string Ms(double? value) => value is { } ms ? Invariant($"{ms:F0} ms") : "—";
-
-    private static string Latency(LatencyStats stats) => stats.IsEmpty
-        ? "—"
-        : Invariant($"{stats.P50Ms:F1} / {stats.P95Ms:F1} / {stats.MaxMs:F1} ms");
-
-    private static string Timing(TimingStats stats) => Invariant($"{stats.AverageMs:F1} / {stats.MaxMs:F1} ms");
-
-    private static string FormatKbps(double kbps) => kbps >= 1000
-        ? Invariant($"{kbps / 1000:F1} Mbit/s")
-        : Invariant($"{kbps:F0} kbit/s");
-
-    private static string FormatMegabytes(long bytes) => Invariant($"{bytes / 1024.0 / 1024:F0} MB");
-
-    private static string Invariant(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
-
-    // ---- Layout and drawing ----
-
-    private void Format()
-    {
-        var labelWidth = 0.0;
-        var width = 0.0;
+        var legend = new List<(FormattedText Text, Point Place)>();
+        var (x, y) = (0.0, BarHeight + 3);
         var height = 0.0;
 
-        foreach (var line in _lines)
-            line.Format(this);
-
-        foreach (var line in _lines.Where(line => line.Kind == LineKind.Pair))
-            labelWidth = Math.Max(labelWidth, line.LabelText!.Width);
-
-        foreach (var line in _lines)
+        foreach (var (stage, ms) in line.Delay!.Stages)
         {
-            width = Math.Max(width, line.Kind switch
+            var text = CreateText(StreamPerfLines.Describe(stage, ms), size: SmallFontSize);
+            var taken = DotSize + 4 + text.Width;
+
+            if (x > 0 && x + taken > width)
             {
-                LineKind.Pair => labelWidth + ColumnGap + line.ValueText!.Width,
-                LineKind.Graph => Math.Max(GraphWidth, line.LabelText!.Width),
-                _ => line.LabelText!.Width
-            });
-            height += line.Height + (line.Kind == LineKind.Header ? SectionGap : 0);
+                x = 0;
+                y += text.Height;
+            }
+
+            legend.Add((text, new Point(x, y)));
+            x += taken + LegendGap;
+            height = y + text.Height;
         }
 
-        _labelWidth = labelWidth;
-        _size = new Size(width + Padding * 2, height + Padding * 2);
-        _shown = _lines.ToList();
+        return new Row(line, top, height) { Legend = legend };
     }
 
-    protected override Size MeasureOverride(Size availableSize) =>
-        _shown.Count == 0 ? default : new Size(Math.Min(_size.Width, availableSize.Width), _size.Height);
+    private FormattedText CreateText(string text, bool isBold = false, double? width = null, bool isWrapped = false,
+        double size = FontSize)
+    {
+        var formatted = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            isBold ? _boldTypeface : _typeface, size, null);
+        formatted.SetFontFeatures(TabularDigits);
 
-    private double _labelWidth;
+        if (width is > 0 and < double.PositiveInfinity)
+        {
+            formatted.MaxTextWidth = width.Value;
+            formatted.Trimming = TextTrimming.CharacterEllipsis;
+
+            if (!isWrapped)
+                formatted.MaxLineCount = 1;
+        }
+
+        return formatted;
+    }
+
+    // ---- Drawing ----
 
     public override void Render(DrawingContext context)
     {
-        var lines = _shown;
-
-        if (lines.Count == 0)
+        if (_rows.Count == 0)
             return;
 
         var background = Brush("BackgroundBrush") is ISolidColorBrush solid
-            ? new SolidColorBrush(solid.Color, 0.86)
+            ? new SolidColorBrush(solid.Color, 0.88)
             : (IBrush)Brushes.Black;
-        context.DrawRectangle(background, null, new Rect(Bounds.Size), 4, 4);
+        context.DrawRectangle(background, null, new Rect(Bounds.Size), 6, 6);
 
         using var clip = context.PushClip(new Rect(Bounds.Size));
-        var y = Padding;
 
-        foreach (var line in lines)
+        foreach (var row in _rows)
+            DrawRow(context, row);
+    }
+
+    private void DrawRow(DrawingContext context, Row row)
+    {
+        var place = new Point(Padding, row.Top);
+        var right = Bounds.Width - Padding;
+
+        switch (row.Line.Kind)
         {
-            if (line.Kind == LineKind.Header)
-                y += SectionGap;
+            case StreamPerfLineKind.Summary:
+                DrawDot(context, row, row.Line.Level);
+                place += new Point(DotSize + DotGap, 0);
+                DrawText(context, row.Label!, place, StreamPerfLevel.Normal);
 
-            switch (line.Kind)
-            {
-                case LineKind.Pair:
-                    line.LabelText!.SetForegroundBrush(BrushOf(Level.Secondary));
-                    line.ValueText!.SetForegroundBrush(BrushOf(line.Level));
-                    context.DrawText(line.LabelText, new Point(Padding, y));
-                    context.DrawText(line.ValueText, new Point(Padding + _labelWidth + ColumnGap, y));
-                    break;
+                if (row.Value != null)
+                    DrawText(context, row.Value, place + new Point(row.Label!.Width + DotGap, 0), row.Line.Level);
 
-                case LineKind.Graph:
-                    line.LabelText!.SetForegroundBrush(BrushOf(Level.Secondary));
-                    context.DrawText(line.LabelText, new Point(Padding, y));
-                    DrawGraph(context, line, new Rect(Padding, y + line.LabelText.Height,
-                        Math.Max(GraphWidth, Bounds.Width - Padding * 2), GraphHeight));
-                    break;
+                DrawChevron(context, new Point(right - ChevronSize, row.Top + row.Height / 2), _rows.Count > 1);
+                break;
 
-                default:
-                    line.LabelText!.SetForegroundBrush(line.Kind == LineKind.Header ? BrushOf(Level.Normal) : BrushOf(line.Level));
-                    context.DrawText(line.LabelText, new Point(Padding, y));
-                    break;
-            }
+            case StreamPerfLineKind.Status:
+                DrawDot(context, row, row.Line.Level);
+                DrawText(context, row.Label!, place + new Point(DotSize + DotGap, 0), row.Line.Level);
+                break;
 
-            y += line.Height;
+            case StreamPerfLineKind.Pair:
+                DrawText(context, row.Label!, place, StreamPerfLevel.Secondary);
+                DrawText(context, row.Value!, place + new Point(_labelWidth + ColumnGap, 0), row.Line.Level);
+
+                if (row.Line.Graph is { } graph)
+                    DrawGraph(context, graph, new Rect(right - GraphWidth, row.Top + 1, GraphWidth, row.Height - 2));
+                break;
+
+            case StreamPerfLineKind.Delay:
+                DrawDelay(context, row, right - Padding);
+                break;
+
+            case StreamPerfLineKind.Toggle:
+                DrawText(context, row.Label!, place, StreamPerfLevel.Secondary);
+                DrawChevron(context, new Point(right - ChevronSize, row.Top + row.Height / 2), Expansion.IsDetailed);
+                break;
+
+            default:
+                DrawText(context, row.Label!, place, row.Line.Level);
+                break;
         }
     }
 
-    private void DrawGraph(DrawingContext context, Line line, Rect area)
+    private void DrawText(DrawingContext context, FormattedText text, Point place, StreamPerfLevel level)
     {
-        var values = line.Values!;
-        var max = values.OfType<double>().DefaultIfEmpty(0).Max();
-        var top = max <= 0 ? 1 : max * 1.15;
-        var step = values.Count > 1 ? area.Width / (values.Count - 1) : area.Width;
-        var stroke = new Pen(BrushOf(line.Level == Level.Normal ? Level.Primary : line.Level), 1.2);
-        var grid = new Pen(Brush("SecondaryTextBrush") ?? Brushes.Gray, 0.5) { DashStyle = DashStyle.Dash };
+        text.SetForegroundBrush(BrushOf(level));
+        context.DrawText(text, place);
+    }
 
-        context.DrawLine(grid, area.BottomLeft, area.BottomRight);
+    // At the middle of the first line of the text
+    private void DrawDot(DrawingContext context, Row row, StreamPerfLevel level) =>
+        context.DrawEllipse(BrushOf(level), null,
+            new Point(Padding + DotSize / 2, row.Top + Math.Min(row.Height, FontSize * 1.3) / 2), DotSize / 2, DotSize / 2);
 
-        var geometry = new StreamGeometry();
+    private void DrawChevron(DrawingContext context, Point middle, bool isOpen)
+    {
+        var pen = new Pen(BrushOf(StreamPerfLevel.Secondary), 1.5, lineCap: PenLineCap.Round);
+        var half = ChevronSize / 2;
+        var tip = isOpen ? -half / 2 : half / 2;
+        var bottom = middle + new Point(half, tip);
 
-        using (var figure = geometry.Open())
+        context.DrawLine(pen, middle + new Point(0, -tip), bottom);
+        context.DrawLine(pen, bottom, middle + new Point(ChevronSize, -tip));
+    }
+
+    private void DrawDelay(DrawingContext context, Row row, double width)
+    {
+        var delay = row.Line.Delay!;
+        var total = delay.TotalMs;
+        var accent = Accent;
+        var x = Padding;
+
+        for (var index = 0; index < delay.Stages.Count; index++)
         {
-            var isOpen = false;
+            using var opacity = context.PushOpacity(StageOpacities[index % StageOpacities.Length]);
+            var part = total > 0 ? delay.Stages[index].Ms / total * width : 0;
 
-            for (var index = 0; index < values.Count; index++)
-            {
-                if (values[index] is not { } value)
-                {
-                    if (isOpen)
-                        figure.EndFigure(false);
+            context.FillRectangle(accent, new Rect(x, row.Top, part, BarHeight));
+            x += part;
 
-                    isOpen = false;
-                    continue;
-                }
-
-                var point = new Point(area.Left + index * step, area.Bottom - value / top * area.Height);
-
-                if (isOpen)
-                {
-                    figure.LineTo(point);
-                }
-                else
-                {
-                    figure.BeginFigure(point, false);
-                    isOpen = true;
-                }
-            }
-
-            if (isOpen)
-                figure.EndFigure(false);
+            var (text, place) = row.Legend[index];
+            context.FillRectangle(accent,
+                new Rect(Padding + place.X, row.Top + place.Y + (text.Height - DotSize) / 2, DotSize, DotSize), 2);
         }
 
-        context.DrawGeometry(null, stroke, geometry);
+        foreach (var (text, place) in row.Legend)
+            DrawText(context, text, new Point(Padding + place.X + DotSize + 4, row.Top + place.Y), StreamPerfLevel.Secondary);
+    }
 
-        // The scale and the latest reading, at the right
-        var last = values.LastOrDefault(value => value != null);
-        var text = new FormattedText(
-            Invariant($"{last ?? 0:0.#} / max {max:0.#}"), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            _typeface, FontSize - 1, BrushOf(Level.Secondary));
-        context.DrawText(text, new Point(area.Right - text.Width, area.Top));
+    // Placed by time: the right edge is the latest reading, the left one half a minute before it
+    private void DrawGraph(DrawingContext context, StreamPerfGraph graph, Rect area)
+    {
+        double Height(double value) => area.Bottom - Math.Min(1, value / graph.Top) * area.Height;
+
+        context.DrawLine(new Pen(BrushOf(StreamPerfLevel.Secondary), 0.5), area.BottomLeft, area.BottomRight);
+
+        if (graph.Warning is { } warning)
+            context.DrawLine(new Pen(BrushOf(StreamPerfLevel.Warning), 0.5) { DashStyle = DashStyle.Dash },
+                new Point(area.Left, Height(warning)), new Point(area.Right, Height(warning)));
+
+        var last = graph.Points[^1].At;
+        var pen = new Pen(Accent, 1.2);
+        (TimeSpan At, Point Point)? previous = null;
+
+        foreach (var (at, value) in graph.Points)
+        {
+            if (value is not { } known)
+            {
+                previous = null;
+                continue;
+            }
+
+            var point = new Point(area.Right - (last - at) / StreamPerfHistory.Span * area.Width, Height(known));
+
+            if (previous is { } from && at - from.At <= GraphGap)
+                context.DrawLine(pen, from.Point, point);
+
+            previous = (at, point);
+        }
     }
 
     private IBrush? Brush(string key) =>
         this.TryFindResource(key, ActualThemeVariant, out var value) ? value as IBrush : null;
 
-    private IBrush BrushOf(Level level) => level switch
+    private IBrush Accent => Brush("LinkTextBrush") ?? BrushOf(StreamPerfLevel.Normal);
+
+    private IBrush BrushOf(StreamPerfLevel level) => level switch
     {
-        Level.Bad => Brush("ErrorBrush"),
-        Level.Warning => Brush("WarningBrush"),
-        Level.Good => Brush("SuccessBrush"),
-        Level.Secondary => Brush("SecondaryTextBrush"),
-        Level.Primary => Brush("LinkTextBrush") ?? Brush("PrimaryTextBrush"),
+        StreamPerfLevel.Bad => Brush("ErrorBrush"),
+        StreamPerfLevel.Warning => Brush("WarningBrush"),
+        StreamPerfLevel.Good => Brush("SuccessBrush"),
+        StreamPerfLevel.Secondary => Brush("SecondaryTextBrush"),
         _ => Brush("PrimaryTextBrush")
     } ?? Brushes.White;
 
-    private sealed record Reading(StreamPerf? Stream, NetworkPerf? Network);
+    private sealed record Measured(StreamPerf? Stream, NetworkPerf? Network);
 
-    private readonly record struct GraphPoint(DateTimeOffset Time, double? Delay, double? CodecMs, double? Loss, double? Kbps,
-        double? Fps);
-
-    private enum Level
+    /// <summary>A line laid out: its texts and its place from the top.</summary>
+    private sealed record Row(StreamPerfLine Line, double Top, double Height)
     {
-        Normal,
-        Primary,
-        Secondary,
-        Good,
-        Warning,
-        Bad
-    }
-
-    private enum LineKind
-    {
-        Summary,
-        Header,
-        Text,
-        Pair,
-        Graph
-    }
-
-    private sealed class Line
-    {
-        public LineKind Kind { get; private init; }
-        public string Label { get; private init; } = "";
-        public string? Value { get; private init; }
-        public Level Level { get; private init; }
-        public IReadOnlyList<double?>? Values { get; private init; }
-
-        public FormattedText? LabelText { get; private set; }
-        public FormattedText? ValueText { get; private set; }
-
-        public double Height => Kind == LineKind.Graph
-            ? LabelText!.Height + GraphHeight + 2
-            : Math.Max(LabelText!.Height, ValueText?.Height ?? 0);
-
-        public static Line Summary(string text, Level level) => new() { Kind = LineKind.Summary, Label = text, Level = level };
-
-        public static Line Header(string text) => new() { Kind = LineKind.Header, Label = text };
-
-        public static Line Text(string text, Level level) => new() { Kind = LineKind.Text, Label = text, Level = level };
-
-        public static Line Pair(string label, string value, Level level) =>
-            new() { Kind = LineKind.Pair, Label = label, Value = value, Level = level };
-
-        public static Line Graph(string label, IReadOnlyList<double?> values, Level level) =>
-            new() { Kind = LineKind.Graph, Label = label, Values = values, Level = level };
-
-        public void Format(StreamPerfOverlay overlay)
-        {
-            var typeface = Kind is LineKind.Header or LineKind.Summary ? overlay._boldTypeface : overlay._typeface;
-            var size = Kind == LineKind.Graph ? FontSize - 1 : FontSize;
-
-            LabelText = new FormattedText(Label, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, size,
-                null);
-            ValueText = Value == null
-                ? null
-                : new FormattedText(Value, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, overlay._typeface,
-                    FontSize, null);
-        }
+        public FormattedText? Label { get; init; }
+        public FormattedText? Value { get; init; }
+        public IReadOnlyList<(FormattedText Text, Point Place)> Legend { get; init; } = [];
     }
 }

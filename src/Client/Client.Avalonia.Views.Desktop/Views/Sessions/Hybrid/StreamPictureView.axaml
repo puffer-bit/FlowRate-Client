@@ -21,8 +21,9 @@
                                      VerticalAlignment="Bottom"
                                      Margin="0"/>
         </ScrollViewer>
-        <!-- Under the bar at the top edge, out of its way -->
-        <video:StreamIssuesOverlay Issues="{Binding Issues}"
+        <!-- What is wrong with the stream. Under the bar at the top edge, out of its way -->
+        <media:StreamIssuesOverlay x:Name="IssueBadges"
+                                   Issues="{Binding Issues}"
                                    HorizontalAlignment="Right"
                                    VerticalAlignment="Bottom"
                                    Margin="8"/>

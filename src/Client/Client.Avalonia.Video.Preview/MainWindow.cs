@@ -8,12 +8,13 @@ using Client.Services.ScreenCast.Linux;
 using Microsoft.Extensions.Logging;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Client.Avalonia.Controls.Media;
 using Client.Core.Media;
-using Client.Core.Sessions.Hybrid;
+using Client.Analyzers.Streams;
 using Client.Core.Settings;
 using Shared.Models.Media;
 using Client.Avalonia.Video.Preview.Analyzers;
@@ -128,13 +129,24 @@ public sealed class MainWindow : Window
 
         _video = new VideoView();
         _videoHost.Children.Insert(0, _video);
-        _videoHost.Children.Insert(1, _perf = new StreamPerfOverlay
+        _perf = new StreamPerfOverlay
         {
             ReadFrames = () => _video.Stats,
             ReadRoute = () => _video.Route,
+            ReadIssues = () => _overlay.Issues ?? [],
+            ReadCodec = () => "H.264",
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Bottom
+        };
+        // The details can be taller than the picture: they scroll, as over a stream in the client
+        _videoHost.Children.Insert(1, new ScrollViewer
+        {
+            Content = _perf,
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(6)
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Margin = new Thickness(8)
         });
         _feed = new PatternFeed(_video.PushFrame, IssueScenarios.NormalFramerate);
 

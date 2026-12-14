@@ -1,5 +1,7 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Client.Avalonia.Controls.Media;
 using Client.Core.Media;
@@ -7,7 +9,10 @@ using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Mobile.Views.Sessions.Hybrid;
 
-/// <summary>The statistics of a screen over its picture, fed by the screen while the view is on screen.</summary>
+/// <summary>
+/// The statistics of a screen and the badges of what is wrong with it over its picture, fed by the screen while the
+/// view is on screen. The badges do not depend on the settings of the statistics.
+/// </summary>
 public sealed class ScreenPerfView : Panel
 {
     public static readonly StyledProperty<ScreenStreamVM?> StreamProperty =
@@ -22,6 +27,13 @@ public sealed class ScreenPerfView : Panel
 
     private readonly StreamPerfOverlay _overlay = new();
 
+    private readonly StreamIssuesOverlay _badges = new()
+    {
+        HorizontalAlignment = HorizontalAlignment.Right,
+        VerticalAlignment = VerticalAlignment.Bottom,
+        Margin = new Thickness(6)
+    };
+
     // The extended statistics can be taller than the picture: they scroll instead of being cut
     private readonly ScrollViewer _scroller = new()
     {
@@ -34,11 +46,16 @@ public sealed class ScreenPerfView : Panel
 
     // The stream the statistics come from now
     private ScreenStreamVM? _attached;
+    private IDisposable? _issues;
 
     public ScreenPerfView()
     {
         _scroller.Content = _overlay;
         Children.Add(_scroller);
+        Children.Add(_badges);
+
+        SizeChanged += (_, _) => ArrangeOverlays();
+        _badges.SizeChanged += (_, _) => ArrangeOverlays();
     }
 
     public ScreenStreamVM? Stream
@@ -63,8 +80,19 @@ public sealed class ScreenPerfView : Panel
         else if (change.Property == IsFullscreenProperty)
         {
             _overlay.IsExpandedTile = IsFullscreen;
-            _scroller.Margin = IsFullscreen ? FullscreenMargin : TileMargin;
+            ArrangeOverlays();
         }
+    }
+
+    // A phone has no room for both in a row: the statistics go above the badges
+    private void ArrangeOverlays()
+    {
+        _badges.IsCompact = Bounds.Width < StreamIssuesOverlay.CompactWidth && !IsFullscreen;
+        _overlay.IsSmall = !IsFullscreen;
+
+        var margin = IsFullscreen ? FullscreenMargin : TileMargin;
+        var badges = _badges.Bounds.Height > 0 ? _badges.Bounds.Height + 6 : 0;
+        _scroller.Margin = new Thickness(margin.Left, margin.Top, margin.Right, margin.Bottom + badges);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -89,6 +117,12 @@ public sealed class ScreenPerfView : Panel
         {
             _attached.PerfChanged -= _overlay.SetPerf;
             _overlay.ReadFrames = null;
+            _overlay.ReadIssues = null;
+            _overlay.ReadCodec = null;
+            _overlay.ReadPictureSize = null;
+            _issues?.Dispose();
+            _issues = null;
+            _badges.Issues = null;
         }
 
         _attached = stream;
@@ -100,6 +134,13 @@ public sealed class ScreenPerfView : Panel
 
         stream.PerfChanged += _overlay.SetPerf;
         _overlay.ReadFrames = () => stream.ReadFrameStats?.Invoke();
+        _overlay.ReadIssues = () => stream.Issues;
+        _overlay.ReadCodec = () => stream.CodecName;
+        _overlay.ReadPictureSize = () => stream.Perf.Stream?.Receive is { Width: > 0 and var width, Height: var height }
+            ? (width, height)
+            : null;
+        _issues = _badges.Bind(StreamIssuesOverlay.IssuesProperty,
+            CompiledBinding.Create((ScreenStreamVM vm) => vm.Issues, stream));
         _overlay.SetPerf(stream.Perf.Stream, stream.Perf.Network);
     }
 }

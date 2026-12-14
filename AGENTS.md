@@ -20,6 +20,7 @@ Project paths in this table are relative to `src/`.
 | Protocol | `Shared/Shared.Core` | Messages, shared models, permissions, and validation used by the client and server. |
 | Domain | `Client/Client.Core` | Domain models, media settings, and media primitives. |
 | Domain (apps) | `Client/Client.Core.App` | Interface settings and themes, emoji, composer editing, push payloads. Same namespaces as `Client.Core`; not a package. |
+| Analysis (apps) | `Client/Client.Analyzers` | What the measurements of the client mean: so far the issues, the delay and the coder of a watched or shown stream and its sound, with the limits the badges and the statistics share. Plain classes over `Client.Core`, no interface; not a package, so the packages cannot reference it. |
 | Application | `Client/Client.Application` | Coordinator and session workflows, and the service interfaces a host implements in `Ports/`. |
 | Application (apps) | `Client/Client.Application.App` | What only the apps need: settings, sounds, links, updates, push, account backup, chat cache, `AddApplication`, the ports only the apps implement and the repositories of the database. Same namespaces as `Client.Application`; not a package. |
 | Network | `Client/Client.Api`, `Client/Client.WebSockets`, `Client/Client.WebRTC` | Server API, WebSocket messaging, and shared WebRTC negotiation support. |

@@ -524,10 +524,11 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 return;
 
             MeasureEncoder(report);
+            var now = TimeSpan.FromMilliseconds(Environment.TickCount64);
 
             foreach (var stream in ScreenStreams)
             {
-                stream.PushPerf(report);
+                stream.PushPerf(report, now);
 
                 if (!stream.IsSelf && stream.ReadFrameStats?.Invoke() is { } frames)
                     _hybridSession.ReportShown(stream.UserId, stream.SourceType, frames);

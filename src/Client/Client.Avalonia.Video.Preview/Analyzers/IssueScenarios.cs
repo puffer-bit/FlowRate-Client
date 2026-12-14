@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Client.Core.Sessions.Hybrid;
+using Client.Analyzers.Streams;
 
 namespace Client.Avalonia.Video.Preview.Analyzers;
 
@@ -48,6 +48,19 @@ public static class IssueScenarios
         [
             new(StreamIssueKind.DecoderStalled, StreamIssueSeverity.Critical, 4)
         ], ClearsPicture: true),
+        new("Decoder falls behind", 40,
+        [
+            new(StreamIssueKind.DecoderBehind, StreamIssueSeverity.Critical, 40, 60)
+        ]),
+        new("Sound breaks up", NormalFramerate,
+        [
+            new(StreamIssueKind.AudioConcealed, StreamIssueSeverity.Warning, 7.5)
+        ]),
+        new("Our own share: slow encoder, slow network", NormalFramerate,
+        [
+            new(StreamIssueKind.EncoderBehind, StreamIssueSeverity.Critical, 28),
+            new(StreamIssueKind.BandwidthLimited, StreamIssueSeverity.Warning, 2400)
+        ]),
         new("Everything at once", 20,
         [
             new(StreamIssueKind.PacketLoss, StreamIssueSeverity.Warning, 6.1),

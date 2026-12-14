@@ -47,9 +47,13 @@ public partial class StreamPictureView : UserControl
         InitializeComponent();
 
         _readFrameStats = () => Picture.Stats;
-        SizeChanged += (_, _) => PerfScroller.MaxHeight = Math.Max(0, Bounds.Height - 56);
+        SizeChanged += (_, _) => ArrangeOverlays();
+        IssueBadges.SizeChanged += (_, _) => ArrangeOverlays();
         Perf.ReadFrames = () => Picture.Stats;
         Perf.ReadRoute = () => Picture.Route;
+        Perf.ReadIssues = () => _stream?.Issues ?? [];
+        Perf.ReadCodec = () => _stream?.CodecName;
+        Perf.ReadPictureSize = () => FrameSize;
 
         Picture.PropertyChanged += (_, change) =>
         {
@@ -65,8 +69,10 @@ public partial class StreamPictureView : UserControl
     public event Action<double>? AspectChanged;
 
     /// <summary>The width of the frames over their height, null before the first one.</summary>
-    public double? Aspect => Interlocked.Read(ref _frameSize) is var size and not 0
-        ? (double)(int)(size >> 32) / (int)size
+    public double? Aspect => FrameSize is { } size ? (double)size.Width / size.Height : null;
+
+    private (int Width, int Height)? FrameSize => Interlocked.Read(ref _frameSize) is var size and not 0
+        ? ((int)(size >> 32), (int)size)
         : null;
 
     /// <summary>The stream to draw.</summary>
@@ -117,6 +123,21 @@ public partial class StreamPictureView : UserControl
         _shownWatch = null;
         _isShown = false;
         Attach(null);
+    }
+
+    // The statistics keep clear of the bar at the top edge, and of the badges where both do not fit in a row
+    private void ArrangeOverlays()
+    {
+        var isSmall = Bounds.Width < StreamIssuesOverlay.CompactWidth;
+        IssueBadges.IsCompact = isSmall;
+        Perf.IsSmall = isSmall;
+
+        var badges = isSmall && IssueBadges.Bounds.Height > 0 ? IssueBadges.Bounds.Height + 6 : 0;
+        PerfScroller.Margin = new Thickness(8, 48, 8, 8 + badges);
+        PerfScroller.MaxHeight = Math.Max(0, Bounds.Height - 56 - badges);
+        PerfScroller.MaxWidth = isSmall
+            ? double.PositiveInfinity
+            : Math.Max(0, Bounds.Width - 24 - IssueBadges.Bounds.Width);
     }
 
     private void OnShownChanged(bool isShown)

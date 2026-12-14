@@ -41,7 +41,8 @@ the console also reports frames skipped before preview and average VideoView han
 so a still desktop may stop producing frames and statistics updates.
 
 The standard performance overlay shows measured rendering statistics and the
-rendering route; click it to collapse/expand. Synthetic network/decoder counters
+rendering route; click it to open the card, and "Details" in it for every
+measurement. The badges at the right open what happened and what can be done. Synthetic network/decoder counters
 and issue scenarios are only used in pattern mode. Pause/Next control those
 scenarios, not the live capture.
 
