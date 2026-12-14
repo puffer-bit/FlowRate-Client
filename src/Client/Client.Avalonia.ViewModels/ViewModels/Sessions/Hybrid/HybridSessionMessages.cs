@@ -16,6 +16,8 @@ public static class HybridSessionMessages
             HybridSessionErrorKind.TransportStartFailed => "hybrid.error.transportStartFailed",
             HybridSessionErrorKind.DtlsParametersRejected => "hybrid.error.dtlsRejected",
             HybridSessionErrorKind.DtlsParametersSendFailed => "hybrid.error.dtlsSendFailed",
+            HybridSessionErrorKind.ScreenCaptureFailed => "hybrid.screen.captureFailed",
+            HybridSessionErrorKind.ScreenSoundFailed => "hybrid.screen.soundFailed",
             _ => "hybrid.error.rejoinFailed"
         });
 

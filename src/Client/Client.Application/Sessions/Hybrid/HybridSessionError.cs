@@ -6,7 +6,13 @@ public enum HybridSessionErrorKind
     TransportStartFailed,
     DtlsParametersRejected,
     DtlsParametersSendFailed,
-    RejoinFailed
+    RejoinFailed,
+
+    /// <summary>The running screen share ended: its source or its encoder failed.</summary>
+    ScreenCaptureFailed,
+
+    /// <summary>The sound of the running screen share failed; the picture goes on.</summary>
+    ScreenSoundFailed
 }
 
 /// <summary>

@@ -30,6 +30,13 @@ public interface IAudioCapture : IDisposable
 
     event AudioSamplesHandler? SamplesReady;
 
+    /// <summary>A running capture ended by a failure. Raised on a thread of the capture.</summary>
+    event Action<Exception>? Failed
+    {
+        add { }
+        remove { }
+    }
+
     /// <returns>False when the capture could not start.</returns>
     bool Start();
 }

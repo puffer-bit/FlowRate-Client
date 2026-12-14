@@ -22,6 +22,7 @@ namespace Client.LibWebRTC.Transport;
 public sealed partial class LibWebRTCTransport : IWebRTCTransport
 {
     public event Action<string>? VideoCaptureFailed;
+    public event Action<string>? ScreenSoundFailed;
 
     private readonly int _sessionId;
     private readonly bool _isPlaybackEnabled;

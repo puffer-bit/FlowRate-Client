@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Client.Application.Ports;
 using Client.GStreamer.Interop;
@@ -30,10 +31,15 @@ internal sealed partial class GstAudioCapture : IAudioCapture
 
     private GstBusWatcher? _bus;
     private AppSinkReader? _reader;
+    private int _isFailed;
     private bool _isStarted;
     private bool _isDisposed;
 
+    // The streams of an application come and go, each with an error of its own element at its end
+    private bool _hasPassingStreams;
+
     public event AudioSamplesHandler? SamplesReady;
+    public event Action<Exception>? Failed;
 
     private GstAudioCapture(string name, Pipeline pipeline, Element sink, IDisposable? resource, ILogger logger)
     {
@@ -47,7 +53,9 @@ internal sealed partial class GstAudioCapture : IAudioCapture
     /// <returns>Null when the input cannot be captured here or an element is missing.</returns>
     public static GstAudioCapture? Create(AudioInput input, string name, ILogger logger)
     {
-        var (source, resource) = CreateSource(input, logger, name);
+        var created = new StrongBox<GstAudioCapture?>();
+        var (source, resource) = CreateSource(input, logger, name,
+            exception => Volatile.Read(ref created.Value)?.Fail(exception));
 
         if (source == null)
         {
@@ -84,16 +92,28 @@ internal sealed partial class GstAudioCapture : IAudioCapture
         source.Dispose();
         branch.Dispose();
 
-        return new GstAudioCapture(name, pipeline, sink, resource, logger);
+        var capture = new GstAudioCapture(name, pipeline, sink, resource, logger)
+        {
+            _hasPassingStreams = input is PipeWireAppAudioInput
+        };
+        Volatile.Write(ref created.Value, capture);
+        return capture;
     }
 
-    private static (Element? Source, IDisposable? Resource) CreateSource(AudioInput input, ILogger logger, string name)
+    private static (Element? Source, IDisposable? Resource) CreateSource(AudioInput input, ILogger logger, string name,
+        Action<Exception> onStopped)
     {
         switch (input)
         {
             case ProcessLoopbackAudioInput loopback when OperatingSystem.IsMacOS():
                 var screenCaptureKit = ScreenCaptureKitAudioSource.Create(loopback,
-                    exception => LogScreenCaptureKitFailed(logger, exception, name));
+                    exception =>
+                    {
+                        LogScreenCaptureKitFailed(logger, exception, name);
+
+                        if (exception is CaptureStoppedException)
+                            onStopped(exception);
+                    });
                 return (screenCaptureKit?.Element, screenCaptureKit);
             case ProcessLoopbackAudioInput loopback:
                 return (ProcessLoopbackSource.Create(loopback), null);
@@ -115,8 +135,7 @@ internal sealed partial class GstAudioCapture : IAudioCapture
                 return false;
 
             _isStarted = true;
-            _bus = new GstBusWatcher(_pipeline.GetBus(), GstFailure.Types,
-                message => LogPipelineMessage(_logger, _name, GstFailure.From(message)),
+            _bus = new GstBusWatcher(_pipeline.GetBus(), GstFailure.Types, OnMessage,
                 $"sound_{_name}", _logger);
 
             _reader = new AppSinkReader(_sink, $"sound_{_name}", sample =>
@@ -141,6 +160,22 @@ internal sealed partial class GstAudioCapture : IAudioCapture
 
         LogStarted(_logger, _name);
         return true;
+    }
+
+    private void OnMessage(Message message)
+    {
+        var failure = GstFailure.From(message);
+        LogPipelineMessage(_logger, _name, failure);
+
+        if (failure.IsError && !_hasPassingStreams)
+            Fail(new GstPipelineException("The capture of the sound failed", failure));
+    }
+
+    // One error of a pipeline brings others after it
+    private void Fail(Exception exception)
+    {
+        if (Interlocked.Exchange(ref _isFailed, 1) == 0)
+            Failed?.Invoke(exception);
     }
 
     public void Dispose()

@@ -547,6 +547,9 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 _cameraSettings = null;
                 StatusBar.IsCameraOn = false;
             }
+            // The session has stopped the share; its source is given back here
+            else if (error.Kind == HybridSessionErrorKind.ScreenCaptureFailed && _screenInput != null)
+                _ = StopScreenShareAsync();
             ShowPopUp(NotificationPopUpVM.PopUpType.Error, HybridSessionMessages.Get(error), "MediaError");
         });
 

@@ -156,7 +156,7 @@ internal sealed unsafe class ScreenCaptureKitCapture : IDisposable
     {
         try
         {
-            From(ctx)?._onError(new InvalidOperationException(
+            From(ctx)?._onError(new CaptureStoppedException(
                 $"ScreenCaptureKit stopped the capture ({error}): {Marshal.PtrToStringUTF8((nint)message)}"));
         }
         catch

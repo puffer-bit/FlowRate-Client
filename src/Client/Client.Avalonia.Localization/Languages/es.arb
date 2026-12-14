@@ -958,6 +958,8 @@
   "hybrid.stats.peer.hint": "Lo que todos los usuarios pierden por igual se cuenta como tuyo y no se incluye aquí. Si solo envía un usuario, no se pueden distinguir.",
   "hybrid.screen.change": "Configurar transmisión",
   "hybrid.screen.watchFailed": "No se pudo abrir la pantalla: {reason}",
+  "hybrid.screen.captureFailed": "Se detuvo la transmisión de pantalla: falló la captura o la codificación.",
+  "hybrid.screen.soundFailed": "Falló el sonido de la transmisión de pantalla. La imagen se sigue compartiendo.",
   "hybrid.error.transportStartFailed": "No se pudo iniciar el transporte WebRTC",
   "hybrid.error.dtlsRejected": "El servidor rechazó los parámetros DTLS",
   "hybrid.error.dtlsSendFailed": "No se pudieron enviar los parámetros DTLS",

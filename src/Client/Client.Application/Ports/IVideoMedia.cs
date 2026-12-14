@@ -41,7 +41,7 @@ public interface IVideoMedia
 /// </summary>
 public interface IScreenCapture : IDisposable
 {
-    /// <summary>A running capture lost its input. Raised on a capture thread.</summary>
+    /// <summary>A running capture lost its input or its encoder failed. Raised on a capture thread.</summary>
     event Action<Exception>? Failed;
 
     /// <summary>The encoder and where the picture is scaled, for the log.</summary>

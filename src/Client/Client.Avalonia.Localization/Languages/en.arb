@@ -1285,6 +1285,8 @@
       "reason": {}
     }
   },
+  "hybrid.screen.captureFailed": "The screen share stopped: capturing or encoding it failed.",
+  "hybrid.screen.soundFailed": "The sound of the screen share failed. The picture is still shared.",
   "hybrid.error.transportStartFailed": "Failed to start the WebRTC transport",
   "hybrid.error.dtlsRejected": "The server rejected the DTLS parameters",
   "hybrid.error.dtlsSendFailed": "Failed to send the DTLS parameters",

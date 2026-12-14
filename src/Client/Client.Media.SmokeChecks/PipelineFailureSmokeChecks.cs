@@ -1,5 +1,9 @@
+using System.Reflection;
+using Client.Application.Ports;
+using Client.Core.Media;
 using Client.GStreamer.Audio;
 using Client.GStreamer.Interop;
+using Client.GStreamer.Video;
 using Client.GStreamer.Video.Transcoding;
 using Gst;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -23,6 +27,8 @@ internal static class PipelineFailureSmokeChecks
         Console.WriteLine("  ok: A failure is told apart by the bin it comes from");
         CheckFileThatIsNoMedia();
         Console.WriteLine("  ok: A file that is no media tells why, and a cancelled wait ends");
+        CheckRunningCapture();
+        Console.WriteLine("  ok: A running capture that breaks tells of it once");
         Console.WriteLine("Pipeline failure smoke checks passed.");
     }
 
@@ -113,6 +119,35 @@ internal static class PipelineFailureSmokeChecks
         catch (OperationCanceledException)
         {
         }
+    }
+
+    private static void CheckRunningCapture()
+    {
+        using var capture = GstScreenCapture.Create(new TestPatternVideoInput(), new ScreenShareSettings(),
+            VideoCodec.H264, "failure_check", NullLogger.Instance);
+        Require(capture != null, "The capture of the test pattern is made");
+
+        using var picture = new ManualResetEventSlim();
+        using var failed = new ManualResetEventSlim();
+        var failures = 0;
+        capture!.EncodedFrameReady += _ => picture.Set();
+        capture.Failed += _ =>
+        {
+            Interlocked.Increment(ref failures);
+            failed.Set();
+        };
+        Require(capture.Start() && picture.Wait(TimeSpan.FromSeconds(10)), "The capture runs");
+
+        // The source has nowhere to send its pictures any more, which is an error of its own
+        var branch = (ScreenEncodingBranch.Result)typeof(GstScreenCapture)
+            .GetField("_branch", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(capture)!;
+        using (var input = branch.Bin.GetStaticPad("sink")!)
+        using (var output = input.GetPeer()!)
+            Require(output.Unlink(input), "The source is cut off");
+
+        Require(failed.Wait(TimeSpan.FromSeconds(10)), "The failure is told");
+        Thread.Sleep(300);
+        Require(failures == 1, $"The failure is told once, not {failures} times");
     }
 
     private static void Require(bool condition, string what)

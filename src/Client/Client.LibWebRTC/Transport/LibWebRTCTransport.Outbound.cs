@@ -399,6 +399,8 @@ public sealed partial class LibWebRTCTransport
 
         if (send.Sound is { } sound)
         {
+            sound.Failed += () => ScreenSoundFailed?.Invoke(outbound.Id);
+
             if (!sound.Start())
                 return false;
 
@@ -424,7 +426,15 @@ public sealed partial class LibWebRTCTransport
 
     private void WireVideo(OutgoingVideo video, OutboundTrack outbound)
     {
-        video.Capture.Failed += _ => VideoCaptureFailed?.Invoke(outbound.Id);
+        video.Capture.Failed += _ =>
+        {
+            // The track outlives a replaced capture, whose failure says nothing of the new one
+            lock (_lock)
+                if (_outgoingVideos.GetValueOrDefault(outbound.Id) != video)
+                    return;
+
+            VideoCaptureFailed?.Invoke(outbound.Id);
+        };
         video.Capture.PreviewFrameReady += frame => VideoFrameReady?.Invoke(outbound.UserId, outbound.SourceType, frame);
     }
 

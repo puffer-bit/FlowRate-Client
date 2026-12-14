@@ -222,7 +222,16 @@ public partial class HybridSession : IHybridSession
         transport.ConnectionStateChanged += state => HandleConnectionStatus(transport, state);
         transport.LocalDtlsParametersReady += parameters => SendLocalDtlsParameters(transport, parameters);
         transport.InboundsReady += inboundIds => ResumeInbounds(transport, inboundIds);
-        transport.VideoCaptureFailed += outboundId => _ = Task.Run(() => HandleCameraCaptureFailedAsync(transport, outboundId));
+        transport.VideoCaptureFailed += outboundId =>
+        {
+            _ = Task.Run(() => HandleCameraCaptureFailedAsync(transport, outboundId));
+            _ = Task.Run(() => HandleScreenCaptureFailedAsync(transport, outboundId));
+        };
+        transport.ScreenSoundFailed += outboundId =>
+        {
+            if (transport == _webRTCService && !IsDisposed && _screenAudioOutbound?.Id == outboundId)
+                ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.ScreenSoundFailed));
+        };
         transport.SpeakingChanged += (userId, isSpeaking) => OnSpeakingChanged(transport, userId, isSpeaking);
         transport.MutedSpeakingChanged += isSpeaking =>
         {
@@ -469,6 +478,7 @@ public partial class HybridSession : IHybridSession
         if (_screenOutbound != null)
             return RequestResult.Success;
 
+        Interlocked.Exchange(ref _failedScreenId, null);
         var transport = _webRTCService;
         RequestResult result = ErrorCode.UnsupportedMedia;
         var isPublished = false;
@@ -528,8 +538,45 @@ public partial class HybridSession : IHybridSession
 
         ScreenShareChanged?.Invoke(outbound.UserId, true);
 
+        // Failed before it was known here as our screen
+        if (TakeScreenFailure())
+        {
+            await StopScreenShareAsync();
+            return ErrorCode.UnsupportedMedia;
+        }
+
         return RequestResult.Success;
     }
+
+    // The video whose capture failed, until the share it belongs to is stopped
+    private string? _failedScreenId;
+
+    private async Task HandleScreenCaptureFailedAsync(IWebRTCTransport transport, string outboundId)
+    {
+        if (IsDisposed || transport != _webRTCService)
+            return;
+
+        Interlocked.Exchange(ref _failedScreenId, outboundId);
+
+        if (!TakeScreenFailure())
+            return;
+
+        try
+        {
+            await StopScreenShareAsync();
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Failed to stop the failed screen share in session {SessionId}", Model.Id);
+        }
+
+        ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.ScreenCaptureFailed));
+    }
+
+    /// <summary>Whether our running screen has failed; true for one caller alone, who then stops it.</summary>
+    private bool TakeScreenFailure() =>
+        Volatile.Read(ref _failedScreenId) is { } failed && failed == _screenOutbound?.Id &&
+        Interlocked.CompareExchange(ref _failedScreenId, null, failed) == failed;
 
     private VideoOutboundStart ScreenStart(VideoInput input, ScreenShareSettings settings) =>
         new(MediaSourceType.Screen, SendCodecOf(MediaSourceType.Screen, input, settings), input,

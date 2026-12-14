@@ -958,6 +958,8 @@
   "hybrid.stats.peer.hint": "全ユーザーに共通の損失はあなた側のものとして除外されます。送信者が1人だけの場合は区別できません。",
   "hybrid.screen.change": "共有を設定",
   "hybrid.screen.watchFailed": "画面を表示できませんでした: {reason}",
+  "hybrid.screen.captureFailed": "画面共有が停止しました。キャプチャまたはエンコードに失敗しました。",
+  "hybrid.screen.soundFailed": "画面共有の音声が失敗しました。映像の共有は続いています。",
   "hybrid.error.transportStartFailed": "WebRTC トランスポートを開始できませんでした",
   "hybrid.error.dtlsRejected": "サーバーが DTLS パラメーターを拒否しました",
   "hybrid.error.dtlsSendFailed": "DTLS パラメーターを送信できませんでした",

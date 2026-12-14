@@ -958,6 +958,8 @@
   "hybrid.stats.peer.hint": "所有用户共同的丢包算作你这边的，此处不计入。只有一个用户发送时无法区分。",
   "hybrid.screen.change": "设置共享",
   "hybrid.screen.watchFailed": "无法打开屏幕：{reason}",
+  "hybrid.screen.captureFailed": "屏幕共享已停止：捕获或编码失败。",
+  "hybrid.screen.soundFailed": "屏幕共享的声音出现故障，画面仍在共享。",
   "hybrid.error.transportStartFailed": "无法启动 WebRTC 传输",
   "hybrid.error.dtlsRejected": "服务器拒绝了 DTLS 参数",
   "hybrid.error.dtlsSendFailed": "无法发送 DTLS 参数",

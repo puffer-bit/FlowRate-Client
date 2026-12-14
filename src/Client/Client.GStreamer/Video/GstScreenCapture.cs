@@ -17,6 +17,10 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 {
     private readonly string _name;
     private bool _isCamera;
+
+    // The portal closes the picked source itself, also to let another one be picked for the running share,
+    // and tells of it: an error of such a source is no failure of the capture
+    private bool _isPortalSource;
     private readonly TaskCompletionSource<bool> _firstPicture = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly VideoCodec _codec;
     private readonly ILogger _logger;
@@ -49,6 +53,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     private GstBusWatcher? _bus;
     private AppSinkReader? _encodedReader;
     private VideoFramePump? _previewPump;
+    private int _isFailed;
     private bool _isDisposed;
 
     public string Description { get; }
@@ -101,8 +106,15 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             VideoSourceFactory.RgbDmaBufCaps() != null;
         // What the compositor hands out before any pacing, where the capture reports it (PipeWire)
         var sourceRate = new StrongBox<double>(double.NaN);
+        var created = new StrongBox<GstScreenCapture?>();
         var source = VideoSourceFactory.Create(input, settings.Framerate,
-            exception => LogCaptureFailed(logger, exception, name),
+            exception =>
+            {
+                LogCaptureFailed(logger, exception, name);
+
+                if (exception is CaptureStoppedException)
+                    Volatile.Read(ref created.Value)?.Fail(exception);
+            },
             (rate, caps) => LogCaptureRate(logger, name, rate, settings.Framerate, caps), isDmaBuf,
             rate =>
             {
@@ -156,12 +168,15 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         // The pipeline holds them from here on
         source.Element.Dispose();
 
-        return new GstScreenCapture(name, codec, pipeline, branch, source.Resource, logger, settings.Framerate,
+        var capture = new GstScreenCapture(name, codec, pipeline, branch, source.Resource, logger, settings.Framerate,
             () => Volatile.Read(ref sourceRate.Value))
         {
             _isCamera = input is CameraVideoInput,
+            _isPortalSource = input is PipeWireVideoInput,
             _targetKbps = settings.EffectiveBitrateKbps
         };
+        Volatile.Write(ref created.Value, capture);
+        return capture;
     }
 
     public bool Start()
@@ -351,8 +366,19 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
         _firstPicture.TrySetResult(false);
 
-        if (_isCamera && _firstPicture.Task.Result)
-            Failed?.Invoke(new InvalidOperationException(failure.Message));
+        // A camera without a picture yet fails to start instead
+        if (_isCamera && !_firstPicture.Task.Result)
+            return;
+
+        if (!_isPortalSource || failure.IsFromBin(_branch.Bin.GetName() ?? ""))
+            Fail(new GstPipelineException("The capture failed", failure));
+    }
+
+    // One error of a pipeline brings others after it
+    private void Fail(Exception exception)
+    {
+        if (Interlocked.Exchange(ref _isFailed, 1) == 0)
+            Failed?.Invoke(exception);
     }
 
     public void Dispose()

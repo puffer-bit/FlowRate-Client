@@ -896,6 +896,11 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             lock (_lock)
                 _camera = null;
 
+        // Nor is a screen: its window is closed, or the encoder would fail again
+        if (error.Kind == HybridSessionErrorKind.ScreenCaptureFailed)
+            lock (_lock)
+                _screen = null;
+
         Raise(() => ErrorOccurred?.Invoke(error.Details is { } details ? $"{error.Kind}: {details}" : error.Kind.ToString()),
             nameof(ErrorOccurred));
     }
