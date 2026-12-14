@@ -43,9 +43,6 @@ public partial class GstLoader
             GstLogFilter.Install(logger);
             GstNativeLog.OnLoaded();
 
-            if (OperatingSystem.IsWindows())
-                HoldBackDirect3D12();
-
             LogInitialized(logger, Gst.Global.VersionString(), GstNativeLibraryResolver.LibraryDirectory);
 
             return GstElementCheck.Run(logger, GstNativeLibraryResolver.IsBundled);
@@ -55,14 +52,6 @@ public partial class GstLoader
             LogInitializationFailed(logger, exception);
             return false;
         }
-    }
-
-    // Its decoders rank above all the others, so playbin would take them for every video of a chat. They are
-    // on trial, for a decoder or an encoder picked in the settings, which goes by the name and not the rank
-    private static void HoldBackDirect3D12()
-    {
-        foreach (var feature in Gst.Registry.Get().GetFeatureListByPlugin("d3d12"))
-            feature.SetRank(0);
     }
 
     /// <summary>

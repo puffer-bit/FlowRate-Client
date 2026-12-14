@@ -11,9 +11,8 @@ namespace Client.GStreamer.Video;
 /// <see cref="VideoSurfaceKinds.None"/> for a decoder that delivers in memory only.
 /// </param>
 /// <param name="GpuCaps">What it has to be asked to output to stay on the GPU, when it would not by itself.</param>
-/// <param name="IsTrial">Picked by hand in the settings, never by itself.</param>
 internal sealed record VideoDecoderElement(string Factory, VideoSurfaceKinds Surface = VideoSurfaceKinds.None,
-    string? GpuCaps = null, bool IsTrial = false)
+    string? GpuCaps = null)
 {
     public bool IsSoftware => VideoElementNames.IsSoftware(Factory);
 }
@@ -28,15 +27,14 @@ public static class VideoDecoderSelector
     // VideoToolbox decodes every codec in one element
     private const string VideoToolbox = "vtdec_hw";
 
-    // All the decoders of this system, in order of preference. The ones on trial deliver in memory
+    // All the decoders of this system, in order of preference
     private static readonly Dictionary<VideoCodec, VideoDecoderElement[]> Elements =
         OperatingSystem.IsWindows() ? new()
         {
-            [VideoCodec.H264] =
-                [D3D11("d3d11h264dec"), Nvidia("nvh264dec"), new("openh264dec"), Trial("d3d12h264dec"), Trial("qsvh264dec")],
-            [VideoCodec.AV1] = [new("dav1ddec"), D3D11("d3d11av1dec"), Nvidia("nvav1dec"), Trial("d3d12av1dec")],
+            [VideoCodec.H264] = [D3D11("d3d11h264dec"), Nvidia("nvh264dec"), new("openh264dec")],
+            [VideoCodec.AV1] = [new("dav1ddec"), D3D11("d3d11av1dec"), Nvidia("nvav1dec")],
             [VideoCodec.VP8] = [new("vp8dec")],
-            [VideoCodec.VP9] = [D3D11("d3d11vp9dec"), new("vp9dec"), Trial("d3d12vp9dec")]
+            [VideoCodec.VP9] = [D3D11("d3d11vp9dec"), new("vp9dec")]
         }
         : OperatingSystem.IsMacOS() ? new()
         {
@@ -62,11 +60,9 @@ public static class VideoDecoderSelector
         ? new(factory, VideoSurfaceKinds.D3D11Shared, "video/x-raw(memory:D3D11Memory)")
         : new(factory, VideoSurfaceKinds.CudaGl);
 
-    private static VideoDecoderElement Trial(string factory) => new(factory, IsTrial: true);
-
     /// <returns>The factory name of the decoder, or null when the runtime has none for the codec.</returns>
     public static string? Select(VideoCodec codec) =>
-        GetAvailable(codec).FirstOrDefault(decoder => !decoder.IsTrial)?.Factory;
+        GetAvailable(codec).FirstOrDefault()?.Factory;
 
     /// <summary>
     /// The decoder elements of <paramref name="codec"/> this system can use, in order of preference.
@@ -81,7 +77,7 @@ public static class VideoDecoderSelector
             return null;
 
         var decoders = GetAvailable(codec).ToList();
-        var automatic = decoders.Find(decoder => !decoder.IsTrial);
+        var automatic = decoders.FirstOrDefault();
 
         if (!settings.IsHardwareDecodingEnabled)
             return decoders.Find(decoder => decoder.IsSoftware) ?? automatic;

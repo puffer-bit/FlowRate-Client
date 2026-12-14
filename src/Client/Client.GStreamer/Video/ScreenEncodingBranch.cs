@@ -49,9 +49,6 @@ internal static class ScreenEncodingBranch
     private static readonly string[] D3D11Encoders =
         ["nvd3d11h264enc", "amfh264enc", "qsvh264enc", "mfh264enc", "nvd3d11av1enc", "amfav1enc", "qsvav1enc"];
 
-    // Takes NV12 in memory: its own textures are of Direct3D 12
-    private const string D3D12Encoder = "d3d12h264enc";
-
     // The sink never drops:
     // a lost frame would break every one up to the next keyframe; it holds the encoder back instead
     private const string EncodedSink =
@@ -105,15 +102,6 @@ internal static class ScreenEncodingBranch
             yield return new Route("GPU (Direct3D 11)",
                 $"d3d11convert ! video/x-raw(memory:D3D11Memory),format=NV12,{limit} ! tee name={SplitName} " +
                 $"split. ! {ReadyQueue(settings.Framerate, bufferMs, EncoderQueueName)} ! {encode}" +
-                $"{preview}d3d11convert ! capsfilter name={PreviewSizeName} ! " +
-                $"d3d11download ! {VideoFramePump.FrameCaps} ! {VideoFramePump.SinkDescription(PreviewSinkName)}");
-
-        // The same, with the scaled picture copied through memory for the encoder
-        if (isD3D11Source && encoder.Factory == D3D12Encoder && Has("d3d11convert") && Has("d3d11download"))
-            yield return new Route("GPU (Direct3D 11, copied)",
-                $"d3d11convert ! video/x-raw(memory:D3D11Memory),format=NV12,{limit} ! tee name={SplitName} " +
-                $"split. ! queue name={EncoderQueueName} max-size-buffers=1 leaky=downstream ! " +
-                $"d3d11download ! video/x-raw,format=NV12 ! {ReadyQueue(settings.Framerate, bufferMs)} ! {encode}" +
                 $"{preview}d3d11convert ! capsfilter name={PreviewSizeName} ! " +
                 $"d3d11download ! {VideoFramePump.FrameCaps} ! {VideoFramePump.SinkDescription(PreviewSinkName)}");
 

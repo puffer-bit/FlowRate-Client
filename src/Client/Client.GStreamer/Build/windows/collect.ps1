@@ -46,7 +46,7 @@ $plugins = @(
     # Music of hosts (AudioPlayer, VideoPlayer of the SDK): Ogg, Vorbis, FLAC, Icecast, http/https, HLS
     "ogg", "vorbis", "flac", "icydemux", "reqwest", "hls", "mpegtsdemux",
     # Media Foundation supplies mfaacdec for AAC in MP4 attachments; the installer has no fdkaac.
-    "jpeg", "wasapi2", "d3d11", "d3d12", "nvcodec", "qsv", "amfcodec", "mediafoundation"
+    "jpeg", "wasapi2", "d3d11", "nvcodec", "qsv", "amfcodec", "mediafoundation"
 )
 
 # License folders (share\licenses\<name>) of the components in the bundle. The installer carries the

@@ -54,7 +54,6 @@ resort. Every candidate is free of GPL code (no x264, no avdec).
 | `amfh264enc` | `vah264lpenc` | AMD AMF / VA-API low power |
 | `mfh264enc` | | Media Foundation |
 | `openh264enc` | `openh264enc` | software |
-| `d3d12h264enc` | | Direct3D 12, on trial |
 
 The session selects H.264 (the default), VP8 or AV1 for new screen tracks. The transport uses
 the codec the SFU announces, rather than substituting H.264 for an unknown codec. VP9 has encoder
@@ -100,13 +99,6 @@ AV1 decoders exposed by its libwebrtc runtime and device; desktop remains the so
 | `d3d11h264dec` | `vah264dec` |
 | `nvh264dec` | `nvh264dec` |
 | `openh264dec` | `openh264dec` |
-| `d3d12h264dec`, `qsvh264dec` (on trial) | |
-
-Windows also has `d3d12av1dec` and `d3d12vp9dec` on trial. The elements on trial come after the software
-one, so Automatic does not take them: they are picked by hand to compare, and the ones that do no better go
-again. Their frames go through memory. The plugin ranks its decoders above all others, which would give
-them the videos of the chats; `GstLoader` takes that rank away. The official Windows runtime has no Vulkan
-plugin.
 
 ### The settings
 
