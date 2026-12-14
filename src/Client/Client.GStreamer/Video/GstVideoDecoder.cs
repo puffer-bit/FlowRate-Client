@@ -78,7 +78,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
 
         decoder._running = running;
         VideoSurfaceSupport.Failed += decoder.OnSurfaceFailed;
-        LogDecoding(logger, name, running.Output.Chain, running.Output.Kind);
+        LogDecoding(logger, name, running.Output.ToString(), running.Output.Kind);
 
         return decoder;
     }
@@ -147,7 +147,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
 
         var (_, output, durations) = running.Timer?.Take() ?? default;
 
-        var perf = new DecoderPerf(running.Output.Decoder, !VideoElementNames.IsSoftware(running.Output.Decoder),
+        var perf = new DecoderPerf(running.Output.Decoder.Factory, !VideoElementNames.IsSoftware(running.Output.Decoder.Factory),
             pushed / seconds, output / seconds, durations, queued, maxQueued, Math.Max(0, dropped))
         {
             MinQueued = minQueued,
@@ -201,7 +201,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
         // The first frame of each pipeline is logged and reported: whether the picture got through is
         // not told otherwise
         var isFirstFrame = true;
-        var decoding = new VideoDecoding(output.Decoder, !VideoElementNames.IsSoftware(output.Decoder),
+        var decoding = new VideoDecoding(output.Decoder.Factory, !VideoElementNames.IsSoftware(output.Decoder.Factory),
             output.Kind, failedSurface, failureReason);
         var pump = new VideoFramePump(sink, output.Kind, $"video_{_name}",
             frame =>
@@ -239,19 +239,15 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
     {
         // The parser fills in the caps the decoders negotiate on, such as the profile
         var codec = VideoCodecPipeline.For(_codec);
-        // Named for the statistics, which measure it
-        var chain = output.Chain.StartsWith(output.Decoder, StringComparison.Ordinal)
-            ? $"{output.Decoder} name={DecoderName}{output.Chain[output.Decoder.Length..]}"
-            : output.Chain;
         var description = string.Format(System.Globalization.CultureInfo.InvariantCulture, Description,
-            codec.Caps, codec.Parse, chain, VideoFramePump.SinkDescription(SinkName));
+            codec.Caps, codec.Parse, output.ToLaunchString(DecoderName), VideoFramePump.SinkDescription(SinkName));
 
         try
         {
             var pipeline = Global.ParseLaunch(description) as Pipeline;
             using var decoder = pipeline?.GetByName(DecoderName);
             if (decoder != null)
-                CodecParameters.Apply(decoder, output.Decoder, _settings.CodecOverrides);
+                CodecParameters.Apply(decoder, output.Decoder.Factory, _settings.CodecOverrides);
             return pipeline;
         }
         catch (Exception)
@@ -333,7 +329,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
             if (running == null)
                 return;
 
-            LogDecoding(_logger, _name, running.Output.Chain, running.Output.Kind);
+            LogDecoding(_logger, _name, running.Output.ToString(), running.Output.Kind);
             KeyFrameNeeded?.Invoke();
         }
         catch (Exception exception)

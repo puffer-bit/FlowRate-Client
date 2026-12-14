@@ -55,20 +55,20 @@ public sealed class ChatVideoPlayback : IDisposable
         double startAt, bool play)
     {
         _streaming = streaming;
-        DeliversYuv = VideoSurfaceSupport.Supports(VideoSurfaceKinds.YuvMemory);
+        var kind = VideoOutputSelector.MemoryKind;
+        DeliversYuv = kind == VideoSurfaceKinds.YuvMemory;
         _pipeline = (Pipeline)Global.ParseLaunch("playbin");
         // Decoders output NV12 or I420 anyway, so videoconvert passes them through and only converts
         // other formats (10-bit, 4:4:4). qos lets a decoder that falls behind skip late frames.
-        var caps = DeliversYuv ? "video/x-raw,format=(string){NV12,I420}" : VideoFramePump.FrameCaps;
         using var output = Global.ParseBinFromDescription(
-            $"videoconvert n-threads=0 ! {caps} ! " +
+            $"videoconvert n-threads=0 ! {VideoOutputSelector.MemoryCaps(kind)} ! " +
             "appsink name=frames max-buffers=1 drop=true enable-last-sample=false wait-on-eos=false sync=true qos=true",
             true);
         _pipeline.SetProperty("video-sink", output);
         // The pump owns the sink wrapper until it stops.
         var sink = output.GetByName("frames")!;
         _pendingSeek = startAt;
-        _pump = new VideoFramePump(sink, DeliversYuv ? VideoSurfaceKinds.YuvMemory : VideoSurfaceKinds.None, "chat_video",
+        _pump = new VideoFramePump(sink, kind, "chat_video",
             frame =>
             {
                 if (Volatile.Read(ref _pendingSeek) <= 0)

@@ -21,7 +21,7 @@ public sealed class GstVideoMedia(ILoggerFactory loggerFactory) : IVideoMedia
 
     public VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile,
         Client.Core.Settings.VideoSettings settings) =>
-        VideoOutputSelector.GetWatchBlock(codec, profile, settings);
+        VideoDecoderSelector.GetWatchBlock(codec, profile, settings);
 
     public IVideoDecoder? CreateDecoder(VideoCodec codec, string name) =>
         GstVideoDecoder.Create(codec, name, _decoderLogger);
