@@ -185,9 +185,8 @@ public sealed partial class GstMicrophoneTester : IMicrophoneTester
                 if (pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
                 {
                     // Stopping clears the bus; what the worker took already it has logged
-                    using (var message = bus.PopFiltered(MessageType.Error))
-                        if (message != null)
-                            LogFailed(GstFailure.From(message));
+                    if (bus.TakeError() is { } failure)
+                        LogFailed(failure);
 
                     StopPipeline();
                     return MicrophoneTestError.DeviceOpenFailed;

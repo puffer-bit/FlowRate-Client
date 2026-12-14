@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Client.Application.Ports;
 using Client.Core.Media;
+using Client.GStreamer.Interop;
 using Client.GStreamer.Loader;
 using Gst;
 using Gst.App;
@@ -15,7 +16,6 @@ namespace Client.GStreamer.Video.Transcoding;
 public sealed partial class GstVideoFrameGrabber(ILogger<GstVideoFrameGrabber> logger) : IVideoFrameGrabber
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
-    private static readonly ClockTime PollTimeout = ClockTime.FromNanoseconds(100_000_000);
     private static readonly TimeSpan Into = TimeSpan.FromSeconds(1);
 
     private static readonly string[] Elements = ["playbin", "videoconvertscale", "appsink", "fakesink"];
@@ -38,10 +38,10 @@ public sealed partial class GstVideoFrameGrabber(ILogger<GstVideoFrameGrabber> l
         }
     }
 
-    private static VideoFrameImage? Grab(string path, int maxSide, CancellationToken cancellationToken)
+    private VideoFrameImage? Grab(string path, int maxSide, CancellationToken cancellationToken)
     {
         // The sides and the rotation are known before anything is decoded
-        var info = VideoFileProbe.Probe(path, cancellationToken);
+        var info = VideoFileProbe.Probe(path, cancellationToken, failure => LogNoFrame(logger, failure));
         if (info is not { Facts: { Width: > 0, Height: > 0 } facts })
             return null;
 
@@ -62,15 +62,15 @@ public sealed partial class GstVideoFrameGrabber(ILogger<GstVideoFrameGrabber> l
         using var bus = pipeline.GetBus();
         try
         {
-            if (pipeline.SetState(State.Paused) == StateChangeReturn.Failure || !WaitPrerolled(bus, cancellationToken))
-                return null;
+            if (pipeline.SetState(State.Paused) == StateChangeReturn.Failure)
+                throw new GstPipelineException("The video does not open", bus.TakeError());
+            WaitPrerolled(bus, cancellationToken);
 
             // The very first frame is often black: one a second in, or a third of a shorter video
             var at = facts.Duration > TimeSpan.Zero && facts.Duration < Into * 3 ? facts.Duration / 3 : Into;
             if (facts.Duration > TimeSpan.Zero
-                && pipeline.SeekSimple(Format.Time, SeekFlags.Flush | SeekFlags.Accurate, at.Ticks * 100)
-                && !WaitPrerolled(bus, cancellationToken))
-                return null;
+                && pipeline.SeekSimple(Format.Time, SeekFlags.Flush | SeekFlags.Accurate, at.Ticks * 100))
+                WaitPrerolled(bus, cancellationToken);
 
             using var sample = sink.TryPullPreroll(ClockTime.FromNanoseconds(5_000_000_000));
             using var buffer = sample?.GetBuffer();
@@ -96,17 +96,11 @@ public sealed partial class GstVideoFrameGrabber(ILogger<GstVideoFrameGrabber> l
         }
     }
 
-    private static bool WaitPrerolled(Bus bus, CancellationToken cancellationToken)
+    private static void WaitPrerolled(Bus bus, CancellationToken cancellationToken)
     {
-        var deadline = System.DateTimeOffset.UtcNow + Timeout;
-        while (System.DateTimeOffset.UtcNow < deadline)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            using var message = bus.TimedPopFiltered(PollTimeout, MessageType.AsyncDone | MessageType.Error);
-            if (message != null)
-                return message.Type == MessageType.AsyncDone;
-        }
-        return false;
+        var result = bus.WaitFor(MessageType.AsyncDone, cancellationToken, timeout: Timeout);
+        if (!result.IsReached)
+            throw new GstPipelineException("The video shows no frame", result.Failure);
     }
 
     /// <summary>The clockwise turn an "image-orientation" tag asks for; mirrored ones are shown as stored.</summary>
@@ -117,6 +111,9 @@ public sealed partial class GstVideoFrameGrabber(ILogger<GstVideoFrameGrabber> l
         "rotate-270" => 270,
         _ => 0
     };
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The file is not read as a video: {Failure}")]
+    private static partial void LogNoFrame(ILogger logger, GstFailure failure);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Taking a frame of a video failed.")]
     private static partial void LogFailed(ILogger logger, Exception exception);

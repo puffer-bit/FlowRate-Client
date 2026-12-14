@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Gst;
 using Client.Application.Ports;
+using Client.GStreamer.Interop;
 
 namespace Client.GStreamer.Audio;
 
@@ -44,10 +45,12 @@ public static class FileAudioSource
     public static Task<string> PrepareAsync(string path, int? rawSampleRate = null, int rawChannels = 1,
         CancellationToken cancellationToken = default)
     {
-        return System.Threading.Tasks.Task.Run(() => Prepare(path, rawSampleRate, rawChannels), cancellationToken);
+        return System.Threading.Tasks.Task.Run(() => Prepare(path, rawSampleRate, rawChannels, cancellationToken),
+            cancellationToken);
     }
 
-    private static string Prepare(string path, int? rawSampleRate, int rawChannels)
+    private static string Prepare(string path, int? rawSampleRate, int rawChannels,
+        CancellationToken cancellationToken)
     {
         var fullPath = Path.GetFullPath(path);
 
@@ -82,20 +85,30 @@ public static class FileAudioSource
         using (var sink = pipeline.GetByName("output"))
             sink?.SetProperty("location", temporary);
 
-        pipeline.SetState(State.Playing);
-
         using var bus = pipeline.GetBus();
-        using var message = bus.TimedPopFiltered(ClockTime.None,  MessageType.Eos | MessageType.Error);
-        var failed = message == null || message.Type == MessageType.Error;
+        GstWaitResult result;
+
+        try
+        {
+            result = pipeline.SetState(State.Playing) == StateChangeReturn.Failure
+                ? new GstWaitResult(false, bus.TakeError())
+                : bus.WaitFor(MessageType.Eos, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            pipeline.SetState(State.Null);
+            File.Delete(temporary);
+            throw;
+        }
 
         pipeline.SetState(State.Null);
 
-        if (failed || !File.Exists(temporary) || new FileInfo(temporary).Length == 0)
+        if (!result.IsReached || !File.Exists(temporary) || new FileInfo(temporary).Length == 0)
         {
             File.Delete(temporary);
-            throw new InvalidOperationException(rawSampleRate.HasValue
+            throw new GstPipelineException(rawSampleRate.HasValue
                 ? $"Failed to read {fullPath} as raw PCM"
-                : $"Failed to decode {fullPath}. For raw PCM pass its sample rate");
+                : $"Failed to decode {fullPath} (for raw PCM pass its sample rate)", result.Failure);
         }
 
         File.Move(temporary, output, true);

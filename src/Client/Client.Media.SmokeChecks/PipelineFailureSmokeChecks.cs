@@ -1,4 +1,6 @@
+using Client.GStreamer.Audio;
 using Client.GStreamer.Interop;
+using Client.GStreamer.Video.Transcoding;
 using Gst;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -19,6 +21,8 @@ internal static class PipelineFailureSmokeChecks
         Console.WriteLine("  ok: A pipeline that does not start tells why");
         CheckBinOfFailure();
         Console.WriteLine("  ok: A failure is told apart by the bin it comes from");
+        CheckFileThatIsNoMedia();
+        Console.WriteLine("  ok: A file that is no media tells why, and a cancelled wait ends");
         Console.WriteLine("Pipeline failure smoke checks passed.");
     }
 
@@ -66,6 +70,49 @@ internal static class PipelineFailureSmokeChecks
         }
 
         pipeline.SetState(State.Null);
+    }
+
+    private static void CheckFileThatIsNoMedia()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"flowrate-no-media-{Guid.NewGuid():N}.bin");
+        File.WriteAllText(path, "nothing to play here, only words");
+
+        try
+        {
+            try
+            {
+                FileAudioSource.PrepareAsync(path).WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+                Require(false, "A text is not decoded");
+            }
+            catch (GstPipelineException exception)
+            {
+                Require(exception.Failure != null, $"The decoding tells why: {exception.Message}");
+            }
+
+            GstFailure? failure = null;
+            Require(VideoFileProbe.Probe(path, onFailure: told => failure = told) == null && failure != null,
+                "The probe tells why");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+
+        using var pipeline = (Pipeline)Global.ParseLaunch("fakesrc is-live=true ! fakesink");
+        using var bus = pipeline.GetBus();
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+
+        Require(bus.WaitFor(MessageType.Eos, CancellationToken.None, timeout: TimeSpan.FromMilliseconds(150)) == default,
+            "A wait ends with its timeout");
+
+        try
+        {
+            bus.WaitFor(MessageType.Eos, cancellation.Token);
+            Require(false, "A cancelled wait throws");
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 
     private static void Require(bool condition, string what)

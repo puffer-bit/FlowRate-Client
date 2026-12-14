@@ -28,8 +28,6 @@ public sealed partial class VideoPlayer : IDisposable
     private const string PictureSinkName = "picture";
     private const string SoundSinkName = "sound";
 
-    private static readonly ClockTime PollTimeout = ClockTime.FromNanoseconds(100_000_000);
-
     private readonly RawVideoInput? _picture;
     private readonly PcmAudioInput? _sound;
     private readonly ILogger _logger;
@@ -160,33 +158,21 @@ public sealed partial class VideoPlayer : IDisposable
                 _pipeline = pipeline;
 
                 if (pipeline.SetState(_isPaused ? State.Paused : State.Playing) == StateChangeReturn.Failure)
-                    throw new InvalidOperationException($"Cannot play {source}");
+                    throw Failed(source, bus.TakeError());
             }
 
             LogStarted(source);
 
-            while (true)
+            var result = bus.WaitFor(MessageType.Eos, cancellationToken, () =>
             {
-                cancellationToken.ThrowIfCancellationRequested();
-
                 if (branches.Failure is { } failure)
                     throw new InvalidOperationException($"Cannot play {source}: {failure.Message}", failure);
+            });
 
-                using var message = bus.TimedPopFiltered(PollTimeout, MessageType.Eos | MessageType.Error);
+            if (!result.IsReached)
+                throw Failed(source, result.Failure);
 
-                if (message?.Type == MessageType.Eos)
-                {
-                    LogFinished(source);
-                    return;
-                }
-
-                if (message?.Type == MessageType.Error)
-                {
-                    var failed = GstFailure.From(message);
-                    LogFailed(source, failed);
-                    throw new InvalidOperationException($"Cannot play {source}: {failed.Message}");
-                }
-            }
+            LogFinished(source);
         }
         finally
         {
@@ -200,6 +186,14 @@ public sealed partial class VideoPlayer : IDisposable
             branches.Dispose();
             pipeline.SetState(State.Null);
         }
+    }
+
+    private GstPipelineException Failed(string source, GstFailure? failure)
+    {
+        if (failure != null)
+            LogFailed(source, failure);
+
+        return new GstPipelineException($"Cannot play {source}", failure);
     }
 
     private void OnPicture(Sample sample)

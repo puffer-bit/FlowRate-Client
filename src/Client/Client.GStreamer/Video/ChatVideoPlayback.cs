@@ -118,7 +118,7 @@ public sealed class ChatVideoPlayback : IDisposable
             HasEnded = false;
         }
         if (_pipeline.SetState(playing && _pendingSeek <= 0 ? State.Playing : State.Paused) == StateChangeReturn.Failure)
-            throw new InvalidOperationException("Video pipeline could not change state.");
+            throw new GstPipelineException("Video pipeline could not change state", _bus.TakeError());
         IsPlaying = playing;
     }
 
@@ -151,7 +151,7 @@ public sealed class ChatVideoPlayback : IDisposable
             throw new IOException("The video stopped downloading.", failure);
         using var message = _bus.PopFiltered(MessageType.Error | MessageType.Eos);
         if (message?.Type == MessageType.Error)
-            throw new InvalidOperationException($"Video playback failed: {GstFailure.From(message)}");
+            throw new GstPipelineException("Video playback failed", GstFailure.From(message));
         if (_pipeline.QueryDuration(Format.Time, out var duration) && duration > 0)
             Duration = duration / 1_000_000_000d;
         if (_pendingSeek > 0 && Duration > 0 &&
