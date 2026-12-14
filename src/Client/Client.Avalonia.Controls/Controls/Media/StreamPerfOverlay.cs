@@ -37,6 +37,9 @@ public sealed class StreamPerfOverlay : Control
     private const double BarHeight = 6;
     private const double LegendGap = 10;
 
+    // How much narrower the collapsed line has to get to shrink: more than a digit or two, so it does not twitch
+    private const double LineSlack = 24;
+
     // The card keeps its width whatever the values are
     private const double CardWidth = 340;
     private const double MaxLabelWidth = 140;
@@ -108,7 +111,7 @@ public sealed class StreamPerfOverlay : Control
     private IReadOnlyList<Row> _rows = [];
     private double _labelWidth;
 
-    // The collapsed line grows with its values but does not shrink, so it does not twitch
+    // The collapsed line grows with its text at once and shrinks only past LineSlack
     private double _lineWidth;
 
     private volatile Measured? _measured;
@@ -415,8 +418,12 @@ public sealed class StreamPerfOverlay : Control
         if (isLine)
         {
             var row = rows[0];
-            _lineWidth = Math.Max(_lineWidth, Padding * 2 + DotSize + DotGap * 2 + ChevronSize + row.Label!.Width +
-                                              (row.Value == null ? 0 : DotGap + row.Value.Width));
+            var needed = Padding * 2 + DotSize + DotGap * 2 + ChevronSize + row.Label!.Width +
+                         (row.Value == null ? 0 : DotGap + row.Value.Width);
+
+            if (needed > _lineWidth || _lineWidth - needed > LineSlack)
+                _lineWidth = needed;
+
             width = Math.Min(Math.Ceiling(_lineWidth), availableSize.Width);
         }
 
@@ -437,11 +444,15 @@ public sealed class StreamPerfOverlay : Control
                 return CreateDelayRow(line, top, width);
 
             case StreamPerfLineKind.Summary:
-                var summary = CreateText(line.Label, isBold: true);
+                // What does not fit a small picture is cut with an ellipsis, before the chevron
+                var room = width - DotSize - DotGap * 2 - ChevronSize;
+                var summary = CreateText(line.Label, isBold: true, width: room);
                 return new Row(line, top, summary.Height)
                 {
                     Label = summary,
-                    Value = line.Value == null ? null : CreateText(line.Value, isBold: true)
+                    Value = line.Value == null
+                        ? null
+                        : CreateText(line.Value, isBold: true, width: Math.Max(1, room - summary.Width - DotGap))
                 };
 
             case StreamPerfLineKind.Status:
