@@ -5,30 +5,13 @@ using Gst;
 namespace Client.GStreamer.Video;
 
 /// <summary>
-/// The form decoded frames leave a decoding branch in.
-/// </summary>
-internal enum VideoOutputKind
-{
-    /// <summary>BGRA pixels in memory, shown by copying.</summary>
-    Memory,
-
-    /// <summary>NV12 or I420 planes in memory, uploaded by an OpenGL presenter.</summary>
-    MemoryYuv,
-
-    /// <summary>DMA-BUF descriptors of a VA-API decoder.</summary>
-    DmaBuf,
-
-    /// <summary>CUDA memory of an NVIDIA decoder.</summary>
-    Cuda,
-
-    /// <summary>Direct3D 11 textures.</summary>
-    D3D11
-}
-
-/// <summary>
 /// A decoder and what follows it up to the appsink, as a gst-launch fragment.
 /// </summary>
-internal sealed record VideoOutput(string Decoder, VideoOutputKind Kind, string Chain);
+/// <param name="Kind">
+/// The form the frames leave in: a GPU kind, <see cref="VideoSurfaceKinds.YuvMemory"/> for NV12 or I420
+/// planes in memory, or <see cref="VideoSurfaceKinds.None"/> for BGRA pixels in memory.
+/// </param>
+internal sealed record VideoOutput(string Decoder, VideoSurfaceKinds Kind, string Chain);
 
 /// <summary>
 /// Picks how the frames of a stream are decoded and in what form they are delivered, from the
@@ -116,12 +99,12 @@ internal static class VideoOutputSelector
 
     private static VideoOutput ForVa(string decoder, VideoSurfaceKinds surfaces) =>
         (surfaces & VideoSurfaceKinds.DmaBuf) != 0
-            ? new VideoOutput(decoder, VideoOutputKind.DmaBuf, $"{decoder} ! video/x-raw(memory:DMABuf),format=DMA_DRM")
+            ? new VideoOutput(decoder, VideoSurfaceKinds.DmaBuf, $"{decoder} ! video/x-raw(memory:DMABuf),format=DMA_DRM")
             : Plain(decoder);
 
     private static VideoOutput ForCuda(string decoder, VideoSurfaceKinds surfaces) =>
         (surfaces & VideoSurfaceKinds.CudaGl) != 0
-            ? new VideoOutput(decoder, VideoOutputKind.Cuda, $"{decoder} ! video/x-raw(memory:CUDAMemory),format=NV12")
+            ? new VideoOutput(decoder, VideoSurfaceKinds.CudaGl, $"{decoder} ! video/x-raw(memory:CUDAMemory),format=NV12")
             : Plain(decoder);
 
     /// <param name="decoderCaps">What the decoder has to output for the converter to stay on the GPU, if anything.</param>
@@ -136,16 +119,16 @@ internal static class VideoOutputSelector
         // is under half of BGRA, and a screen of 144 fps fell behind on the download of BGRA
         if ((surfaces & VideoSurfaceKinds.D3D11Shared) == 0 && VideoSurfaceSupport.Supports(VideoSurfaceKinds.YuvMemory) &&
             Has("d3d11download"))
-            return new VideoOutput(decoder, VideoOutputKind.MemoryYuv, $"{head} ! d3d11download ! {YuvCaps}");
+            return new VideoOutput(decoder, VideoSurfaceKinds.YuvMemory, $"{head} ! d3d11download ! {YuvCaps}");
 
         // Otherwise the GPU still converts to BGRA, so only the download is left to the CPU
         if ((surfaces & VideoSurfaceKinds.D3D11Shared) == 0)
             return Has("d3d11download")
-                ? new VideoOutput(decoder, VideoOutputKind.Memory,
+                ? new VideoOutput(decoder, VideoSurfaceKinds.None,
                     $"{head} ! d3d11convert ! video/x-raw(memory:D3D11Memory),format=BGRA ! d3d11download ! {MemoryCaps}")
                 : Plain(decoder);
 
-        return new VideoOutput(decoder, VideoOutputKind.D3D11,
+        return new VideoOutput(decoder, VideoSurfaceKinds.D3D11Shared,
             $"{head} ! d3d11convert ! video/x-raw(memory:D3D11Memory),format=BGRA");
     }
 
@@ -155,8 +138,8 @@ internal static class VideoOutputSelector
     /// </summary>
     public static VideoOutput Plain(string decoder) =>
         VideoSurfaceSupport.Supports(VideoSurfaceKinds.YuvMemory)
-            ? new VideoOutput(decoder, VideoOutputKind.MemoryYuv, $"{decoder} ! videoconvert ! {YuvCaps}")
-            : new VideoOutput(decoder, VideoOutputKind.Memory, $"{decoder} ! videoconvert ! {MemoryCaps}");
+            ? new VideoOutput(decoder, VideoSurfaceKinds.YuvMemory, $"{decoder} ! videoconvert ! {YuvCaps}")
+            : new VideoOutput(decoder, VideoSurfaceKinds.None, $"{decoder} ! videoconvert ! {MemoryCaps}");
 
     private static bool IsSoftware(string decoder) => VideoElementNames.IsSoftware(decoder);
 

@@ -63,7 +63,7 @@ internal static class ScreenEncodingBranch
     /// <param name="Scaler">Where the picture is scaled and converted for the encoder, for the log.</param>
     /// <param name="IsH264High">The pictures are H.264 High rather than Constrained Baseline.</param>
     public sealed record Result(Bin Bin, Element Preview, Element Encoded, VideoEncoderChoice Encoder, string Scaler,
-        VideoOutputKind PreviewKind = VideoOutputKind.Memory, bool IsH264High = false);
+        VideoSurfaceKinds PreviewKind = VideoSurfaceKinds.None, bool IsH264High = false);
 
     /// <summary>
     /// Whether the encoder makes H.264 High for these settings: where they allow it and the encoder is a
@@ -78,7 +78,7 @@ internal static class ScreenEncodingBranch
 
     /// <summary>One way from the capture to the encoder, see <see cref="GetRoutes"/>.</summary>
     /// <param name="Scaler">Where the picture is scaled and converted for the encoder, for the log.</param>
-    private sealed record Route(string Scaler, string Description, VideoOutputKind PreviewKind = VideoOutputKind.Memory);
+    private sealed record Route(string Scaler, string Description, VideoSurfaceKinds PreviewKind = VideoSurfaceKinds.None);
 
     // The ways that fit the capture and the encoder, the best first. Each is a tee with a leg for the
     // encoder and one for the preview. Both drop what is late: only the encoder has a short queue, see
@@ -137,7 +137,7 @@ internal static class ScreenEncodingBranch
                 $"tee name={SplitName} {EncoderLeg(vaScale)}{preview}vapostproc ! {previewCaps} ! " +
                 $"appsink name={PreviewSinkName} max-buffers=1 drop=true enable-last-sample=false wait-on-eos=false " +
                 "sync=false async=false processing-deadline=0",
-                isDmaBufPreview ? VideoOutputKind.DmaBuf : VideoOutputKind.Memory);
+                isDmaBufPreview ? VideoSurfaceKinds.DmaBuf : VideoSurfaceKinds.None);
             yield break;
         }
 
@@ -275,7 +275,7 @@ internal static class ScreenEncodingBranch
 
             SetPreviewHeight(branch, 0);
 
-            if (route.PreviewKind == VideoOutputKind.DmaBuf)
+            if (route.PreviewKind == VideoSurfaceKinds.DmaBuf)
             {
                 using var filter = branch.GetByName(PreviewCapsName);
                 Global.UtilSetObjectArg(filter!, "caps", VideoSourceFactory.Nv12DmaBufExportCaps()!);

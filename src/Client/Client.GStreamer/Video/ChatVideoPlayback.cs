@@ -68,7 +68,7 @@ public sealed class ChatVideoPlayback : IDisposable
         // The pump owns the sink wrapper until it stops.
         var sink = output.GetByName("frames")!;
         _pendingSeek = startAt;
-        _pump = new VideoFramePump(sink, DeliversYuv ? VideoOutputKind.MemoryYuv : VideoOutputKind.Memory, "chat_video",
+        _pump = new VideoFramePump(sink, DeliversYuv ? VideoSurfaceKinds.YuvMemory : VideoSurfaceKinds.None, "chat_video",
             frame =>
             {
                 if (Volatile.Read(ref _pendingSeek) <= 0)

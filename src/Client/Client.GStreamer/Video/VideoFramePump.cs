@@ -15,8 +15,8 @@ internal sealed class VideoFramePump : IDisposable
     public const string FrameCaps = "video/x-raw,format=BGRA";
 
     private readonly Action<RawVideoFrame> _onFrame;
-    private readonly Action<VideoOutputKind, string?> _onSurfaceFailed;
-    private readonly VideoOutputKind _kind;
+    private readonly Action<VideoSurfaceKinds, string?> _onSurfaceFailed;
+    private readonly VideoSurfaceKinds _kind;
     private readonly AppSinkReader _reader;
 
     // What the caps of the stream say, read again only when they change. The caps are referenced: the
@@ -38,15 +38,15 @@ internal sealed class VideoFramePump : IDisposable
     /// Called on that thread for each frame of a GPU kind that cannot be delivered, with the reason when
     /// it is known.
     /// </param>
-    public VideoFramePump(Element sink, VideoOutputKind kind, string name, Action<RawVideoFrame> onFrame,
-        Action<Exception> onError, Action<VideoOutputKind, string?>? onSurfaceFailed = null)
+    public VideoFramePump(Element sink, VideoSurfaceKinds kind, string name, Action<RawVideoFrame> onFrame,
+        Action<Exception> onError, Action<VideoSurfaceKinds, string?>? onSurfaceFailed = null)
     {
         _kind = kind;
         _onFrame = onFrame;
 
         // The plane layout of GPU frames is only in their video meta; planes in memory may have one
         // too, which saves the decoder from copying them into the default layout
-        if (kind != VideoOutputKind.Memory)
+        if (kind != VideoSurfaceKinds.None)
             GstVideoNative.AcceptVideoMeta(sink);
 
         _onSurfaceFailed = onSurfaceFailed ?? ((_, _) => { });
@@ -84,7 +84,7 @@ internal sealed class VideoFramePump : IDisposable
 
         var timestamp = GstVideoNative.GetPts(buffer.Handle);
 
-        if (_kind == VideoOutputKind.Memory)
+        if (_kind == VideoSurfaceKinds.None)
             DeliverMemory(buffer, timestamp);
         else
             DeliverGpu(sample, buffer, timestamp);
@@ -115,9 +115,9 @@ internal sealed class VideoFramePump : IDisposable
     {
         GpuVideoFrame? frame = _kind switch
         {
-            VideoOutputKind.DmaBuf => GstDmaBufFrame.TryCreate(sample, buffer.Handle, _capsInfo),
-            VideoOutputKind.Cuda => CudaGlFrame.TryCreate(sample, buffer.Handle, _capsInfo),
-            VideoOutputKind.D3D11 => (_d3d11Writer ??= new D3D11SharedTextureWriter()).Write(buffer.Handle, _capsInfo),
+            VideoSurfaceKinds.DmaBuf => GstDmaBufFrame.TryCreate(sample, buffer.Handle, _capsInfo),
+            VideoSurfaceKinds.CudaGl => CudaGlFrame.TryCreate(sample, buffer.Handle, _capsInfo),
+            VideoSurfaceKinds.D3D11Shared => (_d3d11Writer ??= new D3D11SharedTextureWriter()).Write(buffer.Handle, _capsInfo),
             _ => GstMemoryYuvFrame.TryCreate(sample, buffer.Handle, _capsInfo)
         };
 

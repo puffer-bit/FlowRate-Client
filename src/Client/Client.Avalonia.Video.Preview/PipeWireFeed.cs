@@ -106,7 +106,7 @@ internal sealed class PipeWireFeed : IDisposable
             if (!captureOnly)
             {
                 var sink = capture.GetByName("preview") ?? throw new InvalidOperationException("Missing preview sink.");
-                _pump = new VideoFramePump(sink, dmaBufCapture ? VideoOutputKind.DmaBuf : VideoOutputKind.Memory, "pipewire_preview", frame =>
+                _pump = new VideoFramePump(sink, dmaBufCapture ? VideoSurfaceKinds.DmaBuf : VideoSurfaceKinds.None, "pipewire_preview", frame =>
                 {
                     if (dmaBufCapture && !VideoSurfaceSupport.Supports(VideoSurfaceKinds.DmaBuf))
                         throw new InvalidOperationException(VideoSurfaceSupport.FailureReason ?? "OpenGL DMA-BUF import failed.");

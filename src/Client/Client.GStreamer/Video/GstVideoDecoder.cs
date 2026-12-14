@@ -181,7 +181,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
         var pipeline = Parse(output);
 
         // An element of the chosen chain is missing after all: the plain chain needs none of them
-        if (pipeline == null && output.Kind != VideoOutputKind.Memory)
+        if (pipeline == null && output.Kind != VideoSurfaceKinds.None)
         {
             output = VideoOutputSelector.Plain(output.Decoder);
             pipeline = Parse(output);
@@ -202,7 +202,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
         // not told otherwise
         var isFirstFrame = true;
         var decoding = new VideoDecoding(output.Decoder, !VideoElementNames.IsSoftware(output.Decoder),
-            ToSurfaceKind(output.Kind), failedSurface, failureReason);
+            output.Kind, failedSurface, failureReason);
         var pump = new VideoFramePump(sink, output.Kind, $"video_{_name}",
             frame =>
             {
@@ -262,12 +262,12 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
     }
 
     // A pump found its frames cannot be delivered as they come; on its own thread
-    private void OnPumpSurfaceFailed(VideoOutputKind kind, string? reason)
+    private void OnPumpSurfaceFailed(VideoSurfaceKinds kind, string? reason)
     {
         // First, for the reason of this stream rather than of the one that failed before it. The rebuild
         // waits for this thread, so it finds the kind taken out of the supported ones
         ScheduleRebuild(kind, reason);
-        VideoSurfaceSupport.ReportFailure(ToSurfaceKind(kind), reason);
+        VideoSurfaceSupport.ReportFailure(kind, reason);
     }
 
     // The screen found a kind does not work; on whatever thread it found out
@@ -278,20 +278,11 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
         lock (_lock)
             running = _running;
 
-        if (running?.Output.Kind is { } kind && kind != VideoOutputKind.Memory && (ToSurfaceKind(kind) & kinds) != 0)
+        if (running?.Output.Kind is { } kind && (kind & kinds) != 0)
             ScheduleRebuild(kind, VideoSurfaceSupport.FailureReason);
     }
 
-    private static VideoSurfaceKinds ToSurfaceKind(VideoOutputKind kind) => kind switch
-    {
-        VideoOutputKind.DmaBuf => VideoSurfaceKinds.DmaBuf,
-        VideoOutputKind.Cuda => VideoSurfaceKinds.CudaGl,
-        VideoOutputKind.D3D11 => VideoSurfaceKinds.D3D11Shared,
-        VideoOutputKind.MemoryYuv => VideoSurfaceKinds.YuvMemory,
-        _ => VideoSurfaceKinds.None
-    };
-
-    private void ScheduleRebuild(VideoOutputKind kind, string? reason)
+    private void ScheduleRebuild(VideoSurfaceKinds kind, string? reason)
     {
         Running? previous;
 
@@ -308,7 +299,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
         LogSurfaceFailed(_logger, _name, kind, reason);
 
         // Off the thread of the pump, which disposing the pump waits for
-        System.Threading.Tasks.Task.Run(() => Rebuild(previous, ToSurfaceKind(kind), reason));
+        System.Threading.Tasks.Task.Run(() => Rebuild(previous, kind, reason));
     }
 
     private void Rebuild(Running previous, VideoSurfaceKinds failedSurface, string? failureReason)
