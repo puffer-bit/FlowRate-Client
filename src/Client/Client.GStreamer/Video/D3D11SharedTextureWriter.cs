@@ -21,13 +21,8 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
     // need that many: a texture is made only when none of the others is free
     private const int SlotCount = FramePacer<object>.MaxQueued + 3;
 
-    // GST_MAP_FLAG_LAST << 1: map for Direct3D 11 access, which finishes pending writes
-    private const int MapD3D11 = (1 << 16) << 1;
-    private const int MapRead = 1;
-    private const int MapInfoSize = 128;
-
-    // GstD3D11Memory: the GstMemory (112 bytes), then its device. The library has no getter for it
-    private const int D3D11MemoryDeviceOffset = 112;
+    // GstD3D11Memory: the GstMemory, then its device. The library has no getter for it
+    private const int D3D11MemoryDeviceOffset = GstVideoNative.MemorySize;
 
     private const uint FormatB8G8R8A8 = 87;
     private const uint BindShaderResource = 0x8;
@@ -82,7 +77,7 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         if (GstVideoNative.GetMemoryCount(buffer) != 1)
             return Broken($"{GstVideoNative.GetMemoryCount(buffer)} memories in a buffer");
 
-        var memory = gst_buffer_peek_memory(buffer, 0);
+        var memory = GstVideoNative.gst_buffer_peek_memory(buffer, 0);
 
         if (memory == IntPtr.Zero || gst_is_d3d11_memory(memory) == 0)
             return Broken("not Direct3D 11 memory");
@@ -111,10 +106,10 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         if (slot == null)
             return null;
 
-        var mapInfo = stackalloc byte[MapInfoSize];
+        var mapInfo = stackalloc byte[GstVideoNative.MapInfoSize];
 
         // Finishes what the converter still has queued for the texture
-        if (gst_memory_map(memory, (IntPtr)mapInfo, MapRead | MapD3D11) == 0)
+        if (GstVideoNative.gst_memory_map(memory, (IntPtr)mapInfo, GstVideoNative.MapRead | GstVideoNative.MapGpu) == 0)
         {
             gst_d3d11_device_lock(gstDevice);
 
@@ -153,7 +148,7 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         }
         finally
         {
-            gst_memory_unmap(memory, (IntPtr)mapInfo);
+            GstVideoNative.gst_memory_unmap(memory, (IntPtr)mapInfo);
         }
 
         slot.InUse = true;
@@ -400,15 +395,6 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         public uint CpuAccessFlags;
         public uint MiscFlags;
     }
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern IntPtr gst_buffer_peek_memory(IntPtr buffer, uint index);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern int gst_memory_map(IntPtr memory, IntPtr info, int flags);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern void gst_memory_unmap(IntPtr memory, IntPtr info);
 
     [DllImport(NativeLibraries.GstD3D11)]
     private static extern int gst_is_d3d11_memory(IntPtr memory);

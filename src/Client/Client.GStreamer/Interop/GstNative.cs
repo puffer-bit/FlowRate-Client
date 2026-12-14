@@ -186,7 +186,7 @@ public static class GstNative
 
     // GstBuffer on a 64-bit system: the mini object (64 bytes) and the pool (8) come before pts,
     // followed by dts, duration, offset and offset_end
-    private const int BufferPtsOffset = 72;
+    internal const int BufferPtsOffset = 72;
     private const int BufferDurationOffset = 88;
     private const int BufferOffsetOffset = 96;
     private const int BufferOffsetEndOffset = 104;

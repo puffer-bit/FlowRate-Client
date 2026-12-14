@@ -30,8 +30,6 @@ public sealed unsafe class GstCodecTimer : IDisposable
     [DllImport(NativeLibraries.GStreamer)]
     private static extern IntPtr gst_pad_probe_info_get_buffer(IntPtr info);
 
-    // See GstEncodedNative
-    private const int BufferPtsOffset = 72;
     private const long ClockTimeNone = -1;
 
     // Pictures in flight inside the element: an encoder holds one or two, a decoder a few more
@@ -195,7 +193,7 @@ public sealed unsafe class GstCodecTimer : IDisposable
     private static long PtsOf(IntPtr info)
     {
         var buffer = gst_pad_probe_info_get_buffer(info);
-        return buffer == IntPtr.Zero ? ClockTimeNone : Marshal.ReadInt64(buffer, BufferPtsOffset);
+        return buffer == IntPtr.Zero ? ClockTimeNone : Marshal.ReadInt64(buffer, GstNative.BufferPtsOffset);
     }
 
     private static GstCodecTimer? TimerOf(IntPtr data) =>

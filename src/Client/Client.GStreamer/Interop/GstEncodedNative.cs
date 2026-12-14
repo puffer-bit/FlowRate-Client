@@ -32,9 +32,7 @@ public static unsafe class GstEncodedNative
     [DllImport(NativeLibraries.GstVideo)]
     private static extern IntPtr gst_video_event_new_upstream_force_key_unit(ulong runningTime, int allHeaders, uint count);
 
-    // GstBuffer: the mini object (64 bytes), the pool, then pts; the flags of the mini object follow
-    // its type, ref count and lock state
-    private const int BufferPtsOffset = 72;
+    // The flags of a mini object follow its type, ref count and lock state
     private const int MiniObjectFlagsOffset = 16;
 
     // GST_BUFFER_FLAG_DELTA_UNIT, GST_MINI_OBJECT_FLAG_LAST << 9
@@ -56,7 +54,7 @@ public static unsafe class GstEncodedNative
 
         try
         {
-            var pts = (ulong)Marshal.ReadInt64(handle, BufferPtsOffset);
+            var pts = (ulong)Marshal.ReadInt64(handle, GstNative.BufferPtsOffset);
             var isKeyFrame = (Marshal.ReadInt32(handle, MiniObjectFlagsOffset) & DeltaUnitFlag) == 0;
 
             onFrame(new EncodedVideoFrame(map.DataPtr, (int)map.Size,
@@ -88,9 +86,9 @@ public static unsafe class GstEncodedNative
         if (buffer == IntPtr.Zero)
             return false;
 
-        Marshal.WriteInt64(buffer, BufferPtsOffset, frame.Timestamp >= 0 ? frame.Timestamp : unchecked((long)ClockTimeNone));
+        Marshal.WriteInt64(buffer, GstNative.BufferPtsOffset, frame.Timestamp >= 0 ? frame.Timestamp : unchecked((long)ClockTimeNone));
         // A different pipeline uses a different clock; do not carry a stale DTS across the bridge.
-        Marshal.WriteInt64(buffer, BufferPtsOffset + sizeof(long), unchecked((long)ClockTimeNone));
+        Marshal.WriteInt64(buffer, GstNative.BufferPtsOffset + sizeof(long), unchecked((long)ClockTimeNone));
 
         if (!frame.IsKeyFrame)
             Marshal.WriteInt32(buffer, MiniObjectFlagsOffset, Marshal.ReadInt32(buffer, MiniObjectFlagsOffset) | DeltaUnitFlag);
