@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
@@ -78,8 +77,7 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
     private readonly ICameraPreferencesRepository _preferences;
     private readonly IMediaCapabilities _capabilities;
 
-    // Set while the view model fills its own properties, so that only user changes get saved
-    private bool _isUpdating = true;
+    private readonly AutoSave _autoSave;
 
     public CameraSendingControlVM(ICameraPreferencesRepository preferences, IMediaCapabilities capabilities,
         MediaTransferVM? transfer = null)
@@ -88,24 +86,18 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
         _preferences = preferences;
         _capabilities = capabilities;
         SelectedCodec = RecommendedCodec;
-        LoadCommand = ReactiveCommand.CreateFromTask(LoadAsync);
+        _autoSave = new AutoSave(SaveAsync, isLoaded: false);
+        LoadCommand = ReactiveCommand.CreateFromTask(() => _autoSave.LoadAsync(_preferences.GetAsync, Show));
 
-        this.WatchProperties(nameof(SelectedCodec), nameof(IsRtxEnabled))
-            .Where(_ => !_isUpdating)
-            .Select(_ => Observable.FromAsync(SaveAsync))
-            .Concat()
-            .Subscribe();
+        _autoSave.SaveOn(this.WatchProperties(nameof(SelectedCodec), nameof(IsRtxEnabled)));
         transfer?.WatchProperties(nameof(MediaTransferVM.IsVideoChanged))
             .Subscribe(_ => this.RaisePropertyChanged(nameof(AdvancedNotice)));
     }
 
-    private async Task LoadAsync()
+    private void Show(CameraPreferences preferences)
     {
-        _isUpdating = true;
-        var preferences = await _preferences.GetAsync();
         SelectedCodec = Codecs.FirstOrDefault(option => option.Codec == preferences.Codec) ?? RecommendedCodec;
         IsRtxEnabled = preferences.IsRtxEnabled;
-        _isUpdating = false;
     }
 
     private async Task SaveAsync() => await _preferences.SaveAsync(await _preferences.GetAsync() with
@@ -115,10 +107,11 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
 
     public async Task ResetAllAsync()
     {
-        _isUpdating = true;
-        SelectedCodec = RecommendedCodec;
-        IsRtxEnabled = true;
-        _isUpdating = false;
+        _autoSave.Fill(() =>
+        {
+            SelectedCodec = RecommendedCodec;
+            IsRtxEnabled = true;
+        });
         await SaveAsync();
         if (Transfer != null)
             await Transfer.ResetVideoAsync();

@@ -112,9 +112,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
             if (value is not (0 or 1) || field == value) return;
             _profiles = ToSettings();
             this.RaiseAndSetIfChanged(ref field, value);
-            _isUpdating = true;
-            Apply(_profiles);
-            _isUpdating = false;
+            _autoSave.Fill(() => Apply(_profiles));
         }
     }
 
@@ -292,8 +290,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         finally { _saveLock.Release(); }
     }
 
-    // Set while the view model fills its own properties, so that only user changes get saved
-    private bool _isUpdating = true;
+    private readonly AutoSave _autoSave;
 
     public VideoControlVM(IVideoService videoService, IMediaCapabilities mediaCapabilities, MediaTransferVM? transfer = null)
     {
@@ -305,6 +302,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         Encoders = codecs.Select(codec => CreateSelection(codec, true)).ToArray();
         Decoders = codecs.Select(codec => CreateSelection(codec, false)).ToArray();
 
+        _autoSave = new AutoSave(() => SaveSettingsAsync(ToSettings), isLoaded: false);
         LoadCommand = ReactiveCommand.CreateFromTask(LoadAsync);
 
         ObserveSettingsChanges();
@@ -325,14 +323,11 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         var presentation = this.WatchProperties(nameof(IsZeroCopyEnabled), nameof(IsTimedPresentationEnabled),
             nameof(IsH264HighEncodingEnabled), nameof(IsH264HighDecodingEnabled),
             nameof(PresentationBufferIndex), nameof(EncoderBufferIndex)).Select(_ => 0);
-        selections.Append(presentation).Merge()
-            .Where(_ => !_isUpdating && IsMediaEnabled)
-            .Do(_ => UpdateAdvancedNotice())
-            .Select(_ => Observable.FromAsync(() => SaveSettingsAsync(ToSettings)))
-            .Concat()
-            .Subscribe();
+        _autoSave.SaveOn(selections.Append(presentation).Merge()
+            .Where(_ => !_autoSave.IsPaused && IsMediaEnabled)
+            .Do(_ => UpdateAdvancedNotice()));
         Transfer?.WatchProperties(nameof(MediaTransferVM.IsVideoChanged))
-            .Where(_ => !_isUpdating)
+            .Where(_ => !_autoSave.IsPaused)
             .Subscribe(_ => UpdateAdvancedNotice());
     }
 
@@ -371,12 +366,10 @@ public class VideoControlVM : ReactiveObject, ISettingVM
             : "settings.video.zeroCopyStatus.unknown");
     }
 
-    private async Task LoadAsync()
+    private Task LoadAsync()
     {
-        _isUpdating = true;
         ZeroCopyStatus = ZeroCopyStatusText();
-        Apply(await _videoService.GetSettingsAsync());
-        _isUpdating = false;
+        return _autoSave.LoadAsync(_videoService.GetSettingsAsync, Apply);
     }
 
     public async Task ResetAllAsync()
@@ -386,9 +379,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
 
         var defaults = new VideoSettings { IsCodecSettingsWarningAcknowledged = _isCodecSettingsWarningAcknowledged };
 
-        _isUpdating = true;
-        Apply(defaults);
-        _isUpdating = false;
+        _autoSave.Fill(() => Apply(defaults));
 
         await SaveSettingsAsync(() => defaults);
         if (Transfer != null)

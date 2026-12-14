@@ -21,8 +21,7 @@ public sealed class MediaTransferVM : ReactiveObject
 
     private readonly IMediaTransferService _service;
 
-    // Set while the view model fills its own properties, so that only user changes get saved
-    private bool _isUpdating;
+    private readonly AutoSave _autoSave;
 
     public bool IsVideoNackEnabled
     {
@@ -86,18 +85,15 @@ public sealed class MediaTransferVM : ReactiveObject
     public MediaTransferVM(IMediaTransferService service)
     {
         _service = service;
+        _autoSave = new AutoSave(() => _service.SaveSettingsAsync(Read()), isLoaded: true);
         // In effect since the application started
         Show(MediaTransferSettings.Current);
 
-        this.WatchProperties(nameof(IsVideoNackEnabled), nameof(IsAudioNackEnabled), nameof(IsFecEnabled),
-                nameof(IsVoiceDtxEnabled), nameof(VideoBufferIndex), nameof(VoiceBufferIndex),
+        _autoSave.SaveOn(this.WatchProperties(nameof(IsVideoNackEnabled), nameof(IsAudioNackEnabled),
+                nameof(IsFecEnabled), nameof(IsVoiceDtxEnabled), nameof(VideoBufferIndex), nameof(VoiceBufferIndex),
                 nameof(KeyFrameRequestDelayIndex))
             // The first one tells what is there already
-            .Skip(1)
-            .Where(_ => !_isUpdating)
-            .Select(_ => Observable.FromAsync(() => _service.SaveSettingsAsync(Read())))
-            .Concat()
-            .Subscribe();
+            .Skip(1));
 
         this.WatchProperties(nameof(IsVideoNackEnabled), nameof(VideoBufferIndex), nameof(KeyFrameRequestDelayIndex))
             .Subscribe(_ => UpdateVideoChanged());
@@ -126,9 +122,7 @@ public sealed class MediaTransferVM : ReactiveObject
 
     private async Task ResetAsync(MediaTransferSettings settings)
     {
-        _isUpdating = true;
-        Show(settings);
-        _isUpdating = false;
+        _autoSave.Fill(() => Show(settings));
         await _service.SaveSettingsAsync(settings);
     }
 
