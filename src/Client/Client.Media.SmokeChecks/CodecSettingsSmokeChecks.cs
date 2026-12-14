@@ -47,6 +47,14 @@ internal static class CodecSettingsSmokeChecks
             CodecParameters.Apply(element, factory, [new(factory, "max-errors", "7")]);
             using var actual = element.GetProperty("max-errors");
             Require(actual.GetInt() == 7, $"{factory} receives decoder parameters");
+
+            if (factory != "dav1ddec")
+                continue;
+
+            using var filters = element.GetProperty("inloop-filters");
+            // Deblocking, CDEF and restoration, serialized by their descriptions
+            Require(Global.ValueSerialize(filters)?.Split('+').Length == 3,
+                $"{factory} decodes with the filters of AV1 ({Global.ValueSerialize(filters)})");
         }
     }
 

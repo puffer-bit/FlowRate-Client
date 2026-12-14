@@ -62,7 +62,9 @@ and decoder candidates but is not offered in session settings.
 `VideoCodecPipeline` defines the encoded caps and parser together. Capture and decoding use that
 description. AV1 travels as parsed OBU streams aligned to temporal units; `av1parse` assembles
 them before decoding. The AV1 encoder candidates are NVIDIA, Intel and AMD hardware, then SVT-AV1; the
-decoder candidates are platform hardware, NVIDIA and finally dav1d. SVT-AV1 uses low-delay CBR
+decoder candidates are platform hardware, NVIDIA and finally dav1d. `dav1ddec` is given all its
+`inloop-filters`: it leaves them out by default, although the next pictures are predicted from the filtered
+one, and the colours crumble up to the next keyframe. SVT-AV1 uses low-delay CBR
 without lookahead, so it does not retain a random-access group before sending frames.
 
 VA-API AV1 also disables future references and uses a one-frame golden group, so drivers that

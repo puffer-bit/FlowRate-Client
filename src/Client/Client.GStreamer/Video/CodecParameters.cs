@@ -21,6 +21,12 @@ internal static class CodecParameters
 
     public static void Apply(Element element, string factory, IReadOnlyList<CodecPropertyOverride> saved)
     {
+        // The filters of AV1 are a part of the decoding, not an improvement after it: the next pictures are
+        // predicted from the filtered one. dav1ddec leaves them out by default, and the colours crumble
+        // more with every picture up to the next keyframe
+        if (factory == "dav1ddec")
+            Global.UtilSetObjectArg(element, "inloop-filters", "deblock+cdef+restoration");
+
         foreach (var property in GetOverrides(factory, saved))
             Global.UtilSetObjectArg(element, property.Name, property.Value);
     }
