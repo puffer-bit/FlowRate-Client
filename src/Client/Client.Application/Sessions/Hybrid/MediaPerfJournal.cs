@@ -124,6 +124,10 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
                                 $"waited {Latency(decoder.QueueMs)}, " +
                                 $"dropped {decoder.Dropped}"));
 
+        if (stream.Shown is { } shown)
+            parts.Add(string.Create(CultureInfo.InvariantCulture, $"shown {shown.ShownPerSecond:F0} of {shown.ReceivedPerSecond:F0} fps, " +
+                                $"dropped {shown.RecentlyDropped}, late {shown.LateMs:F0}/{shown.RoomMs:F0} ms, waited {shown.WaitMs:F0} ms"));
+
         if (stream.Audio is { } audio)
             parts.Add("sound " + Describe(audio));
 
@@ -396,6 +400,18 @@ internal static class MediaPerfJson
                     Latency(json, "queueMs", decoder.QueueMs);
                     json.WriteBoolean("behind", decoder.IsBehind);
                     json.WriteNumber("dropped", decoder.Dropped);
+                    json.WriteEndObject();
+                }
+
+                if (stream.Shown is { } shown)
+                {
+                    json.WriteStartObject("shown");
+                    Number(json, "inFps", shown.ReceivedPerSecond);
+                    Number(json, "shownFps", shown.ShownPerSecond);
+                    json.WriteNumber("dropped", shown.RecentlyDropped);
+                    Number(json, "lateMs", shown.LateMs);
+                    Number(json, "roomMs", shown.RoomMs);
+                    Number(json, "waitMs", shown.WaitMs);
                     json.WriteEndObject();
                 }
 

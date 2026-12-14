@@ -288,6 +288,12 @@ public interface IHybridSession : IDisposable
     event Action<MediaPerfReport>? PerfSampled;
 
     /// <summary>
+    /// Takes what the view of a watched picture counted, for the journal of the media: the transport knows
+    /// what was decoded, the view alone what was shown. It goes with the next report. Any thread.
+    /// </summary>
+    void ReportShown(int userId, MediaSourceType source, FrameStats frames);
+
+    /// <summary>
     /// Changes the gain of the running microphone. Without one nothing happens: the next start
     /// takes the volume it is given.
     /// </summary>

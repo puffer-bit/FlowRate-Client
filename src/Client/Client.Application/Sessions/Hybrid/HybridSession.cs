@@ -136,6 +136,9 @@ public partial class HybridSession : IHybridSession
 
     private readonly MediaPerfJournal _perfJournal;
 
+    // What the views counted since the last report, see ReportShown
+    private readonly ConcurrentDictionary<(int UserId, MediaSourceType Source), FrameStats> _shown = new();
+
     private static readonly TimeSpan ReconnectConnectTimeout = TimeSpan.FromSeconds(15);
 
     private const int ResumeInboundsAttempts = 3;
@@ -236,7 +239,7 @@ public partial class HybridSession : IHybridSession
             if (transport != _webRTCService || IsDisposed)
                 return;
 
-            _perfJournal.Add(report);
+            _perfJournal.Add(WithShown(report));
             PerfSampled?.Invoke(report);
         };
         transport.VideoFrameReady += (userId, source, frame) =>
@@ -536,6 +539,17 @@ public partial class HybridSession : IHybridSession
     /// The settings of a start with H.264 High allowed where the user keeps it on and the server takes it;
     /// the encoder then makes it if it can.
     /// </summary>
+    public void ReportShown(int userId, MediaSourceType source, FrameStats frames) => _shown[(userId, source)] = frames;
+
+    // Each count is taken once: a picture that is no longer drawn leaves none behind
+    private MediaPerfReport WithShown(MediaPerfReport report) => report with
+    {
+        Streams = report.Streams.Select(stream =>
+            !stream.IsOwn && _shown.TryRemove((stream.UserId, stream.SourceType), out var frames)
+                ? stream with { Shown = frames }
+                : stream).ToList()
+    };
+
     private ScreenShareSettings WithH264High(ScreenShareSettings settings, VideoSettings preferences) => settings with
     {
         IsH264HighAllowed = preferences.IsH264HighEncodingEnabled && HasServerFeature(ServerFeatures.H264High)

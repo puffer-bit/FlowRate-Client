@@ -252,7 +252,14 @@ public sealed record StreamPerf(
     DecoderPerf? Decoder = null,
     VideoSendPerf? Send = null,
     EncoderPerf? Encoder = null,
-    AudioReceivePerf? Audio = null);
+    AudioReceivePerf? Audio = null)
+{
+    /// <summary>
+    /// What the view that draws the stream counted, around the window; null while nothing draws it or
+    /// the view does not tell.
+    /// </summary>
+    public FrameStats? Shown { get; init; }
+}
 
 /// <summary>Everything the transport measured of its media over a window.</summary>
 /// <param name="Engine">The engine of the transport, "libwebrtc"; kept in the journal for its readers.</param>

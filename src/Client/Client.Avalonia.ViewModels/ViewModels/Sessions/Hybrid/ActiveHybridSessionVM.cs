@@ -523,7 +523,12 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 return;
 
             foreach (var stream in ScreenStreams)
+            {
                 stream.PushPerf(report);
+
+                if (!stream.IsSelf && stream.ReadFrameStats?.Invoke() is { } frames)
+                    _hybridSession.ReportShown(stream.UserId, stream.SourceType, frames);
+            }
         });
 
     private void OnSessionStateChanged(HybridSessionState state) =>
