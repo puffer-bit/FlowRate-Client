@@ -270,7 +270,7 @@
   "hybrid.screen.perf.decoder": "デコーダー",
   "hybrid.screen.perf.render": "描画",
   "hybrid.screen.perf.audio": "音声",
-  "hybrid.screen.perf.waiting": "統計を待っています…",
+  "hybrid.screen.perf.waiting": "データを待っています…",
   "hybrid.screen.perf.copy": "現在の値をコピー",
   "hybrid.screen.perf.collapse": "折りたたむ",
   "hybrid.screen.perf.expand": "展開",

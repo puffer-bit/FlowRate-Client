@@ -51,6 +51,14 @@ public sealed class StreamPerfOverlay : Control
     // The stages of the delay, told apart by how dense the colour is
     private static readonly double[] StageOpacities = [1, 0.7, 0.45, 0.25];
 
+    // The dot of a stream nothing is known of yet fades out and back
+    private static readonly TimeSpan PulsePeriod = TimeSpan.FromSeconds(1.4);
+    private static readonly TimeSpan PulseStep = TimeSpan.FromMilliseconds(50);
+    private const double PulseMinOpacity = 0.2;
+
+    // Statistics older than this tell nothing of now
+    private static readonly TimeSpan StaleAfter = TimeSpan.FromSeconds(6);
+
     private static readonly FontFeatureCollection TabularDigits = [FontFeature.Parse("tnum")];
 
     /// <summary>
@@ -88,6 +96,7 @@ public sealed class StreamPerfOverlay : Control
     private static event Action? ExpandedChanged;
 
     private readonly DispatcherTimer _timer;
+    private readonly DispatcherTimer _pulse;
     private IDisposable? _shownWatch;
     private readonly StreamPerfHistory _history = new();
     private readonly Typeface _typeface = new(FontFamily.Default);
@@ -135,6 +144,9 @@ public sealed class StreamPerfOverlay : Control
             if (Now - _measuredAt > DebugSettings.Current.MediaPerfInterval + IdleInterval)
                 Refresh();
         };
+        // Only redraws, and runs only while something waits
+        _pulse = new DispatcherTimer(DispatcherPriority.Background) { Interval = PulseStep };
+        _pulse.Tick += (_, _) => InvalidateVisual();
         Cursor = new Cursor(StandardCursorType.Hand);
         IsVisible = false;
         AddHandler(ContextRequestedEvent, OnContextRequested);
@@ -231,6 +243,7 @@ public sealed class StreamPerfOverlay : Control
         _shownWatch = null;
         _isShown = false;
         _timer.Stop();
+        _pulse.Stop();
     }
 
     private void OnShownChanged(bool isShown)
@@ -240,6 +253,7 @@ public sealed class StreamPerfOverlay : Control
         if (!isShown)
         {
             _timer.Stop();
+            _pulse.Stop();
             return;
         }
 
@@ -329,13 +343,18 @@ public sealed class StreamPerfOverlay : Control
     private bool IsWanted => DebugSettings.Current.MediaPerfOverlay == MediaPerfOverlayMode.AllStreams ||
                              (DebugSettings.Current.MediaPerfOverlay == MediaPerfOverlayMode.ExpandedOnly && IsExpandedTile);
 
-    private StreamPerfReading Read() => new(_measured?.Stream, _measured?.Network, ReadFrames?.Invoke())
+    private StreamPerfReading Read()
     {
-        Issues = ReadIssues?.Invoke() ?? [],
-        Codec = ReadCodec?.Invoke(),
-        Route = ReadRoute?.Invoke(),
-        PictureSize = ReadPictureSize?.Invoke()
-    };
+        var measured = Now - _measuredAt <= StaleAfter ? _measured : null;
+
+        return new StreamPerfReading(measured?.Stream, measured?.Network, ReadFrames?.Invoke())
+        {
+            Issues = ReadIssues?.Invoke() ?? [],
+            Codec = ReadCodec?.Invoke(),
+            Route = ReadRoute?.Invoke(),
+            PictureSize = ReadPictureSize?.Invoke()
+        };
+    }
 
     private void Refresh()
     {
@@ -343,10 +362,14 @@ public sealed class StreamPerfOverlay : Control
 
         // Nobody sees it: it is refreshed as it is shown again
         if (!IsVisible || !_isShown)
+        {
+            _pulse.Stop();
             return;
+        }
 
         _lines = StreamPerfLines.Build(Read(), _history, DebugSettings.Current, Expansion.IsExpanded(IsSmall),
             Expansion.IsDetailed);
+        _pulse.IsEnabled = Motion.IsEnabled && _lines.Any(line => line.IsWaiting);
         InvalidateMeasure();
         InvalidateVisual();
     }
@@ -547,9 +570,15 @@ public sealed class StreamPerfOverlay : Control
     }
 
     // At the middle of the first line of the text
-    private void DrawDot(DrawingContext context, Row row, StreamPerfLevel level) =>
+    private void DrawDot(DrawingContext context, Row row, StreamPerfLevel level)
+    {
+        using var opacity = context.PushOpacity(row.Line.IsWaiting && Motion.IsEnabled ? PulseOpacity : 1);
         context.DrawEllipse(BrushOf(level), null,
             new Point(Padding + DotSize / 2, row.Top + Math.Min(row.Height, FontSize * 1.3) / 2), DotSize / 2, DotSize / 2);
+    }
+
+    private static double PulseOpacity =>
+        PulseMinOpacity + (1 - PulseMinOpacity) * (1 + Math.Cos(Now / PulsePeriod * 2 * Math.PI)) / 2;
 
     private void DrawChevron(DrawingContext context, Point middle, bool isOpen)
     {

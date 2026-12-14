@@ -145,6 +145,21 @@ public class StreamPerfAnalysisTests
             StreamCoder.Of(new StreamPerf(UserId, MediaSourceType.Screen, false, receive)));
     }
 
+    [Fact]
+    public void StreamWithoutMediaHasNoData()
+    {
+        VideoReceivePerf Receive(long packets) => new(0, packets, 0, 0, 0, null, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        StreamPerf Watched(long packets) => new(UserId, MediaSourceType.Screen, false, Receive(packets));
+
+        Assert.False(StreamActivity.HasData(null));
+        Assert.False(StreamActivity.HasData(new StreamPerf(UserId, MediaSourceType.Screen, false)));
+        Assert.False(StreamActivity.HasData(Watched(0)));
+        Assert.True(StreamActivity.HasData(Watched(5)));
+
+        // Our own still screen gives the encoder nothing, and still fares well
+        Assert.True(StreamActivity.HasData(Own(captured: 0, input: 0)));
+    }
+
     private static StreamHealthAnalyzer Create(bool isOwn = false) =>
         new(UserId, TimeSpan.FromSeconds(100), isOwn: isOwn);
 

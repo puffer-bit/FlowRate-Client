@@ -115,13 +115,25 @@ internal sealed class StreamPerfLines
             parts.Add(Invariant($"RTT {roundTrip:F0} ms"));
 
         var worst = StreamIssue.Worst(_reading.Issues);
-        var isMeasured = parts.Count > 0;
+        var isWaiting = worst == null && !_reading.HasData;
+        var waiting = Strings.Get("hybrid.screen.perf.waiting");
+
+        // Frames may be drawn before the first statistics; without them the figures would all be zeros
+        var isShown = _reading.HasData || _reading.Framerate > 0 || worst != null && parts.Count > 0;
 
         // The card names every issue on lines of their own
-        _lines.Add(new StreamPerfLine(StreamPerfLineKind.Summary,
-            isMeasured ? string.Join(" · ", parts) : Strings.Get("hybrid.screen.perf.waiting"),
-            isExpanded || worst == null ? null : StreamIssueTexts.Short(worst),
-            worst != null ? LevelOf(worst.Severity) : isMeasured ? StreamPerfLevel.Good : StreamPerfLevel.Secondary));
+        _lines.Add(new StreamPerfLine(StreamPerfLineKind.Summary, isShown ? string.Join(" · ", parts) : waiting,
+            isExpanded ? null
+            : worst != null ? StreamIssueTexts.Short(worst)
+            : isWaiting && isShown ? waiting
+            : null,
+            worst != null ? LevelOf(worst.Severity) : isWaiting ? StreamPerfLevel.Secondary : StreamPerfLevel.Good)
+        {
+            IsWaiting = isWaiting
+        });
+
+        if (isExpanded && isWaiting && isShown)
+            _lines.Add(new StreamPerfLine(StreamPerfLineKind.Status, waiting, Level: StreamPerfLevel.Secondary) { IsWaiting = true });
     }
 
     private void AddCard(bool hasGraphs)
@@ -129,7 +141,7 @@ internal sealed class StreamPerfLines
         foreach (var issue in _reading.Issues.OrderByDescending(issue => issue.Severity))
             _lines.Add(new StreamPerfLine(StreamPerfLineKind.Status, StreamIssueTexts.Describe(issue), Level: LevelOf(issue.Severity)));
 
-        if (_reading.Issues.Count == 0 && _reading.Stream != null)
+        if (_reading.Issues.Count == 0 && _reading.HasData)
             _lines.Add(new StreamPerfLine(StreamPerfLineKind.Status, Strings.Get("hybrid.screen.perf.noIssues"), Level: StreamPerfLevel.Good));
 
         if (StreamCoder.Of(_reading.Stream) is { } coder)

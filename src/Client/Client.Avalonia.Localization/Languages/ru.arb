@@ -407,7 +407,7 @@
   "hybrid.screen.perf.decoder": "Декодер",
   "hybrid.screen.perf.render": "Отрисовка",
   "hybrid.screen.perf.audio": "Звук",
-  "hybrid.screen.perf.waiting": "Ждём статистику…",
+  "hybrid.screen.perf.waiting": "Ожидание данных…",
   "hybrid.screen.perf.copy": "Скопировать на текущий момент",
   "hybrid.screen.perf.collapse": "Свернуть",
   "hybrid.screen.perf.expand": "Развернуть",

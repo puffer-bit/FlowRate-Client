@@ -598,7 +598,7 @@
   "hybrid.screen.perf.decoder": "Decoder",
   "hybrid.screen.perf.render": "Drawing",
   "hybrid.screen.perf.audio": "Sound",
-  "hybrid.screen.perf.waiting": "Waiting for statistics…",
+  "hybrid.screen.perf.waiting": "Waiting for data…",
   "hybrid.screen.perf.copy": "Copy current values",
   "hybrid.screen.perf.collapse": "Collapse",
   "hybrid.screen.perf.expand": "Expand",

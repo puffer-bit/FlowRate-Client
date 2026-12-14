@@ -36,6 +36,9 @@ internal sealed record StreamPerfReading(StreamPerf? Stream, NetworkPerf? Networ
     public string? Route { get; init; }
     public (int Width, int Height)? PictureSize { get; init; }
 
+    /// <summary>Without data the lack of issues tells nothing.</summary>
+    public bool HasData => StreamActivity.HasData(Stream);
+
     public bool IsOwn => Stream?.IsOwn == true;
 
     // What is drawn of our own stream is only its preview

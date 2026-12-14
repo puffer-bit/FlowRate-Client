@@ -270,7 +270,7 @@
   "hybrid.screen.perf.decoder": "解码器",
   "hybrid.screen.perf.render": "绘制",
   "hybrid.screen.perf.audio": "声音",
-  "hybrid.screen.perf.waiting": "正在等待统计…",
+  "hybrid.screen.perf.waiting": "正在等待数据…",
   "hybrid.screen.perf.copy": "复制当前数据",
   "hybrid.screen.perf.collapse": "收起",
   "hybrid.screen.perf.expand": "展开",

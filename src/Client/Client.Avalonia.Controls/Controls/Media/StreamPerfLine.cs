@@ -34,6 +34,9 @@ internal enum StreamPerfLineKind
 internal sealed record StreamPerfLine(StreamPerfLineKind Kind, string Label, string? Value = null,
     StreamPerfLevel Level = StreamPerfLevel.Normal)
 {
+    /// <summary>Nothing is known yet: the dot is grey and pulses.</summary>
+    public bool IsWaiting { get; init; }
+
     public StreamPerfGraph? Graph { get; init; }
     public StreamDelay? Delay { get; init; }
 }
