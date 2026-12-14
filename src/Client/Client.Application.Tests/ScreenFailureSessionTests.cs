@@ -121,10 +121,7 @@ public class ScreenFailureSessionTests
     {
         // Right after the capture started, before the session knows the track as its screen
         var (session, coordinator, _) = Create(transport =>
-        {
-            transport.RaiseEvent(nameof(IWebRTCTransport.VideoCaptureFailed), "screen");
-            Thread.Sleep(200);
-        });
+            transport.RaiseEvent(nameof(IWebRTCTransport.VideoCaptureFailed), "screen"));
         using (session)
         {
             Assert.Equal(ErrorCode.UnsupportedMedia, (await Start(session)).Error);

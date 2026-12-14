@@ -225,7 +225,7 @@ public partial class HybridSession : IHybridSession
         transport.VideoCaptureFailed += outboundId =>
         {
             _ = Task.Run(() => HandleCameraCaptureFailedAsync(transport, outboundId));
-            _ = Task.Run(() => HandleScreenCaptureFailedAsync(transport, outboundId));
+            OnScreenCaptureFailed(transport, outboundId);
         };
         transport.ScreenSoundFailed += outboundId =>
         {
@@ -551,16 +551,20 @@ public partial class HybridSession : IHybridSession
     // The video whose capture failed, until the share it belongs to is stopped
     private string? _failedScreenId;
 
-    private async Task HandleScreenCaptureFailedAsync(IWebRTCTransport transport, string outboundId)
+    // Noted on the thread of the transport: a share that is still starting then finds it and stops itself
+    private void OnScreenCaptureFailed(IWebRTCTransport transport, string outboundId)
     {
         if (IsDisposed || transport != _webRTCService)
             return;
 
         Interlocked.Exchange(ref _failedScreenId, outboundId);
 
-        if (!TakeScreenFailure())
-            return;
+        if (TakeScreenFailure())
+            _ = Task.Run(StopFailedScreenAsync);
+    }
 
+    private async Task StopFailedScreenAsync()
+    {
         try
         {
             await StopScreenShareAsync();
