@@ -92,7 +92,6 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
                                 $"capture {encoder.CapturedPerSecond:F0} fps, " +
                                 $"in/out {encoder.InputPerSecond:F0}/{encoder.OutputPerSecond:F0} fps, " +
                                 $"{HeldBack(encoder.LimitedPerSecond)}" +
-                                $"{Stages(encoder.Stages)}" +
                                 $"encode {Latency(encoder.EncodeMs)}, " +
                                 $"{encoder.BitrateKbps:F0}/{encoder.TargetKbps} kbit/s ({encoder.BitrateChanges} changes), {encoder.KeyFrames} keyframes " +
                                 $"(max {encoder.MaxKeyFrameBytes / 1024} KB, frame {encoder.AverageFrameBytes / 1024.0:F1} KB)"));
@@ -247,9 +246,6 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
     private static string HeldBack(double fps) =>
         fps > 0 ? string.Create(CultureInfo.InvariantCulture, $"held back {fps:F0} fps, ") : "";
 
-    private static string Stages(EncoderStages? stages) =>
-        stages == null ? "" : $"wait source {Latency(stages.SourceMs)}, convert {Latency(stages.ConvertMs)}, ";
-
     private static string Ms(double? value) => value is { } ms ? string.Create(CultureInfo.InvariantCulture, $"{ms:F0} ms") : "?";
 
     private static string Kbps(double? value) => value is { } kbps ? string.Create(CultureInfo.InvariantCulture, $"{kbps:F0} kbit/s") : "?";
@@ -323,12 +319,6 @@ internal static class MediaPerfJson
                     Number(json, "inFps", encoder.InputPerSecond);
                     Number(json, "outFps", encoder.OutputPerSecond);
                     Number(json, "limitedFps", encoder.LimitedPerSecond);
-
-                    if (encoder.Stages is { } stages)
-                    {
-                        Latency(json, "sourceWaitMs", stages.SourceMs);
-                        Latency(json, "convertMs", stages.ConvertMs);
-                    }
 
                     Latency(json, "encodeMs", encoder.EncodeMs);
                     Number(json, "kbps", encoder.BitrateKbps);

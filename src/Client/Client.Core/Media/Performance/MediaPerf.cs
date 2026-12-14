@@ -47,12 +47,6 @@ public sealed record EncoderPerf(
     public double LimitedPerSecond { get; init; }
 
     /// <summary>
-    /// What the pictures waited for before the encoder; null unless it is measured, for diagnostics.
-    /// With it <see cref="EncodeMs"/> is the encoding alone.
-    /// </summary>
-    public EncoderStages? Stages { get; init; }
-
-    /// <summary>
     /// The share of the captured pictures that were dropped because the encoder was not ready for them,
     /// from 0 to 1. This tells whether the encoder keeps up; <see cref="EncodeMs"/> does not: an encoder
     /// that holds a picture longer than the interval between two may still take every one of them.
@@ -71,11 +65,6 @@ public sealed record EncoderPerf(
 
     private const double MinMissedPerSecond = 3;
 }
-
-/// <summary>What captured pictures waited for before the encoder.</summary>
-/// <param name="SourceMs">For the compositor to finish drawing the picture.</param>
-/// <param name="ConvertMs">For the GPU to scale and convert it.</param>
-public sealed record EncoderStages(LatencyStats SourceMs, LatencyStats ConvertMs);
 
 /// <summary>What the decoder of a screen we watch did over a window.</summary>
 /// <param name="Element">The element that decodes, such as <c>vah264dec</c>.</param>

@@ -11,25 +11,10 @@ namespace Client.GStreamer.Interop;
 /// </summary>
 /// <remarks>
 /// The probe runs for every picture on the streaming thread, so it makes no wrapper and takes no lock.
-/// It lives as long as the pad and holds the limiter weakly.
+/// It lives as long as the pad.
 /// </remarks>
 public sealed unsafe class GstFrameLimiter
 {
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern IntPtr gst_element_get_static_pad(IntPtr element, [MarshalAs(UnmanagedType.LPUTF8Str)] string name);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern ulong gst_pad_add_probe(IntPtr pad, int mask,
-        delegate* unmanaged<IntPtr, IntPtr, IntPtr, int> callback, IntPtr data,
-        delegate* unmanaged<IntPtr, void> destroy);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern void gst_object_unref(IntPtr instance);
-
-    private const int ProbeBuffer = 1 << 4;
-    private const int ProbeDrop = 0;
-    private const int ProbeOk = 1;
-
     // Stopwatch ticks between two frames; 0 lets every one through
     private long _interval;
 
@@ -45,17 +30,9 @@ public sealed unsafe class GstFrameLimiter
     /// <returns>Null when the element has no such pad.</returns>
     public static GstFrameLimiter? Attach(Element element, string padName)
     {
-        var pad = gst_element_get_static_pad(element.Handle, padName);
-
-        if (pad == IntPtr.Zero)
-            return null;
-
         var limiter = new GstFrameLimiter();
-        gst_pad_add_probe(pad, ProbeBuffer, &OnBuffer, GCHandle.ToIntPtr(GCHandle.Alloc(limiter, GCHandleType.Weak)),
-            &FreeHandle);
-        gst_object_unref(pad);
 
-        return limiter;
+        return GstPadProbe.Attach(element, padName, GstPadProbe.Buffer, &OnBuffer, limiter) ? limiter : null;
     }
 
     /// <summary>Lets no more than this many frames a second through; null lets every one through.</summary>
@@ -76,8 +53,5 @@ public sealed unsafe class GstFrameLimiter
 
     [UnmanagedCallersOnly]
     private static int OnBuffer(IntPtr pad, IntPtr info, IntPtr data) =>
-        GCHandle.FromIntPtr(data).Target is GstFrameLimiter limiter && !limiter.Pass() ? ProbeDrop : ProbeOk;
-
-    [UnmanagedCallersOnly]
-    private static void FreeHandle(IntPtr data) => GCHandle.FromIntPtr(data).Free();
+        GstPadProbe.Target<GstFrameLimiter>(data)?.Pass() == false ? GstPadProbe.Drop : GstPadProbe.Ok;
 }

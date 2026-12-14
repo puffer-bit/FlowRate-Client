@@ -26,7 +26,7 @@ internal static class VideoSourceFactory
     private const string PipeWireElementName = "capture";
     private const string BridgeSinkName = "bridge_out";
     private const string BridgeSourceName = "bridge_in";
-    private const string DmaBufFilterName = "dmabuf_caps";
+    private const string CaptureFilterName = "capture_caps";
 
     // pipewiresrc drops DMA_DRM caps without a drm-format list from its offer, so the list is the one
     // the VA postprocessor takes, with the modifiers of this GPU. No memory alternative: BGRx straight
@@ -80,18 +80,18 @@ internal static class VideoSourceFactory
     // Memory capture keeps its copy before the queues. GPU capture instead converts RGB
     // into an owned NV12 VA surface before the bridge: neither the encoder nor the preview
     // may retain one of the compositor's scarce buffers. The rate is limited
-    // before that import (see GstFrameLimiter), so a frame that is not sent is not converted.
+    // on the filter (see GstFrameLimiter), so a frame that is not sent is not converted.
     // The scaling waits for the send branch: its pixel-aspect-ratio would reach the request to PipeWire,
     // whose formats have none, and the capture would fail as not negotiated.
     private const string PipeWireDescription =
         "pipewiresrc name=" + PipeWireElementName + " do-timestamp=true min-buffers=1 keepalive-time={0} always-copy=true ! " +
-        "videorate drop-only=true max-rate={1} ! queue max-size-buffers=2 leaky=downstream ! videoconvert ! video/x-raw ! " +
+        "capsfilter name=" + CaptureFilterName + " ! queue max-size-buffers=2 leaky=downstream ! videoconvert ! video/x-raw ! " +
         "appsink name=" + BridgeSinkName + " max-buffers=2 drop=true enable-last-sample=false wait-on-eos=false sync=false async=false " +
         "appsrc name=" + BridgeSourceName + " is-live=true format=time max-buffers=2 leaky-type=downstream";
 
     private const string PipeWireDmaBufDescription =
         "pipewiresrc name=" + PipeWireElementName + " do-timestamp=true min-buffers=1 keepalive-time={0} always-copy=false ! " +
-        "capsfilter name=" + DmaBufFilterName + " ! vapostproc ! video/x-raw(memory:VAMemory),format=NV12 ! " +
+        "capsfilter name=" + CaptureFilterName + " ! vapostproc ! video/x-raw(memory:VAMemory),format=NV12 ! " +
         "appsink name=" + BridgeSinkName + " max-buffers=1 drop=true enable-last-sample=false wait-on-eos=false sync=false async=false processing-deadline=0 " +
         "appsrc name=" + BridgeSourceName + " is-live=true format=time max-buffers=1 leaky-type=downstream";
 
@@ -181,9 +181,10 @@ internal static class VideoSourceFactory
         // The only open end is the output of the appsrc, which becomes the output of the bin
         var bin = Global.ParseBinFromDescription(string.Format(System.Globalization.CultureInfo.InvariantCulture,
             acceptDmaBuf ? PipeWireDmaBufDescription : PipeWireDescription,
-            PipeWireKeepaliveMilliseconds, framerate), true);
+            PipeWireKeepaliveMilliseconds), true);
 
         if (bin?.GetByName(PipeWireElementName) is not { } source ||
+            bin.GetByName(CaptureFilterName) is not { } filter ||
             bin.GetByName(BridgeSinkName) is not { } bridgeSink ||
             bin.GetByName(BridgeSourceName) is not { } bridgeSource)
         {
@@ -191,16 +192,13 @@ internal static class VideoSourceFactory
             return null;
         }
 
-        Interop.GstFrameLimiter? limiter = null;
-
-        if (dmaBufCaps != null && bin.GetByName(DmaBufFilterName) is { } filter)
+        using (filter)
         {
-            Global.UtilSetObjectArg(filter, "caps", dmaBufCaps);
+            if (dmaBufCaps != null)
+                Global.UtilSetObjectArg(filter, "caps", dmaBufCaps);
 
             // After the pad WatchRate counts on, which is to see every frame of the compositor
-            limiter = Interop.GstFrameLimiter.Attach(filter, "src");
-            limiter?.SetFramerate(framerate);
-            filter.Dispose();
+            Interop.GstFrameLimiter.Attach(filter, "src")?.SetFramerate(framerate);
         }
 
         // The element duplicates the descriptor, so ours stays usable for the next start
@@ -220,8 +218,8 @@ internal static class VideoSourceFactory
         if (acceptDmaBuf)
             Interop.GstVideoNative.AcceptVideoMeta(bridgeSink);
 
-        return new VideoSource(bin, new CaptureBridge(bridgeSink, bridgeSource, onError, onRate, framerate,
-            setEncoderFramerate: acceptDmaBuf, sourceLimiter: limiter));
+        return new VideoSource(bin, new CaptureBridge(bridgeSink, bridgeSource, onError, onRate,
+            acceptDmaBuf ? framerate : null));
     }
 
     // d3d11screencapturesrc paces itself at the rate it negotiates, and with nothing downstream to

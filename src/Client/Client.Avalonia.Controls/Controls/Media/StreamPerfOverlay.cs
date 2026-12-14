@@ -397,8 +397,7 @@ public sealed class StreamPerfOverlay : Control
 
     /// <summary>
     /// What a picture spends on this device: from its first packet to it being shown for a watched screen,
-    /// from the encoder taking it to it leaving for our own, with the stages before the encoder where they
-    /// are measured. The way over the network is not in it.
+    /// from the encoder taking it to it leaving for our own. The way over the network is not in it.
     /// </summary>
     private static double? Delay(StreamPerf? stream, FrameStats? frames)
     {
@@ -410,8 +409,7 @@ public sealed class StreamPerfOverlay : Control
                    (frames?.WaitMs ?? 0);
 
         if (stream?.Encoder is { EncodeMs.IsEmpty: false } encoder)
-            return (encoder.Stages is { } stages ? stages.SourceMs.P50Ms + stages.ConvertMs.P50Ms : 0) +
-                   encoder.EncodeMs.P50Ms + (stream.Send?.QueueMs?.AverageMs ?? 0) + (stream.Send?.PacerMs ?? 0);
+            return encoder.EncodeMs.P50Ms + (stream.Send?.QueueMs?.AverageMs ?? 0) + (stream.Send?.PacerMs ?? 0);
 
         return stream?.Decoder is { DecodeMs.IsEmpty: false } only
             ? only.QueueMs.P50Ms + only.DecodeMs.P50Ms + (frames?.WaitMs ?? 0)

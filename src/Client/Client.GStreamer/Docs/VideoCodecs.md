@@ -194,7 +194,7 @@ next one is tried (Media Foundation without a GPU refuses textures, for one).
    including GPU modifiers. Before the bridge and its queues, `vapostproc` imports and converts
    into owned NV12 VA surfaces. It does not scale there: the `pixel-aspect-ratio` that needs would reach the
    request to PipeWire, whose formats have none, and the capture fails with `not-negotiated`. This returns the scarce compositor buffers without waiting for encoding or presentation. The rate is
-   limited before this GPU conversion (`GstFrameLimiter` on the DMA-BUF filter) with a fractional
+   limited before this GPU conversion (`GstFrameLimiter` on the filter after `pipewiresrc`, as on the way through memory) with a fractional
    monotonic-clock schedule, without retaining skipped frames. This enforces the configured ceiling even with
    variable-rate caps (`framerate=0/1`), independently of caps negotiation. The VA capture branch tees directly into the encoder
    and preview queues, without another input queue or videorate holding GPU surfaces.
@@ -215,9 +215,9 @@ next one is tried (Media Foundation without a GPU refuses textures, for one).
 3. **VA-API**: the frames come in memory, `vapostproc` uploads, scales and converts them.
 4. **CPU**: `videoscale ! videoconvert` and then the encoder, whatever it is.
 
-All but the first scale in the leg of the encoder (`EncoderLeg`): a queue of one frame, the scaling and
+All but the first scale in the leg of the encoder: a queue of one frame, the scaling and
 conversion, then a queue of ready frames in front of the encoder. The Direct3D 11 one gets the pictures
-scaled and has the queue of ready frames alone (`ReadyEncoderLeg`). That queue holds
+scaled and has the queue of ready frames alone. That queue holds
 `VideoSettings.EncoderBufferMs` (33, 66 or 100 ms; automatic is 33) and drops the oldest frame when
 full. It takes up the moments when a frame is encoded for longer than it lasts, and is empty
 otherwise, so it adds no delay to an encoder that keeps up. Screens and cameras have their own value,

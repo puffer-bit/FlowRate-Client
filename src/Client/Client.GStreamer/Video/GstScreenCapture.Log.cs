@@ -46,9 +46,6 @@ internal sealed partial class GstScreenCapture
         "{SinceBitrateMs} ms after the last change of the bitrate (null: none)")]
     private static partial void LogUnaskedKeyFrame(ILogger logger, string name, int bytes, long? sinceBitrateMs);
 
-    [LoggerMessage(LogLevel.Information, "[Capture {Name}] Measuring the stages before the encoder: {IsMeasuring}")]
-    private static partial void LogStageTimer(ILogger logger, string name, bool isMeasuring);
-
     [LoggerMessage(LogLevel.Debug, "[Capture {Name}] Encoder caps: {Caps}")]
     private static partial void LogEncodedCaps(ILogger logger, string name, string caps);
 
