@@ -49,12 +49,8 @@ internal sealed partial class DecoderPipeline : IDisposable
         _source = pipeline.GetByName(SourceName)!;
         Gate = new EncodedFrameGate(_source, MaxQueuedFrames, MaxQueuedBytes, MaxQueuedTime);
 
-        _bus = new GstBusWatcher(pipeline.GetBus(), MessageType.Error | MessageType.Warning, message =>
-        {
-            var (error, debug) = message.Type == MessageType.Error ? message.ParseError() : message.ParseWarning();
-            LogPipelineMessage(logger, name, message.Type, GstNative.GetPath(GstNative.GetMessageSource(message)),
-                error.Message, debug);
-        }, $"decoder_{name}", logger);
+        _bus = new GstBusWatcher(pipeline.GetBus(), GstFailure.Types,
+            message => LogPipelineMessage(logger, name, GstFailure.From(message)), $"decoder_{name}", logger);
 
         _pump = new VideoFramePump(pipeline.GetByName(SinkName)!, output.Kind, $"video_{name}", frame => onFrame(output, frame),
             exception => LogFrameFailed(logger, exception, name), onSurfaceFailed);
@@ -148,7 +144,6 @@ internal sealed partial class DecoderPipeline : IDisposable
     [LoggerMessage(LogLevel.Warning, "[Decoder {Name}] Failed to hand over a video frame")]
     private static partial void LogFrameFailed(ILogger logger, Exception exception, string name);
 
-    [LoggerMessage(LogLevel.Warning, "[Decoder {Name}] {Type} from {Source}: {Message} ({Debug})")]
-    private static partial void LogPipelineMessage(ILogger logger, string name, MessageType type, string source,
-        string message, string? debug);
+    [LoggerMessage(LogLevel.Warning, "[Decoder {Name}] {Failure}")]
+    private static partial void LogPipelineMessage(ILogger logger, string name, GstFailure failure);
 }

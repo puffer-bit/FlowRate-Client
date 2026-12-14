@@ -1,4 +1,5 @@
 using Client.Application.Chat;
+using Client.GStreamer.Interop;
 using Client.GStreamer.Video;
 using Gst;
 
@@ -105,7 +106,7 @@ public sealed class ChatAudioPlayback : IDisposable
         if (_streaming?.Failure is { } failure)
             throw new IOException("The audio stopped downloading.", failure);
         if (message?.Type == MessageType.Error)
-            throw new InvalidOperationException("Audio decoding or output failed.");
+            throw new InvalidOperationException($"Audio playback failed: {GstFailure.From(message)}");
         if (_pipeline.QueryDuration(Format.Time, out var duration) && duration > 0)
             Duration = duration / 1_000_000_000d;
         if (_pipeline.QueryPosition(Format.Time, out var position) && position >= 0)

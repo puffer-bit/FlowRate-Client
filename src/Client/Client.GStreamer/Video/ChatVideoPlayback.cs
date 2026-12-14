@@ -1,3 +1,4 @@
+using Client.GStreamer.Interop;
 using Gst;
 
 using Client.Application.Chat;
@@ -150,10 +151,7 @@ public sealed class ChatVideoPlayback : IDisposable
             throw new IOException("The video stopped downloading.", failure);
         using var message = _bus.PopFiltered(MessageType.Error | MessageType.Eos);
         if (message?.Type == MessageType.Error)
-        {
-            var (gstError, debug) = message.ParseError();
-            throw new InvalidOperationException($"Video playback failed: {gstError.Message} ({debug})");
-        }
+            throw new InvalidOperationException($"Video playback failed: {GstFailure.From(message)}");
         if (_pipeline.QueryDuration(Format.Time, out var duration) && duration > 0)
             Duration = duration / 1_000_000_000d;
         if (_pendingSeek > 0 && Duration > 0 &&

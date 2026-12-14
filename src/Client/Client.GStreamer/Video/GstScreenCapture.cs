@@ -171,7 +171,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             if (_isDisposed || _bus != null)
                 return false;
 
-            _bus = new GstBusWatcher(_pipeline.GetBus(), MessageType.Error | MessageType.Warning, OnMessage,
+            _bus = new GstBusWatcher(_pipeline.GetBus(), GstFailure.Types, OnMessage,
                 $"capture_{_name}", _logger);
 
             var loggedEncodedCaps = false;
@@ -342,14 +342,16 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
     private void OnMessage(Message message)
     {
-        if (message.Type == MessageType.Error)
-            _firstPicture.TrySetResult(false);
-        var (error, debug) = message.Type == MessageType.Error ? message.ParseError() : message.ParseWarning();
-        if (_isCamera && message.Type == MessageType.Error &&
-            _firstPicture.Task.IsCompletedSuccessfully && _firstPicture.Task.Result)
-            Failed?.Invoke(new InvalidOperationException(error.Message));
-        LogPipelineMessage(_logger, _name, message.Type, GstNative.GetPath(GstNative.GetMessageSource(message)),
-            error.Message, debug);
+        var failure = GstFailure.From(message);
+        LogPipelineMessage(_logger, _name, failure);
+
+        if (!failure.IsError)
+            return;
+
+        _firstPicture.TrySetResult(false);
+
+        if (_isCamera && _firstPicture.Task.Result)
+            Failed?.Invoke(new InvalidOperationException(failure.Message));
     }
 
     public void Dispose()

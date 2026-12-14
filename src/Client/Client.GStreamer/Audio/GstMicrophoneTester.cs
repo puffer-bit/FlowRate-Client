@@ -355,9 +355,9 @@ public sealed partial class GstMicrophoneTester : IMicrophoneTester
 
     private void OnBusError(Pipeline pipeline, Message message)
     {
-        var (error, debug) = message.ParseError();
-        LogFailed(error.Message, debug);
-        
+        var failure = GstFailure.From(message);
+        LogFailed(failure);
+
         // Stopping waits for the worker thread this runs on
         ThreadPool.QueueUserWorkItem(_ =>
         {
@@ -369,7 +369,7 @@ public sealed partial class GstMicrophoneTester : IMicrophoneTester
                 StopPipeline();
             }
             
-            Failed?.Invoke(error.Message);
+            Failed?.Invoke(failure.Message);
         });
     }
 

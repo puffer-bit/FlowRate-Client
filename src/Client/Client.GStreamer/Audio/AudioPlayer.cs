@@ -170,9 +170,9 @@ public sealed partial class AudioPlayer : IDisposable
 
                 if (message?.Type == MessageType.Error)
                 {
-                    var (error, debug) = message.ParseError();
-                    LogFailed(source, error.Message, debug);
-                    throw new InvalidOperationException($"Cannot play {source}: {error.Message}");
+                    var failed = GstFailure.From(message);
+                    LogFailed(source, failed);
+                    throw new InvalidOperationException($"Cannot play {source}: {failed.Message}");
                 }
             }
         }
@@ -226,6 +226,6 @@ public sealed partial class AudioPlayer : IDisposable
     [LoggerMessage(LogLevel.Information, "Played {Source} to its end")]
     private partial void LogFinished(string source);
 
-    [LoggerMessage(LogLevel.Warning, "Cannot play {Source}: {Message} ({Debug})")]
-    private partial void LogFailed(string source, string message, string? debug);
+    [LoggerMessage(LogLevel.Warning, "Cannot play {Source}: {Failure}")]
+    private partial void LogFailed(string source, GstFailure failure);
 }

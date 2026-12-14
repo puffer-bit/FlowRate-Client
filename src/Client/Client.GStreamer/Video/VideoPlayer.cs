@@ -182,9 +182,9 @@ public sealed partial class VideoPlayer : IDisposable
 
                 if (message?.Type == MessageType.Error)
                 {
-                    var (error, debug) = message.ParseError();
-                    LogFailed(source, error.Message, debug);
-                    throw new InvalidOperationException($"Cannot play {source}: {error.Message}");
+                    var failed = GstFailure.From(message);
+                    LogFailed(source, failed);
+                    throw new InvalidOperationException($"Cannot play {source}: {failed.Message}");
                 }
             }
         }
@@ -410,8 +410,8 @@ public sealed partial class VideoPlayer : IDisposable
     [LoggerMessage(LogLevel.Information, "Played the video {Source} to its end")]
     private partial void LogFinished(string source);
 
-    [LoggerMessage(LogLevel.Warning, "Cannot play the video {Source}: {Message} ({Debug})")]
-    private partial void LogFailed(string source, string message, string? debug);
+    [LoggerMessage(LogLevel.Warning, "Cannot play the video {Source}: {Failure}")]
+    private partial void LogFailed(string source, GstFailure failure);
 
     [LoggerMessage(LogLevel.Warning, "A sample of the video {Source} could not be handed on")]
     private partial void LogSampleFailed(Exception exception, string source);

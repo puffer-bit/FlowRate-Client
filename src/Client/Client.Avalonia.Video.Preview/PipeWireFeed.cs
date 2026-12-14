@@ -143,14 +143,14 @@ internal sealed class PipeWireFeed : IDisposable
                     clock.Restart();
                 }, onError, (kind, _) => onError(new InvalidOperationException($"Cannot deliver {kind} PipeWire frames.")));
             }
-            _bus = new GstBusWatcher(_pipeline.GetBus(), MessageType.Error | MessageType.Warning,
+            _bus = new GstBusWatcher(_pipeline.GetBus(), GstFailure.Types,
                 message =>
                 {
-                    var (error, debug) = message.Type == MessageType.Error ? message.ParseError() : message.ParseWarning();
-                    if (message.Type == MessageType.Error)
-                        onError(new InvalidOperationException($"{error.Message}: {debug}"));
+                    var failure = GstFailure.From(message);
+                    if (failure.IsError)
+                        onError(new InvalidOperationException(failure.ToString()));
                     else
-                        logger.LogWarning("{Message}: {Debug}", error.Message, debug);
+                        logger.LogWarning("PipeWire preview: {Failure}", failure);
                 }, "pipewire_preview", logger);
             if (_pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
                 throw new InvalidOperationException("PipeWire pipeline failed to start.");

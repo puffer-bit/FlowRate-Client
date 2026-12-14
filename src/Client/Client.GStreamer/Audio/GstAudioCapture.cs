@@ -115,7 +115,8 @@ internal sealed partial class GstAudioCapture : IAudioCapture
                 return false;
 
             _isStarted = true;
-            _bus = new GstBusWatcher(_pipeline.GetBus(), MessageType.Error | MessageType.Warning, OnMessage,
+            _bus = new GstBusWatcher(_pipeline.GetBus(), GstFailure.Types,
+                message => LogPipelineMessage(_logger, _name, GstFailure.From(message)),
                 $"sound_{_name}", _logger);
 
             _reader = new AppSinkReader(_sink, $"sound_{_name}", sample =>
@@ -139,13 +140,6 @@ internal sealed partial class GstAudioCapture : IAudioCapture
 
         LogStarted(_logger, _name);
         return true;
-    }
-
-    private void OnMessage(Message message)
-    {
-        var (error, debug) = message.Type == MessageType.Error ? message.ParseError() : message.ParseWarning();
-        LogPipelineMessage(_logger, _name, message.Type, GstNative.GetPath(GstNative.GetMessageSource(message)),
-            error.Message, debug);
     }
 
     public void Dispose()
@@ -192,7 +186,6 @@ internal sealed partial class GstAudioCapture : IAudioCapture
     [LoggerMessage(LogLevel.Warning, "[Sound {Name}] Failed to follow the streams of the application")]
     private static partial void LogAppStreamsFailed(ILogger logger, Exception exception, string name);
 
-    [LoggerMessage(LogLevel.Warning, "[Sound {Name}] {Type} from {Source}: {Message} ({Debug})")]
-    private static partial void LogPipelineMessage(ILogger logger, string name, MessageType type, string source,
-        string message, string? debug);
+    [LoggerMessage(LogLevel.Warning, "[Sound {Name}] {Failure}")]
+    private static partial void LogPipelineMessage(ILogger logger, string name, GstFailure failure);
 }

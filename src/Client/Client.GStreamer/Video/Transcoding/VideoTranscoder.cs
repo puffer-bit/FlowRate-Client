@@ -197,11 +197,8 @@ public static class VideoTranscoder
             return message != null ? Describe(message) : new VideoTranscodeException(fallback);
         }
 
-        private static VideoTranscodeException Describe(Message message)
-        {
-            var (error, debug) = message.ParseError();
-            return new VideoTranscodeException($"{error.Message} ({debug})");
-        }
+        private static VideoTranscodeException Describe(Message message) =>
+            new(GstFailure.From(message).ToString());
 
         private void OnPadAdded(object? sender, Element.PadAddedSignalArgs args)
         {

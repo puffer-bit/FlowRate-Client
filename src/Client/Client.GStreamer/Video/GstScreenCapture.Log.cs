@@ -1,4 +1,5 @@
 using Client.Application.Ports;
+using Client.GStreamer.Interop;
 using Gst;
 using Microsoft.Extensions.Logging;
 
@@ -58,7 +59,6 @@ internal sealed partial class GstScreenCapture
     [LoggerMessage(LogLevel.Warning, "[Capture {Name}] Failed to hand over a preview frame")]
     private static partial void LogPreviewFrameFailed(ILogger logger, Exception exception, string name);
 
-    [LoggerMessage(LogLevel.Warning, "[Capture {Name}] {Type} from {Source}: {Message} ({Debug})")]
-    private static partial void LogPipelineMessage(ILogger logger, string name, MessageType type, string source,
-        string message, string? debug);
+    [LoggerMessage(LogLevel.Warning, "[Capture {Name}] {Failure}")]
+    private static partial void LogPipelineMessage(ILogger logger, string name, GstFailure failure);
 }
