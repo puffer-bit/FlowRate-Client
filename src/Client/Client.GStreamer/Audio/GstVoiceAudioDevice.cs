@@ -155,7 +155,7 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
                 return;
 
             var failedPipeline = Volatile.Read(ref _pipeline);
-            if (IsFromCapture(failure))
+            if (failure.IsFromBin(GstProcessedMicrophone.BranchName))
                 // A microphone that went away ends its branch, not the call: the peers send silence
                 // until the device is back
                 ThreadPool.QueueUserWorkItem(_ => DropCapture(failedPipeline));
@@ -173,9 +173,6 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
                 });
         }
     }
-
-    private static bool IsFromCapture(GstFailure failure) =>
-        failure.Source.Contains($"/{GstProcessedMicrophone.BranchName}/", StringComparison.Ordinal);
 
     private void DropCapture(Pipeline? failedPipeline)
     {

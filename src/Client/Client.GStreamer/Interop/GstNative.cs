@@ -149,8 +149,8 @@ public static class GstNative
         Marshal.ReadIntPtr(message.Handle, MessageSourceOffset);
 
     /// <summary>
-    /// The path of an object in its pipeline, e.g. "/webrtc_transport_3/voices_3/output", read
-    /// without a wrapper.
+    /// The path of an object in its pipeline, each with its type, e.g.
+    /// "/GstPipeline:audio/GstBin:native_microphone/GstValve:gate", read without a wrapper.
     /// </summary>
     public static string GetPath(IntPtr instance)
     {

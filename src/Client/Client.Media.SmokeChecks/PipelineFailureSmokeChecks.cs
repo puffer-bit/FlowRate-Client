@@ -17,6 +17,8 @@ internal static class PipelineFailureSmokeChecks
             CheckFailedStart();
 
         Console.WriteLine("  ok: A pipeline that does not start tells why");
+        CheckBinOfFailure();
+        Console.WriteLine("  ok: A failure is told apart by the bin it comes from");
         Console.WriteLine("Pipeline failure smoke checks passed.");
     }
 
@@ -43,6 +45,27 @@ internal static class PipelineFailureSmokeChecks
                 failures[0].Source.EndsWith(":file", StringComparison.Ordinal) &&
                 failures[0].Debug?.Contains(Missing, StringComparison.Ordinal) == true,
             $"The reason is told first: {string.Join("; ", failures)}");
+    }
+
+    private static void CheckBinOfFailure()
+    {
+        using var pipeline = Pipeline.New("bins");
+        using var bin = Bin.New("microphone");
+        using var chain = Global.ParseBinFromDescription($"filesrc location=\"{Missing}\" ! fakesink", false);
+        bin.Add(chain);
+        pipeline.Add(bin);
+        using var bus = pipeline.GetBus();
+
+        Require(pipeline.SetState(State.Playing) == StateChangeReturn.Failure, "A missing file does not start");
+
+        using (var message = bus.PopFiltered(MessageType.Error))
+        {
+            var failure = GstFailure.From(message!);
+            Require(failure.IsFromBin("microphone") && !failure.IsFromBin("phone") && !failure.IsFromBin("other"),
+                $"The bin of a failure is known: {failure}");
+        }
+
+        pipeline.SetState(State.Null);
     }
 
     private static void Require(bool condition, string what)

@@ -23,6 +23,9 @@ public sealed record GstFailure(bool IsError, string Source, string Message, str
         return new GstFailure(isError, GstNative.GetPath(GstNative.GetMessageSource(message)), error.Message, debug);
     }
 
+    /// <summary>Whether it comes from inside the bin of this name.</summary>
+    public bool IsFromBin(string name) => Source.Contains($":{name}/", StringComparison.Ordinal);
+
     /// <summary>The whole of it on one line, for the log.</summary>
     public override string ToString() =>
         $"{(IsError ? "Error" : "Warning")} from {Source}: {Message}{(string.IsNullOrEmpty(Debug) ? "" : $" ({Debug})")}";
