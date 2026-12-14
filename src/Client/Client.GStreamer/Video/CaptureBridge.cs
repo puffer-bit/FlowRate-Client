@@ -26,6 +26,9 @@ internal sealed class CaptureBridge : IDisposable
     private int _frames;
     private readonly double _frameInterval;
     private FrameSchedule _schedule;
+
+    // Held here: its probe keeps it weakly
+    private readonly GstFrameLimiter? _sourceLimiter;
     private readonly int? _encoderFramerate;
     private Caps? _captureCaps;
     private Caps? _encoderCaps;
@@ -40,14 +43,19 @@ internal sealed class CaptureBridge : IDisposable
     /// <param name="setEncoderFramerate">
     /// Advertises that ceiling downstream for encoder rate control, while preserving capture timestamps.
     /// </param>
+    /// <param name="sourceLimiter">
+    /// What already keeps the capture to the ceiling before the sink, or null. The bridge then forwards
+    /// every frame: a second schedule in a row would drop some of them for their jitter.
+    /// </param>
     public CaptureBridge(Element sink, Element source, Action<Exception> onError, Action<double, string>? onRate = null,
-        int? maxFramerate = null, bool setEncoderFramerate = false)
+        int? maxFramerate = null, bool setEncoderFramerate = false, GstFrameLimiter? sourceLimiter = null)
     {
         _source = source;
         _onRate = onRate;
         if (maxFramerate is <= 0)
             throw new ArgumentOutOfRangeException(nameof(maxFramerate));
-        _frameInterval = maxFramerate is { } rate ? (double)Stopwatch.Frequency / rate : 0;
+        _sourceLimiter = sourceLimiter;
+        _frameInterval = sourceLimiter == null && maxFramerate is { } rate ? (double)Stopwatch.Frequency / rate : 0;
         _encoderFramerate = setEncoderFramerate ? maxFramerate : null;
 
         // A push is refused while the branch is not running; the next frame is tried again
@@ -57,7 +65,8 @@ internal sealed class CaptureBridge : IDisposable
     private void Forward(Sample sample)
     {
         // VFR capture negotiates framerate=0/1. Enforce the configured ceiling here,
-        // independent of videorate negotiation, without sleeping or retaining a sample.
+        // unless the source did before its conversion, independent of videorate negotiation,
+        // without sleeping or retaining a sample.
         if (!_schedule.IsDue(_frameInterval))
             return;
 

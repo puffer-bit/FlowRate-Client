@@ -186,18 +186,19 @@ the first that parses. An element that does not take what comes before it fails 
 next one is tried (Media Foundation without a GPU refuses textures, for one).
 
 1. **Direct3D 11** (Windows): the capture is `d3d11screencapturesrc` and the encoder takes textures
-   (`nvd3d11h264enc`, `amfh264enc`, `qsvh264enc`, `mfh264enc`). `videorate` and the tee work on
-   `memory:D3D11Memory`, `d3d11convert` scales and converts to NV12 for the encoder. Nothing goes
-   through memory but the preview.
+   (`nvd3d11h264enc`, `amfh264enc`, `qsvh264enc`, `mfh264enc`). `d3d11convert` scales
+   and converts to NV12 once, before the tee. There is no `videorate`: the source keeps to the rate
+   of its caps by the clock. Nothing goes through memory but the preview.
 2. **VA-API with DMA-BUF** (Linux): the capture hands out DMA-BUF and the encoder is a VA-API one;
    `pipewiresrc` uses `min-buffers=1`, `always-copy=false` and negotiates RGB DRM formats
    including GPU modifiers. Before the bridge and its queues, `vapostproc` imports and converts
-   into owned NV12 VA surfaces. This returns the scarce compositor buffers without waiting for
-   encoding or presentation. The bridge limits the rate after this GPU conversion with a fractional monotonic-clock
-   schedule, without retaining skipped frames. This enforces the configured ceiling even with
+   into owned NV12 VA surfaces. It does not scale there: the `pixel-aspect-ratio` that needs would reach the
+   request to PipeWire, whose formats have none, and the capture fails with `not-negotiated`. This returns the scarce compositor buffers without waiting for encoding or presentation. The rate is
+   limited before this GPU conversion (`GstFrameLimiter` on the DMA-BUF filter) with a fractional
+   monotonic-clock schedule, without retaining skipped frames. This enforces the configured ceiling even with
    variable-rate caps (`framerate=0/1`), independently of caps negotiation. The VA capture branch tees directly into the encoder
    and preview queues, without another input queue or videorate holding GPU surfaces.
-   After enforcing the ceiling, the bridge advertises the configured nominal frame rate to the
+   The bridge advertises the configured nominal frame rate to the
    encoder in a separate sample header. PipeWire keeps its original VFR caps: the change is confined
    to the appsrc side of the bridge. GPU memory, timestamps, segment, colorimetry and memory
    features are preserved; cached caps are rebuilt when the capture format or size changes.
@@ -214,8 +215,9 @@ next one is tried (Media Foundation without a GPU refuses textures, for one).
 3. **VA-API**: the frames come in memory, `vapostproc` uploads, scales and converts them.
 4. **CPU**: `videoscale ! videoconvert` and then the encoder, whatever it is.
 
-All of them share the leg of the encoder (`EncoderLeg`): a queue of one frame, the scaling and
-conversion, then a queue of ready frames in front of the encoder. The second one holds
+All but the first scale in the leg of the encoder (`EncoderLeg`): a queue of one frame, the scaling and
+conversion, then a queue of ready frames in front of the encoder. The Direct3D 11 one gets the pictures
+scaled and has the queue of ready frames alone (`ReadyEncoderLeg`). That queue holds
 `VideoSettings.EncoderBufferMs` (33, 66 or 100 ms; automatic is 33) and drops the oldest frame when
 full. It takes up the moments when a frame is encoded for longer than it lasts, and is empty
 otherwise, so it adds no delay to an encoder that keeps up. Screens and cameras have their own value,
@@ -226,7 +228,7 @@ capture starts with.
 
 Both legs drop late frames instead of queueing them, except the sink of the encoded frames: a lost
 frame there would break every one up to the next keyframe, so it holds the encoder back instead.
-The preview leg keeps the rate of the capture. On the Direct3D 11 path it is scaled on the GPU to the
+The preview leg is kept to 30 fps (`PreviewMaxFramerate`) right after its valve. On the Direct3D 11 path it is scaled on the GPU to the
 height the sharer sees it at (`IScreenCapture.SetPreviewHeight`, told by the tile that draws it), since
 its download and upload cost by the pixel; the other paths keep the size of the capture. On the Linux VA capture path, when the
 presenter supports DMA-BUF, it exports NV12 DMA-BUF to OpenGL without CPU readback. Local preview

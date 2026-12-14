@@ -79,7 +79,10 @@ internal static class VideoSourceFactory
 
     // Memory capture keeps its copy before the queues. GPU capture instead converts RGB
     // into an owned NV12 VA surface before the bridge: neither the encoder nor the preview
-    // may retain one of the compositor's scarce buffers. Rate limiting follows that import.
+    // may retain one of the compositor's scarce buffers. The rate is limited
+    // before that import (see GstFrameLimiter), so a frame that is not sent is not converted.
+    // The scaling waits for the send branch: its pixel-aspect-ratio would reach the request to PipeWire,
+    // whose formats have none, and the capture would fail as not negotiated.
     private const string PipeWireDescription =
         "pipewiresrc name=" + PipeWireElementName + " do-timestamp=true min-buffers=1 keepalive-time={0} always-copy=true ! " +
         "videorate drop-only=true max-rate={1} ! queue max-size-buffers=2 leaky=downstream ! videoconvert ! video/x-raw ! " +
@@ -188,9 +191,15 @@ internal static class VideoSourceFactory
             return null;
         }
 
+        Interop.GstFrameLimiter? limiter = null;
+
         if (dmaBufCaps != null && bin.GetByName(DmaBufFilterName) is { } filter)
         {
             Global.UtilSetObjectArg(filter, "caps", dmaBufCaps);
+
+            // After the pad WatchRate counts on, which is to see every frame of the compositor
+            limiter = Interop.GstFrameLimiter.Attach(filter, "src");
+            limiter?.SetFramerate(framerate);
             filter.Dispose();
         }
 
@@ -212,7 +221,7 @@ internal static class VideoSourceFactory
             Interop.GstVideoNative.AcceptVideoMeta(bridgeSink);
 
         return new VideoSource(bin, new CaptureBridge(bridgeSink, bridgeSource, onError, onRate, framerate,
-            setEncoderFramerate: acceptDmaBuf));
+            setEncoderFramerate: acceptDmaBuf, sourceLimiter: limiter));
     }
 
     // d3d11screencapturesrc paces itself at the rate it negotiates, and with nothing downstream to

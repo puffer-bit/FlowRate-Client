@@ -11,7 +11,7 @@ namespace Client.GStreamer.Video;
 /// </summary>
 internal static class ScreenEncodingBranch
 {
-    // The sharer sees the capture at its own size and rate
+    // The sharer sees the capture at its own size
     private const int PreviewMaxHeight = 16384;
 
     // A preview shown smaller than this is still made this high, so a tile stays readable
@@ -22,12 +22,15 @@ internal static class ScreenEncodingBranch
     // Closed while nobody looks at the preview to avoid conversion and presentation work
     public const string PreviewValveName = "preview_valve";
 
+    // Only the sharer sees the preview, and each picture of it costs the GPU the game and the encoder need
+    public const int PreviewMaxFramerate = 30;
+
     // Where the Direct3D 11 preview is limited to the height it is shown at, see SetPreviewHeight
     private const string PreviewSizeName = "preview_size";
     public const string EncodedSinkName = "encoded";
     public const string EncoderName = "encoder";
 
-    // The queue before the scaler and the encoder, where frames are dropped to lower the rate of an
+    // The first queue of the encoder leg, where frames are dropped to lower the rate of an
     // encoder that cannot go down to its bitrate, see EncoderFramerateGovernor
     public const string EncoderQueueName = "encoder_queue";
 
@@ -37,10 +40,17 @@ internal static class ScreenEncodingBranch
     // Where the capture comes in after the pacing, for the rate it delivers
     public const string SplitName = "split";
 
-    // The leg of the encoder is one for all the branches: {6} scales and converts, then the ready
+    // The leg of the encoder where the capture comes as it is: {6} scales and converts, then the ready
     // pictures wait in {1} for the encoder in {2}.
     private const string EncoderLeg =
         "split. ! queue name=" + EncoderQueueName + " max-size-buffers=1 leaky=downstream ! {6}{1}" +
+        "{2} ! " +
+        "{3} ";
+
+    // The same where the pictures reach the tee already scaled and converted on the GPU: they wait in
+    // the ready queue alone, which is the first one of the leg then
+    private const string ReadyEncoderLeg =
+        "split. ! {1}" +
         "{2} ! " +
         "{3} ";
 
@@ -49,7 +59,7 @@ internal static class ScreenEncodingBranch
     // gets its buffers back at once. It is empty while the encoder keeps up and drops the oldest when
     // full. The number of frames bounds the surfaces where the timestamps do not tell the time
     private const string ReadyQueue =
-        "queue leaky=downstream max-size-bytes=0 max-size-buffers={0} max-size-time={1} ! ";
+        "queue{2} leaky=downstream max-size-bytes=0 max-size-buffers={0} max-size-time={1} ! ";
 
     // What FrameBuffer.Automatic comes to before the encoder: the queue empties by itself, so there is
     // nothing to follow
@@ -72,7 +82,7 @@ internal static class ScreenEncodingBranch
         "videoscale ! videoconvert ! " +
         VideoFramePump.FrameCaps + ",height=[2,{4}],pixel-aspect-ratio=1/1 ! {5}";
 
-    // CaptureBridge already limits the variable-rate PipeWire stream. Do not pace it
+    // CaptureBridge already limits the variable-rate PipeWire stream, or the source does. Do not pace it
     // again or retain another GPU surface before the tee. Each consumer takes the capture
     // through its own single-frame queue; the encoder's output is never dropped.
     private const string VaDmaBufDescription =
@@ -84,15 +94,15 @@ internal static class ScreenEncodingBranch
         "{7} ! {5}";
 
     // The same for a Direct3D 11 capture on Windows: the frames stay textures from the capture to the
-    // encoder. d3d11convert scales and converts for the encoder, and the preview is scaled down on the
+    // encoder. d3d11convert scales and converts once, before the tee: d3d11screencapturesrc keeps to the
+    // rate of its caps by the clock, so there is nothing to pace. The preview is scaled down on the
     // GPU to the height it is shown at before it is downloaded: the download and the upload into the
     // picture cost by the pixel, and a capture of 2560x1440 at 60 fps shown whole took a seventh of the
     // GPU here and as much again to draw
     private const string D3D11Description =
-        "queue max-size-buffers=2 leaky=downstream ! video/x-raw(memory:D3D11Memory) ! " +
-        "videorate drop-only=true max-rate={0} ! tee name=split " +
+        "{6}tee name=split " +
 
-        EncoderLeg +
+        ReadyEncoderLeg +
 
         "split. ! valve name=" + PreviewValveName + " ! queue max-size-buffers=1 leaky=downstream ! " +
         "d3d11convert ! capsfilter name=" + PreviewSizeName + " ! " +
@@ -132,18 +142,19 @@ internal static class ScreenEncodingBranch
     private static long PixelsPerSecond(ScreenShareSettings settings) =>
         (long)settings.ExpectedHeight * settings.ExpectedHeight * 16 / 9 * settings.Framerate;
 
-    private static string DescribeReadyQueue(int framerate, int bufferMs)
+    private static string DescribeReadyQueue(int framerate, int bufferMs, bool isFirst)
     {
         var time = Client.Core.Settings.FrameBuffer.ToTime(bufferMs) ?? AutomaticEncoderBuffer;
         var frames = Math.Max(1, (int)Math.Ceiling(time.TotalSeconds * framerate));
 
-        return string.Format(CultureInfo.InvariantCulture, ReadyQueue, frames, (long)time.TotalNanoseconds);
+        return string.Format(CultureInfo.InvariantCulture, ReadyQueue, frames, (long)time.TotalNanoseconds,
+            isFirst ? " name=" + EncoderQueueName : "");
     }
 
     private static string Describe(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder,
         int bufferMs, string scale, string description = Description) =>
         string.Format(CultureInfo.InvariantCulture, description, settings.Framerate,
-            DescribeReadyQueue(settings.Framerate, bufferMs),
+            DescribeReadyQueue(settings.Framerate, bufferMs, description == D3D11Description),
             encoder.ToLaunchString(EncoderName),
             VideoCodecPipeline.For(codec, EncodesH264High(codec, settings, encoder)).Capture + " ! " + EncodedSink, PreviewMaxHeight,
             description == VaDmaBufDescription

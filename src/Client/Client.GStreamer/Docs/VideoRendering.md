@@ -276,8 +276,8 @@ passes the keyframe requests that reach that appsrc on to `IScreenCapture.Reques
   on an AMD RX 7700, `videoconvert + vah264enc` about 77.
 - **Windows:** a monitor or window captured by `d3d11screencapturesrc` stays a Direct3D 11 texture all
   the way when the encoder takes textures (`nvd3d11h264enc`, `amfh264enc`, `qsvh264enc`, `mfh264enc`):
-  `videorate` and the tee work on `memory:D3D11Memory`, `d3d11convert` scales and converts to NV12 for
-  the encoder, and the preview is scaled to 720p BGRA by another `d3d11convert` before `d3d11download`.
+  `d3d11convert` scales and converts to NV12 before the tee, and the preview is scaled to
+  BGRA of the height it is shown at by another `d3d11convert` before `d3d11download`.
   With another encoder, or when an element is missing, the branch is the one through memory. The log
   says which (`scaled on the GPU (Direct3D 11)`). Run on 2026-10-29 with `amfh264enc` (AMD): the
   capture of 2560x1440 kept 144 fps.
@@ -285,7 +285,7 @@ passes the keyframe requests that reach that appsrc on to `IScreenCapture.Reques
   PipeWire 0.3.65 for libpipewire 0.3.48, and knows no `DMA_DRM` caps, which the VA elements need to
   take a DMA-BUF. At 2560x1440 the capture gave 30-125 fps (KWin also sends a frame only when the
   screen changed). A plugin from PipeWire 1.2+ would allow `pipewiresrc (DMA-BUF) ! vapostproc`.
-- The preview leg is capped at 30 fps (`videorate drop-only=true max-rate=30`): only the sharer sees
+- The preview leg is capped at 30 fps (`GstFrameLimiter` after its valve): only the sharer sees
   it.
 - The recommended bitrate grows with the square root of the rate: 8.8 Mbit/s at 1080p144.
 

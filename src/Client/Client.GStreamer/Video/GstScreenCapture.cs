@@ -72,6 +72,9 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     private readonly GstFrameLimiter? _frameLimiter;
     private readonly EncoderFramerateGovernor? _framerateGovernor;
 
+    // Keeps the preview to PreviewMaxFramerate; null where the capture is no faster
+    private readonly GstFrameLimiter? _previewLimiter;
+
     private GstBusWatcher? _bus;
     private AppSinkReader? _encodedReader;
     private VideoFramePump? _previewPump;
@@ -112,6 +115,14 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             using var scaler = branch.Bin.GetByName(ScreenEncodingBranch.VaScalerName);
             _stageTimer = scaler == null ? null : GstVaStageTimer.Attach(scaler);
             LogStageTimer(logger, name, _stageTimer != null);
+        }
+
+        // Right after the valve, so a picture left out is neither queued nor converted
+        if (framerate > ScreenEncodingBranch.PreviewMaxFramerate)
+        {
+            using var valve = branch.Bin.GetByName(ScreenEncodingBranch.PreviewValveName);
+            _previewLimiter = valve == null ? null : GstFrameLimiter.Attach(valve, "src");
+            _previewLimiter?.SetFramerate(ScreenEncodingBranch.PreviewMaxFramerate);
         }
 
         if (branch.Encoder.Factory.StartsWith("va", StringComparison.Ordinal) && framerate > 0)
