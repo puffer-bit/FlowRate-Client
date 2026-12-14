@@ -9,13 +9,13 @@
         xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
         xmlns:banners="clr-namespace:Client.Avalonia.Controls.Banners;assembly=Client.Avalonia.Controls"
         xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
-        mc:Ignorable="d" d:DesignWidth="440" d:DesignHeight="520"
+        mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="760"
         x:Class="Client.Views.Sessions.Hybrid.HybridSourceSelectView"
         x:DataType="hybridVm:VideoSourceSelectWindowVM"
         x:CompileBindings="True"
         Background="{DynamicResource BackgroundBrush}"
-        MaxWidth="440" HorizontalAlignment="Stretch"
-        MaxHeight="640">
+        MaxWidth="520" HorizontalAlignment="Stretch"
+        MaxHeight="760">
 
     <UserControl.Styles>
         <!-- The two kinds of sources, one of which is chosen from at a time -->
@@ -326,14 +326,6 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding AdviceText}">
-                            <TextBlock.IsVisible>
-                                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                    <Binding Path="CanChooseCodec"/>
-                                    <Binding Path="AdviceText" Converter="{x:Static ObjectConverters.IsNotNull}"/>
-                                </MultiBinding>
-                            </TextBlock.IsVisible>
-                        </TextBlock>
                         <!-- The codec is of no use here: the start waits for another one -->
                         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" Text="{Binding CodecBlockText}"
                                    IsVisible="{Binding CodecBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>

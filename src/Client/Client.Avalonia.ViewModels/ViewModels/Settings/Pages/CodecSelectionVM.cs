@@ -42,6 +42,7 @@ public sealed class CodecSelectionVM : ReactiveObject
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsOff));
             this.RaisePropertyChanged(nameof(CanConfigure));
             this.RaisePropertyChanged(nameof(HasOverrides));
         }
@@ -50,6 +51,11 @@ public sealed class CodecSelectionVM : ReactiveObject
     // The choices are Off, then the automatic one, then the elements
     private const int OffIndex = 0;
     private const int AutomaticIndex = 1;
+
+    /// <summary>The text of the choice that turns the codec off, by which the view marks it.</summary>
+    public static string OffText => Client.Avalonia.Localization.Strings.Get("settings.video.off");
+
+    public bool IsOff => SelectedIndex == OffIndex;
 
     /// <summary>The saved preference: <see cref="VideoSettings.Off"/>, an element, or null for the automatic one.</summary>
     public string? PreferredFactory => SelectedIndex == OffIndex ? VideoSettings.Off
@@ -75,7 +81,7 @@ public sealed class CodecSelectionVM : ReactiveObject
         var role = isEncoder ? "Encoder" : "Decoder";
         SettingKey = "video." + (prefix.Length == 0 ? role.ToLowerInvariant() : prefix + role);
         // Off on top: a codec turned off is neither sent nor watched, nothing falls back
-        Choices = _installedChoices = new[] { Client.Avalonia.Localization.Strings.Get("settings.video.off") }
+        Choices = _installedChoices = new[] { OffText }
             .Concat(new string?[] { null }.Concat(available).Select(factory => VideoControlVM.ChoiceText(factory, available)))
             .ToArray();
     }

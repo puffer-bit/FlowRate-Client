@@ -1539,29 +1539,6 @@
   },
   "source.section.codec": "Encoding",
   "source.codec.recommended": "Recommended",
-  "source.codec.advice": "{codec} is recommended: {reason}",
-  "@source.codec.advice": {
-    "placeholders": {
-      "codec": {},
-      "reason": {}
-    }
-  },
-  "source.codec.reason.usual": "it suits this frame rate best.",
-  "source.codec.reason.highFramerate": "it is the smoothest at a high frame rate.",
-  "source.codec.reason.camera": "it suits a camera best.",
-  "source.codec.reason.hardware": "your video card encodes it, not the processor.",
-  "source.codec.reason.otherFellBehind": "{codec} did not keep up with such a stream before.",
-  "@source.codec.reason.otherFellBehind": {
-    "placeholders": {
-      "codec": {}
-    }
-  },
-  "source.codec.reason.otherUnavailable": "{codec} cannot be sent from this device now.",
-  "@source.codec.reason.otherUnavailable": {
-    "placeholders": {
-      "codec": {}
-    }
-  },
   "source.codec.encoder.gpu": "Encoded by the video card ({name})",
   "@source.codec.encoder.gpu": {
     "placeholders": {
@@ -1572,12 +1549,6 @@
   "@source.codec.encoder.cpu": {
     "placeholders": {
       "name": {}
-    }
-  },
-  "source.codec.run.keptUp": "Kept up at {mode}",
-  "@source.codec.run.keptUp": {
-    "placeholders": {
-      "mode": {}
     }
   },
   "source.codec.run.fellBehind": "Lost {percent}% of the frames at {mode}",

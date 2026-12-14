@@ -14,7 +14,20 @@
         <DataTemplate x:Key="CodecSelectionTemplate" x:DataType="pagesVm:CodecSelectionVM">
             <ui:SettingsRow services:SettingText.Key="{Binding SettingKey}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <ComboBox MinWidth="160" ItemsSource="{Binding Choices}" SelectedIndex="{Binding SelectedIndex}"/>
+                    <!-- A codec turned off is outlined in red and marked as the camera box without a camera is -->
+                    <ComboBox MinWidth="160" HorizontalContentAlignment="Left" Classes.invalid="{Binding IsOff}"
+                              ItemsSource="{Binding Choices}" SelectedIndex="{Binding SelectedIndex}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center"
+                                           Source="{StaticResource DashInCircleIcon}"
+                                           IsVisible="{Binding Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static pagesVm:CodecSelectionVM.OffText}}"/>
+                                    <TextBlock VerticalAlignment="Center" Text="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                     <Button Classes="ghost codecSettings iconButton" Classes.modified="{Binding HasOverrides}" IsEnabled="{Binding CanConfigure}"
                             Click="ConfigureCodec"
                             ToolTip.Tip="{l:Text settings.video.codecSettings.title}"
@@ -106,10 +119,14 @@
 
         <TextBlock Classes="subsection" Text="{l:Text settings.video.section.decoding}"/>
         <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
-            <ItemsControl ItemsSource="{Binding Decoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
-            <ui:SettingsRow services:SettingText.Key="video.h264HighDecoding">
+            <!-- The codecs one by one, H.264 first: what is its own goes right under it -->
+            <ContentControl Content="{Binding Decoders[0]}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ui:SettingsRow services:SettingText.Key="video.h264HighDecoding" IndentLevel="1">
                 <CheckBox IsChecked="{Binding IsH264HighDecodingEnabled}"/>
             </ui:SettingsRow>
+            <ContentControl Content="{Binding Decoders[1]}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ContentControl Content="{Binding Decoders[2]}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ContentControl Content="{Binding Decoders[3]}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.zeroCopy">
                 <CheckBox IsChecked="{Binding IsZeroCopyEnabled}"/>
             </ui:SettingsRow>
@@ -121,13 +138,16 @@
 
         <TextBlock Classes="subsection" Text="{l:Text settings.video.section.encoding}"/>
         <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
-            <ItemsControl ItemsSource="{Binding Encoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ContentControl Content="{Binding Encoders[0]}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ui:SettingsRow services:SettingText.Key="video.h264HighEncoding" IndentLevel="1">
+                <CheckBox IsChecked="{Binding IsH264HighEncodingEnabled}"/>
+            </ui:SettingsRow>
+            <ContentControl Content="{Binding Encoders[1]}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ContentControl Content="{Binding Encoders[2]}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
+            <ContentControl Content="{Binding Encoders[3]}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.encoderBuffer">
                 <ComboBox MinWidth="120" ItemsSource="{Binding FrameBufferChoices}"
                           SelectedIndex="{Binding EncoderBufferIndex}"/>
-            </ui:SettingsRow>
-            <ui:SettingsRow services:SettingText.Key="video.h264HighEncoding">
-                <CheckBox IsChecked="{Binding IsH264HighEncodingEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 

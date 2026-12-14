@@ -258,13 +258,6 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         }
     }
 
-    /// <summary>Which codec is recommended for the resolution and the rate, and why; null while nothing is.</summary>
-    public string? AdviceText
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
     /// <summary>The codec the picture goes out in: the selected one, or that of the session where there is no choice.</summary>
     private VideoCodec Codec => CanChooseCodec ? SelectedCodec.Codec : _sessionCodec;
 
@@ -542,8 +535,6 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             option.Details = option.BlockText ?? (encoder == null ? null : CodecAdviceMessages.Describe(encoder,
                 IsCameraMode ? null : EncoderRun.Find(_encoderRuns, encoder, height, settings.Framerate)));
         }
-
-        AdviceText = advice == null ? null : CodecAdviceMessages.Get(advice, IsCameraMode);
 
         if (!_isCodecPicked && Codecs.FirstOrDefault(option => option.IsRecommended) is { } recommended)
             SelectedCodec = recommended;

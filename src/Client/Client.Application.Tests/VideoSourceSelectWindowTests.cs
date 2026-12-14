@@ -238,7 +238,6 @@ public class VideoSourceSelectWindowTests
 
         Assert.Equal(VideoCodec.H264, vm.Codecs.Single(option => option.IsRecommended).Codec);
         Assert.Contains("23", vm.Codecs.Single(option => option.Codec == VideoCodec.AV1).Details);
-        Assert.NotNull(vm.AdviceText);
     }
 
     [Fact]
