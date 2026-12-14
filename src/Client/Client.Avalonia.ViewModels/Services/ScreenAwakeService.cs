@@ -14,10 +14,12 @@ public abstract class ScreenAwakeService : IScreenAwakeService
 {
     private readonly IBehaviorService _behavior;
     private readonly ILogger _logger;
-    private int _leases;
+    private int _watchingLeases;
+    private int _sharingLeases;
     private int _settingsVersion;
     private bool _initialized;
-    private bool _enabled;
+    private bool _watchingEnabled;
+    private bool _sharingEnabled;
     private bool _required;
     private bool _disposed;
 
@@ -28,11 +30,11 @@ public abstract class ScreenAwakeService : IScreenAwakeService
         behavior.SettingsChanged += OnSettingsChanged;
     }
 
-    public IDisposable Acquire()
+    public IDisposable Acquire(ScreenAwakeReason reason)
     {
         Dispatcher.UIThread.VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        _leases++;
+        Count(reason, 1);
         if (!_initialized)
         {
             _initialized = true;
@@ -43,9 +45,15 @@ public abstract class ScreenAwakeService : IScreenAwakeService
         {
             Dispatcher.UIThread.VerifyAccess();
             if (_disposed) return;
-            _leases--;
+            Count(reason, -1);
             Update();
         });
+    }
+
+    private void Count(ScreenAwakeReason reason, int change)
+    {
+        if (reason == ScreenAwakeReason.Sharing) _sharingLeases += change;
+        else _watchingLeases += change;
     }
 
     private async Task LoadSettingsAsync()
@@ -53,13 +61,12 @@ public abstract class ScreenAwakeService : IScreenAwakeService
         var version = _settingsVersion;
         try
         {
-            var enabled = (await _behavior.GetSettingsAsync()).KeepScreenOnWhileWatching;
+            var settings = await _behavior.GetSettingsAsync();
             OnUiThread(() =>
             {
                 // A save made while loading wins over the older database snapshot.
                 if (_disposed || version != _settingsVersion) return;
-                _enabled = enabled;
-                Update();
+                Apply(settings);
             });
         }
         catch (Exception exception)
@@ -70,19 +77,25 @@ public abstract class ScreenAwakeService : IScreenAwakeService
 
     private void OnSettingsChanged(BehaviorSettings settings)
     {
-        var enabled = settings.KeepScreenOnWhileWatching;
         OnUiThread(() =>
         {
             if (_disposed) return;
             _settingsVersion++;
-            _enabled = enabled;
-            Update();
+            Apply(settings);
         });
+    }
+
+    private void Apply(BehaviorSettings settings)
+    {
+        _watchingEnabled = settings.KeepScreenOnWhileWatching;
+        _sharingEnabled = settings.KeepScreenOnWhileSharing;
+        Update();
     }
 
     private void Update()
     {
-        var required = !_disposed && _enabled && _leases > 0;
+        var required = !_disposed &&
+                       (_watchingEnabled && _watchingLeases > 0 || _sharingEnabled && _sharingLeases > 0);
         if (_required == required) return;
         _required = required;
         try { SetRequired(required); }

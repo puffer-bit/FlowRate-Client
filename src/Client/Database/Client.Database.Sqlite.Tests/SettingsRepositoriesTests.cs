@@ -583,6 +583,7 @@ public class SettingsRepositoriesTests
         Assert.Equal(UpdateChannel.Release, settings.UpdateChannel);
         Assert.Equal(BehaviorSettings.DefaultQuickReaction, settings.QuickReaction);
         Assert.True(settings.KeepScreenOnWhileWatching);
+        Assert.True(settings.KeepScreenOnWhileSharing);
         Assert.True(settings.IsAutoIdleEnabled);
         Assert.Equal(BehaviorSettings.DefaultIdleAfterMinutes, settings.IdleAfterMinutes);
         Assert.Equal(BehaviorSettings.DefaultSleepAfterMinutes, settings.SleepAfterMinutes);
@@ -610,6 +611,7 @@ public class SettingsRepositoriesTests
             UpdateChannel = UpdateChannel.Dev,
             QuickReaction = "🔥",
             KeepScreenOnWhileWatching = false,
+            KeepScreenOnWhileSharing = false,
             IsAutoIdleEnabled = false,
             IdleAfterMinutes = 30,
             SleepAfterMinutes = 0,
@@ -630,6 +632,7 @@ public class SettingsRepositoriesTests
         Assert.Equal(UpdateChannel.Dev, settings.UpdateChannel);
         Assert.Equal("🔥", settings.QuickReaction);
         Assert.False(settings.KeepScreenOnWhileWatching);
+        Assert.False(settings.KeepScreenOnWhileSharing);
         Assert.False(settings.IsAutoIdleEnabled);
         Assert.Equal(30, settings.IdleAfterMinutes);
         Assert.Equal(0, settings.SleepAfterMinutes);

@@ -1353,6 +1353,8 @@
   "settings.behavior.section.playback": "再生",
   "settings.behavior.keepScreenOn.title": "配信の視聴中は画面をオンにする",
   "settings.behavior.keepScreenOn.description": "画面共有やカメラの視聴中に画面が自動的にスリープするのを防ぎます。",
+  "settings.behavior.keepScreenOnSharing.title": "画面の共有中は画面をオンにする",
+  "settings.behavior.keepScreenOnSharing.description": "自分の画面を共有している間、画面が自動的にスリープするのを防ぎます。macOS では画面がオフになると共有が終了します。",
   "settings.behavior.hiddenStreamDecodeStop.title": "非表示の配信のデコードを停止するまで",
   "settings.behavior.hiddenStreamDecodeStop.description": "誰も見ていない配信（ウィンドウの最小化、別のページ）はすぐに描画を止めます。この時間を過ぎるとデコードも止め、再表示に少し時間がかかります。",
   "settings.behavior.autoPictureInPicture.title": "セッションから離れるときにピクチャー・イン・ピクチャー",

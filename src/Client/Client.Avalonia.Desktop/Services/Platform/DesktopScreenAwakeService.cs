@@ -35,7 +35,7 @@ public sealed partial class DesktopScreenAwakeService : ScreenAwakeService
             if (required)
             {
                 var type = CFStringCreateWithCString(0, "PreventUserIdleDisplaySleep", 0x08000100);
-                var reason = CFStringCreateWithCString(0, "Watching a FlowRate stream", 0x08000100);
+                var reason = CFStringCreateWithCString(0, "Watching or sharing a screen in FlowRate", 0x08000100);
                 try
                 {
                     if (type == 0 || reason == 0)
@@ -128,7 +128,7 @@ public sealed partial class DesktopScreenAwakeService : ScreenAwakeService
             var options = writer.WriteDictionaryStart();
             writer.WriteDictionaryEntryStart();
             writer.WriteString("reason");
-            writer.WriteVariantString("Watching a FlowRate stream");
+            writer.WriteVariantString("Watching or sharing a screen in FlowRate");
             writer.WriteDictionaryEnd(options);
             return writer.CreateMessage();
         }

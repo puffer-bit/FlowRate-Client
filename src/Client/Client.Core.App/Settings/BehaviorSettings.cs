@@ -8,6 +8,9 @@ public class BehaviorSettings
 {
     public bool KeepScreenOnWhileWatching { get; set; } = true;
 
+    /// <summary>Whether the display is kept on while we share the screen: one that sleeps may end the capture.</summary>
+    public bool KeepScreenOnWhileSharing { get; set; } = true;
+
     /// <summary>
     /// Seconds a stream nobody sees is still decoded, before its decoder is let go and showing it again waits
     /// for a keyframe; 0 decodes it for as long as it is hidden. It stops being drawn at once either way.

@@ -8,13 +8,15 @@ using Client.Application.Ports;
 
 namespace Client.ViewModels.Sessions.Hybrid;
 
-/// <summary>One display lease per connected session, independent of tile and fullscreen views.</summary>
+/// <summary>The display leases of a session: one while it is connected and a stream is watched, independent of tile and
+/// fullscreen views, and one while we share the screen.</summary>
 public sealed class ScreenAwakeSession : IDisposable
 {
     private readonly ObservableCollection<ScreenStreamVM> _streams;
     private readonly IScreenAwakeService _service;
     private readonly HashSet<ScreenStreamVM> _observed = [];
     private IDisposable? _lease;
+    private IDisposable? _sharingLease;
     private bool _connected;
     private bool _disposed;
 
@@ -30,6 +32,20 @@ public sealed class ScreenAwakeSession : IDisposable
     {
         _connected = connected;
         Update();
+    }
+
+    /// <summary>
+    /// Told apart from the connection: the share comes back after a reconnect, and a display let go for a moment
+    /// after a long idle time would sleep at once.
+    /// </summary>
+    public void SetSharing(bool sharing)
+    {
+        if (sharing && !_disposed) _sharingLease ??= _service.Acquire(ScreenAwakeReason.Sharing);
+        else
+        {
+            _sharingLease?.Dispose();
+            _sharingLease = null;
+        }
     }
 
     private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => ObserveStreams();
@@ -52,10 +68,14 @@ public sealed class ScreenAwakeSession : IDisposable
             Update();
     }
 
+    // The preview of our own screen is a part of sharing it, which has a preference of its own
+    private static bool IsWatching(ScreenStreamVM stream) =>
+        stream is { IsWatched: true, IsLeaving: false } and not { IsSelf: true, IsCamera: false };
+
     private void Update()
     {
-        var required = !_disposed && _connected && _streams.Any(stream => stream.IsWatched && !stream.IsLeaving);
-        if (required) _lease ??= _service.Acquire();
+        var required = !_disposed && _connected && _streams.Any(IsWatching);
+        if (required) _lease ??= _service.Acquire(ScreenAwakeReason.Watching);
         else
         {
             _lease?.Dispose();
@@ -71,5 +91,6 @@ public sealed class ScreenAwakeSession : IDisposable
         foreach (var stream in _observed) stream.PropertyChanged -= OnStreamChanged;
         _observed.Clear();
         Update();
+        SetSharing(false);
     }
 }

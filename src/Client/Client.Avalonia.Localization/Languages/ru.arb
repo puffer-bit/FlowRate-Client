@@ -1261,6 +1261,8 @@
   "settings.behavior.section.playback": "Просмотр",
   "settings.behavior.keepScreenOn.title": "Не выключать экран при просмотре стримов",
   "settings.behavior.keepScreenOn.description": "Предотвращать автоматическое выключение экрана при просмотре демонстрации или камеры.",
+  "settings.behavior.keepScreenOnSharing.title": "Не выключать экран при трансляции экрана",
+  "settings.behavior.keepScreenOnSharing.description": "Предотвращать автоматическое выключение экрана, пока вы показываете свой экран. На macOS выключение экрана прерывает трансляцию.",
   "settings.behavior.hiddenStreamDecodeStop.title": "Останавливать декодирование скрытых стримов через",
   "settings.behavior.hiddenStreamDecodeStop.description": "Стрим, который не видно (окно свёрнуто, открыта другая страница), сразу перестаёт отрисовываться. Через это время он перестаёт и декодироваться; тогда при возвращении он появится чуть позже.",
   "settings.behavior.autoPictureInPicture.title": "Картинка в картинке при уходе из сессии",

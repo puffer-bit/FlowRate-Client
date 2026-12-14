@@ -1843,6 +1843,8 @@
   "settings.behavior.section.playback": "Playback",
   "settings.behavior.keepScreenOn.title": "Keep the screen on while watching streams",
   "settings.behavior.keepScreenOn.description": "Prevent automatic screen sleep while watching a shared screen or camera.",
+  "settings.behavior.keepScreenOnSharing.title": "Keep the screen on while sharing your screen",
+  "settings.behavior.keepScreenOnSharing.description": "Prevent automatic screen sleep while you share your screen. On macOS a screen that turns off ends the share.",
   "settings.behavior.hiddenStreamDecodeStop.title": "Stop decoding hidden streams after",
   "settings.behavior.hiddenStreamDecodeStop.description": "A stream nobody sees (minimized window, another page) stops being drawn at once. After this time it also stops being decoded; showing it again then takes a moment longer.",
   "settings.behavior.autoPictureInPicture.title": "Picture in picture when leaving the session",

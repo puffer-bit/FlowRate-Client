@@ -31,19 +31,26 @@ public class BehaviorAutoConnectionTests
     [Fact]
     public async Task ScreenAwakePreferenceLoadsSavesAndResetsWithBehaviorSettings()
     {
-        var behavior = new BehaviorStub { Settings = new() { KeepScreenOnWhileWatching = false } };
+        var behavior = new BehaviorStub { Settings = new() { KeepScreenOnWhileWatching = false, KeepScreenOnWhileSharing = false } };
         var vm = new BehaviorControlVM(behavior, new AccountingStub([]));
 
         await vm.LoadCommand.Execute();
         Assert.False(vm.KeepScreenOnWhileWatching);
+        Assert.False(vm.KeepScreenOnWhileSharing);
+        vm.KeepScreenOnWhileSharing = true;
+        Assert.True(behavior.Settings.KeepScreenOnWhileSharing);
+        Assert.False(behavior.Settings.KeepScreenOnWhileWatching);
+        vm.KeepScreenOnWhileSharing = false;
         vm.KeepScreenOnWhileWatching = true;
         Assert.True(behavior.Settings.KeepScreenOnWhileWatching);
         vm.KeepScreenOnWhileWatching = false;
         Assert.False(behavior.Settings.KeepScreenOnWhileWatching);
         await vm.ResetAllAsync();
         Assert.True(vm.KeepScreenOnWhileWatching);
+        Assert.True(vm.KeepScreenOnWhileSharing);
         Assert.True(behavior.Settings.KeepScreenOnWhileWatching);
         Assert.Contains(vm.SearchEntries, entry => entry.Key == "behavior.keepScreenOn");
+        Assert.Contains(vm.SearchEntries, entry => entry.Key == "behavior.keepScreenOnSharing");
     }
 
     [Fact]

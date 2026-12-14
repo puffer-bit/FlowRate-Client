@@ -67,6 +67,7 @@ public partial class ActiveHybridSessionVM
             return;
 
         _screenInput = request.Input;
+        _screenAwake?.SetSharing(true);
         _screenSettings = request.Settings;
         _screenAudioInput = request.AudioInput;
 
@@ -255,6 +256,7 @@ public partial class ActiveHybridSessionVM
         var input = _screenInput;
         FinishEncoderRun();
         _screenInput = null;
+        _screenAwake?.SetSharing(false);
         _screenSettings = null;
         _screenAudioInput = null;
 

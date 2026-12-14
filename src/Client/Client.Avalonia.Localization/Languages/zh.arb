@@ -1353,6 +1353,8 @@
   "settings.behavior.section.playback": "播放",
   "settings.behavior.keepScreenOn.title": "观看直播时保持屏幕常亮",
   "settings.behavior.keepScreenOn.description": "观看屏幕共享或摄像头时，防止屏幕自动休眠。",
+  "settings.behavior.keepScreenOnSharing.title": "共享屏幕时保持屏幕常亮",
+  "settings.behavior.keepScreenOnSharing.description": "共享自己的屏幕时，防止屏幕自动休眠。在 macOS 上，屏幕关闭会中断共享。",
   "settings.behavior.hiddenStreamDecodeStop.title": "隐藏的直播在此时间后停止解码",
   "settings.behavior.hiddenStreamDecodeStop.description": "看不到的直播（窗口最小化、打开了其他页面）会立即停止绘制。超过此时间后也会停止解码，再次显示时会稍慢一些。",
   "settings.behavior.autoPictureInPicture.title": "离开会话页面时使用画中画",

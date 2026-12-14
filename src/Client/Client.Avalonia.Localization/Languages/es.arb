@@ -1353,6 +1353,8 @@
   "settings.behavior.section.playback": "Reproducción",
   "settings.behavior.keepScreenOn.title": "Mantener la pantalla encendida al ver transmisiones",
   "settings.behavior.keepScreenOn.description": "Evitar que la pantalla se apague automáticamente al ver una pantalla compartida o una cámara.",
+  "settings.behavior.keepScreenOnSharing.title": "Mantener la pantalla encendida al compartir la pantalla",
+  "settings.behavior.keepScreenOnSharing.description": "Evitar que la pantalla se apague automáticamente mientras compartes la tuya. En macOS, si la pantalla se apaga, la transmisión se interrumpe.",
   "settings.behavior.hiddenStreamDecodeStop.title": "Dejar de decodificar las transmisiones ocultas tras",
   "settings.behavior.hiddenStreamDecodeStop.description": "Una transmisión que nadie ve (ventana minimizada, otra página) deja de dibujarse al instante. Tras este tiempo también deja de decodificarse; al volver a mostrarla tarda un poco más.",
   "settings.behavior.autoPictureInPicture.title": "Imagen en imagen al salir de la sesión",
