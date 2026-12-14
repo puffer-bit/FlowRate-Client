@@ -20,7 +20,8 @@ internal sealed record VideoDecoderElement(string Factory, VideoSurfaceKinds Sur
 
 /// <summary>
 /// Picks the video decoder the same way <see cref="VideoEncoderSelector"/> picks the encoder: by
-/// what the registry offers, hardware first and the software one as the last resort.
+/// what the registry offers, hardware first and the software one as the last resort. AV1 on Windows and
+/// Linux is the exception: dav1d comes first, and the hardware is picked by hand in the settings.
 /// </summary>
 public static class VideoDecoderSelector
 {
@@ -33,7 +34,7 @@ public static class VideoDecoderSelector
         {
             [VideoCodec.H264] =
                 [D3D11("d3d11h264dec"), Nvidia("nvh264dec"), new("openh264dec"), Trial("d3d12h264dec"), Trial("qsvh264dec")],
-            [VideoCodec.AV1] = [D3D11("d3d11av1dec"), Nvidia("nvav1dec"), new("dav1ddec"), Trial("d3d12av1dec")],
+            [VideoCodec.AV1] = [new("dav1ddec"), D3D11("d3d11av1dec"), Nvidia("nvav1dec"), Trial("d3d12av1dec")],
             [VideoCodec.VP8] = [new("vp8dec")],
             [VideoCodec.VP9] = [D3D11("d3d11vp9dec"), new("vp9dec"), Trial("d3d12vp9dec")]
         }
@@ -48,7 +49,7 @@ public static class VideoDecoderSelector
         : new()
         {
             [VideoCodec.H264] = [Va("vah264dec"), Nvidia("nvh264dec"), new("openh264dec")],
-            [VideoCodec.AV1] = [Va("vaav1dec"), Nvidia("nvav1dec"), new("dav1ddec")],
+            [VideoCodec.AV1] = [new("dav1ddec"), Va("vaav1dec"), Nvidia("nvav1dec")],
             [VideoCodec.VP8] = [new("vp8dec")],
             [VideoCodec.VP9] = [Va("vavp9dec"), new("vp9dec")]
         };
