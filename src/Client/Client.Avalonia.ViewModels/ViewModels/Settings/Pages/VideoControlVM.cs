@@ -119,6 +119,14 @@ public class VideoControlVM : ReactiveObject, ISettingVM
     public IReadOnlyList<CodecSelectionVM> Encoders { get; }
     public IReadOnlyList<CodecSelectionVM> Decoders { get; }
 
+    // The page shows H.264 apart, with what is its own right under it
+    public CodecSelectionVM H264Encoder => Encoders.Single(IsH264);
+    public CodecSelectionVM H264Decoder => Decoders.Single(IsH264);
+    public IEnumerable<CodecSelectionVM> OtherEncoders => Encoders.Where(selection => !IsH264(selection));
+    public IEnumerable<CodecSelectionVM> OtherDecoders => Decoders.Where(selection => !IsH264(selection));
+
+    private static bool IsH264(CodecSelectionVM selection) => selection.Codec == VideoCodec.H264;
+
     public Interaction<MessageBoxVM, Result> ShowMessageBox { get; } = new();
     private bool _isCodecSettingsWarningAcknowledged;
 
