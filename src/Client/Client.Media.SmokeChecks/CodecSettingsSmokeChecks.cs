@@ -56,6 +56,66 @@ internal static class CodecSettingsSmokeChecks
             Require(Global.ValueSerialize(filters)?.Split('+').Length == 3,
                 $"{factory} decodes with the filters of AV1 ({Global.ValueSerialize(filters)})");
         }
+
+        CheckFiltersInside();
+    }
+
+    // playbin makes the decoder of a video of a chat itself
+    private static void CheckFiltersInside()
+    {
+        var encoder = VideoEncoderSelector.Select(VideoCodec.AV1, 1000);
+        if (encoder == null)
+        {
+            Console.WriteLine("SKIP: no AV1 encoder for the filters inside of playbin");
+            return;
+        }
+
+        var ranks = new List<(ElementFactory Factory, uint Rank)>();
+        foreach (var hardware in VideoDecoderSelector.GetAvailableDecoders(VideoCodec.AV1).Where(name => name != "dav1ddec"))
+        {
+            var factory = ElementFactory.Find(hardware)!;
+            ranks.Add((factory, factory.GetRank()));
+            factory.SetRank(0);
+        }
+
+        var path = Path.Combine(Path.GetTempPath(), "flowrate-av1-filters-smoke.mp4");
+        VideoTranscodeSmokeChecks.Generate(path, 640, 480, 30, 1, $"{encoder.ToLaunchString("encoder")} ! av1parse",
+            "mp4mux name=mux", null, rotate: false, tagged: false);
+
+        using var pipeline = (Pipeline)Global.ParseLaunch("playbin");
+        using var sink = ElementFactory.Make("fakesink", null);
+        pipeline.SetProperty("video-sink", sink);
+        pipeline.SetProperty("uri", new System.Uri(path).AbsoluteUri);
+        string? filters = null;
+        CodecParameters.ApplyRequiredInside(pipeline);
+        pipeline.ConnectSignal("deep-element-added", (_, args) =>
+        {
+            if (args is [_, Element child] && child.GetFactory()?.GetName() == "dav1ddec")
+            {
+                using var value = child.GetProperty("inloop-filters");
+                filters = Global.ValueSerialize(value);
+            }
+            return null;
+        });
+
+        try
+        {
+            pipeline.SetState(State.Playing);
+            using var bus = pipeline.GetBus();
+            using var message = bus.TimedPopFiltered(ClockTime.FromNanoseconds(15_000_000_000), MessageType.Eos | MessageType.Error);
+            Require(message?.Type == MessageType.Eos, "AV1 plays through playbin to its end");
+            Require(filters?.Split('+').Length == 3, $"dav1ddec inside of playbin has the filters of AV1 ({filters})");
+        }
+        finally
+        {
+            pipeline.SetState(State.Null);
+            foreach (var (factory, rank) in ranks)
+            {
+                factory.SetRank(rank);
+                factory.Dispose();
+            }
+            File.Delete(path);
+        }
     }
 
     // The SPS of vah264enc (Mesa, 1080p, High, one reference) says max_dec_frame_buffering=2

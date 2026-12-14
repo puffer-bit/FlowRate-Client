@@ -145,6 +145,7 @@ public sealed partial class VideoPlayer : IDisposable
         using var decoder = ElementFactory.Make("uridecodebin", "decoder")
                             ?? throw new InvalidOperationException("The runtime has no uridecodebin");
         decoder.SetProperty("uri", ToUri(source));
+        CodecParameters.ApplyRequiredInside(decoder);
         pipeline.Add(decoder);
 
         using var branches = new Branches(this, pipeline, source);

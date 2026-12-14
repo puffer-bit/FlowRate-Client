@@ -58,6 +58,7 @@ public sealed class ChatVideoPlayback : IDisposable
         var kind = VideoOutputSelector.MemoryKind;
         DeliversYuv = kind == VideoSurfaceKinds.YuvMemory;
         _pipeline = (Pipeline)Global.ParseLaunch("playbin");
+        CodecParameters.ApplyRequiredInside(_pipeline);
         // Decoders output NV12 or I420 anyway, so videoconvert passes them through and only converts
         // other formats (10-bit, 4:4:4). qos lets a decoder that falls behind skip late frames.
         using var output = Global.ParseBinFromDescription(

@@ -50,6 +50,7 @@ public sealed partial class GstVideoFrameGrabber(ILogger<GstVideoFrameGrabber> l
         var height = Math.Max(2, (int)Math.Round(facts.Height * scale) & ~1);
 
         using var pipeline = (Pipeline)Global.ParseLaunch("playbin");
+        CodecParameters.ApplyRequiredInside(pipeline);
         using var output = Global.ParseBinFromDescription(
             $"videoconvertscale ! video/x-raw,format=BGRA,width={width},height={height},pixel-aspect-ratio=1/1 ! " +
             "appsink name=frame max-buffers=1 drop=true sync=false enable-last-sample=false", true);

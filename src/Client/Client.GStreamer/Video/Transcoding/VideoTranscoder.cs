@@ -164,6 +164,7 @@ public static class VideoTranscoder
             _mux.SetProperty("faststart-file", moovFile);
             using (var sink = _pipeline.GetByName("output")!)
                 sink.SetProperty("location", output);
+            CodecParameters.ApplyRequiredInside(_demux);
             _demux.PadAdded += OnPadAdded;
         }
 

@@ -21,14 +21,32 @@ internal static class CodecParameters
 
     public static void Apply(Element element, string factory, IReadOnlyList<CodecPropertyOverride> saved)
     {
-        // The filters of AV1 are a part of the decoding, not an improvement after it: the next pictures are
-        // predicted from the filtered one. dav1ddec leaves them out by default, and the colours crumble
-        // more with every picture up to the next keyframe
-        if (factory == "dav1ddec")
-            Global.UtilSetObjectArg(element, "inloop-filters", "deblock+cdef+restoration");
+        ApplyRequired(element, factory);
 
         foreach (var property in GetOverrides(factory, saved))
             Global.UtilSetObjectArg(element, property.Name, property.Value);
+    }
+
+    /// <summary>
+    /// Sets what a decoder cannot do without on the decoders a bin makes by itself, such as playbin or
+    /// uridecodebin. Call before the bin starts.
+    /// </summary>
+    public static void ApplyRequiredInside(Element bin) =>
+        bin.ConnectSignal("deep-element-added", (_, args) =>
+        {
+            if (args is [_, Element child] && child.GetFactory()?.GetName() is { } factory)
+                ApplyRequired(child, factory);
+
+            return null;
+        });
+
+    // The filters of AV1 are a part of the decoding, not an improvement after it: the next pictures are
+    // predicted from the filtered one. dav1ddec leaves them out by default, and the colours crumble
+    // more with every picture up to the next keyframe
+    private static void ApplyRequired(Element element, string factory)
+    {
+        if (factory == "dav1ddec")
+            Global.UtilSetObjectArg(element, "inloop-filters", "deblock+cdef+restoration");
     }
 
     private static IReadOnlyList<CodecParameter> ReadParameters(string factory)
