@@ -44,6 +44,11 @@
             <Setter Property="Background" Value="{DynamicResource WarningBannerBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
         </Style>
+        <!-- A group of cards inside a section, folded together with it -->
+        <Style Selector="TextBlock.subsection">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
         <!-- A fact, on the right of what it is -->
         <Style Selector="ui|SettingsRow TextBlock.value">
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -64,6 +69,21 @@
                             IsExpanded="{Binding IsHardwareAccelerationForcedOff}"/>
         </ui:SettingsCard>
 
+        <controls:SettingsHeader services:SettingText.Section="video.presentation"/>
+        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
+            <ui:SettingsRow services:SettingText.Key="video.timedPresentation">
+                <CheckBox IsChecked="{Binding IsTimedPresentationEnabled}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="video.presentationBuffer"
+                            IsExpanded="{Binding IsTimedPresentationEnabled}">
+                <ComboBox MinWidth="120" ItemsSource="{Binding FrameBufferChoices}"
+                          SelectedIndex="{Binding PresentationBufferIndex}"/>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+
+        <!-- Folded until it is opened: nobody has to pick anything here for the video to work -->
+        <controls:SettingsHeader services:SettingText.Section="video.advanced" IsCollapsedByDefault="True"
+                                 Notice="{Binding AdvancedNotice}" IsNoticeWarning="{Binding IsAdvancedWarning}"/>
         <ui:SettingsCard>
             <ui:SettingsRow Title="{l:Text video.target}">
                 <!-- Items with an icon show as a fixed-size picture in the closed box: Stretch would center it -->
@@ -83,7 +103,8 @@
                 </ComboBox>
             </ui:SettingsRow>
         </ui:SettingsCard>
-        <controls:SettingsHeader services:SettingText.Section="video.decoding"/>
+
+        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.decoding}"/>
         <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
             <ItemsControl ItemsSource="{Binding Decoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.h264HighDecoding">
@@ -98,19 +119,7 @@
             </ui:SettingsRow>
         </ui:SettingsCard>
 
-        <controls:SettingsHeader services:SettingText.Section="video.presentation"/>
-        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
-            <ui:SettingsRow services:SettingText.Key="video.timedPresentation">
-                <CheckBox IsChecked="{Binding IsTimedPresentationEnabled}"/>
-            </ui:SettingsRow>
-            <ui:SettingsRow services:SettingText.Key="video.presentationBuffer"
-                            IsExpanded="{Binding IsTimedPresentationEnabled}">
-                <ComboBox MinWidth="120" ItemsSource="{Binding FrameBufferChoices}"
-                          SelectedIndex="{Binding PresentationBufferIndex}"/>
-            </ui:SettingsRow>
-        </ui:SettingsCard>
-
-        <controls:SettingsHeader services:SettingText.Section="video.encoding"/>
+        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.encoding}"/>
         <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
             <ItemsControl ItemsSource="{Binding Encoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.encoderBuffer">
@@ -123,8 +132,8 @@
         </ui:SettingsCard>
 
         <!-- How the pictures go over a lossy network -->
-        <controls:SettingsHeader services:SettingText.Section="video.transfer"
-                                 IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.transfer}"
+                   IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}" IsEnabled="{Binding IsMediaEnabled}">
             <ui:SettingsRow services:SettingText.Key="video.videoNack">
                 <CheckBox IsChecked="{Binding Transfer.IsVideoNackEnabled}"/>

@@ -31,10 +31,8 @@ public class VideoControlVM : ReactiveObject, ISettingVM
     public IReadOnlyList<SettingAnchor> Anchors =>
     [
         new("video.acceleration", "settings.video.section.acceleration"),
-        new("video.decoding", "settings.video.section.decoding"),
         new("video.presentation", "settings.video.section.presentation"),
-        new("video.encoding", "settings.video.section.encoding"),
-        new("video.transfer", "settings.video.section.transfer")
+        new("video.advanced", "settings.video.section.advanced")
     ];
 
     public bool IsEnabled => true;
@@ -42,8 +40,8 @@ public class VideoControlVM : ReactiveObject, ISettingVM
 
     public IReadOnlyList<SettingSearchEntry> SearchEntries => SettingText.Entries("video",
         ("acceleration", ["hardwareAcceleration"]),
-        ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "h264HighDecoding", "zeroCopy"]),
         ("presentation", ["timedPresentation", "presentationBuffer"]),
+        ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "h264HighDecoding", "zeroCopy"]),
         ("encoding", ["encoder", "av1Encoder", "vp8Encoder", "vp9Encoder", "encoderBuffer", "h264HighEncoding"]),
         ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]));
 
@@ -181,6 +179,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
             _profiles = updated;
             _codecOverrides = combined;
             UpdateOverrideIndicators();
+            UpdateAdvancedNotice();
         }
         finally { _saveLock.Release(); }
     }
@@ -231,6 +230,47 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
+
+    /// <summary>
+    /// What the folded advanced section has to tell: that a picked encoder or decoder is gone, or else that
+    /// something in it was changed, for screens or cameras. Null when all is as it comes.
+    /// </summary>
+    public string? AdvancedNotice
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public bool IsAdvancedWarning
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    private static readonly VideoSettings Defaults = new();
+
+    private void UpdateAdvancedNotice()
+    {
+        var screen = Combine();
+        VideoSettings[] profiles = [screen, screen.ForCamera()];
+
+        IsAdvancedWarning = IsMediaEnabled && profiles.Any(profile =>
+            Encoders.Any(encoder => encoder.IsMissing(profile.GetEncoder(encoder.Codec)))
+            || Decoders.Any(decoder => decoder.IsMissing(profile.GetDecoder(decoder.Codec))));
+        AdvancedNotice = IsAdvancedWarning ? Strings.Get("settings.video.advanced.missing")
+            : Transfer is { IsVideoChanged: true } || profiles.Any(IsAdvancedChanged)
+                ? Strings.Get("settings.video.advanced.changed")
+            : null;
+    }
+
+    private bool IsAdvancedChanged(VideoSettings settings) =>
+        Encoders.Any(encoder => settings.GetEncoder(encoder.Codec) != null)
+        || Decoders.Any(decoder => settings.GetDecoder(decoder.Codec) != null)
+        || settings.CodecOverrides.Count > 0
+        || settings.IsZeroCopyEnabled != Defaults.IsZeroCopyEnabled
+        || settings.IsH264HighEncodingEnabled != Defaults.IsH264HighEncodingEnabled
+        || settings.IsH264HighDecodingEnabled != Defaults.IsH264HighDecodingEnabled
+        || settings.EncoderBufferMs != Defaults.EncoderBufferMs;
 
     public IReadOnlyList<string> FrameBufferChoices { get; } = FrameBuffer.Choices
         .Select(milliseconds => milliseconds == FrameBuffer.Automatic
@@ -287,9 +327,13 @@ public class VideoControlVM : ReactiveObject, ISettingVM
             nameof(PresentationBufferIndex), nameof(EncoderBufferIndex)).Select(_ => 0);
         selections.Append(presentation).Merge()
             .Where(_ => !_isUpdating && IsMediaEnabled)
+            .Do(_ => UpdateAdvancedNotice())
             .Select(_ => Observable.FromAsync(() => SaveSettingsAsync(ToSettings)))
             .Concat()
             .Subscribe();
+        Transfer?.WatchProperties(nameof(MediaTransferVM.IsVideoChanged))
+            .Where(_ => !_isUpdating)
+            .Subscribe(_ => UpdateAdvancedNotice());
     }
 
     // The automatic choice names the element it comes to: the first of the list, in order of preference
@@ -351,16 +395,18 @@ public class VideoControlVM : ReactiveObject, ISettingVM
             await Transfer.ResetVideoAsync();
     }
 
-    private VideoSettings ToSettings()
+    private VideoSettings ToSettings() => _profiles = Combine();
+
+    // The profile on the page together with the other one
+    private VideoSettings Combine()
     {
         var selected = ReadSelectedSettings();
-        _profiles = VideoTargetIndex == 1
+        return VideoTargetIndex == 1
             ? _profiles with { Camera = selected, IsCodecSettingsWarningAcknowledged = _isCodecSettingsWarningAcknowledged,
                 IsZeroCopyEnabled = selected.IsZeroCopyEnabled,
                 IsTimedPresentationEnabled = selected.IsTimedPresentationEnabled,
                 PresentationBufferMs = selected.PresentationBufferMs }
             : selected with { Camera = _profiles.Camera };
-        return _profiles;
     }
 
     private VideoSettings ReadSelectedSettings() => new()
@@ -402,6 +448,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         IsTimedPresentationEnabled = settings.IsTimedPresentationEnabled;
         PresentationBufferIndex = FrameBuffer.IndexOf(settings.PresentationBufferMs);
         EncoderBufferIndex = FrameBuffer.IndexOf(settings.EncoderBufferMs);
+        UpdateAdvancedNotice();
     }
 
     private string? Encoder(VideoCodec codec) => Encoders.Single(selection => selection.Codec == codec).PreferredFactory;

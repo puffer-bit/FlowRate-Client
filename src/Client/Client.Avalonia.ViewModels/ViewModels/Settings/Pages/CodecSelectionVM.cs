@@ -58,6 +58,10 @@ public sealed class CodecSelectionVM : ReactiveObject
         : SelectedIndex > AutomaticIndex ? _missing : null;
     public string? EffectiveFactory => SelectedIndex == OffIndex ? null
         : PreferredFactory is { } preferred && preferred != _missing ? preferred : _available.FirstOrDefault();
+    /// <summary>The saved preference names an element that this system does not have now.</summary>
+    public bool IsMissing(string? preferred) =>
+        preferred != null && preferred != VideoSettings.Off && !_available.Contains(preferred);
+
     public bool CanConfigure => MediaRuntime.IsEnabled && EffectiveFactory is { } factory
         && _getParameters(factory).Count > 0;
 
@@ -81,7 +85,7 @@ public sealed class CodecSelectionVM : ReactiveObject
         if (softwareOnly && preferred != VideoSettings.Off)
             preferred = _available.FirstOrDefault(VideoElementNames.IsSoftware);
 
-        var missing = preferred == null || preferred == VideoSettings.Off || _available.Contains(preferred) ? null : preferred;
+        var missing = IsMissing(preferred) ? preferred : null;
         if (missing != _missing)
         {
             _missing = missing;

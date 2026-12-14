@@ -788,7 +788,8 @@
                 </ui:SettingsRow>
             </ui:SettingsCard>
             <!-- How the pictures go over a lossy network. No buffer: Android does not let it be set -->
-            <controls:SettingsHeader services:SettingText.Section="video.transfer"
+            <controls:SettingsHeader services:SettingText.Section="video.advanced" IsCollapsedByDefault="True"
+                                     Notice="{Binding AdvancedNotice}"
                                      IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <ui:SettingsRow services:SettingText.Key="video.videoNack">

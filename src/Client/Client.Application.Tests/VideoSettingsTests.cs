@@ -164,6 +164,33 @@ public class VideoSettingsTests
     }
 
     [Fact]
+    public async Task FoldedAdvancedSectionTellsOfChangesAndMissingElementsOfBothProfiles()
+    {
+        var video = new VideoControlVM(new VideoService(new VideoSettings()), new Capabilities());
+        await video.LoadCommand.Execute().ToTask();
+        Assert.Null(video.AdvancedNotice);
+
+        video.IsTimedPresentationEnabled = false;
+        Assert.Null(video.AdvancedNotice);
+
+        // Told of while the page shows the screens as well
+        video.VideoTargetIndex = 1;
+        video.Encoders[0].SelectedIndex = 2;
+        video.VideoTargetIndex = 0;
+        Assert.NotNull(video.AdvancedNotice);
+        Assert.False(video.IsAdvancedWarning);
+
+        await video.ResetAllAsync();
+        Assert.Null(video.AdvancedNotice);
+
+        video = new VideoControlVM(new VideoService(new VideoSettings
+            { Camera = new VideoSettings { Av1Decoder = "missing" } }), new Capabilities());
+        await video.LoadCommand.Execute().ToTask();
+        Assert.True(video.IsAdvancedWarning);
+        Assert.NotNull(video.AdvancedNotice);
+    }
+
+    [Fact]
     public async Task HardwareEncoderEditorPreservesOtherSettingsAndCancelIsIsolated()
     {
         var service = new VideoService(new VideoSettings

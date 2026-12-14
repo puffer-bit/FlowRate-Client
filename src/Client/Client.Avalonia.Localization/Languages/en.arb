@@ -54,7 +54,7 @@
   "source.access.title": "Screen recording is not allowed",
   "source.access.macOS": "Allow FlowRate in System Settings → Privacy & Security → Screen & System Audio Recording and restart it. The same permission covers the sound of the share.",
   "source.bitrate.encoderOverride.title": "Bitrate overridden by the encoder",
-  "source.bitrate.encoderOverride.message": "Bitrate is controlled by the settings of {encoder}. To change or disable the override, open Settings → Video.",
+  "source.bitrate.encoderOverride.message": "Bitrate is controlled by the settings of {encoder}. To change or disable the override, open Settings → Video → Advanced.",
   "settings.video.codecSettings.warning": "Changing encoder and decoder parameters requires specialized knowledge and an understanding of how codecs work. Incorrect values can cause poor image quality, delays, or prevent screen sharing and playback. Continue only if you understand the effects of these changes.",
   "settings.video.codecSettings.title": "Codec settings",
   "settings.video.codecSettings.hint": "Enable a parameter to override the app settings. Changes apply to the next shared or watched screen. Unchecked parameters use the app settings; the values below are codec defaults.",
@@ -503,6 +503,9 @@
   "settings.video.timedPresentation.description": "Frames are shown when their timestamps say, on the refresh of the monitor, not the moment they arrive. Makes the picture smoother.",
   "settings.video.presentationBuffer.title": "Room for late frames",
   "settings.video.presentationBuffer.description": "Evens out the picture on an uneven network and delays it by as much. The automatic one keeps 33 ms and grows up to 100 ms while frames come late, and is 100 ms while the stream is heard, so that the sound does not lag.",
+  "settings.video.section.advanced": "Advanced",
+  "settings.video.advanced.changed": "Changed",
+  "settings.video.advanced.missing": "A picked encoder or decoder is unavailable",
   "settings.video.section.encoding": "Encoding",
   "settings.video.encoderBuffer.title": "Room before encoding",
   "settings.video.encoderBuffer.description": "Ready frames wait while the encoder is busy instead of being dropped. There is no delay while it keeps up, and at most this much when it does not. Automatic is 33 ms. Applies from the next stream.",
@@ -1534,7 +1537,7 @@
       "codec": {}
     }
   },
-  "source.section.codec": "Codec",
+  "source.section.codec": "Encoding",
   "source.codec.recommended": "Recommended",
   "source.codec.advice": "{codec} is recommended: {reason}",
   "@source.codec.advice": {

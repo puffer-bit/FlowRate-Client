@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
 using Client.Application.Settings.Search;
+using Client.Avalonia.Localization;
 using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
 using Client.Core.Settings;
@@ -30,10 +31,13 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
 
     public IReadOnlyList<SettingSearchEntry> SearchEntries =>
         SettingText.Entries("video", ("camera", ["cameraCodec", "cameraResending"]),
-            ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]));
+            ("advanced", ["videoNack", "videoBuffer", "keyFrameDelay"]));
 
     /// <summary>How the pictures go over a lossy network; null where the application does not set it.</summary>
     public MediaTransferVM? Transfer { get; }
+
+    /// <summary>Tells on the folded advanced section that something in it was changed; null when nothing was.</summary>
+    public string? AdvancedNotice => Transfer is { IsVideoChanged: true } ? Strings.Get("settings.video.advanced.changed") : null;
 
     // Every server that takes a codec from us names this one for a camera
     private static readonly VideoCodec Recommended = VideoSending.Automatic(MediaSourceType.Camera, MediaSettings.Default);
@@ -91,6 +95,8 @@ public sealed class CameraSendingControlVM : ReactiveObject, ISettingVM
             .Select(_ => Observable.FromAsync(SaveAsync))
             .Concat()
             .Subscribe();
+        transfer?.WatchProperties(nameof(MediaTransferVM.IsVideoChanged))
+            .Subscribe(_ => this.RaisePropertyChanged(nameof(AdvancedNotice)));
     }
 
     private async Task LoadAsync()

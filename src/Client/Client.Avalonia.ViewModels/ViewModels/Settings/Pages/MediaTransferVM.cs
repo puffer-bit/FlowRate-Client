@@ -67,6 +67,13 @@ public sealed class MediaTransferVM : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Something of the video part is not as it comes.</summary>
+    public bool IsVideoChanged
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public IReadOnlyList<string> VideoBufferChoices { get; } =
         ChoiceTexts(MediaTransferSettings.VideoBufferChoices, "settings.transfer.buffer.automatic");
 
@@ -91,6 +98,18 @@ public sealed class MediaTransferVM : ReactiveObject
             .Select(_ => Observable.FromAsync(() => _service.SaveSettingsAsync(Read())))
             .Concat()
             .Subscribe();
+
+        this.WatchProperties(nameof(IsVideoNackEnabled), nameof(VideoBufferIndex), nameof(KeyFrameRequestDelayIndex))
+            .Subscribe(_ => UpdateVideoChanged());
+        UpdateVideoChanged();
+    }
+
+    private void UpdateVideoChanged()
+    {
+        var settings = Read();
+        IsVideoChanged = settings.IsVideoNackEnabled != Defaults.IsVideoNackEnabled
+                         || settings.VideoBufferMs != Defaults.VideoBufferMs
+                         || settings.KeyFrameRequestDelayMs != Defaults.KeyFrameRequestDelayMs;
     }
 
     public Task ResetAudioAsync() => ResetAsync(Read() with

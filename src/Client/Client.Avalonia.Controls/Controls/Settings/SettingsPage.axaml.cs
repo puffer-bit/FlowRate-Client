@@ -30,6 +30,8 @@ public class SettingsPage : ItemsControl
     /// <summary>
     /// The <see cref="SettingsHeader.SectionKey"/>s of the collapsed sections. Set on whatever hosts
     /// the pages and inherited by them; a page adds and removes keys as its headers are clicked.
+    /// A section that is collapsed by default is kept the other way round, as "expanded:" and its key
+    /// while it is open.
     /// </summary>
     public static readonly AttachedProperty<ICollection<string>?> CollapsedSectionsProperty =
         AvaloniaProperty.RegisterAttached<SettingsPage, Control, ICollection<string>?>("CollapsedSections", inherits: true);
@@ -80,26 +82,42 @@ public class SettingsPage : ItemsControl
             }
         }
 
-        foreach (var visual in this.GetVisualDescendants())
+        if ((FindMarked(key) ?? FindMarkedInFolded(key)) is not { } control)
+            return false;
+
+        if (FindHeader(control) is { IsCollapsed: true } section)
         {
-            if (visual is not Control control || GetSearchKey(control) != key)
-                continue;
-
-            if (FindHeader(control) is { IsCollapsed: true } header)
-            {
-                // The control gets its place in this layout pass, there is no time to unfold it
-                _isAnimated = false;
-                header.SetCurrentValue(SettingsHeader.IsCollapsedProperty, false);
-                _isAnimated = true;
-                UpdateLayout();
-            }
-
-            control.BringIntoView();
-            (control as SettingsRow)?.Highlight();
-            return true;
+            // The control gets its place in this layout pass, there is no time to unfold it
+            _isAnimated = false;
+            section.SetCurrentValue(SettingsHeader.IsCollapsedProperty, false);
+            _isAnimated = true;
+            UpdateLayout();
         }
 
-        return false;
+        control.BringIntoView();
+        (control as SettingsRow)?.Highlight();
+        return true;
+    }
+
+    private Control? FindMarked(string key) => this.GetVisualDescendants().OfType<Control>()
+        .FirstOrDefault(control => GetSearchKey(control) == key);
+
+    // A section folded since the page opened has never been laid out, so its rows do not exist yet:
+    // it is shown for one layout pass, which is over before anything is drawn
+    private Control? FindMarkedInFolded(string key)
+    {
+        if (_folded.Count == 0)
+            return null;
+
+        foreach (var item in _folded.Values)
+            item.Dispose();
+        UpdateLayout();
+
+        var found = FindMarked(key);
+
+        foreach (var (control, item) in _folded)
+            item.Hide(control);
+        return found;
     }
 
     private void ScrollToSection(SettingsHeader header)
@@ -176,7 +194,8 @@ public class SettingsPage : ItemsControl
         foreach (var item in Items)
         {
             if (GetSectionHeader(item) is { SectionKey: { } key } header)
-                header.SetCurrentValue(SettingsHeader.IsCollapsedProperty, collapsed.Contains(key));
+                header.SetCurrentValue(SettingsHeader.IsCollapsedProperty,
+                    header.IsCollapsedByDefault ? !collapsed.Contains(ExpandedKey(key)) : collapsed.Contains(key));
         }
         _isLoadingSections = false;
 
@@ -191,14 +210,17 @@ public class SettingsPage : ItemsControl
 
         if (header.SectionKey is { } key && GetCollapsedSections(this) is { } collapsed)
         {
-            if (!header.IsCollapsed)
-                collapsed.Remove(key);
-            else if (!collapsed.Contains(key))
-                collapsed.Add(key);
+            var kept = header.IsCollapsedByDefault ? ExpandedKey(key) : key;
+            if (header.IsCollapsed == header.IsCollapsedByDefault)
+                collapsed.Remove(kept);
+            else if (!collapsed.Contains(kept))
+                collapsed.Add(kept);
         }
 
         FoldSections(_isAnimated && IsLoaded && Motion.IsEnabled);
     }
+
+    private static string ExpandedKey(string sectionKey) => "expanded:" + sectionKey;
 
     private void FoldSections(bool isAnimated)
     {
@@ -283,7 +305,9 @@ public class SettingsPage : ItemsControl
         public void Dispose()
         {
             Timer?.Dispose();
+            Timer = null;
             _hidden?.Dispose();
+            _hidden = null;
         }
     }
 }
