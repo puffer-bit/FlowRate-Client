@@ -533,7 +533,7 @@ public partial class HybridSession : IHybridSession
 
     private VideoOutboundStart ScreenStart(VideoInput input, ScreenShareSettings settings) =>
         new(MediaSourceType.Screen, SendCodecOf(MediaSourceType.Screen, input, settings), input,
-            WithH264High(settings, VideoSettings.Current));
+            ForStart(MediaSourceType.Screen, input, settings, VideoSettings.Current));
 
     /// <summary>
     /// The settings of a start with H.264 High allowed where the user keeps it on and the server takes it;
@@ -550,8 +550,11 @@ public partial class HybridSession : IHybridSession
                 : stream).ToList()
     };
 
-    private ScreenShareSettings WithH264High(ScreenShareSettings settings, VideoSettings preferences) => settings with
+    // With the codec it really goes out in, which the automatic bitrate depends on
+    private ScreenShareSettings ForStart(MediaSourceType source, VideoInput input, ScreenShareSettings settings,
+        VideoSettings preferences) => settings with
     {
+        Codec = SendCodecOf(source, input, settings),
         IsH264HighAllowed = preferences.IsH264HighEncodingEnabled && HasServerFeature(ServerFeatures.H264High)
     };
 
@@ -604,7 +607,8 @@ public partial class HybridSession : IHybridSession
         // The branch is built anew on the same producer, so the viewers keep receiving it. One it cannot take,
         // as the encoder or its H.264 profile changed, starts the share anew; so does another codec or resending
         if (_screenOffer?.Settings != StreamSettingsOf(MediaSourceType.Screen, input, settings) ||
-            !transport.ReplaceOutbound(outbound, input, WithH264High(settings, VideoSettings.Current)))
+            !transport.ReplaceOutbound(outbound, input,
+                ForStart(MediaSourceType.Screen, input, settings, VideoSettings.Current)))
         {
             LogScreenShareStartFailed(Model.Id, input);
             await StopScreenShareAsync(isRestarting: true);

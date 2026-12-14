@@ -32,13 +32,15 @@ public sealed record ScreenShareSettings
     public const int MaxBitrateKbps = 999_999;
 
     // What a picture of 1080 lines takes at 30 frames per second, the others are counted from it
-    private const int ReferenceBitrateKbps = 6000;
+    private const int ReferenceBitrateKbps = 4000;
+
+    // AV1 needs far fewer bits for the same picture
+    private const int Av1ReferenceBitrateKbps = 2000;
     private const int ReferenceHeight = 1080;
     private const int ReferenceFramerate = 30;
 
-    // Up to this rate a frame differs little from the one before it; above it the frames get no
-    // smaller, and each one more takes about as many bits
-    private const int LinearFramerate = 60;
+    // The bits grow slower than the pixels: a larger picture has more of the same in it
+    private const double HeightExponent = 1.5;
     private const int MinRecommendedBitrateKbps = 500;
 
     // How far a bitrate may be from the recommended one before the picture or the viewers suffer
@@ -127,23 +129,23 @@ public sealed record ScreenShareSettings
     public bool IsH264HighAllowed { get; init; }
 
     /// <summary>
-    /// The bitrate that suits a picture of this size and rate, in kbit/s.
+    /// The bitrate that suits a picture of this size and rate in <see cref="Codec"/>, in kbit/s. Without a
+    /// codec it is the one of H.264.
     /// </summary>
     /// <remarks>
-    /// It follows the number of pixels, which goes with the square of the height. Up to 60 frames per
-    /// second twice the frames take far less than twice the bits, since neighbouring frames of a screen
-    /// differ little; above it the bits follow the frames (1080p60 8500, 1080p120 17000, 1440p60 15100,
-    /// 2160p60 33900, 2160p120 67900).
+    /// Twice the frames take far less than twice the bits, since neighbouring frames of a screen differ
+    /// little. H.264: 1080p60 5700, 1080p120 8000, 1440p60 8700, 1440p120 12300, 2160p120 22600; AV1 takes
+    /// half of it.
     /// </remarks>
     public int RecommendedBitrateKbps
     {
         get
         {
-            var size = Math.Pow((double)ExpectedHeight / ReferenceHeight, 2);
-            var rate = Math.Sqrt((double)Math.Min(Framerate, LinearFramerate) / ReferenceFramerate) *
-                       Math.Max(1.0, (double)Framerate / LinearFramerate);
+            var reference = Codec == VideoCodec.AV1 ? Av1ReferenceBitrateKbps : ReferenceBitrateKbps;
+            var size = Math.Pow((double)ExpectedHeight / ReferenceHeight, HeightExponent);
+            var rate = Math.Sqrt((double)Framerate / ReferenceFramerate);
 
-            return Math.Max(MinRecommendedBitrateKbps, (int)Math.Round(ReferenceBitrateKbps * size * rate / 100) * 100);
+            return Math.Max(MinRecommendedBitrateKbps, (int)Math.Round(reference * size * rate / 100) * 100);
         }
     }
 

@@ -218,6 +218,19 @@ public class VideoSourceSelectWindowTests
     }
 
     [Fact]
+    public void TheAutomaticBitrateFollowsThePickedCodec()
+    {
+        var vm = CreateWithCodecs(new ScreenShareSettings { Codec = VideoCodec.H264 });
+        var label = vm.AutoBitrateLabel;
+
+        Pick(vm, VideoCodec.AV1);
+        Assert.NotEqual(label, vm.AutoBitrateLabel);
+
+        Pick(vm, VideoCodec.H264);
+        Assert.Equal(label, vm.AutoBitrateLabel);
+    }
+
+    [Fact]
     public void AnEncoderThatFellBehindIsTold_AndTheOtherCodecRecommended()
     {
         var vm = CreateWithHardware(new ScreenShareSettings { MaxHeight = 1440, Framerate = 120 },

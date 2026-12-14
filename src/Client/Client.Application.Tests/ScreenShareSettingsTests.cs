@@ -6,13 +6,20 @@ namespace Client.Application.Tests;
 public class ScreenShareSettingsTests
 {
     [Theory]
-    [InlineData(1080, 60, 8500)]
-    [InlineData(1080, 120, 17000)]
-    [InlineData(1440, 60, 15100)]
-    [InlineData(2160, 60, 33900)]
-    [InlineData(2160, 120, 67900)]
-    public void RecommendedBitrateFollowsTheSquareOfTheHeight(int height, int framerate, int expected) =>
-        Assert.Equal(expected, new ScreenShareSettings { MaxHeight = height, Framerate = framerate }.RecommendedBitrateKbps);
+    [InlineData(null, 1080, 30, 4000)]
+    [InlineData(VideoCodec.H264, 720, 30, 2200)]
+    [InlineData(VideoCodec.H264, 1080, 60, 5700)]
+    [InlineData(VideoCodec.H264, 1440, 120, 12300)]
+    [InlineData(VideoCodec.H264, 2160, 120, 22600)]
+    [InlineData(VideoCodec.VP8, 1080, 60, 5700)]
+    [InlineData(VideoCodec.AV1, 720, 30, 1100)]
+    [InlineData(VideoCodec.AV1, 1080, 60, 2800)]
+    [InlineData(VideoCodec.AV1, 1440, 120, 6200)]
+    [InlineData(VideoCodec.AV1, 2160, 120, 11300)]
+    public void RecommendedBitrateFollowsTheCodecTheHeightAndTheRate(VideoCodec? codec, int height, int framerate,
+        int expected) =>
+        Assert.Equal(expected, new ScreenShareSettings { Codec = codec, MaxHeight = height, Framerate = framerate }
+            .RecommendedBitrateKbps);
 
     [Fact]
     public void SavedFormerHighFramerateBecomesTheHighestRate() =>

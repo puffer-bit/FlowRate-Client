@@ -482,9 +482,10 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             framerate => Strings.Format("source.framerate.value", ("framerate", framerate)), () => Framerates!,
             framerate => framerate > ScreenShareSettings.HighFramerateThreshold);
 
-        CustomBitrate = (settings.BitrateKbps ?? settings.RecommendedBitrateKbps).ToString(CultureInfo.InvariantCulture);
-        IsCustomBitrate = settings.BitrateKbps != null;
+        // First the codec, which the automatic bitrate depends on
         UpdateAdvice();
+        CustomBitrate = (settings.BitrateKbps ?? RecommendedBitrateKbps).ToString(CultureInfo.InvariantCulture);
+        IsCustomBitrate = settings.BitrateKbps != null;
 
         EnableAudioCommand = ReactiveCommand.Create(() => { IsAudioEnabled = true; });
         DisableAudioCommand = ReactiveCommand.Create(() => { IsAudioEnabled = false; });
@@ -575,6 +576,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         IsEncodedInSoftware = !IsCameraMode && CodecBlockText == null && HardwareAcceleration.IsEnabled &&
                               _mediaCapabilities?.HasHardwareEncoder(Codec) == false;
         this.RaisePropertyChanged(nameof(IsRestartingShare));
+        UpdateBitrate();
     }
 
     /// <param name="group">The options made here, of which one is selected at a time.</param>
@@ -604,8 +606,11 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             ? bitrate
             : null;
 
+    // By the codec it goes out in, also where the server leaves no choice of it
+    private int RecommendedBitrateKbps => (Settings with { Codec = Codec }).RecommendedBitrateKbps;
+
     /// <summary>
-    /// Updates the automatic bitrate label for the current quality settings.
+    /// Updates the automatic bitrate label for the current quality settings and codec.
     /// </summary>
     private void UpdateBitrate()
     {
@@ -613,7 +618,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         if (Resolutions == null || Framerates == null)
             return;
 
-        AutoBitrateLabel = Strings.Format("source.bitrate.auto", ("bitrate", (object?)Settings.RecommendedBitrateKbps));
+        AutoBitrateLabel = Strings.Format("source.bitrate.auto", ("bitrate", (object?)RecommendedBitrateKbps));
     }
 
     public void LoadSources()
