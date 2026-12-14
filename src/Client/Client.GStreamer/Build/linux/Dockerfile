@@ -56,7 +56,7 @@ RUN for version in "$LIBVA_BASE_VERSION" "$LIBVA_MODERN_VERSION"; do \
     done
 
 # GStreamer itself. openh264, orc and webrtc-audio-processing come from the monorepo's own subprojects
-ARG GST_VERSION=1.28.7
+ARG GST_VERSION=1.28.9
 COPY patches/va-h264-bitrate-without-idr.patch /src/va-h264-bitrate-without-idr.patch
 # vah264enc restarts its GOP (a keyframe) on every change of the bitrate while running; the patch
 # sends the new rate control with the next frame instead. It also lets an I/P stream keep a GOP of up to

@@ -19,7 +19,7 @@ powershell -ExecutionPolicy Bypass -File collect.ps1
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = "1.28.7"
+    [string]$Version = "1.28.9"
 )
 
 $ErrorActionPreference = "Stop"
