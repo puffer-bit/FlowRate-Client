@@ -524,31 +524,20 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         var settings = Settings;
         var height = EncoderRun.HeightOf(settings);
         var advice = IsCameraMode
-            ? CameraAdvice()
+            ? CodecAdvice.ForCamera(_codecCandidates, _sessionCodec)
             : CodecAdvice.ForScreen(_codecCandidates, height, settings.Framerate, _encoderRuns);
 
         foreach (var option in Codecs)
         {
             var encoder = _codecCandidates.FirstOrDefault(candidate => candidate.Codec == option.Codec)?.Encoder;
 
-            option.IsRecommended = option.Codec == advice?.Codec;
+            option.IsRecommended = option.Codec == advice;
             option.Details = option.BlockText ?? (encoder == null ? null : CodecAdviceMessages.Describe(encoder,
                 IsCameraMode ? null : EncoderRun.Find(_encoderRuns, encoder, height, settings.Framerate)));
         }
 
         if (!_isCodecPicked && Codecs.FirstOrDefault(option => option.IsRecommended) is { } recommended)
             SelectedCodec = recommended;
-    }
-
-    // A camera is small enough for any encoder, so it goes by what the server names
-    private CodecAdvice? CameraAdvice()
-    {
-        if (_codecCandidates.Any(candidate => candidate.Codec == _sessionCodec))
-            return new CodecAdvice(_sessionCodec, CodecAdviceReason.Usual);
-
-        return _codecCandidates.Count == 0
-            ? null
-            : new CodecAdvice(_codecCandidates[0].Codec, CodecAdviceReason.OtherUnavailable, _sessionCodec);
     }
 
     /// <summary>What depends on the codec: whether it can be sent, who can play it, and its encoder.</summary>

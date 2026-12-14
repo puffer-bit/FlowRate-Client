@@ -9,17 +9,25 @@ public class CodecAdviceTests
     private static readonly CodecCandidate SoftwareH264 = new(VideoCodec.H264, "openh264enc");
     private static readonly CodecCandidate Av1 = new(VideoCodec.AV1, "vaav1enc");
 
-    private static CodecAdvice? Advise(int framerate, CodecCandidate[] candidates, params EncoderRun[] runs) =>
+    private static VideoCodec? Advise(int framerate, CodecCandidate[] candidates, params EncoderRun[] runs) =>
         CodecAdvice.ForScreen(candidates, 1440, framerate, runs);
 
     [Fact]
     public void GoesByTheRateAndTheHardware()
     {
         Assert.Null(Advise(60, []));
-        Assert.Equal(new CodecAdvice(VideoCodec.H264, CodecAdviceReason.Usual), Advise(60, [H264, Av1]));
-        Assert.Equal(new CodecAdvice(VideoCodec.AV1, CodecAdviceReason.HighFramerate), Advise(120, [H264, Av1]));
-        Assert.Equal(new CodecAdvice(VideoCodec.H264, CodecAdviceReason.OtherUnavailable, VideoCodec.AV1), Advise(120, [H264]));
-        Assert.Equal(new CodecAdvice(VideoCodec.AV1, CodecAdviceReason.Hardware, VideoCodec.H264), Advise(30, [SoftwareH264, Av1]));
+        Assert.Equal(VideoCodec.H264, Advise(60, [H264, Av1]));
+        Assert.Equal(VideoCodec.AV1, Advise(120, [H264, Av1]));
+        Assert.Equal(VideoCodec.H264, Advise(120, [H264]));
+        Assert.Equal(VideoCodec.AV1, Advise(30, [SoftwareH264, Av1]));
+    }
+
+    [Fact]
+    public void ACameraGoesByTheServerWhileItsCodecCanBeSent()
+    {
+        Assert.Equal(VideoCodec.AV1, CodecAdvice.ForCamera([H264, Av1], VideoCodec.AV1));
+        Assert.Equal(VideoCodec.H264, CodecAdvice.ForCamera([H264, Av1], VideoCodec.VP8));
+        Assert.Null(CodecAdvice.ForCamera([], VideoCodec.VP8));
     }
 
     [Fact]
@@ -27,10 +35,9 @@ public class CodecAdviceTests
     {
         var slow = new EncoderRun("vaav1enc", 1440, 120, 0.2);
 
-        Assert.Equal(new CodecAdvice(VideoCodec.H264, CodecAdviceReason.OtherFellBehind, VideoCodec.AV1),
-            Advise(120, [H264, Av1], slow));
-        Assert.Equal(VideoCodec.AV1, Advise(120, [H264, Av1], slow, new EncoderRun("vah264enc", 1440, 120, 0.4))!.Codec);
-        Assert.Equal(VideoCodec.AV1, Advise(120, [SoftwareH264, Av1], slow)!.Codec);
+        Assert.Equal(VideoCodec.H264, Advise(120, [H264, Av1], slow));
+        Assert.Equal(VideoCodec.AV1, Advise(120, [H264, Av1], slow, new EncoderRun("vah264enc", 1440, 120, 0.4)));
+        Assert.Equal(VideoCodec.AV1, Advise(120, [SoftwareH264, Av1], slow));
     }
 
     [Fact]
