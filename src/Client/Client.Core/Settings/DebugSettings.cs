@@ -36,7 +36,7 @@ public sealed record DebugSettings
     public int MediaPerfSummarySeconds { get; init; } = 10;
 
     /// <summary>
-    /// A warning goes into the journal when a stream runs into trouble: an encoder or decoder slower
+    /// A warning goes into the journal when a stream runs into trouble: an encoder slower
     /// than the frame rate, a decoder that falls behind, a freeze, a bitrate held back by the network.
     /// </summary>
     public bool LogMediaPerfAnomalies { get; init; } = true;

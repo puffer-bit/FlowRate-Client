@@ -1,3 +1,4 @@
+using Client.Analyzers.Streams;
 using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
 using Shared.Models.Media;

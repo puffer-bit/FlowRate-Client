@@ -338,7 +338,15 @@ public interface ICoordinatorSession : IDisposable
     Task<RequestResult> MoveSession(int sessionId, int? categoryId, int index);
     Task<RequestResult> MoveSessionCategory(int categoryId, int index);
     
-    Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch);
+    /// <param name="isCameraOnDemand">
+    /// Receives only the cameras asked for with <see cref="SetVideoWatchInHybridSession"/>; for a server with
+    /// <see cref="Shared.Protocol.ServerFeatures.CameraOnDemand"/>, older ones send every camera.
+    /// </param>
+    /// <param name="decodedCodecs">The video codecs this device decodes, told to the others; null for not told.</param>
+    /// <param name="receiveSettings">How the server sends us the streams of the others; older ones go by the session.</param>
+    Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
+        bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs,
+        Shared.Models.Media.InboundStreamSettings receiveSettings);
 
     Task<RequestResult> ConnectHybridSessionTransport(int sessionId, DtlsParameters dtlsParameters);
     Task<RequestResult<OutboundTrack>> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);
@@ -349,9 +357,11 @@ public interface ICoordinatorSession : IDisposable
     /// <param name="audioOffer">The sound of the shared application or system, null for none.</param>
     Task<RequestResult<ScreenShareOutbounds>> StartScreenShareInHybridSession(int sessionId,
         OutboundOffer offer, OutboundOffer? audioOffer);
-    Task<RequestResult> StopScreenShareInHybridSession(int sessionId);
-    Task<RequestResult<ScreenShareInbounds?>> SetScreenShareWatchInHybridSession(int sessionId,
-        int userId, bool isWatching);
+    /// <param name="isRestarting">The share starts again at once: the viewers keep its place.</param>
+    Task<RequestResult> StopScreenShareInHybridSession(int sessionId, bool isRestarting = false);
+    /// <summary>Starts or stops receiving the screen of a user, with its sound, or the camera.</summary>
+    Task<RequestResult<ScreenShareInbounds?>> SetVideoWatchInHybridSession(int sessionId,
+        int userId, MediaSourceType source, bool isWatching);
 
     /// <summary>
     /// Tells the SFU that the transport is ready to receive the given inbound tracks. The SFU sends

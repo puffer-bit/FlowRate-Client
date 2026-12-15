@@ -9,13 +9,13 @@
         xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
         xmlns:banners="clr-namespace:Client.Avalonia.Controls.Banners;assembly=Client.Avalonia.Controls"
         xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
-        mc:Ignorable="d" d:DesignWidth="440" d:DesignHeight="520"
+        mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="760"
         x:Class="Client.Views.Sessions.Hybrid.HybridSourceSelectView"
         x:DataType="hybridVm:VideoSourceSelectWindowVM"
         x:CompileBindings="True"
         Background="{DynamicResource BackgroundBrush}"
-        MaxWidth="440" HorizontalAlignment="Stretch"
-        MaxHeight="640">
+        MaxWidth="520" HorizontalAlignment="Stretch"
+        MaxHeight="760">
 
     <UserControl.Styles>
         <!-- The two kinds of sources, one of which is chosen from at a time -->
@@ -257,7 +257,7 @@
                             <Image Source="{StaticResource LightningIcon}"/>
                             <TextBlock Text="{l:Text source.section.quality}"/>
                         </StackPanel>
-                        <Grid ColumnDefinitions="126, *" RowDefinitions="Auto, Auto, Auto, Auto"
+                        <Grid ColumnDefinitions="126, *" RowDefinitions="Auto, Auto"
                               ColumnSpacing="12" RowSpacing="10">
                             <TextBlock Classes="fieldLabel" VerticalAlignment="Center"
                                        Text="{l:Text source.field.resolution}"/>
@@ -285,11 +285,61 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
-                            <TextBlock Grid.Row="2" Classes="fieldLabel" VerticalAlignment="Center"
-                                       IsEnabled="{Binding !IsBitrateOverridden}" Text="{l:Text source.field.bitrate}"/>
-                            <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*, Auto" ColumnSpacing="6"
-                                  IsEnabled="{Binding !IsBitrateOverridden}">
+                <!-- How the picture is encoded and sent. The codec and the resending are ours to choose only where
+                     the server takes them from us, the bitrate always is -->
+                <Border Classes="formSection">
+                    <StackPanel Spacing="10">
+                        <StackPanel Classes="formSectionHeader">
+                            <Image Source="{StaticResource GearIcon}"/>
+                            <TextBlock Text="{l:Text source.section.codec}"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Codecs}" IsVisible="{Binding CanChooseCodec}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="6"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="hybridVm:VideoCodecOptionVM">
+                                    <Button Classes="choiceCard" Classes.selected="{Binding IsSelected}"
+                                            HorizontalContentAlignment="Stretch" Padding="10,8"
+                                            IsEnabled="{Binding IsAvailable}" Command="{Binding SelectCommand}"
+                                            AutomationProperties.Name="{Binding Label}">
+                                        <StackPanel Spacing="2">
+                                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Label}"/>
+                                                <Border Grid.Column="1" Padding="6,1" CornerRadius="{StaticResource ControlCornerRadius}"
+                                                        Background="{DynamicResource AccentBrush}" IsVisible="{Binding IsRecommended}">
+                                                    <TextBlock FontSize="{StaticResource SmallFontSize}"
+                                                               Foreground="{DynamicResource OnAccentTextBrush}"
+                                                               Text="{l:Text source.codec.recommended}"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Details}"
+                                                       IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <!-- The codec is of no use here: the start waits for another one -->
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" Text="{Binding CodecBlockText}"
+                                   IsVisible="{Binding CodecBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding AudienceNote}"
+                                   IsVisible="{Binding AudienceNote, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <banners:WarningBanner IsVisible="{Binding IsEncodedInSoftware}"
+                                               Header="{l:Text source.softwareEncoding.title}"
+                                               Message="{l:Text source.softwareEncoding.message}"/>
+
+                        <Border Classes="dialogSeparator" IsVisible="{Binding CanChooseCodec}"/>
+
+                        <StackPanel Spacing="6" IsEnabled="{Binding !IsBitrateOverridden}">
+                            <TextBlock Classes="fieldLabel" Text="{l:Text source.field.bitrate}"/>
+                            <Grid ColumnDefinitions="*, *" ColumnSpacing="6">
                                 <Button Classes="choiceCard kind" Classes.selected="{Binding IsAutoBitrate}"
                                         Command="{Binding SelectAutoBitrateCommand}">
                                     <TextBlock Text="{Binding AutoBitrateLabel}" TextTrimming="CharacterEllipsis"
@@ -300,23 +350,30 @@
                                     <TextBlock Text="{l:Text source.bitrate.custom}"/>
                                 </Button>
                             </Grid>
-                            <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*, Auto" ColumnSpacing="8"
-                                  IsVisible="{Binding IsCustomBitrate}" IsEnabled="{Binding !IsBitrateOverridden}">
-                                <TextBox Text="{Binding CustomBitrate}" MaxLength="6"/>
-                                <TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Center"
-                                           Text="{l:Text source.bitrate.unit}"/>
-                            </Grid>
-                        </Grid>
+                            <TextBox Text="{Binding CustomBitrate}" MaxLength="6" IsVisible="{Binding IsCustomBitrate}"
+                                     AutomationProperties.Name="{l:Text source.field.bitrate}">
+                                <TextBox.InnerRightContent>
+                                    <TextBlock Classes="hint" Margin="0,0,10,0" VerticalAlignment="Center"
+                                               Text="{l:Text source.bitrate.unit}"/>
+                                </TextBox.InnerRightContent>
+                            </TextBox>
+                        </StackPanel>
+                        <banners:WarningBanner IsVisible="{Binding IsBitrateOverridden}"
+                                               Header="{l:Text source.bitrate.encoderOverride.title}"
+                                               Message="{Binding EncoderBitrateWarning}"/>
+
+                        <Border Classes="dialogSeparator" IsVisible="{Binding CanChooseCodec}"/>
+
+                        <CheckBox IsChecked="{Binding IsRtxEnabled}" Content="{l:Text source.resending}"
+                                  IsVisible="{Binding CanChooseCodec}" ToolTip.Tip="{l:Text source.resending.hint}"/>
+                        <TextBlock Classes="hint" TextWrapping="Wrap" Text="{l:Text source.codec.restart}"
+                                   IsVisible="{Binding IsRestartingShare}"/>
                     </StackPanel>
                 </Border>
 
                 <banners:WarningBanner IsVisible="{Binding IsScreenAccessDenied}"
                                        Header="{l:Text source.access.title}"
                                        Message="{l:Text source.access.macOS}"/>
-
-                <banners:WarningBanner IsVisible="{Binding IsBitrateOverridden}"
-                                       Header="{l:Text source.bitrate.encoderOverride.title}"
-                                       Message="{Binding EncoderBitrateWarning}"/>
 
                 <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                         BorderBrush="{DynamicResource ErrorBrush}"

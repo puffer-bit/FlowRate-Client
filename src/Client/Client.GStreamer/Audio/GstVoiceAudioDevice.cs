@@ -111,10 +111,13 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
                 _outputBinding = VoicePlaybackSink.BindDevice(_pipeline);
                 devices.InputDevicesChanged += OnInputDevicesChanged;
                 _bus = new GstBusWatcher(_pipeline.GetBus(),
-                    MessageType.Element | MessageType.Error | MessageType.Warning | MessageType.Latency,
+                    MessageType.Element | MessageType.Latency | GstFailure.Types,
                     OnMessage, "native audio", logger);
                 if (_pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
+                {
+                    _bus.Drain(failure => logger.LogWarning("Native audio: {Failure}", failure));
                     throw new InvalidOperationException("Cannot start native audio playback");
+                }
                 return true;
             }
             catch (Exception error)
@@ -145,14 +148,18 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
             Volatile.Read(ref _capture)?.OnMessage(message);
         else
         {
-            var (error, debug) = message.Type == MessageType.Error ? message.ParseError() : message.ParseWarning();
-            logger.LogWarning("Native audio {Type}: {Message} ({Debug})", message.Type, error.Message, debug);
+            var failure = GstFailure.From(message);
+            logger.LogWarning("Native audio: {Failure}", failure);
+
+            if (!failure.IsError)
+                return;
+
             var failedPipeline = Volatile.Read(ref _pipeline);
-            if (message.Type == MessageType.Error && IsFromCapture(message))
+            if (failure.IsFromBin(GstProcessedMicrophone.BranchName))
                 // A microphone that went away ends its branch, not the call: the peers send silence
                 // until the device is back
                 ThreadPool.QueueUserWorkItem(_ => DropCapture(failedPipeline));
-            else if (message.Type == MessageType.Error)
+            else
                 ThreadPool.QueueUserWorkItem(_ =>
                 {
                     // Subscribers may close a peer and stop the pipeline. Never do that on the
@@ -160,16 +167,12 @@ public sealed class GstVoiceAudioDevice(GstAudioDeviceProvider devices, ILogger<
                     try
                     {
                         if (failedPipeline != null && ReferenceEquals(Volatile.Read(ref _pipeline), failedPipeline))
-                            Failed?.Invoke(error.Message);
+                            Failed?.Invoke(failure.Message);
                     }
-                    catch (Exception failure) { logger.LogWarning(failure, "Native audio failure handler failed"); }
+                    catch (Exception exception) { logger.LogWarning(exception, "Native audio failure handler failed"); }
                 });
         }
     }
-
-    private static bool IsFromCapture(Message message) =>
-        GstNative.GetPath(GstNative.GetMessageSource(message)).Contains($"/{GstProcessedMicrophone.BranchName}/",
-            StringComparison.Ordinal);
 
     private void DropCapture(Pipeline? failedPipeline)
     {

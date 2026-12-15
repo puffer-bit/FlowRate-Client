@@ -136,7 +136,7 @@ public sealed partial class AudioPlayer : IDisposable
         try
         {
             if (pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
-                throw new InvalidOperationException($"Cannot play {source}");
+                throw Failed(source, bus.TakeError());
 
             LogStarted(source);
 
@@ -170,9 +170,7 @@ public sealed partial class AudioPlayer : IDisposable
 
                 if (message?.Type == MessageType.Error)
                 {
-                    var (error, debug) = message.ParseError();
-                    LogFailed(source, error.Message, debug);
-                    throw new InvalidOperationException($"Cannot play {source}: {error.Message}");
+                    throw Failed(source, GstFailure.From(message));
                 }
             }
         }
@@ -180,6 +178,14 @@ public sealed partial class AudioPlayer : IDisposable
         {
             pipeline.SetState(State.Null);
         }
+    }
+
+    private GstPipelineException Failed(string source, GstFailure? failure)
+    {
+        if (failure != null)
+            LogFailed(source, failure);
+
+        return new GstPipelineException($"Cannot play {source}", failure);
     }
 
     private void Write(Sample sample, CancellationToken cancellationToken)
@@ -226,6 +232,6 @@ public sealed partial class AudioPlayer : IDisposable
     [LoggerMessage(LogLevel.Information, "Played {Source} to its end")]
     private partial void LogFinished(string source);
 
-    [LoggerMessage(LogLevel.Warning, "Cannot play {Source}: {Message} ({Debug})")]
-    private partial void LogFailed(string source, string message, string? debug);
+    [LoggerMessage(LogLevel.Warning, "Cannot play {Source}: {Failure}")]
+    private partial void LogFailed(string source, GstFailure failure);
 }

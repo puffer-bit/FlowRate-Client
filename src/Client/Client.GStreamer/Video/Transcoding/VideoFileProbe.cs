@@ -1,5 +1,6 @@
 using Gst;
 using Client.Core.Chat;
+using Client.GStreamer.Interop;
 
 namespace Client.GStreamer.Video.Transcoding;
 
@@ -12,11 +13,12 @@ public sealed record VideoFileInfo(VideoFacts Facts, string? Orientation, IReadO
 
 public static class VideoFileProbe
 {
-    private static readonly ClockTime PollTimeout = ClockTime.FromNanoseconds(100_000_000);
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
 
+    /// <param name="onFailure">Receives why the file cannot be parsed, where the runtime tells.</param>
     /// <returns>Null when the file is not something the runtime can parse into streams.</returns>
-    public static VideoFileInfo? Probe(string path, CancellationToken cancellationToken = default)
+    public static VideoFileInfo? Probe(string path, CancellationToken cancellationToken = default,
+        Action<GstFailure>? onFailure = null)
     {
         var fullPath = Path.GetFullPath(path);
         Mp4Layout layout;
@@ -89,24 +91,19 @@ public static class VideoFileProbe
 
         try
         {
-            if (pipeline.SetState(State.Paused) == StateChangeReturn.Failure)
-                return null;
-
             using var bus = pipeline.GetBus();
-            var deadline = System.DateTimeOffset.UtcNow + Timeout;
-            while (true)
+            var result = pipeline.SetState(State.Paused) == StateChangeReturn.Failure
+                ? new GstWaitResult(false, bus.TakeError())
+                : bus.WaitFor(MessageType.AsyncDone, cancellationToken, () =>
+                {
+                    if (Volatile.Read(ref linkError) is { } error)
+                        throw new InvalidOperationException("The file could not be probed.", error);
+                }, Timeout);
+            if (!result.IsReached)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (Volatile.Read(ref linkError) is { } error)
-                    throw new InvalidOperationException("The file could not be probed.", error);
-                if (System.DateTimeOffset.UtcNow > deadline)
-                    return null;
-                using var message = bus.TimedPopFiltered(PollTimeout, MessageType.AsyncDone | MessageType.Error);
-                if (message == null)
-                    continue;
-                if (message.Type == MessageType.Error)
-                    return null;
-                break;
+                if (result.Failure is { } failure)
+                    onFailure?.Invoke(failure);
+                return null;
             }
 
             var duration = pipeline.QueryDuration(Format.Time, out var nanoseconds) && nanoseconds > 0

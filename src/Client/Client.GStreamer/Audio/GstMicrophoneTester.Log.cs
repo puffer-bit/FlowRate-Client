@@ -1,4 +1,5 @@
 using Client.Core.Settings;
+using Client.GStreamer.Interop;
 using Microsoft.Extensions.Logging;
 
 namespace Client.GStreamer.Audio;
@@ -21,6 +22,6 @@ public sealed partial class GstMicrophoneTester
     [LoggerMessage(LogLevel.Warning, "Failed to measure the level of a microphone test buffer")]
     private partial void LogMeterFailed(Exception exception);
 
-    [LoggerMessage(LogLevel.Error, "Microphone test failed: {Error} ({Debug})")]
-    private partial void LogFailed(string error, string? debug);
+    [LoggerMessage(LogLevel.Error, "Microphone test failed: {Failure}")]
+    private partial void LogFailed(GstFailure failure);
 }

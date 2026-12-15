@@ -1,4 +1,5 @@
 using Client.Core.Settings;
+using Shared.Protocol;
 using Shared.Enums;
 using Shared.Enums.WebRTC;
 using Shared.Models.Media;
@@ -17,6 +18,8 @@ namespace Client.Application.Sessions.Hybrid;
 public partial class HybridSession : IHybridSession
 {
     public HybridSessionModel Model { get; private set; }
+
+    public void SetModel(HybridSessionModel model) => Model = model;
 
     public HybridSessionState State
     {
@@ -87,10 +90,14 @@ public partial class HybridSession : IHybridSession
     private OutboundOffer? _screenOffer;
 
     public event Action<int, bool>? ScreenShareChanged;
+    public event Action<int>? ScreenShareRestarting;
 
     // Users whose screen we watch, ourselves included; read for every frame on the threads of the tracks
     // The screens we watch, each with whether it comes with its sound
     private readonly ConcurrentDictionary<int, bool> _watchedScreens = new();
+
+    // How the screens and cameras of others are sent, as announced, and our own as the SFU took them
+    private readonly ConcurrentDictionary<(int UserId, MediaSourceType Source), VideoStreamInfo> _videoStreams = new();
 
     public event Action<int, bool>? ScreenWatchChanged;
 
@@ -129,6 +136,9 @@ public partial class HybridSession : IHybridSession
 
     private readonly MediaPerfJournal _perfJournal;
 
+    // What the views counted since the last report, see ReportShown
+    private readonly ConcurrentDictionary<(int UserId, MediaSourceType Source), FrameStats> _shown = new();
+
     private static readonly TimeSpan ReconnectConnectTimeout = TimeSpan.FromSeconds(15);
 
     private const int ResumeInboundsAttempts = 3;
@@ -157,8 +167,10 @@ public partial class HybridSession : IHybridSession
         IVoiceActivityService? voiceActivity = null,
         IScreenWatchService? screenWatch = null,
         ILogger<MediaPerfJournal>? perfLogger = null,
-        IMediaPerfRecords? perfRecords = null)
+        IMediaPerfRecords? perfRecords = null,
+        IMediaCapabilities? capabilities = null)
     {
+        _capabilities = capabilities;
         Model = sessionModel;
         _perfJournal = new MediaPerfJournal(sessionModel.Id, (ILogger?)perfLogger ?? logger, perfRecords);
         _coordinatorSession = coordinatorSession;
@@ -210,7 +222,16 @@ public partial class HybridSession : IHybridSession
         transport.ConnectionStateChanged += state => HandleConnectionStatus(transport, state);
         transport.LocalDtlsParametersReady += parameters => SendLocalDtlsParameters(transport, parameters);
         transport.InboundsReady += inboundIds => ResumeInbounds(transport, inboundIds);
-        transport.VideoCaptureFailed += outboundId => _ = Task.Run(() => HandleCameraCaptureFailedAsync(transport, outboundId));
+        transport.VideoCaptureFailed += outboundId =>
+        {
+            _ = Task.Run(() => HandleCameraCaptureFailedAsync(transport, outboundId));
+            OnScreenCaptureFailed(transport, outboundId);
+        };
+        transport.ScreenSoundFailed += outboundId =>
+        {
+            if (transport == _webRTCService && !IsDisposed && _screenAudioOutbound?.Id == outboundId)
+                ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.ScreenSoundFailed));
+        };
         transport.SpeakingChanged += (userId, isSpeaking) => OnSpeakingChanged(transport, userId, isSpeaking);
         transport.MutedSpeakingChanged += isSpeaking =>
         {
@@ -227,7 +248,7 @@ public partial class HybridSession : IHybridSession
             if (transport != _webRTCService || IsDisposed)
                 return;
 
-            _perfJournal.Add(report);
+            _perfJournal.Add(WithShown(report));
             PerfSampled?.Invoke(report);
         };
         transport.VideoFrameReady += (userId, source, frame) =>
@@ -382,7 +403,8 @@ public partial class HybridSession : IHybridSession
         var (result, outbound) = await StartOutboundAsync(transport,
             new AudioOutboundStart(MediaSourceType.Microphone, input, inputVolume, voiceGate, noiseSuppression,
                 isEchoCancellationEnabled, isAutoGainControlEnabled),
-            offer => _coordinatorSession.StartVoiceShareInHybridSession(Model.Id, offer),
+            offer => _coordinatorSession.StartVoiceShareInHybridSession(Model.Id,
+                offer with { Settings = SoundSettingsOf(MediaSourceType.Microphone) }),
             () => _coordinatorSession.StopVoiceShareInHybridSession(Model.Id));
 
         if (outbound == null)
@@ -456,6 +478,7 @@ public partial class HybridSession : IHybridSession
         if (_screenOutbound != null)
             return RequestResult.Success;
 
+        Interlocked.Exchange(ref _failedScreenId, null);
         var transport = _webRTCService;
         RequestResult result = ErrorCode.UnsupportedMedia;
         var isPublished = false;
@@ -469,8 +492,11 @@ public partial class HybridSession : IHybridSession
             if (offers[0] is not { } offer)
                 return null;
 
+            offer = offer with { Settings = StreamSettingsOf(MediaSourceType.Screen, input, settings) };
             var (requestResult, outbounds) = await _coordinatorSession.StartScreenShareInHybridSession(Model.Id, offer,
-                offers.Count > 1 ? offers[1] : null);
+                offers.Count > 1 && offers[1] is { } audioOffer
+                    ? audioOffer with { Settings = SoundSettingsOf(MediaSourceType.Screen) }
+                    : null);
             result = requestResult;
 
             if (!requestResult.IsSuccess || outbounds == null)
@@ -492,6 +518,7 @@ public partial class HybridSession : IHybridSession
             return result.IsSuccess ? ErrorCode.UnsupportedMedia : result;
         }
 
+        SetVideoStream(outbound.UserId, MediaSourceType.Screen, outbound.ToStreamInfo());
         _screenOutbound = outbound;
         LogScreenShareStarted(Model.Id, outbound.SSRC);
         transport.SetOutboundPreviewShown(outbound.Id, IsScreenPreviewWanted(outbound.UserId));
@@ -511,18 +538,75 @@ public partial class HybridSession : IHybridSession
 
         ScreenShareChanged?.Invoke(outbound.UserId, true);
 
+        // Failed before it was known here as our screen
+        if (TakeScreenFailure())
+        {
+            await StopScreenShareAsync();
+            return ErrorCode.UnsupportedMedia;
+        }
+
         return RequestResult.Success;
     }
 
-    private VideoOutboundStart ScreenStart(VideoInput input, ScreenShareSettings settings) =>
-        new(MediaSourceType.Screen, ToVideoCodec(Model.Media.ScreenCodec), input, settings);
+    // The video whose capture failed, until the share it belongs to is stopped
+    private string? _failedScreenId;
 
-    /// <summary>The codec of the settings of the session, which the SFU takes a picture of its source in.</summary>
-    private static VideoCodec ToVideoCodec(WebRTCVideoCodecs codec) => codec switch
+    // Noted on the thread of the transport: a share that is still starting then finds it and stops itself
+    private void OnScreenCaptureFailed(IWebRTCTransport transport, string outboundId)
     {
-        WebRTCVideoCodecs.VP8 => VideoCodec.VP8,
-        WebRTCVideoCodecs.AV1 => VideoCodec.AV1,
-        _ => VideoCodec.H264
+        if (IsDisposed || transport != _webRTCService)
+            return;
+
+        Interlocked.Exchange(ref _failedScreenId, outboundId);
+
+        if (TakeScreenFailure())
+            _ = Task.Run(StopFailedScreenAsync);
+    }
+
+    private async Task StopFailedScreenAsync()
+    {
+        try
+        {
+            await StopScreenShareAsync();
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Failed to stop the failed screen share in session {SessionId}", Model.Id);
+        }
+
+        ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.ScreenCaptureFailed));
+    }
+
+    /// <summary>Whether our running screen has failed; true for one caller alone, who then stops it.</summary>
+    private bool TakeScreenFailure() =>
+        Volatile.Read(ref _failedScreenId) is { } failed && failed == _screenOutbound?.Id &&
+        Interlocked.CompareExchange(ref _failedScreenId, null, failed) == failed;
+
+    private VideoOutboundStart ScreenStart(VideoInput input, ScreenShareSettings settings) =>
+        new(MediaSourceType.Screen, SendCodecOf(MediaSourceType.Screen, input, settings), input,
+            ForStart(MediaSourceType.Screen, input, settings, VideoSettings.Current));
+
+    /// <summary>
+    /// The settings of a start with H.264 High allowed where the user keeps it on and the server takes it;
+    /// the encoder then makes it if it can.
+    /// </summary>
+    public void ReportShown(int userId, MediaSourceType source, FrameStats frames) => _shown[(userId, source)] = frames;
+
+    // Each count is taken once: a picture that is no longer drawn leaves none behind
+    private MediaPerfReport WithShown(MediaPerfReport report) => report with
+    {
+        Streams = report.Streams.Select(stream =>
+            !stream.IsOwn && _shown.TryRemove((stream.UserId, stream.SourceType), out var frames)
+                ? stream with { Shown = frames }
+                : stream).ToList()
+    };
+
+    // With the codec it really goes out in, which the automatic bitrate depends on
+    private ScreenShareSettings ForStart(MediaSourceType source, VideoInput input, ScreenShareSettings settings,
+        VideoSettings preferences) => settings with
+    {
+        Codec = SendCodecOf(source, input, settings),
+        IsH264HighAllowed = preferences.IsH264HighEncodingEnabled && HasServerFeature(ServerFeatures.H264High)
     };
 
     /// <summary>
@@ -571,12 +655,15 @@ public partial class HybridSession : IHybridSession
 
         var transport = _webRTCService;
 
-        // The branch is built anew on the same producer, so the viewers keep receiving it
-        if (!transport.ReplaceOutbound(outbound, input, settings))
+        // The branch is built anew on the same producer, so the viewers keep receiving it. One it cannot take,
+        // as the encoder or its H.264 profile changed, starts the share anew; so does another codec or resending
+        if (_screenOffer?.Settings != StreamSettingsOf(MediaSourceType.Screen, input, settings) ||
+            !transport.ReplaceOutbound(outbound, input,
+                ForStart(MediaSourceType.Screen, input, settings, VideoSettings.Current)))
         {
             LogScreenShareStartFailed(Model.Id, input);
-            await StopScreenShareAsync();
-            return ErrorCode.UnsupportedMedia;
+            await StopScreenShareAsync(isRestarting: true);
+            return await StartScreenShareAsync(input, settings, audioInput);
         }
 
         LogScreenShareChanged(Model.Id, outbound.SSRC);
@@ -619,7 +706,7 @@ public partial class HybridSession : IHybridSession
                     return null;
 
                 var (result, outbounds) = await _coordinatorSession.StartScreenShareInHybridSession(Model.Id,
-                    screenOffer, offer);
+                    screenOffer, offer with { Settings = SoundSettingsOf(MediaSourceType.Screen) });
 
                 // A server that cannot add it leaves the share silent rather than restarting it under its viewers
                 return result.IsSuccess && outbounds?.Audio is { } audio ? [audio] : null;
@@ -642,7 +729,9 @@ public partial class HybridSession : IHybridSession
         LogScreenAudioStarted(Model.Id, audioOutbound.SSRC);
     }
 
-    public async Task<RequestResult> StopScreenShareAsync()
+    public Task<RequestResult> StopScreenShareAsync() => StopScreenShareAsync(isRestarting: false);
+
+    private async Task<RequestResult> StopScreenShareAsync(bool isRestarting)
     {
         var outbound = _screenOutbound;
 
@@ -656,13 +745,29 @@ public partial class HybridSession : IHybridSession
             _webRTCService.StopOutbound(audioOutbound.Id);
 
         LogScreenShareStopped(Model.Id);
+        if (isRestarting)
+            ScreenShareRestarting?.Invoke(outbound.UserId);
+
         SetScreenWatched(outbound.UserId, false);
         ScreenShareChanged?.Invoke(outbound.UserId, false);
 
-        return await _coordinatorSession.StopScreenShareInHybridSession(Model.Id);
+        return await _coordinatorSession.StopScreenShareInHybridSession(Model.Id, isRestarting);
     }
 
     public bool IsWatchingScreen(int userId) => _watchedScreens.ContainsKey(userId);
+
+    public VideoStreamInfo GetVideoStream(int userId, MediaSourceType source)
+    {
+        var stream = _videoStreams.GetValueOrDefault((userId, source)) ?? new VideoStreamInfo();
+
+        // An older server does not tell the codec: there it is the one of the session
+        return stream.Codec != WebRTCVideoCodecs.Undefined
+            ? stream
+            : stream with { Codec = source == MediaSourceType.Camera ? Model.Media.CameraCodec : Model.Media.ScreenCodec };
+    }
+
+    public void SetVideoStream(int userId, MediaSourceType source, VideoStreamInfo? stream) =>
+        _videoStreams[(userId, source)] = stream ?? new VideoStreamInfo();
 
     /// <summary>
     /// Tells the height our own screen is shown at, in pixels, so that its preview is made no larger;
@@ -706,7 +811,8 @@ public partial class HybridSession : IHybridSession
             return RequestResult.Success;
 
         var transport = _webRTCService;
-        var (result, inbounds) = await _coordinatorSession.SetScreenShareWatchInHybridSession(Model.Id, userId, isWatching);
+        var (result, inbounds) = await _coordinatorSession.SetVideoWatchInHybridSession(Model.Id, userId,
+            MediaSourceType.Screen, isWatching);
 
         if (!isWatching)
         {
@@ -838,13 +944,20 @@ public partial class HybridSession : IHybridSession
 
     public async Task<RequestResult> SetMediaSubscriptionAsync(bool voices, bool cameras)
     {
+        // Cameras asked for one by one are given up the same way, rather than sent to us all at once
+        if (IsCameraOnDemand)
+        {
+            SetCamerasWanted(cameras);
+            cameras = false;
+        }
+
         var result = await _coordinatorSession.SetMediaSubscriptionInHybridSession(Model.Id, voices, cameras);
 
         // The server drops the inbounds given up without telling: their tracks stop here
         if (result.IsSuccess && (!voices || !cameras))
             await EnqueuePeerWork(() =>
             {
-                DropReceivedTracks(voices ? null : MediaSourceType.Microphone, cameras ? null : MediaSourceType.Camera);
+                DropReceivedTracks(voices ? null : MediaSourceType.Microphone, cameras || IsCameraOnDemand ? null : MediaSourceType.Camera);
                 return Task.FromResult(true);
             });
 
@@ -1110,7 +1223,8 @@ public partial class HybridSession : IHybridSession
 
         try
         {
-            (result, parameters) = await _coordinatorSession.JoinHybridSession(Model.Id, ClientEpoch);
+            (result, parameters) = await _coordinatorSession.JoinHybridSession(Model.Id, ClientEpoch,
+                IsCameraOnDemand, DecodedCodecs, ReceiveSettings);
         }
         catch (Exception exception)
         {

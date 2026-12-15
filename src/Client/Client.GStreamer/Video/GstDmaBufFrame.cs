@@ -10,12 +10,12 @@ namespace Client.GStreamer.Video;
 /// </summary>
 internal sealed class GstDmaBufFrame : DmaBufVideoFrame
 {
-    private IntPtr _sample;
+    private readonly GstSampleHold _hold;
 
-    private GstDmaBufFrame(IntPtr sample, VideoCapsInfo caps, IReadOnlyList<DmaBufPlane> planes)
+    private GstDmaBufFrame(GstSampleHold hold, VideoCapsInfo caps, IReadOnlyList<DmaBufPlane> planes)
         : base(caps.Width, caps.Height, caps.DrmFourcc, caps.DrmModifier, planes)
     {
-        _sample = sample;
+        _hold = hold;
     }
 
     /// <returns>Null when the buffer has no supported RGB or YUV DMA-BUF layout.</returns>
@@ -42,18 +42,12 @@ internal sealed class GstDmaBufFrame : DmaBufVideoFrame
             planes[plane] = new DmaBufPlane(place.Value.Fd, (uint)place.Value.Offset, (uint)layout[plane].Stride);
         }
 
-        return new GstDmaBufFrame(GstVideoNative.Ref(sample.Handle), caps, planes)
+        return new GstDmaBufFrame(GstSampleHold.Of(sample), caps, planes)
         {
             Matrix = caps.Matrix,
             IsFullRange = caps.IsFullRange
         };
     }
 
-    protected override void Release()
-    {
-        var sample = Interlocked.Exchange(ref _sample, IntPtr.Zero);
-
-        if (sample != IntPtr.Zero)
-            GstVideoNative.Unref(sample);
-    }
+    protected override void Release() => _hold.Dispose();
 }

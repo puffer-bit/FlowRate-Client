@@ -12,8 +12,10 @@ using Client.Avalonia.Localization;
 using Client.Core.Media;
 using Client.Core.Settings;
 using Client.Services;
+using Client.Tools.AppInfo;
 using Client.ViewModels.Dialogs;
 using ReactiveUI;
+using Shared.Models.Media;
 
 using Result = Client.ViewModels.Dialogs.Result;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
@@ -27,6 +29,9 @@ namespace Client.ViewModels.Sessions.Hybrid;
 /// </summary>
 public class VideoSourceSelectWindowVM : ReactiveObject
 {
+    // The tallest picture a camera is asked for
+    private const int CameraMaxHeight = 1080;
+
     public bool IsCameraMode { get; }
     public bool ListsScreens => !IsCameraMode && !UsesSystemPicker;
     public ObservableCollection<CameraDevice> Cameras { get; } = new();
@@ -140,6 +145,8 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(HasSystemInput));
             this.RaisePropertyChanged(nameof(SystemInputSize));
+            UpdateBitrate();
+            UpdateAdvice();
         }
     }
 
@@ -218,9 +225,77 @@ public class VideoSourceSelectWindowVM : ReactiveObject
 
     public bool IsAutoBitrate => !IsCustomBitrate;
 
-    public bool IsBitrateOverridden { get; }
-    public string? EncoderBitrateWarning { get; }
+    public bool IsBitrateOverridden
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
+    public string? EncoderBitrateWarning
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The server takes the codec and the resending from us; otherwise they are those of the session.</summary>
+    public bool CanChooseCodec { get; }
+
+    public IReadOnlyList<VideoCodecOptionVM> Codecs { get; }
+
+    /// <summary>The codec the user picked; until they do, the recommended one.</summary>
+    public VideoCodecOptionVM SelectedCodec
+    {
+        get;
+        private set
+        {
+            if (field == value)
+                return;
+
+            this.RaiseAndSetIfChanged(ref field, value);
+            foreach (var option in Codecs)
+                option.IsSelected = option == value;
+            UpdateCodec();
+        }
+    }
+
+    /// <summary>The codec the picture goes out in: the selected one, or that of the session where there is no choice.</summary>
+    private VideoCodec Codec => CanChooseCodec ? SelectedCodec.Codec : _sessionCodec;
+
+    /// <summary>Lost packets are sent again.</summary>
+    public bool IsRtxEnabled
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsRestartingShare));
+        }
+    }
+
+    /// <summary>The running share cannot take the change as it goes: it starts again, and its viewers lose the picture for a moment.</summary>
+    public bool IsRestartingShare => IsChangingShare && CanChooseCodec &&
+                                     (Codec != (_openedWith.Codec ?? _sessionCodec) || IsRtxEnabled != _openedWith.IsRtxEnabled);
+
+    /// <summary>Why the codec cannot be sent from here; null when it can.</summary>
+    public string? CodecBlockText
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>How many participants cannot play the codec; null when all can.</summary>
+    public string? AudienceNote
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>A screen would be encoded by the processor, as no video card here takes the codec.</summary>
+    public bool IsEncodedInSoftware
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>
     /// The bitrate as the user typed it, in kbit/s.
@@ -250,10 +325,14 @@ public class VideoSourceSelectWindowVM : ReactiveObject
     public ScreenShareSettings Settings => new()
     {
         MaxHeight = Resolutions.First(option => option.IsSelected).Value,
+        SourceHeight = SystemInput is PipeWireVideoInput { Height: > 0 } input ? input.Height : null,
         Framerate = Framerates.First(option => option.IsSelected).Value,
         BitrateKbps = IsCustomBitrate ? ParseCustomBitrate() : null,
         IsAudioEnabled = HasAudioApps ? SelectedAudioApp?.Key != null : IsAudioEnabled,
-        AudioAppKey = HasAudioApps ? SelectedAudioApp?.Key : _savedAudioAppKey
+        AudioAppKey = HasAudioApps ? SelectedAudioApp?.Key : _savedAudioAppKey,
+        // A server without the choice leaves the one made elsewhere as it was
+        Codec = CanChooseCodec ? SelectedCodec.Codec : _openedWith.Codec,
+        IsRtxEnabled = IsRtxEnabled
     };
 
     /// <summary>
@@ -292,6 +371,21 @@ public class VideoSourceSelectWindowVM : ReactiveObject
     // The dialog is gone, so a source the system returns from now on has nobody to take it
     private bool _isAbandoned;
 
+    private readonly IMediaCapabilities? _mediaCapabilities;
+    private readonly VideoCodec _sessionCodec;
+    private readonly IReadOnlyList<EncoderRun> _encoderRuns;
+
+    // The codecs that can be sent from here with their encoders
+    private readonly IReadOnlyList<CodecCandidate> _codecCandidates;
+
+    // From then on the advice only marks a codec and never selects it
+    private bool _isCodecPicked;
+
+    private readonly Func<VideoCodec, int>? _countCannotDecode;
+
+    // The options of the running share, while the dialog changes it
+    private readonly ScreenShareSettings _openedWith;
+
     // What the running share shows, while the dialog changes it; owned by the share
     private readonly VideoInput? _sharedInput;
 
@@ -303,12 +397,18 @@ public class VideoSourceSelectWindowVM : ReactiveObject
     /// <param name="audioApps">The applications the sound is taken from, where it is chosen by its application.</param>
     /// <param name="canShareAudio">The sound of a share can be captured on this system.</param>
     /// <param name="settings">The options the dialog opens with, as they were chosen the last time.</param>
+    /// <param name="codec">The codec of the session, for a server without a choice and for a camera not set up yet.</param>
+    /// <param name="canChooseCodec">The server takes the codec from us.</param>
+    /// <param name="countCannotDecode">How many participants cannot play a codec.</param>
+    /// <param name="encoderRuns">How the encoders coped with the shares before.</param>
     /// <param name="sharedInput">What the running share shows, when the dialog changes it, offered again.</param>
     public VideoSourceSelectWindowVM(IScreenSourceProvider? screenSourceProvider, IScreenCastClient? screenCastClient,
         IAudioAppProvider? audioApps, bool canShareAudio, ScreenShareSettings settings,
         IDismissedPromptsRepository dismissedPrompts, VideoInput? sharedInput = null,
         IMediaCapabilities? mediaCapabilities = null, VideoCodec codec = VideoCodec.H264,
-        IReadOnlyList<CameraDevice>? cameras = null, string? selectedCameraId = null)
+        IReadOnlyList<CameraDevice>? cameras = null, string? selectedCameraId = null,
+        bool canChooseCodec = false, Func<VideoCodec, int>? countCannotDecode = null,
+        IReadOnlyList<EncoderRun>? encoderRuns = null)
     {
         IsCameraMode = cameras != null;
         foreach (var camera in cameras ?? [])
@@ -323,10 +423,24 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             SystemInput = sharedInput;
 
         settings = settings.Normalize();
-        var bitrateOverride = mediaCapabilities?.GetScreenShareBitrateOverride(codec, IsCameraMode ? VideoSettings.Current.ForCamera() : VideoSettings.Current);
-        IsBitrateOverridden = bitrateOverride != null;
-        EncoderBitrateWarning = bitrateOverride == null ? null : Strings.Format("source.bitrate.encoderOverride.message",
-            ("encoder", bitrateOverride.Factory));
+        _openedWith = settings;
+        _mediaCapabilities = mediaCapabilities;
+        _sessionCodec = codec;
+        _encoderRuns = encoderRuns ?? [];
+        _countCannotDecode = countCannotDecode;
+        CanChooseCodec = canChooseCodec;
+        Codecs = VideoSending.Codecs(IsCameraMode ? MediaSourceType.Camera : MediaSourceType.Screen)
+            .Select(CreateCodecOption).ToArray();
+        _codecCandidates = Codecs.Where(option => option.IsAvailable)
+            .Select(option => mediaCapabilities?.GetEncoder(option.Codec, VideoSettingsHere) is { } encoder
+                ? new CodecCandidate(option.Codec, encoder)
+                : null)
+            .OfType<CodecCandidate>().ToArray();
+        IsRtxEnabled = settings.IsRtxEnabled;
+        var saved = Codecs.FirstOrDefault(option => option.Codec == settings.Codec);
+        // A running share keeps the codec it goes out in
+        _isCodecPicked = saved != null || IsChangingShare;
+        SelectedCodec = saved ?? Codecs.FirstOrDefault(option => option.Codec == codec) ?? Codecs[0];
 
         HasAudioToggle = canShareAudio && screenSourceProvider != null && screenCastClient == null;
         HasAudioApps = canShareAudio && audioApps != null && screenCastClient != null;
@@ -347,29 +461,102 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             UpdateAudioApps();
         }
 
-        Resolutions = CreateOptions(ScreenShareSettings.MaxHeights, settings.MaxHeight,
-            height => Strings.Format("source.resolution.value", ("height", height)), () => Resolutions!);
+        // A camera gives no more than 1080 lines, and has no size of its own to keep
+        var heights = IsCameraMode
+            ? ScreenShareSettings.MaxHeights.Where(height => height is > 0 and <= CameraMaxHeight).ToList()
+            : ScreenShareSettings.MaxHeights;
+        Resolutions = CreateOptions(heights,
+            heights.Contains(settings.MaxHeight) ? settings.MaxHeight : ScreenShareSettings.DefaultMaxHeight,
+            height => height == ScreenShareSettings.NativeHeight
+                ? Strings.Get("source.resolution.native")
+                : Strings.Format("source.resolution.value", ("height", height)), () => Resolutions!,
+            height => height is ScreenShareSettings.NativeHeight or >= ScreenShareSettings.HighHeightThreshold);
         Framerates = CreateOptions(ScreenShareSettings.Framerates, settings.Framerate,
             framerate => Strings.Format("source.framerate.value", ("framerate", framerate)), () => Framerates!,
             framerate => framerate > ScreenShareSettings.HighFramerateThreshold);
 
-        CustomBitrate = (settings.BitrateKbps ?? settings.RecommendedBitrateKbps).ToString(CultureInfo.InvariantCulture);
+        // First the codec, which the automatic bitrate depends on
+        UpdateAdvice();
+        CustomBitrate = (settings.BitrateKbps ?? RecommendedBitrateKbps).ToString(CultureInfo.InvariantCulture);
         IsCustomBitrate = settings.BitrateKbps != null;
 
         EnableAudioCommand = ReactiveCommand.Create(() => { IsAudioEnabled = true; });
         DisableAudioCommand = ReactiveCommand.Create(() => { IsAudioEnabled = false; });
-        SelectAutoBitrateCommand = ReactiveCommand.Create(() => { IsCustomBitrate = false; }, Observable.Return(!IsBitrateOverridden));
-        SelectCustomBitrateCommand = ReactiveCommand.Create(() => { IsCustomBitrate = true; }, Observable.Return(!IsBitrateOverridden));
+        var canSetBitrate = this.WatchProperty(nameof(IsBitrateOverridden), vm => !vm.IsBitrateOverridden);
+        SelectAutoBitrateCommand = ReactiveCommand.Create(() => { IsCustomBitrate = false; }, canSetBitrate);
+        SelectCustomBitrateCommand = ReactiveCommand.Create(() => { IsCustomBitrate = true; }, canSetBitrate);
         SelectWindowsCommand = ReactiveCommand.Create(() => { IsMonitorsMode = false; });
         SelectMonitorsCommand = ReactiveCommand.Create(() => { IsMonitorsMode = true; });
         PickSystemSourceCommand = ReactiveCommand.CreateFromTask(PickSystemSourceAsync);
         CloseCommand = ReactiveCommand.CreateFromTask(async () => { await CloseWindow.Handle(null); });
         GoLive = ReactiveCommand.CreateFromTask(ConfirmAsync,
             this.WatchProperties(nameof(SelectedWindow), nameof(SelectedMonitor), nameof(IsMonitorsMode),
-                    nameof(SystemInput), nameof(IsPicking), nameof(SelectedCamera))
-                .Select(vm => !vm.IsPicking && (IsCameraMode ? vm.SelectedCamera != null : UsesSystemPicker
+                    nameof(SystemInput), nameof(IsPicking), nameof(SelectedCamera), nameof(CodecBlockText))
+                .Select(vm => !vm.IsPicking && vm.CodecBlockText == null && (IsCameraMode ? vm.SelectedCamera != null : UsesSystemPicker
                     ? vm.SystemInput != null
                     : (vm.IsMonitorsMode ? vm.SelectedMonitor : vm.SelectedWindow) != null)));
+    }
+
+    private VideoSettings VideoSettingsHere => IsCameraMode ? VideoSettings.Current.ForCamera() : VideoSettings.Current;
+
+    private string? BlockTextOf(VideoCodec codec) => _mediaCapabilities == null
+        ? null
+        : MediaBlockMessages.Get(_mediaCapabilities.GetSendBlock(codec, VideoSettingsHere), codec);
+
+    private VideoCodecOptionVM CreateCodecOption(VideoCodec codec) => new(codec, PickCodec) { BlockText = BlockTextOf(codec) };
+
+    private void PickCodec(VideoCodecOptionVM option)
+    {
+        _isCodecPicked = true;
+        SelectedCodec = option;
+    }
+
+    /// <summary>
+    /// Marks the codec recommended for the resolution and the rate, and tells what is known of each. Selects it only
+    /// until the user picks one.
+    /// </summary>
+    private void UpdateAdvice()
+    {
+        // Called while the options are still being made
+        if (Resolutions == null || Framerates == null || SelectedCodec == null)
+            return;
+
+        var settings = Settings;
+        var height = EncoderRun.HeightOf(settings);
+        var advice = IsCameraMode
+            ? CodecAdvice.ForCamera(_codecCandidates, _sessionCodec)
+            : CodecAdvice.ForScreen(_codecCandidates, height, settings.Framerate, _encoderRuns);
+
+        foreach (var option in Codecs)
+        {
+            var encoder = _codecCandidates.FirstOrDefault(candidate => candidate.Codec == option.Codec)?.Encoder;
+
+            option.IsRecommended = option.Codec == advice;
+            option.Details = option.BlockText ?? (encoder == null ? null : CodecAdviceMessages.Describe(encoder,
+                IsCameraMode ? null : EncoderRun.Find(_encoderRuns, encoder, height, settings.Framerate)));
+        }
+
+        if (!_isCodecPicked && Codecs.FirstOrDefault(option => option.IsRecommended) is { } recommended)
+            SelectedCodec = recommended;
+    }
+
+    /// <summary>What depends on the codec: whether it can be sent, who can play it, and its encoder.</summary>
+    private void UpdateCodec()
+    {
+        var settings = VideoSettingsHere;
+        var bitrateOverride = _mediaCapabilities?.GetScreenShareBitrateOverride(Codec, settings);
+
+        IsBitrateOverridden = bitrateOverride != null;
+        EncoderBitrateWarning = bitrateOverride == null ? null : Strings.Format("source.bitrate.encoderOverride.message",
+            ("encoder", bitrateOverride.Factory));
+        CodecBlockText = BlockTextOf(Codec);
+        AudienceNote = MediaBlockMessages.CannotDecode(_countCannotDecode?.Invoke(Codec) ?? 0, Codec);
+
+        // Turned off on purpose, the acceleration is no news; nor is a camera, small enough for the processor
+        IsEncodedInSoftware = !IsCameraMode && CodecBlockText == null && HardwareAcceleration.IsEnabled &&
+                              _mediaCapabilities?.HasHardwareEncoder(Codec) == false;
+        this.RaisePropertyChanged(nameof(IsRestartingShare));
+        UpdateBitrate();
     }
 
     /// <param name="group">The options made here, of which one is selected at a time.</param>
@@ -389,6 +576,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         this.RaisePropertyChanged(nameof(SelectedResolution));
         this.RaisePropertyChanged(nameof(SelectedFramerate));
         UpdateBitrate();
+        UpdateAdvice();
     }
 
     /// <returns>Null when what the user typed is not a bitrate that can be set.</returns>
@@ -398,8 +586,11 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             ? bitrate
             : null;
 
+    // By the codec it goes out in, also where the server leaves no choice of it
+    private int RecommendedBitrateKbps => (Settings with { Codec = Codec }).RecommendedBitrateKbps;
+
     /// <summary>
-    /// Updates the automatic bitrate label for the current quality settings.
+    /// Updates the automatic bitrate label for the current quality settings and codec.
     /// </summary>
     private void UpdateBitrate()
     {
@@ -407,7 +598,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         if (Resolutions == null || Framerates == null)
             return;
 
-        AutoBitrateLabel = Strings.Format("source.bitrate.auto", ("bitrate", (object?)Settings.RecommendedBitrateKbps));
+        AutoBitrateLabel = Strings.Format("source.bitrate.auto", ("bitrate", (object?)RecommendedBitrateKbps));
     }
 
     public void LoadSources()

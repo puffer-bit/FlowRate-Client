@@ -15,10 +15,27 @@ public sealed record VideoSettings
         Camera = null,
         IsZeroCopyEnabled = IsZeroCopyEnabled,
         IsTimedPresentationEnabled = IsTimedPresentationEnabled,
-        PresentationBufferFrames = PresentationBufferFrames
+        PresentationBufferMs = PresentationBufferMs
     };
 
-    public static IReadOnlyList<int> PresentationBufferChoices { get; } = [1, 2, 3, 4];
+    /// <summary>
+    /// The value of an encoder or decoder preference that turns the codec off: a stream of it is neither
+    /// started nor watched, nothing falls back to another element.
+    /// </summary>
+    public const string Off = "off";
+
+    public bool IsEncoderOff(VideoCodec codec) => GetEncoder(codec) == Off;
+
+    public bool IsDecoderOff(VideoCodec codec) => GetDecoder(codec) == Off;
+
+    /// <summary>
+    /// H.264 is sent in High where the encoder and the server can; off, always Constrained Baseline.
+    /// Off by default: VideoToolbox stalls on High for up to a second at a time (KNOWN-ISSUES 4е).
+    /// </summary>
+    public bool IsH264HighEncodingEnabled { get; init; }
+
+    /// <summary>H.264 High streams are watched where the decoder can; off, they are not watched.</summary>
+    public bool IsH264HighDecodingEnabled { get; init; } = true;
 
     /// <summary>
     /// Decoding on the GPU when the system has a decoder for it. Off, the software decoder is used
@@ -84,17 +101,25 @@ public sealed record VideoSettings
     /// </summary>
     public bool IsTimedPresentationEnabled { get; init; } = true;
 
-    /// <summary>How many frames wait to be shown, which evens out the network at the cost of delay.</summary>
-    public int PresentationBufferFrames { get; init; } = 2;
+    /// <summary>
+    /// How late a frame may be and still be shown in time, in ms, which evens out the network at the cost
+    /// of delay; <see cref="FrameBuffer.Automatic"/> grows with the lateness of the frames.
+    /// </summary>
+    public int PresentationBufferMs { get; init; } = FrameBuffer.Automatic;
+
+    /// <summary>
+    /// How long frames ready for the encoder may wait while it is busy, in ms, before the oldest is dropped.
+    /// An encoder that keeps up leaves nothing waiting, so it adds no delay. Taken when a stream starts.
+    /// </summary>
+    public int EncoderBufferMs { get; init; } = FrameBuffer.Automatic;
 
     /// <summary>
     /// The same settings with every value that cannot be chosen replaced by its default.
     /// </summary>
     public VideoSettings Normalize() => this with
     {
-        PresentationBufferFrames = PresentationBufferChoices.Contains(PresentationBufferFrames)
-            ? PresentationBufferFrames
-            : new VideoSettings().PresentationBufferFrames,
+        PresentationBufferMs = FrameBuffer.Normalize(PresentationBufferMs),
+        EncoderBufferMs = FrameBuffer.Normalize(EncoderBufferMs),
         Decoder = string.IsNullOrWhiteSpace(Decoder) ? null : Decoder,
         Av1Decoder = string.IsNullOrWhiteSpace(Av1Decoder) ? null : Av1Decoder,
         Encoder = string.IsNullOrWhiteSpace(Encoder) ? null : Encoder,

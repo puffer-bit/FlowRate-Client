@@ -11,6 +11,21 @@ namespace Client.Database.Sqlite.Tests;
 public class SettingsRepositoriesTests
 {
     [Fact]
+    public async Task TheLastEncoderRunOfASizeAndRateIsKept()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var repository = new EncoderRunsRepository(database.Database);
+        Assert.Empty(await repository.GetAsync());
+
+        await repository.SaveAsync(new EncoderRun("vaav1enc", 1440, 120, 0.25));
+        await repository.SaveAsync(new EncoderRun("vaav1enc", 1440, 60, 0));
+        await repository.SaveAsync(new EncoderRun("vaav1enc", 1440, 120, 0.05));
+
+        Assert.Equal([new("vaav1enc", 1440, 60, 0), new("vaav1enc", 1440, 120, 0.05)],
+            (await repository.GetAsync()).OrderBy(run => run.Framerate));
+    }
+
+    [Fact]
     public async Task ChatAudioVolumePersistsWithoutOverwritingOtherAudioSettings()
     {
         await using var database = await TestDatabase.CreateMigratedAsync();
@@ -270,7 +285,8 @@ public class SettingsRepositoriesTests
         await using var database = await TestDatabase.CreateMigratedAsync();
         var preferences = new CameraPreferencesRepository(database.Database);
         Assert.False((await preferences.GetAsync()).LastWasCamera);
-        var choice = new CameraPreferences { DeviceId = "usb-camera", LastWasCamera = true, MaxHeight = 480, Framerate = 60 };
+        var choice = new CameraPreferences { DeviceId = "usb-camera", LastWasCamera = true, MaxHeight = 480, Framerate = 60,
+            Codec = VideoCodec.AV1, IsRtxEnabled = false };
         await preferences.SaveAsync(choice);
         Assert.Equal(choice, await new CameraPreferencesRepository(database.Database).GetAsync());
         var repository = new VideoSettingsRepository(database.Database);
@@ -307,6 +323,24 @@ public class SettingsRepositoriesTests
     }
 
     [Fact]
+    public async Task MediaTransferSettingsRoundTrip()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var repository = new MediaTransferSettingsRepository(database.Database);
+        Assert.Equal(new MediaTransferSettings(), await repository.GetAsync());
+
+        var changed = new MediaTransferSettings
+        {
+            IsVideoNackEnabled = false, IsAudioNackEnabled = true, VideoBufferMs = 300, VoiceBufferMs = 60,
+            KeyFrameRequestDelayMs = 250, IsFecEnabled = false, IsVoiceDtxEnabled = false
+        };
+        await repository.SaveAsync(new MediaTransferSettings());
+        await repository.SaveAsync(changed);
+
+        Assert.Equal(changed, await repository.GetAsync());
+    }
+
+    [Fact]
     public async Task VideoSettingsRoundTrip()
     {
         await using var database = await TestDatabase.CreateMigratedAsync();
@@ -326,17 +360,19 @@ public class SettingsRepositoriesTests
             Vp8Decoder = "vp8dec", Vp9Decoder = "vp9dec",
             IsZeroCopyEnabled = false,
             IsTimedPresentationEnabled = false,
-            PresentationBufferFrames = 4
+            PresentationBufferMs = 66,
+            EncoderBufferMs = 100
         };
         await repository.SaveAsync(changed);
 
         Assert.Equal(changed, await repository.GetAsync());
 
         // A buffer that cannot be chosen any more reads as the default one
-        await repository.SaveAsync(changed with { PresentationBufferFrames = 9, Decoder = " ", Av1Encoder = " ", Av1Decoder = " " });
+        await repository.SaveAsync(changed with { PresentationBufferMs = 9, EncoderBufferMs = 9, Decoder = " ", Av1Encoder = " ", Av1Decoder = " " });
         var normalized = await repository.GetAsync();
 
-        Assert.Equal(new VideoSettings().PresentationBufferFrames, normalized.PresentationBufferFrames);
+        Assert.Equal(new VideoSettings().PresentationBufferMs, normalized.PresentationBufferMs);
+        Assert.Equal(new VideoSettings().EncoderBufferMs, normalized.EncoderBufferMs);
         Assert.Null(normalized.Decoder);
         Assert.Null(normalized.Av1Encoder);
         Assert.Null(normalized.Av1Decoder);
@@ -547,6 +583,7 @@ public class SettingsRepositoriesTests
         Assert.Equal(UpdateChannel.Release, settings.UpdateChannel);
         Assert.Equal(BehaviorSettings.DefaultQuickReaction, settings.QuickReaction);
         Assert.True(settings.KeepScreenOnWhileWatching);
+        Assert.True(settings.KeepScreenOnWhileSharing);
         Assert.True(settings.IsAutoIdleEnabled);
         Assert.Equal(BehaviorSettings.DefaultIdleAfterMinutes, settings.IdleAfterMinutes);
         Assert.Equal(BehaviorSettings.DefaultSleepAfterMinutes, settings.SleepAfterMinutes);
@@ -574,6 +611,7 @@ public class SettingsRepositoriesTests
             UpdateChannel = UpdateChannel.Dev,
             QuickReaction = "🔥",
             KeepScreenOnWhileWatching = false,
+            KeepScreenOnWhileSharing = false,
             IsAutoIdleEnabled = false,
             IdleAfterMinutes = 30,
             SleepAfterMinutes = 0,
@@ -594,6 +632,7 @@ public class SettingsRepositoriesTests
         Assert.Equal(UpdateChannel.Dev, settings.UpdateChannel);
         Assert.Equal("🔥", settings.QuickReaction);
         Assert.False(settings.KeepScreenOnWhileWatching);
+        Assert.False(settings.KeepScreenOnWhileSharing);
         Assert.False(settings.IsAutoIdleEnabled);
         Assert.Equal(30, settings.IdleAfterMinutes);
         Assert.Equal(0, settings.SleepAfterMinutes);

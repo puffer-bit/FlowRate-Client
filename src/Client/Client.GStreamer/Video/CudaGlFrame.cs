@@ -17,18 +17,10 @@ internal sealed class CudaGlFrame : GlCopyVideoFrame
 {
     private const string CudaLibrary = "libcuda.so.1";
 
-    // GST_MAP_FLAG_LAST << 1: the data of the map is the device pointer
-    private const int MapCuda = (1 << 16) << 1;
-    private const int MapRead = 1;
-
-    // GstMapInfo: memory, flags with padding, then the data pointer
-    private const int MapInfoSize = 128;
-    private const int MapInfoDataOffset = 16;
-
-    // GstCudaMemory: the GstMemory (112 bytes), the context, then the GstVideoInfo whose offsets and
-    // strides start 72 and 104 bytes in
-    private const int CudaMemoryContextOffset = 112;
-    private const int CudaMemoryInfoOffset = 120;
+    // GstCudaMemory: the GstMemory, the context, then the GstVideoInfo whose offsets and strides start
+    // 72 and 104 bytes in
+    private const int CudaMemoryContextOffset = GstVideoNative.MemorySize;
+    private const int CudaMemoryInfoOffset = CudaMemoryContextOffset + 8;
     private const int VideoInfoOffsetsOffset = 72;
     private const int VideoInfoStridesOffset = 104;
 
@@ -45,21 +37,16 @@ internal sealed class CudaGlFrame : GlCopyVideoFrame
         TextureDeleting += Unregister;
     }
 
-    private IntPtr _sample;
-    private readonly IntPtr _memory;
-    private readonly IntPtr _mapInfo;
+    private readonly GstSampleHold _hold;
     private readonly IntPtr _cudaContext;
     private readonly IntPtr _device;
     private readonly (long Offset, int Stride)[] _planes;
 
-    private CudaGlFrame(IntPtr sample, IntPtr memory, IntPtr mapInfo, IntPtr cudaContext,
-        (long, int)[] planes, VideoCapsInfo caps) : base(caps.Width, caps.Height)
+    private CudaGlFrame(GstSampleHold hold, IntPtr cudaContext, (long, int)[] planes, VideoCapsInfo caps) : base(caps.Width, caps.Height)
     {
-        _sample = sample;
-        _memory = memory;
-        _mapInfo = mapInfo;
+        _hold = hold;
         _cudaContext = cudaContext;
-        _device = Marshal.ReadIntPtr(mapInfo, MapInfoDataOffset);
+        _device = hold.Data;
         _planes = planes;
     }
 
@@ -69,7 +56,7 @@ internal sealed class CudaGlFrame : GlCopyVideoFrame
         if (GstVideoNative.GetMemoryCount(buffer) != 1)
             return null;
 
-        var memory = gst_buffer_peek_memory(buffer, 0);
+        var memory = GstVideoNative.gst_buffer_peek_memory(buffer, 0);
 
         if (memory == IntPtr.Zero || gst_is_cuda_memory(memory) == 0)
             return null;
@@ -87,16 +74,11 @@ internal sealed class CudaGlFrame : GlCopyVideoFrame
         // The decoder may still be writing on its stream
         gst_cuda_memory_sync(memory);
 
-        var mapInfo = Marshal.AllocHGlobal(MapInfoSize);
-
-        if (gst_memory_map(memory, mapInfo, MapRead | MapCuda) == 0)
-        {
-            Marshal.FreeHGlobal(mapInfo);
+        // Mapped for CUDA, the data is the device pointer
+        if (GstSampleHold.MapMemory(sample, memory, GstVideoNative.MapRead | GstVideoNative.MapGpu) is not { } hold)
             return null;
-        }
 
-        // The memory belongs to the buffer of the sample, which the frame holds
-        return new CudaGlFrame(GstVideoNative.Ref(sample.Handle), memory, mapInfo, context, planes, caps)
+        return new CudaGlFrame(hold, context, planes, caps)
         {
             Matrix = caps.Matrix,
             IsFullRange = caps.IsFullRange
@@ -202,17 +184,7 @@ internal sealed class CudaGlFrame : GlCopyVideoFrame
         }
     }
 
-    protected override void Release()
-    {
-        var sample = Interlocked.Exchange(ref _sample, IntPtr.Zero);
-
-        if (sample == IntPtr.Zero)
-            return;
-
-        gst_memory_unmap(_memory, _mapInfo);
-        Marshal.FreeHGlobal(_mapInfo);
-        GstVideoNative.Unref(sample);
-    }
+    protected override void Release() => _hold.Dispose();
 
     [StructLayout(LayoutKind.Sequential)]
     private struct CudaMemcpy2D
@@ -234,15 +206,6 @@ internal sealed class CudaGlFrame : GlCopyVideoFrame
         public nuint WidthInBytes;
         public nuint Height;
     }
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern IntPtr gst_buffer_peek_memory(IntPtr buffer, uint index);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern int gst_memory_map(IntPtr memory, IntPtr info, int flags);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern void gst_memory_unmap(IntPtr memory, IntPtr info);
 
     [DllImport(NativeLibraries.GstCuda)]
     private static extern int gst_is_cuda_memory(IntPtr memory);

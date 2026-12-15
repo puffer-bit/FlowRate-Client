@@ -609,7 +609,10 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
         try
         {
-            var (result, parameters) = await _coordinator.JoinHybridSession(Model.Id, _session.ClientEpoch)
+            // Off the caller's thread: a platform lists its decoders slowly the first time
+            var decodedCodecs = await Task.Run(() => _session.DecodedCodecs, cancellationToken).ConfigureAwait(false);
+            var (result, parameters) = await _coordinator.JoinHybridSession(Model.Id, _session.ClientEpoch,
+                    _session.IsCameraOnDemand, decodedCodecs, _session.ReceiveSettings)
                 .WaitAsync(cancellationToken).ConfigureAwait(false);
 
             // Left before the server answered: only the join itself is undone
@@ -659,7 +662,13 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
                 // The screens shown before we came are known from the peers only
                 if (peer.IsScreenShareActive && peer.UserId != _selfId)
+                {
                     _sharingUsers.Add(peer.UserId);
+                    _session.SetVideoStream(peer.UserId, MediaSourceType.Screen, peer.ScreenShareStream);
+                }
+
+                if (peer.IsCameraActive && peer.UserId != _selfId)
+                    _session.SetVideoStream(peer.UserId, MediaSourceType.Camera, peer.CameraStream);
 
                 if (peer.UserId == _selfId)
                     ownState = peer.State;
@@ -824,6 +833,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
         var isMediaChanged = model.Media != Model.Media;
         Model = model;
+        _session.SetModel(model);
         _canSpeak = CanSpeakIn(model);
 
         // The server puts the media settings into a track only when it starts, so ours start again
@@ -885,6 +895,11 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         if (error.Kind == HybridSessionErrorKind.CameraCaptureFailed)
             lock (_lock)
                 _camera = null;
+
+        // Nor is a screen: its window is closed, or the encoder would fail again
+        if (error.Kind == HybridSessionErrorKind.ScreenCaptureFailed)
+            lock (_lock)
+                _screen = null;
 
         Raise(() => ErrorOccurred?.Invoke(error.Details is { } details ? $"{error.Kind}: {details}" : error.Kind.ToString()),
             nameof(ErrorOccurred));
@@ -1029,6 +1044,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             await ApplyScreenAsync().ConfigureAwait(false);
             await ApplyCameraAsync().ConfigureAwait(false);
             await ApplyMediaSubscriptionAsync().ConfigureAwait(false);
+            _session.WatchCameras();
             await ApplyWatchesAsync().ConfigureAwait(false);
 
             if (IsReady)

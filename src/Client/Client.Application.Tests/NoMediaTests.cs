@@ -54,7 +54,8 @@ public class NoMediaTests : IDisposable
         Assert.False(video.IsMediaEnabled);
         foreach (var selection in video.Encoders.Concat(video.Decoders))
         {
-            Assert.Single(selection.Choices);
+            // Off and the automatic choice, no element
+            Assert.Equal(2, selection.Choices.Count);
             Assert.False(selection.CanConfigure);
             Assert.Null(video.CreateCodecSettings(selection));
         }

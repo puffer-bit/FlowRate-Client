@@ -23,6 +23,7 @@ public sealed partial class GstBusWatcher : IDisposable
     private readonly Action<Message> _handler;
     private readonly ILogger _logger;
     private readonly Thread _thread;
+    private volatile bool _isStopped;
     private volatile bool _isDisposed;
 
     /// <param name="types">Messages of other types are taken off the bus and dropped.</param>
@@ -45,7 +46,7 @@ public sealed partial class GstBusWatcher : IDisposable
 
     private void Run()
     {
-        while (!_isDisposed)
+        while (!_isStopped)
         {
             var message = _bus.TimedPopFiltered(PollTimeout, _types);
 
@@ -73,6 +74,25 @@ public sealed partial class GstBusWatcher : IDisposable
     }
 
     /// <summary>
+    /// Ends the watching of a pipeline that did not start, and hands over the errors and warnings the
+    /// thread had no time to take: stopping the pipeline clears its bus, and the reason is lost with it.
+    /// Called before the pipeline is stopped, and not from the handler.
+    /// </summary>
+    /// <param name="onFailure">Runs on the calling thread, in place of the handler.</param>
+    public void Drain(Action<GstFailure> onFailure)
+    {
+        if (_isDisposed)
+            return;
+
+        _isStopped = true;
+        _thread.Join();
+
+        while (_bus.PopFiltered(GstFailure.Types) is { } message)
+            using (message)
+                onFailure(GstFailure.From(message));
+    }
+
+    /// <summary>
     /// Stops the thread and waits for it, unless called from the handler itself.
     /// </summary>
     public void Dispose()
@@ -81,6 +101,7 @@ public sealed partial class GstBusWatcher : IDisposable
             return;
 
         _isDisposed = true;
+        _isStopped = true;
 
         if (Thread.CurrentThread == _thread)
             return;

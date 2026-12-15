@@ -106,7 +106,7 @@ internal sealed class PipeWireFeed : IDisposable
             if (!captureOnly)
             {
                 var sink = capture.GetByName("preview") ?? throw new InvalidOperationException("Missing preview sink.");
-                _pump = new VideoFramePump(sink, dmaBufCapture ? VideoOutputKind.DmaBuf : VideoOutputKind.Memory, "pipewire_preview", frame =>
+                _pump = new VideoFramePump(sink, dmaBufCapture ? VideoSurfaceKinds.DmaBuf : VideoSurfaceKinds.None, "pipewire_preview", frame =>
                 {
                     if (dmaBufCapture && !VideoSurfaceSupport.Supports(VideoSurfaceKinds.DmaBuf))
                         throw new InvalidOperationException(VideoSurfaceSupport.FailureReason ?? "OpenGL DMA-BUF import failed.");
@@ -141,16 +141,16 @@ internal sealed class PipeWireFeed : IDisposable
                     delivered = 0;
                     presented = 0;
                     clock.Restart();
-                }, onError, kind => onError(new InvalidOperationException($"Cannot deliver {kind} PipeWire frames.")));
+                }, onError, (kind, _) => onError(new InvalidOperationException($"Cannot deliver {kind} PipeWire frames.")));
             }
-            _bus = new GstBusWatcher(_pipeline.GetBus(), MessageType.Error | MessageType.Warning,
+            _bus = new GstBusWatcher(_pipeline.GetBus(), GstFailure.Types,
                 message =>
                 {
-                    var (error, debug) = message.Type == MessageType.Error ? message.ParseError() : message.ParseWarning();
-                    if (message.Type == MessageType.Error)
-                        onError(new InvalidOperationException($"{error.Message}: {debug}"));
+                    var failure = GstFailure.From(message);
+                    if (failure.IsError)
+                        onError(new InvalidOperationException(failure.ToString()));
                     else
-                        logger.LogWarning("{Message}: {Debug}", error.Message, debug);
+                        logger.LogWarning("PipeWire preview: {Failure}", failure);
                 }, "pipewire_preview", logger);
             if (_pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
                 throw new InvalidOperationException("PipeWire pipeline failed to start.");

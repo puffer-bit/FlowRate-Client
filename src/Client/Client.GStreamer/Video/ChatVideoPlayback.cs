@@ -1,3 +1,4 @@
+using Client.GStreamer.Interop;
 using Gst;
 
 using Client.Application.Chat;
@@ -55,20 +56,21 @@ public sealed class ChatVideoPlayback : IDisposable
         double startAt, bool play)
     {
         _streaming = streaming;
-        DeliversYuv = VideoSurfaceSupport.Supports(VideoSurfaceKinds.YuvMemory);
+        var kind = VideoOutputSelector.MemoryKind;
+        DeliversYuv = kind == VideoSurfaceKinds.YuvMemory;
         _pipeline = (Pipeline)Global.ParseLaunch("playbin");
+        CodecParameters.ApplyRequiredInside(_pipeline);
         // Decoders output NV12 or I420 anyway, so videoconvert passes them through and only converts
         // other formats (10-bit, 4:4:4). qos lets a decoder that falls behind skip late frames.
-        var caps = DeliversYuv ? "video/x-raw,format=(string){NV12,I420}" : VideoFramePump.FrameCaps;
         using var output = Global.ParseBinFromDescription(
-            $"videoconvert n-threads=0 ! {caps} ! " +
+            $"videoconvert n-threads=0 ! {VideoOutputSelector.MemoryCaps(kind)} ! " +
             "appsink name=frames max-buffers=1 drop=true enable-last-sample=false wait-on-eos=false sync=true qos=true",
             true);
         _pipeline.SetProperty("video-sink", output);
         // The pump owns the sink wrapper until it stops.
         var sink = output.GetByName("frames")!;
         _pendingSeek = startAt;
-        _pump = new VideoFramePump(sink, DeliversYuv ? VideoOutputKind.MemoryYuv : VideoOutputKind.Memory, "chat_video",
+        _pump = new VideoFramePump(sink, kind, "chat_video",
             frame =>
             {
                 if (Volatile.Read(ref _pendingSeek) <= 0)
@@ -116,7 +118,7 @@ public sealed class ChatVideoPlayback : IDisposable
             HasEnded = false;
         }
         if (_pipeline.SetState(playing && _pendingSeek <= 0 ? State.Playing : State.Paused) == StateChangeReturn.Failure)
-            throw new InvalidOperationException("Video pipeline could not change state.");
+            throw new GstPipelineException("Video pipeline could not change state", _bus.TakeError());
         IsPlaying = playing;
     }
 
@@ -149,10 +151,7 @@ public sealed class ChatVideoPlayback : IDisposable
             throw new IOException("The video stopped downloading.", failure);
         using var message = _bus.PopFiltered(MessageType.Error | MessageType.Eos);
         if (message?.Type == MessageType.Error)
-        {
-            var (gstError, debug) = message.ParseError();
-            throw new InvalidOperationException($"Video playback failed: {gstError.Message} ({debug})");
-        }
+            throw new GstPipelineException("Video playback failed", GstFailure.From(message));
         if (_pipeline.QueryDuration(Format.Time, out var duration) && duration > 0)
             Duration = duration / 1_000_000_000d;
         if (_pendingSeek > 0 && Duration > 0 &&

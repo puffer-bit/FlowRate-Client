@@ -21,8 +21,6 @@ public sealed record VideoTranscodeResult(string? VideoEncoder, string? AudioEnc
 /// </summary>
 public static class VideoTranscoder
 {
-    private static readonly ClockTime PollTimeout = ClockTime.FromNanoseconds(100_000_000);
-
     // The one tag that is kept: without it a video shot upright plays lying on its side
     private const string OrientationTag = "image-orientation";
 
@@ -164,6 +162,7 @@ public static class VideoTranscoder
             _mux.SetProperty("faststart-file", moovFile);
             using (var sink = _pipeline.GetByName("output")!)
                 sink.SetProperty("location", output);
+            CodecParameters.ApplyRequiredInside(_demux);
             _demux.PadAdded += OnPadAdded;
         }
 
@@ -171,35 +170,18 @@ public static class VideoTranscoder
         {
             using var bus = _pipeline.GetBus();
             if (_pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
-                throw Failure(bus, "The pipeline could not start.");
+                throw new VideoTranscodeException(bus.TakeError()?.ToString() ?? "The pipeline could not start.");
 
-            while (true)
+            var result = bus.WaitFor(MessageType.Eos, cancellationToken, () =>
             {
-                cancellationToken.ThrowIfCancellationRequested();
                 if (Volatile.Read(ref _linkError) is { } linkError)
                     throw new VideoTranscodeException(linkError.Message, linkError);
-                using var message = bus.TimedPopFiltered(PollTimeout, MessageType.Eos | MessageType.Error);
-                if (message == null)
-                    continue;
-                if (message.Type == MessageType.Error)
-                    throw Describe(message);
-                if (!_hasVideo)
-                    throw new VideoTranscodeException("The file has no video stream that could be read.");
-                _progress?.Report(1);
-                return;
-            }
-        }
-
-        private static VideoTranscodeException Failure(Bus bus, string fallback)
-        {
-            using var message = bus.TimedPopFiltered(ClockTime.FromNanoseconds(0), MessageType.Error);
-            return message != null ? Describe(message) : new VideoTranscodeException(fallback);
-        }
-
-        private static VideoTranscodeException Describe(Message message)
-        {
-            var (error, debug) = message.ParseError();
-            return new VideoTranscodeException($"{error.Message} ({debug})");
+            });
+            if (!result.IsReached)
+                throw new VideoTranscodeException($"{result.Failure}");
+            if (!_hasVideo)
+                throw new VideoTranscodeException("The file has no video stream that could be read.");
+            _progress?.Report(1);
         }
 
         private void OnPadAdded(object? sender, Element.PadAddedSignalArgs args)

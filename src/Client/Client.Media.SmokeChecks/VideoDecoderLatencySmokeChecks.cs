@@ -129,7 +129,8 @@ internal static class VideoDecoderLatencySmokeChecks
             var perf = decoder.TakePerf();
 
             Console.WriteLine($"PASS {name}: no frame held; 1080p/{Fps}: {count / seconds:F1} decoded fps, " +
-                $"decode p95 {perf?.DecodeMs.P95Ms:F1} ms, max {perf?.DecodeMs.MaxMs:F1} ms, dropped {perf?.Dropped}");
+                $"decode p95 {perf?.DecodeMs.P95Ms:F1} ms, max {perf?.DecodeMs.MaxMs:F1} ms, dropped {perf?.Dropped}, " +
+                $"waited {perf?.QueueMs.P50Ms:F2} ms ({perf?.QueueMs.Count}), in/out {perf?.InputPerSecond:F0}/{perf?.OutputPerSecond:F0}, behind {perf?.IsBehind}");
 
             if (count < Fps * 2 * 9 / 10)
                 throw new InvalidOperationException($"{name}: only {count} of {Fps * 2} frames decoded in time");

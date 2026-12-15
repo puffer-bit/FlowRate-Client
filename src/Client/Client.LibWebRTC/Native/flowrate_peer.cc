@@ -282,6 +282,18 @@ void Peer::OnTrack(libwebrtc::scoped_refptr<libwebrtc::RTCRtpTransceiver> transc
   gate_->Run([&] { voices_.Attach(mid, voice); });
 }
 
+void Peer::SetJitterBuffer(const std::string& mid, int min_delay_ms) {
+  for (auto& transceiver : connection_->transceivers().std_vector()) {
+    if (transceiver->mid().std_string() != mid)
+      continue;
+
+    if (auto receiver = transceiver->receiver(); receiver != nullptr)
+      receiver->SetJitterBufferMinimumDelay(min_delay_ms / 1000.0);
+
+    return;
+  }
+}
+
 void Peer::RequestStats() {
   auto gate = gate_;
 

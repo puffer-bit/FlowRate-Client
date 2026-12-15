@@ -83,7 +83,8 @@ public static class DependencyInjection
             provider.GetRequiredService<ICameraPreferencesRepository>(),
             provider.GetService<IScreenAwakeService>(),
             provider.GetService<IProcessActivityService>(),
-            provider.GetService<Microsoft.Extensions.Logging.ILogger<Client.Application.Sessions.Hybrid.HybridSessionConnection>>()));
+            provider.GetService<Microsoft.Extensions.Logging.ILogger<Client.Application.Sessions.Hybrid.HybridSessionConnection>>(),
+            provider.GetRequiredService<IEncoderRunsRepository>()));
         // Resolved when a hybrid session is entered, see HybridSessionServices
         services.AddSingleton<Func<HybridSessionServices>>(provider => provider.GetRequiredService<HybridSessionServices>);
         services.AddSingleton<LastSessionKeeper>();
@@ -104,6 +105,7 @@ public static class DependencyInjection
             provider.GetRequiredService<IBehaviorService>(),
             provider.GetRequiredService<IStorageService>(),
             provider.GetRequiredService<IVideoService>(),
+            provider.GetRequiredService<IMediaTransferService>(),
             provider.GetRequiredService<IMediaCapabilities>(),
             provider.GetRequiredService<IAudioService>(),
             provider.GetRequiredService<IMicrophoneTester>(),

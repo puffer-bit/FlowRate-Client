@@ -21,31 +21,15 @@ namespace Client.GStreamer.Interop;
 /// </para>
 /// <para>
 /// The probes run for every picture on the streaming threads of the element, so they make no wrapper
-/// and take a lock for only a few reads and writes. They live as long as the pads and hold the timer
-/// weakly; a disposed or collected timer leaves them doing nothing.
+/// and take a lock for only a few reads and writes. They live as long as the pads; a disposed
+/// timer leaves them doing nothing.
 /// </para>
 /// </remarks>
 public sealed unsafe class GstCodecTimer : IDisposable
 {
     [DllImport(NativeLibraries.GStreamer)]
-    private static extern IntPtr gst_element_get_static_pad(IntPtr element, [MarshalAs(UnmanagedType.LPUTF8Str)] string name);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern ulong gst_pad_add_probe(IntPtr pad, int mask,
-        delegate* unmanaged<IntPtr, IntPtr, IntPtr, int> callback, IntPtr data,
-        delegate* unmanaged<IntPtr, void> destroy);
-
-    [DllImport(NativeLibraries.GStreamer)]
     private static extern IntPtr gst_pad_probe_info_get_buffer(IntPtr info);
 
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern void gst_object_unref(IntPtr instance);
-
-    private const int ProbeBuffer = 1 << 4;
-    private const int ProbeOk = 1;
-
-    // See GstEncodedNative
-    private const int BufferPtsOffset = 72;
     private const long ClockTimeNone = -1;
 
     // Pictures in flight inside the element: an encoder holds one or two, a decoder a few more
@@ -55,6 +39,12 @@ public sealed unsafe class GstCodecTimer : IDisposable
     private readonly long[] _timestamps = new long[Slots];
     private readonly long[] _entered = new long[Slots];
     private readonly LatencyWindow _durations = new();
+
+    // The pictures pushed towards the element, the newest over the oldest
+    private readonly long[] _pushedTimestamps = new long[Slots];
+    private readonly long[] _pushedAt = new long[Slots];
+    private readonly LatencyWindow _waits = new();
+    private int _nextPushed;
     private readonly Lock _lock = new();
     private int _oldest;
     private int _waiting;
@@ -65,39 +55,18 @@ public sealed unsafe class GstCodecTimer : IDisposable
     private long _out;
     private volatile bool _isDisposed;
 
-    private GstCodecTimer()
-    {
-    }
+    private GstCodecTimer() => Array.Fill(_pushedTimestamps, ClockTimeNone);
 
     /// <summary>Attaches to the "sink" and "src" pads of the element.</summary>
     /// <returns>Null when the element lacks one of them.</returns>
     public static GstCodecTimer? Attach(Element element)
     {
-        var sink = gst_element_get_static_pad(element.Handle, "sink");
-        var source = gst_element_get_static_pad(element.Handle, "src");
-
-        if (sink == IntPtr.Zero || source == IntPtr.Zero)
-        {
-            if (sink != IntPtr.Zero)
-                gst_object_unref(sink);
-
-            if (source != IntPtr.Zero)
-                gst_object_unref(source);
-
-            return null;
-        }
-
         var timer = new GstCodecTimer();
 
-        // Each probe frees its handle when the pad drops it
-        gst_pad_add_probe(sink, ProbeBuffer, &OnEnter, GCHandle.ToIntPtr(GCHandle.Alloc(timer, GCHandleType.Weak)),
-            &FreeHandle);
-        gst_pad_add_probe(source, ProbeBuffer, &OnLeave, GCHandle.ToIntPtr(GCHandle.Alloc(timer, GCHandleType.Weak)),
-            &FreeHandle);
-        gst_object_unref(sink);
-        gst_object_unref(source);
-
-        return timer;
+        return GstPadProbe.Attach(element, "sink", GstPadProbe.Buffer, &OnEnter, timer) &&
+               GstPadProbe.Attach(element, "src", GstPadProbe.Buffer, &OnLeave, timer)
+            ? timer
+            : null;
     }
 
     /// <summary>The pictures that went in and came out since the previous take, and how long they took.</summary>
@@ -117,11 +86,47 @@ public sealed unsafe class GstCodecTimer : IDisposable
         return (entered, left, _durations.Take());
     }
 
+    /// <summary>
+    /// Notes a picture on its way to the element, before it is pushed into the queue in front of it, for
+    /// <see cref="TakeWaits"/>.
+    /// </summary>
+    /// <param name="timestamp">The timestamp of its buffer in nanoseconds, or -1.</param>
+    public void NotePushed(long timestamp)
+    {
+        if (timestamp < 0)
+            return;
+
+        lock (_lock)
+        {
+            _pushedTimestamps[_nextPushed] = timestamp;
+            _pushedAt[_nextPushed] = Stopwatch.GetTimestamp();
+            _nextPushed = (_nextPushed + 1) % Slots;
+        }
+    }
+
+    /// <summary>How long the noted pictures took to reach the element, since the previous take.</summary>
+    public LatencyStats TakeWaits() => _waits.Take();
+
+    // Under the lock
+    private void RememberWait(long timestamp, long now)
+    {
+        var index = timestamp == ClockTimeNone ? -1 : Array.IndexOf(_pushedTimestamps, timestamp);
+
+        if (index < 0)
+            return;
+
+        _pushedTimestamps[index] = ClockTimeNone;
+        _waits.Add(Stopwatch.GetElapsedTime(_pushedAt[index], now).TotalMilliseconds);
+    }
+
     private void Enter(long timestamp)
     {
         lock (_lock)
         {
             _in++;
+
+            var now = Stopwatch.GetTimestamp();
+            RememberWait(timestamp, now);
 
             // An element that keeps more is not one this measures; the oldest go
             if (_waiting == Slots)
@@ -129,7 +134,7 @@ public sealed unsafe class GstCodecTimer : IDisposable
 
             var slot = (_oldest + _waiting) % Slots;
             _timestamps[slot] = timestamp;
-            _entered[slot] = Stopwatch.GetTimestamp();
+            _entered[slot] = now;
             _waiting++;
         }
     }
@@ -188,14 +193,11 @@ public sealed unsafe class GstCodecTimer : IDisposable
     private static long PtsOf(IntPtr info)
     {
         var buffer = gst_pad_probe_info_get_buffer(info);
-        return buffer == IntPtr.Zero ? ClockTimeNone : Marshal.ReadInt64(buffer, BufferPtsOffset);
+        return buffer == IntPtr.Zero ? ClockTimeNone : Marshal.ReadInt64(buffer, GstNative.BufferPtsOffset);
     }
 
     private static GstCodecTimer? TimerOf(IntPtr data) =>
-        GCHandle.FromIntPtr(data).Target is GstCodecTimer { _isDisposed: false } timer ? timer : null;
-
-    [UnmanagedCallersOnly]
-    private static void FreeHandle(IntPtr data) => GCHandle.FromIntPtr(data).Free();
+        GstPadProbe.Target<GstCodecTimer>(data) is { _isDisposed: false } timer ? timer : null;
 
     [UnmanagedCallersOnly]
     private static int OnEnter(IntPtr pad, IntPtr info, IntPtr data)
@@ -209,7 +211,7 @@ public sealed unsafe class GstCodecTimer : IDisposable
             // Nothing may leave a streaming thread
         }
 
-        return ProbeOk;
+        return GstPadProbe.Ok;
     }
 
     [UnmanagedCallersOnly]
@@ -224,7 +226,7 @@ public sealed unsafe class GstCodecTimer : IDisposable
             // Nothing may leave a streaming thread
         }
 
-        return ProbeOk;
+        return GstPadProbe.Ok;
     }
 
     /// <summary>Stops counting; the probes go with the pads.</summary>
@@ -232,23 +234,8 @@ public sealed unsafe class GstCodecTimer : IDisposable
 }
 
 /// <summary>Counts the buffers that pass a pad, for the rate of a capture.</summary>
-/// <remarks>Held weakly by its probe, like <see cref="GstCodecTimer"/>.</remarks>
 public sealed unsafe class GstBufferCounter
 {
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern IntPtr gst_element_get_static_pad(IntPtr element, [MarshalAs(UnmanagedType.LPUTF8Str)] string name);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern ulong gst_pad_add_probe(IntPtr pad, int mask,
-        delegate* unmanaged<IntPtr, IntPtr, IntPtr, int> callback, IntPtr data,
-        delegate* unmanaged<IntPtr, void> destroy);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern void gst_object_unref(IntPtr instance);
-
-    private const int ProbeBuffer = 1 << 4;
-    private const int ProbeOk = 1;
-
     private long _count;
 
     private GstBufferCounter()
@@ -258,17 +245,9 @@ public sealed unsafe class GstBufferCounter
     /// <returns>Null when the element has no such pad.</returns>
     public static GstBufferCounter? Attach(Element element, string padName)
     {
-        var pad = gst_element_get_static_pad(element.Handle, padName);
-
-        if (pad == IntPtr.Zero)
-            return null;
-
         var counter = new GstBufferCounter();
-        gst_pad_add_probe(pad, ProbeBuffer, &OnBuffer, GCHandle.ToIntPtr(GCHandle.Alloc(counter, GCHandleType.Weak)),
-            &FreeHandle);
-        gst_object_unref(pad);
 
-        return counter;
+        return GstPadProbe.Attach(element, padName, GstPadProbe.Buffer, &OnBuffer, counter) ? counter : null;
     }
 
     /// <summary>The buffers since the previous take.</summary>
@@ -277,12 +256,9 @@ public sealed unsafe class GstBufferCounter
     [UnmanagedCallersOnly]
     private static int OnBuffer(IntPtr pad, IntPtr info, IntPtr data)
     {
-        if (GCHandle.FromIntPtr(data).Target is GstBufferCounter counter)
+        if (GstPadProbe.Target<GstBufferCounter>(data) is { } counter)
             Interlocked.Increment(ref counter._count);
 
-        return ProbeOk;
+        return GstPadProbe.Ok;
     }
-
-    [UnmanagedCallersOnly]
-    private static void FreeHandle(IntPtr data) => GCHandle.FromIntPtr(data).Free();
 }

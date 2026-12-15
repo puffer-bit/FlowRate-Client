@@ -2,6 +2,7 @@ using Client.Application.Chat;
 using Client.Application.Ports;
 using Client.Core.Chat;
 using Client.Core.Media;
+using Client.GStreamer.Interop;
 using Client.GStreamer.Loader;
 using Gst;
 using Microsoft.Extensions.Logging;
@@ -45,7 +46,8 @@ public sealed partial class GstVideoPreparer(ILogger<GstVideoPreparer> logger) :
                 await from.CopyToAsync(to, cancellationToken);
             }
 
-            var info = await Task.Run(() => VideoFileProbe.Probe(input, cancellationToken), cancellationToken);
+            var info = await Task.Run(() => VideoFileProbe.Probe(input, cancellationToken,
+                failure => LogNotProbed(logger, failure)), cancellationToken);
             if (info == null)
                 return null;
 
@@ -109,6 +111,9 @@ public sealed partial class GstVideoPreparer(ILogger<GstVideoPreparer> logger) :
         Message = "Video prepared ({Kind}, {Encoder}): {Width}x{Height} at {FrameRate} fps, {Before} -> {After} bytes in {Seconds:F1} s.")]
     private static partial void LogPrepared(ILogger logger, VideoPreparationKind kind, string encoder, int width, int height,
         int frameRate, long before, long after, double seconds);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The file is not read as a video: {Failure}")]
+    private static partial void LogNotProbed(ILogger logger, GstFailure failure);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Video could not be prepared ({Kind}).")]
     private static partial void LogFailed(ILogger logger, Exception exception, VideoPreparationKind kind);

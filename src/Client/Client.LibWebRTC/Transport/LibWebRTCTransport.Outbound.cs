@@ -170,7 +170,10 @@ public sealed partial class LibWebRTCTransport
                 send.Offered = send.Slot != null ? offer.Find(send.Slot.Mid) : null;
         }
 
-        var offers = pending.Select(send => send?.Offered?.ToOutboundOffer()).ToList();
+        // libwebrtc offers every common H.264 profile, so the offer says the one the encoder makes
+        var offers = pending.Select(send => send?.Offered?.ToOutboundOffer() is { } item
+            ? item with { H264Profile = send.Video?.Capture.Profile ?? H264Profile.ConstrainedBaseline }
+            : null).ToList();
         IReadOnlyList<OutboundTrack?>? published = null;
 
         try
@@ -196,8 +199,11 @@ public sealed partial class LibWebRTCTransport
 
                 // A picture is encoded before the SFU answers: one it takes in another codec, as the settings of
                 // the session changed meanwhile, could not be sent
+                // so is one in another H.264 profile than the encoder makes
                 var isCodecChanged = outbound != null && send.Start is VideoOutboundStart video &&
-                                     RtpCodec.VideoCodecOf(outbound.MimeType) != video.Codec;
+                                     (RtpCodec.VideoCodecOf(outbound.MimeType) != video.Codec ||
+                                      (video.Codec == VideoCodec.H264 && send.Video is { } sent &&
+                                       outbound.Profile != sent.Capture.Profile));
 
                 if (send.Slot is not { } slot || send.Offered is not { } offered || outbound == null || isCodecChanged ||
                     _isDisposed || _peer != peer || !_outbounds.TryAdd(outbound.Id, outbound))
@@ -358,8 +364,9 @@ public sealed partial class LibWebRTCTransport
 
         var video = new OutgoingVideo(capture, settings, kbps => LogScreenBitrate(_sessionId, kbps));
 
-        // The size is what libwebrtc takes the stream for: the one of the setting, as wide as a usual screen
-        var height = settings.MaxHeight;
+        // The size is what libwebrtc takes the stream for: the one of the setting, as wide as a usual screen.
+        // It only sizes what libwebrtc expects; the viewer takes the real one from the stream itself
+        var height = settings.ExpectedHeight;
         var width = (height * 16 / 9 + 1) & ~1;
 
         if (((IVideoSendSource?)ownCapture ?? peer.CreateVideoSource(width, height, settings.Framerate, video)) is not { } source)
@@ -392,6 +399,8 @@ public sealed partial class LibWebRTCTransport
 
         if (send.Sound is { } sound)
         {
+            sound.Failed += () => ScreenSoundFailed?.Invoke(outbound.Id);
+
             if (!sound.Start())
                 return false;
 
@@ -417,7 +426,15 @@ public sealed partial class LibWebRTCTransport
 
     private void WireVideo(OutgoingVideo video, OutboundTrack outbound)
     {
-        video.Capture.Failed += _ => VideoCaptureFailed?.Invoke(outbound.Id);
+        video.Capture.Failed += _ =>
+        {
+            // The track outlives a replaced capture, whose failure says nothing of the new one
+            lock (_lock)
+                if (_outgoingVideos.GetValueOrDefault(outbound.Id) != video)
+                    return;
+
+            VideoCaptureFailed?.Invoke(outbound.Id);
+        };
         video.Capture.PreviewFrameReady += frame => VideoFrameReady?.Invoke(outbound.UserId, outbound.SourceType, frame);
     }
 
@@ -465,6 +482,14 @@ public sealed partial class LibWebRTCTransport
         }
 
         var replacement = CreateVideo(peer, outbound.SourceType, codec, input, settings);
+
+        // The producer stays in its H.264 profile: pictures of another one need a new share
+        if (replacement != null && codec == VideoCodec.H264 && replacement.Capture.Profile != outbound.Profile)
+        {
+            replacement.Dispose();
+            return false;
+        }
+
         OutgoingVideo? previous;
 
         lock (_lock)
@@ -478,7 +503,16 @@ public sealed partial class LibWebRTCTransport
             _outgoingVideos.Remove(outbound.Id, out previous);
 
             if (replacement != null)
+            {
                 _outgoingVideos[outbound.Id] = replacement;
+
+                // The bitrates of the section bound the estimate of libwebrtc: they follow the new settings, or it
+                // would stay under the ceiling of the first start
+                if (_slots.FirstOrDefault(item => item.IsSend && item.OutboundId == outbound.Id) is { LastCodec: { } last } slot)
+                    slot.LastCodec = SendSections.WithFeedback(
+                        SendSections.VideoCodecOf(outbound, replacement, SendSections.WithoutBitrates(last.FormatParameters)),
+                        slot.HeaderExtensions);
+            }
         }
 
         // Outside the lock: stopping the capture waits for its threads

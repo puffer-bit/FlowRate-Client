@@ -108,8 +108,11 @@ public partial class CoordinatorSession
         IReadOnlyList<PermissionOverride> overrides) =>
         SendAsync(() => _gateway.ChangeSessionPermissions(sessionId, overrides));
 
-    public Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch) =>
-        SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch));
+    public Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
+        bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs,
+        Shared.Models.Media.InboundStreamSettings receiveSettings) =>
+        SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch, isCameraOnDemand, decodedCodecs,
+            receiveSettings));
 
     public Task<RequestResult> ConnectHybridSessionTransport(int sessionId,
         DtlsParameters dtlsParameters) =>
@@ -134,12 +137,12 @@ public partial class CoordinatorSession
         int sessionId, OutboundOffer offer, OutboundOffer? audioOffer) =>
         SendAsync(() => _gateway.StartScreenShareInHybridSession(sessionId, offer, audioOffer));
 
-    public Task<RequestResult> StopScreenShareInHybridSession(int sessionId) =>
-        SendAsync(() => _gateway.StopScreenShareInHybridSession(sessionId));
+    public Task<RequestResult> StopScreenShareInHybridSession(int sessionId, bool isRestarting = false) =>
+        SendAsync(() => _gateway.StopScreenShareInHybridSession(sessionId, isRestarting));
 
-    public Task<RequestResult<ScreenShareInbounds?>> SetScreenShareWatchInHybridSession(
-        int sessionId, int userId, bool isWatching) =>
-        SendAsync(() => _gateway.SetScreenShareWatchInHybridSession(sessionId, userId, isWatching));
+    public Task<RequestResult<ScreenShareInbounds?>> SetVideoWatchInHybridSession(
+        int sessionId, int userId, MediaSourceType source, bool isWatching) =>
+        SendAsync(() => _gateway.SetVideoWatchInHybridSession(sessionId, userId, source, isWatching));
 
     public Task<RequestResult> ResumeInboundsInHybridSession(int sessionId,
         IReadOnlyList<string> inboundIds) =>

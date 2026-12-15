@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Client.Application.Ports;
 using Client.Core.Sessions.Hybrid;
 using Client.Core.Media;
+using Client.Core.Settings;
 using Client.LibWebRTC.Native;
 using Client.LibWebRTC.Transport;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -61,6 +62,11 @@ internal static class VideoNegotiationSmokeChecks
             section.Contains("a=recvonly\r\n") && section.Contains("a=rtpmap:104 AV1/90000\r\n")),
             "Native answer accepts AV1 after replacing an H.264 track");
         Console.WriteLine("PASS: native AV1 receive negotiation");
+
+        // Changed while a section receives, then left for the rounds below, each of which tells it again
+        MediaTransferSettings.Apply(new MediaTransferSettings { VideoBufferMs = 300, VoiceBufferMs = 60 });
+        Require(NativeMediaPeer.CanSetJitterBuffer, "The library exports fr_peer_set_jitter_buffer");
+        Console.WriteLine("PASS: the receive buffer of a live section is set");
 
         // No capture device or SFU is needed to check the rounds we offer: the server is played here, taking
         // the H.264 of our offer as the SFU does, in our payload type and SSRCs

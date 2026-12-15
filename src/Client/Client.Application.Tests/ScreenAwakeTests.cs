@@ -20,8 +20,8 @@ public sealed class ScreenAwakeTests
     {
         var behavior = new Behavior();
         using var service = new AwakeService(behavior);
-        var first = service.Acquire();
-        var second = service.Acquire();
+        var first = service.Acquire(ScreenAwakeReason.Watching);
+        var second = service.Acquire(ScreenAwakeReason.Watching);
         Assert.Equal([true], service.Transitions);
         first.Dispose();
         first.Dispose();
@@ -39,7 +39,7 @@ public sealed class ScreenAwakeTests
     {
         var behavior = new Behavior { Settings = new() { KeepScreenOnWhileWatching = false } };
         var service = new AwakeService(behavior);
-        var lease = service.Acquire();
+        var lease = service.Acquire(ScreenAwakeReason.Watching);
         Assert.Empty(service.Transitions);
         behavior.SaveSettingsAsync(new BehaviorSettings()).GetAwaiter().GetResult();
         Assert.Equal([true], service.Transitions);
@@ -56,7 +56,7 @@ public sealed class ScreenAwakeTests
         var pending = new TaskCompletionSource<BehaviorSettings>();
         var behavior = new Behavior { Pending = pending.Task };
         using var service = new AwakeService(behavior);
-        using var lease = service.Acquire();
+        using var lease = service.Acquire(ScreenAwakeReason.Watching);
         behavior.SaveSettingsAsync(new BehaviorSettings { KeepScreenOnWhileWatching = false }).GetAwaiter().GetResult();
         pending.SetResult(new BehaviorSettings());
         Dispatcher.UIThread.RunJobs();
@@ -103,7 +103,51 @@ public sealed class ScreenAwakeTests
         Assert.Equal(0, service.Active);
     });
 
-    private static ScreenStreamVM Stream(int id) => new(id, false, $"User {id}", new Playback(), (_, _) => { }, _ => { });
+    [Fact]
+    public Task SharingAndWatchingFollowTheirOwnPreferences() => TestUiThread.RunAsync(() =>
+    {
+        var behavior = new Behavior { Settings = new() { KeepScreenOnWhileWatching = false } };
+        using var service = new AwakeService(behavior);
+        using var watching = service.Acquire(ScreenAwakeReason.Watching);
+        Assert.Empty(service.Transitions);
+        var sharing = service.Acquire(ScreenAwakeReason.Sharing);
+        Assert.Equal([true], service.Transitions);
+        behavior.SaveSettingsAsync(new BehaviorSettings { KeepScreenOnWhileSharing = false }).GetAwaiter().GetResult();
+        Assert.Equal([true], service.Transitions);
+        watching.Dispose();
+        Assert.Equal([true, false], service.Transitions);
+        behavior.SaveSettingsAsync(new BehaviorSettings()).GetAwaiter().GetResult();
+        Assert.Equal([true, false, true], service.Transitions);
+        sharing.Dispose();
+        Assert.Equal([true, false, true, false], service.Transitions);
+    });
+
+    [Fact]
+    public Task SharingSurvivesAReconnectAndItsPreviewIsNotWatching() => TestUiThread.RunAsync(() =>
+    {
+        var service = new LeaseService();
+        var own = Stream(1, isSelf: true);
+        ObservableCollection<ScreenStreamVM> streams = [own];
+        using var session = new ScreenAwakeSession(streams, service);
+        session.SetConnected(true);
+        own.IsWatched = true;
+        Assert.Equal(0, service.Active);
+        session.SetSharing(true);
+        session.SetSharing(true);
+        Assert.Equal(1, service.Active);
+        session.SetConnected(false);
+        session.SetConnected(true);
+        Assert.Equal(1, service.Acquisitions);
+        session.SetSharing(false);
+        Assert.Equal(0, service.Active);
+        session.SetSharing(true);
+        session.Dispose();
+        Assert.Equal(0, service.Active);
+        session.SetSharing(true);
+        Assert.Equal(0, service.Active);
+    });
+
+    private static ScreenStreamVM Stream(int id, bool isSelf = false) => new(id, isSelf, $"User {id}", new Playback(), (_, _) => { }, _ => { });
 
     private sealed class AwakeService(Behavior behavior) : ScreenAwakeService(behavior, NullLogger.Instance)
     {
@@ -115,7 +159,7 @@ public sealed class ScreenAwakeTests
     {
         public int Active { get; private set; }
         public int Acquisitions { get; private set; }
-        public IDisposable Acquire()
+        public IDisposable Acquire(ScreenAwakeReason reason)
         {
             Active++;
             Acquisitions++;

@@ -40,6 +40,34 @@ public class SettingsPageFoldingTests
     });
 
     [Fact]
+    public Task SectionCollapsedByDefaultRemembersThatItWasOpened() => TestUiThread.RunAsync(() =>
+    {
+        var page = new SettingsPage();
+        var header = new SettingsHeader { SectionKey = "advanced", IsCollapsedByDefault = true };
+        var body = new Border();
+        page.Items.Add(header);
+        page.Items.Add(body);
+        var collapsed = new List<string>();
+        SettingsPage.SetCollapsedSections(page, collapsed);
+
+        Assert.True(header.IsCollapsed);
+        Assert.False(body.IsVisible);
+        Assert.Empty(collapsed);
+
+        header.IsCollapsed = false;
+
+        Assert.True(body.IsVisible);
+        Assert.Equal(["expanded:advanced"], collapsed);
+
+        // Another opening of the page
+        SettingsPage.SetCollapsedSections(page, collapsed.ToList());
+        Assert.False(header.IsCollapsed);
+
+        header.IsCollapsed = true;
+        Assert.Empty(SettingsPage.GetCollapsedSections(page)!);
+    });
+
+    [Fact]
     public Task RestoredWrappedSectionDoesNotHideFollowingHeaderOrOverrideVisibilityBinding() => TestUiThread.RunAsync(() =>
     {
         var page = new SettingsPage();

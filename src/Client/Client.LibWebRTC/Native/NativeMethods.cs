@@ -89,6 +89,10 @@ internal static unsafe partial class NativeMethods
     [LibraryImport(Library, EntryPoint = "fr_peer_set_volume", StringMarshalling = StringMarshalling.Utf8)]
     public static partial void PeerSetVolume(nint peer, string mid, double volume);
 
+    // Missing from a library built before 1.1.0: the caller catches EntryPointNotFoundException
+    [LibraryImport(Library, EntryPoint = "fr_peer_set_jitter_buffer", StringMarshalling = StringMarshalling.Utf8)]
+    public static partial void PeerSetJitterBuffer(nint peer, string mid, int minDelayMs);
+
     // Missing from a library built before 0.8.2: the caller catches EntryPointNotFoundException
     [LibraryImport(Library, EntryPoint = "fr_peer_set_voice_receiver")]
     public static partial void PeerSetVoiceReceiver(nint peer,

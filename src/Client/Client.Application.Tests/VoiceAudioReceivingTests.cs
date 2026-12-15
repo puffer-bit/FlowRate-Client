@@ -30,6 +30,8 @@ public class VoiceAudioReceivingTests
         public void SetMicrophoneVolume(double volume) { }
         public void SetVoiceGate(VoiceGateOptions? voiceGate) { }
         public void SetVolume(string mid, double volume) { }
+        public List<(string Mid, int MinDelayMs)> Buffers { get; } = [];
+        public void SetJitterBuffer(string mid, int minDelayMs) => Buffers.Add((mid, minDelayMs));
         public void RequestStats(bool isDetailed) { }
 
         public bool SetVoiceReceiving(bool isReceiving)
@@ -41,7 +43,7 @@ public class VoiceAudioReceivingTests
         public void Dispose() { }
     }
 
-    private static InboundTrack Inbound(string id, int userId, MediaSourceType source) => new()
+    internal static InboundTrack Inbound(string id, int userId, MediaSourceType source) => new()
     {
         Id = id, UserId = userId, SSRC = (uint)userId * 10 + (uint)source, SourceType = source, MediaType = MediaType.Audio,
         MimeType = "audio/opus", PayloadType = 100, ClockRate = 48000, Channels = 2

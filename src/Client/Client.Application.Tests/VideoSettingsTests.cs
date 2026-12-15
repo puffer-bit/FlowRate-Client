@@ -21,7 +21,7 @@ public class VideoSettingsTests
         video.VideoTargetIndex = 1;
         using (video.ShowMessageBox.RegisterHandler(context => context.SetOutput(Result.Ok)))
             Assert.NotNull(await video.OpenCodecSettingsAsync(video.Encoders[0]));
-        video.Encoders[0].SelectedIndex = 1;
+        video.Encoders[0].SelectedIndex = 2;
         Assert.True(service.Settings.IsCodecSettingsWarningAcknowledged);
         video.VideoTargetIndex = 0;
         Assert.NotNull(await video.OpenCodecSettingsAsync(video.Encoders[0]));
@@ -42,7 +42,7 @@ public class VideoSettingsTests
         Assert.Equal(0, service.SaveCount);
         var selection = video.Encoders.Single(e => e.Codec == VideoCodec.AV1);
         Assert.Equal("vaav1enc", selection.PreferredFactory);
-        selection.SelectedIndex = 0;
+        selection.SelectedIndex = 1;
         Assert.Null(service.Settings.ForCamera().Av1Encoder);
         Assert.Equal("svtav1enc", service.Settings.Av1Encoder);
         Assert.Equal("20", Assert.Single(service.Settings.CodecOverrides).Value);
@@ -90,9 +90,9 @@ public class VideoSettingsTests
         var selection = video.Encoders.Single(item => item.Codec == VideoCodec.AV1);
         Assert.True(selection.HasOverrides);
         Assert.False(video.Decoders[0].HasOverrides);
-        selection.SelectedIndex = 2;
+        selection.SelectedIndex = 3;
         Assert.False(selection.HasOverrides);
-        selection.SelectedIndex = 0;
+        selection.SelectedIndex = 1;
         Assert.True(selection.HasOverrides);
         var editor = video.CreateCodecSettings(selection)!;
         editor.Reset();
@@ -120,21 +120,21 @@ public class VideoSettingsTests
 
         await video.LoadCommand.Execute().ToTask();
 
-        Assert.Equal(1, video.Encoders.Single(item => item.Codec == VideoCodec.H264).SelectedIndex);
-        Assert.Equal(2, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
-        Assert.Equal(3, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).Choices.Count);
-        Assert.Equal(1, video.Decoders.Single(item => item.Codec == VideoCodec.H264).SelectedIndex);
-        Assert.Equal(2, video.Decoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
+        Assert.Equal(2, video.Encoders.Single(item => item.Codec == VideoCodec.H264).SelectedIndex);
+        Assert.Equal(3, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
+        Assert.Equal(4, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).Choices.Count);
+        Assert.Equal(2, video.Decoders.Single(item => item.Codec == VideoCodec.H264).SelectedIndex);
+        Assert.Equal(3, video.Decoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
         Assert.Equal(0, service.SaveCount);
 
-        video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex = 1;
+        video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex = 2;
 
         Assert.Equal("vaav1enc", service.Settings.Av1Encoder);
         Assert.Equal("openh264enc", service.Settings.Encoder);
         Assert.Equal(1, service.SaveCount);
         Assert.Equal("dav1ddec", service.Settings.Av1Decoder);
 
-        video.Decoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex = 1;
+        video.Decoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex = 2;
 
         Assert.Equal("vaav1dec", service.Settings.Av1Decoder);
         Assert.Equal("openh264dec", service.Settings.Decoder);
@@ -143,22 +143,51 @@ public class VideoSettingsTests
 
         await video.ResetAllAsync();
 
-        Assert.Equal(0, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
-        Assert.Equal(0, video.Decoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
+        Assert.Equal(1, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
+        Assert.Equal(1, video.Decoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
         Assert.Equal(new VideoSettings(), service.Settings);
     }
 
     [Fact]
-    public async Task UnavailableAv1CodecsLoadAsAutomatic()
+    public async Task UnavailableAv1CodecsAreToldOfWithoutSaving()
     {
         var service = new VideoService(new VideoSettings { Av1Encoder = "missing", Av1Decoder = "missing" });
         var video = new VideoControlVM(service, new Capabilities());
 
         await video.LoadCommand.Execute().ToTask();
 
-        Assert.Equal(0, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
-        Assert.Equal(0, video.Decoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
+        Assert.Equal(4, video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex);
+        var decoder = video.Decoders.Single(item => item.Codec == VideoCodec.AV1);
+        Assert.Equal(decoder.Choices.Count - 1, decoder.SelectedIndex);
+        Assert.Contains("missing", decoder.Choices[^1]);
         Assert.Equal(0, service.SaveCount);
+    }
+
+    [Fact]
+    public async Task FoldedAdvancedSectionTellsOfChangesAndMissingElementsOfBothProfiles()
+    {
+        var video = new VideoControlVM(new VideoService(new VideoSettings()), new Capabilities());
+        await video.LoadCommand.Execute().ToTask();
+        Assert.Null(video.AdvancedNotice);
+
+        video.IsTimedPresentationEnabled = false;
+        Assert.Null(video.AdvancedNotice);
+
+        // Told of while the page shows the screens as well
+        video.VideoTargetIndex = 1;
+        video.Encoders[0].SelectedIndex = 2;
+        video.VideoTargetIndex = 0;
+        Assert.NotNull(video.AdvancedNotice);
+        Assert.False(video.IsAdvancedWarning);
+
+        await video.ResetAllAsync();
+        Assert.Null(video.AdvancedNotice);
+
+        video = new VideoControlVM(new VideoService(new VideoSettings
+            { Camera = new VideoSettings { Av1Decoder = "missing" } }), new Capabilities());
+        await video.LoadCommand.Execute().ToTask();
+        Assert.True(video.IsAdvancedWarning);
+        Assert.NotNull(video.AdvancedNotice);
     }
 
     [Fact]
@@ -191,10 +220,10 @@ public class VideoSettingsTests
         Assert.True(await editor.SaveAsync());
         Assert.Single(service.Settings.CodecOverrides);
         Assert.Equal("qsvav1enc", service.Settings.CodecOverrides[0].Factory);
-        video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex = 2;
+        video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex = 3;
         Assert.True(video.Encoders.Single(item => item.Codec == VideoCodec.AV1).CanConfigure);
         Assert.Equal("svtav1enc", video.CreateCodecSettings(video.Encoders.Single(item => item.Codec == VideoCodec.AV1))!.Factory);
-        video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex = 0;
+        video.Encoders.Single(item => item.Codec == VideoCodec.AV1).SelectedIndex = 1;
         Assert.True(video.Encoders.Single(item => item.Codec == VideoCodec.AV1).CanConfigure);
         await video.ResetAllAsync();
         Assert.Empty(service.Settings.CodecOverrides);
@@ -225,11 +254,11 @@ public class VideoSettingsTests
         Assert.Equal(new CodecPropertyOverride(selection.EffectiveFactory!, "qp", "42"),
             Assert.Single(service.Settings.CodecOverrides));
 
-        selection.SelectedIndex = 1;
+        selection.SelectedIndex = 2;
         Assert.Equal(selection.PreferredFactory, isEncoder ? service.Settings.GetEncoder(codec) : service.Settings.GetDecoder(codec));
         Assert.Null(isEncoder ? service.Settings.GetDecoder(codec) : service.Settings.GetEncoder(codec));
         await video.ResetAllAsync();
-        Assert.Equal(0, selection.SelectedIndex);
+        Assert.Equal(1, selection.SelectedIndex);
         Assert.Empty(service.Settings.CodecOverrides);
     }
 
@@ -291,6 +320,76 @@ public class VideoSettingsTests
             SaveCount++;
             return Task.CompletedTask;
         }
+    }
+
+    [Fact]
+    public async Task OffIsTheFirstChoice_AndIsSavedAndLoadedAsOff()
+    {
+        var service = new VideoService(new VideoSettings());
+        var video = new VideoControlVM(service, new Capabilities());
+        await video.LoadCommand.Execute().ToTask();
+        var encoder = video.Encoders.Single(item => item.Codec == VideoCodec.H264);
+        Assert.Equal(1, encoder.SelectedIndex);
+
+        encoder.SelectedIndex = 0;
+        Assert.Equal(VideoSettings.Off, service.Settings.Encoder);
+        Assert.True(service.Settings.IsEncoderOff(VideoCodec.H264));
+        Assert.Null(encoder.EffectiveFactory);
+        Assert.False(encoder.CanConfigure);
+
+        var reloaded = new VideoControlVM(new VideoService(service.Settings), new Capabilities());
+        await reloaded.LoadCommand.Execute().ToTask();
+        Assert.Equal(0, reloaded.Encoders.Single(item => item.Codec == VideoCodec.H264).SelectedIndex);
+    }
+
+    [Fact]
+    public async Task AnElementThatIsGoneIsToldOfAndKept()
+    {
+        var service = new VideoService(new VideoSettings { Av1Encoder = "goneav1enc" });
+        var video = new VideoControlVM(service, new Capabilities());
+        await video.LoadCommand.Execute().ToTask();
+        var encoder = video.Encoders.Single(item => item.Codec == VideoCodec.AV1);
+
+        Assert.Contains("goneav1enc", encoder.Choices[encoder.SelectedIndex]);
+        Assert.Equal("vaav1enc", encoder.EffectiveFactory);
+
+        video.IsZeroCopyEnabled = !video.IsZeroCopyEnabled;
+        Assert.Equal("goneav1enc", service.Settings.Av1Encoder);
+        encoder.SelectedIndex = 1;
+        Assert.Null(service.Settings.Av1Encoder);
+    }
+
+    [Fact]
+    public async Task H264HighTogglesAreSavedApart()
+    {
+        var service = new VideoService(new VideoSettings());
+        var video = new VideoControlVM(service, new Capabilities());
+        await video.LoadCommand.Execute().ToTask();
+        Assert.False(video.IsH264HighEncodingEnabled);
+        Assert.True(video.IsH264HighDecodingEnabled);
+
+        video.IsH264HighEncodingEnabled = true;
+        video.IsH264HighDecodingEnabled = false;
+        Assert.True(service.Settings.IsH264HighEncodingEnabled);
+        Assert.False(service.Settings.IsH264HighDecodingEnabled);
+    }
+
+    [Theory]
+    [InlineData(VideoCodec.H264, Shared.Models.Media.H264Profile.ConstrainedBaseline, false, true, VideoWatchBlock.None)]
+    [InlineData(VideoCodec.H264, Shared.Models.Media.H264Profile.High, false, true, VideoWatchBlock.None)]
+    [InlineData(VideoCodec.H264, Shared.Models.Media.H264Profile.High, false, false, VideoWatchBlock.H264HighOff)]
+    [InlineData(VideoCodec.H264, Shared.Models.Media.H264Profile.ConstrainedBaseline, false, false, VideoWatchBlock.None)]
+    [InlineData(VideoCodec.H264, Shared.Models.Media.H264Profile.High, true, true, VideoWatchBlock.DecoderOff)]
+    [InlineData(VideoCodec.AV1, Shared.Models.Media.H264Profile.ConstrainedBaseline, true, true, VideoWatchBlock.None)]
+    public void WatchBlock_FollowsTheSettings(VideoCodec codec, Shared.Models.Media.H264Profile profile, bool isH264DecoderOff,
+        bool isHighDecodingEnabled, VideoWatchBlock expected)
+    {
+        var settings = new VideoSettings
+        {
+            Decoder = isH264DecoderOff ? VideoSettings.Off : null,
+            IsH264HighDecodingEnabled = isHighDecodingEnabled
+        };
+        Assert.Equal(expected, VideoWatch.BySettings(codec, profile, settings));
     }
 
     private sealed class Capabilities : IMediaCapabilities

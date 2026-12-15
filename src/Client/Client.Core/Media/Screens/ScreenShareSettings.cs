@@ -7,6 +7,23 @@ namespace Client.Core.Media;
 public sealed record ScreenShareSettings
 {
     public const int DefaultMaxHeight = 1080;
+
+    /// <summary>
+    /// <see cref="MaxHeight"/> of a picture sent at the size of the source, unscaled.
+    /// </summary>
+    public const int NativeHeight = 0;
+
+    /// <summary>
+    /// Heights from this one up ask a lot of the hardware and the network of everyone involved.
+    /// </summary>
+    public const int HighHeightThreshold = 2160;
+
+    // The limit a native picture is held to: no screen is taller, while the scaling caps want a number
+    private const int NativeScaleLimit = 4320;
+
+    // The height a native picture is taken for when its source did not tell: between a usual
+    // screen and a 4K one
+    private const int UnknownNativeHeight = 1440;
     public const int DefaultFramerate = 30;
 
     /// <summary>
@@ -16,8 +33,14 @@ public sealed record ScreenShareSettings
 
     // What a picture of 1080 lines takes at 30 frames per second, the others are counted from it
     private const int ReferenceBitrateKbps = 4000;
+
+    // AV1 needs far fewer bits for the same picture
+    private const int Av1ReferenceBitrateKbps = 2000;
     private const int ReferenceHeight = 1080;
     private const int ReferenceFramerate = 30;
+
+    // The bits grow slower than the pixels: a larger picture has more of the same in it
+    private const double HeightExponent = 1.5;
     private const int MinRecommendedBitrateKbps = 500;
 
     // How far a bitrate may be from the recommended one before the picture or the viewers suffer
@@ -25,14 +48,17 @@ public sealed record ScreenShareSettings
     private const double HighBitrateFactor = 3.0;
 
     /// <summary>
-    /// The heights the user chooses from, in pixels.
+    /// The heights the user chooses from, in pixels, and <see cref="NativeHeight"/>.
     /// </summary>
-    public static IReadOnlyList<int> MaxHeights { get; } = [480, 720, 1080];
+    public static IReadOnlyList<int> MaxHeights { get; } = [480, 720, 1080, 1440, 2160, NativeHeight];
 
     /// <summary>
     /// The frame rates the user chooses from, in frames per second.
     /// </summary>
-    public static IReadOnlyList<int> Framerates { get; } = [15, 30, 60, 144];
+    public static IReadOnlyList<int> Framerates { get; } = [15, 30, 60, 120];
+
+    // The highest rate before 120 replaced it; settings saved with it keep a high rate
+    private const int FormerHighFramerate = 144;
 
     /// <summary>
     /// Rates above this one load the GPUs and the network of everyone involved and are worth a warning.
@@ -40,9 +66,31 @@ public sealed record ScreenShareSettings
     public const int HighFramerateThreshold = 60;
 
     /// <summary>
-    /// The height a larger picture is scaled down to, keeping its proportions. A smaller one is sent as it is.
+    /// The height a larger picture is scaled down to, keeping its proportions. A smaller one is sent as it
+    /// is, and every one with <see cref="NativeHeight"/>.
     /// </summary>
     public int MaxHeight { get; init; } = DefaultMaxHeight;
+
+    public bool IsNative => MaxHeight == NativeHeight;
+
+    /// <summary>
+    /// The height of the shared picture where the system told it, or null. Not stored: it belongs to the
+    /// source of one share. Only a native picture takes its bitrate from it.
+    /// </summary>
+    public int? SourceHeight { get; init; }
+
+    /// <summary>
+    /// The height the picture is scaled down to, for the scalers and the encoders: a number even where
+    /// the picture is sent as it is.
+    /// </summary>
+    public int ScaleHeight => IsNative ? NativeScaleLimit : MaxHeight;
+
+    /// <summary>
+    /// The height the picture is expected to have once scaled: what the bitrate is counted for.
+    /// </summary>
+    public int ExpectedHeight => IsNative
+        ? SourceHeight is > 0 and <= NativeScaleLimit and var height ? height : UnknownNativeHeight
+        : MaxHeight;
 
     /// <summary>
     /// Frames sent per second.
@@ -68,21 +116,36 @@ public sealed record ScreenShareSettings
     /// </summary>
     public string? AudioAppKey { get; init; }
 
+    /// <summary>The codec the user picked, or null until they do: then <see cref="VideoSending.Automatic"/>.</summary>
+    public VideoCodec? Codec { get; init; }
+
+    /// <summary>Lost packets are sent again when the viewers ask, which takes some bitrate more.</summary>
+    public bool IsRtxEnabled { get; init; } = true;
+
     /// <summary>
-    /// The bitrate that suits a picture of this size and rate, in kbit/s.
+    /// H.264 may go out in High where the encoder can: the user did not turn it off and the server takes
+    /// it. Set for each start, never saved.
+    /// </summary>
+    public bool IsH264HighAllowed { get; init; }
+
+    /// <summary>
+    /// The bitrate that suits a picture of this size and rate in <see cref="Codec"/>, in kbit/s. Without a
+    /// codec it is the one of H.264.
     /// </summary>
     /// <remarks>
-    /// It follows the number of pixels, which goes with the square of the height. Twice the frames
-    /// take far less than twice the bits, since neighbouring frames of a screen differ little.
+    /// Twice the frames take far less than twice the bits, since neighbouring frames of a screen differ
+    /// little. H.264: 1080p60 5700, 1080p120 8000, 1440p60 8700, 1440p120 12300, 2160p120 22600; AV1 takes
+    /// half of it.
     /// </remarks>
     public int RecommendedBitrateKbps
     {
         get
         {
-            var size = Math.Pow((double)MaxHeight / ReferenceHeight, 2);
+            var reference = Codec == VideoCodec.AV1 ? Av1ReferenceBitrateKbps : ReferenceBitrateKbps;
+            var size = Math.Pow((double)ExpectedHeight / ReferenceHeight, HeightExponent);
             var rate = Math.Sqrt((double)Framerate / ReferenceFramerate);
 
-            return Math.Max(MinRecommendedBitrateKbps, (int)Math.Round(ReferenceBitrateKbps * size * rate / 100) * 100);
+            return Math.Max(MinRecommendedBitrateKbps, (int)Math.Round(reference * size * rate / 100) * 100);
         }
     }
 
@@ -107,9 +170,15 @@ public sealed record ScreenShareSettings
     public ScreenShareSettings Normalize() => new()
     {
         MaxHeight = MaxHeights.Contains(MaxHeight) ? MaxHeight : DefaultMaxHeight,
-        Framerate = Framerates.Contains(Framerate) ? Framerate : DefaultFramerate,
+        Framerate = Framerates.Contains(Framerate) ? Framerate
+            : Framerate == FormerHighFramerate ? Framerates[^1]
+            : DefaultFramerate,
+        SourceHeight = SourceHeight is > 0 ? SourceHeight : null,
         BitrateKbps = BitrateKbps is > 0 and <= MaxBitrateKbps ? BitrateKbps : null,
         IsAudioEnabled = IsAudioEnabled,
-        AudioAppKey = string.IsNullOrWhiteSpace(AudioAppKey) ? null : AudioAppKey
+        AudioAppKey = string.IsNullOrWhiteSpace(AudioAppKey) ? null : AudioAppKey,
+        Codec = Codec,
+        IsRtxEnabled = IsRtxEnabled,
+        IsH264HighAllowed = IsH264HighAllowed
     };
 }

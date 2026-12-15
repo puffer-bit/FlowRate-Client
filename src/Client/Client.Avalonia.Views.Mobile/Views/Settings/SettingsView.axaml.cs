@@ -41,6 +41,7 @@ public partial class SettingsView : UserControl
     private readonly AppearanceControlVM? _appearance;
     private readonly BehaviorControlVM? _behavior;
     private readonly AudioControlVM? _audio;
+    private readonly CameraSendingControlVM? _video;
     private readonly StorageControlVM? _storage;
     private readonly DebugAndLogsControlVM? _debug;
     private readonly ExperimentalControlVM? _experimental;
@@ -87,12 +88,15 @@ public partial class SettingsView : UserControl
             services.GetRequiredService<IAppearanceService>(),
             services.GetRequiredService<IThemeService>());
         _behavior = new BehaviorControlVM(services.GetRequiredService<IBehaviorService>(), services.GetRequiredService<IAccountingService>());
+        var transfer = new MediaTransferVM(services.GetRequiredService<IMediaTransferService>());
         _audio = new AudioControlVM(
             services.GetRequiredService<IAudioService>(),
             services.GetRequiredService<IMicrophoneTester>(),
             services.GetRequiredService<ISoundService>(),
             services.GetRequiredService<ISoundPackCatalog>(),
-            services.GetService<Client.Application.Attenuation.IAttenuationService>());
+            services.GetService<Client.Application.Attenuation.IAttenuationService>(), transfer);
+        _video = new CameraSendingControlVM(services.GetRequiredService<ICameraPreferencesRepository>(),
+            services.GetRequiredService<IMediaCapabilities>(), transfer);
         _storage = new StorageControlVM(services.GetRequiredService<IStorageService>(),
             services.GetRequiredService<IDebugAndLogService>());
         _debug = new DebugAndLogsControlVM(services.GetRequiredService<IDebugAndLogService>());
@@ -113,6 +117,7 @@ public partial class SettingsView : UserControl
         AppearancePage.DataContext = _appearance;
         BehaviorPage.DataContext = _behavior;
         AudioPage.DataContext = _audio;
+        VideoPage.DataContext = _video;
         StoragePage.DataContext = _storage;
         DebugPage.DataContext = _debug;
         ExperimentalPage.DataContext = _experimental;
@@ -122,6 +127,7 @@ public partial class SettingsView : UserControl
         _appearance.LoadCommand.Execute().Subscribe();
         _behavior.LoadCommand.Execute().Subscribe();
         _audio.LoadCommand.Execute().Subscribe();
+        _video.LoadCommand.Execute().Subscribe();
         _storage.LoadCommand.Execute().Subscribe();
         _debug.LoadCommand.Execute().Subscribe();
         _experimental.LoadCommand.Execute().Subscribe();
@@ -206,7 +212,7 @@ public partial class SettingsView : UserControl
         var index = new List<SettingSearchResultVM>();
 
         foreach (var (tab, page) in (ReadOnlySpan<(ISettingVM?, SettingsPage)>)
-                 [(_appearance, AppearancePage), (_behavior, BehaviorPage), (_audio, AudioPage),
+                 [(_appearance, AppearancePage), (_behavior, BehaviorPage), (_audio, AudioPage), (_video, VideoPage),
                      (_storage, StoragePage), (_debug, DebugPage), (_experimental, ExperimentalPage), (_accounting, AccountingPage),
                      (_about, AboutPage)])
         {
@@ -283,6 +289,7 @@ public partial class SettingsView : UserControl
             AppearanceControlVM => (AppearancePage, "settings.appearance.name"),
             BehaviorControlVM => (BehaviorPage, "settings.behavior.name"),
             AudioControlVM => (AudioPage, "settings.audio.name"),
+            CameraSendingControlVM => (VideoPage, "settings.video.name"),
             StorageControlVM => (StoragePage, "settings.storage.name"),
             DebugAndLogsControlVM => (DebugPage, "settings.debug.name"),
             ExperimentalControlVM => (ExperimentalPage, "settings.experimental.name"),
@@ -341,7 +348,7 @@ public partial class SettingsView : UserControl
 
     private void ShowOnlyCurrent()
     {
-        foreach (var screen in (Control[])[Categories, AppearancePage, BehaviorPage, AudioPage, StoragePage, DebugPage, ExperimentalPage, AccountingPage, AboutPage])
+        foreach (var screen in (Control[])[Categories, AppearancePage, BehaviorPage, AudioPage, VideoPage, StoragePage, DebugPage, ExperimentalPage, AccountingPage, AboutPage])
             screen.IsVisible = ReferenceEquals(screen, _shown);
     }
 
@@ -356,6 +363,9 @@ public partial class SettingsView : UserControl
 
     private void OnBehaviorClick(object? sender, RoutedEventArgs e) =>
         _ = ShowPageAsync(BehaviorPage, "settings.behavior.name");
+
+    private void OnVideoClick(object? sender, RoutedEventArgs e) =>
+        _ = ShowPageAsync(VideoPage, "settings.video.name");
 
     private void OnAudioClick(object? sender, RoutedEventArgs e) =>
         _ = ShowPageAsync(AudioPage, "settings.audio.name");
@@ -429,6 +439,8 @@ public partial class SettingsView : UserControl
         await _behavior.ResetAllAsync();
         if (_audio != null)
             await _audio.ResetAllAsync();
+        if (_video != null)
+            await _video.ResetAllAsync();
         if (_storage != null)
             await _storage.ResetAllAsync();
         if (_debug != null)

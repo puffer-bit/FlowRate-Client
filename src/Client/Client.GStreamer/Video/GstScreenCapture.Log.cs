@@ -1,4 +1,5 @@
 using Client.Application.Ports;
+using Client.GStreamer.Interop;
 using Gst;
 using Microsoft.Extensions.Logging;
 
@@ -38,6 +39,10 @@ internal sealed partial class GstScreenCapture
     private static partial void LogEncodedRate(ILogger logger, string name, double rate, int keyframes, int unasked,
         int requests, int merged);
 
+    [LoggerMessage(LogLevel.Information, "[Capture {Name}] The encoder is fed at {Framerate:0.#} fps " +
+        "(limited: {IsLimited}), at a target of {TargetKbps} kbit/s")]
+    private static partial void LogFramerateLimit(ILogger logger, string name, double framerate, bool isLimited, int targetKbps);
+
     [LoggerMessage(LogLevel.Information, "[Capture {Name}] The encoder made a keyframe nobody asked for, {Bytes} bytes, " +
         "{SinceBitrateMs} ms after the last change of the bitrate (null: none)")]
     private static partial void LogUnaskedKeyFrame(ILogger logger, string name, int bytes, long? sinceBitrateMs);
@@ -54,7 +59,6 @@ internal sealed partial class GstScreenCapture
     [LoggerMessage(LogLevel.Warning, "[Capture {Name}] Failed to hand over a preview frame")]
     private static partial void LogPreviewFrameFailed(ILogger logger, Exception exception, string name);
 
-    [LoggerMessage(LogLevel.Warning, "[Capture {Name}] {Type} from {Source}: {Message} ({Debug})")]
-    private static partial void LogPipelineMessage(ILogger logger, string name, MessageType type, string source,
-        string message, string? debug);
+    [LoggerMessage(LogLevel.Warning, "[Capture {Name}] {Failure}")]
+    private static partial void LogPipelineMessage(ILogger logger, string name, GstFailure failure);
 }

@@ -22,7 +22,8 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                    IsPropagatedConnectionWarningEnabled, CloseButtonAction, IsUpdateCheckOnStartupEnabled,
                    UpdateChannel, QuickReaction, KeepScreenOnWhileWatching, IsAutoIdleEnabled, IdleAfterMinutes,
                    SleepAfterMinutes, KeepActiveDuringCalls, IsMutedMicrophoneWarningEnabled,
-                   IsPushToTalkWarningEnabled, HiddenStreamDecodeStopSeconds, IsAutoPictureInPictureEnabled
+                   IsPushToTalkWarningEnabled, HiddenStreamDecodeStopSeconds, IsAutoPictureInPictureEnabled,
+                   KeepScreenOnWhileSharing
             FROM BehaviorSettings WHERE Id = 1
             """);
 
@@ -47,7 +48,8 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
             IsMutedMicrophoneWarningEnabled = row.IsMutedMicrophoneWarningEnabled,
             IsPushToTalkWarningEnabled = row.IsPushToTalkWarningEnabled,
             HiddenStreamDecodeStopSeconds = row.HiddenStreamDecodeStopSeconds,
-            IsAutoPictureInPictureEnabled = row.IsAutoPictureInPictureEnabled
+            IsAutoPictureInPictureEnabled = row.IsAutoPictureInPictureEnabled,
+            KeepScreenOnWhileSharing = row.KeepScreenOnWhileSharing
         };
     }
 
@@ -61,13 +63,13 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                 IsUpdateCheckOnStartupEnabled, UpdateChannel, QuickReaction, KeepScreenOnWhileWatching,
                 IsAutoIdleEnabled, IdleAfterMinutes, SleepAfterMinutes, KeepActiveDuringCalls,
                 IsMutedMicrophoneWarningEnabled, IsPushToTalkWarningEnabled, HiddenStreamDecodeStopSeconds,
-                IsAutoPictureInPictureEnabled)
+                IsAutoPictureInPictureEnabled, KeepScreenOnWhileSharing)
             VALUES (1, @IsAutoConnectEnabled, @IsFallbackConnectionEnabled,
                 @IsFallbackConnectionWarningEnabled, @IsPropagatedConnectionWarningEnabled, @CloseButtonAction,
                 @IsUpdateCheckOnStartupEnabled, @UpdateChannel, @QuickReaction, @KeepScreenOnWhileWatching,
                 @IsAutoIdleEnabled, @IdleAfterMinutes, @SleepAfterMinutes, @KeepActiveDuringCalls,
                 @IsMutedMicrophoneWarningEnabled, @IsPushToTalkWarningEnabled, @HiddenStreamDecodeStopSeconds,
-                @IsAutoPictureInPictureEnabled)
+                @IsAutoPictureInPictureEnabled, @KeepScreenOnWhileSharing)
             ON CONFLICT (Id) DO UPDATE SET
                 IsAutoConnectEnabled = excluded.IsAutoConnectEnabled,
                 IsFallbackConnectionEnabled = excluded.IsFallbackConnectionEnabled,
@@ -85,7 +87,8 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                 IsMutedMicrophoneWarningEnabled = excluded.IsMutedMicrophoneWarningEnabled,
                 IsPushToTalkWarningEnabled = excluded.IsPushToTalkWarningEnabled,
                 HiddenStreamDecodeStopSeconds = excluded.HiddenStreamDecodeStopSeconds,
-                IsAutoPictureInPictureEnabled = excluded.IsAutoPictureInPictureEnabled
+                IsAutoPictureInPictureEnabled = excluded.IsAutoPictureInPictureEnabled,
+                KeepScreenOnWhileSharing = excluded.KeepScreenOnWhileSharing
             """, new
             {
                 settings.IsAutoConnectEnabled,
@@ -104,7 +107,8 @@ internal sealed class BehaviorSettingsRepository : IBehaviorSettingsRepository
                 settings.IsMutedMicrophoneWarningEnabled,
                 settings.IsPushToTalkWarningEnabled,
                 settings.HiddenStreamDecodeStopSeconds,
-                settings.IsAutoPictureInPictureEnabled
+                settings.IsAutoPictureInPictureEnabled,
+                settings.KeepScreenOnWhileSharing
             });
     }
 
@@ -168,7 +172,7 @@ internal sealed record BehaviorSettingsRow(bool IsAutoConnectEnabled, bool IsFal
     bool IsUpdateCheckOnStartupEnabled, int UpdateChannel, string QuickReaction, bool KeepScreenOnWhileWatching,
     bool IsAutoIdleEnabled, int IdleAfterMinutes, int SleepAfterMinutes, bool KeepActiveDuringCalls,
     bool IsMutedMicrophoneWarningEnabled, bool IsPushToTalkWarningEnabled, int HiddenStreamDecodeStopSeconds,
-    bool IsAutoPictureInPictureEnabled);
+    bool IsAutoPictureInPictureEnabled, bool KeepScreenOnWhileSharing);
 
 internal sealed record AutoConnectRow(string? AutoConnectCoordinatorId, int? AutoConnectUserId);
 

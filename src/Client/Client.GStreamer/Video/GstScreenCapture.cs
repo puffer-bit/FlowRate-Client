@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Client.Application.Ports;
 using Client.Core.Media;
 using Client.GStreamer.Interop;
@@ -16,6 +17,10 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 {
     private readonly string _name;
     private bool _isCamera;
+
+    // The portal closes the picked source itself, also to let another one be picked for the running share,
+    // and tells of it: an error of such a source is no failure of the capture
+    private bool _isPortalSource;
     private readonly TaskCompletionSource<bool> _firstPicture = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly VideoCodec _codec;
     private readonly ILogger _logger;
@@ -24,28 +29,11 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     private readonly IDisposable? _resource;
     private readonly Lock _lock = new();
 
-    // Keyframes are made only when asked for: the SFU asks for one when a viewer joins and repeats a
-    // request until the keyframe reaches it. A keyframe every 2 s on top of that was a burst every 2 s,
-    // which lost packets on a slow uplink, and each loss brought a PLI and one more keyframe
     private readonly Action<EncodedVideoFrame> _onEncodedFrame;
 
-    // The SFU repeats a request until the keyframe reaches it, and every viewer whose picture broke
-    // asks as well. Each one answered at once made dozens of keyframes a second (49 PLI in two
-    // seconds), and the bursts of those big frames lost the packets that asked for more. So a request
-    // while one is on its way is left out, and one that comes this soon after a keyframe waits until
-    // this long has passed: that keyframe may be the one that was lost, or came before a new viewer.
-    // Under the lock.
-    private static readonly TimeSpan MinKeyFrameSpacing = TimeSpan.FromMilliseconds(500);
-    private long _lastEncodedKeyFrame;
-    private long _keyFrameAsked;
-    private volatile bool _isKeyFrameDeferred;
-
-    // Why the keyframes came, for the log: a keyframe nobody asked for is one the encoder made by
-    // itself (its own GOP, a new bitrate, a new picture size), a burst no viewer needed. Under the lock.
+    // Under the lock
+    private readonly KeyFrameRequests _keyFrames;
     private long _lastBitrateChange;
-    private int _keyFrameRequests;
-    private int _mergedKeyFrameRequests;
-    private int _unaskedKeyFrames;
 
     // What the encoder puts out, logged every few seconds next to what the capture delivers
     private static readonly TimeSpan RateInterval = TimeSpan.FromSeconds(5);
@@ -53,31 +41,33 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     private int _encodedFrames;
     private int _encodedKeyFrames;
 
-    // The statistics of the media, taken by the transport every window
-    private readonly GstCodecTimer? _encoderTimer;
-    private readonly GstBufferCounter? _captureCounter;
-    private readonly long _perfStarted = Stopwatch.GetTimestamp();
-    private long _perfTaken;
-    private long _perfBytes;
-    private long _perfFrames;
-    private long _perfKeyFrames;
-    private long _perfKeyFrameBytes;
-    private long _perfMaxKeyFrameBytes;
+    // Taken by the transport every window
+    private readonly ScreenCaptureStats _stats;
+    private readonly long _started = Stopwatch.GetTimestamp();
     private int _targetKbps;
+
+    // Lower the rate of a VA-API encoder that cannot go down to its bitrate, see EncoderFramerateGovernor
+    private readonly GstFrameLimiter? _frameLimiter;
+    private readonly EncoderFramerateGovernor? _framerateGovernor;
 
     private GstBusWatcher? _bus;
     private AppSinkReader? _encodedReader;
     private VideoFramePump? _previewPump;
+    private int _isFailed;
     private bool _isDisposed;
 
     public string Description { get; }
+
+    public Shared.Models.Media.H264Profile Profile => _branch.IsH264High
+        ? Shared.Models.Media.H264Profile.High
+        : Shared.Models.Media.H264Profile.ConstrainedBaseline;
 
     public event Action<Exception>? Failed;
     public event Action<RawVideoFrame>? PreviewFrameReady;
     public event Action<EncodedVideoFrame>? EncodedFrameReady;
 
     private GstScreenCapture(string name, VideoCodec codec, Pipeline pipeline, ScreenEncodingBranch.Result branch,
-        IDisposable? resource, ILogger logger)
+        IDisposable? resource, ILogger logger, int framerate, Func<double> sourceRate)
     {
         _name = name;
         _codec = codec;
@@ -86,15 +76,25 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         _resource = resource;
         _logger = logger;
 
-        Description = $"{branch.Encoder.ToLaunchString()}, scaled on {branch.Scaler}";
-        _onEncodedFrame = OnEncodedFrame;
-        _perfTaken = _perfStarted;
+        Description = $"{branch.Encoder.ToLaunchString()}{(branch.IsH264High ? " (H.264 High)" : "")}, scaled on {branch.Scaler}";
+        _onEncodedFrame = branch.IsH264High ? OnHighFrame : OnEncodedFrame;
+        _keyFrames = new KeyFrameRequests(() => GstEncodedNative.RequestKeyFrame(branch.Encoded));
+        _stats = new ScreenCaptureStats(branch, sourceRate);
 
-        using (var encoder = branch.Bin.GetByName(ScreenEncodingBranch.EncoderName))
-            _encoderTimer = encoder == null ? null : GstCodecTimer.Attach(encoder);
+        // Right after the valve, so a picture left out is neither queued nor converted
+        if (framerate > ScreenEncodingBranch.PreviewMaxFramerate)
+        {
+            using var valve = branch.Bin.GetByName(ScreenEncodingBranch.PreviewValveName);
+            if (valve != null)
+                GstFrameLimiter.Attach(valve, "src")?.SetFramerate(ScreenEncodingBranch.PreviewMaxFramerate);
+        }
 
-        using (var split = branch.Bin.GetByName(ScreenEncodingBranch.SplitName))
-            _captureCounter = split == null ? null : GstBufferCounter.Attach(split, "sink");
+        if (branch.Encoder.Factory.StartsWith("va", StringComparison.Ordinal) && framerate > 0)
+        {
+            using var queue = branch.Bin.GetByName(ScreenEncodingBranch.EncoderQueueName);
+            _frameLimiter = queue == null ? null : GstFrameLimiter.Attach(queue, "src");
+            _framerateGovernor = _frameLimiter == null ? null : new EncoderFramerateGovernor(framerate);
+        }
     }
 
     /// <returns>Null when the input cannot be captured or an element is missing.</returns>
@@ -104,10 +104,23 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         // A PipeWire capture keeps its frames on the GPU when the encoder can take them from there
         var isDmaBuf = input is PipeWireVideoInput && ScreenEncodingBranch.CanTakeDmaBuf(codec) &&
             VideoSourceFactory.RgbDmaBufCaps() != null;
+        // What the compositor hands out before any pacing, where the capture reports it (PipeWire)
+        var sourceRate = new StrongBox<double>(double.NaN);
+        var created = new StrongBox<GstScreenCapture?>();
         var source = VideoSourceFactory.Create(input, settings.Framerate,
-            exception => LogCaptureFailed(logger, exception, name),
+            exception =>
+            {
+                LogCaptureFailed(logger, exception, name);
+
+                if (exception is CaptureStoppedException)
+                    Volatile.Read(ref created.Value)?.Fail(exception);
+            },
             (rate, caps) => LogCaptureRate(logger, name, rate, settings.Framerate, caps), isDmaBuf,
-            rate => LogCompositorRate(logger, name, rate), maxHeight: settings.MaxHeight);
+            rate =>
+            {
+                Volatile.Write(ref sourceRate.Value, rate);
+                LogCompositorRate(logger, name, rate);
+            }, maxHeight: settings.ScaleHeight);
 
         if (source == null)
         {
@@ -155,11 +168,15 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         // The pipeline holds them from here on
         source.Element.Dispose();
 
-        return new GstScreenCapture(name, codec, pipeline, branch, source.Resource, logger)
+        var capture = new GstScreenCapture(name, codec, pipeline, branch, source.Resource, logger, settings.Framerate,
+            () => Volatile.Read(ref sourceRate.Value))
         {
             _isCamera = input is CameraVideoInput,
+            _isPortalSource = input is PipeWireVideoInput,
             _targetKbps = settings.EffectiveBitrateKbps
         };
+        Volatile.Write(ref created.Value, capture);
+        return capture;
     }
 
     public bool Start()
@@ -169,7 +186,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             if (_isDisposed || _bus != null)
                 return false;
 
-            _bus = new GstBusWatcher(_pipeline.GetBus(), MessageType.Error | MessageType.Warning, OnMessage,
+            _bus = new GstBusWatcher(_pipeline.GetBus(), GstFailure.Types, OnMessage,
                 $"capture_{_name}", _logger);
 
             var loggedEncodedCaps = false;
@@ -192,7 +209,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             _previewPump = new VideoFramePump(_branch.Preview, _branch.PreviewKind, $"preview_{_name}",
                 frame => PreviewFrameReady?.Invoke(frame with { Timestamp = -1 }),
                 exception => LogPreviewFrameFailed(_logger, exception, _name),
-                kind =>
+                (kind, _) =>
                 {
                     var reason = $"Cannot deliver {kind} capture preview.";
                     LogPreviewFrameFailed(_logger, new InvalidOperationException(reason), _name);
@@ -201,6 +218,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
             if (_pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
             {
+                _bus.Drain(failure => LogPipelineMessage(_logger, _name, failure));
                 LogStartFailed(_logger, _name);
                 return false;
             }
@@ -215,6 +233,21 @@ internal sealed partial class GstScreenCapture : IScreenCapture
         return true;
     }
 
+    // On the thread of the reader. The SPS before a keyframe of High asks the decoder to hold back no
+    // more frames than there are references, see H264SpsBuffering
+    private unsafe void OnHighFrame(EncodedVideoFrame frame)
+    {
+        if (!frame.IsKeyFrame ||
+            H264SpsBuffering.Rewrite(new ReadOnlySpan<byte>((void*)frame.Data, frame.Length)) is not { } accessUnit)
+        {
+            OnEncodedFrame(frame);
+            return;
+        }
+
+        fixed (byte* data = accessUnit)
+            OnEncodedFrame(new EncodedVideoFrame((IntPtr)data, accessUnit.Length, frame.Timestamp, true));
+    }
+
     // On the thread of the reader
     private void OnEncodedFrame(EncodedVideoFrame frame)
     {
@@ -225,25 +258,17 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
             lock (_lock)
             {
-                // The first one starts the stream
-                if (_keyFrameAsked == 0 && _lastEncodedKeyFrame != 0)
-                {
-                    _unaskedKeyFrames++;
+                if (!_keyFrames.OnMade())
                     LogUnaskedKeyFrame(_logger, _name, frame.Length,
                         _lastBitrateChange == 0 ? null : (long)Stopwatch.GetElapsedTime(_lastBitrateChange).TotalMilliseconds);
-                }
-
-                _lastEncodedKeyFrame = Stopwatch.GetTimestamp();
-                _keyFrameAsked = 0;
             }
         }
-        else if (_isKeyFrameDeferred)
+        else if (_keyFrames.IsDeferred)
         {
             lock (_lock)
             {
-                if (!_isDisposed && _isKeyFrameDeferred &&
-                    Stopwatch.GetElapsedTime(_lastEncodedKeyFrame) >= MinKeyFrameSpacing)
-                    AskForKeyFrame();
+                if (!_isDisposed)
+                    _keyFrames.RetryDeferred();
             }
         }
 
@@ -253,7 +278,8 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             _rateStart = Stopwatch.GetTimestamp();
 
         _encodedFrames++;
-        CountForPerf(frame);
+        _stats.Count(frame);
+        GovernFramerate(frame);
 
         if (Stopwatch.GetElapsedTime(_rateStart) >= RateInterval)
         {
@@ -261,8 +287,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
             lock (_lock)
             {
-                (requests, merged, unasked) = (_keyFrameRequests, _mergedKeyFrameRequests, _unaskedKeyFrames);
-                (_keyFrameRequests, _mergedKeyFrameRequests, _unaskedKeyFrames) = (0, 0, 0);
+                (requests, merged, unasked) = _keyFrames.Take();
             }
 
             LogEncodedRate(_logger, _name, _encodedFrames / Stopwatch.GetElapsedTime(_rateStart).TotalSeconds,
@@ -276,89 +301,26 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     }
 
     // On the thread of the reader
-    private void CountForPerf(EncodedVideoFrame frame)
+    private void GovernFramerate(EncodedVideoFrame frame)
     {
-        Interlocked.Add(ref _perfBytes, frame.Length);
-
-        if (!frame.IsKeyFrame)
-        {
-            Interlocked.Increment(ref _perfFrames);
+        if (_framerateGovernor is not { } governor ||
+            !governor.OnFrame(Stopwatch.GetElapsedTime(_started), frame.Length, frame.IsKeyFrame, Volatile.Read(ref _targetKbps)))
             return;
-        }
 
-        Interlocked.Increment(ref _perfKeyFrames);
-        Interlocked.Add(ref _perfKeyFrameBytes, frame.Length);
-
-        long largest;
-
-        do
-        {
-            largest = Interlocked.Read(ref _perfMaxKeyFrameBytes);
-        } while (frame.Length > largest &&
-                 Interlocked.CompareExchange(ref _perfMaxKeyFrameBytes, frame.Length, largest) != largest);
+        _frameLimiter!.SetFramerate(governor.IsLimited ? governor.Limit : null);
+        LogFramerateLimit(_logger, _name, governor.Limit, governor.IsLimited, Volatile.Read(ref _targetKbps));
     }
 
-    public EncoderPerf? TakePerf()
-    {
-        var now = Stopwatch.GetTimestamp();
-        var seconds = Stopwatch.GetElapsedTime(Interlocked.Exchange(ref _perfTaken, now), now).TotalSeconds;
-
-        if (seconds <= 0)
-            return null;
-
-        var bytes = Interlocked.Exchange(ref _perfBytes, 0);
-        var frames = Interlocked.Exchange(ref _perfFrames, 0);
-        var keyFrames = Interlocked.Exchange(ref _perfKeyFrames, 0);
-        var keyFrameBytes = Interlocked.Exchange(ref _perfKeyFrameBytes, 0);
-        var maxKeyFrame = Interlocked.Exchange(ref _perfMaxKeyFrameBytes, 0);
-        var captured = _captureCounter?.Take() ?? 0;
-        var (input, output, durations) = _encoderTimer?.Take() ?? (0, frames + keyFrames, default);
-
-        return new EncoderPerf(_branch.Encoder.Factory, _branch.Scaler, captured / seconds, input / seconds,
-            output / seconds, durations, bytes * 8 / 1000.0 / seconds, Volatile.Read(ref _targetKbps), (int)keyFrames,
-            (int)maxKeyFrame, frames > 0 ? (int)Math.Max(0, (bytes - keyFrameBytes) / frames) : 0);
-    }
+    public EncoderPerf? TakePerf() => _stats.Take(Volatile.Read(ref _targetKbps), _frameLimiter?.TakeDropped() ?? 0);
 
     // Under the lock: the reader disposes the wrapper of the sink when it stops
     public void RequestKeyFrame(bool isUrgent = false)
     {
         lock (_lock)
         {
-            if (_isDisposed)
-                return;
-
-            _keyFrameRequests++;
-
-            if (!isUrgent)
-            {
-                // The one asked for answers this request too
-                if (_keyFrameAsked != 0 && Stopwatch.GetElapsedTime(_keyFrameAsked) < MinKeyFrameSpacing)
-                {
-                    _mergedKeyFrameRequests++;
-                    return;
-                }
-
-                // Made by the next frame after the spacing, see OnEncodedFrame
-                if (_lastEncodedKeyFrame != 0 && Stopwatch.GetElapsedTime(_lastEncodedKeyFrame) < MinKeyFrameSpacing)
-                {
-                    if (_isKeyFrameDeferred)
-                        _mergedKeyFrameRequests++;
-
-                    _isKeyFrameDeferred = true;
-                    return;
-                }
-            }
-
-            AskForKeyFrame();
+            if (!_isDisposed)
+                _keyFrames.Request(isUrgent);
         }
-    }
-
-    // Under the lock
-    private void AskForKeyFrame()
-    {
-        _isKeyFrameDeferred = false;
-        _keyFrameAsked = Stopwatch.GetTimestamp();
-        GstEncodedNative.RequestKeyFrame(_branch.Encoded);
     }
 
     public void SetBitrate(int kbps)
@@ -396,14 +358,27 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
     private void OnMessage(Message message)
     {
-        if (message.Type == MessageType.Error)
-            _firstPicture.TrySetResult(false);
-        var (error, debug) = message.Type == MessageType.Error ? message.ParseError() : message.ParseWarning();
-        if (_isCamera && message.Type == MessageType.Error &&
-            _firstPicture.Task.IsCompletedSuccessfully && _firstPicture.Task.Result)
-            Failed?.Invoke(new InvalidOperationException(error.Message));
-        LogPipelineMessage(_logger, _name, message.Type, GstNative.GetPath(GstNative.GetMessageSource(message)),
-            error.Message, debug);
+        var failure = GstFailure.From(message);
+        LogPipelineMessage(_logger, _name, failure);
+
+        if (!failure.IsError)
+            return;
+
+        _firstPicture.TrySetResult(false);
+
+        // A camera without a picture yet fails to start instead
+        if (_isCamera && !_firstPicture.Task.Result)
+            return;
+
+        if (!_isPortalSource || failure.IsFromBin(_branch.Bin.GetName() ?? ""))
+            Fail(new GstPipelineException("The capture failed", failure));
+    }
+
+    // One error of a pipeline brings others after it
+    private void Fail(Exception exception)
+    {
+        if (Interlocked.Exchange(ref _isFailed, 1) == 0)
+            Failed?.Invoke(exception);
     }
 
     public void Dispose()
@@ -416,7 +391,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
             _isDisposed = true;
         }
 
-        _encoderTimer?.Dispose();
+        _stats.Dispose();
 
         // The readers and the feeding threads work on elements of the pipeline, so they stop first
         _encodedReader?.Dispose();

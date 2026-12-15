@@ -158,6 +158,10 @@ public partial class SessionsListVM
     private void OnCameraChanged(int sessionId, int userId) =>
         PostToHybrid(sessionId, session => session.UpdateCamera(userId));
 
+    // Raised on any thread by the session we are in
+    private void OnWatchBlockChanged(int sessionId, int userId) =>
+        PostToHybrid(sessionId, session => session.UpdateWatchBlocks(userId));
+
     private void UpdatePeerStatus(PeerStateChangedEvent notification) =>
         PostToHybrid(notification.SessionId, session => session.UpdatePeerStatus(notification.UserId, notification.State));
 

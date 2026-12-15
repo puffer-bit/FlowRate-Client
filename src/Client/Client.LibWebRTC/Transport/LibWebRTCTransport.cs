@@ -22,6 +22,7 @@ namespace Client.LibWebRTC.Transport;
 public sealed partial class LibWebRTCTransport : IWebRTCTransport
 {
     public event Action<string>? VideoCaptureFailed;
+    public event Action<string>? ScreenSoundFailed;
 
     private readonly int _sessionId;
     private readonly bool _isPlaybackEnabled;
@@ -139,6 +140,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
             _transportParameters = transportParameters;
             _peer = _createPeer(new PeerListener(this));
             peer = _peer;
+            MediaTransferSettings.Changed += ApplyJitterBuffers;
 
             // Under the lock, so a Disconnect or Dispose coming at once finds it and stops it
             _statsTimer = new Timer(_ => RequestStats(), null, StatsSchedule.StatsInterval, StatsSchedule.StatsInterval);
@@ -157,6 +159,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         lock (_lock)
         {
+            MediaTransferSettings.Changed -= ApplyJitterBuffers;
             peer = _peer;
             _peer = null;
         }
@@ -177,6 +180,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
                 return;
 
             _isDisposed = true;
+            MediaTransferSettings.Changed -= ApplyJitterBuffers;
             peer = _peer;
             _peer = null;
             streams = _videoStreams.Values.ToList();
@@ -236,6 +240,15 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
             if ((!_isVideoDecodedByPeer && _videoReceiver == null) ||
                 RtpCodec.VideoCodecOf(inbound.MimeType) is not { } videoCodec)
                 return;
+
+            // Nor where the settings turn its decoder off, or the decoder cannot take its H.264 profile
+            var preferences = inbound.SourceType == MediaSourceType.Camera ? VideoSettings.Current.ForCamera() : VideoSettings.Current;
+            if ((_video?.GetWatchBlock(videoCodec, inbound.Profile, preferences) ??
+                 VideoWatch.BySettings(videoCodec, inbound.Profile, preferences)) is not VideoWatchBlock.None and var block)
+            {
+                LogInboundNotDecoded(_sessionId, inbound.UserId, inbound.SourceType, block);
+                return;
+            }
 
             codec = videoCodec;
         }
@@ -499,6 +512,33 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         foreach (var (mid, volume) in volumes)
             peer?.SetVolume(mid, volume);
+    }
+
+    /// <summary>
+    /// Has each section hold what it receives as long as the settings want. The sound of a screen follows its
+    /// picture, so that the two stay together.
+    /// </summary>
+    private void ApplyJitterBuffers()
+    {
+        var settings = MediaTransferSettings.Current;
+        List<(string Mid, int MinDelayMs)> buffers = [];
+        IMediaPeer? peer;
+
+        lock (_lock)
+        {
+            peer = _peer;
+
+            foreach (var slot in _slots)
+            {
+                // Told every time, as the volumes: one told before its receiver was there would miss it
+                if (slot.InboundId is { } inboundId && _inbounds.TryGetValue(inboundId, out var inbound))
+                    buffers.Add((slot.Mid, inbound.SourceType == MediaSourceType.Microphone
+                        ? settings.VoiceBufferMs : settings.VideoBufferMs));
+            }
+        }
+
+        foreach (var (mid, delay) in buffers)
+            peer?.SetJitterBuffer(mid, delay);
     }
 
     private double GetVolume(InboundTrack inbound) =>

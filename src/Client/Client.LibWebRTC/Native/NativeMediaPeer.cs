@@ -214,6 +214,30 @@ internal sealed unsafe class NativeMediaPeer : IMediaPeer
 
     public void SetVolume(string mid, double volume) => Run(peer => NativeMethods.PeerSetVolume(peer, mid, volume));
 
+    // Cleared once a library built before 1.1.0 turns out to lack the function
+    private static volatile bool _canSetJitterBuffer = true;
+
+    /// <summary>False once the library turned out to be too old to set the receive buffers.</summary>
+    internal static bool CanSetJitterBuffer => _canSetJitterBuffer;
+
+    public void SetJitterBuffer(string mid, int minDelayMs)
+    {
+        if (!_canSetJitterBuffer)
+            return;
+
+        Run(peer =>
+        {
+            try
+            {
+                NativeMethods.PeerSetJitterBuffer(peer, mid, minDelayMs);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                _canSetJitterBuffer = false;
+            }
+        });
+    }
+
     // Cleared once a library built before 0.8.2 turns out to lack the function
     private static volatile bool _canReceiveVoices = true;
 

@@ -17,15 +17,12 @@ namespace Client.GStreamer.Video;
 /// </remarks>
 internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
 {
-    private const int SlotCount = 6;
+    // All the pacer may hold, the one on screen, the one being written and one to spare. Most streams never
+    // need that many: a texture is made only when none of the others is free
+    private const int SlotCount = FramePacer<object>.MaxQueued + 3;
 
-    // GST_MAP_FLAG_LAST << 1: map for Direct3D 11 access, which finishes pending writes
-    private const int MapD3D11 = (1 << 16) << 1;
-    private const int MapRead = 1;
-    private const int MapInfoSize = 128;
-
-    // GstD3D11Memory: the GstMemory (112 bytes), then its device. The library has no getter for it
-    private const int D3D11MemoryDeviceOffset = 112;
+    // GstD3D11Memory: the GstMemory, then its device. The library has no getter for it
+    private const int D3D11MemoryDeviceOffset = GstVideoNative.MemorySize;
 
     private const uint FormatB8G8R8A8 = 87;
     private const uint BindShaderResource = 0x8;
@@ -69,7 +66,7 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         }
         catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
         {
-            LastFailure = exception.Message;
+            Failure = exception.Message;
             IsBroken = true;
             return null;
         }
@@ -80,7 +77,7 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         if (GstVideoNative.GetMemoryCount(buffer) != 1)
             return Broken($"{GstVideoNative.GetMemoryCount(buffer)} memories in a buffer");
 
-        var memory = gst_buffer_peek_memory(buffer, 0);
+        var memory = GstVideoNative.gst_buffer_peek_memory(buffer, 0);
 
         if (memory == IntPtr.Zero || gst_is_d3d11_memory(memory) == 0)
             return Broken("not Direct3D 11 memory");
@@ -109,10 +106,10 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         if (slot == null)
             return null;
 
-        var mapInfo = stackalloc byte[MapInfoSize];
+        var mapInfo = stackalloc byte[GstVideoNative.MapInfoSize];
 
         // Finishes what the converter still has queued for the texture
-        if (gst_memory_map(memory, (IntPtr)mapInfo, MapRead | MapD3D11) == 0)
+        if (GstVideoNative.gst_memory_map(memory, (IntPtr)mapInfo, GstVideoNative.MapRead | GstVideoNative.MapGpu) == 0)
         {
             gst_d3d11_device_lock(gstDevice);
 
@@ -151,7 +148,7 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         }
         finally
         {
-            gst_memory_unmap(memory, (IntPtr)mapInfo);
+            GstVideoNative.gst_memory_unmap(memory, (IntPtr)mapInfo);
         }
 
         slot.InUse = true;
@@ -160,20 +157,23 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         return new SharedFrame(slot, caps);
     }
 
-    // The next slot the reader is done with, made on first use
+    // The next slot the reader is done with, or a new one when there is none
     private Slot? TakeSlot(IntPtr device, IntPtr gstDevice)
     {
+        var empty = -1;
+
         for (var attempt = 0; attempt < SlotCount; attempt++)
         {
             var index = _next;
             _next = (_next + 1) % SlotCount;
 
-            var slot = _slots[index] ??= CreateSlot(device);
+            if (_slots[index] is not { } slot)
+            {
+                empty = index;
+                continue;
+            }
 
-            if (slot == null)
-                return null;
-
-            // Still on the screen
+            // Waits to be shown or is still on the screen
             if (slot.InUse)
                 continue;
 
@@ -183,23 +183,7 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
                 : slot.WasRead ? D3D11SharedVideoFrame.WriterKey
                 : D3D11SharedVideoFrame.ReaderKey;
 
-            // The mutex works on the context of the device: taken in the middle of a frame of the
-            // decoder, it leaves the driver waiting for good (AMD, 144 fps)
-            var acquire = (delegate* unmanaged[Stdcall]<IntPtr, ulong, uint, int>)VTable(slot.Mutex, AcquireSyncSlot);
-            int result;
-
-            gst_d3d11_device_lock(gstDevice);
-
-            try
-            {
-                result = acquire(slot.Mutex, key, AcquireTimeoutMilliseconds);
-            }
-            finally
-            {
-                gst_d3d11_device_unlock(gstDevice);
-            }
-
-            if (result == unchecked((int)WaitTimeout) || result < 0)
+            if (!TryAcquire(slot, key, gstDevice))
                 continue;
 
             slot.ReaderHasIt = false;
@@ -207,7 +191,34 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
             return slot;
         }
 
-        return null;
+        if (empty < 0 || CreateSlot(device) is not { } created)
+            return null;
+
+        _slots[empty] = created;
+
+        // A texture starts out with the writer key
+        return TryAcquire(created, D3D11SharedVideoFrame.WriterKey, gstDevice) ? created : null;
+    }
+
+    // The mutex works on the context of the device: taken in the middle of a frame of the decoder, it
+    // leaves the driver waiting for good (AMD, 144 fps)
+    private static bool TryAcquire(Slot slot, uint key, IntPtr gstDevice)
+    {
+        var acquire = (delegate* unmanaged[Stdcall]<IntPtr, ulong, uint, int>)VTable(slot.Mutex, AcquireSyncSlot);
+        int result;
+
+        gst_d3d11_device_lock(gstDevice);
+
+        try
+        {
+            result = acquire(slot.Mutex, key, AcquireTimeoutMilliseconds);
+        }
+        finally
+        {
+            gst_d3d11_device_unlock(gstDevice);
+        }
+
+        return result != unchecked((int)WaitTimeout) && result >= 0;
     }
 
     private Slot? CreateSlot(IntPtr device)
@@ -287,11 +298,11 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
     private static IntPtr VTable(IntPtr instance, int slot) => ((IntPtr*)*(IntPtr*)instance)[slot];
 
     /// <summary>The step that broke the writer, for the log.</summary>
-    public static string? LastFailure { get; private set; }
+    public string? Failure { get; private set; }
 
     private D3D11SharedVideoFrame? Broken(string reason)
     {
-        LastFailure = reason;
+        Failure = reason;
         IsBroken = true;
         return null;
     }
@@ -384,15 +395,6 @@ internal sealed unsafe class D3D11SharedTextureWriter : IDisposable
         public uint CpuAccessFlags;
         public uint MiscFlags;
     }
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern IntPtr gst_buffer_peek_memory(IntPtr buffer, uint index);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern int gst_memory_map(IntPtr memory, IntPtr info, int flags);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern void gst_memory_unmap(IntPtr memory, IntPtr info);
 
     [DllImport(NativeLibraries.GstD3D11)]
     private static extern int gst_is_d3d11_memory(IntPtr memory);

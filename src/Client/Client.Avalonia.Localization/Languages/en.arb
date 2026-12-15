@@ -54,7 +54,7 @@
   "source.access.title": "Screen recording is not allowed",
   "source.access.macOS": "Allow FlowRate in System Settings → Privacy & Security → Screen & System Audio Recording and restart it. The same permission covers the sound of the share.",
   "source.bitrate.encoderOverride.title": "Bitrate overridden by the encoder",
-  "source.bitrate.encoderOverride.message": "Bitrate is controlled by the settings of {encoder}. To change or disable the override, open Settings → Video.",
+  "source.bitrate.encoderOverride.message": "Bitrate is controlled by the settings of {encoder}. To change or disable the override, open Settings → Video → Advanced.",
   "settings.video.codecSettings.warning": "Changing encoder and decoder parameters requires specialized knowledge and an understanding of how codecs work. Incorrect values can cause poor image quality, delays, or prevent screen sharing and playback. Continue only if you understand the effects of these changes.",
   "settings.video.codecSettings.title": "Codec settings",
   "settings.video.codecSettings.hint": "Enable a parameter to override the app settings. Changes apply to the next shared or watched screen. Unchecked parameters use the app settings; the values below are codec defaults.",
@@ -477,6 +477,11 @@
   "common.clear": "Clear",
   "settings.video.name": "Video",
   "settings.video.automatic": "Automatic",
+  "settings.video.off": "Off",
+  "settings.video.h264HighEncoding.title": "H.264 High when encoding",
+  "settings.video.h264HighEncoding.description": "Screens and cameras go out in H.264 High where the encoder and the server can: the same picture in fewer bits. Viewers whose decoder cannot play it do not see them.",
+  "settings.video.h264HighDecoding.title": "H.264 High when decoding",
+  "settings.video.h264HighDecoding.description": "Streams in H.264 High are shown. Turned off, they are not watched here.",
   "settings.video.section.decoding": "Decoding",
   "settings.video.section.acceleration": "Acceleration",
   "settings.video.hardwareAcceleration.title": "Hardware acceleration",
@@ -496,14 +501,32 @@
   "settings.video.section.presentation": "Rendering",
   "settings.video.timedPresentation.title": "Frame pacing",
   "settings.video.timedPresentation.description": "Frames are shown when their timestamps say, on the refresh of the monitor, not the moment they arrive. Makes the picture smoother.",
-  "settings.video.presentationBuffer.title": "Frame queue size",
-  "settings.video.presentationBuffer.description": "More frames smooth out an uneven network, but every frame adds a little delay.",
+  "settings.video.presentationBuffer.title": "Room for late frames",
+  "settings.video.presentationBuffer.description": "Evens out the picture on an uneven network and delays it by as much. The automatic one keeps 33 ms and grows up to 100 ms while frames come late, and is 100 ms while the stream is heard, so that the sound does not lag.",
+  "settings.video.section.advanced": "Advanced",
+  "settings.video.advanced.changed": "Changed",
+  "settings.video.advanced.missing": "A picked encoder or decoder is unavailable",
   "settings.video.section.encoding": "Encoding",
+  "settings.video.encoderBuffer.title": "Room before encoding",
+  "settings.video.encoderBuffer.description": "Ready frames wait while the encoder is busy instead of being dropped. There is no delay while it keeps up, and at most this much when it does not. Automatic is 33 ms. Applies from the next stream.",
   "settings.video.encoder.title": "H.264 encoder",
   "settings.video.av1Encoder.title": "AV1 encoder",
   "settings.video.av1Encoder.description": "Used when sharing your screen with AV1; applies to the next share.",
   "settings.video.encoder.description": "Used for your own screen share; applies to the next share.",
-  "settings.video.automaticChoice": "Automatic: {choice}",
+  "settings.video.choice.replaced": "{element}: not available, used instead: {choice}",
+  "@settings.video.choice.replaced": {
+    "placeholders": {
+      "element": {},
+      "choice": {}
+    }
+  },
+  "settings.video.choice.missing": "{element}: not available",
+  "@settings.video.choice.missing": {
+    "placeholders": {
+      "element": {}
+    }
+  },
+  "settings.video.automaticChoice": "Recommended: {choice}",
   "@settings.video.automaticChoice": {
     "placeholders": {
       "choice": {}
@@ -561,6 +584,13 @@
       "reason": {}
     }
   },
+  "hybrid.screen.stats.stopped": "{name} stopped, no more frames come: {reason}",
+  "@hybrid.screen.stats.stopped": {
+    "placeholders": {
+      "name": {},
+      "reason": {}
+    }
+  },
   "hybrid.screen.stats.noReason": "the reason is in the log",
   "hybrid.screen.perf.network": "Network",
   "hybrid.screen.perf.transport": "Transport",
@@ -568,8 +598,7 @@
   "hybrid.screen.perf.decoder": "Decoder",
   "hybrid.screen.perf.render": "Drawing",
   "hybrid.screen.perf.audio": "Sound",
-  "hybrid.screen.perf.graphs": "Last 30 s",
-  "hybrid.screen.perf.waiting": "Waiting for statistics…",
+  "hybrid.screen.perf.waiting": "Waiting for data…",
   "hybrid.screen.perf.copy": "Copy current values",
   "hybrid.screen.perf.collapse": "Collapse",
   "hybrid.screen.perf.expand": "Expand",
@@ -585,7 +614,7 @@
   "hybrid.screen.perf.processing": "Packet to decoder",
   "hybrid.screen.perf.inLibWebRTC": "In libwebrtc",
   "hybrid.screen.perf.handoff": "Handoff",
-  "hybrid.screen.perf.frames": "Frames",
+  "hybrid.screen.perf.frames": "Stream frames",
   "hybrid.screen.perf.freezes": "Freezes",
   "hybrid.screen.perf.requests": "NACK / PLI / FIR",
   "hybrid.screen.perf.keyFrames": "Keyframes",
@@ -597,8 +626,8 @@
   "hybrid.screen.perf.queue": "Queue",
   "hybrid.screen.perf.skipped": "Skipped",
   "hybrid.screen.perf.capture": "Capture",
-  "hybrid.screen.perf.encode": "Encoding",
-  "hybrid.screen.perf.decode": "Decoding",
+  "hybrid.screen.perf.encode": "Encoder delay",
+  "hybrid.screen.perf.decode": "Decoder delay",
   "hybrid.screen.perf.inOut": "In / out",
   "hybrid.screen.perf.frameBytes": "Frame / key",
   "hybrid.screen.perf.dropped": "Dropped",
@@ -613,6 +642,29 @@
   "hybrid.screen.perf.threads": "Threads",
   "hybrid.screen.perf.decodedBy": "Decoded by",
   "hybrid.screen.perf.toggle": "Expand or fold the statistics",
+  "hybrid.screen.perf.details": "Details",
+  "hybrid.screen.perf.noIssues": "No problems",
+  "hybrid.screen.perf.onGpu": "video card",
+  "hybrid.screen.perf.onCpu": "processor",
+  "hybrid.screen.perf.picture": "Picture",
+  "hybrid.screen.perf.framerate": "Frames",
+  "hybrid.screen.perf.smoothness": "Smoothness",
+  "hybrid.screen.perf.stutters": "Stutters {count} · worst 1% +{ms} ms",
+  "@hybrid.screen.perf.stutters": {
+    "placeholders": {
+      "count": {},
+      "ms": {}
+    }
+  },
+  "hybrid.screen.perf.delay": "Delay here",
+  "hybrid.screen.perf.stage.receive": "Receiving",
+  "hybrid.screen.perf.stage.decoderQueue": "Queue",
+  "hybrid.screen.perf.stage.decode": "Decoding",
+  "hybrid.screen.perf.stage.present": "Frame wait",
+  "hybrid.screen.perf.stage.encode": "Encoding",
+  "hybrid.screen.perf.stage.sendQueue": "Queue",
+  "hybrid.screen.perf.stage.pacer": "Sending",
+  "hybrid.screen.perf.history": "Last 30 s: min / average / max",
   "settings.storage.name": "Data and storage",
   "settings.storage.section.logs": "Journal files",
   "settings.storage.section.messages": "Messages",
@@ -1087,7 +1139,6 @@
   "hybrid.status.waitingForVoiceServer": "The voice server is unavailable. Waiting for it to come back...",
   "hybrid.status.waiting": "Waiting...",
   "hybrid.join.noVoiceServer": "Failed to join session.\n\nThe voice server of the session is unavailable. Try again later.",
-  "hybrid.hardwareAccelerationUnavailable": "Failed to use hardware acceleration.",
   "hybrid.join.failed": "Failed to join session.\n\nError code: {code}",
   "@hybrid.join.failed": {
     "placeholders": {
@@ -1175,7 +1226,107 @@
   "hybrid.screen.issues.network": "Network",
   "hybrid.screen.issues.source": "Streamer",
   "hybrid.screen.issues.audio": "Sound",
-  "hybrid.screen.issues.performance": "Decoding and drawing",
+  "hybrid.screen.issues.encoder": "Encoding",
+  "hybrid.screen.issues.decoder": "Decoding",
+  "hybrid.screen.issues.render": "Drawing",
+  "hybrid.screen.issues.other": "Other problems",
+  "hybrid.screen.issues.lasts": "Lasts {time}",
+  "@hybrid.screen.issues.lasts": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "hybrid.screen.issues.seconds": "{value} s",
+  "@hybrid.screen.issues.seconds": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "hybrid.screen.issues.minutes": "{value} min",
+  "@hybrid.screen.issues.minutes": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "hybrid.screen.issues.highRoundTrip": "The way to the server and back takes {ms} ms",
+  "@hybrid.screen.issues.highRoundTrip": {
+    "placeholders": {
+      "ms": {}
+    }
+  },
+  "hybrid.screen.issues.bandwidthLimited": "The network holds the quality back, {bitrate} are sent",
+  "@hybrid.screen.issues.bandwidthLimited": {
+    "placeholders": {
+      "bitrate": {}
+    }
+  },
+  "hybrid.screen.issues.sendDelayed": "Packets wait {ms} ms before they are sent",
+  "@hybrid.screen.issues.sendDelayed": {
+    "placeholders": {
+      "ms": {}
+    }
+  },
+  "hybrid.screen.issues.audioConcealed": "{percent}% of the sound is made up for late or lost packets",
+  "@hybrid.screen.issues.audioConcealed": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "hybrid.screen.issues.encoderBehind": "The encoder has no time for {percent}% of the frames",
+  "@hybrid.screen.issues.encoderBehind": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "hybrid.screen.issues.decoderBehind": "The decoder gives {shown} of {received} frames per second",
+  "@hybrid.screen.issues.decoderBehind": {
+    "placeholders": {
+      "shown": {},
+      "received": {}
+    }
+  },
+  "hybrid.screen.issues.short.packetLoss": "Loss {percent}%",
+  "@hybrid.screen.issues.short.packetLoss": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "hybrid.screen.issues.short.highJitter": "Jitter {ms} ms",
+  "@hybrid.screen.issues.short.highJitter": {
+    "placeholders": {
+      "ms": {}
+    }
+  },
+  "hybrid.screen.issues.short.burstyArrival": "Frames in bunches",
+  "hybrid.screen.issues.short.waitingForKeyframe": "Picture is restoring",
+  "hybrid.screen.issues.short.highRoundTrip": "Ping {ms} ms",
+  "@hybrid.screen.issues.short.highRoundTrip": {
+    "placeholders": {
+      "ms": {}
+    }
+  },
+  "hybrid.screen.issues.short.bandwidthLimited": "Network is too slow",
+  "hybrid.screen.issues.short.sendDelayed": "Sending is late",
+  "hybrid.screen.issues.short.noSourceFrames": "Nothing from the streamer",
+  "hybrid.screen.issues.short.noAudio": "No sound",
+  "hybrid.screen.issues.short.audioConcealed": "Sound breaks up",
+  "hybrid.screen.issues.short.encoderBehind": "Encoder is too slow",
+  "hybrid.screen.issues.short.decoderBehind": "Decoder is too slow",
+  "hybrid.screen.issues.short.decoderStalled": "Decoder is stuck",
+  "hybrid.screen.issues.short.rendererBehind": "Drawing is too slow",
+  "hybrid.screen.issues.advice.packetLoss": "Use a cable or move closer to the router, and stop downloads.",
+  "hybrid.screen.issues.advice.highJitter": "Usually it is Wi-Fi or a busy network: try a cable.",
+  "hybrid.screen.issues.advice.waitingForKeyframe": "It recovers by itself. If it repeats, check the connection.",
+  "hybrid.screen.issues.advice.highRoundTrip": "The server is far away, or a VPN makes the way longer.",
+  "hybrid.screen.issues.advice.bandwidthLimited": "Lower the bitrate, the resolution or the frame rate of the share.",
+  "hybrid.screen.issues.advice.noSourceFrames": "The trouble is on the side of the streamer or in their network.",
+  "hybrid.screen.issues.advice.noAudio": "Nothing may be playing there. Ask the streamer to check the sound of the share.",
+  "hybrid.screen.issues.advice.encoderBehind": "Choose another encoder, or lower the resolution or the frame rate of the share.",
+  "hybrid.screen.issues.advice.decoderBehind": "Choose another decoder in the settings, or close what loads the computer.",
+  "hybrid.screen.issues.advice.decoderBehindMobile": "Close other apps, or ask the streamer to lower the resolution or the frame rate.",
+  "hybrid.screen.issues.advice.decoderStalled": "Stop watching and start again. If it repeats, choose another decoder in the settings.",
+  "hybrid.screen.issues.advice.decoderStalledMobile": "Stop watching and start again.",
+  "hybrid.screen.issues.advice.rendererBehind": "Close what loads the video card, or make the picture smaller.",
   "hybrid.screen.issues.packetLoss": "{percent}% of the packets are lost",
   "@hybrid.screen.issues.packetLoss": {
     "placeholders": {
@@ -1256,6 +1407,8 @@
       "reason": {}
     }
   },
+  "hybrid.screen.captureFailed": "The screen share stopped: capturing or encoding it failed.",
+  "hybrid.screen.soundFailed": "The sound of the screen share failed. The picture is still shared.",
   "hybrid.error.transportStartFailed": "Failed to start the WebRTC transport",
   "hybrid.error.dtlsRejected": "The server rejected the DTLS parameters",
   "hybrid.error.dtlsSendFailed": "Failed to send the DTLS parameters",
@@ -1433,24 +1586,6 @@
   "sessionSettings.capacity.notAccepted": "The server does not accept this number of participants. It cannot be below the number of participants in the session now.",
   "sessionSettings.sessionGone": "The session no longer exists.",
   "sessionSettings.notSaved": "The settings were not saved: {reason}.",
-  "sessionSettings.media": "Media",
-  "sessionSettings.media.hint": "Codecs and recovery of lost packets. Bitrate, frame rate and resolution are picked when a stream starts.",
-  "sessionSettings.media.cameraCodec": "Camera",
-  "sessionSettings.media.screenCodec": "Screen share",
-  "sessionSettings.media.audioCodec": "Audio",
-  "sessionSettings.media.video": "Video losses",
-  "sessionSettings.media.nack": "Ask for lost packets again (NACK)",
-  "sessionSettings.media.videoRtx": "Resend them on a stream of their own (RTX)",
-  "sessionSettings.media.keyFrameDelay": "Keyframe requests at most every, ms",
-  "sessionSettings.media.audio": "Audio losses",
-  "sessionSettings.media.audioNack.hint": "Helps with bursts of loss when the server is close. FEC already covers single losses.",
-  "sessionSettings.media.opusFec": "Restore single losses (Opus FEC)",
-  "sessionSettings.media.opusLoss": "Expected loss, %",
-  "sessionSettings.media.voiceDtx": "Send next to nothing in silence (DTX)",
-  "sessionSettings.media.buffers": "Receive buffers",
-  "sessionSettings.media.voiceBuffer": "Voice, ms",
-  "sessionSettings.media.videoBuffer": "Video, ms",
-  "sessionSettings.media.buffers.hint": "A longer buffer rides out more jitter and waits longer for resent packets, at the cost of delay.",
   "sessions.moveTo": "Move to category",
   "sessions.moveUp": "Move up",
   "sessions.moveDown": "Move down",
@@ -1494,7 +1629,93 @@
       "framerate": {}
     }
   },
+  "source.resolution.native": "Native",
   "source.resolution.hint": "A larger picture is scaled down, a smaller one is sent as it is.",
+  "media.block.decoderOff": "The decoder of this codec is turned off in the video settings",
+  "media.block.h264HighOff": "Shared in H.264 High, which is turned off in the video settings",
+  "media.block.h264HighUnsupported": "Shared in H.264 High, which your decoder cannot play",
+  "media.block.noDecoder": "Shared in {codec}, which this device cannot play",
+  "@media.block.noDecoder": {
+    "placeholders": {
+      "codec": {}
+    }
+  },
+  "media.block.encoderOff": "The {codec} encoder is turned off in the video settings",
+  "@media.block.encoderOff": {
+    "placeholders": {
+      "codec": {}
+    }
+  },
+  "media.block.noEncoder": "This device has no encoder for {codec}",
+  "@media.block.noEncoder": {
+    "placeholders": {
+      "codec": {}
+    }
+  },
+  "media.block.noCamera": "The camera is not supported here",
+  "media.block.noScreenCapture": "Screen sharing is not supported here",
+  "media.audience.cannotDecode": "{count, plural, one{{count} participant cannot play {codec}} other{{count} participants cannot play {codec}}}",
+  "@media.audience.cannotDecode": {
+    "placeholders": {
+      "count": {},
+      "codec": {}
+    }
+  },
+  "source.section.codec": "Encoding",
+  "source.codec.recommended": "Recommended",
+  "source.codec.encoder.gpu": "Encoded by the video card ({name})",
+  "@source.codec.encoder.gpu": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "source.codec.encoder.cpu": "Encoded by the processor ({name})",
+  "@source.codec.encoder.cpu": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "source.codec.run.fellBehind": "Lost {percent}% of the frames at {mode}",
+  "@source.codec.run.fellBehind": {
+    "placeholders": {
+      "mode": {},
+      "percent": {}
+    }
+  },
+  "source.resending": "Resend lost packets",
+  "source.resending.hint": "Fewer breaks in the picture on a bad network, for a little more traffic.",
+  "source.codec.restart": "The stream will restart: viewers will briefly lose the picture.",
+  "source.softwareEncoding.title": "No hardware encoder",
+  "source.softwareEncoding.message": "The processor will encode the picture in this codec, which loads it a lot.",
+  "settings.transfer.buffer.automatic": "Automatic",
+  "settings.transfer.keyFrameDelay.none": "No limit",
+  "settings.transfer.milliseconds": "{value} ms",
+  "@settings.transfer.milliseconds": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "settings.audio.section.transfer": "Lost packets",
+  "settings.audio.fec.title": "Restore single losses (Opus FEC)",
+  "settings.audio.fec.description": "Your voice and the sound of your screen carry a copy of the previous packet, as much as the losses call for. Applies from the next time you join or share.",
+  "settings.audio.voiceDtx.title": "Send next to nothing in silence (DTX)",
+  "settings.audio.voiceDtx.description": "Saves traffic while you are quiet. Applies from the next time you join.",
+  "settings.audio.audioNack.title": "Ask for lost sound again (NACK)",
+  "settings.audio.audioNack.description": "Helps with bursts of loss when the server is close. Applies from the next time you join.",
+  "settings.audio.voiceBuffer.title": "Voice buffer, at least",
+  "settings.audio.voiceBuffer.description": "A longer buffer rides out more jitter at the cost of delay. The automatic one follows the network.",
+  "settings.video.section.transfer": "Lost packets",
+  "settings.video.videoNack.title": "Ask for lost packets again (NACK)",
+  "settings.video.videoNack.description": "For the screens and cameras you watch; without it a loss waits for a new keyframe. Applies from the next time you join.",
+  "settings.video.videoBuffer.title": "Receive buffer, at least",
+  "settings.video.videoBuffer.description": "Screens and cameras, with the sound of the screens, are held at least this long: fewer freezes on an uneven network, more delay. The automatic one follows the network.",
+  "settings.video.keyFrameDelay.title": "Keyframe requests at most every",
+  "settings.video.keyFrameDelay.description": "How often viewers may ask for a full picture of your screen or camera. Less often saves bitrate, but a viewer who lost the picture waits longer. Applies from the next time you share.",
+  "settings.video.section.camera": "Camera",
+  "settings.video.cameraCodec.title": "Codec",
+  "settings.video.cameraCodec.description": "Applies when the camera is turned on the next time.",
+  "settings.video.cameraResending.title": "Resend lost packets",
+  "settings.video.cameraResending.description": "Fewer breaks in the picture on a bad network, for a little more traffic.",
   "source.field.bitrate": "Bitrate:",
   "source.bitrate.auto": "Auto ({bitrate} kbit/s)",
   "@source.bitrate.auto": {
@@ -1512,7 +1733,7 @@
   "source.audio.app.empty": "No application is playing sound right now. Start the playback and it appears in the list.",
   "source.bitrate.unit": "kbit/s",
   "source.highFramerate.title": "High frame rate",
-  "source.highFramerate.message": "Sharing at 144 fps asks a lot of everyone involved: your GPU encodes far more frames, the stream needs a fast and stable connection, and viewers see the full rate only on a monitor of 144 Hz or more. On slower computers or connections the picture may stutter.",
+  "source.highFramerate.message": "Sharing at 120 fps asks a lot of everyone involved: your GPU encodes far more frames, the stream needs a fast and stable connection, and viewers see the full rate only on a monitor of 120 Hz or more. On slower computers or connections the picture may stutter.",
   "createSession.title": "New session",
   "createSession.hint": "Choose what the session is for and give it a name.",
   "createSession.field.type": "Type:",
@@ -1622,6 +1843,8 @@
   "settings.behavior.section.playback": "Playback",
   "settings.behavior.keepScreenOn.title": "Keep the screen on while watching streams",
   "settings.behavior.keepScreenOn.description": "Prevent automatic screen sleep while watching a shared screen or camera.",
+  "settings.behavior.keepScreenOnSharing.title": "Keep the screen on while sharing your screen",
+  "settings.behavior.keepScreenOnSharing.description": "Prevent automatic screen sleep while you share your screen. On macOS a screen that turns off ends the share.",
   "settings.behavior.hiddenStreamDecodeStop.title": "Stop decoding hidden streams after",
   "settings.behavior.hiddenStreamDecodeStop.description": "A stream nobody sees (minimized window, another page) stops being drawn at once. After this time it also stops being decoded; showing it again then takes a moment longer.",
   "settings.behavior.autoPictureInPicture.title": "Picture in picture when leaving the session",

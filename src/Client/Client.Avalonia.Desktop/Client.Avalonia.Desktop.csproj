@@ -42,6 +42,13 @@
         <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="4194304" />
     </ItemGroup>
 
+    <!-- System.Management makes its COM classes (WbemDefPath and the like) through Activator, which the
+         trimmer does not see: trimmed, their constructors were gone and every WMI query failed with a
+         TypeInitializationException of ManagementPath, the GPU of the application report among them -->
+    <ItemGroup>
+        <TrimmerRootAssembly Include="System.Management" />
+    </ItemGroup>
+
     <ItemGroup>
         <PackageReference Include="Avalonia" Version="12.1.2" />
         <PackageReference Include="Avalonia.Desktop" Version="12.1.2" />

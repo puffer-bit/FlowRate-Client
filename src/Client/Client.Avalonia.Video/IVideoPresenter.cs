@@ -16,5 +16,8 @@ internal interface IVideoPresenter
 
     FrameStats Stats { get; }
 
+    /// <summary>The sound of the stream is heard, and the picture waits for it. Any thread.</summary>
+    bool HasSound { set; }
+
     StretchMode Stretch { get; set; }
 }

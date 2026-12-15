@@ -49,7 +49,7 @@ internal sealed record BotOptions
           --screen-delay <sec>     Start the screen share that many seconds after joining, as a user
                                    who talks first does. Implies --screen. Default: at once.
           --screen-fps <n>         Frame rate of the shared screen, one the dialog of the client
-                                   offers (15, 30, 60, 144). Implies --screen. Default: 30.
+                                   offers (15, 30, 60, 120). Implies --screen. Default: 30.
           --screen-audio           Send a tone along with the shared screen. Implies --screen.
           --watch                  Watch every screen that is shared. By default none is received.
           --watch-interval <sec>   Stop and start watching every given number of seconds.

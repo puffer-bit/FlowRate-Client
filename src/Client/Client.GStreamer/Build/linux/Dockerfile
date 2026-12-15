@@ -56,8 +56,16 @@ RUN for version in "$LIBVA_BASE_VERSION" "$LIBVA_MODERN_VERSION"; do \
     done
 
 # GStreamer itself. openh264, orc and webrtc-audio-processing come from the monorepo's own subprojects
-ARG GST_VERSION=1.28.7
-RUN git clone --depth 1 --branch "${GST_VERSION}" https://gitlab.freedesktop.org/gstreamer/gstreamer.git
+ARG GST_VERSION=1.28.9
+COPY patches/va-h264-bitrate-without-idr.patch /src/va-h264-bitrate-without-idr.patch
+# vah264enc restarts its GOP (a keyframe) on every change of the bitrate while running; the patch
+# sends the new rate control with the next frame instead. It also lets an I/P stream keep a GOP of up to
+# 32767 frames instead of 1024, so a keyframe comes when the viewer asks for it. Both va builds below take it.
+# vaav1enc does the same on a bitrate change, and its patch does the same for it, GOP included.
+COPY patches/va-av1-bitrate-without-key.patch /src/va-av1-bitrate-without-key.patch
+RUN git clone --depth 1 --branch "${GST_VERSION}" https://gitlab.freedesktop.org/gstreamer/gstreamer.git \
+    && git -C gstreamer apply /src/va-h264-bitrate-without-idr.patch \
+    && git -C gstreamer apply /src/va-av1-bitrate-without-key.patch
 
 COPY meson-options.txt /src/meson-options.txt
 

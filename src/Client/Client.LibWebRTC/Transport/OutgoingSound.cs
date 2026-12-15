@@ -25,7 +25,13 @@ internal sealed class OutgoingSound : IDisposable
         _capture = capture;
         _source = source;
         _capture.SamplesReady += OnSamples;
+        _capture.Failed += OnFailed;
     }
+
+    /// <summary>The running capture failed; another one may replace it. Raised on a thread of the capture.</summary>
+    public event Action? Failed;
+
+    private void OnFailed(Exception exception) => Failed?.Invoke();
 
     public IAudioSendSource Source => _source;
 
@@ -59,11 +65,13 @@ internal sealed class OutgoingSound : IDisposable
             }
 
             _capture.SamplesReady -= OnSamples;
+            _capture.Failed -= OnFailed;
             _capture.Dispose();
             _filled = 0;
 
             _capture = capture;
             _capture.SamplesReady += OnSamples;
+            _capture.Failed += OnFailed;
             return _capture.Start();
         }
     }

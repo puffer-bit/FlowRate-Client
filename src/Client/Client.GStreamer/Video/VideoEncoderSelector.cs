@@ -50,29 +50,47 @@ public static class VideoEncoderSelector
     /// </param>
     /// <param name="Limit">
     /// The properties that bound the size of a frame, by the bitrate, used where the element has them
-    /// (see <see cref="KeyFrameWindowMs"/>).
+    /// (see <see cref="RateBufferMs"/> and <see cref="KeyFrameWindowMs"/>).
     /// </param>
     private sealed record Candidate(string Factory, bool IsHardware, Func<int, (string, string)[]> Properties,
         (string Name, string Value)[]? Tuning = null, Func<int, (string Name, string Value)[]>? Limit = null);
 
     /// <summary>
-    /// How long the biggest frame, a keyframe, may take of the bitrate, in ms. Left to the encoders,
-    /// a keyframe of a screen of text is ten to fifty times the average frame, half a second of the
-    /// uplink sent in one burst, which loses packets and brings the PLI of one more keyframe. Bounded,
-    /// the keyframe comes out blurred and the next few frames sharpen it.
+    /// How long a keyframe may take of the bitrate, in ms, where the encoder bounds the keyframe alone
+    /// (Quick Sync). Left to the encoders, a keyframe of a screen of text is ten to fifty times the
+    /// average frame, half a second of the uplink sent in one burst, which loses packets and brings the
+    /// PLI of one more keyframe. Bounded, the keyframe comes out blurred and the next few frames sharpen it.
     /// </summary>
     private const int KeyFrameWindowMs = 100;
 
+    /// <summary>
+    /// The buffer of the rate control, in ms of the bitrate, where the encoder has one for every frame
+    /// (cpb-size of VA; NVENC keeps its own, see Nvidia). A buffer of a second let the frames of a motion
+    /// borrow from the still frames around them, but sent frames that big in bursts the path to a viewer
+    /// over the internet lost in runs (2-12% of the packets at 35 Mbit/s), each run a freeze. With 100 ms
+    /// a frame stays near the average and the same path lost nothing.
+    /// </summary>
+    private const int RateBufferMs = 100;
+
     // The properties of Limit, which change with the bitrate
-    private static readonly HashSet<string> LimitProperties = ["vbv-buffer-size", "cpb-size", "max-frame-size-i"];
+    private static readonly HashSet<string> LimitProperties = ["cpb-size", "max-frame-size-i"];
 
     // Whether the element of a factory takes a property with a value, once found out
     private static readonly ConcurrentDictionary<(string Factory, string Name, string Value), bool> Accepted = new();
-    private static readonly ConcurrentDictionary<string, bool> MesaAv1Encoders = new();
+    private static readonly ConcurrentDictionary<string, bool> MesaEncoders = new();
+
+    /// <summary>
+    /// Pixels a second above which the VA H.264 encoder runs its fast preset with one reference: a
+    /// fifth over 1080p60. At 1080p144 the default preset of radeonsi took 11.3 ms a frame against a
+    /// budget of 6.9 ms, the balanced one 6.3 ms, for 0.1–0.5 dB of PSNR at the same bitrate.
+    /// </summary>
+    internal const long HeavyPixelsPerSecond = 1920L * 1080 * 60 * 6 / 5;
 
     /// <param name="preferred">The factory to use when this system has it, before the usual order.</param>
+    /// <param name="pixelsPerSecond">What the encoder is to take, for its preset; 0 when not known.</param>
+    /// <param name="isH264High">H.264 is made in High, see <see cref="VaH264Load"/>.</param>
     public static VideoEncoderChoice? Select(VideoCodec codec, int bitrateKbps, string? preferred = null,
-        IReadOnlyList<CodecPropertyOverride>? encoderOverrides = null)
+        IReadOnlyList<CodecPropertyOverride>? encoderOverrides = null, long pixelsPerSecond = 0, bool isH264High = false)
     {
         var candidates = GetCandidates(codec).ToList();
         var first = candidates.FindIndex(candidate => candidate.Factory == preferred);
@@ -101,6 +119,9 @@ public static class VideoEncoderSelector
                 : [];
 
             List<(string Name, string Value)> properties = [..candidate.Properties(bitrateKbps), ..tuning, ..driverTuning, ..limit];
+
+            if (candidate.Factory is "vah264enc" or "vah264lpenc")
+                VaH264Load(properties, candidate.Factory, pixelsPerSecond, isH264High);
             var saved = encoderOverrides ?? VideoSettings.Current.CodecOverrides;
             var overrides = CodecParameters.GetOverrides(candidate.Factory, saved);
             foreach (var item in overrides)
@@ -114,9 +135,39 @@ public static class VideoEncoderSelector
         return null;
     }
 
-    private static bool IsMesaAv1(string factory) => OperatingSystem.IsLinux() &&
-        factory.StartsWith("va", StringComparison.Ordinal) && factory.Contains("av1", StringComparison.Ordinal) &&
-        MesaAv1Encoders.GetOrAdd(factory, name =>
+    private static bool IsMesaAv1(string factory) =>
+        factory.Contains("av1", StringComparison.Ordinal) && IsMesa(factory);
+
+    // One reference wherever the picture is heavy or High: a decoder of High holds back as many frames
+    // as it may need to reorder (VideoToolbox, see H264SpsBuffering), and a second reference costs time.
+    // A heavy picture gets the fastest preset VA lets choose. radeonsi reads target-usage as packed bits
+    // (va_private.h vlVaQualityBits): bits 1-2 the preset (0 speed, 1 balance, 2 quality, 3 high
+    // quality), bit 3 pre-encoding, bit 4 VBAQ; 4 is the quality preset, 3 the balanced one, and speed
+    // takes 0 or 8, which GStreamer does not let through. Intel reads 1 as the best quality, 7 as the fastest
+    private static void VaH264Load(List<(string Name, string Value)> properties, string factory, long pixelsPerSecond,
+        bool isH264High)
+    {
+        var isHeavy = pixelsPerSecond > HeavyPixelsPerSecond;
+
+        if (isHeavy || isH264High)
+            Replace(properties, factory, "ref-frames", "1");
+
+        if (isHeavy)
+            Replace(properties, factory, "target-usage", IsMesa(factory) ? "3" : "7");
+    }
+
+    private static void Replace(List<(string Name, string Value)> properties, string factory, string name, string value)
+    {
+        if (!Accepts(factory, name, value))
+            return;
+
+        properties.RemoveAll(property => property.Name == name);
+        properties.Add((name, value));
+    }
+
+    private static bool IsMesa(string factory) => OperatingSystem.IsLinux() &&
+        factory.StartsWith("va", StringComparison.Ordinal) &&
+        MesaEncoders.GetOrAdd(factory, name =>
         {
             using var encoder = ElementFactory.Make(name, null);
             return encoder != null && GstVaContext.UsesMesaGallium(encoder);
@@ -173,17 +224,19 @@ public static class VideoEncoderSelector
     //
     // Keyframes are made only when asked for (see GstScreenCapture): every encoder that has a GOP of
     // its own gets the longest there is, since its default (30 to 90 frames) made several keyframes a
-    // second at a high rate, each one a burst
+    // second at a high rate, each one a burst.
+    //
+    // NVENC keeps its own VBV buffer, about one frame in CBR: GStreamer 1.28 takes a change of
+    // vbv-buffer-size as a new rate control and starts the encoder over, and a buffer sized by a
+    // bitrate that later falls lets out bursts larger than the link takes
     private static Candidate Nvidia(string factory) =>
         new(factory, true, kbps => [("bitrate", Format(kbps))],
             [("rate-control", "cbr"), ("rc-mode", "cbr"), ("tune", "ultra-low-latency"),
-             ("zero-reorder-delay", "true"), ("zerolatency", "true"), ("gop-size", "-1")],
-            kbps => [("vbv-buffer-size", Format(WindowKbits(kbps)))]);
+             ("zero-reorder-delay", "true"), ("zerolatency", "true"), ("gop-size", "-1")]);
 
     private static Candidate NvidiaLegacy(string factory) =>
         new(factory, true, kbps => [("bitrate", Format(kbps)), ("preset", "low-latency-hq"), ("zerolatency", "true")],
-            [("rc-mode", "cbr"), ("gop-size", "-1")],
-            kbps => [("vbv-buffer-size", Format(WindowKbits(kbps)))]);
+            [("rc-mode", "cbr"), ("gop-size", "-1")]);
 
     // In its low-latency usages AMF makes a keyframe only when asked for one: its GOP size gives
     // keyframes in the transcoding usage only. A GOP of 0, an IDR at the start alone, keeps it so
@@ -194,16 +247,19 @@ public static class VideoEncoderSelector
             [("usage", factory == "amfav1enc" ? "low-latency" : "ultra-low-latency"), ("rate-control", "cbr"),
              ("gop-size", "0")]);
 
-    // 1024 frames is the longest GOP VA-API takes
+    // 1024 frames is the longest GOP VA-API takes; vah264enc (for I/P frames) and vaav1enc of our runtime take
+    // 32767 (Build/linux/patches), a keyframe every 4 minutes at 144 fps instead of 7 seconds. The H.264 one runs
+    // a slower preset than its fastest: one slice and two references give fewer blocks on motion, and
+    // encoding a frame took no longer
     private static Candidate Va(string factory) =>
         new(factory, true, kbps => [("bitrate", Format(kbps)), ("rate-control", "cbr")],
             factory.Contains("h264", StringComparison.Ordinal)
-                ? [("key-int-max", "1024"), ("target-usage", "7"), ("ref-frames", "1"),
-                   ("num-slices", "4"), ("b-frames", "0")]
+                ? [("key-int-max", "32767"), ("target-usage", "4"), ("ref-frames", "2"),
+                   ("num-slices", "1"), ("b-frames", "0")]
                 : factory.Contains("av1", StringComparison.Ordinal)
-                    ? [("key-int-max", "1024"), ("hierarchical-level", "1"), ("gf-group-size", "1")]
+                    ? [("key-int-max", "32767"), ("hierarchical-level", "1"), ("gf-group-size", "1")]
                     : [("key-int-max", "1024")],
-            kbps => [("cpb-size", Format(WindowKbits(kbps)))]);
+            kbps => [("cpb-size", Format(BufferKbits(kbps)))]);
 
     // Quick Sync bounds a keyframe in kbytes
     private static Candidate Qsv(string factory) =>
@@ -224,10 +280,18 @@ public static class VideoEncoderSelector
              ("max-keyframe-interval", "2147483647")]);
 
     // openh264 takes bit/s and has a mode tuned for screen content. Its scene change detection makes
-    // a keyframe of a switch of windows, as big as the frame it replaces, but one more burst
+    // a keyframe of a switch of windows, as big as the frame it replaces, but one more burst.
+    //
+    // It encodes a slice in one thread, and a frame is one slice by default: a game in 1080p60 then took
+    // longer than the frame interval on a Ryzen 7 5700X in the slowest 5% of frames (20-23 ms), with four
+    // slices 10 ms for about the same CPU time. The slices cost 0.4-0.8 dB at a low bitrate
     private static readonly Candidate OpenH264 = new("openh264enc", false, kbps =>
         [("bitrate", Format(kbps * 1000)), ("usage-type", "screen"), ("rate-control", "bitrate"), ("complexity", "low")],
-        [("gop-size", "2147483647"), ("scene-change-detection", "false")]);
+        [("gop-size", "2147483647"), ("scene-change-detection", "false"), ("slice-mode", "n-slices"),
+         ("num-slices", Format(OpenH264Threads)), ("multi-thread", Format(OpenH264Threads))]);
+
+    // A weaker CPU is left with room for the game
+    private static int OpenH264Threads => Environment.ProcessorCount >= 8 ? 4 : 2;
 
     // AV1 has no software encoder. svtav1enc of the bundled runtime (GStreamer 1.28.7, SVT-AV1 3.1.2)
     // encodes one frame in the low-delay structure, which CBR needs, and then blocks for good in
@@ -244,6 +308,9 @@ public static class VideoEncoderSelector
 
     // What the bitrate carries in KeyFrameWindowMs, in kbit
     private static int WindowKbits(int kbps) => Math.Max(1, (int)((long)kbps * KeyFrameWindowMs / 1000));
+
+    // What the bitrate carries in RateBufferMs, in kbit
+    private static int BufferKbits(int kbps) => Math.Max(1, (int)((long)kbps * RateBufferMs / 1000));
 
     /// <summary>
     /// Whether the element of <paramref name="factory"/> takes <paramref name="value"/> for

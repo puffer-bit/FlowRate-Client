@@ -76,6 +76,17 @@ public class VideoView : Panel
     /// </summary>
     public FrameStats? Stats => _active?.Stats;
 
+    /// <summary>
+    /// Tells whether the sound of the stream is heard along with the picture, which then waits for it; any thread.
+    /// </summary>
+    public void SetHasSound(bool hasSound)
+    {
+        if (_fast != null)
+            _fast.HasSound = hasSound;
+
+        _bitmap.HasSound = hasSound;
+    }
+
     /// <summary>Tells the statistics how the stream is decoded; any thread.</summary>
     public void SetDecoding(VideoDecoding? decoding) => _decoding = decoding;
 
@@ -126,6 +137,11 @@ public class VideoView : Panel
 
             if (decoding == null || _active is not { } active)
                 return null;
+
+            if (decoding.IsStopped)
+                return Strings.Format("hybrid.screen.stats.stopped",
+                    ("name", VideoElementNames.Of(decoding.Decoder)),
+                    ("reason", decoding.FailureReason ?? Strings.Get("hybrid.screen.stats.noReason")));
 
             var surface = _surface;
             var isZeroCopy = surface is VideoSurfaceKinds.DmaBuf or VideoSurfaceKinds.CudaGl or VideoSurfaceKinds.D3D11Shared;

@@ -27,13 +27,20 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
 
     private const double LossPercent = 5;
     private const double ConcealedPercent = 5;
-    private const double PacerMs = 100;
-    private const int DecoderQueue = 10;
 
-    // An encoder or a decoder that lets this share of what comes in through falls behind
+    // A voice goes in 50 packets a second, and in a few while it is silent (DTX)
+    private const double SpeechPacketsPerSecond = 40;
+
+    private const double PacerMs = 100;
+
+    // An encoder that lets this share of what comes in through falls behind
     private const double BehindShare = 0.8;
 
+    // An encoder that misses more than this share of the captured pictures is too slow for the rate
+    private const double MissedShare = 0.1;
+
     private readonly Dictionary<(int UserId, MediaSourceType Source, string Kind), DateTimeOffset> _troubles = [];
+    private Dictionary<int, double> _voicePackets = [];
     private DateTimeOffset _summaryWritten = DateTimeOffset.MinValue;
 
     public void Add(MediaPerfReport report)
@@ -81,9 +88,12 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
         var parts = new List<string>();
 
         if (stream.Encoder is { } encoder)
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"encoder {encoder.Element} via {encoder.Scaler}: capture {encoder.CapturedPerSecond:F0} fps, " +
-                                $"in/out {encoder.InputPerSecond:F0}/{encoder.OutputPerSecond:F0} fps, encode {Latency(encoder.EncodeMs)}, " +
-                                $"{encoder.BitrateKbps:F0}/{encoder.TargetKbps} kbit/s, {encoder.KeyFrames} keyframes " +
+            parts.Add(string.Create(CultureInfo.InvariantCulture, $"encoder {encoder.Element} via {encoder.Scaler}: {Source(encoder.SourcePerSecond)}" +
+                                $"capture {encoder.CapturedPerSecond:F0} fps, " +
+                                $"in/out {encoder.InputPerSecond:F0}/{encoder.OutputPerSecond:F0} fps, " +
+                                $"{HeldBack(encoder.LimitedPerSecond)}" +
+                                $"encode {Latency(encoder.EncodeMs)}, " +
+                                $"{encoder.BitrateKbps:F0}/{encoder.TargetKbps} kbit/s ({encoder.BitrateChanges} changes), {encoder.KeyFrames} keyframes " +
                                 $"(max {encoder.MaxKeyFrameBytes / 1024} KB, frame {encoder.AverageFrameBytes / 1024.0:F1} KB)"));
 
         if (stream.Send is { } send)
@@ -96,7 +106,7 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
         if (stream.Receive is { } receive)
             parts.Add(string.Create(CultureInfo.InvariantCulture, $"receive {receive.BitrateKbps:F0} kbit/s, ") +
                       (receive.Width > 0 ? string.Create(CultureInfo.InvariantCulture, $"{receive.Width}x{receive.Height}, ") : "") +
-                      string.Create(CultureInfo.InvariantCulture, $"loss {receive.LossPercent:F1}%, " +
+                      string.Create(CultureInfo.InvariantCulture, $"loss {receive.LossPercent:F1}% (asked again for {receive.Nacks}), " +
                                 $"jitter {receive.JitterMs:F0} ms, buffer {receive.JitterBufferMs:F0}/{receive.JitterBufferTargetMs ?? 0:F0} ms, " +
                                 $"assembly {receive.AssemblyMs:F1} ms, to decode {receive.ProcessingMs:F0} ms, " +
                                 $"frames {receive.ReceivedPerSecond:F0}/{receive.DecodedPerSecond:F0} fps, dropped {receive.Dropped}, " +
@@ -110,8 +120,13 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
 
         if (stream.Decoder is { } decoder)
             parts.Add(string.Create(CultureInfo.InvariantCulture, $"decoder {decoder.Element}: in/out {decoder.InputPerSecond:F0}/{decoder.OutputPerSecond:F0} fps, " +
-                                $"decode {Latency(decoder.DecodeMs)}, queue {decoder.Queued} (max {decoder.MaxQueued}), " +
+                                $"delay {Latency(decoder.DecodeMs)}, queue {decoder.Queued} (min {decoder.MinQueued}, max {decoder.MaxQueued}), " +
+                                $"waited {Latency(decoder.QueueMs)}, " +
                                 $"dropped {decoder.Dropped}"));
+
+        if (stream.Shown is { } shown)
+            parts.Add(string.Create(CultureInfo.InvariantCulture, $"shown {shown.ShownPerSecond:F0} of {shown.ReceivedPerSecond:F0} fps, " +
+                                $"dropped {shown.RecentlyDropped}, late {shown.LateMs:F0}/{shown.RoomMs:F0} ms, waited {shown.WaitMs:F0} ms"));
 
         if (stream.Audio is { } audio)
             parts.Add("sound " + Describe(audio));
@@ -124,6 +139,15 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
                   $"buffer {audio.JitterBufferMs:F0}/{audio.JitterBufferTargetMs ?? 0:F0} ms, concealed {audio.ConcealedPercent:F1}%, " +
                   $"faster/slower {audio.AcceleratedPercent:F1}/{audio.DeceleratedPercent:F1}%, fec {audio.FecPackets}");
 
+    /// <summary>Whether a voice was made up in the middle of speech.</summary>
+    /// <remarks>
+    /// In silence one lost packet leaves a gap of 400 ms, until the next one, that nobody hears. Late packets
+    /// come in the next window, so the rate is the average of two.
+    /// </remarks>
+    public static bool IsVoiceConcealed(double concealedPercent, double packetsPerSecond, double packetsPerSecondBefore) =>
+        concealedPercent >= ConcealedPercent &&
+        (packetsPerSecond + packetsPerSecondBefore) / 2 >= SpeechPacketsPerSecond;
+
     private void CheckTroubles(MediaPerfReport report, DateTimeOffset now)
     {
         var found = new Dictionary<(int UserId, MediaSourceType Source, string Kind), string>();
@@ -134,13 +158,21 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
                 found[(stream.UserId, stream.SourceType, kind)] = text;
         }
 
+        var voicePackets = new Dictionary<int, double>();
+
         foreach (var (userId, voice) in report.Voices)
         {
-            if (voice.ConcealedPercent >= ConcealedPercent)
+            var packets = report.Window > TimeSpan.Zero ? voice.Packets / report.Window.TotalSeconds : 0;
+            var packetsBefore = _voicePackets.TryGetValue(userId, out var before) ? before : packets;
+            voicePackets[userId] = packets;
+
+            if (IsVoiceConcealed(voice.ConcealedPercent, packets, packetsBefore))
                 found[(userId, MediaSourceType.Microphone, "concealed")] =
                     string.Create(CultureInfo.InvariantCulture, $"the voice is {voice.ConcealedPercent:F1}% made up for lost or late packets, loss {voice.LossPercent:F1}%, " +
                               $"buffer {voice.JitterBufferMs:F0} ms");
         }
+
+        _voicePackets = voicePackets;
 
         foreach (var (key, text) in found)
         {
@@ -158,38 +190,31 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
         }
     }
 
-    private static IEnumerable<(string Kind, string Text)> Troubles(StreamPerf stream)
+    internal static IEnumerable<(string Kind, string Text)> Troubles(StreamPerf stream)
     {
         if (stream.Encoder is { } encoder && encoder.InputPerSecond >= MinFrames)
         {
-            var budget = 1000 / encoder.InputPerSecond;
-
-            if (encoder.EncodeMs.Count >= MinFrames && encoder.EncodeMs.P95Ms > budget)
-                yield return ("encoder-slow", string.Create(CultureInfo.InvariantCulture, 
-                    $"{encoder.Element} takes {encoder.EncodeMs.P95Ms:F1} ms (p95) a frame, more than the {budget:F1} ms of {encoder.InputPerSecond:F0} fps"));
+            if (encoder.MissedShare > MissedShare)
+                yield return ("encoder-slow", string.Create(CultureInfo.InvariantCulture,
+                    $"{encoder.Element} does not keep up: it took {encoder.InputPerSecond:F0} of {encoder.CapturedPerSecond:F0} fps, " +
+                    $"encode {Latency(encoder.EncodeMs)}"));
 
             if (encoder.OutputPerSecond < encoder.InputPerSecond * BehindShare)
                 yield return ("encoder-behind", string.Create(CultureInfo.InvariantCulture,
                     $"{encoder.Element} puts out {encoder.OutputPerSecond:F0} of {encoder.InputPerSecond:F0} fps"));
         }
 
-        if (stream.Decoder is { } decoder)
-        {
-            if (decoder.InputPerSecond >= MinFrames && decoder.DecodeMs.Count >= MinFrames &&
-                decoder.DecodeMs.P95Ms > 1000 / decoder.InputPerSecond)
-                yield return ("decoder-slow", string.Create(CultureInfo.InvariantCulture,
-                    $"{decoder.Element} takes {decoder.DecodeMs.P95Ms:F1} ms (p95) a frame at {decoder.InputPerSecond:F0} fps"));
-
-            if (decoder.MaxQueued >= DecoderQueue || decoder.Dropped > 0)
-                yield return ("decoder-behind", string.Create(CultureInfo.InvariantCulture,
-                    $"{decoder.Element} fell behind: up to {decoder.MaxQueued} frames waited, {decoder.Dropped} dropped"));
-        }
+        if (stream.Decoder is { IsBehind: true } decoder)
+            yield return ("decoder-behind", string.Create(CultureInfo.InvariantCulture,
+                $"{decoder.Element} does not keep up: it put out {decoder.OutputPerSecond:F0} of {decoder.InputPerSecond:F0} fps, " +
+                $"{decoder.MinQueued} to {decoder.MaxQueued} frames waited, {decoder.Dropped} dropped"));
 
         if (stream.Receive is { } receive)
         {
             if (receive.Freezes > 0)
                 yield return ("freeze", string.Create(CultureInfo.InvariantCulture,
-                    $"the picture froze {receive.Freezes} times for {receive.FreezeMs:F0} ms, loss {receive.LossPercent:F1}%, " +
+                    $"the picture froze {receive.Freezes} times for {receive.FreezeMs:F0} ms, loss {receive.LossPercent:F1}% " +
+                    $"(asked again for {receive.Nacks}), " +
                     $"buffer {receive.JitterBufferMs:F0} ms"));
 
             if (receive.Packets >= MinFrames && receive.LossPercent >= LossPercent)
@@ -218,6 +243,12 @@ public sealed partial class MediaPerfJournal(int sessionId, ILogger logger, IMed
     private static string Timing(TimingStats stats) => stats.IsEmpty
         ? "?"
         : string.Create(CultureInfo.InvariantCulture, $"{stats.AverageMs:F1}/{stats.MaxMs:F1} ms");
+
+    private static string Source(double? fps) =>
+        fps is { } rate ? string.Create(CultureInfo.InvariantCulture, $"source {rate:F0} fps, ") : "";
+
+    private static string HeldBack(double fps) =>
+        fps > 0 ? string.Create(CultureInfo.InvariantCulture, $"held back {fps:F0} fps, ") : "";
 
     private static string Ms(double? value) => value is { } ms ? string.Create(CultureInfo.InvariantCulture, $"{ms:F0} ms") : "?";
 
@@ -287,12 +318,16 @@ internal static class MediaPerfJson
                     json.WriteStartObject("encoder");
                     json.WriteString("element", encoder.Element);
                     json.WriteString("scaler", encoder.Scaler);
+                    Number(json, "sourceFps", encoder.SourcePerSecond);
                     Number(json, "captureFps", encoder.CapturedPerSecond);
                     Number(json, "inFps", encoder.InputPerSecond);
                     Number(json, "outFps", encoder.OutputPerSecond);
+                    Number(json, "limitedFps", encoder.LimitedPerSecond);
+
                     Latency(json, "encodeMs", encoder.EncodeMs);
                     Number(json, "kbps", encoder.BitrateKbps);
                     json.WriteNumber("targetKbps", encoder.TargetKbps);
+                    json.WriteNumber("bitrateChanges", encoder.BitrateChanges);
                     json.WriteNumber("keyFrames", encoder.KeyFrames);
                     json.WriteNumber("maxKeyFrameBytes", encoder.MaxKeyFrameBytes);
                     json.WriteNumber("frameBytes", encoder.AverageFrameBytes);
@@ -360,8 +395,23 @@ internal static class MediaPerfJson
                     Number(json, "outFps", decoder.OutputPerSecond);
                     Latency(json, "decodeMs", decoder.DecodeMs);
                     json.WriteNumber("queued", decoder.Queued);
+                    json.WriteNumber("minQueued", decoder.MinQueued);
                     json.WriteNumber("maxQueued", decoder.MaxQueued);
+                    Latency(json, "queueMs", decoder.QueueMs);
+                    json.WriteBoolean("behind", decoder.IsBehind);
                     json.WriteNumber("dropped", decoder.Dropped);
+                    json.WriteEndObject();
+                }
+
+                if (stream.Shown is { } shown)
+                {
+                    json.WriteStartObject("shown");
+                    Number(json, "inFps", shown.ReceivedPerSecond);
+                    Number(json, "shownFps", shown.ShownPerSecond);
+                    json.WriteNumber("dropped", shown.RecentlyDropped);
+                    Number(json, "lateMs", shown.LateMs);
+                    Number(json, "roomMs", shown.RoomMs);
+                    Number(json, "waitMs", shown.WaitMs);
                     json.WriteEndObject();
                 }
 

@@ -118,6 +118,12 @@ FR_API void fr_peer_capture(fr_peer* peer, const int16_t* samples, int frames, i
 /* The playback volume of the voice of a section, 0 silences it. */
 FR_API void fr_peer_set_volume(fr_peer* peer, const char* mid, double volume);
 
+/*
+ * The least time, in ms, the packets of a section we receive are held before they play; 0 leaves it to the
+ * jitter buffer alone. A buffer that needs longer still takes it. Says nothing to a section that does not receive.
+ */
+FR_API void fr_peer_set_jitter_buffer(fr_peer* peer, const char* mid, int min_delay_ms);
+
 /* Reads the statistics once; they come in callbacks.stats. */
 FR_API void fr_peer_request_stats(fr_peer* peer);
 

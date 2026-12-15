@@ -37,7 +37,7 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
     public bool IsEnabled => true;
 
     public IReadOnlyList<SettingSearchEntry> SearchEntries => SettingText.Entries("behavior",
-        ("playback", ["keepScreenOn", "hiddenStreamDecodeStop", "autoPictureInPicture"]),
+        ("playback", ["keepScreenOn", "keepScreenOnSharing", "hiddenStreamDecodeStop", "autoPictureInPicture"]),
         ("status", ["autoIdle", "idleAfter", "sleepAfter", "keepActiveInCalls"]),
         ("warnings", ["mutedMicrophoneWarning", "pushToTalkWarning"]),
         ("autoConnection", ["autoConnect", "server", "identity"]),
@@ -46,11 +46,18 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         ("updates", ["updateCheck", "updateChannel"]))
         .Where(entry => SupportsUpdates || entry.Key is not ("behavior.updateCheck" or "behavior.updateChannel"))
         .Where(entry => SupportsTray || entry.Key != "behavior.closeAction")
+        .Where(entry => SupportsScreenSharing || entry.Key != "behavior.keepScreenOnSharing")
         .Where(entry => SupportsStreamWindows ||
                         entry.Key is not ("behavior.hiddenStreamDecodeStop" or "behavior.autoPictureInPicture"))
         .ToArray();
 
     public bool KeepScreenOnWhileWatching
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = true;
+
+    public bool KeepScreenOnWhileSharing
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
@@ -73,6 +80,8 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    public bool SupportsScreenSharing => Client.Core.ApplicationRuntime.SupportsScreenSharing;
 
     /// <summary>Streams in windows of their own and paused while hidden, which only the desktop has.</summary>
     public bool SupportsStreamWindows => Client.Core.ApplicationRuntime.SupportsStreamWindows;
@@ -278,6 +287,7 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
         // Every change saves the whole tab, one save at a time
         this.WatchProperties(
                 nameof(KeepScreenOnWhileWatching),
+                nameof(KeepScreenOnWhileSharing),
                 nameof(HiddenStreamDecodeStopIndex),
                 nameof(IsAutoPictureInPictureEnabled),
                 nameof(IsAutoIdleEnabled),
@@ -325,6 +335,7 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
     private BehaviorSettings ToSettings() => new()
     {
         KeepScreenOnWhileWatching = KeepScreenOnWhileWatching,
+        KeepScreenOnWhileSharing = KeepScreenOnWhileSharing,
         HiddenStreamDecodeStopSeconds = ChoiceAt(HiddenStreamDecodeStopChoices, HiddenStreamDecodeStopIndex,
             BehaviorSettings.DefaultHiddenStreamDecodeStopSeconds),
         IsAutoPictureInPictureEnabled = IsAutoPictureInPictureEnabled,
@@ -349,6 +360,7 @@ public class BehaviorControlVM : ReactiveObject, ISettingVM
     private void Apply(BehaviorSettings settings)
     {
         KeepScreenOnWhileWatching = settings.KeepScreenOnWhileWatching;
+        KeepScreenOnWhileSharing = settings.KeepScreenOnWhileSharing;
         HiddenStreamDecodeStopIndex = IndexOf(HiddenStreamDecodeStopChoices, settings.HiddenStreamDecodeStopSeconds,
             BehaviorSettings.DefaultHiddenStreamDecodeStopSeconds);
         IsAutoPictureInPictureEnabled = settings.IsAutoPictureInPictureEnabled;

@@ -24,6 +24,7 @@ public partial class ApplicationLoader
     private readonly IAppearanceService _appearanceService;
     private readonly IStorageService _storageService;
     private readonly IVideoService _videoService;
+    private readonly IMediaTransferService _mediaTransferService;
     private readonly IDebugAndLogService _debugAndLogService;
     private readonly IHotKeysService _hotKeysService;
     private readonly IAudioSettingsRepository _audioSettings;
@@ -43,6 +44,7 @@ public partial class ApplicationLoader
         IAppearanceService appearanceService,
         IStorageService storageService,
         IVideoService videoService,
+        IMediaTransferService mediaTransferService,
         IDebugAndLogService debugAndLogService,
         IHotKeysService hotKeysService,
         IAudioSettingsRepository audioSettings,
@@ -62,6 +64,7 @@ public partial class ApplicationLoader
         _appearanceService = appearanceService;
         _storageService = storageService;
         _videoService = videoService;
+        _mediaTransferService = mediaTransferService;
         _debugAndLogService = debugAndLogService;
         _hotKeysService = hotKeysService;
         _audioSettings = audioSettings;
@@ -142,6 +145,7 @@ public partial class ApplicationLoader
 
             // Before a session is joined: how its screens are decoded and shown
             await _videoService.ApplyAsync();
+            await _mediaTransferService.ApplyAsync();
             await LetFrameThroughAsync();
 
             // Applied as a whole, without rendering intermediate settings; later changes follow by themselves

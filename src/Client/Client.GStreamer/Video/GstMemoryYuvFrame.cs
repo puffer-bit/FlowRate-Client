@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Client.Core.Media;
 using Client.GStreamer.Interop;
 using Gst;
@@ -11,24 +10,13 @@ namespace Client.GStreamer.Video;
 /// </summary>
 internal sealed class GstMemoryYuvFrame : MemoryYuvVideoFrame
 {
-    private const int MapRead = 1;
+    private readonly GstSampleHold _hold;
 
-    // GstMapInfo: memory, flags with padding, data, size, maxsize, then user data and padding
-    private const int MapInfoSize = 128;
-    private const int MapInfoDataOffset = 16;
-    private const int MapInfoSizeOffset = 24;
-
-    private IntPtr _sample;
-    private readonly IntPtr _buffer;
-    private readonly IntPtr _mapInfo;
-
-    private GstMemoryYuvFrame(IntPtr sample, IntPtr buffer, IntPtr mapInfo, VideoCapsInfo caps, YuvPlaneLayout layout,
+    private GstMemoryYuvFrame(GstSampleHold hold, VideoCapsInfo caps, YuvPlaneLayout layout,
         IReadOnlyList<VideoPlane> planes)
         : base(caps.Width, caps.Height, layout, planes)
     {
-        _sample = sample;
-        _buffer = buffer;
-        _mapInfo = mapInfo;
+        _hold = hold;
     }
 
     /// <returns>Null when the format is not NV12 or I420, or the buffer cannot hold the planes.</returns>
@@ -53,16 +41,10 @@ internal sealed class GstMemoryYuvFrame : MemoryYuvVideoFrame
         if (places.Length != (layout == YuvPlaneLayout.Nv12 ? 2 : 3))
             return null;
 
-        var mapInfo = Marshal.AllocHGlobal(MapInfoSize);
-
-        if (gst_buffer_map(buffer, mapInfo, MapRead) == 0)
-        {
-            Marshal.FreeHGlobal(mapInfo);
+        if (GstSampleHold.MapBuffer(sample, buffer) is not { } hold)
             return null;
-        }
 
-        var data = Marshal.ReadIntPtr(mapInfo, MapInfoDataOffset);
-        var size = Marshal.ReadInt64(mapInfo, MapInfoSizeOffset);
+        var (data, size) = (hold.Data, hold.Size);
         var planes = new VideoPlane[places.Length];
 
         for (var plane = 0; plane < places.Length; plane++)
@@ -75,15 +57,14 @@ internal sealed class GstMemoryYuvFrame : MemoryYuvVideoFrame
 
             if (stride < rowBytes || offset < 0 || offset + (long)stride * (rows - 1) + rowBytes > size)
             {
-                gst_buffer_unmap(buffer, mapInfo);
-                Marshal.FreeHGlobal(mapInfo);
+                hold.Dispose();
                 return null;
             }
 
             planes[plane] = new VideoPlane(data + (nint)offset, stride);
         }
 
-        return new GstMemoryYuvFrame(GstVideoNative.Ref(sample.Handle), buffer, mapInfo, caps, layout, planes)
+        return new GstMemoryYuvFrame(hold, caps, layout, planes)
         {
             Matrix = caps.Matrix,
             IsFullRange = caps.IsFullRange
@@ -106,22 +87,5 @@ internal sealed class GstMemoryYuvFrame : MemoryYuvVideoFrame
 
     private static int RoundUp(int value, int multiple) => (value + multiple - 1) / multiple * multiple;
 
-    protected override void Release()
-    {
-        var sample = Interlocked.Exchange(ref _sample, IntPtr.Zero);
-
-        if (sample == IntPtr.Zero)
-            return;
-
-        // The sample owns the buffer, so it goes last
-        gst_buffer_unmap(_buffer, _mapInfo);
-        Marshal.FreeHGlobal(_mapInfo);
-        GstVideoNative.Unref(sample);
-    }
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern int gst_buffer_map(IntPtr buffer, IntPtr info, int flags);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern void gst_buffer_unmap(IntPtr buffer, IntPtr info);
+    protected override void Release() => _hold.Dispose();
 }

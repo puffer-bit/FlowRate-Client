@@ -15,7 +15,7 @@ inputs:
   macos-version:
     # Linux and Windows take theirs from their scripts (Build/linux/Dockerfile, Build/windows/collect.ps1)
     description: The version of the official macOS framework osx-arm64 is collected from; a new one collects it again
-    default: 1.28.7
+    default: 1.28.9
 
 runs:
   using: composite

@@ -26,6 +26,7 @@ import org.webrtc.RTCStats;
 import org.webrtc.RtpTransceiver;
 import org.webrtc.SdpObserver;
 import org.webrtc.SessionDescription;
+import org.webrtc.VideoCodecInfo;
 import org.webrtc.VideoFrame;
 import org.webrtc.VideoSink;
 import org.webrtc.VideoTrack;
@@ -181,6 +182,42 @@ public final class MediaPeer {
             // The factory holds its own native reference.
             audioDevices.release();
         }
+    }
+
+    // The codecs the device decodes, by their names in SDP; asked once, the list of MediaCodec is slow
+    private static Set<String> decodedCodecs;
+
+    /** Whether libwebrtc decodes the codec here, with MediaCodec or in software; "H264", "VP8", "AV1". */
+    public static synchronized boolean decodes(Context context, String codec) {
+        if (decodedCodecs == null) {
+            // The software decoders are asked of the native library
+            initialize(context);
+
+            Set<String> codecs = new HashSet<>();
+            for (VideoCodecInfo info : new DefaultVideoDecoderFactory(null).getSupportedCodecs())
+                codecs.add(info.name);
+            decodedCodecs = codecs;
+        }
+
+        return decodedCodecs.contains(codec);
+    }
+
+    // The codecs the device encodes, asked once as the decoded ones
+    private static Set<String> encodedCodecs;
+
+    /** Whether libwebrtc encodes the codec here, with MediaCodec or in software; "H264", "VP8", "AV1". */
+    public static synchronized boolean encodes(Context context, String codec) {
+        if (encodedCodecs == null) {
+            initialize(context);
+
+            // The factory the camera is encoded with, see createFactory
+            Set<String> codecs = new HashSet<>();
+            for (VideoCodecInfo info : new DefaultVideoEncoderFactory(null, true, true).getSupportedCodecs())
+                codecs.add(info.name);
+            encodedCodecs = codecs;
+        }
+
+        return encodedCodecs.contains(codec);
     }
 
     public MediaPeer(Listener listener) {

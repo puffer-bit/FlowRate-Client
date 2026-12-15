@@ -41,6 +41,9 @@ class Peer : public libwebrtc::RTCPeerConnectionObserver {
 
   void SetVolume(const std::string& mid, double volume) { voices_.SetVolume(mid, volume); }
 
+  // See fr_peer_set_jitter_buffer
+  void SetJitterBuffer(const std::string& mid, int min_delay_ms);
+
   // See fr_peer_set_voice_receiver
   void SetVoiceReceiver(fr_voice_audio_callback on_audio) { voices_.SetReceiver(on_audio, context_); }
 

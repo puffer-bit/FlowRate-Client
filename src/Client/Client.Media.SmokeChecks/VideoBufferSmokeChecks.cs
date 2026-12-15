@@ -23,7 +23,49 @@ internal static class VideoBufferSmokeChecks
         CheckEncodingAndDecoding(VideoCodec.H264, "openh264enc");
         CheckEncodingAndDecoding(VideoCodec.VP8, "vp8enc");
         CheckEncodingAndDecoding(VideoCodec.VP9, "vp9enc");
+        CheckRebuildAfterSurfaceFailure();
         Console.WriteLine("Video buffer smoke checks passed.");
+    }
+
+    // The screen finds out it cannot show the planes: the decoder goes on with BGRA pixels, from a keyframe
+    private static void CheckRebuildAfterSurfaceFailure()
+    {
+        Console.WriteLine("Checking the decoder goes on after the screen refused its frames...");
+        var previous = VideoSettings.Current;
+        var previousSurfaces = VideoSurfaceSupport.Kinds;
+        try
+        {
+            VideoSettings.Apply(new VideoSettings { Encoder = "openh264enc", IsHardwareDecodingEnabled = false });
+            VideoSurfaceSupport.Set(VideoSurfaceKinds.YuvMemory);
+            using var decoder = GstVideoDecoder.Create(VideoCodec.H264, "rebuild_smoke", NullLogger.Instance)
+                ?? throw new InvalidOperationException("Cannot create software decoder");
+            using var capture = GstScreenCapture.Create(new TestPatternVideoInput(),
+                new ScreenShareSettings { Framerate = 30, MaxHeight = 480 }, VideoCodec.H264,
+                "rebuild_smoke", NullLogger.Instance)
+                ?? throw new InvalidOperationException("Cannot create software encoder");
+            using var planes = new ManualResetEventSlim();
+            using var pixels = new ManualResetEventSlim();
+            VideoDecoding? decoding = null;
+            decoder.DecodingChanged += value => decoding = value;
+            decoder.FrameReady += frame => (frame.Gpu == null ? pixels : planes).Set();
+            decoder.KeyFrameNeeded += () => capture.RequestKeyFrame(isUrgent: true);
+            capture.EncodedFrameReady += decoder.Push;
+            Require(capture.Start(), "Start software capture");
+            Require(planes.Wait(TimeSpan.FromSeconds(15)), "Planes are delivered to a screen that uploads them");
+            Require(decoding is { Surface: VideoSurfaceKinds.YuvMemory, FailedSurface: VideoSurfaceKinds.None }, $"{decoding}");
+            Require(!pixels.IsSet, "No pixels before the failure");
+
+            VideoSurfaceSupport.ReportFailure(VideoSurfaceKinds.YuvMemory, "smoke");
+            Require(pixels.Wait(TimeSpan.FromSeconds(15)), "Pixels are delivered after the failure");
+            Require(decoding is { Surface: VideoSurfaceKinds.None, FailedSurface: VideoSurfaceKinds.YuvMemory,
+                FailureReason: "smoke", IsStopped: false }, $"{decoding}");
+            Require(decoder.TakePerf() is { OutputPerSecond: > 0 }, "The statistics go on over the rebuild");
+        }
+        finally
+        {
+            VideoSurfaceSupport.Set(previousSurfaces);
+            VideoSettings.Apply(previous);
+        }
     }
 
     private static void CheckEncodingAndDecoding(VideoCodec codec, string encoder)

@@ -16,7 +16,7 @@ internal static class GstVideoNative
     private static extern uint gst_buffer_n_memory(IntPtr buffer);
 
     [DllImport(NativeLibraries.GStreamer)]
-    private static extern IntPtr gst_buffer_peek_memory(IntPtr buffer, uint index);
+    internal static extern IntPtr gst_buffer_peek_memory(IntPtr buffer, uint index);
 
     [DllImport(NativeLibraries.GStreamer)]
     private static extern int gst_buffer_find_memory(IntPtr buffer, nuint offset, nuint size,
@@ -28,14 +28,39 @@ internal static class GstVideoNative
     [DllImport(NativeLibraries.GStreamer)]
     private static extern void gst_mini_object_unref(IntPtr miniObject);
 
+    [DllImport(NativeLibraries.GStreamer)]
+    internal static extern int gst_buffer_map(IntPtr buffer, IntPtr info, int flags);
+
+    [DllImport(NativeLibraries.GStreamer)]
+    internal static extern void gst_buffer_unmap(IntPtr buffer, IntPtr info);
+
+    [DllImport(NativeLibraries.GStreamer)]
+    internal static extern int gst_memory_map(IntPtr memory, IntPtr info, int flags);
+
+    [DllImport(NativeLibraries.GStreamer)]
+    internal static extern void gst_memory_unmap(IntPtr memory, IntPtr info);
+
     [DllImport(NativeLibraries.GstAllocators)]
     private static extern int gst_is_dmabuf_memory(IntPtr memory);
 
     [DllImport(NativeLibraries.GstAllocators)]
     private static extern int gst_dmabuf_memory_get_fd(IntPtr memory);
 
-    // GstBuffer on a 64-bit system: the mini object (64 bytes) and the pool (8) come before pts
-    private const int BufferPtsOffset = 72;
+    // GstMapInfo: memory, flags with padding, data, size, maxsize, then user data and padding
+    internal const int MapInfoSize = 128;
+    internal const int MapInfoDataOffset = 16;
+    internal const int MapInfoSizeOffset = 24;
+
+    internal const int MapRead = 1;
+
+    /// <summary>
+    /// GST_MAP_FLAG_LAST &lt;&lt; 1, which CUDA and Direct3D 11 memory both take for "on the GPU", with
+    /// the writes still pending finished.
+    /// </summary>
+    internal const int MapGpu = (1 << 16) << 1;
+
+    /// <summary>Where a GstMemory of a plugin goes on after the GstMemory itself.</summary>
+    internal const int MemorySize = 112;
 
     // GstMemory: the mini object, allocator, parent, maxsize and align come before offset
     private const int MemoryOffsetOffset = 96;
@@ -51,7 +76,7 @@ internal static class GstVideoNative
     /// <summary>The presentation timestamp of a buffer in nanoseconds, or -1 when it has none.</summary>
     public static long GetPts(IntPtr buffer)
     {
-        var pts = (ulong)Marshal.ReadInt64(buffer, BufferPtsOffset);
+        var pts = (ulong)Marshal.ReadInt64(buffer, GstNative.BufferPtsOffset);
 
         return pts == ClockTimeNone || pts > long.MaxValue ? -1 : (long)pts;
     }
@@ -103,29 +128,13 @@ internal static class GstVideoNative
     public static uint GetMemoryCount(IntPtr buffer) => gst_buffer_n_memory(buffer);
 
     [DllImport(NativeLibraries.GStreamer)]
-    private static extern IntPtr gst_element_get_static_pad(IntPtr element, [MarshalAs(UnmanagedType.LPUTF8Str)] string name);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern unsafe ulong gst_pad_add_probe(IntPtr pad, int mask,
-        delegate* unmanaged<IntPtr, IntPtr, IntPtr, int> callback, IntPtr data, IntPtr destroy);
-
-    [DllImport(NativeLibraries.GStreamer)]
     private static extern IntPtr gst_pad_probe_info_get_query(IntPtr info);
-
-    [DllImport(NativeLibraries.GStreamer)]
-    private static extern void gst_object_unref(IntPtr instance);
 
     [DllImport(NativeLibraries.GStreamer)]
     private static extern void gst_query_add_allocation_meta(IntPtr query, IntPtr api, IntPtr parameters);
 
     [DllImport(NativeLibraries.GstVideo)]
     private static extern IntPtr gst_video_meta_api_get_type();
-
-    // A query that goes downstream, seen before the pad answers it; HANDLED answers it in its place
-    private const int ProbeQueryDownstream = 1 << 9;
-    private const int ProbePush = 1 << 12;
-    private const int ProbeOk = 1;
-    private const int ProbeHandled = 4;
 
     // GST_QUERY_ALLOCATION, and where GstQuery keeps its type: right after the mini object
     // (number << 8) | flags, the flags being downstream (2) and serialized (4)
@@ -138,17 +147,8 @@ internal static class GstVideoNative
     /// mandatory support of VideoMeta").
     /// </summary>
     /// <returns>False when the sink has no sink pad.</returns>
-    public static unsafe bool AcceptVideoMeta(Gst.Element appsink)
-    {
-        var pad = gst_element_get_static_pad(appsink.Handle, "sink");
-
-        if (pad == IntPtr.Zero)
-            return false;
-
-        gst_pad_add_probe(pad, ProbeQueryDownstream | ProbePush, &OnQuery, IntPtr.Zero, IntPtr.Zero);
-        gst_object_unref(pad);
-        return true;
-    }
+    public static unsafe bool AcceptVideoMeta(Gst.Element appsink) =>
+        GstPadProbe.Attach(appsink, "sink", GstPadProbe.PushedQuery, &OnQuery);
 
     // Runs on a streaming thread: no wrappers, only the native calls. appsink itself refuses the
     // allocation query, so the probe answers it: no pool, only the meta
@@ -158,10 +158,10 @@ internal static class GstVideoNative
         var query = gst_pad_probe_info_get_query(info);
 
         if (query == IntPtr.Zero || Marshal.ReadInt32(query, QueryTypeOffset) != QueryAllocation)
-            return ProbeOk;
+            return GstPadProbe.Ok;
 
         gst_query_add_allocation_meta(query, gst_video_meta_api_get_type(), IntPtr.Zero);
-        return ProbeHandled;
+        return GstPadProbe.Handled;
     }
 
     /// <summary>Takes a reference to a sample, buffer or caps.</summary>

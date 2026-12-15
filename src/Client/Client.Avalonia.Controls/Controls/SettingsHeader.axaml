@@ -6,7 +6,7 @@
         <StackPanel Width="360" Spacing="10">
             <controls:SettingsHeader Text="Section"/>
             <controls:SettingsHeader Text="Section that folds" SectionKey="tab.section"/>
-            <controls:SettingsHeader Text="Folded section" SectionKey="tab.folded" IsCollapsed="True"/>
+            <controls:SettingsHeader Text="Folded section" SectionKey="tab.folded" IsCollapsed="True" Notice="Changed"/>
         </StackPanel>
     </Design.PreviewWith>
 
@@ -16,6 +16,7 @@
                 <!-- The background makes the whole line take the click, not only the text -->
                 <Grid Margin="0,0" Background="Transparent">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -28,13 +29,19 @@
                                Margin="0,0,10,0"
                                VerticalAlignment="Center" />
 
-                    <Rectangle Grid.Column="1"
+                    <TextBlock Name="notice" Grid.Column="1"
+                               Text="{TemplateBinding Notice}"
+                               FontSize="12"
+                               Margin="0,0,10,0"
+                               VerticalAlignment="Center" />
+
+                    <Rectangle Grid.Column="2"
                                Height="1"
                                Fill="{DynamicResource SettingsCardBorderBrush}"
                                VerticalAlignment="Center" />
 
                     <!-- Points down while the section is shown and to the right while it is folded -->
-                    <Path Name="chevron" Grid.Column="2"
+                    <Path Name="chevron" Grid.Column="3"
                           Width="10" Height="6" Stretch="None"
                           Margin="10,0,2,0"
                           VerticalAlignment="Center"
@@ -47,6 +54,18 @@
                 </Grid>
             </ControlTemplate>
         </Setter>
+    </Style>
+
+    <!-- Only while the section is folded: the rows tell it themselves once they are shown -->
+    <Style Selector="controls|SettingsHeader /template/ TextBlock#notice">
+        <Setter Property="IsVisible" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </Style>
+    <Style Selector="controls|SettingsHeader:warning /template/ TextBlock#notice">
+        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+    </Style>
+    <Style Selector="controls|SettingsHeader:collapsed:notice /template/ TextBlock#notice">
+        <Setter Property="IsVisible" Value="True"/>
     </Style>
 
     <Style Selector="controls|SettingsHeader:collapsible">

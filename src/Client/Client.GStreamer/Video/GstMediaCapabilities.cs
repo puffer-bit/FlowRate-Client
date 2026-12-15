@@ -8,6 +8,12 @@ public class GstMediaCapabilities : IMediaCapabilities
 {
     public IReadOnlyList<Client.Core.Settings.CodecParameter> GetCodecParameters(string factory) => CodecParameters.Get(factory);
 
+    public VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile,
+        Client.Core.Settings.VideoSettings settings) =>
+        MediaRuntime.IsEnabled
+            ? VideoDecoderSelector.GetWatchBlock(codec, profile, settings)
+            : VideoWatch.BySettings(codec, profile, settings);
+
     public IReadOnlyList<string> GetScreenShareEncoders(VideoCodec codec) =>
         MediaRuntime.IsEnabled ? VideoEncoderSelector.GetAvailableEncoders(codec) : [];
 
@@ -16,6 +22,8 @@ public class GstMediaCapabilities : IMediaCapabilities
 
     // H.264 is the default screen sharing codec.
     public bool HasHardwareScreenShareEncoder => MediaRuntime.IsEnabled && VideoEncoderSelector.HasHardwareEncoder(VideoCodec.H264);
+
+    public bool HasHardwareEncoder(VideoCodec codec) => MediaRuntime.IsEnabled && VideoEncoderSelector.HasHardwareEncoder(codec);
 
     public IReadOnlyList<string> ScreenShareDecoders => GetScreenShareDecoders(VideoCodec.H264);
 

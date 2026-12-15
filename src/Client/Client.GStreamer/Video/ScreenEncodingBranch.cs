@@ -11,7 +11,7 @@ namespace Client.GStreamer.Video;
 /// </summary>
 internal static class ScreenEncodingBranch
 {
-    // The sharer sees the capture at its own size and rate
+    // The sharer sees the capture at its own size
     private const int PreviewMaxHeight = 16384;
 
     // A preview shown smaller than this is still made this high, so a tile stays readable
@@ -22,63 +22,28 @@ internal static class ScreenEncodingBranch
     // Closed while nobody looks at the preview to avoid conversion and presentation work
     public const string PreviewValveName = "preview_valve";
 
+    // Only the sharer sees the preview, and each picture of it costs the GPU the game and the encoder need
+    public const int PreviewMaxFramerate = 30;
+
     // Where the Direct3D 11 preview is limited to the height it is shown at, see SetPreviewHeight
     private const string PreviewSizeName = "preview_size";
+
+    // Where the formats the presenter imports are set
+    private const string PreviewCapsName = "preview_caps";
+
     public const string EncodedSinkName = "encoded";
     public const string EncoderName = "encoder";
+
+    // The first queue of the encoder leg, where frames are dropped to lower the rate of an
+    // encoder that cannot go down to its bitrate, see EncoderFramerateGovernor
+    public const string EncoderQueueName = "encoder_queue";
 
     // Where the capture comes in after the pacing, for the rate it delivers
     public const string SplitName = "split";
 
-    // videorate turns the uneven capture into a steady rate, which the rate control of the encoders
-    // relies on. Both legs drop instead of queueing: a late frame of a screen is worth nothing.
-    //
-    // Each leg scales for itself, after the tee: a limit placed before it is negotiated against
-    // both legs, and the smaller preview would then shrink what is sent as well.
-    //
-    // The encoded picture ends in {3}, described by VideoCodecPipeline.
-    private const string Description =
-        "queue max-size-buffers=2 leaky=downstream ! " +
-        "videorate drop-only=true max-rate={0} ! tee name=split " +
-
-        "split. ! queue max-size-buffers=1 leaky=downstream ! {6}" +
-        "{2} ! " +
-        "{3} " +
-
-        "split. ! valve name=" + PreviewValveName + " ! queue max-size-buffers=1 leaky=downstream ! " +
-        "videoscale ! videoconvert ! " +
-        VideoFramePump.FrameCaps + ",height=[2,{4}],pixel-aspect-ratio=1/1 ! {5}";
-
-    // CaptureBridge already limits the variable-rate PipeWire stream. Do not pace it
-    // again or retain another GPU surface before the tee. Each consumer has its own
-    // single-frame queue; the encoder's output is never dropped.
-    private const string VaDmaBufDescription =
-        "tee name=split " +
-
-        "split. ! queue max-size-buffers=1 leaky=downstream ! {6}" +
-        "{2} ! " +
-        "{3} " +
-
-        "split. ! valve name=" + PreviewValveName + " ! queue max-size-buffers=1 leaky=downstream ! " +
-        "{7} ! {5}";
-
-    // The same for a Direct3D 11 capture on Windows: the frames stay textures from the capture to the
-    // encoder. d3d11convert scales and converts for the encoder, and the preview is scaled down on the
-    // GPU to the height it is shown at before it is downloaded: the download and the upload into the
-    // picture cost by the pixel, and a capture of 2560x1440 at 60 fps shown whole took a seventh of the
-    // GPU here and as much again to draw
-    private const string D3D11Description =
-        "queue max-size-buffers=2 leaky=downstream ! video/x-raw(memory:D3D11Memory) ! " +
-        "videorate drop-only=true max-rate={0} ! tee name=split " +
-
-        "split. ! queue max-size-buffers=1 leaky=downstream ! " +
-        "d3d11convert ! video/x-raw(memory:D3D11Memory),format=NV12,height=[2,{1}],pixel-aspect-ratio=1/1 ! " +
-        "{2} ! " +
-        "{3} " +
-
-        "split. ! valve name=" + PreviewValveName + " ! queue max-size-buffers=1 leaky=downstream ! " +
-        "d3d11convert ! capsfilter name=" + PreviewSizeName + " ! " +
-        "d3d11download ! " + VideoFramePump.FrameCaps + " ! {5}";
+    // What FrameBuffer.Automatic comes to before the encoder: the queue empties by itself, so there is
+    // nothing to follow
+    private static readonly TimeSpan AutomaticEncoderBuffer = TimeSpan.FromMilliseconds(33);
 
     // Hardware encoders of Windows that take Direct3D 11 textures as they are
     private static readonly string[] D3D11Encoders =
@@ -89,29 +54,116 @@ internal static class ScreenEncodingBranch
     private const string EncodedSink =
         "appsink name=" + EncodedSinkName + " max-buffers=8 drop=false enable-last-sample=false wait-on-eos=false sync=false async=false";
 
-    // Scales and converts for the encoder: on the GPU where the encoder is a VA-API one, whose
-    // postprocessor does both, otherwise on the CPU
-    private const string CpuScale = "videoscale ! video/x-raw,height=[2,{0}],pixel-aspect-ratio=1/1 ! videoconvert ! ";
-    private const string VaScale = "vapostproc ! video/x-raw(memory:VAMemory),height=[2,{0}],pixel-aspect-ratio=1/1 ! ";
-
     /// <param name="Bin">A bin with a single sink pad, which ends in its two sinks.</param>
     /// <param name="Preview">Sink of the preview leg, for a <see cref="VideoFramePump"/>.</param>
     /// <param name="Encoded">Sink of the encoded frames.</param>
     /// <param name="Scaler">Where the picture is scaled and converted for the encoder, for the log.</param>
+    /// <param name="IsH264High">The pictures are H.264 High rather than Constrained Baseline.</param>
     public sealed record Result(Bin Bin, Element Preview, Element Encoded, VideoEncoderChoice Encoder, string Scaler,
-        VideoOutputKind PreviewKind = VideoOutputKind.Memory);
+        VideoSurfaceKinds PreviewKind = VideoSurfaceKinds.None, bool IsH264High = false);
 
-    private static string Describe(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder,
-        string scale, string description = Description) =>
-        string.Format(CultureInfo.InvariantCulture, description, settings.Framerate, settings.MaxHeight,
-            encoder.ToLaunchString(EncoderName), VideoCodecPipeline.For(codec).Capture + " ! " + EncodedSink, PreviewMaxHeight,
-            description == VaDmaBufDescription
-                ? $"appsink name={PreviewSinkName} max-buffers=1 drop=true enable-last-sample=false wait-on-eos=false sync=false async=false processing-deadline=0"
-                : VideoFramePump.SinkDescription(PreviewSinkName),
-            string.Format(CultureInfo.InvariantCulture, scale, settings.MaxHeight),
-            (VideoSurfaceSupport.Supports(VideoSurfaceKinds.DmaBuf) && VideoSourceFactory.Nv12DmaBufExportCaps() != null)
-                ? "vapostproc ! video/x-raw(memory:DMABuf),format=DMA_DRM ! capsfilter name=preview_caps"
-                : "vapostproc ! " + VideoFramePump.FrameCaps);
+    /// <summary>
+    /// Whether the encoder makes H.264 High for these settings: where they allow it and the encoder is a
+    /// hardware one; openh264 makes Constrained Baseline only.
+    /// </summary>
+    public static bool EncodesH264High(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder) =>
+        codec == VideoCodec.H264 && settings.IsH264HighAllowed && encoder.IsHardware;
+
+    // A 16:9 picture of the height it is expected to have
+    private static long PixelsPerSecond(ScreenShareSettings settings) =>
+        (long)settings.ExpectedHeight * settings.ExpectedHeight * 16 / 9 * settings.Framerate;
+
+    /// <summary>One way from the capture to the encoder, see <see cref="GetRoutes"/>.</summary>
+    /// <param name="Scaler">Where the picture is scaled and converted for the encoder, for the log.</param>
+    private sealed record Route(string Scaler, string Description, VideoSurfaceKinds PreviewKind = VideoSurfaceKinds.None);
+
+    // The ways that fit the capture and the encoder, the best first. Each is a tee with a leg for the
+    // encoder and one for the preview. Both drop what is late: only the encoder has a short queue, see
+    // ReadyQueue
+    private static IEnumerable<Route> GetRoutes(VideoCodec codec, ScreenShareSettings settings, VideoEncoderChoice encoder,
+        int bufferMs, bool isD3D11Source, bool isDmaBufSource)
+    {
+        var limit = $"height=[2,{settings.ScaleHeight}],pixel-aspect-ratio=1/1";
+        var encode = $"{encoder.ToLaunchString(EncoderName)} ! " +
+            $"{VideoCodecPipeline.For(codec, EncodesH264High(codec, settings, encoder)).Capture} ! {EncodedSink} ";
+        var preview = $"split. ! valve name={PreviewValveName} ! queue max-size-buffers=1 leaky=downstream ! ";
+
+        // The pictures of an encoder leg wait twice: as captured for the scaler, then ready for the encoder
+        string EncoderLeg(string scale) =>
+            $"split. ! queue name={EncoderQueueName} max-size-buffers=1 leaky=downstream ! " +
+            $"{scale} ! {ReadyQueue(settings.Framerate, bufferMs)} ! {encode}";
+
+        // The frames stay textures from the capture to the encoder. They are scaled and converted once, before
+        // the tee: the preview scales them down again. d3d11screencapturesrc keeps to the rate of its caps
+        // by the clock, so there is nothing to pace. The preview is scaled on the GPU to the height it is shown
+        // at before it is downloaded: the download and the upload into the picture cost by the pixel, and a
+        // capture of 2560x1440 at 60 fps shown whole took a seventh of the GPU here and as much again to draw
+        if (isD3D11Source && D3D11Encoders.Contains(encoder.Factory) && Has("d3d11convert") && Has("d3d11download"))
+            yield return new Route("GPU (Direct3D 11)",
+                $"d3d11convert ! video/x-raw(memory:D3D11Memory),format=NV12,{limit} ! tee name={SplitName} " +
+                $"split. ! {ReadyQueue(settings.Framerate, bufferMs, EncoderQueueName)} ! {encode}" +
+                $"{preview}d3d11convert ! capsfilter name={PreviewSizeName} ! " +
+                $"d3d11download ! {VideoFramePump.FrameCaps} ! {VideoFramePump.SinkDescription(PreviewSinkName)}");
+
+        var canScaleOnVa = CanScaleOnVa(encoder);
+        var vaScale = $"vapostproc ! video/x-raw(memory:VAMemory),{limit}";
+
+        // The source has limited the rate. Nothing paces the frames again or retains another GPU surface
+        // before the tee. A VA surface cannot be handed to the other ways, so there is none after this one
+        if (isDmaBufSource)
+        {
+            if (!canScaleOnVa)
+                yield break;
+
+            var isDmaBufPreview = VideoSurfaceSupport.Supports(VideoSurfaceKinds.DmaBuf) &&
+                VideoSourceFactory.Nv12DmaBufExportCaps() != null;
+            var previewCaps = isDmaBufPreview
+                ? $"video/x-raw(memory:DMABuf),format=DMA_DRM ! capsfilter name={PreviewCapsName}"
+                : VideoFramePump.FrameCaps;
+
+            yield return new Route("GPU (VA-API, DMA-BUF)",
+                $"tee name={SplitName} {EncoderLeg(vaScale)}{preview}vapostproc ! {previewCaps} ! " +
+                $"appsink name={PreviewSinkName} max-buffers=1 drop=true enable-last-sample=false wait-on-eos=false " +
+                "sync=false async=false processing-deadline=0",
+                isDmaBufPreview ? VideoSurfaceKinds.DmaBuf : VideoSurfaceKinds.None);
+            yield break;
+        }
+
+        // videorate turns the uneven capture into a steady rate, which the rate control of the encoders relies on
+        //
+        // Each leg scales for itself, after the tee: a limit placed before it is negotiated against both,
+        // and the smaller preview would then shrink what is sent as well
+        string FromMemory(string scale) =>
+            "queue max-size-buffers=2 leaky=downstream ! " +
+            $"videorate drop-only=true max-rate={settings.Framerate} ! tee name={SplitName} {EncoderLeg(scale)}" +
+            $"{preview}videoscale ! videoconvert ! {VideoFramePump.FrameCaps}," +
+            $"height=[2,{PreviewMaxHeight}],pixel-aspect-ratio=1/1 ! {VideoFramePump.SinkDescription(PreviewSinkName)}";
+
+        // The postprocessor may not take what the capture gives
+        if (canScaleOnVa)
+            yield return new Route("GPU (VA-API)", FromMemory(vaScale));
+
+        yield return new Route("CPU", FromMemory($"videoscale ! video/x-raw,{limit} ! videoconvert"));
+    }
+
+    // Evens out an encoder that takes longer than a frame now and then: with a single place every
+    // such moment lost a frame. The pictures wait converted, in surfaces of our own, so the capture
+    // gets its buffers back at once. It is empty while the encoder keeps up and drops the oldest when
+    // full. The number of frames bounds the surfaces where the timestamps do not tell the time
+    private static string ReadyQueue(int framerate, int bufferMs, string? name = null)
+    {
+        var time = Client.Core.Settings.FrameBuffer.ToTime(bufferMs) ?? AutomaticEncoderBuffer;
+        var frames = Math.Max(1, (int)Math.Ceiling(time.TotalSeconds * framerate));
+
+        return $"queue {(name == null ? "" : $"name={name} ")}leaky=downstream max-size-bytes=0 " +
+            $"max-size-buffers={frames} max-size-time={(long)time.TotalNanoseconds}";
+    }
+
+    private static bool Has(string factory) => ElementFactory.Find(factory) != null;
+
+    // The postprocessor of VA-API both scales and converts
+    private static bool CanScaleOnVa(VideoEncoderChoice encoder) =>
+        encoder.Factory.StartsWith("va", StringComparison.Ordinal) && Has("vapostproc");
 
     // An element that does not take what comes before it raises, so the next description can be tried:
     // an encoder of the list above may still refuse textures, as Media Foundation does without a GPU
@@ -138,8 +190,7 @@ internal static class ScreenEncodingBranch
     /// Whether the branch would take DMA-BUF frames: only the VA-API encoder with its postprocessor does.
     /// </summary>
     public static bool CanTakeDmaBuf(VideoCodec codec) =>
-        SelectEncoder(codec, 1000) is { } encoder &&
-        encoder.Factory.StartsWith("va", StringComparison.Ordinal) && ElementFactory.Find("vapostproc") != null;
+        SelectEncoder(codec, 1000) is { } encoder && CanScaleOnVa(encoder);
 
     /// <summary>
     /// Changes the bitrate of the encoder of a running branch, and the bound of its frames with it.
@@ -192,81 +243,37 @@ internal static class ScreenEncodingBranch
         bool isDmaBufSource = false, Action<Exception>? onError = null,
         Client.Core.Settings.VideoSettings? videoSettings = null)
     {
-        Bin? ParseBranch(string description) => Parse(description, onError);
         var preferences = videoSettings ?? Client.Core.Settings.VideoSettings.Current;
+
+        // Turned off, the codec is not encoded at all rather than by another element
+        if (preferences.IsEncoderOff(codec))
+            return null;
+
         var encoder = VideoEncoderSelector.Select(codec, settings.EffectiveBitrateKbps,
-            preferences.GetEncoder(codec), preferences.CodecOverrides);
+            preferences.GetEncoder(codec), preferences.CodecOverrides, PixelsPerSecond(settings),
+            codec == VideoCodec.H264 && settings.IsH264HighAllowed);
 
         if (encoder == null)
             return null;
 
-        var scale = encoder.Factory.StartsWith("va", StringComparison.Ordinal) && ElementFactory.Find("vapostproc") != null
-            ? VaScale
-            : CpuScale;
-        string scaler;
-        Bin? branch = null;
-        var previewKind = VideoOutputKind.Memory;
-
-        // Both legs end in their sinks, so the only open end is the input
-        if (isD3D11Source && D3D11Encoders.Contains(encoder.Factory) &&
-            ElementFactory.Find("d3d11convert") != null && ElementFactory.Find("d3d11download") != null)
+        foreach (var route in GetRoutes(codec, settings, encoder, preferences.EncoderBufferMs, isD3D11Source, isDmaBufSource))
         {
-            branch = ParseBranch(Describe(codec, settings, encoder, CpuScale, D3D11Description));
-            scaler = "GPU (Direct3D 11)";
+            if (Parse(route.Description, onError) is not { } branch)
+                continue;
 
-            if (branch != null)
-                SetPreviewHeight(branch, 0);
-        }
-        else
-        {
-            scaler = "";
+            SetPreviewHeight(branch, 0);
+
+            if (route.PreviewKind == VideoSurfaceKinds.DmaBuf)
+            {
+                using var filter = branch.GetByName(PreviewCapsName);
+                Global.UtilSetObjectArg(filter!, "caps", VideoSourceFactory.Nv12DmaBufExportCaps()!);
+            }
+
+            // Every way ends in both sinks
+            return new Result(branch, branch.GetByName(PreviewSinkName)!, branch.GetByName(EncodedSinkName)!, encoder,
+                route.Scaler, route.PreviewKind, EncodesH264High(codec, settings, encoder));
         }
 
-        if (branch == null && isDmaBufSource && scale == VaScale)
-        {
-            branch = ParseBranch(Describe(codec, settings, encoder, scale, VaDmaBufDescription));
-            scaler = "GPU (VA-API, DMA-BUF)";
-            if (branch != null && VideoSurfaceSupport.Supports(VideoSurfaceKinds.DmaBuf) &&
-                VideoSourceFactory.Nv12DmaBufExportCaps() != null)
-                previewKind = VideoOutputKind.DmaBuf;
-        }
-
-        if (previewKind == VideoOutputKind.DmaBuf)
-        {
-            using var filter = branch!.GetByName("preview_caps");
-            Global.UtilSetObjectArg(filter!, "caps", VideoSourceFactory.Nv12DmaBufExportCaps()!);
-        }
-
-        // A VA surface cannot be handed to the generic CPU branch unchanged.
-        if (branch == null && isDmaBufSource)
-            return null;
-
-        if (branch == null)
-        {
-            branch = ParseBranch(Describe(codec, settings, encoder, scale));
-            scaler = scale == VaScale ? "GPU (VA-API)" : "CPU";
-        }
-
-        // The postprocessor may not take what the capture gives
-        if (branch == null && scale != CpuScale)
-        {
-            scaler = "CPU";
-            branch = ParseBranch(Describe(codec, settings, encoder, CpuScale));
-        }
-
-        if (branch?.GetByName(PreviewSinkName) is not { } preview)
-        {
-            branch?.Dispose();
-            return null;
-        }
-
-        if (branch.GetByName(EncodedSinkName) is not { } encoded)
-        {
-            preview.Dispose();
-            branch.Dispose();
-            return null;
-        }
-
-        return new Result(branch, preview, encoded, encoder, scaler, previewKind);
+        return null;
     }
 }

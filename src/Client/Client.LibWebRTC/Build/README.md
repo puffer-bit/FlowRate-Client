@@ -22,6 +22,7 @@ What goes in, pinned by both scripts:
 | patches of the wrapper to WebRTC | `custom_audio_source_m150`, `add_libwebrtc_build_target`, and `fix_desktop_capture_compile` (Linux) |
 | `patches/flowrate_target.patch` | names the library `flowrate_webrtc`, adds the FlowRate native sources, replaces the platform ADM with the external PCM device and declares the test target of the wrapper only with the tests of WebRTC |
 | `patches/flowrate_keep_sps.patch` | leaves the SPS of an H.264 screen as the encoder wrote it, sent and received: the picture buffer of one frame WebRTC writes into it made the decoders of GStreamer hold every picture until the next one came, a frame of latency at either end that went through libwebrtc |
+| `patches/flowrate_keep_encoded.patch` | keeps the pictures of a screen when they come faster than WebRTC takes them: it drops the older one, as for raw frames, but ours are encoded already and every one after it was broken up to the next keyframe |
 | `patches/flowrate_msvc_optional.patch` | Windows only: `std::optional::emplace()` of an RTX config does not compile with the STL of Visual Studio 2026 (MSVC 14.52), so the config is assigned instead |
 
 Left out: the desktop capture of the wrapper, H.264 of WebRTC, the audio devices of the platform
@@ -85,6 +86,7 @@ The output is `prebuilt/win-x64/flowrate_webrtc.dll`. The script then runs `wind
 | `windows/verify.ps1` | loads `flowrate_webrtc.dll` from a folder with Windows alone on the search path and looks up every function of the header; opens no audio device. CI runs it on the published client |
 | `patches/flowrate_target.patch` | our change to the `BUILD.gn` of the wrapper, used by both scripts |
 | `patches/flowrate_keep_sps.patch` | our change to WebRTC, applied once like the patches of the wrapper |
+| `patches/flowrate_keep_encoded.patch` | our change to WebRTC, applied the same way |
 | `patches/flowrate_msvc_optional.patch` | our fix for the STL of Visual Studio 2026, applied the same way |
 | `LibWebRTCRuntime.targets` | copies `prebuilt/<rid>/` next to the executable on every build and publish |
 
@@ -122,3 +124,9 @@ Run the headless `Client.Media.SmokeChecks` executable after building; see `../R
 and the mix, for `AudioReceived` of the SDK. All three prebuilts are built with it. An older library still
 works, the export is optional: the client finds it missing and `SetAudioReceiving` returns false, nothing
 else changes.
+
+## Receive buffers (1.1.0)
+
+1.1.0 adds `fr_peer_set_jitter_buffer`: the least time the packets of a section are held, from the settings of
+the application. All three prebuilts are built with it. An older library still works: the export is optional
+and the buffers stay automatic. `windows/verify.ps1` asks for every function of the header though.

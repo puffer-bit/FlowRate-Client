@@ -16,6 +16,9 @@ public abstract record MediaTrack
     public required int PayloadType { get; init; }
     public required int ClockRate { get; init; }
     public int Channels { get; init; }
+
+    /// <summary>The H.264 profile of a picture; Constrained Baseline for other codecs.</summary>
+    public H264Profile Profile { get; init; }
 }
 
 /// <summary>
@@ -27,9 +30,6 @@ public sealed record InboundTrack : MediaTrack
     /// The SFU resends lost packets of the track when asked with a NACK, on the same SSRC.
     /// </summary>
     public bool IsNackEnabled { get; init; }
-
-    /// <summary>How long the packets of the track are held before they play, in ms; 0 for the default.</summary>
-    public int JitterBufferMs { get; init; }
 }
 
 /// <summary>
@@ -54,9 +54,6 @@ public sealed record OutboundTrack : MediaTrack
 
     /// <summary>An Opus track carries a copy of the previous packet in each one, to restore single losses.</summary>
     public bool IsFecEnabled { get; init; } = true;
-
-    /// <summary>The loss, in percent, the Opus encoder prepares its FEC for.</summary>
-    public int FecLossPercent { get; init; } = 10;
 
     /// <summary>A voice sends next to nothing while silent.</summary>
     public bool IsDtxEnabled { get; init; } = true;

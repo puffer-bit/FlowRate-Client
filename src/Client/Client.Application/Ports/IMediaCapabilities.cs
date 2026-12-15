@@ -51,18 +51,37 @@ public interface IMediaCapabilities
         _ => []
     };
 
+    /// <summary>
+    /// Why a picture in <paramref name="codec"/> and <paramref name="profile"/> cannot be watched here, by
+    /// the settings and the decoder they lead to; <see cref="VideoWatchBlock.None"/> when it can.
+    /// </summary>
+    VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile, VideoSettings settings) =>
+        VideoWatch.BySettings(codec, profile, settings);
+
+    /// <summary>Why a picture cannot be sent in <paramref name="codec"/> from here: by the settings, then by the encoders.</summary>
+    VideoSendBlock GetSendBlock(VideoCodec codec, VideoSettings settings) =>
+        VideoSending.BySettings(codec, settings) is not VideoSendBlock.None and var block ? block
+        : GetScreenShareEncoders(codec).Count == 0 ? VideoSendBlock.NoEncoder
+        : VideoSendBlock.None;
+
+    /// <summary>The encoder the settings lead to: the picked one while it is there, or the first; null without any.</summary>
+    string? GetEncoder(VideoCodec codec, VideoSettings settings)
+    {
+        var available = GetScreenShareEncoders(codec);
+        return settings.GetEncoder(codec) is { } preferred && available.Contains(preferred)
+            ? preferred : available.FirstOrDefault();
+    }
+
+    /// <summary>Whether this device encodes the codec in hardware.</summary>
+    bool HasHardwareEncoder(VideoCodec codec) => HasHardwareScreenShareEncoder;
+
     /// <summary>Writable parameters of an available screen encoder or decoder.</summary>
     IReadOnlyList<CodecParameter> GetCodecParameters(string factory) => [];
 
     /// <summary>The valid bitrate override of the encoder that will be used for this share.</summary>
     CodecPropertyOverride? GetScreenShareBitrateOverride(VideoCodec codec, VideoSettings settings)
     {
-        if (!MediaRuntime.IsEnabled)
-            return null;
-        var available = GetScreenShareEncoders(codec);
-        var encoder = settings.GetEncoder(codec) is { } preferred && available.Contains(preferred)
-            ? preferred : available.FirstOrDefault();
-        if (encoder == null)
+        if (!MediaRuntime.IsEnabled || GetEncoder(codec, settings) is not { } encoder)
             return null;
         var parameters = GetCodecParameters(encoder);
         return CodecParameter.ValidateOverrides(encoder, parameters, settings.CodecOverrides)

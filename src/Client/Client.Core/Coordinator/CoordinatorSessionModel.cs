@@ -26,6 +26,9 @@ public class CoordinatorSessionModel
     /// <summary>The revision of the stored settings these values come from.</summary>
     public long SettingsRevision { get; init; }
 
+    /// <summary>What the server can do beyond protocol 4, by the names of Shared.Protocol.ServerFeatures.</summary>
+    public IReadOnlyCollection<string> Features { get; init; } = [];
+
     /// <summary>How images are compressed before they are sent, and whether they may go uncompressed.</summary>
     public Chat.ImageCompressionPolicy ImagePolicy { get; init; } = Chat.ImageCompressionPolicy.Default;
 

@@ -28,7 +28,12 @@
             <menus:MenuItemButton Icon="{StaticResource EyeIcon}" Content="{l:Text hybrid.screen.watch}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding ToggleScreenWatch}"
-                                  IsVisible="{Binding !IsWatchingScreen}"/>
+                                  IsVisible="{Binding !IsWatchingScreen}"
+                                  IsEnabled="{Binding ScreenBlockText, Converter={x:Static ObjectConverters.IsNull}}"/>
+            <!-- Why this device cannot show it -->
+            <TextBlock Margin="12,4" MaxWidth="240" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
+                       Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding ScreenBlockText}"
+                       IsVisible="{Binding ScreenBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text hybrid.screen.stopWatching}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding ToggleScreenWatch}"
@@ -42,7 +47,12 @@
             <menus:MenuItemButton Icon="{StaticResource EyeIcon}" Content="{l:Text camera.watch}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding ToggleCameraWatch}"
-                                  IsVisible="{Binding !IsWatchingCamera}"/>
+                                  IsVisible="{Binding !IsWatchingCamera}"
+                                  IsEnabled="{Binding CameraBlockText, Converter={x:Static ObjectConverters.IsNull}}"/>
+            <!-- Why this device cannot show it -->
+            <TextBlock Margin="12,4" MaxWidth="240" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
+                       Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding CameraBlockText}"
+                       IsVisible="{Binding CameraBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text camera.stopWatching}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding ToggleCameraWatch}"
@@ -67,7 +77,7 @@
             <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding SelfSession?.ToggleCameraCommand}"
-                                  IsVisible="{Binding !SelfSession?.IsCameraOn, TargetNullValue=False}" IsEnabled="{Binding SelfSession?.CanUseCamera, TargetNullValue=False}"/>
+                                  IsVisible="{Binding !SelfSession?.IsCameraOn, TargetNullValue=False}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SelfSession?.CameraBlockText}"/>
             <menus:MenuItemButton Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding SelfSession?.ToggleCameraCommand}"
@@ -83,7 +93,8 @@
             <menus:MenuItemButton Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.start}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding SelfSession?.ToggleScreenShareCommand}"
-                                  IsVisible="{Binding !SelfSession?.IsScreenShareOn, TargetNullValue=False}"/>
+                                  IsVisible="{Binding !SelfSession?.IsScreenShareOn, TargetNullValue=False}"
+                                  ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SelfSession?.ScreenBlockText}"/>
             <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text hybrid.screen.change}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding SelfSession?.ChangeScreenShareCommand}"

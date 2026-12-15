@@ -175,11 +175,18 @@ public sealed record PeerPokedEvent(int SessionId, int UserId, int InitiatorUser
     : HybridSessionPeerEvent(SessionId, UserId);
 
 /// <param name="HasAudio">The share carries the sound of the shared application or system.</param>
-public sealed record PeerScreenShareStartedEvent(int SessionId, int UserId, bool HasAudio = false)
+/// <param name="Stream">How the picture is sent; its codec is Undefined from older servers.</param>
+public sealed record PeerScreenShareStartedEvent(int SessionId, int UserId, bool HasAudio = false,
+    Shared.Models.Media.VideoStreamInfo? Stream = null)
     : HybridSessionPeerEvent(SessionId, UserId);
 
-/// <summary>The camera of the peer is on; told to everyone, its track comes on its own to the peers of the session.</summary>
-public sealed record PeerCameraStartedEvent(int SessionId, int UserId)
+/// <summary>
+/// The camera of the peer is on; told to everyone. Its track comes once asked for, or on its own from a server
+/// without cameras on request.
+/// </summary>
+/// <param name="Stream">How the picture is sent; its codec is Undefined from older servers.</param>
+public sealed record PeerCameraStartedEvent(int SessionId, int UserId,
+    Shared.Models.Media.VideoStreamInfo? Stream = null)
     : HybridSessionPeerEvent(SessionId, UserId);
 
 /// <summary>The peer started or stopped watching another peer's screen share.</summary>
@@ -192,5 +199,7 @@ public sealed record PeerScreenShareWatchChangedEvent(int SessionId, int UserId,
 public sealed record PeerTrackStartedEvent(int SessionId, int UserId, InboundTrack Track)
     : HybridSessionPeerEvent(SessionId, UserId);
 
-public sealed record PeerTrackStoppedEvent(int SessionId, int UserId, MediaType MediaType, MediaSourceType SourceType)
+/// <param name="IsRestarting">A screen share that starts again at once, in another codec.</param>
+public sealed record PeerTrackStoppedEvent(int SessionId, int UserId, MediaType MediaType, MediaSourceType SourceType,
+    bool IsRestarting = false)
     : HybridSessionPeerEvent(SessionId, UserId);

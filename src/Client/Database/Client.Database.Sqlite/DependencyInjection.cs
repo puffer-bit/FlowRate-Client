@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddSingleton<IAudioSettingsRepository, AudioSettingsRepository>();
         services.AddSingleton<IScreenShareSettingsRepository, ScreenShareSettingsRepository>();
         services.AddSingleton<ICameraPreferencesRepository, CameraPreferencesRepository>();
+        services.AddSingleton<IEncoderRunsRepository, EncoderRunsRepository>();
         services.AddSingleton<IChatAttachmentPreferencesRepository, ChatAttachmentPreferencesRepository>();
         services.AddSingleton<ICollapsedSectionsRepository, CollapsedSectionsRepository>();
         services.AddSingleton<IDismissedPromptsRepository, DismissedPromptsRepository>();
@@ -40,6 +41,7 @@ public static class DependencyInjection
         services.AddSingleton<IPushKeysRepository, PushKeysRepository>();
         services.AddSingleton<IStorageSettingsRepository, StorageSettingsRepository>();
         services.AddSingleton<IVideoSettingsRepository, VideoSettingsRepository>();
+        services.AddSingleton<IMediaTransferSettingsRepository, MediaTransferSettingsRepository>();
         services.AddSingleton<IDebugSettingsRepository, DebugSettingsRepository>();
         services.AddSingleton<IHotKeysSettingsRepository, HotKeysSettingsRepository>();
 

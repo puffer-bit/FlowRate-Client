@@ -5,6 +5,7 @@ using Client.Application.Sessions.Hybrid;
 using Client.Core.Coordinator;
 using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
+using Client.Core.Users;
 using Microsoft.Extensions.Logging.Abstractions;
 using Shared.Enums;
 using Shared.Enums.WebRTC;
@@ -32,6 +33,8 @@ public class CameraSessionTests
         {
             nameof(ICoordinatorSession.StartVideoShareInHybridSession) => Task.FromResult(new RequestResult<OutboundTrack>(CameraTrack)),
             nameof(ICoordinatorSession.StopVideoShareInHybridSession) => Task.FromResult(RequestResult.Success),
+            "get_CoordinatorModel" => null,
+            nameof(ICoordinatorSession.GetCurrentUser) => new UserModel { Id = 1, CoordinatorInstanceId = "c", Username = "me" },
             _ => throw new NotSupportedException(name)
         };
         transportStub.Call = (name, args) => name switch

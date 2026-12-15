@@ -11,6 +11,9 @@ namespace Client.Application.Sessions.Hybrid;
 public interface IHybridSession : IDisposable
 {
     HybridSessionModel Model { get; }
+
+    /// <summary>Takes the session as the server changed it: the tracks started after it follow its media settings.</summary>
+    void SetModel(HybridSessionModel model);
     
     HybridSessionState State { get; }
     
@@ -153,15 +156,60 @@ public interface IHybridSession : IDisposable
     /// <paramref name="settings"/>.
     /// </summary>
     Task<RequestResult> SwitchCameraAsync(VideoInput input, ScreenShareSettings settings);
+
+    /// <summary>
+    /// Whether the camera of the user is received and shown. One that comes is watched, unless this device does not
+    /// decode it.
+    /// </summary>
     bool IsWatchingCamera(int userId);
+
+    /// <summary>
+    /// Shows the camera of a user or hides it: the server stops sending a hidden one where it has cameras on request
+    /// (<see cref="IsCameraOnDemand"/>).
+    /// </summary>
     void SetCameraWatch(int userId, bool isWatching);
 
+    /// <summary>
+    /// We ask for each camera we watch rather than get them all: the server can, and we are not a bot, which gets the
+    /// cameras by <see cref="SetMediaSubscriptionAsync"/>. Told to the server with each join.
+    /// </summary>
+    bool IsCameraOnDemand => false;
+
+    /// <summary>
+    /// The video codecs this device decodes, whatever the settings, told to the others with each join; null when not
+    /// known. The first call may take a while.
+    /// </summary>
+    IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? DecodedCodecs => null;
+
+    /// <summary>How the server sends us the streams of the others, told when we join.</summary>
+    Shared.Models.Media.InboundStreamSettings ReceiveSettings => new();
+
+    /// <summary>
+    /// The server sends our streams the way we ask, so the codec and the resending are ours to choose; otherwise they
+    /// are those of the session.
+    /// </summary>
+    bool CanChooseStreamSettings => false;
+
+    /// <summary>The codec a screen or a camera of ours would be sent in with the settings.</summary>
+    VideoCodec GetSendCodec(MediaSourceType source, ScreenShareSettings settings) => VideoCodec.H264;
+
+    /// <summary>
+    /// Asks for the cameras that are on, once the transport is up and we are let in; again on each new transport.
+    /// Nothing without <see cref="IsCameraOnDemand"/>.
+    /// </summary>
+    void WatchCameras() { }
 
     /// <summary>
     /// Raised with a user id when the user starts or stops showing a screen, ourselves included.
     /// Raised on any thread.
     /// </summary>
     event Action<int, bool>? ScreenShareChanged;
+
+    /// <summary>
+    /// Raised with a user id before the share of the user stops only to start again at once, in another codec.
+    /// Raised on any thread.
+    /// </summary>
+    event Action<int>? ScreenShareRestarting;
 
     /// <summary>
     /// Starts or stops watching the screen a user shows. Nobody's screen is received until it is
@@ -172,6 +220,15 @@ public interface IHybridSession : IDisposable
     Task<RequestResult> SetScreenWatchAsync(int userId, bool isWatching);
 
     bool IsWatchingScreen(int userId);
+
+    /// <summary>
+    /// How the screen or camera of a user is sent, as announced; the codec of the session when the server does not
+    /// tell. Whether the video can be watched here is decided by it, before any track comes.
+    /// </summary>
+    Shared.Models.Media.VideoStreamInfo GetVideoStream(int userId, MediaSourceType source) => new();
+
+    /// <summary>Notes how a video sent before we came is sent, known from the peers only.</summary>
+    void SetVideoStream(int userId, MediaSourceType source, Shared.Models.Media.VideoStreamInfo? stream) { }
 
     /// <summary>
     /// Tells the height our own screen is shown at, in pixels, so that its preview is made no larger;
@@ -229,6 +286,12 @@ public interface IHybridSession : IDisposable
     /// Raised on any thread.
     /// </summary>
     event Action<MediaPerfReport>? PerfSampled;
+
+    /// <summary>
+    /// Takes what the view of a watched picture counted, for the journal of the media: the transport knows
+    /// what was decoded, the view alone what was shown. It goes with the next report. Any thread.
+    /// </summary>
+    void ReportShown(int userId, MediaSourceType source, FrameStats frames);
 
     /// <summary>
     /// Changes the gain of the running microphone. Without one nothing happens: the next start

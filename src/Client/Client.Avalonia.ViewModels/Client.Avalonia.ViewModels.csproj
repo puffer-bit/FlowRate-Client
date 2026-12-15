@@ -44,6 +44,7 @@
         <ProjectReference Include="..\Client.Avalonia.Controls\Client.Avalonia.Controls.csproj" />
         <ProjectReference Include="..\Client.Avalonia.Localization\Client.Avalonia.Localization.csproj" />
         <ProjectReference Include="..\Client.Avalonia.Styles\Client.Avalonia.Styles.csproj" />
+        <ProjectReference Include="..\Client.Analyzers\Client.Analyzers.csproj" />
         <ProjectReference Include="..\Client.Core\Client.Core.csproj" />
         <ProjectReference Include="..\Client.Tools\Client.Tools.csproj" />
     </ItemGroup>

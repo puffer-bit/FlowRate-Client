@@ -17,6 +17,12 @@ if (args.Contains("--video-codec-settings"))
     Console.WriteLine("Codec settings smoke checks passed.");
     return;
 }
+if (args.Contains("--h264-load"))
+{
+    CodecSettingsSmokeChecks.RunH264Load();
+    Console.WriteLine("H.264 load smoke checks passed.");
+    return;
+}
 if (args.Contains("--camera"))
 {
     CameraSmokeChecks.Run();
@@ -60,6 +66,11 @@ if (args.Contains("--encoded-video"))
 if (args.Contains("--raw-video"))
 {
     await RawVideoSmokeChecks.Run();
+    return;
+}
+if (args.Contains("--pipeline-failures"))
+{
+    PipelineFailureSmokeChecks.Run();
     return;
 }
 if (args.Contains("--video-av1"))

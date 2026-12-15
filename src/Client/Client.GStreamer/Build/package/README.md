@@ -8,7 +8,7 @@ the client, built by the scripts of `Client.GStreamer/Build` (no GPL components,
 
 ```xml
 <PackageReference Include="FlowRate.Client" Version="..." />
-<PackageReference Include="FlowRate.Client.GStreamer.Runtime.linux-x64" Version="1.28.7.1" />
+<PackageReference Include="FlowRate.Client.GStreamer.Runtime.linux-x64" Version="1.28.9" />
 ```
 
 On build and publish the package puts `gstreamer/`, `licenses/` and `THIRD-PARTY-NOTICES.txt` next to
@@ -22,7 +22,7 @@ Without the package, `FlowRate.Client.GStreamer` takes the GStreamer installed o
 
 ## Version
 
-The version is that of GStreamer. A fourth number (`1.28.7.1`) is the same GStreamer built anew, after a
+The version is that of GStreamer. A fourth number (`1.28.9.1`) is the same GStreamer built anew, after a
 change of the build scripts.
 
 ## Packing

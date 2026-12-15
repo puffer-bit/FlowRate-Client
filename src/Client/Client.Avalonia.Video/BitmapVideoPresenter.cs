@@ -36,6 +36,11 @@ public class BitmapVideoPresenter : Control, IVideoPresenter
 
     public FrameStats Stats => _queue.Stats;
 
+    public bool HasSound
+    {
+        set => _queue.HasSound = value;
+    }
+
     public bool PushFrame(RawVideoFrame frame)
     {
         // A GPU frame needs a presenter that can draw it

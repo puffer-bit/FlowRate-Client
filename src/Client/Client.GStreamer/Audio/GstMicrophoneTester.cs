@@ -179,10 +179,15 @@ public sealed partial class GstMicrophoneTester : IMicrophoneTester
                 // No GLib main loop runs in the app, so the bus is polled, and the sink is pulled
                 // from rather than watched: its new-sample signal would run managed code on a
                 // streaming thread
-                _worker = new Worker(this, pipeline, meter, Track(pipeline.GetBus()));
+                var bus = Track(pipeline.GetBus());
+                _worker = new Worker(this, pipeline, meter, bus);
 
                 if (pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
                 {
+                    // Stopping clears the bus; what the worker took already it has logged
+                    if (bus.TakeError() is { } failure)
+                        LogFailed(failure);
+
                     StopPipeline();
                     return MicrophoneTestError.DeviceOpenFailed;
                 }
@@ -355,9 +360,9 @@ public sealed partial class GstMicrophoneTester : IMicrophoneTester
 
     private void OnBusError(Pipeline pipeline, Message message)
     {
-        var (error, debug) = message.ParseError();
-        LogFailed(error.Message, debug);
-        
+        var failure = GstFailure.From(message);
+        LogFailed(failure);
+
         // Stopping waits for the worker thread this runs on
         ThreadPool.QueueUserWorkItem(_ =>
         {
@@ -369,7 +374,7 @@ public sealed partial class GstMicrophoneTester : IMicrophoneTester
                 StopPipeline();
             }
             
-            Failed?.Invoke(error.Message);
+            Failed?.Invoke(failure.Message);
         });
     }
 

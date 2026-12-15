@@ -62,7 +62,10 @@ and decoder candidates but is not offered in session settings.
 `VideoCodecPipeline` defines the encoded caps and parser together. Capture and decoding use that
 description. AV1 travels as parsed OBU streams aligned to temporal units; `av1parse` assembles
 them before decoding. The AV1 encoder candidates are NVIDIA, Intel and AMD hardware, then SVT-AV1; the
-decoder candidates are platform hardware, NVIDIA and finally dav1d. SVT-AV1 uses low-delay CBR
+decoder candidates on Windows and Linux are dav1d, then platform hardware and NVIDIA, which are picked
+by hand in the settings; on macOS VideoToolbox comes before dav1d. `dav1ddec` is given all its
+`inloop-filters`: it leaves them out by default, although the next pictures are predicted from the filtered
+one, and the colours crumble up to the next keyframe. SVT-AV1 uses low-delay CBR
 without lookahead, so it does not retain a random-access group before sending frames.
 
 VA-API AV1 also disables future references and uses a one-frame golden group, so drivers that
@@ -154,7 +157,7 @@ the whole branch.
 | NVENC (`nvd3d11`, `nvcuda`) | kbit/s | `rate-control=cbr` / `rc-mode=cbr`, `tune=ultra-low-latency`, `zero-reorder-delay=true` / `zerolatency=true` (names depend on plugin version) | `gop-size=-1` | `vbv-buffer-size` |
 | NVENC, older (`nvh264enc`) | kbit/s | `preset=low-latency-hq`, `zerolatency=true`, `rc-mode=cbr` | `gop-size=-1` | `vbv-buffer-size` |
 | AMF | kbit/s | `usage=ultra-low-latency` (`usage=low-latency` for `amfav1enc`, which has no ultra low latency usage), `rate-control=cbr` | only when asked in this usage; `gop-size=0` (an IDR at the start alone) where the usage is not taken | |
-| VA-API | kbit/s | `rate-control=cbr` | `key-int-max=1024` | `cpb-size` |
+| VA-API | kbit/s | `rate-control=cbr` | `key-int-max=32767` for H.264 and AV1, which the runtime's patches allow (`Build/linux/patches`; an unpatched runtime keeps 1024); `key-int-max=1024` for the others | `cpb-size` |
 | Quick Sync | kbit/s | `rate-control=cbr`, `low-latency=true` | `gop-size=65535` | `max-frame-size-i` |
 | Media Foundation | kbit/s | `low-latency=true`, `rc-mode=cbr` | the encoder's own | |
 | OpenH264 | bit/s | `usage-type=screen`, `rate-control=bitrate`, `complexity=low` | `gop-size=2147483647`, `scene-change-detection=false` | |
@@ -186,18 +189,19 @@ the first that parses. An element that does not take what comes before it fails 
 next one is tried (Media Foundation without a GPU refuses textures, for one).
 
 1. **Direct3D 11** (Windows): the capture is `d3d11screencapturesrc` and the encoder takes textures
-   (`nvd3d11h264enc`, `amfh264enc`, `qsvh264enc`, `mfh264enc`). `videorate` and the tee work on
-   `memory:D3D11Memory`, `d3d11convert` scales and converts to NV12 for the encoder. Nothing goes
-   through memory but the preview.
+   (`nvd3d11h264enc`, `amfh264enc`, `qsvh264enc`, `mfh264enc`). `d3d11convert` scales
+   and converts to NV12 once, before the tee. There is no `videorate`: the source keeps to the rate
+   of its caps by the clock. Nothing goes through memory but the preview.
 2. **VA-API with DMA-BUF** (Linux): the capture hands out DMA-BUF and the encoder is a VA-API one;
    `pipewiresrc` uses `min-buffers=1`, `always-copy=false` and negotiates RGB DRM formats
    including GPU modifiers. Before the bridge and its queues, `vapostproc` imports and converts
-   into owned NV12 VA surfaces. This returns the scarce compositor buffers without waiting for
-   encoding or presentation. The bridge limits the rate after this GPU conversion with a fractional monotonic-clock
-   schedule, without retaining skipped frames. This enforces the configured ceiling even with
+   into owned NV12 VA surfaces. It does not scale there: the `pixel-aspect-ratio` that needs would reach the
+   request to PipeWire, whose formats have none, and the capture fails with `not-negotiated`. This returns the scarce compositor buffers without waiting for encoding or presentation. The rate is
+   limited before this GPU conversion (`GstFrameLimiter` on the filter after `pipewiresrc`, as on the way through memory) with a fractional
+   monotonic-clock schedule, without retaining skipped frames. This enforces the configured ceiling even with
    variable-rate caps (`framerate=0/1`), independently of caps negotiation. The VA capture branch tees directly into the encoder
    and preview queues, without another input queue or videorate holding GPU surfaces.
-   After enforcing the ceiling, the bridge advertises the configured nominal frame rate to the
+   The bridge advertises the configured nominal frame rate to the
    encoder in a separate sample header. PipeWire keeps its original VFR caps: the change is confined
    to the appsrc side of the bridge. GPU memory, timestamps, segment, colorimetry and memory
    features are preserved; cached caps are rebuilt when the capture format or size changes.
@@ -214,12 +218,20 @@ next one is tried (Media Foundation without a GPU refuses textures, for one).
 3. **VA-API**: the frames come in memory, `vapostproc` uploads, scales and converts them.
 4. **CPU**: `videoscale ! videoconvert` and then the encoder, whatever it is.
 
+All but the first scale in the leg of the encoder: a queue of one frame, the scaling and
+conversion, then a queue of ready frames in front of the encoder. The Direct3D 11 one gets the pictures
+scaled and has the queue of ready frames alone. That queue holds
+`VideoSettings.EncoderBufferMs` (33, 66 or 100 ms; automatic is 33) and drops the oldest frame when
+full. It takes up the moments when a frame is encoded for longer than it lasts, and is empty
+otherwise, so it adds no delay to an encoder that keeps up. Screens and cameras have their own value,
+taken when the stream starts. The choices are the ones of the room for late frames (`FrameBuffer`).
+
 The log names the way (`scaled on the GPU (Direct3D 11)`, `GPU (VA-API)`, `CPU`) in the line the
 capture starts with.
 
 Both legs drop late frames instead of queueing them, except the sink of the encoded frames: a lost
 frame there would break every one up to the next keyframe, so it holds the encoder back instead.
-The preview leg keeps the rate of the capture. On the Direct3D 11 path it is scaled on the GPU to the
+The preview leg is kept to 30 fps (`PreviewMaxFramerate`) right after its valve. On the Direct3D 11 path it is scaled on the GPU to the
 height the sharer sees it at (`IScreenCapture.SetPreviewHeight`, told by the tile that draws it), since
 its download and upload cost by the pixel; the other paths keep the size of the capture. On the Linux VA capture path, when the
 presenter supports DMA-BUF, it exports NV12 DMA-BUF to OpenGL without CPU readback. Local preview
@@ -245,6 +257,8 @@ remain available in the existing capture logs and media statistics.
   burst every 2 seconds, which lost packets on a slow uplink.
 - `SetBitrate` sets the bitrate properties the encoder got when it was made, and the frame size
   bound, for the new rate. An encoder that does not take them while it runs keeps its bitrate.
+  Upstream, `vah264enc` and `vaav1enc` start a new GOP (a keyframe) on every such change; the
+  runtime's patches send the new rate control with the next frame instead.
 
 ## The decoder
 
