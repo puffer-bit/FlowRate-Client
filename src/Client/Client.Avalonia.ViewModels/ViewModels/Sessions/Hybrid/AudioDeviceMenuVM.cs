@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -41,6 +42,18 @@ public class AudioDeviceMenuVM : ReactiveObject
     /// <summary>Reads the devices and the saved choice again, as the menu opens.</summary>
     public async Task RefreshAsync()
     {
+        try
+        {
+            await ReadDevicesAsync();
+        }
+        catch (Exception)
+        {
+            // The menu keeps the list it had; it is read again the next time it opens
+        }
+    }
+
+    private async Task ReadDevicesAsync()
+    {
         var devices = IsOutput ? _audioService.GetOutputDevices() : _audioService.GetInputDevices();
         var settings = await _audioService.GetSettingsAsync();
         var (savedId, savedName) = IsOutput
@@ -70,6 +83,18 @@ public class AudioDeviceMenuVM : ReactiveObject
     }
 
     internal async Task ChooseAsync(AudioDeviceInfo? device)
+    {
+        try
+        {
+            await SaveChoiceAsync(device);
+        }
+        catch (Exception)
+        {
+            // Not saved, the device in use stays; a failed command would close the application
+        }
+    }
+
+    private async Task SaveChoiceAsync(AudioDeviceInfo? device)
     {
         // The rest of the settings as saved; running sessions take the new device when it is saved
         var settings = await _audioService.GetSettingsAsync();
