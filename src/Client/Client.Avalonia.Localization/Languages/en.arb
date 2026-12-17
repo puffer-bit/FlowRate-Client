@@ -1297,7 +1297,7 @@
       "ms": {}
     }
   },
-  "hybrid.screen.issues.short.burstyArrival": "Frames in bunches",
+  "hybrid.screen.issues.short.burstyArrival": "Uneven frames",
   "hybrid.screen.issues.short.waitingForKeyframe": "Picture is restoring",
   "hybrid.screen.issues.short.highRoundTrip": "Ping {ms} ms",
   "@hybrid.screen.issues.short.highRoundTrip": {
@@ -1314,8 +1314,8 @@
   "hybrid.screen.issues.short.decoderBehind": "Decoder is too slow",
   "hybrid.screen.issues.short.decoderStalled": "Decoder is stuck",
   "hybrid.screen.issues.short.rendererBehind": "Drawing is too slow",
-  "hybrid.screen.issues.advice.packetLoss": "Use a cable or move closer to the router, and stop downloads.",
-  "hybrid.screen.issues.advice.highJitter": "Usually it is Wi-Fi or a busy network: try a cable.",
+  "hybrid.screen.issues.advice.packetLoss": "The network may be congested. Use a cable or stop downloads.",
+  "hybrid.screen.issues.advice.highJitter": "Usually caused by Wi-Fi or a busy network.",
   "hybrid.screen.issues.advice.waitingForKeyframe": "It recovers by itself. If it repeats, check the connection.",
   "hybrid.screen.issues.advice.highRoundTrip": "The server is far away, or a VPN makes the way longer.",
   "hybrid.screen.issues.advice.bandwidthLimited": "Lower the bitrate, the resolution or the frame rate of the share.",
@@ -1333,31 +1333,31 @@
       "percent": {}
     }
   },
-  "hybrid.screen.issues.highJitter": "Packets come unevenly, jitter {ms} ms",
+  "hybrid.screen.issues.highJitter": "High jitter ({ms} ms)",
   "@hybrid.screen.issues.highJitter": {
     "placeholders": {
       "ms": {}
     }
   },
-  "hybrid.screen.issues.burstyArrival": "Frames come in bunches, the latest {ms} ms late, some are dropped",
+  "hybrid.screen.issues.burstyArrival": "Frames arrive unevenly: up to {ms} ms late, some are dropped",
   "@hybrid.screen.issues.burstyArrival": {
     "placeholders": {
       "ms": {}
     }
   },
-  "hybrid.screen.issues.waitingForKeyframe": "The picture broke, waiting for a keyframe for {seconds} s",
+  "hybrid.screen.issues.waitingForKeyframe": "The decoder has been waiting for a keyframe for {seconds} s",
   "@hybrid.screen.issues.waitingForKeyframe": {
     "placeholders": {
       "seconds": {}
     }
   },
-  "hybrid.screen.issues.noSourceFrames": "Nothing comes from the streamer for {seconds} s",
+  "hybrid.screen.issues.noSourceFrames": "No data from the streamer for {seconds} s",
   "@hybrid.screen.issues.noSourceFrames": {
     "placeholders": {
       "seconds": {}
     }
   },
-  "hybrid.screen.issues.noAudio": "The screen is shared with sound, but none comes for {seconds} s",
+  "hybrid.screen.issues.noAudio": "No sound from the streamer for {seconds} s",
   "@hybrid.screen.issues.noAudio": {
     "placeholders": {
       "seconds": {}
@@ -1398,7 +1398,7 @@
   "hybrid.stats.peer.loss": "Loss",
   "hybrid.stats.peer.jitter": "Jitter",
   "hybrid.stats.peer.lossGraph": "Packet loss on their way to the server",
-  "hybrid.stats.peer.jitterGraph": "Jitter of their packets",
+  "hybrid.stats.peer.jitterGraph": "Packet jitter",
   "hybrid.stats.peer.hint": "What all users lose alike is counted as yours, so it is left out here. With a single user sending, the two cannot be told apart.",
   "hybrid.screen.change": "Change sharing",
   "hybrid.screen.watchFailed": "Failed to open the screen: {reason}",
@@ -1701,7 +1701,7 @@
   "settings.audio.audioNack.title": "Ask for lost sound again (NACK)",
   "settings.audio.audioNack.description": "Helps with bursts of loss when the server is close. Applies from the next time you join.",
   "settings.audio.voiceBuffer.title": "Voice buffer, at least",
-  "settings.audio.voiceBuffer.description": "A longer buffer rides out more jitter at the cost of delay. The automatic one follows the network.",
+  "settings.audio.voiceBuffer.description": "A longer buffer smooths out more jitter but adds audio delay. The automatic one adapts to the network.",
   "settings.video.section.transfer": "Lost packets",
   "settings.video.videoNack.title": "Ask for lost packets again (NACK)",
   "settings.video.videoNack.description": "For the screens and cameras you watch; without it a loss waits for a new keyframe. Applies from the next time you join.",
