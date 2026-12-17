@@ -18,8 +18,8 @@ using Path = Avalonia.Controls.Shapes.Path;
 namespace Client.Avalonia.Controls.Media;
 
 /// <summary>
-/// Badges over a stream, one per area with trouble: an icon and a couple of words, or the icon alone on a small
-/// picture. A click or a tap tells what happened, for how long and what can be done. The worst areas get a badge;
+/// Badges over a stream, one per area with trouble, each an icon alone with its words in a tooltip. A click or a tap
+/// tells what happened, for how long and what can be done. The worst areas get a badge;
 /// the rest are behind a last one that counts them. A badge comes quickly when its area gets an issue, and fades
 /// out slowly once the issues there are gone.
 /// </summary>
@@ -28,14 +28,7 @@ public sealed class StreamIssuesOverlay : StackPanel
     public static readonly StyledProperty<IReadOnlyList<StreamIssue>?> IssuesProperty =
         AvaloniaProperty.Register<StreamIssuesOverlay, IReadOnlyList<StreamIssue>?>(nameof(Issues));
 
-    public static readonly StyledProperty<bool> IsCompactProperty =
-        AvaloniaProperty.Register<StreamIssuesOverlay, bool>(nameof(IsCompact));
-
-    /// <summary>A picture narrower than this has no room for the words.</summary>
-    public const double CompactWidth = 460;
-
-    private const int MaxBadges = 2;
-    private const int MaxCompactBadges = 3;
+    private const int MaxBadges = 3;
 
     private static readonly TimeSpan FadeInDuration = TimeSpan.FromMilliseconds(150);
     private static readonly TimeSpan FadeOutDuration = TimeSpan.FromMilliseconds(2500);
@@ -76,18 +69,11 @@ public sealed class StreamIssuesOverlay : StackPanel
         set => SetValue(IssuesProperty, value);
     }
 
-    /// <summary>The picture is small: the badges are icons without words.</summary>
-    public bool IsCompact
-    {
-        get => GetValue(IsCompactProperty);
-        set => SetValue(IsCompactProperty, value);
-    }
-
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == IssuesProperty || change.Property == IsCompactProperty)
+        if (change.Property == IssuesProperty)
             Apply();
     }
 
@@ -111,21 +97,21 @@ public sealed class StreamIssuesOverlay : StackPanel
             .OrderByDescending(area => area.Max(issue => issue.Severity))
             .ThenBy(area => area.Key)
             .ToList();
-        var limit = IsCompact ? MaxCompactBadges : MaxBadges;
+        const int limit = MaxBadges;
         var shown = areas.Take(limit).ToDictionary(area => area.Key, area => area.ToList());
         var rest = areas.Skip(limit).SelectMany(area => area).ToList();
 
         foreach (var (area, badge) in _badges)
         {
             if (shown.TryGetValue(area, out var issues))
-                badge.Show(issues, StreamIssueTexts.Short(StreamIssue.Worst(issues)!), IsCompact);
+                badge.Show(issues, StreamIssueTexts.Short(StreamIssue.Worst(issues)!), isIconOnly: true);
             else
                 // One that gave its place up still has its trouble, which the last badge tells
                 badge.Hide(isAtOnce: rest.Any(issue => issue.Area == area));
         }
 
         if (rest.Count > 0)
-            _rest.Show(rest, $"+{areas.Count - limit}", isCompact: false);
+            _rest.Show(rest, $"+{areas.Count - limit}", isIconOnly: false);
         else
             _rest.Hide(isAtOnce: true);
     }
@@ -220,7 +206,7 @@ public sealed class StreamIssuesOverlay : StackPanel
             Flyout = flyout;
         }
 
-        public void Show(IReadOnlyList<StreamIssue> issues, string caption, bool isCompact)
+        public void Show(IReadOnlyList<StreamIssue> issues, string caption, bool isIconOnly)
         {
             _version++;
             _isLeaving = false;
@@ -228,7 +214,7 @@ public sealed class StreamIssuesOverlay : StackPanel
 
             var severity = issues.Max(issue => issue.Severity);
             _caption.Text = caption;
-            _caption.IsVisible = !isCompact;
+            _caption.IsVisible = !isIconOnly;
 
             if (_icon != null)
                 _icon[!Shape.StrokeProperty] = BrushOf(severity);
@@ -238,7 +224,7 @@ public sealed class StreamIssuesOverlay : StackPanel
             _frame.BorderThickness = new Thickness(severity == StreamIssueSeverity.Critical ? 2 : 0);
 
             AutomationProperties.SetName(this, string.Join(". ", issues.Select(StreamIssueTexts.Describe)));
-            ToolTip.SetTip(this, isCompact ? caption : null);
+            ToolTip.SetTip(this, isIconOnly ? caption : null);
 
             if (Flyout?.IsOpen == true)
                 FillDetails();

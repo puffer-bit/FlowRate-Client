@@ -13,6 +13,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Client.Avalonia.Controls.Media;
+using Client.Avalonia.Localization;
 using Client.Core.Media;
 using Client.Analyzers.Streams;
 using Client.Core.Settings;
@@ -76,10 +77,9 @@ public sealed class MainWindow : Window
         _scenarioControls.Children.Add(nextButton);
         _scenarioControls.Children.Add(_pauseButton);
 
-        var panel = new StackPanel
+        var controls = new StackPanel
         {
             Spacing = 10,
-            Margin = new Thickness(16),
             Children =
             {
                 _captureButton,
@@ -93,6 +93,27 @@ public sealed class MainWindow : Window
                 new Separator(),
                 _issuesText
             }
+        };
+
+        // The badges and their details are in the language of the interface: this tries them in each one
+        var language = new ComboBox
+        {
+            ItemsSource = Strings.Languages,
+            SelectedItem = Strings.Current,
+            DisplayMemberBinding = new global::Avalonia.Data.Binding(nameof(StringTable.Name)),
+            HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        language.SelectionChanged += (_, _) =>
+        {
+            if (language.SelectedItem is StringTable table)
+                Strings.SetLanguage(table.Code);
+        };
+        DockPanel.SetDock(language, Dock.Bottom);
+
+        var panel = new DockPanel
+        {
+            Margin = new Thickness(16),
+            Children = { language, controls }
         };
 
         _videoHost.Background = Brushes.Black;

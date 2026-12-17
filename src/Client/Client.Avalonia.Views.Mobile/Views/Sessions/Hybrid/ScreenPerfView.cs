@@ -87,7 +87,6 @@ public sealed class ScreenPerfView : Panel
     // A phone has no room for both in a row: the statistics go above the badges
     private void ArrangeOverlays()
     {
-        _badges.IsCompact = Bounds.Width < StreamIssuesOverlay.CompactWidth && !IsFullscreen;
         _overlay.IsSmall = !IsFullscreen;
 
         var margin = IsFullscreen ? FullscreenMargin : TileMargin;

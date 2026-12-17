@@ -125,11 +125,13 @@ public partial class StreamPictureView : UserControl
         Attach(null);
     }
 
+    /// <summary>A picture narrower than this has no room for the statistics and the badges in a row.</summary>
+    private const double SmallWidth = 460;
+
     // The statistics keep clear of the bar at the top edge, and of the badges where both do not fit in a row
     private void ArrangeOverlays()
     {
-        var isSmall = Bounds.Width < StreamIssuesOverlay.CompactWidth;
-        IssueBadges.IsCompact = isSmall;
+        var isSmall = Bounds.Width < SmallWidth;
         Perf.IsSmall = isSmall;
 
         var badges = isSmall && IssueBadges.Bounds.Height > 0 ? IssueBadges.Bounds.Height + 6 : 0;
