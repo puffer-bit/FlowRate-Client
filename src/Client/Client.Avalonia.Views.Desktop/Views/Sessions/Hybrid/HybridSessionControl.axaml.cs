@@ -76,6 +76,11 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
             {
                 MainArea.RemoveHandler(PointerMovedEvent, OnMainAreaPointerMoved);
                 MainArea.PointerExited -= OnMainAreaPointerExited;
+
+                // A menu of the bar that closes after this is not counted down: start again from none
+                _openMenus = 0;
+                _nearBar = false;
+                UpdateBar();
             }).DisposeWith(disposables);
         });
     }
