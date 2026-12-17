@@ -162,15 +162,18 @@ internal static unsafe partial class NativeWindowHelper
         if (DwmGetWindowAttribute(window, DwmwaCloaked, &cloaked, sizeof(int)) == 0 && cloaked != 0)
             return false;
 
+        var exStyle = (long)GetWindowLongPtr(window, GwlExStyle);
+        var asksForTaskbar = (exStyle & WsExAppWindow) != 0;
+
         // An owned window belongs to another one: dialogs, popups and helper windows of an application,
-        // which would list the same application several times
-        if (GetWindow(window, GwOwner) != IntPtr.Zero)
+        // which would list the same application several times. One that asks for the taskbar stays, as in
+        // Alt+Tab: the main window of Delphi and some WinForms and Java applications is owned by a hidden one
+        if (GetWindow(window, GwOwner) != IntPtr.Zero && !asksForTaskbar)
             return false;
 
         // Tool windows stay off the taskbar and Alt+Tab: overlays (NVIDIA, Steam), tray popups and
         // floating palettes. A window that asks for the taskbar itself stays
-        var exStyle = (long)GetWindowLongPtr(window, GwlExStyle);
-        if ((exStyle & WsExToolWindow) != 0 && (exStyle & WsExAppWindow) == 0)
+        if ((exStyle & WsExToolWindow) != 0 && !asksForTaskbar)
             return false;
 
         // Windows of no size that applications keep for their own work
