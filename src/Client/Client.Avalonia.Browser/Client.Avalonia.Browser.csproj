@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 
-    <!-- A test host for the browser: the desktop views over WebAssembly, with voice and without video.
+    <!-- The browser client: the desktop views over WebAssembly, with voice and without video.
          The page is the main view; dialogs are drawn inside it, as in the desktop window -->
     <PropertyGroup>
         <TargetFramework>net10.0-browser</TargetFramework>
