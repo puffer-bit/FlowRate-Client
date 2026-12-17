@@ -72,22 +72,14 @@ public sealed class AttenuatedPeerPlayback : IPeerPlaybackService, IDisposable
     }
 
     /// <summary>
-    /// The settings whose <see cref="PeerPlayback.EffectiveVolume"/> is the original one times the factor. Above
-    /// the normal range the slider is exponential, so a gain still above 1 is turned back into its position.
+    /// The settings whose <see cref="PeerPlayback.EffectiveVolume"/> is the original one times the factor.
     /// </summary>
     public static PeerPlayback Scale(PeerPlayback playback, double factor)
     {
         if (factor >= 1 || playback.IsMuted)
             return playback;
 
-        var gain = playback.EffectiveVolume * Math.Max(factor, 0);
-        if (gain <= PeerPlayback.NormalMaxVolume)
-            return playback with { Volume = gain };
-
-        var position = PeerPlayback.NormalMaxVolume + Math.Log(gain) / Math.Log(PeerPlayback.OverdriveMaxGain)
-            * (PeerPlayback.OverdriveMaxVolume - PeerPlayback.NormalMaxVolume);
-
-        return playback with { Volume = position };
+        return playback with { Volume = playback.EffectiveVolume * Math.Max(factor, 0) };
     }
 
     public void Dispose()

@@ -90,14 +90,6 @@
                                   Command="{Binding ToggleMute}"
                                   IsVisible="{Binding IsMuted}"/>
 
-            <menus:MenuItemButton Icon="{StaticResource VolumeUpIcon}" Content="{l:Text peer.enableOverdrive}"
-                                  Command="{Binding ToggleOverdrive}"
-                                  IsVisible="{Binding !IsOverdriveEnabled}"
-                                  IsEnabled="{Binding !IsMuted}"/>
-            <menus:MenuItemButton Icon="{StaticResource CrossedVolumeUpIcon}" Content="{l:Text peer.disableOverdrive}"
-                                  Command="{Binding ToggleOverdrive}"
-                                  IsVisible="{Binding IsOverdriveEnabled}"
-                                  IsEnabled="{Binding !IsMuted}"/>
         </StackPanel>
     </StackPanel>
 </UserControl>

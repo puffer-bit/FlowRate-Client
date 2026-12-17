@@ -97,7 +97,9 @@ public class MarqueeTextBlock : TextBlock
         base.OnAttachedToVisualTree(e);
 
         // Users hover rows, not the text itself, so the containing list item also starts the scroll
-        _hoverSource = this.FindAncestorOfType<ListBoxItem>() ?? (Control)this;
+        _hoverSource = this.FindAncestorOfType<ListBoxItem>()
+                       ?? (Control?)this.FindAncestorOfType<Client.Avalonia.Controls.Menus.MenuItemButton>()
+                       ?? this;
         _hoverSource.PropertyChanged += OnHoverSourcePropertyChanged;
         UpdateRunning();
     }

@@ -55,9 +55,6 @@
             <Style Selector="Button.hybridAction.afk /template/ ContentPresenter">
                 <Setter Property="Background" Value="{DynamicResource AfkActiveBackgroundBrush}"/>
             </Style>
-            <Style Selector="Button.hybridAction.leave:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource ColorDanger}"/>
-            </Style>
             <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
             <Style Selector="Button.hybridAction.mutedSpeech /template/ ContentPresenter">
                 <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
@@ -68,13 +65,13 @@
         <!-- The same line as above the user card, folded together with the panel -->
         <Border Classes="divider inset"/>
 
-        <Grid RowDefinitions="Auto,Auto" RowSpacing="8" Margin="8"
+        <Grid RowDefinitions="Auto,Auto" RowSpacing="6" Margin="8"
               x:DataType="hybridVm:ActiveHybridSessionVM"
               DataContext="{Binding $parent[Border].((sessionsVm:OpenedSessions)DataContext)?.HybridPanelSession}">
 
             <!-- Connection statistics, the session name and status, and the way out of the session. -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
-            <Button Grid.Column="0" Classes="ghost" Padding="6"
+            <Button Grid.Column="0" Classes="ghost" Padding="6,2"
                     ToolTip.Tip="{l:Text hybrid.stats.open}"
                     AutomationProperties.Name="{l:Text hybrid.stats.open}">
                 <Button.Flyout>
@@ -105,12 +102,12 @@
                 </Panel>
             </Button>
 
-            <Button Grid.Column="1" Classes="ghost" Padding="8,6,6,6"
+            <Button Grid.Column="1" Classes="ghost" Padding="8,2,6,2"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Command="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.ShowHybridSessionCommand}"
                     ToolTip.Tip="{l:Text sessions.return}"
                     AutomationProperties.Name="{l:Text sessions.return}">
-                <StackPanel Spacing="2" VerticalAlignment="Center">
+                <StackPanel Spacing="0" VerticalAlignment="Center">
                     <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding StatusBar.SessionName, FallbackValue={x:Null}}"
                                            FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis"/>
@@ -121,7 +118,7 @@
                 </StackPanel>
             </Button>
 
-            <Button Grid.Column="2" Classes="hybridAction leave"
+            <Button Grid.Column="2" Classes="hybridAction"
                     Width="32" Margin="6,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center"
                     Command="{Binding StatusBar.CloseCommand, FallbackValue={x:Null}}"
                     ToolTip.Tip="{l:Text main.voice.leave}"
@@ -134,7 +131,7 @@
                 <Button Classes="hybridAction"
                         Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit, FallbackValue=False}"
                         Command="{Binding StatusBar.ToggleMicrophoneCommand, FallbackValue={x:Null}}"
-                        hybrid:AudioSettingsMenu.Section="audio.microphone"
+                        hybrid:AudioSettingsMenu.Menu="{Binding StatusBar.MicrophoneMenu, FallbackValue={x:Null}}"
                         ToolTip.Tip="{l:Text main.voice.toggleMicrophone}"
                         AutomationProperties.Name="{l:Text main.voice.toggleMicrophone}">
                     <Image anim:IconSwap.Animate="True" Width="20" Height="20" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
@@ -142,7 +139,7 @@
 
                 <Button Classes="hybridAction"
                         Command="{Binding StatusBar.ToggleSoundCommand, FallbackValue={x:Null}}"
-                        hybrid:AudioSettingsMenu.Section="audio.output"
+                        hybrid:AudioSettingsMenu.Menu="{Binding StatusBar.OutputMenu, FallbackValue={x:Null}}"
                         ToolTip.Tip="{l:Text main.voice.toggleSound}"
                         AutomationProperties.Name="{l:Text main.voice.toggleSound}">
                     <Panel>

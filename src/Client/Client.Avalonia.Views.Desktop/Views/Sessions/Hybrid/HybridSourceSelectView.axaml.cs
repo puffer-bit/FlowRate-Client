@@ -1,3 +1,5 @@
+using System;
+using System.Reactive.Disposables;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Client.Views.Dialogs;
@@ -10,6 +12,8 @@ namespace Client.Views.Sessions.Hybrid;
 
 public partial class HybridSourceSelectView : ViewControl<VideoSourceSelectWindowVM>
 {
+    private static readonly TimeSpan SourcesRefreshInterval = TimeSpan.FromSeconds(2);
+
     public HybridSourceSelectView(VideoSourceSelectWindowVM viewModel) : this()
     {
         DataContext = viewModel;
@@ -24,6 +28,12 @@ public partial class HybridSourceSelectView : ViewControl<VideoSourceSelectWindo
         {
             ViewModel!.CloseWindow.RegisterCloseHandler(this).DisposeWith(disposables);
             ViewModel!.ShowMessageBox.RegisterMessageBoxHandler(this).DisposeWith(disposables);
+
+            // The windows and the monitors are listed again while the dialog is open
+            var refresh = new DispatcherTimer { Interval = SourcesRefreshInterval };
+            refresh.Tick += async (_, _) => await ViewModel!.RefreshSourcesAsync();
+            refresh.Start();
+            Disposable.Create(refresh.Stop).DisposeWith(disposables);
         });
     }
 

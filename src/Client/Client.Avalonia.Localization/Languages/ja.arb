@@ -1021,6 +1021,7 @@
   "hybrid.error.rejoinFailed": "セッションに再参加できませんでした",
   "hybrid.participants": "参加者:",
   "hybrid.fullscreen": "全画面表示",
+  "hybrid.fullscreen.exit": "全画面表示を終了",
 
   "sessions.return": "セッションに戻る",
   "sessions.join": "セッションに参加",
@@ -1109,8 +1110,6 @@
   "peer.volume": "音量",
   "peer.muteSound": "ミュート",
   "peer.unmuteSound": "ミュート解除",
-  "peer.enableOverdrive": "音量ブーストをオン",
-  "peer.disableOverdrive": "音量ブーストをオフ",
   "peer.kick": "キック",
   "peer.approve": "入室を許可",
   "peer.reject": "拒否",

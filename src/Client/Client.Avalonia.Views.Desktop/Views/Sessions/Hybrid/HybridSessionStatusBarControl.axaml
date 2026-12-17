@@ -98,61 +98,12 @@
             </StackPanel>
         </Grid>
 
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="0,0,10,0" VerticalAlignment="Center">
-
-            <!-- What we send -->
-            <Button Classes="barAction" Classes.mutedSpeech="{Binding IsMicrophoneWarningLit}"
-                    Command="{Binding ToggleMicrophoneCommand}"
-                    hybrid:AudioSettingsMenu.Section="audio.microphone"
-                    ToolTip.Tip="{l:Text main.voice.toggleMicrophone}"
-                    AutomationProperties.Name="{l:Text main.voice.toggleMicrophone}">
-                <Image anim:IconSwap.Animate="True" Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-            </Button>
-
-            <!-- What we hear -->
-            <Button Classes="barAction"
-                    Command="{Binding ToggleSoundCommand}"
-                    hybrid:AudioSettingsMenu.Section="audio.output"
-                    ToolTip.Tip="{l:Text main.voice.toggleSound}"
-                    AutomationProperties.Name="{l:Text main.voice.toggleSound}">
-                <Panel>
-                    <Image anim:IconSwap.Animate="True" Source="{StaticResource HeadphonesIcon}" IsVisible="{Binding IsSoundOn}"/>
-                    <Image anim:IconSwap.Animate="True" Source="{StaticResource CrossedHeadphonesIcon}" IsVisible="{Binding !IsSoundOn}"/>
-                </Panel>
-            </Button>
-
-            <Grid ColumnDefinitions="36,16" ColumnSpacing="1">
-                <Button Grid.Column="1" Classes="barAction" Width="16" MinWidth="0"
-                        ToolTip.Tip="{l:Text hybrid.afk.title}" AutomationProperties.Name="{l:Text hybrid.afk.title}">
-                    <Button.Flyout>
-                        <Flyout Placement="BottomEdgeAlignedRight"><hybrid:AfkReasonCard/></Flyout>
-                    </Button.Flyout>
-                    <Image Width="12" Height="12" Source="{StaticResource DropdownTriangleIcon}"/>
-                </Button>
-                <Button Grid.Column="0" Classes="barAction" Classes.afk="{Binding IsAfk}"
-                        Command="{Binding ToggleAfkCommand}" ToolTip.Tip="{Binding AfkHint}"
-                        AutomationProperties.Name="{Binding AfkHint}">
-                    <Image Source="{StaticResource AfkIcon}"/>
-                </Button>
-            </Grid>
-
-            <hybrid:HybridBroadcastButton/>
-
-            <Border Width="1" Height="20" Margin="4,0" Background="{DynamicResource SettingsCardBorderBrush}"/>
-
-            <!-- How the session is shown -->
-            <ToggleButton Classes="barAction"
-                          IsChecked="{Binding IsUserListVisible}"
-                          ToolTip.Tip="{l:Text hybrid.participants.toggle}"
-                          AutomationProperties.Name="{l:Text hybrid.participants.toggle}">
-                <Image Source="{StaticResource BaseUsersIcon}"/>
-            </ToggleButton>
-            <Button Classes="barAction"
-                    Command="{Binding ToggleFullscreenCommand}"
-                    ToolTip.Tip="{l:Text hybrid.fullscreen}"
-                    AutomationProperties.Name="{l:Text hybrid.fullscreen}">
-                <Image Source="{StaticResource FullscreenIcon}"/>
-            </Button>
-        </StackPanel>
+        <!-- The other controls of the session are on the floating bar at the bottom of the session -->
+        <ToggleButton Grid.Column="1" Classes="barAction" Margin="0,0,10,0" VerticalAlignment="Center"
+                      IsChecked="{Binding IsUserListVisible}"
+                      ToolTip.Tip="{l:Text hybrid.participants.toggle}"
+                      AutomationProperties.Name="{l:Text hybrid.participants.toggle}">
+            <Image Source="{StaticResource BaseUsersIcon}"/>
+        </ToggleButton>
     </Grid>
 </UserControl>

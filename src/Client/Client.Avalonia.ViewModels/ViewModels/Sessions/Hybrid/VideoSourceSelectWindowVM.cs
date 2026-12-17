@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
@@ -41,17 +43,17 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public ObservableCollection<ScreenSource> Windows { get; } = new();
+    public ObservableCollection<ScreenSourceItemVM> Windows { get; } = new();
 
-    public ScreenSource? SelectedWindow
+    public ScreenSourceItemVM? SelectedWindow
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public ObservableCollection<ScreenSource> Monitors { get; } = new();
+    public ObservableCollection<ScreenSourceItemVM> Monitors { get; } = new();
 
-    public ScreenSource? SelectedMonitor
+    public ScreenSourceItemVM? SelectedMonitor
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
@@ -608,28 +610,130 @@ public class VideoSourceSelectWindowVM : ReactiveObject
 
         IsScreenAccessDenied = !_screenSourceProvider.RequestAccess();
 
-        Windows.Clear();
-        Monitors.Clear();
-
-        foreach (var window in _screenSourceProvider.GetWindows())
-            Windows.Add(window);
-
-        foreach (var monitor in _screenSourceProvider.GetMonitors())
-            Monitors.Add(monitor);
+        Merge(Windows, _screenSourceProvider.GetWindows(), loadIcons: true);
+        Merge(Monitors, _screenSourceProvider.GetMonitors(), loadIcons: false);
 
         // The running share is offered again
         switch (_sharedInput)
         {
             case MonitorVideoInput monitor:
-                SelectedMonitor = Monitors.FirstOrDefault(source => source.Handle == monitor.Handle);
+                SelectedMonitor = Monitors.FirstOrDefault(item => item.Source.Handle == monitor.Handle);
                 IsMonitorsMode = true;
                 break;
             case WindowVideoInput window:
-                SelectedWindow = Windows.FirstOrDefault(source => source.Handle == window.Handle);
+                SelectedWindow = Windows.FirstOrDefault(item => item.Source.Handle == window.Handle);
                 IsMonitorsMode = false;
                 break;
         }
     }
+
+    /// <summary>
+    /// Lists the windows and the monitors again, off the UI thread, while the dialog is open: windows
+    /// come and go, and change their titles. The rows that stay keep their place and the choice.
+    /// </summary>
+    public async Task RefreshSourcesAsync()
+    {
+        if (_screenSourceProvider is not { } provider || _isRefreshingSources || !ListsScreens || IsScreenAccessDenied)
+            return;
+
+        _isRefreshingSources = true;
+        try
+        {
+            var (windows, monitors) = await Task.Run(() => (provider.GetWindows(), provider.GetMonitors()));
+            Merge(Windows, windows, loadIcons: true);
+            Merge(Monitors, monitors, loadIcons: false);
+        }
+        catch (Exception)
+        {
+            // The list stays as it was, the next round tries again
+        }
+        finally
+        {
+            _isRefreshingSources = false;
+        }
+    }
+
+    private bool _isRefreshingSources;
+
+    /// <summary>
+    /// Brings the rows to the sources: removes those that are gone, takes the new titles, and adds the
+    /// new sources in the order the system gives them. A chosen source that is gone is chosen no more.
+    /// </summary>
+    private void Merge(ObservableCollection<ScreenSourceItemVM> items, IReadOnlyList<ScreenSource> sources, bool loadIcons)
+    {
+        var byHandle = new Dictionary<IntPtr, ScreenSource>();
+        foreach (var source in sources)
+            byHandle.TryAdd(source.Handle, source);
+
+        for (var i = items.Count - 1; i >= 0; i--)
+        {
+            var item = items[i];
+            if (!byHandle.TryGetValue(item.Source.Handle, out var source))
+            {
+                if (item == SelectedWindow)
+                    SelectedWindow = null;
+                if (item == SelectedMonitor)
+                    SelectedMonitor = null;
+                items.RemoveAt(i);
+            }
+            else if (item.Source != source)
+                item.Source = source;
+        }
+
+        var known = items.Select(item => item.Source.Handle).ToHashSet();
+        var index = 0;
+        foreach (var source in byHandle.Values)
+        {
+            if (known.Contains(source.Handle))
+            {
+                index = items.IndexOf(items.First(item => item.Source.Handle == source.Handle)) + 1;
+                continue;
+            }
+
+            var item = new ScreenSourceItemVM(source);
+            items.Insert(Math.Min(index, items.Count), item);
+            index++;
+            if (loadIcons)
+                _ = LoadIconAsync(item);
+        }
+    }
+
+    // The icons of the applications, one per process, for as long as the dialog lives
+    private readonly Dictionary<uint, Task<Bitmap?>> _appIcons = new();
+
+    private async Task LoadIconAsync(ScreenSourceItemVM item)
+    {
+        var processId = item.Source.ProcessId;
+        if (processId == 0 || _screenSourceProvider is not { } provider)
+            return;
+
+        if (!_appIcons.TryGetValue(processId, out var icon))
+        {
+            icon = Task.Run(() => DecodeIcon(provider.GetAppIcon(processId)));
+            _appIcons[processId] = icon;
+        }
+
+        item.Icon = await icon;
+    }
+
+    private static Bitmap? DecodeIcon(byte[]? png)
+    {
+        if (png == null)
+            return null;
+
+        try
+        {
+            using var stream = new MemoryStream(png);
+            return Bitmap.DecodeToWidth(stream, AppIconPixels);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    // Enough for the 18-point icon of a row on a screen of twice the density
+    private const int AppIconPixels = 36;
 
     // Raised on any thread
     private void OnAudioAppsChanged() => Dispatcher.UIThread.Post(UpdateAudioApps);
@@ -748,9 +852,9 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         else if (UsesSystemPicker)
             input = SystemInput;
         else if (IsMonitorsMode)
-            input = SelectedMonitor == null ? null : new MonitorVideoInput(SelectedMonitor.Handle);
+            input = SelectedMonitor == null ? null : new MonitorVideoInput(SelectedMonitor.Source.Handle);
         else
-            input = SelectedWindow == null ? null : new WindowVideoInput(SelectedWindow.Handle);
+            input = SelectedWindow == null ? null : new WindowVideoInput(SelectedWindow.Source.Handle);
 
         if (input == null)
             return;
@@ -782,7 +886,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         if (IsMonitorsMode)
             return new ProcessLoopbackAudioInput(ownProcessId, IsExcluded: true);
 
-        return SelectedWindow is { ProcessId: not 0 } window && window.ProcessId != ownProcessId
+        return SelectedWindow?.Source is { ProcessId: not 0 } window && window.ProcessId != ownProcessId
             ? new ProcessLoopbackAudioInput(window.ProcessId, IsExcluded: false)
             : null;
     }

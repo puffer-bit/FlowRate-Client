@@ -72,10 +72,16 @@ public sealed class ThemeResources : ResourceDictionary
             var edge = C(token, 0);
             this[token.ResourceKey] = color;
             this[token.ResourceKey + "Edge"] = edge;
-            this[brushKey] = new RadialGradientBrush
+            // A straight fade leaves a cone with a visible rim; a bell-shaped fade melts into the backdrop
+            var stops = new GradientStops();
+            const int steps = 10;
+            for (var i = 0; i <= steps; i++)
             {
-                GradientStops = { new GradientStop(color, 0), new GradientStop(edge, 1) }
-            };
+                var offset = (double)i / steps;
+                var strength = Math.Exp(-4.5 * offset * offset) * (1 - offset);
+                stops.Add(new GradientStop(C(token, (byte)Math.Round(alpha * strength)), offset));
+            }
+            this[brushKey] = new RadialGradientBrush { GradientStops = stops };
         }
         Glow(ThemeTokens.SessionGlowFar, Pick<byte>(0x80, 0x99), "SessionGlowFarBrush");
         Glow(ThemeTokens.SessionGlowMiddle, Pick<byte>(0x4D, 0x59), "SessionGlowMiddleBrush");

@@ -95,8 +95,8 @@ public sealed partial class PeerPlaybackService : IPeerPlaybackService
 
         foreach (var (userId, data) in stored)
         {
-            var voice = FromStorage(data.Volume, data.IsMuted, data.IsVolumeOverrideEnabled);
-            var screen = FromStorage(data.ScreenVolume, data.IsScreenMuted, data.IsScreenVolumeOverrideEnabled);
+            var voice = FromStorage(data.Volume, data.IsMuted);
+            var screen = FromStorage(data.ScreenVolume, data.IsScreenMuted);
             bool isVoiceAdded, isScreenAdded;
 
             lock (_lock)
@@ -170,20 +170,14 @@ public sealed partial class PeerPlaybackService : IPeerPlaybackService
     }
 
     // The volume is stored in percent of the original level
-    private static PeerPlayback FromStorage(int volumePercent, bool isMuted, bool isOverdriveEnabled)
-    {
-        var playback = new PeerPlayback(volumePercent / 100.0, isMuted, isOverdriveEnabled);
-
-        return playback with { Volume = Math.Clamp(playback.Volume, 0, playback.MaxVolume) };
-    }
+    private static PeerPlayback FromStorage(int volumePercent, bool isMuted) =>
+        new(Math.Clamp(volumePercent / 100.0, 0, PeerPlayback.MaxVolume), isMuted);
 
     private static UserHybridSessionData ToStorage(PeerPlayback voice, PeerPlayback screen, bool isBlocked) => new()
     {
         Volume = (int)Math.Round(voice.Volume * 100),
-        IsVolumeOverrideEnabled = voice.IsOverdriveEnabled,
         IsMuted = voice.IsMuted,
         ScreenVolume = (int)Math.Round(screen.Volume * 100),
-        IsScreenVolumeOverrideEnabled = screen.IsOverdriveEnabled,
         IsScreenMuted = screen.IsMuted,
         IsBlocked = isBlocked
     };

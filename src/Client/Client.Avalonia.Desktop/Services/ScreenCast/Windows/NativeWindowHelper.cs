@@ -39,6 +39,22 @@ internal static unsafe partial class NativeWindowHelper
     private static partial bool EnumChildWindows(IntPtr parent, delegate* unmanaged<IntPtr, IntPtr, int> callback,
         IntPtr state);
 
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static partial IntPtr GetWindowLongPtr(IntPtr window, int index);
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetWindow(IntPtr window, uint command);
+
+    [LibraryImport("user32.dll", EntryPoint = "GetClassNameW")]
+    private static partial int GetClassName(IntPtr window, char* name, int maxCount);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetWindowRect(IntPtr window, Rect* area);
+
+    [LibraryImport("dwmapi.dll")]
+    private static partial int DwmGetWindowAttribute(IntPtr window, uint attribute, void* value, uint size);
+
     [LibraryImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetMonitorInfo(IntPtr monitor, MonitorInfo* info);
@@ -59,6 +75,16 @@ internal static unsafe partial class NativeWindowHelper
         public uint Flags;
         public fixed char Device[DeviceNameLength];
     }
+
+    private const int GwlExStyle = -20;
+    private const long WsExToolWindow = 0x00000080;
+    private const long WsExAppWindow = 0x00040000;
+    private const uint GwOwner = 4;
+    private const uint DwmwaCloaked = 14;
+    private const int MaxClassLength = 64;
+
+    // The desktop ("Program Manager") and the taskbar: windows of the shell, not of an application
+    private static readonly string[] ShellClasses = ["Progman", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
 
     // Hosts the frames of the Store applications, whose content runs in a process of its own
     private const string FrameHostProcessName = "ApplicationFrameHost";
@@ -106,7 +132,8 @@ internal static unsafe partial class NativeWindowHelper
     [UnmanagedCallersOnly]
     private static int OnWindow(IntPtr window, IntPtr state)
     {
-        if (!IsWindowVisible(window))
+        // The same rules as the list of Alt+Tab: what is left is a window of an application the user sees
+        if (!IsShareable(window))
             return 1;
 
         var buffer = stackalloc char[MaxTitleLength];
@@ -121,6 +148,48 @@ internal static unsafe partial class NativeWindowHelper
             ((List<WindowData>)GCHandle.FromIntPtr(state).Target!).Add(new WindowData(title, window, GetContentProcessId(window)));
 
         return 1;
+    }
+
+    private static bool IsShareable(IntPtr window)
+    {
+        // WS_VISIBLE alone: the window may still be hidden from the screen, see the cloaking below
+        if (!IsWindowVisible(window))
+            return false;
+
+        // Hidden by the system although marked visible: Store applications suspended in the background
+        // (Settings, Calculator), windows on other virtual desktops and hidden parts of the shell
+        int cloaked = 0;
+        if (DwmGetWindowAttribute(window, DwmwaCloaked, &cloaked, sizeof(int)) == 0 && cloaked != 0)
+            return false;
+
+        var exStyle = (long)GetWindowLongPtr(window, GwlExStyle);
+        var asksForTaskbar = (exStyle & WsExAppWindow) != 0;
+
+        // An owned window belongs to another one: dialogs, popups and helper windows of an application,
+        // which would list the same application several times. One that asks for the taskbar stays, as in
+        // Alt+Tab: the main window of Delphi and some WinForms and Java applications is owned by a hidden one
+        if (GetWindow(window, GwOwner) != IntPtr.Zero && !asksForTaskbar)
+            return false;
+
+        // Tool windows stay off the taskbar and Alt+Tab: overlays (NVIDIA, Steam), tray popups and
+        // floating palettes. A window that asks for the taskbar itself stays
+        if ((exStyle & WsExToolWindow) != 0 && !asksForTaskbar)
+            return false;
+
+        // Windows of no size that applications keep for their own work
+        Rect area;
+        if (!GetWindowRect(window, &area) || area.Right - area.Left <= 0 || area.Bottom - area.Top <= 0)
+            return false;
+
+        // The desktop and the taskbar
+        var className = stackalloc char[MaxClassLength];
+        var classLength = GetClassName(window, className, MaxClassLength);
+        if (classLength > 0 && Array.IndexOf(ShellClasses, new string(className, 0, classLength)) >= 0)
+            return false;
+
+        // The windows of this application: sharing them shows nothing new
+        GetWindowThreadProcessId(window, out var processId);
+        return processId != (uint)Environment.ProcessId;
     }
 
     /// <summary>
