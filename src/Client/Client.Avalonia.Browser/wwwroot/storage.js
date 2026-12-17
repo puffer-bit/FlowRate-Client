@@ -3,6 +3,8 @@
 // tab shows a screen that can take them over. main.js runs it before the application; Platform/BrowserStorage.cs
 // imports the same module for the flush before a reload and for the quota.
 
+import { getTexts } from './texts.js';
+
 const DATA_DIRECTORY = '/flowrate';
 const LOCK_NAME = 'flowrate-storage';
 const CHANNEL_NAME = 'flowrate-storage';
@@ -18,6 +20,7 @@ let isDirty = false;
 let flushTimer = 0;
 let flushing = null;
 let channel = null;
+let yielding = false;
 
 // ---- One tab
 
@@ -72,24 +75,19 @@ async function takeOver() {
 }
 
 async function yieldAndReload() {
+    // Asked by the channel and then by the stolen lock, as when the write takes longer than the other tab waits
+    if (yielding)
+        return;
+    yielding = true;
     await flush();
     fs = null;
     sessionStorage.setItem(YIELDED_KEY, '1');
     location.reload();
 }
 
-const texts = {
-    en: ['FlowRate is open in another tab', 'Only one tab can use the app at a time.', 'Use here'],
-    ru: ['FlowRate открыт в другой вкладке', 'Приложением может пользоваться только одна вкладка.', 'Открыть здесь'],
-    es: ['FlowRate está abierto en otra pestaña', 'Solo una pestaña puede usar la aplicación a la vez.', 'Usar aquí'],
-    ja: ['FlowRate は別のタブで開かれています', 'アプリを使えるのは一度に 1 つのタブだけです。', 'ここで使う'],
-    zh: ['FlowRate 已在另一个标签页中打开', '同一时间只能有一个标签页使用应用。', '在此使用'],
-};
-
 /** The screen of a tab that does not own the data; resolves once the user took the data over. */
 export function showBlocked() {
-    const language = (navigator.language || 'en').slice(0, 2);
-    const [title, text, action] = texts[language] ?? texts.en;
+    const { blockedTitle: title, blockedText: text, blockedAction: action } = getTexts();
 
     const screen = document.createElement('div');
     screen.className = 'blocked-screen';
@@ -159,7 +157,7 @@ function watchChanges(FS) {
     const write = FS.write;
     FS.write = function (stream, ...rest) {
         const written = write.call(this, stream, ...rest);
-        if (stream?.path?.startsWith(DATA_DIRECTORY))
+        if (isInDataDirectory(stream))
             markDirty();
         return written;
     };
@@ -170,10 +168,17 @@ function watchChanges(FS) {
             continue;
         FS[name] = function (...args) {
             const result = original.apply(this, args);
-            markDirty();
+            // A path or an open stream, as each of them takes; rename also moves into the folder
+            if (args.some(isInDataDirectory))
+                markDirty();
             return result;
         };
     }
+}
+
+function isInDataDirectory(argument) {
+    const path = typeof argument === 'string' ? argument : argument?.path;
+    return typeof path === 'string' && (path === DATA_DIRECTORY || path.startsWith(DATA_DIRECTORY + '/'));
 }
 
 function markDirty() {

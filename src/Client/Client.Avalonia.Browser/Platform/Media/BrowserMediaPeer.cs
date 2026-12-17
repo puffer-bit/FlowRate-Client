@@ -104,6 +104,7 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
 
     public void SetJitterBuffer(string mid, int minDelayMs) => Run(() => SetJitterBufferJs(_peer, mid, minDelayMs));
 
+    // The browser gives one report of getStats, the same whether detailed or not: isDetailed changes nothing here
     public void RequestStats(bool isDetailed) => Run(() => RequestStatsJs(_peer));
 
     public void Dispose()

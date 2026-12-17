@@ -29,6 +29,8 @@ public partial class App : global::Avalonia.Application
 
     public override void Initialize()
     {
+        // The language of the system until the database tells the saved one; not kept for the page, see
+        // Platform/BrowserLanguageService
         new LanguageService().Apply(null);
 
         AvaloniaXamlLoader.Load(this);
@@ -84,6 +86,8 @@ public partial class App : global::Avalonia.Application
             .AddBrowserPlatform();
 
         services.AddViewModels();
+        // Over the one of AddViewModels: the screens of the page speak the language of the application too
+        services.AddSingleton<ILanguageService, Platform.BrowserLanguageService>();
 
         return services;
     }

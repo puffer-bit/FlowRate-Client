@@ -22,29 +22,31 @@ internal sealed partial class BrowserSecureStorage : ISecureStorage
     public bool IsAvailable { get; } = IsSupported();
 
     public Task SavePassword(string password, string username, CancellationToken cancellationToken = default) =>
-        RunAsync(() => SaveAsync(username, password));
+        RunAsync(() => SaveAsync(username, password), cancellationToken);
 
     public Task<string?> LoadPassword(string username, CancellationToken cancellationToken = default) =>
-        RunAsync(() => LoadAsync(username));
+        RunAsync(() => LoadAsync(username), cancellationToken);
 
     public Task DeletePassword(string username, CancellationToken cancellationToken = default) =>
-        RunAsync(() => RemoveAsync(username));
+        RunAsync(() => RemoveAsync(username), cancellationToken);
 
     public void Dispose()
     {
     }
 
-    private async Task RunAsync(Func<Task> action)
+    private async Task RunAsync(Func<Task> action, CancellationToken cancellationToken)
     {
         await RunAsync(async () =>
         {
             await action();
             return (string?)null;
-        });
+        }, cancellationToken);
     }
 
-    private async Task<string?> RunAsync(Func<Task<string?>> action)
+    // A call of IndexedDB cannot be cancelled once it has started: the token is looked at before it only
+    private async Task<string?> RunAsync(Func<Task<string?>> action, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (!IsAvailable)
             throw new SecureStorageException(SecureStorageError.StorageUnavailable, "The page has no WebCrypto");
 

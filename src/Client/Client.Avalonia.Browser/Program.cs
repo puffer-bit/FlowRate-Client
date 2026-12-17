@@ -26,6 +26,7 @@ internal sealed class Program
         // The data folder main.js mounted over IndexedDB and the keyring of the page, see Platform/Storage
         await Platform.Storage.BrowserStorage.LoadAsync();
         await Platform.Storage.BrowserSecureStorage.LoadAsync();
+        await Platform.BrowserLanguageService.LoadAsync();
 
         // The audio of the page, then the peer connection of the voice that takes it, see Platform/Audio and
         // Platform/Media
