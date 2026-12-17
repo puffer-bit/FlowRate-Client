@@ -65,13 +65,13 @@
         <!-- The same line as above the user card, folded together with the panel -->
         <Border Classes="divider inset"/>
 
-        <Grid RowDefinitions="Auto,Auto" RowSpacing="8" Margin="8"
+        <Grid RowDefinitions="Auto,Auto" RowSpacing="6" Margin="8"
               x:DataType="hybridVm:ActiveHybridSessionVM"
               DataContext="{Binding $parent[Border].((sessionsVm:OpenedSessions)DataContext)?.HybridPanelSession}">
 
             <!-- Connection statistics, the session name and status, and the way out of the session. -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
-            <Button Grid.Column="0" Classes="ghost" Padding="6"
+            <Button Grid.Column="0" Classes="ghost" Padding="6,2"
                     ToolTip.Tip="{l:Text hybrid.stats.open}"
                     AutomationProperties.Name="{l:Text hybrid.stats.open}">
                 <Button.Flyout>
@@ -102,12 +102,12 @@
                 </Panel>
             </Button>
 
-            <Button Grid.Column="1" Classes="ghost" Padding="8,6,6,6"
+            <Button Grid.Column="1" Classes="ghost" Padding="8,2,6,2"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Command="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.ShowHybridSessionCommand}"
                     ToolTip.Tip="{l:Text sessions.return}"
                     AutomationProperties.Name="{l:Text sessions.return}">
-                <StackPanel Spacing="2" VerticalAlignment="Center">
+                <StackPanel Spacing="0" VerticalAlignment="Center">
                     <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding StatusBar.SessionName, FallbackValue={x:Null}}"
                                            FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis"/>
