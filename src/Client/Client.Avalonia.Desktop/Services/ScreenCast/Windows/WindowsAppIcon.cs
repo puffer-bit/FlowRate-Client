@@ -78,7 +78,9 @@ internal static unsafe partial class WindowsAppIcon
 
             var header = new BitmapInfoHeader
             {
-                Size = (uint)sizeof(BitmapInfoHeader),
+                // The header alone, 40 bytes: the struct also keeps room for the color masks after it,
+                // and a size Windows does not know makes GetDIBits fail
+                Size = 40,
                 Width = width,
                 Height = -height, // top-down rows
                 Planes = 1,
