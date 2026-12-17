@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Client.Core.Media;
@@ -9,6 +10,9 @@ public class WindowsScreenSourceProvider : IScreenSourceProvider
 {
     public IReadOnlyList<ScreenSource> GetWindows() =>
         NativeWindowHelper.GetOpenWindows().Select(w => new ScreenSource(w.Title, w.Handle, w.ProcessId)).ToList();
+
+    public byte[]? GetAppIcon(uint processId) =>
+        OperatingSystem.IsWindows() ? WindowsAppIcon.GetPng(processId) : null;
 
     public IReadOnlyList<ScreenSource> GetMonitors() =>
         NativeWindowHelper.GetMonitors()

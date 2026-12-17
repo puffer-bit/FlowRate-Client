@@ -301,7 +301,7 @@ public sealed class ScreenStreamVM : ReactiveObject
         }
     } = PeerPlayback.Default.Volume;
 
-    // Linear gain shown as percent: 1.0 is 100%, overdrive goes up to 200%
+    // Linear gain shown as percent: 1.0 is 100%, the slider goes up to 200%
     public string VolumePercentText => $"{Math.Round(Volume * 100)}%";
 
     // Above 100% the sound is amplified past the original
@@ -317,28 +317,13 @@ public sealed class ScreenStreamVM : ReactiveObject
         }
     }
 
-    public bool IsOverdriveEnabled
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(MaxVolume));
-
-            if (!value && Volume > MaxVolume)
-                Volume = MaxVolume;
-
-            PublishPlayback();
-        }
-    }
-
     /// <summary>The screen is watched with its sound.</summary>
     public bool IsWatchedWithSound { get; set; }
 
     /// <summary>The sound of the screen is heard: it has one, not silenced here. Any thread.</summary>
     public bool IsSoundHeard => IsWatchedWithSound && !IsMuted && Volume > 0;
 
-    public double MaxVolume => IsOverdriveEnabled ? PeerPlayback.OverdriveMaxVolume : PeerPlayback.NormalMaxVolume;
+    public double MaxVolume => PeerPlayback.MaxVolume;
 
     private readonly IPeerPlaybackService _playbackService;
 
@@ -424,8 +409,6 @@ public sealed class ScreenStreamVM : ReactiveObject
 
         try
         {
-            // The overdrive goes first, otherwise the slider would cut a louder volume down to its old maximum
-            IsOverdriveEnabled = playback.IsOverdriveEnabled;
             Volume = playback.Volume;
             IsMuted = playback.IsMuted;
         }
@@ -440,12 +423,10 @@ public sealed class ScreenStreamVM : ReactiveObject
         if (_isApplyingPlayback || IsSelf || IsCamera)
             return;
 
-        _playbackService.Set(UserId, PeerAudioChannel.Screen, new PeerPlayback(Volume, IsMuted, IsOverdriveEnabled));
+        _playbackService.Set(UserId, PeerAudioChannel.Screen, new PeerPlayback(Volume, IsMuted));
     }
 
     public void ToggleMute() => IsMuted = !IsMuted;
-
-    public void ToggleOverdrive() => IsOverdriveEnabled = !IsOverdriveEnabled;
 
     public void PushFrame(RawVideoFrame frame) => FrameReady?.Invoke(frame);
 

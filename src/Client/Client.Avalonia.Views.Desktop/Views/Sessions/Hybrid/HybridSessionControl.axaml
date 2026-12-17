@@ -16,6 +16,25 @@
     x:DataType="hybridVm:ActiveHybridSessionVM"
     x:Class="Client.Views.Sessions.Hybrid.HybridSessionControl">
 
+    <UserControl.Styles>
+        <Style Selector="hybridViews|HybridFullscreenBar.sessionBar">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="RenderTransform" Value="translateY(40px)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="hybridViews|HybridFullscreenBar.sessionBar.shown">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="IsHitTestVisible" Value="True"/>
+            <Setter Property="RenderTransform" Value="translateY(0px)"/>
+        </Style>
+    </UserControl.Styles>
+
     <Control.DataTemplates>
         <DataTemplate DataType="hybridVm:HybridSessionStatusBarVM">
              <hybridViews:HybridSessionStatusBarControl/>
@@ -23,10 +42,11 @@
     </Control.DataTemplates>
     
     <!-- The header is as tall as the server title and the chat header -->
-    <Grid RowDefinitions="56, *">
+    <Grid x:Name="Root" RowDefinitions="56, *">
 
-        <!-- HEADER -->
+        <!-- HEADER, hidden in full screen, where the bar at the bottom takes its place -->
         <ContentControl
+            x:Name="Header"
             Grid.Column="0"
             Content="{Binding StatusBar}"/>
 
@@ -48,23 +68,14 @@
                         <Ellipse x:Name="FarGlow" Width="900" Height="900"
                                  Canvas.Left="-300" Canvas.Top="-340"
                                  Fill="{DynamicResource SessionGlowFarBrush}">
-                            <Ellipse.RenderTransform>
-                                <TranslateTransform/>
-                            </Ellipse.RenderTransform>
                         </Ellipse>
                         <Ellipse x:Name="MiddleGlow" Width="760" Height="760"
                                  Canvas.Left="760" Canvas.Top="-20"
                                  Fill="{DynamicResource SessionGlowMiddleBrush}">
-                            <Ellipse.RenderTransform>
-                                <TranslateTransform/>
-                            </Ellipse.RenderTransform>
                         </Ellipse>
                         <Ellipse x:Name="NearGlow" Width="620" Height="620"
                                  Canvas.Left="120" Canvas.Top="360"
                                  Fill="{DynamicResource SessionGlowNearBrush}">
-                            <Ellipse.RenderTransform>
-                                <TranslateTransform/>
-                            </Ellipse.RenderTransform>
                         </Ellipse>
                     </Canvas>
                 </Viewbox>
@@ -173,6 +184,16 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <!-- The controls of the session slide in from the bottom edge as the pointer comes near
+                     it, as the bar of a screen does from the top -->
+                <hybridViews:HybridFullscreenBar x:Name="FullscreenBar"
+                                                 Classes="sessionBar"
+                                                 DataContext="{Binding StatusBar}"
+                                                 ZIndex="20"
+                                                 HorizontalAlignment="Center"
+                                                 VerticalAlignment="Bottom"
+                                                 Margin="0,0,0,16"/>
 
             </Grid>
 

@@ -12,4 +12,10 @@ public interface IScreenSourceProvider
 
     IReadOnlyList<ScreenSource> GetWindows();
     IReadOnlyList<ScreenSource> GetMonitors();
+
+    /// <summary>
+    /// The icon of the application a process belongs to, as a PNG, or null where there is none or the
+    /// platform gives none. Called off the UI thread.
+    /// </summary>
+    byte[]? GetAppIcon(uint processId) => null;
 }

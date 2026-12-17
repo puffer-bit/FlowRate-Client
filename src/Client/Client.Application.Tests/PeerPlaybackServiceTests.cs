@@ -25,11 +25,11 @@ public class PeerPlaybackServiceTests
         List<(PeerAudioChannel Channel, PeerPlayback Playback)> changes = [];
         _service.Changed += (_, channel, playback) => changes.Add((channel, playback));
 
-        _service.Set(1, PeerAudioChannel.Screen, new PeerPlayback(0.3, true, false));
+        _service.Set(1, PeerAudioChannel.Screen, new PeerPlayback(0.3, true));
 
-        Assert.Equal(new PeerPlayback(0.3, true, false), _service.Get(1, PeerAudioChannel.Screen));
+        Assert.Equal(new PeerPlayback(0.3, true), _service.Get(1, PeerAudioChannel.Screen));
         Assert.Equal(PeerPlayback.Default, _service.Get(1, PeerAudioChannel.Voice));
-        Assert.Equal([(PeerAudioChannel.Screen, new PeerPlayback(0.3, true, false))], changes);
+        Assert.Equal([(PeerAudioChannel.Screen, new PeerPlayback(0.3, true))], changes);
     }
 
     [Fact]
@@ -37,15 +37,15 @@ public class PeerPlaybackServiceTests
     {
         _users.Data[1] = new UserHybridSessionData
         {
-            Volume = 50, IsMuted = true, ScreenVolume = 150, IsScreenVolumeOverrideEnabled = true
+            Volume = 50, IsMuted = true, ScreenVolume = 150
         };
         List<PeerAudioChannel> changed = [];
         _service.Changed += (_, channel, _) => changed.Add(channel);
 
         await _service.LoadAsync(Instance, [1]);
 
-        Assert.Equal(new PeerPlayback(0.5, true, false), _service.Get(1, PeerAudioChannel.Voice));
-        Assert.Equal(new PeerPlayback(1.5, false, true), _service.Get(1, PeerAudioChannel.Screen));
+        Assert.Equal(new PeerPlayback(0.5, true), _service.Get(1, PeerAudioChannel.Voice));
+        Assert.Equal(new PeerPlayback(1.5, false), _service.Get(1, PeerAudioChannel.Screen));
         Assert.Equal([PeerAudioChannel.Voice, PeerAudioChannel.Screen], changed);
     }
 
@@ -56,7 +56,7 @@ public class PeerPlaybackServiceTests
         _users.LoadGate = new TaskCompletionSource();
 
         var loading = _service.LoadAsync(Instance, [1]);
-        _service.Set(1, PeerAudioChannel.Screen, new PeerPlayback(0.2, false, false));
+        _service.Set(1, PeerAudioChannel.Screen, new PeerPlayback(0.2, false));
         _users.LoadGate.SetResult();
         await loading;
 
@@ -69,8 +69,8 @@ public class PeerPlaybackServiceTests
     {
         await _service.LoadAsync(Instance, [1]);
 
-        _service.Set(1, PeerAudioChannel.Voice, new PeerPlayback(0.4, false, false));
-        _service.Set(1, PeerAudioChannel.Screen, new PeerPlayback(0.8, true, false));
+        _service.Set(1, PeerAudioChannel.Voice, new PeerPlayback(0.4, false));
+        _service.Set(1, PeerAudioChannel.Screen, new PeerPlayback(0.8, true));
 
         for (var i = 0; i < 200 && !(_users.Data.TryGetValue(1, out var stored) && stored.IsScreenMuted); i++)
             await Task.Delay(10, TestContext.Current.CancellationToken);

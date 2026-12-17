@@ -521,7 +521,7 @@
                         <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
                                               Command="{Binding SelfSession?.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
                                               IsVisible="{Binding !SelfSession?.IsCameraOn, TargetNullValue=False}"/>
-                        <menus:MenuItemButton Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
+                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
                                               Command="{Binding SelfSession?.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
                                               IsVisible="{Binding SelfSession?.IsCameraOn, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource CrossedMicrophoneIcon}" Content="{l:Text call.microphoneOff}"
@@ -589,14 +589,6 @@
                                               Command="{Binding ToggleMute}"
                                               IsVisible="{Binding IsMuted}"/>
 
-                        <menus:MenuItemButton Icon="{StaticResource VolumeUpIcon}" Content="{l:Text peer.enableOverdrive}"
-                                              Command="{Binding ToggleOverdrive}"
-                                              IsVisible="{Binding !IsOverdriveEnabled}"
-                                              IsEnabled="{Binding !IsMuted}"/>
-                        <menus:MenuItemButton Icon="{StaticResource CrossedVolumeUpIcon}" Content="{l:Text peer.disableOverdrive}"
-                                              Command="{Binding ToggleOverdrive}"
-                                              IsVisible="{Binding IsOverdriveEnabled}"
-                                              IsEnabled="{Binding !IsMuted}"/>
 
                         <menus:MenuItemButton Icon="{StaticResource DoorWithMarkIcon}" Content="{l:Text peer.approve}"
                                               IsVisible="{Binding CanApprove}" Command="{Binding Approve}" Click="OnPeerMenuClick"/>

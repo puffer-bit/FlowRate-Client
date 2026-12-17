@@ -233,15 +233,4 @@ public partial class MainView : ViewControl<MainWindowVM>
         opened.SessionClosed += OnSessionClosed;
         return System.Reactive.Disposables.Disposable.Create(() => opened.SessionClosed -= OnSessionClosed);
     }
-
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-
-        if (e.Handled || e.Key != Key.Escape || ViewModel is not { IsContentFullScreen: true } viewModel)
-            return;
-
-        viewModel.ExitFullScreen();
-        e.Handled = true;
-    }
 }

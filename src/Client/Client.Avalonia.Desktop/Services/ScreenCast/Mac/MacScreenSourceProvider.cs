@@ -23,6 +23,8 @@ public sealed class MacScreenSourceProvider : IScreenSourceProvider
             .Select(window => new ScreenSource(window.Title, new IntPtr((long)window.Id), window.ProcessId))
             .ToList();
 
+    public byte[]? GetAppIcon(uint processId) => MacAppIcon.GetPng(processId);
+
     public IReadOnlyList<ScreenSource> GetMonitors() =>
         ScreenCaptureKit.GetDisplays()
             .Select(display => new ScreenSource(

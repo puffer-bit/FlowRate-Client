@@ -219,7 +219,7 @@ public class PeerVM : ReactiveObject
         }
     } = PeerPlayback.Default.Volume;
 
-    // Linear gain shown as percent: 1.0 is 100%, overdrive goes up to 200%
+    // Linear gain shown as percent: 1.0 is 100%, the slider goes up to 200%
     public string VolumePercentText => $"{Math.Round(Volume * 100)}%";
 
     // Above 100% the sound is amplified past the original
@@ -235,21 +235,6 @@ public class PeerVM : ReactiveObject
         }
     }
 
-    public bool IsOverdriveEnabled
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(MaxVolume));
-
-            if (!value && Volume > MaxVolume)
-                Volume = MaxVolume;
-
-            PublishPlayback();
-        }
-    }
-
     public ReactiveCommand<int, RxVoid> ViewProfileCommand { get; }
 
     /// <summary>Opens the direct chat with the peer; the menu offers it above the profile.</summary>
@@ -257,7 +242,7 @@ public class PeerVM : ReactiveObject
 
     public bool CanOpenDirectChat => !IsCurrentUser && OpenDirectChatCommand != null;
 
-    public double MaxVolume => IsOverdriveEnabled ? PeerPlayback.OverdriveMaxVolume : PeerPlayback.NormalMaxVolume;
+    public double MaxVolume => PeerPlayback.MaxVolume;
 
     private readonly IPeerPlaybackService _playbackService;
     private readonly Action<PeerVM> _toggleScreenWatch;
@@ -297,8 +282,6 @@ public class PeerVM : ReactiveObject
 
         try
         {
-            // The overdrive goes first, otherwise the slider would cut a louder volume down to its old maximum
-            IsOverdriveEnabled = playback.IsOverdriveEnabled;
             Volume = playback.Volume;
             IsMuted = playback.IsMuted;
         }
@@ -313,7 +296,7 @@ public class PeerVM : ReactiveObject
         if (_isApplyingPlayback || IsCurrentUser)
             return;
 
-        _playbackService.Set(PeerData.UserId, PeerAudioChannel.Voice, new PeerPlayback(Volume, IsMuted, IsOverdriveEnabled));
+        _playbackService.Set(PeerData.UserId, PeerAudioChannel.Voice, new PeerPlayback(Volume, IsMuted));
     }
 
     public void ToggleMute()
@@ -476,11 +459,6 @@ public class PeerVM : ReactiveObject
     {
         if (CanApprove)
             _admit(this, false);
-    }
-
-    public void ToggleOverdrive()
-    {
-        IsOverdriveEnabled = !IsOverdriveEnabled;
     }
 
     public void UpdateUserModel(UserModel? userModel)

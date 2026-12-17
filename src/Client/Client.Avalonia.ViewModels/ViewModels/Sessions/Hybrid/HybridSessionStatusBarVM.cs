@@ -14,6 +14,12 @@ public class HybridSessionStatusBarVM : ReactiveObject
     public int SessionId { get; init; }
     public bool CanUseCamera { get; init; }
 
+    /// <summary>The menu of a right click on the microphone button; null where nothing can be chosen.</summary>
+    public AudioDeviceMenuVM? MicrophoneMenu { get; init; }
+
+    /// <summary>The menu of a right click on the sound button.</summary>
+    public AudioDeviceMenuVM? OutputMenu { get; init; }
+
     /// <summary>Why a screen cannot be shared from here, for its disabled button; null when it can.</summary>
     public string? ScreenBlockText
     {

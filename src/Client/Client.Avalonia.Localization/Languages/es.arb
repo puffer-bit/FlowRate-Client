@@ -1021,6 +1021,7 @@
   "hybrid.error.rejoinFailed": "No se pudo volver a entrar en la sesión",
   "hybrid.participants": "Participantes:",
   "hybrid.fullscreen": "Pantalla completa",
+  "hybrid.fullscreen.exit": "Salir de pantalla completa",
 
   "sessions.return": "Volver a la sesión",
   "sessions.join": "Entrar en la sesión",
@@ -1109,8 +1110,6 @@
   "peer.volume": "Volumen",
   "peer.muteSound": "Silenciar",
   "peer.unmuteSound": "Activar sonido",
-  "peer.enableOverdrive": "Activar amplificación",
-  "peer.disableOverdrive": "Desactivar amplificación",
   "peer.kick": "Expulsar",
   "peer.approve": "Dejar entrar",
   "peer.reject": "Rechazar",

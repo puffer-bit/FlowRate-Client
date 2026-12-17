@@ -110,9 +110,14 @@
                                 <Panel>
                                     <ListBox Classes="sourceList" ItemsSource="{Binding Windows}" SelectedItem="{Binding SelectedWindow}">
                                         <ListBox.ItemTemplate>
-                                            <DataTemplate>
+                                            <DataTemplate x:DataType="hybridVm:ScreenSourceItemVM">
                                                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
-                                                    <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource BrowserIcon}"/>
+                                                    <!-- The icon of the application, while it loads or where there is none a generic one -->
+                                                    <Panel Width="18" Height="18" VerticalAlignment="Center">
+                                                        <Image Source="{StaticResource BrowserIcon}" IsVisible="{Binding !HasIcon}"/>
+                                                        <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}"
+                                                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                    </Panel>
                                                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
                                                                ToolTip.Tip="{Binding Title}"/>
                                                 </Grid>
@@ -130,7 +135,7 @@
                                 <Panel>
                                     <ListBox Classes="sourceList" ItemsSource="{Binding Monitors}" SelectedItem="{Binding SelectedMonitor}">
                                         <ListBox.ItemTemplate>
-                                            <DataTemplate>
+                                            <DataTemplate x:DataType="hybridVm:ScreenSourceItemVM">
                                                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
                                                     <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource ScreenShareIcon}"/>
                                                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
@@ -203,7 +208,7 @@
                     </Border.IsVisible>
                     <StackPanel Spacing="10">
                         <StackPanel Classes="formSectionHeader">
-                            <Image Source="{StaticResource VolumeUpIcon}"/>
+                            <Image Source="{StaticResource HighVolumeIcon}"/>
                             <TextBlock Text="{l:Text source.section.audio}"/>
                         </StackPanel>
                         <StackPanel Spacing="6" IsVisible="{Binding HasAudioToggle}">
@@ -212,7 +217,7 @@
                                         Classes.selected="{Binding IsAudioDisabled}"
                                         Command="{Binding DisableAudioCommand}">
                                     <StackPanel>
-                                        <Image Source="{StaticResource CrossedVolumeUpIcon}"/>
+                                        <Image Source="{StaticResource CrossedNoVolumeIcon}"/>
                                         <TextBlock Text="{l:Text source.audio.off}"/>
                                     </StackPanel>
                                 </Button>
@@ -220,7 +225,7 @@
                                         Classes.selected="{Binding IsAudioEnabled}"
                                         Command="{Binding EnableAudioCommand}">
                                     <StackPanel>
-                                        <Image Source="{StaticResource VolumeUpIcon}"/>
+                                        <Image Source="{StaticResource HighVolumeIcon}"/>
                                         <TextBlock Text="{l:Text source.audio.on}"/>
                                     </StackPanel>
                                 </Button>

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Client.Services;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Client.Avalonia.Styles.Scaling;
 using ReactiveUI;
 using ReactiveUI.Primitives;
@@ -149,6 +150,19 @@ internal partial class MainWindow : ViewWindow<MainWindowVM>, IMainWindow
             _stateBeforeFullScreen = change.GetOldValue<WindowState>();
         if (ViewModel != null)
             ViewModel.IsContentFullScreen = isFullScreen;
+    }
+
+    // On the window and not the view: once fullscreen hides the side panel the focus is often
+    // nowhere inside the view, and the key comes only to the window
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+
+        if (e.Handled || e.Key != Key.Escape || ViewModel is not { IsContentFullScreen: true } viewModel)
+            return;
+
+        viewModel.ExitFullScreen();
+        e.Handled = true;
     }
 
     private void ApplyFullScreen(bool isFullScreen)

@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -65,10 +66,7 @@ internal sealed class BackdropGlows : IDisposable
         _clock.Reset();
 
         foreach (var glow in _glows)
-        {
-            glow.Transform.X = 0;
-            glow.Transform.Y = 0;
-        }
+            glow.Rest();
     }
 
     private void Move()
@@ -79,29 +77,65 @@ internal sealed class BackdropGlows : IDisposable
             glow.MoveTo(elapsed);
     }
 
-    /// <summary>A glow and its path, which ends where it starts.</summary>
-    /// <param name="Points">Cues from 0 to 1 with the offsets the glow passes at them.</param>
-    public sealed record Glow(TranslateTransform Transform, TimeSpan Duration, params (double Cue, double X, double Y)[] Points)
+    /// <summary>
+    /// A glow, the closed path it wanders along and the slow breath of its size and brightness.
+    /// </summary>
+    public sealed class Glow
     {
+        private readonly Control _target;
+        private readonly double _duration;
+        private readonly double _breath;
+        private readonly (double X, double Y)[] _points;
+        private readonly ScaleTransform _scale = new();
+        private readonly TranslateTransform _offset = new();
+
+        /// <param name="target">The glow; its render transform is replaced.</param>
+        /// <param name="duration">One loop of the path.</param>
+        /// <param name="breath">One breath: the glow grows, brightens and comes back.</param>
+        /// <param name="points">Offsets the path passes through, in order; it closes back to the first.</param>
+        public Glow(Control target, TimeSpan duration, TimeSpan breath, params (double X, double Y)[] points)
+        {
+            _target = target;
+            _duration = duration.TotalSeconds;
+            _breath = breath.TotalSeconds;
+            _points = points;
+
+            target.RenderTransformOrigin = RelativePoint.Center;
+            target.RenderTransform = new TransformGroup { Children = { _scale, _offset } };
+        }
+
         public void MoveTo(double seconds)
         {
-            var progress = seconds % Duration.TotalSeconds / Duration.TotalSeconds;
-            // Sine ease in and out over the whole loop, as the style animation had
-            var eased = (1 - Math.Cos(Math.PI * progress)) / 2;
+            // A closed Catmull-Rom spline: the glow passes every point without a corner and keeps
+            // its pace, so neither the turns nor the end of the loop show
+            var count = _points.Length;
+            var position = seconds % _duration / _duration * count;
+            var index = (int)position;
+            var t = position - index;
 
-            for (var i = 1; i < Points.Length; i++)
-            {
-                var (cue, x, y) = Points[i];
+            var p0 = _points[(index - 1 + count) % count];
+            var p1 = _points[index % count];
+            var p2 = _points[(index + 1) % count];
+            var p3 = _points[(index + 2) % count];
 
-                if (eased > cue && i < Points.Length - 1)
-                    continue;
+            _offset.X = Spline(p0.X, p1.X, p2.X, p3.X, t);
+            _offset.Y = Spline(p0.Y, p1.Y, p2.Y, p3.Y, t);
 
-                var (fromCue, fromX, fromY) = Points[i - 1];
-                var part = Math.Clamp((eased - fromCue) / (cue - fromCue), 0, 1);
-                Transform.X = fromX + (x - fromX) * part;
-                Transform.Y = fromY + (y - fromY) * part;
-                return;
-            }
+            // From 0 to 1 and back, eased at both ends
+            var breath = (1 - Math.Cos(2 * Math.PI * (seconds % _breath) / _breath)) / 2;
+            _scale.ScaleX = _scale.ScaleY = 0.92 + 0.16 * breath;
+            _target.Opacity = 0.8 + 0.2 * breath;
         }
+
+        public void Rest()
+        {
+            _offset.X = _offset.Y = 0;
+            _scale.ScaleX = _scale.ScaleY = 1;
+            _target.Opacity = 1;
+        }
+
+        private static double Spline(double p0, double p1, double p2, double p3, double t) =>
+            0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                   + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
     }
 }

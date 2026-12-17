@@ -1,3 +1,5 @@
+using Client.Core.Users;
+
 using ReactiveUI;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
@@ -6,30 +8,13 @@ namespace Client.ViewModels.Sessions.Hybrid;
 
 public class HybridSessionBitmapFlyoutVM : ReactiveObject
 {
-    public float MaxVolume
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = 1;
+    public float MaxVolume => (float)PeerPlayback.MaxVolume;
 
     public float Volume
     {
         get;
         set
         {
-            this.RaiseAndSetIfChanged(ref field, value);
-        }
-    }
-
-    public bool IsOverdriveEnabled
-    {
-        get;
-        set
-        {
-            if (value)
-                MaxVolume = 4;
-            else
-                MaxVolume = 1;
             this.RaiseAndSetIfChanged(ref field, value);
         }
     }
@@ -41,14 +26,12 @@ public class HybridSessionBitmapFlyoutVM : ReactiveObject
     }
 
     public ReactiveCommand<RxVoid, RxVoid> ToggleMute { get; set; }
-    public ReactiveCommand<RxVoid, RxVoid> ToggleOverdrive { get; set; }
 
     private float PreMuteVolume { get; set; }
 
     public HybridSessionBitmapFlyoutVM()
     {
         ToggleMute = ReactiveCommand.Create(ToggleMuteState);
-        ToggleOverdrive = ReactiveCommand.Create(ToggleOverdriveState);
 
         Volume = (float)0.4;
     }
@@ -65,20 +48,6 @@ public class HybridSessionBitmapFlyoutVM : ReactiveObject
         {
             Volume = PreMuteVolume;
             IsMuted = false;
-        }
-    }
-
-    private void ToggleOverdriveState()
-    {
-        if (!IsOverdriveEnabled)
-        {
-            MaxVolume = (float)1.5;
-            IsOverdriveEnabled = true;
-        }
-        else
-        {
-            MaxVolume = 1;
-            IsOverdriveEnabled = false;
         }
     }
 }

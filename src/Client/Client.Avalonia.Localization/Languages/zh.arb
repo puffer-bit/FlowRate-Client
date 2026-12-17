@@ -1021,6 +1021,7 @@
   "hybrid.error.rejoinFailed": "无法重新加入会话",
   "hybrid.participants": "参与者：",
   "hybrid.fullscreen": "全屏",
+  "hybrid.fullscreen.exit": "退出全屏",
 
   "sessions.return": "返回会话",
   "sessions.join": "加入会话",
@@ -1109,8 +1110,6 @@
   "peer.volume": "音量",
   "peer.muteSound": "静音",
   "peer.unmuteSound": "取消静音",
-  "peer.enableOverdrive": "开启音量增强",
-  "peer.disableOverdrive": "关闭音量增强",
   "peer.kick": "踢出",
   "peer.approve": "允许加入",
   "peer.reject": "拒绝",

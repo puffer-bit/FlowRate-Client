@@ -269,7 +269,9 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
             ToggleCameraCommand = ReactiveCommand.CreateFromTask(ToggleCameraAsync,
                 canShareVideo.CombineLatest(_canToggleCamera, (allowed, can) => allowed && can && _cameras != null)),
             SwitchCameraCommand = ReactiveCommand.CreateFromTask(SwitchCameraAsync),
-            CanUseCamera = _cameras != null
+            CanUseCamera = _cameras != null,
+            MicrophoneMenu = new AudioDeviceMenuVM(_audioService, isOutput: false),
+            OutputMenu = new AudioDeviceMenuVM(_audioService, isOutput: true)
         };
         _disposables.Add(StatusBar.WatchProperties(nameof(StatusBar.IsBroadcastBusy), nameof(StatusBar.IsScreenShareOn),
                 nameof(StatusBar.IsCameraOn), nameof(StatusBar.LastWasCamera), nameof(StatusBar.ScreenBlockText),

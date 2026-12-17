@@ -39,15 +39,15 @@ public class AttenuatedPeerPlaybackTests
     }
 
     [Theory]
-    [InlineData(0.6, false, 0.5, 0.3)]
-    [InlineData(1.0, false, 0.25, 0.25)]
-    // +18 dB at the end of the overdrive, halved: still above the normal range
-    [InlineData(2.0, true, 0.5, 4.0)]
-    [InlineData(1.5, true, 0.1, 0.2828427)]
-    public void ScaledEffectiveVolumeIsTheOriginalTimesTheFactor(double volume, bool overdrive, double factor,
+    [InlineData(0.6, 0.5, 0.3)]
+    [InlineData(1.0, 0.25, 0.25)]
+    // Above 100% the gain is linear too
+    [InlineData(2.0, 0.5, 1.0)]
+    [InlineData(1.5, 0.1, 0.15)]
+    public void ScaledEffectiveVolumeIsTheOriginalTimesTheFactor(double volume, double factor,
         double expected)
     {
-        var scaled = AttenuatedPeerPlayback.Scale(new PeerPlayback(volume, false, overdrive), factor);
+        var scaled = AttenuatedPeerPlayback.Scale(new PeerPlayback(volume, false), factor);
 
         Assert.Equal(expected, scaled.EffectiveVolume, 5);
     }
@@ -55,7 +55,7 @@ public class AttenuatedPeerPlaybackTests
     [Fact]
     public void MutedStaysMuted()
     {
-        Assert.Equal(0, AttenuatedPeerPlayback.Scale(new PeerPlayback(1, true, false), 0.5).EffectiveVolume);
+        Assert.Equal(0, AttenuatedPeerPlayback.Scale(new PeerPlayback(1, true), 0.5).EffectiveVolume);
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class AttenuatedPeerPlaybackTests
         var inner = new Playback();
         var controller = new Controller { Media = 0.5 };
         using var attenuated = new AttenuatedPeerPlayback(inner, controller);
-        inner.Set(3, PeerAudioChannel.Screen, new PeerPlayback(0.8, false, false));
+        inner.Set(3, PeerAudioChannel.Screen, new PeerPlayback(0.8, false));
 
         Assert.Equal(0.4, attenuated.Get(3, PeerAudioChannel.Screen).EffectiveVolume, 6);
         Assert.Equal(1, attenuated.Get(3, PeerAudioChannel.Voice).EffectiveVolume);
