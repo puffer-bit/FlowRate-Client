@@ -38,11 +38,12 @@ internal sealed partial class DecoderPipeline : IDisposable
     /// <summary>Measures the decoder; null when it has not the pads for it.</summary>
     public GstCodecTimer? Timer { get; }
 
-    /// <summary>A rebuild of this pipeline was scheduled.</summary>
-    public bool IsReplaced { get; set; }
+    /// <summary>The stop of the decoder was scheduled for a failure of this pipeline.</summary>
+    public bool IsFailed { get; set; }
 
     private DecoderPipeline(Pipeline pipeline, VideoOutput output, string name, ILogger logger,
-        Action<VideoOutput, RawVideoFrame> onFrame, Action<VideoSurfaceKinds, string?> onSurfaceFailed)
+        Action<VideoOutput, RawVideoFrame> onFrame, Action<VideoSurfaceKinds, string?> onSurfaceFailed,
+        Action<DecoderPipeline, string> onError)
     {
         _pipeline = pipeline;
         Output = output;
@@ -50,7 +51,15 @@ internal sealed partial class DecoderPipeline : IDisposable
         Gate = new EncodedFrameGate(_source, MaxQueuedFrames, MaxQueuedBytes, MaxQueuedTime);
 
         _bus = new GstBusWatcher(pipeline.GetBus(), GstFailure.Types,
-            message => LogPipelineMessage(logger, name, GstFailure.From(message)), $"decoder_{name}", logger);
+            message =>
+            {
+                var failure = GstFailure.From(message);
+                LogPipelineMessage(logger, name, failure);
+
+                // A warning lets the picture go on; an error ends the pipeline
+                if (failure.IsError)
+                    onError(this, failure.Message);
+            }, $"decoder_{name}", logger);
 
         _pump = new VideoFramePump(pipeline.GetByName(SinkName)!, output.Kind, $"video_{name}", frame => onFrame(output, frame),
             exception => LogFrameFailed(logger, exception, name), onSurfaceFailed);
@@ -64,9 +73,14 @@ internal sealed partial class DecoderPipeline : IDisposable
     /// Called on the thread of the pump, see <see cref="VideoFramePump"/>, with the output really built.
     /// </param>
     /// <param name="onSurfaceFailed">The same; may be called before this returns.</param>
+    /// <param name="onError">
+    /// The pipeline posted an error, with its text; called on the thread of the bus, which disposing the
+    /// pipeline waits for.
+    /// </param>
     /// <returns>Null when it could not be made, which is logged.</returns>
     public static DecoderPipeline? Create(VideoCodec codec, VideoOutput output, string name, ILogger logger,
-        VideoSettings settings, Action<VideoOutput, RawVideoFrame> onFrame, Action<VideoSurfaceKinds, string?> onSurfaceFailed)
+        VideoSettings settings, Action<VideoOutput, RawVideoFrame> onFrame, Action<VideoSurfaceKinds, string?> onSurfaceFailed,
+        Action<DecoderPipeline, string> onError)
     {
         var parsed = Parse(codec, output, name, logger, settings);
 
@@ -80,7 +94,7 @@ internal sealed partial class DecoderPipeline : IDisposable
         if (parsed == null)
             return null;
 
-        var pipeline = new DecoderPipeline(parsed, output, name, logger, onFrame, onSurfaceFailed);
+        var pipeline = new DecoderPipeline(parsed, output, name, logger, onFrame, onSurfaceFailed, onError);
 
         if (parsed.SetState(State.Playing) != StateChangeReturn.Failure)
         {

@@ -10,10 +10,9 @@ namespace Client.Core.Media;
 /// or <see cref="VideoSurfaceKinds.None"/> for BGRA pixels in memory.
 /// </param>
 /// <param name="FailedSurface">
-/// The GPU kind this stream delivered before it failed and the stream fell back to memory, or
-/// <see cref="VideoSurfaceKinds.None"/>.
+/// The GPU kind whose failure stopped the stream, or <see cref="VideoSurfaceKinds.None"/>.
 /// </param>
-/// <param name="FailureReason">Why <paramref name="FailedSurface"/> failed, when that is known.</param>
+/// <param name="FailureReason">Why the stream stopped, when that is known.</param>
 public sealed record VideoDecoding(
     string Decoder,
     bool IsHardware,
@@ -21,7 +20,10 @@ public sealed record VideoDecoding(
     VideoSurfaceKinds FailedSurface = VideoSurfaceKinds.None,
     string? FailureReason = null)
 {
-    /// <summary>The stream could not go on after <see cref="FailedSurface"/> failed: no more frames come.</summary>
+    /// <summary>
+    /// The decoder failed, or the way of its frames to the screen did: no more frames come, and nothing takes
+    /// its place until the stream is opened again.
+    /// </summary>
     public bool IsStopped { get; init; }
 
     /// <summary>The frames reach the screen without passing through memory.</summary>

@@ -10,17 +10,15 @@ namespace Client.GStreamer.Video;
 /// <see cref="VideoOutputSelector"/> picks.
 /// </summary>
 /// <remarks>
-/// When GPU frames of the chosen kind fail, on the side of the pump or of the screen, the pipeline is
-/// built anew for frames in memory. The new decoder needs a keyframe to start from: the frames up to
-/// one are dropped and <see cref="KeyFrameNeeded"/> asks the transport for it, so the picture comes
-/// back after about a second.
+/// When the decoding pipeline posts an error, or GPU frames of the chosen kind fail on the side of the pump
+/// or of the screen, the stream stops and <see cref="DecodingChanged"/> tells why. Nothing is rebuilt or
+/// switched in its place: the choice of the decoder and of the way to the screen stays the user's.
 /// </remarks>
 internal sealed partial class GstVideoDecoder : IVideoDecoder
 {
     private readonly VideoCodec _codec;
     private readonly string _name;
     private readonly ILogger _logger;
-    // Keep codec preferences stable when rebuilding after a surface failure.
     private readonly VideoSettings _settings;
 
     // Guards the pipeline, its gate and the statistics. A pipeline is never disposed under it: that waits
@@ -47,7 +45,7 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
     {
         var decoder = new GstVideoDecoder(codec, name, logger, settings ?? VideoSettings.Current);
 
-        if (decoder.Build(true) is not { } pipeline)
+        if (decoder.Build() is not { } pipeline)
             return null;
 
         decoder._pipeline = pipeline;
@@ -92,13 +90,9 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
             return _pipeline is { } pipeline ? _statistics.Take(pipeline) : null;
     }
 
-    /// <param name="allowGpuSurfaces">False to deliver the frames in memory whatever the screen supports.</param>
-    /// <param name="failedSurface">The GPU kind the previous pipeline failed with, for <see cref="DecodingChanged"/>.</param>
-    /// <param name="failureReason">Why it failed, when that is known.</param>
-    private DecoderPipeline? Build(bool allowGpuSurfaces, VideoSurfaceKinds failedSurface = VideoSurfaceKinds.None,
-        string? failureReason = null)
+    private DecoderPipeline? Build()
     {
-        if (VideoOutputSelector.Select(_codec, allowGpuSurfaces, _settings) is not { } chosen)
+        if (VideoOutputSelector.Select(_codec, true, _settings) is not { } chosen)
         {
             LogNoDecoder(_logger, _name, _codec);
             return null;
@@ -114,100 +108,76 @@ internal sealed partial class GstVideoDecoder : IVideoDecoder
             {
                 isFirstFrame = false;
                 LogFirstFrame(_logger, _name, frame.Width, frame.Height, output.KindName);
-                DecodingChanged?.Invoke(new VideoDecoding(output.Decoder.Factory, !output.Decoder.IsSoftware,
-                    output.Kind, failedSurface, failureReason));
+                DecodingChanged?.Invoke(new VideoDecoding(output.Decoder.Factory, !output.Decoder.IsSoftware, output.Kind));
             }
 
             FrameReady?.Invoke(frame);
-        }, OnPumpSurfaceFailed);
+        }, OnPumpSurfaceFailed, OnPipelineError);
     }
 
     // A pump found its frames cannot be delivered as they come; on its own thread
     private void OnPumpSurfaceFailed(VideoSurfaceKinds kind, string? reason)
     {
-        // First, for the reason of this stream rather than of the one that failed before it. The rebuild
-        // waits for this thread, so it finds the kind taken out of the supported ones
-        ScheduleRebuild(kind, reason);
+        // First, for the reason of this stream rather than of the one that failed before it
+        ScheduleStop(pipeline => (pipeline.Output.Kind & kind) != 0, kind, reason);
         VideoSurfaceSupport.ReportFailure(kind, reason);
     }
 
     // The screen found a kind does not work; on whatever thread it found out
-    private void OnSurfaceFailed(VideoSurfaceKinds kinds) => ScheduleRebuild(kinds, VideoSurfaceSupport.FailureReason);
+    private void OnSurfaceFailed(VideoSurfaceKinds kinds) =>
+        ScheduleStop(pipeline => (pipeline.Output.Kind & kinds) != 0, kinds, VideoSurfaceSupport.FailureReason);
 
-    private void ScheduleRebuild(VideoSurfaceKinds kinds, string? reason)
+    // The decoding pipeline posted an error; on the thread of its bus
+    private void OnPipelineError(DecoderPipeline failed, string reason) =>
+        ScheduleStop(pipeline => pipeline == failed, VideoSurfaceKinds.None, reason);
+
+    /// <summary>
+    /// Stops the stream for good and tells why: nothing is rebuilt or switched, the user opens the stream again
+    /// or picks another decoder or way to the screen.
+    /// </summary>
+    private void ScheduleStop(Func<DecoderPipeline, bool> concerns, VideoSurfaceKinds failedSurface, string? reason)
     {
         DecoderPipeline previous;
 
         lock (_lock)
         {
-            // Only the first report of a pipeline rebuilds it
-            if (_pipeline is not { IsReplaced: false } pipeline || (pipeline.Output.Kind & kinds) == 0)
+            // Only the first report of a pipeline stops it
+            if (_pipeline is not { IsFailed: false } pipeline || !concerns(pipeline))
                 return;
 
-            pipeline.IsReplaced = true;
+            pipeline.IsFailed = true;
             previous = pipeline;
         }
 
-        LogSurfaceFailed(_logger, _name, previous.Output.KindName, reason);
+        LogStopped(_logger, _name, previous.Output.KindName, reason);
 
-        // Off the thread of the pump, which disposing the pump waits for
-        Task.Run(() => Rebuild(previous, reason));
+        // Off the threads of the pump and of the bus, which disposing the pipeline waits for
+        Task.Run(() => Stop(previous, failedSurface, reason));
     }
 
-    private void Rebuild(DecoderPipeline previous, string? failureReason)
+    private void Stop(DecoderPipeline previous, VideoSurfaceKinds failedSurface, string? reason)
     {
-        DecoderPipeline? pipeline = null;
+        lock (_lock)
+        {
+            // Disposed meanwhile, along with the pipeline
+            if (_pipeline != previous)
+                return;
+
+            _pipeline = null;
+        }
 
         try
         {
-            lock (_lock)
-            {
-                // Disposed meanwhile, along with the pipeline
-                if (_pipeline != previous)
-                    return;
-
-                _pipeline = null;
-            }
-
             previous.Dispose();
-            pipeline = Build(false, previous.Output.Kind, failureReason);
         }
         catch (Exception exception)
         {
-            LogRebuildFailed(_logger, exception, _name);
+            LogDisposeFailed(_logger, exception, _name);
         }
 
-        bool isDisposed;
-
-        lock (_lock)
-        {
-            isDisposed = _isDisposed;
-
-            if (!isDisposed)
-            {
-                _pipeline = pipeline;
-
-                // A new decoder starts from a keyframe, and everything before one would only break it
-                pipeline?.Gate.WaitForKeyFrame();
-            }
-        }
-
-        if (isDisposed)
-        {
-            pipeline?.Dispose();
-            return;
-        }
-
-        if (pipeline != null)
-        {
-            KeyFrameNeeded?.Invoke();
-            return;
-        }
-
-        LogStopped(_logger, _name);
         var decoder = previous.Output.Decoder;
         DecodingChanged?.Invoke(new VideoDecoding(decoder.Factory, !decoder.IsSoftware, VideoSurfaceKinds.None,
-            previous.Output.Kind, failureReason) { IsStopped = true });
+            failedSurface, reason) { IsStopped = true });
     }
 
     public void Dispose()

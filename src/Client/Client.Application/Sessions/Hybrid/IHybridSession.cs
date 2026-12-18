@@ -144,6 +144,12 @@ public interface IHybridSession : IDisposable
     /// </summary>
     bool IsScreenShareStarted { get; }
 
+    /// <summary>
+    /// Why the last capture of our screen or camera failed to start, such as the error of the encoder; null when
+    /// not known. Read right after a start that failed with <see cref="Client.Core.Coordinator.ErrorCode.UnsupportedMedia"/>.
+    /// </summary>
+    string? LastCaptureFailure => null;
+
     bool IsCameraStarted { get; }
     IReadOnlyCollection<int> CameraUsers { get; }
     event Action<int, bool>? CameraChanged;

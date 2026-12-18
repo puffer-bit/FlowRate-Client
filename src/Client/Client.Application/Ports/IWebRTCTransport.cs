@@ -12,8 +12,14 @@ namespace Client.Application.Ports;
 /// </summary>
 public interface IWebRTCTransport : IDisposable
 {
-    /// <summary>The capture of an outbound video track failed after starting.</summary>
-    event Action<string>? VideoCaptureFailed;
+    /// <summary>
+    /// The capture or the encoder of an outbound video track failed after starting: the id of the track and
+    /// why, when that is known.
+    /// </summary>
+    event Action<string, string?>? VideoCaptureFailed;
+
+    /// <summary>Why the last capture of an outbound video failed to start, for the user; null when not known.</summary>
+    string? LastCaptureFailure => null;
 
     /// <summary>The capture of an outbound sound of a screen failed after starting; the track goes on silent.</summary>
     event Action<string>? ScreenSoundFailed;

@@ -473,7 +473,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
 
     // Raised by the connection on any thread: asked just now, or brought back after a reconnect. What failed is
     // given up, as the user would otherwise see it come back unasked
-    private void OnMediaFailed(HybridMediaKind kind, RequestResult result) => Dispatcher.UIThread.Post(async () =>
+    private void OnMediaFailed(HybridMediaKind kind, RequestResult result, string? details) => Dispatcher.UIThread.Post(async () =>
     {
         if (IsClosed)
             return;
@@ -488,7 +488,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 break;
 
             case HybridMediaKind.Screen:
-                await OnScreenShareFailedAsync(result);
+                await OnScreenShareFailedAsync(result, details);
                 break;
 
             case HybridMediaKind.Camera:
@@ -497,7 +497,7 @@ public partial class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentV
                 StatusBar.IsCameraOn = false;
                 await _connection.StopCameraAsync();
                 if (!result.IsRejected)
-                    NotifyBroadcastError(Strings.Format("camera.startFailed", ("reason", result)));
+                    NotifyBroadcastError(Strings.Format("camera.startFailed", ("reason", details ?? result.ToString())));
                 break;
         }
     });

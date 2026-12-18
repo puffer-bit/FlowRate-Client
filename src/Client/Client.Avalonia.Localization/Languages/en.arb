@@ -577,13 +577,6 @@
   },
   "hybrid.screen.stats.memory": "through memory",
   "hybrid.screen.stats.memoryBitmap": "through memory, drawn without OpenGL",
-  "hybrid.screen.stats.fallback": "{way} did not work, frames go through memory: {reason}",
-  "@hybrid.screen.stats.fallback": {
-    "placeholders": {
-      "way": {},
-      "reason": {}
-    }
-  },
   "hybrid.screen.stats.stopped": "{name} stopped, no more frames come: {reason}",
   "@hybrid.screen.stats.stopped": {
     "placeholders": {
@@ -592,6 +585,14 @@
     }
   },
   "hybrid.screen.stats.noReason": "the reason is in the log",
+  "hybrid.screen.decoderStopped": "The picture from {user} stopped ({name}): {reason}. Open it again, or change the decoder or “Zero-copy rendering” in the video settings.",
+  "@hybrid.screen.decoderStopped": {
+    "placeholders": {
+      "user": {},
+      "name": {},
+      "reason": {}
+    }
+  },
   "hybrid.screen.perf.network": "Network",
   "hybrid.screen.perf.transport": "Transport",
   "hybrid.screen.perf.encoder": "Encoder",
@@ -2677,6 +2678,7 @@
   "camera.stop": "Stop camera",
   "camera.startFailed": "Camera could not start: {reason}",
   "camera.unavailable": "Could not access the camera. Check its connection and permissions.",
+  "camera.captureFailed": "The camera stopped: capturing or encoding it failed.",
   "camera.front": "Front camera",
   "camera.back": "Back camera",
   "camera.switch": "Switch camera",

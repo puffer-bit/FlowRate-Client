@@ -66,6 +66,11 @@ internal sealed partial class GstScreenCapture : IScreenCapture
     public event Action<RawVideoFrame>? PreviewFrameReady;
     public event Action<EncodedVideoFrame>? EncodedFrameReady;
 
+    public string? StartFailure => _startFailure;
+
+    // The first error of the pipeline before the capture started, as Start tells it
+    private volatile string? _startFailure;
+
     private GstScreenCapture(string name, VideoCodec codec, Pipeline pipeline, ScreenEncodingBranch.Result branch,
         IDisposable? resource, ILogger logger, int framerate, Func<double> sourceRate)
     {
@@ -218,7 +223,12 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
             if (_pipeline.SetState(State.Playing) == StateChangeReturn.Failure)
             {
-                _bus.Drain(failure => LogPipelineMessage(_logger, _name, failure));
+                _bus.Drain(failure =>
+                {
+                    LogPipelineMessage(_logger, _name, failure);
+                    if (failure.IsError)
+                        _startFailure ??= Describe(failure);
+                });
                 LogStartFailed(_logger, _name);
                 return false;
             }
@@ -226,6 +236,7 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
         if (_isCamera && (!_firstPicture.Task.Wait(TimeSpan.FromSeconds(5)) || !_firstPicture.Task.Result))
         {
+            _startFailure ??= "No picture from the camera in 5 seconds";
             LogStartFailed(_logger, _name);
             return false;
         }
@@ -368,11 +379,18 @@ internal sealed partial class GstScreenCapture : IScreenCapture
 
         // A camera without a picture yet fails to start instead
         if (_isCamera && !_firstPicture.Task.Result)
+        {
+            _startFailure ??= Describe(failure);
             return;
+        }
 
         if (!_isPortalSource || failure.IsFromBin(_branch.Bin.GetName() ?? ""))
-            Fail(new GstPipelineException("The capture failed", failure));
+            Fail(new InvalidOperationException(Describe(failure), new GstPipelineException("The capture failed", failure)));
     }
+
+    // Named by the element that failed, such as GstVaH264Enc, so the user is told which one
+    private static string Describe(GstFailure failure) =>
+        $"{failure.Source.Split('/')[^1].Split(':')[0]}: {failure.Message}";
 
     // One error of a pipeline brings others after it
     private void Fail(Exception exception)

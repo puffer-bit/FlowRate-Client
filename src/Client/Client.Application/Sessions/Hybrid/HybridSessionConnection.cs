@@ -166,6 +166,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     public bool IsScreenShareStarted => _session.IsScreenShareStarted;
 
+    /// <inheritdoc cref="IHybridSession.LastCaptureFailure"/>
+    public string? LastCaptureFailure => _session.LastCaptureFailure;
+
     public bool IsCameraStarted => _session.IsCameraStarted;
 
     /// <summary>The users sending a camera now, ourselves included.</summary>
@@ -249,9 +252,10 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     /// <summary>
     /// Our voice, screen or camera did not start, with the answer: asked just now or brought back by itself. The
-    /// connection tries again on the next transport; stop it to give up.
+    /// connection tries again on the next transport; stop it to give up. The text tells why a capture did not
+    /// start, such as the error of its encoder; null when not known.
     /// </summary>
-    public event Action<HybridMediaKind, RequestResult>? MediaFailed;
+    public event Action<HybridMediaKind, RequestResult, string?>? MediaFailed;
 
     /// <summary>
     /// A round of bringing our media in step with what was asked ended, once we are ready: after a request, a new
@@ -1194,7 +1198,14 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     private void RaiseFailed(HybridMediaKind kind, RequestResult result, string message)
     {
-        Raise(() => MediaFailed?.Invoke(kind, result), nameof(MediaFailed));
+        // A capture that did not start tells why, such as the error of its encoder
+        var details = kind != HybridMediaKind.Voice && result.Error == ErrorCode.UnsupportedMedia
+            ? _session.LastCaptureFailure
+            : null;
+        if (details != null)
+            message = $"{message} ({details})";
+
+        Raise(() => MediaFailed?.Invoke(kind, result, details), nameof(MediaFailed));
         Raise(() => ErrorOccurred?.Invoke(message), nameof(ErrorOccurred));
     }
 

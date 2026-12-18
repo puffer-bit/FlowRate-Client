@@ -125,7 +125,7 @@ public class VideoView : Panel
 
     /// <summary>
     /// Who decodes and the way of the frames to the screen: the form of the frames that really arrive,
-    /// and whether the bitmap has to copy them; then what failed of the faster ways. Null for the preview
+    /// and whether the bitmap has to copy them; or why the decoder stopped. Null for the preview
     /// of one's own screen, which has no decoder and whose way says nothing of how watched screens are
     /// shown, and while nothing draws.
     /// </summary>
@@ -148,15 +148,8 @@ public class VideoView : Panel
             var route = isZeroCopy
                 ? Strings.Format("hybrid.screen.stats.zeroCopy", ("way", string.Join(", ", VideoElementNames.Of(surface))))
                 : Strings.Get(ReferenceEquals(active, _bitmap) ? "hybrid.screen.stats.memoryBitmap" : "hybrid.screen.stats.memory");
-            var text = Strings.Format(decoding.IsHardware ? "hybrid.screen.stats.gpu" : "hybrid.screen.stats.cpu",
+            return Strings.Format(decoding.IsHardware ? "hybrid.screen.stats.gpu" : "hybrid.screen.stats.cpu",
                 ("name", VideoElementNames.Of(decoding.Decoder)), ("route", route));
-            var failed = VideoElementNames.Of(decoding.FailedSurface);
-
-            return failed.Count == 0
-                ? text
-                : text + "\n" + Strings.Format("hybrid.screen.stats.fallback",
-                    ("way", string.Join(", ", failed)),
-                    ("reason", decoding.FailureReason ?? Strings.Get("hybrid.screen.stats.noReason")));
         }
     }
 }

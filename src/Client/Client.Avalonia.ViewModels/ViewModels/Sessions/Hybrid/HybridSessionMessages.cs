@@ -12,7 +12,7 @@ public static class HybridSessionMessages
     {
         var text = Strings.Get(error.Kind switch
         {
-            HybridSessionErrorKind.CameraCaptureFailed => "camera.unavailable",
+            HybridSessionErrorKind.CameraCaptureFailed => "camera.captureFailed",
             HybridSessionErrorKind.TransportStartFailed => "hybrid.error.transportStartFailed",
             HybridSessionErrorKind.DtlsParametersRejected => "hybrid.error.dtlsRejected",
             HybridSessionErrorKind.DtlsParametersSendFailed => "hybrid.error.dtlsSendFailed",
@@ -21,6 +21,9 @@ public static class HybridSessionMessages
             _ => "hybrid.error.rejoinFailed"
         });
 
-        return error.Details == null ? text : $"{text}: {error.Details}";
+        // A text that ends a sentence is followed by the details as one of their own
+        return error.Details == null ? text
+            : text.EndsWith('.') || text.EndsWith('。') ? $"{text} {error.Details}"
+            : $"{text}: {error.Details}";
     }
 }

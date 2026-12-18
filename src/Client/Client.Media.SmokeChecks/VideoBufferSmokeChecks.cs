@@ -23,30 +23,36 @@ internal static class VideoBufferSmokeChecks
         CheckEncodingAndDecoding(VideoCodec.H264, "openh264enc");
         CheckEncodingAndDecoding(VideoCodec.VP8, "vp8enc");
         CheckEncodingAndDecoding(VideoCodec.VP9, "vp9enc");
-        CheckRebuildAfterSurfaceFailure();
+        CheckStopAfterSurfaceFailure();
         Console.WriteLine("Video buffer smoke checks passed.");
     }
 
-    // The screen finds out it cannot show the planes: the decoder goes on with BGRA pixels, from a keyframe
-    private static void CheckRebuildAfterSurfaceFailure()
+    // The screen finds out it cannot show the planes: the decoder stops and tells why, nothing takes its place
+    private static void CheckStopAfterSurfaceFailure()
     {
-        Console.WriteLine("Checking the decoder goes on after the screen refused its frames...");
+        Console.WriteLine("Checking the decoder stops after the screen refused its frames...");
         var previous = VideoSettings.Current;
         var previousSurfaces = VideoSurfaceSupport.Kinds;
         try
         {
             VideoSettings.Apply(new VideoSettings { Encoder = "openh264enc", IsHardwareDecodingEnabled = false });
             VideoSurfaceSupport.Set(VideoSurfaceKinds.YuvMemory);
-            using var decoder = GstVideoDecoder.Create(VideoCodec.H264, "rebuild_smoke", NullLogger.Instance)
+            using var decoder = GstVideoDecoder.Create(VideoCodec.H264, "stop_smoke", NullLogger.Instance)
                 ?? throw new InvalidOperationException("Cannot create software decoder");
             using var capture = GstScreenCapture.Create(new TestPatternVideoInput(),
                 new ScreenShareSettings { Framerate = 30, MaxHeight = 480 }, VideoCodec.H264,
-                "rebuild_smoke", NullLogger.Instance)
+                "stop_smoke", NullLogger.Instance)
                 ?? throw new InvalidOperationException("Cannot create software encoder");
             using var planes = new ManualResetEventSlim();
             using var pixels = new ManualResetEventSlim();
+            using var stopped = new ManualResetEventSlim();
             VideoDecoding? decoding = null;
-            decoder.DecodingChanged += value => decoding = value;
+            decoder.DecodingChanged += value =>
+            {
+                decoding = value;
+                if (value.IsStopped)
+                    stopped.Set();
+            };
             decoder.FrameReady += frame => (frame.Gpu == null ? pixels : planes).Set();
             decoder.KeyFrameNeeded += () => capture.RequestKeyFrame(isUrgent: true);
             capture.EncodedFrameReady += decoder.Push;
@@ -56,10 +62,10 @@ internal static class VideoBufferSmokeChecks
             Require(!pixels.IsSet, "No pixels before the failure");
 
             VideoSurfaceSupport.ReportFailure(VideoSurfaceKinds.YuvMemory, "smoke");
-            Require(pixels.Wait(TimeSpan.FromSeconds(15)), "Pixels are delivered after the failure");
+            Require(stopped.Wait(TimeSpan.FromSeconds(5)), "The decoder stops after the failure");
             Require(decoding is { Surface: VideoSurfaceKinds.None, FailedSurface: VideoSurfaceKinds.YuvMemory,
-                FailureReason: "smoke", IsStopped: false }, $"{decoding}");
-            Require(decoder.TakePerf() is { OutputPerSecond: > 0 }, "The statistics go on over the rebuild");
+                FailureReason: "smoke", IsStopped: true }, $"{decoding}");
+            Require(!pixels.Wait(TimeSpan.FromSeconds(1)), "No pixels come after the stop");
         }
         finally
         {

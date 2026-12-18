@@ -412,9 +412,11 @@ public sealed partial class LibWebRTCTransport
             return false;
 
         WireVideo(video, outbound);
+        LastCaptureFailure = null;
 
         if (!video.Capture.Start())
         {
+            LastCaptureFailure = video.Capture.StartFailure;
             LogCaptureFailed(_sessionId, ((VideoOutboundStart)send.Start).Input, ((VideoOutboundStart)send.Start).Codec,
                 "Failed to start the capture; see the media backend logs");
             return false;
@@ -426,14 +428,14 @@ public sealed partial class LibWebRTCTransport
 
     private void WireVideo(OutgoingVideo video, OutboundTrack outbound)
     {
-        video.Capture.Failed += _ =>
+        video.Capture.Failed += exception =>
         {
             // The track outlives a replaced capture, whose failure says nothing of the new one
             lock (_lock)
                 if (_outgoingVideos.GetValueOrDefault(outbound.Id) != video)
                     return;
 
-            VideoCaptureFailed?.Invoke(outbound.Id);
+            VideoCaptureFailed?.Invoke(outbound.Id, exception.Message);
         };
         video.Capture.PreviewFrameReady += frame => VideoFrameReady?.Invoke(outbound.UserId, outbound.SourceType, frame);
     }

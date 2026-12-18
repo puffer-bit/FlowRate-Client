@@ -222,10 +222,10 @@ public partial class HybridSession : IHybridSession
         transport.ConnectionStateChanged += state => HandleConnectionStatus(transport, state);
         transport.LocalDtlsParametersReady += parameters => SendLocalDtlsParameters(transport, parameters);
         transport.InboundsReady += inboundIds => ResumeInbounds(transport, inboundIds);
-        transport.VideoCaptureFailed += outboundId =>
+        transport.VideoCaptureFailed += (outboundId, reason) =>
         {
-            _ = Task.Run(() => HandleCameraCaptureFailedAsync(transport, outboundId));
-            OnScreenCaptureFailed(transport, outboundId);
+            _ = Task.Run(() => HandleCameraCaptureFailedAsync(transport, outboundId, reason));
+            OnScreenCaptureFailed(transport, outboundId, reason);
         };
         transport.ScreenSoundFailed += outboundId =>
         {
@@ -472,6 +472,8 @@ public partial class HybridSession : IHybridSession
 
     public bool IsScreenShareStarted => _screenOutbound != null;
 
+    public string? LastCaptureFailure => _webRTCService.LastCaptureFailure;
+
     public async Task<RequestResult> StartScreenShareAsync(VideoInput input, ScreenShareSettings settings,
         AudioInput? audioInput = null)
     {
@@ -551,12 +553,17 @@ public partial class HybridSession : IHybridSession
     // The video whose capture failed, until the share it belongs to is stopped
     private string? _failedScreenId;
 
+    // Why it failed, told with the stop
+    private string? _failedScreenReason;
+
     // Noted on the thread of the transport: a share that is still starting then finds it and stops itself
-    private void OnScreenCaptureFailed(IWebRTCTransport transport, string outboundId)
+    private void OnScreenCaptureFailed(IWebRTCTransport transport, string outboundId, string? reason)
     {
         if (IsDisposed || transport != _webRTCService)
             return;
 
+        // Before the id, which the one who takes the failure reads first
+        Volatile.Write(ref _failedScreenReason, reason);
         Interlocked.Exchange(ref _failedScreenId, outboundId);
 
         if (TakeScreenFailure())
@@ -574,7 +581,8 @@ public partial class HybridSession : IHybridSession
             _logger.LogWarning(exception, "Failed to stop the failed screen share in session {SessionId}", Model.Id);
         }
 
-        ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.ScreenCaptureFailed));
+        ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.ScreenCaptureFailed,
+            Volatile.Read(ref _failedScreenReason)));
     }
 
     /// <summary>Whether our running screen has failed; true for one caller alone, who then stops it.</summary>
