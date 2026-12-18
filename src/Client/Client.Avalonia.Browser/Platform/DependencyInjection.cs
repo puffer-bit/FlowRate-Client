@@ -13,7 +13,7 @@ internal static class DependencyInjection
         services.AddSingleton<IMediaRuntimeLoader, NoMediaRuntimeLoader>();
         services.AddSingleton<ILibWebRTCLoader, BrowserLibWebRTCLoader>();
         services.AddSingleton<IWebRTCTransportFactory, BrowserWebRTCTransportFactory>();
-        services.AddSingleton<IMediaCapabilities, NoMediaCapabilities>();
+        services.AddSingleton<IMediaCapabilities, BrowserMediaCapabilities>();
         services.AddSingleton<IAudioDeviceProvider, BrowserAudioDeviceProvider>();
         services.AddSingleton<IAudioPlayerService, SilentAudioPlayerService>();
         services.AddSingleton<ISoundPlayer, BrowserSoundPlayer>();

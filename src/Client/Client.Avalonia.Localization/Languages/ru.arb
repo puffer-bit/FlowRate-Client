@@ -389,6 +389,8 @@
   "settings.video.automaticChoice": "Рекомендуется: {choice}",
   "settings.video.choice.gpu": "{name}, видеокарта ({element})",
   "settings.video.choice.cpu": "{name}, процессор ({element})",
+  "settings.video.choice.browserGpu": "Браузер, видеокарта",
+  "settings.video.choice.browserCpu": "Браузер, процессор",
   "settings.video.zeroCopyStatus.title": "На этом компьютере",
   "settings.video.zeroCopyStatus.failed": "Отключено после ошибки: {ways}. Вернётся после перезапуска",
   "settings.video.zeroCopyStatus.unavailable": "Недоступно: кадры идут через память",

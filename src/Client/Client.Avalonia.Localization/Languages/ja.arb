@@ -252,6 +252,8 @@
   "settings.video.automaticChoice": "推奨: {choice}",
   "settings.video.choice.gpu": "{name}、グラフィックカード ({element})",
   "settings.video.choice.cpu": "{name}、プロセッサー ({element})",
+  "settings.video.choice.browserGpu": "ブラウザー、グラフィックカード",
+  "settings.video.choice.browserCpu": "ブラウザー、プロセッサー",
   "settings.video.zeroCopyStatus.title": "このコンピューター",
   "settings.video.zeroCopyStatus.failed": "エラーのため無効: {ways}。再起動すると戻ります",
   "settings.video.zeroCopyStatus.unavailable": "利用できません: フレームはメモリを経由します",

@@ -32,6 +32,8 @@ internal sealed class Program
         // Platform/Media
         await Platform.Audio.BrowserAudio.LoadAsync();
         await Platform.Media.BrowserMediaPeer.LoadModuleAsync();
+        // What WebCodecs decodes here, for the decoders of the settings
+        await Platform.Media.BrowserVideo.LoadAsync();
 
         TakeLinks(args);
 

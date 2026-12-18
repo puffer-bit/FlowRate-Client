@@ -546,6 +546,8 @@
       "element": {}
     }
   },
+  "settings.video.choice.browserGpu": "Browser, video card",
+  "settings.video.choice.browserCpu": "Browser, processor",
   "settings.video.zeroCopyStatus.title": "On this computer",
   "settings.video.zeroCopyStatus.failed": "Turned off after an error: {ways}. Comes back after a restart",
   "@settings.video.zeroCopyStatus.failed": {

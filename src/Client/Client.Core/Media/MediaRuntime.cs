@@ -13,5 +13,8 @@ public static class MediaRuntime
     /// </summary>
     public static bool IsVoiceEnabled => ApplicationRuntime.SupportsVoice && _isEnabled;
 
+    /// <summary>Watching the streams of others, which the browser has without the rest of the media.</summary>
+    public static bool IsVideoWatchEnabled => ApplicationRuntime.SupportsVideoWatching && _isEnabled;
+
     public static void Configure(IEnumerable<string> arguments) => _isEnabled = !arguments.Contains("--no-media");
 }

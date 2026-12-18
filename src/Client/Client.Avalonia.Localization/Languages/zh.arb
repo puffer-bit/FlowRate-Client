@@ -252,6 +252,8 @@
   "settings.video.automaticChoice": "推荐：{choice}",
   "settings.video.choice.gpu": "{name}，显卡（{element}）",
   "settings.video.choice.cpu": "{name}，处理器（{element}）",
+  "settings.video.choice.browserGpu": "浏览器，显卡",
+  "settings.video.choice.browserCpu": "浏览器，处理器",
   "settings.video.zeroCopyStatus.title": "在这台电脑上",
   "settings.video.zeroCopyStatus.failed": "因出错已关闭：{ways}。重启后恢复",
   "settings.video.zeroCopyStatus.unavailable": "不可用：帧经过内存",

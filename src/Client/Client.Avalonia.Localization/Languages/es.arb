@@ -252,6 +252,8 @@
   "settings.video.automaticChoice": "Recomendado: {choice}",
   "settings.video.choice.gpu": "{name}, tarjeta gráfica ({element})",
   "settings.video.choice.cpu": "{name}, procesador ({element})",
+  "settings.video.choice.browserGpu": "Navegador, tarjeta gráfica",
+  "settings.video.choice.browserCpu": "Navegador, procesador",
   "settings.video.zeroCopyStatus.title": "En este equipo",
   "settings.video.zeroCopyStatus.failed": "Desactivado tras un error: {ways}. Vuelve al reiniciar",
   "settings.video.zeroCopyStatus.unavailable": "No disponible: los fotogramas pasan por la memoria",

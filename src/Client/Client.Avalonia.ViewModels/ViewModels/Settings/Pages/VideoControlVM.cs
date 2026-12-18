@@ -10,6 +10,7 @@ using Client.Application.Ports;
 using Client.Application.Settings;
 using Client.Application.Settings.Search;
 using Client.Avalonia.Localization;
+using Client.Core;
 using Client.Core.Media;
 using Client.Core.Settings;
 using Client.Services;
@@ -28,22 +29,44 @@ public class VideoControlVM : ReactiveObject, ISettingVM
 {
     public string Name => SettingText.TabName("video");
     public SettingTabType Type => SettingTabType.Video;
-    public IReadOnlyList<SettingAnchor> Anchors =>
-    [
-        new("video.acceleration", "settings.video.section.acceleration"),
-        new("video.presentation", "settings.video.section.presentation"),
-        new("video.advanced", "settings.video.section.advanced")
-    ];
+    public IReadOnlyList<SettingAnchor> Anchors => HasNativeCodecs
+        ?
+        [
+            new("video.acceleration", "settings.video.section.acceleration"),
+            new("video.presentation", "settings.video.section.presentation"),
+            new("video.advanced", "settings.video.section.advanced")
+        ]
+        :
+        [
+            new("video.presentation", "settings.video.section.presentation"),
+            new("video.advanced", "settings.video.section.advanced")
+        ];
 
     public bool IsEnabled => true;
+
+    /// <summary>All of the media: encoding and the parameters of the codecs as well.</summary>
     public bool IsMediaEnabled => MediaRuntime.IsEnabled;
 
-    public IReadOnlyList<SettingSearchEntry> SearchEntries => SettingText.Entries("video",
-        ("acceleration", ["hardwareAcceleration"]),
-        ("presentation", ["timedPresentation", "presentationBuffer"]),
-        ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "h264HighDecoding", "zeroCopy"]),
-        ("encoding", ["encoder", "av1Encoder", "vp8Encoder", "vp9Encoder", "encoderBuffer", "h264HighEncoding"]),
-        ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]));
+    /// <summary>Watching: the decoders, H.264 High, presentation and transfer, which the browser has too.</summary>
+    public bool IsWatchEnabled => MediaRuntime.IsVideoWatchEnabled;
+
+    /// <summary>
+    /// The codecs are the elements of the client itself, so hardware acceleration, zero-copy, the encoders and the
+    /// parameters of the codecs apply; the browser decodes by WebCodecs and has none of them.
+    /// </summary>
+    public bool HasNativeCodecs => ApplicationRuntime.SupportsMedia;
+
+    public IReadOnlyList<SettingSearchEntry> SearchEntries => HasNativeCodecs
+        ? SettingText.Entries("video",
+            ("acceleration", ["hardwareAcceleration"]),
+            ("presentation", ["timedPresentation", "presentationBuffer"]),
+            ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "h264HighDecoding", "zeroCopy"]),
+            ("encoding", ["encoder", "av1Encoder", "vp8Encoder", "vp9Encoder", "encoderBuffer", "h264HighEncoding"]),
+            ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]))
+        : SettingText.Entries("video",
+            ("presentation", ["timedPresentation", "presentationBuffer"]),
+            ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "h264HighDecoding"]),
+            ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]));
 
     /// <summary>How the pictures go over a lossy network; null where the application does not set it.</summary>
     public MediaTransferVM? Transfer { get; }
@@ -193,8 +216,15 @@ public class VideoControlVM : ReactiveObject, ISettingVM
     public bool IsZeroCopyEnabled
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsZeroCopyStatusShown));
+        }
     }
+
+    // The row folds and unfolds itself, so the browser hides it here rather than by its visibility
+    public bool IsZeroCopyStatusShown => HasNativeCodecs && IsZeroCopyEnabled;
 
     /// <summary>H.264 goes out in High where the encoder and the server can.</summary>
     public bool IsH264HighEncodingEnabled
@@ -260,8 +290,8 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         var screen = Combine();
         VideoSettings[] profiles = [screen, screen.ForCamera()];
 
-        IsAdvancedWarning = IsMediaEnabled && profiles.Any(profile =>
-            Encoders.Any(encoder => encoder.IsMissing(profile.GetEncoder(encoder.Codec)))
+        IsAdvancedWarning = IsWatchEnabled && profiles.Any(profile =>
+            (IsMediaEnabled && Encoders.Any(encoder => encoder.IsMissing(profile.GetEncoder(encoder.Codec))))
             || Decoders.Any(decoder => decoder.IsMissing(profile.GetDecoder(decoder.Codec))));
         AdvancedNotice = IsAdvancedWarning ? Strings.Get("settings.video.advanced.missing")
             : Transfer is { IsVideoChanged: true } || profiles.Any(IsAdvancedChanged)
@@ -318,7 +348,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
 
     private CodecSelectionVM CreateSelection(VideoCodec codec, bool isEncoder)
     {
-        var available = !IsMediaEnabled ? Array.Empty<string>() : isEncoder
+        var available = !(isEncoder ? IsMediaEnabled : IsWatchEnabled) ? Array.Empty<string>() : isEncoder
             ? _mediaCapabilities.GetScreenShareEncoders(codec)
             : _mediaCapabilities.GetScreenShareDecoders(codec);
         return new CodecSelectionVM(codec, isEncoder, available, _mediaCapabilities.GetCodecParameters);
@@ -332,7 +362,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
             nameof(IsH264HighEncodingEnabled), nameof(IsH264HighDecodingEnabled),
             nameof(PresentationBufferIndex), nameof(EncoderBufferIndex)).Select(_ => 0);
         _autoSave.SaveOn(selections.Append(presentation).Merge()
-            .Where(_ => !_autoSave.IsPaused && IsMediaEnabled)
+            .Where(_ => !_autoSave.IsPaused && IsWatchEnabled)
             .Do(_ => UpdateAdvancedNotice()));
         Transfer?.WatchProperties(nameof(MediaTransferVM.IsVideoChanged))
             .Where(_ => !_autoSave.IsPaused)
@@ -344,6 +374,8 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         ? available.Count == 0
             ? Strings.Get("settings.video.automatic")
             : Strings.Format("settings.video.automaticChoice", ("choice", ChoiceText(available[0], available)))
+        : VideoElementNames.IsBrowserDecoder(element)
+            ? Strings.Get(VideoElementNames.IsSoftware(element) ? "settings.video.choice.browserCpu" : "settings.video.choice.browserGpu")
         : Strings.Format(VideoElementNames.IsSoftware(element) ? "settings.video.choice.cpu" : "settings.video.choice.gpu",
             ("name", VideoElementNames.Of(element)), ("element", element));
 
