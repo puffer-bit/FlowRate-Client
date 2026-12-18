@@ -23,19 +23,29 @@ public partial class HybridScreenTile : UserControl
     {
         InitializeComponent();
 
-        // The bar shows while the pointer moves over the tile and goes after a pause, as a player's does
+        // The bar shows while the pointer moves over the tile and goes after a pause, as a player's does,
         _idle = new DispatcherTimer { Interval = IdleDelay };
+        // counted from the last move, click or scroll. A pointer resting on the bar itself keeps it
         _idle.Tick += (_, _) =>
         {
             _idle.Stop();
+            if (Bar.IsPointerOver)
+            {
+                _idle.Start();
+                return;
+            }
             Classes.Set("pointerActive", false);
         };
-        AddHandler(PointerMovedEvent, (_, _) =>
+        EventHandler<PointerEventArgs> wake = (_, _) =>
         {
             Classes.Set("pointerActive", true);
             _idle.Stop();
             _idle.Start();
-        }, handledEventsToo: true);
+        };
+        AddHandler(PointerMovedEvent, wake, handledEventsToo: true);
+        AddHandler(PointerPressedEvent, wake, handledEventsToo: true);
+        AddHandler(PointerReleasedEvent, wake, handledEventsToo: true);
+        AddHandler(PointerWheelChangedEvent, wake, handledEventsToo: true);
         PointerExited += (_, _) =>
         {
             _idle.Stop();

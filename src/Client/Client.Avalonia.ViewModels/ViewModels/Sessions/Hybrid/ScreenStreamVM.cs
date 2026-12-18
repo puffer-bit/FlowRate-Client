@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -342,6 +343,14 @@ public sealed class ScreenStreamVM : ReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> PopOutCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> PictureInPictureCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> ReturnToTileCommand { get; }
+
+    /// <summary>Picks another source for our own stream: another screen or window. Only on our own screen</summary>
+    public ICommand? ChangeSourceCommand { get; init; }
+
+    /// <summary>Stops sending our own stream, a screen or a camera. Only on our own tile</summary>
+    public ICommand? StopSharingCommand { get; init; }
+
+    public string StopSharingLabel => Client.Avalonia.Localization.Strings.Get(IsCamera ? "camera.stop" : "hybrid.screen.stop");
 
     /// <summary>
     /// Raised for every frame while the screen is watched, on a thread of its track. The pixels are

@@ -13,19 +13,20 @@
         <Border Background="Transparent">
             <video:VideoView x:Name="Picture" Stretch="Uniform"/>
         </Border>
-        <!-- The statistics of the screen, as the debug settings ask; a click expands them -->
-        <ScrollViewer x:Name="PerfScroller" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,48,8,8"
+        <!-- The statistics of the screen, as the debug settings ask; a click expands them. In the bottom
+             right corner: the bottom left is where the session shows its name -->
+        <ScrollViewer x:Name="PerfScroller" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8,48,8,8"
                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <media:StreamPerfOverlay x:Name="Perf"
-                                     HorizontalAlignment="Left"
+                                     HorizontalAlignment="Right"
                                      VerticalAlignment="Bottom"
                                      Margin="0"/>
         </ScrollViewer>
-        <!-- What is wrong with the stream. Under the bar at the top edge, out of its way -->
+        <!-- What is wrong with the stream: in the top left corner, under the bar of the tile -->
         <media:StreamIssuesOverlay x:Name="IssueBadges"
                                    Issues="{Binding Issues}"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Bottom"
-                                   Margin="8"/>
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top"
+                                   Margin="8,48,8,8"/>
     </Panel>
 </UserControl>

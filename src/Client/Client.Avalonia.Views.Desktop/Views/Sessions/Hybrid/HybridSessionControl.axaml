@@ -33,11 +33,11 @@
             <Setter Property="IsHitTestVisible" Value="True"/>
             <Setter Property="RenderTransform" Value="translateY(0px)"/>
         </Style>
-        <!-- The header comes and goes with the controls, from the top edge -->
+        <!-- The header comes and goes with the controls, from the bottom edge, as one band -->
         <Style Selector="hybridViews|HybridSessionHeader.sessionHeader">
             <Setter Property="Opacity" Value="0"/>
             <Setter Property="IsHitTestVisible" Value="False"/>
-            <Setter Property="RenderTransform" Value="translateY(-40px)"/>
+            <Setter Property="RenderTransform" Value="translateY(40px)"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
@@ -188,14 +188,16 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- The name and the connection of the session, shown and hidden with the controls -->
-                <hybridViews:HybridSessionHeader x:Name="SessionHeader"
-                                                 Classes="sessionHeader"
-                                                 DataContext="{Binding StatusBar}"
-                                                 ZIndex="20"
-                                                 HorizontalAlignment="Left"
-                                                 VerticalAlignment="Top"
-                                                 Margin="16,16,0,0"/>
+                <!-- The name and the connection of the session, at the left end of the band of the
+                     controls: centred on the height of the bar, so the two read as one band. The top
+                     stays with the notifications and the bars of the tiles -->
+                <Panel ZIndex="20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="16,0,0,16"
+                       Height="{Binding #FullscreenBar.Bounds.Height}">
+                    <hybridViews:HybridSessionHeader x:Name="SessionHeader"
+                                                     Classes="sessionHeader"
+                                                     DataContext="{Binding StatusBar}"
+                                                     VerticalAlignment="Center"/>
+                </Panel>
 
                 <!-- The controls of the session slide in from the bottom edge while the pointer moves
                      over the session -->

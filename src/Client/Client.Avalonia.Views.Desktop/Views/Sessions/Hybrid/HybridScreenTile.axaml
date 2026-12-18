@@ -168,7 +168,7 @@
                    Classes.watched="{Binding IsWatched}"
                    VerticalAlignment="Top"
                    DoubleTapped="OnBarZoneDoubleTapped">
-            <hybridViews:StreamBar Classes="streamBar" VerticalAlignment="Top">
+            <hybridViews:StreamBar x:Name="Bar" Classes="streamBar" VerticalAlignment="Top">
                 <hybridViews:StreamBar.Actions>
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <Panel>

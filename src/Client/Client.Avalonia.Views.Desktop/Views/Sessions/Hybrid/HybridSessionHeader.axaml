@@ -13,7 +13,7 @@
              x:DataType="hybridVm:HybridSessionStatusBarVM"
              x:Class="Client.Views.Sessions.Hybrid.HybridSessionHeader">
 
-    <!-- The session and the state of its connection, floating over the top left corner of the
+    <!-- The session and the state of its connection, floating at the left end of the band of the controls of the
          session, straight on the picture -->
     <Border Background="Transparent" Padding="6,4,12,4" MaxWidth="360">
         <Grid ColumnDefinitions="Auto, *" ColumnSpacing="6">
@@ -22,7 +22,7 @@
                     ToolTip.Tip="{l:Text hybrid.stats.open}"
                     AutomationProperties.Name="{l:Text hybrid.stats.open}">
                 <Button.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedLeft">
+                    <Flyout Placement="TopEdgeAlignedLeft">
                         <hybrid:HybridSessionStatsFlyout DataContext="{Binding}"
                                                           SessionLogsRequested="OnSessionLogs"/>
                     </Flyout>

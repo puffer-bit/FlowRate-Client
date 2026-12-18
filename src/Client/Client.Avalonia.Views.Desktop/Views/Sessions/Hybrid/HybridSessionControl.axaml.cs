@@ -28,9 +28,16 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
     {
         InitializeComponent();
 
+        // The pause is counted from the last move, click or scroll; a pointer resting on the controls
+        // themselves keeps them
         _idle.Tick += (_, _) =>
         {
             _idle.Stop();
+            if (FullscreenBar.IsPointerOver || SessionHeader.IsPointerOver)
+            {
+                _idle.Start();
+                return;
+            }
             _pointerInside = false;
             UpdateBar();
         };
@@ -57,12 +64,15 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
                     .DisposeWith(disposables);
             }
 
-            // Handled events too: the tiles handle the moves over the pictures
-            MainArea.AddHandler(PointerMovedEvent, OnMainAreaPointerMoved, handledEventsToo: true);
+            // Handled events too: the tiles handle the moves over the pictures, the buttons their clicks
+            MainArea.AddHandler(PointerMovedEvent, OnMainAreaActivity, handledEventsToo: true);
+            MainArea.AddHandler(PointerPressedEvent, OnMainAreaActivity, handledEventsToo: true);
+            MainArea.AddHandler(PointerReleasedEvent, OnMainAreaActivity, handledEventsToo: true);
+            MainArea.AddHandler(PointerWheelChangedEvent, OnMainAreaActivity, handledEventsToo: true);
             MainArea.PointerExited += OnMainAreaPointerExited;
 
             // A menu of the bar keeps it shown while it is open, the pointer being over the menu and not
-            // over the area; when it closes, the bar goes unless the pointer has moved in the session since
+            // over the area; when it closes, the pause starts again if the pointer is in the session
             var menus = ObservableExtensions.Subscribe(Popup.IsOpenProperty.Changed, change =>
             {
                 if (change.Sender is Popup { PlacementTarget: Visual target }
@@ -72,8 +82,13 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
                         _openMenus++;
                     else
                         _openMenus = Math.Max(0, _openMenus - 1);
+                    if (_openMenus == 0 && MainArea.IsPointerOver)
+                    {
+                        Wake();
+                        return;
+                    }
                     if (_openMenus == 0)
-                        _pointerInside = MainArea.IsPointerOver && _pointerInside;
+                        _pointerInside = false;
                     UpdateBar();
                 }
             });
@@ -81,7 +96,10 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
 
             Disposable.Create(() =>
             {
-                MainArea.RemoveHandler(PointerMovedEvent, OnMainAreaPointerMoved);
+                MainArea.RemoveHandler(PointerMovedEvent, OnMainAreaActivity);
+                MainArea.RemoveHandler(PointerPressedEvent, OnMainAreaActivity);
+                MainArea.RemoveHandler(PointerReleasedEvent, OnMainAreaActivity);
+                MainArea.RemoveHandler(PointerWheelChangedEvent, OnMainAreaActivity);
                 MainArea.PointerExited -= OnMainAreaPointerExited;
 
                 // A menu of the bar that closes after this is not counted down: start again from none
@@ -102,7 +120,10 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
         FullscreenBar.IsFullscreen = isFullscreen;
     }
 
-    private void OnMainAreaPointerMoved(object? sender, PointerEventArgs e)
+    private void OnMainAreaActivity(object? sender, PointerEventArgs e) => Wake();
+
+    /// <summary>Shows the controls and counts the pause again</summary>
+    private void Wake()
     {
         _pointerInside = true;
         _idle.Stop();
