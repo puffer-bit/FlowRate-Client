@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Media;
 using Client.Services;
@@ -16,17 +17,23 @@ namespace Client.Views.Sessions.Hybrid;
 
 internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
 {
-    /// <summary>How near the bottom edge the pointer brings the controls of the session in: a share of
-    /// the height, so a large window or a full screen gets a wider band, but never less than a floor</summary>
-    private const double BarReachShare = 0.25;
-    private const double MinBarReach = 160;
+    /// <summary>How long the pointer rests before the controls go</summary>
+    private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(4);
 
-    private bool _nearBar;
+    private readonly DispatcherTimer _idle = new() { Interval = IdleDelay };
+    private bool _pointerInside;
     private int _openMenus;
 
     public HybridSessionControl()
     {
         InitializeComponent();
+
+        _idle.Tick += (_, _) =>
+        {
+            _idle.Stop();
+            _pointerInside = false;
+            UpdateBar();
+        };
 
         this.WhenActivated(disposables =>
         {
@@ -55,18 +62,18 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
             MainArea.PointerExited += OnMainAreaPointerExited;
 
             // A menu of the bar keeps it shown while it is open, the pointer being over the menu and not
-            // over the area; when it closes, the bar goes unless the pointer is still near
+            // over the area; when it closes, the bar goes unless the pointer has moved in the session since
             var menus = ObservableExtensions.Subscribe(Popup.IsOpenProperty.Changed, change =>
             {
                 if (change.Sender is Popup { PlacementTarget: Visual target }
-                    && (target == FullscreenBar || target.GetVisualAncestors().Contains(FullscreenBar)))
+                    && IsInBars(target))
                 {
                     if (change.GetNewValue<bool>())
                         _openMenus++;
                     else
                         _openMenus = Math.Max(0, _openMenus - 1);
                     if (_openMenus == 0)
-                        _nearBar = MainArea.IsPointerOver && _nearBar;
+                        _pointerInside = MainArea.IsPointerOver && _pointerInside;
                     UpdateBar();
                 }
             });
@@ -79,36 +86,42 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
 
                 // A menu of the bar that closes after this is not counted down: start again from none
                 _openMenus = 0;
-                _nearBar = false;
+                _idle.Stop();
+                _pointerInside = false;
                 UpdateBar();
             }).DisposeWith(disposables);
         });
     }
 
+    private bool IsInBars(Visual target) =>
+        target == FullscreenBar || target == SessionHeader
+        || target.GetVisualAncestors().Any(a => a == FullscreenBar || a == SessionHeader);
+
     private void ApplyFullscreen(bool isFullscreen)
     {
-        Root.RowDefinitions[0].Height = isFullscreen ? new GridLength(0) : new GridLength(56);
-        Header.IsVisible = !isFullscreen;
         FullscreenBar.IsFullscreen = isFullscreen;
     }
 
     private void OnMainAreaPointerMoved(object? sender, PointerEventArgs e)
     {
-        var height = MainArea.Bounds.Height;
-        _nearBar = height - e.GetPosition(MainArea).Y <= Math.Max(MinBarReach, height * BarReachShare);
+        _pointerInside = true;
+        _idle.Stop();
+        _idle.Start();
         UpdateBar();
     }
 
     private void OnMainAreaPointerExited(object? sender, PointerEventArgs e)
     {
-        _nearBar = false;
+        _idle.Stop();
+        _pointerInside = false;
         UpdateBar();
     }
 
-    /// <summary>The bar stays while it is in use: near the pointer or with one of its menus open. Not by focus: a click leaves it on a button</summary>
+    /// <summary>The bar stays while it is in use: under the pointer anywhere in the session or with one of its menus open. Not by focus: a click leaves it on a button</summary>
     private void UpdateBar()
     {
-        var shown = _nearBar || _openMenus > 0;
+        var shown = _pointerInside || _openMenus > 0;
         FullscreenBar.Classes.Set("shown", shown);
+        SessionHeader.Classes.Set("shown", shown);
     }
 }

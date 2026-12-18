@@ -96,9 +96,7 @@
             <Border Width="1" Height="24" Margin="4,0" VerticalAlignment="Center"
                     Background="{DynamicResource SettingsCardBorderBrush}"/>
 
-            <!-- In a window the list opens from the bar at the top, which the full screen hides -->
             <ToggleButton Classes="barAction"
-                          IsVisible="{Binding $parent[hybrid:HybridFullscreenBar].IsFullscreen}"
                           IsChecked="{Binding IsUserListVisible}"
                           ToolTip.Tip="{l:Text hybrid.participants.toggle}"
                           AutomationProperties.Name="{l:Text hybrid.participants.toggle}">

@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Client.Services;
 using Client.ViewModels.Sessions.Hybrid;
 
@@ -13,12 +14,33 @@ namespace Client.Views.Sessions.Hybrid;
 /// </summary>
 public partial class HybridScreenTile : UserControl
 {
+    /// <summary>How long the pointer rests before the bar goes</summary>
+    private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(4);
+
+    private readonly DispatcherTimer _idle;
+
     public HybridScreenTile()
     {
         InitializeComponent();
 
-        PointerMoved += (_, e) => Classes.Set("nearControls", e.GetPosition(this).Y <= 120);
-        PointerExited += (_, _) => Classes.Set("nearControls", false);
+        // The bar shows while the pointer moves over the tile and goes after a pause, as a player's does
+        _idle = new DispatcherTimer { Interval = IdleDelay };
+        _idle.Tick += (_, _) =>
+        {
+            _idle.Stop();
+            Classes.Set("pointerActive", false);
+        };
+        AddHandler(PointerMovedEvent, (_, _) =>
+        {
+            Classes.Set("pointerActive", true);
+            _idle.Stop();
+            _idle.Start();
+        }, handledEventsToo: true);
+        PointerExited += (_, _) =>
+        {
+            _idle.Stop();
+            Classes.Set("pointerActive", false);
+        };
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
