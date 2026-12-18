@@ -1450,7 +1450,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M18 14.5 V20.5 M15 17.5 H21">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="2" LineCap="Round"/>
+                    <Pen Brush="#24E265" Thickness="2" LineCap="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
