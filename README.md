@@ -1,6 +1,9 @@
 ﻿> [!WARNING]
 > FlowRate Client is still under development. Bugs, incomplete features, and breaking changes may occur.
 
+> [!WARNING]
+> **Video has not been tested on NVIDIA graphics cards.** Screen sharing, watching streams and cameras on NVIDIA hardware (NVENC and NVDEC) may not work or may be unstable.
+
 > [!CAUTION]
 > **End-to-end encryption is not implemented yet.** Messages, files and other chat content are not encrypted end-to-end. The server operator can read **any** message, including private chats and groups. Do not treat FlowRate as private from the server's administrator.
 
