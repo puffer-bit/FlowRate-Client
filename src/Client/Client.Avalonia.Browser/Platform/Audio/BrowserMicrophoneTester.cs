@@ -35,9 +35,9 @@ internal sealed class BrowserMicrophoneTester : IMicrophoneTester
             return MicrophoneTestError.Unexpected;
 
         IsRunning = true;
-        BrowserAudio.StartTest(_test, deviceId, volume, isLoopbackEnabled, noiseSuppression != NoiseSuppressionLevel.Off,
+        BrowserAudio.StartTest(_test, deviceId, volume, isLoopbackEnabled, (int)noiseSuppression,
             isEchoCancellationEnabled, isAutoGainControlEnabled, voiceGate?.ThresholdDb ?? double.NaN,
-            voiceGate?.IsAdaptiveThresholdEnabled ?? false);
+            voiceGate?.IsVoiceDetectionEnabled ?? false, voiceGate?.IsAdaptiveThresholdEnabled ?? false);
         return null;
     }
 
@@ -63,7 +63,8 @@ internal sealed class BrowserMicrophoneTester : IMicrophoneTester
     public void SetVoiceGate(VoiceGateOptions? voiceGate)
     {
         if (!_isDisposed)
-            BrowserAudio.SetTestGate(_test, voiceGate?.ThresholdDb ?? double.NaN, voiceGate?.IsAdaptiveThresholdEnabled ?? false);
+            BrowserAudio.SetTestGate(_test, voiceGate?.ThresholdDb ?? double.NaN, voiceGate?.IsVoiceDetectionEnabled ?? false,
+                voiceGate?.IsAdaptiveThresholdEnabled ?? false);
     }
 
     // See TestEvent in audio.js

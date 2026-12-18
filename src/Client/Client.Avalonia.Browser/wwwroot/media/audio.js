@@ -17,13 +17,16 @@ let voices = null;
 let devicesCallback = null;
 let lastDevices = '';
 let outputDevice = null;
+// The compiled RNNoise, given to every chain; null where it did not load
+let rnnoiseModule = null;
 
 /** The one audio context of the page; it starts on the first gesture where the browser holds it. */
 export function audioContext() {
     if (context !== null)
         return context;
 
-    context = new AudioContext({ latencyHint: 'interactive' });
+    // 48 kHz, the rate of RNNoise and of Opus: the browser converts the devices to it
+    context = new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 });
     voices = context.createGain();
     voices.connect(context.destination);
 
@@ -54,6 +57,7 @@ export function describeError(error) {
 export async function init(onDevices) {
     const ctx = audioContext();
     await ctx.audioWorklet.addModule(new URL('./microphone-processor.js', import.meta.url));
+    rnnoiseModule = await loadRnnoise();
 
     devicesCallback = onDevices;
     if (navigator.mediaDevices === undefined)
@@ -123,6 +127,36 @@ export async function requestAccess() {
     } finally {
         await refreshDevices();
     }
+}
+
+// RNNoise, see Build/rnnoise: compiled here once and handed to the worklet of every chain. Without it the
+// browser keeps its own suppressor and the gate goes by the level alone
+async function loadRnnoise() {
+    try {
+        const response = await fetch(new URL('./rnnoise.wasm', import.meta.url));
+        if (!response.ok)
+            throw new Error(`HTTP ${response.status}`);
+        return await WebAssembly.compile(await response.arrayBuffer());
+    } catch (error) {
+        console.warn(`FlowRate: RNNoise did not load, the noise suppression of the browser is used: ${describeError(error)}`);
+        return null;
+    }
+}
+
+/** Whether RNNoise loaded: its levels of noise suppression and voice detection are offered then. */
+export function hasRnnoise() {
+    return rnnoiseModule !== null;
+}
+
+// The levels of NoiseSuppressionLevel in Client.Core: Off, Low..VeryHigh, Neural, NeuralAndWebRtc. The browser
+// has one suppressor of its own, on or off, for the levels between; RNNoise for the neural ones
+const NoiseSuppression = { off: 0, neural: 5, neuralAndWebRtc: 6 };
+
+/** What a level of noise suppression turns on: the suppressor of the browser, RNNoise or both. */
+export function noiseSuppressionOf(level) {
+    const neural = rnnoiseModule !== null && (level === NoiseSuppression.neural || level === NoiseSuppression.neuralAndWebRtc);
+    const browser = level !== NoiseSuppression.off && (!neural || level === NoiseSuppression.neuralAndWebRtc);
+    return { browser, neural };
 }
 
 /** Whether the voices can be sent to another device than the default one: Chrome can, Firefox cannot. */
@@ -204,7 +238,11 @@ export class MicrophoneChain {
                 onLevel(message.peak);
             else if (message.type === 'gate')
                 onGate(message.open);
+            else if (message.type === 'rnnoiseFailed')
+                console.warn(`FlowRate: RNNoise failed in the worklet, the sound goes without it: ${message.error}`);
         };
+        if (rnnoiseModule !== null)
+            this.node.port.postMessage({ type: 'rnnoise', module: rnnoiseModule });
 
         this.stream = null;
         this.source = null;
@@ -246,6 +284,11 @@ export class MicrophoneChain {
         this.volume.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.01);
     }
 
+    /** Whether RNNoise takes the noise out of the sound; the gate may still use it to detect the voice. */
+    setDenoise(isEnabled) {
+        this.node.port.postMessage({ type: 'denoise', enabled: isEnabled });
+    }
+
     /** null turns the gate off and lets everything through. */
     setGate(options) {
         this.node.port.postMessage({ type: 'gate', options });
@@ -262,10 +305,10 @@ export class MicrophoneChain {
 }
 
 /** The options of the gate as the worklet takes them, from what C# passes: NaN for no gate. */
-export function gateOptions(thresholdDb, isAdaptiveThresholdEnabled) {
+export function gateOptions(thresholdDb, isVoiceDetectionEnabled, isAdaptiveThresholdEnabled) {
     return Number.isNaN(thresholdDb)
         ? null
-        : { thresholdDb, isVoiceDetectionEnabled: false, isAdaptiveThresholdEnabled };
+        : { thresholdDb, isVoiceDetectionEnabled, isAdaptiveThresholdEnabled };
 }
 
 /**
@@ -297,6 +340,8 @@ class MicrophoneTest {
             isOpen => this.emit(TestEvent.gate, isOpen ? '1' : '0'));
         this.chain.setVolume(volume);
         this.chain.setGate(gate);
+        const suppression = noiseSuppressionOf(noiseSuppression);
+        this.chain.setDenoise(suppression.neural);
 
         // Always connected to the output, so the worklet keeps running with the loopback off
         this.delay = ctx.createDelay(LoopbackDelay);
@@ -309,7 +354,7 @@ class MicrophoneTest {
 
         let stream;
         try {
-            stream = await openMicrophone(deviceId, noiseSuppression, echoCancellation, autoGainControl);
+            stream = await openMicrophone(deviceId, suppression.browser, echoCancellation, autoGainControl);
         } catch (error) {
             if (request === this.request)
                 this.fail(describeError(error));
@@ -365,10 +410,11 @@ export function createTest(callback) {
     return new MicrophoneTest(callback);
 }
 
+// noiseSuppression is a level of NoiseSuppressionLevel, see noiseSuppressionOf
 export function startTest(test, deviceId, volume, isLoopbackEnabled, noiseSuppression, echoCancellation, autoGainControl,
-    thresholdDb, isAdaptiveThresholdEnabled) {
+    thresholdDb, isVoiceDetectionEnabled, isAdaptiveThresholdEnabled) {
     test.start(deviceId, volume, isLoopbackEnabled, noiseSuppression, echoCancellation, autoGainControl,
-        gateOptions(thresholdDb, isAdaptiveThresholdEnabled));
+        gateOptions(thresholdDb, isVoiceDetectionEnabled, isAdaptiveThresholdEnabled));
 }
 
 export function stopTest(test) {
@@ -383,8 +429,8 @@ export function setTestLoopback(test, isEnabled) {
     test.setLoopbackEnabled(isEnabled);
 }
 
-export function setTestGate(test, thresholdDb, isAdaptiveThresholdEnabled) {
-    test.setGate(gateOptions(thresholdDb, isAdaptiveThresholdEnabled));
+export function setTestGate(test, thresholdDb, isVoiceDetectionEnabled, isAdaptiveThresholdEnabled) {
+    test.setGate(gateOptions(thresholdDb, isVoiceDetectionEnabled, isAdaptiveThresholdEnabled));
 }
 
 // The interface sounds: one buffer per clip, played straight to the output device, past the volume of the

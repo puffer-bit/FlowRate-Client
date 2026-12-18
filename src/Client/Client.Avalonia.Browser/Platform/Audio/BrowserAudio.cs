@@ -43,6 +43,10 @@ internal static partial class BrowserAudio
     [JSImport("requestAccess", ModuleName)]
     public static partial Task<string> RequestAccessAsync();
 
+    /// <summary>Whether rnnoise.wasm loaded: the neural noise suppression and the voice detection work then.</summary>
+    [JSImport("hasRnnoise", ModuleName)]
+    public static partial bool HasRnnoise();
+
     [JSImport("canChooseOutput", ModuleName)]
     public static partial bool CanChooseOutput();
 
@@ -58,8 +62,8 @@ internal static partial class BrowserAudio
 
     [JSImport("startTest", ModuleName)]
     public static partial void StartTest(JSObject test, string? deviceId, double volume, bool isLoopbackEnabled,
-        bool noiseSuppression, bool echoCancellation, bool autoGainControl, double thresholdDb,
-        bool isAdaptiveThresholdEnabled);
+        int noiseSuppression, bool echoCancellation, bool autoGainControl, double thresholdDb,
+        bool isVoiceDetectionEnabled, bool isAdaptiveThresholdEnabled);
 
     [JSImport("stopTest", ModuleName)]
     public static partial void StopTest(JSObject test);
@@ -71,7 +75,8 @@ internal static partial class BrowserAudio
     public static partial void SetTestLoopback(JSObject test, bool isEnabled);
 
     [JSImport("setTestGate", ModuleName)]
-    public static partial void SetTestGate(JSObject test, double thresholdDb, bool isAdaptiveThresholdEnabled);
+    public static partial void SetTestGate(JSObject test, double thresholdDb, bool isVoiceDetectionEnabled,
+        bool isAdaptiveThresholdEnabled);
 
     [JSImport("loadSound", ModuleName)]
     public static partial void LoadSound(int id, [JSMarshalAs<JSType.MemoryView>] Span<byte> pcm, int channels,

@@ -6,7 +6,7 @@
 // we send, see MicrophoneChain in audio.js. The voices go back through it too: one gain per section, which is
 // the volume of the participant, then the output volume and device of audio.js.
 
-import { audioContext, voiceOutput, openMicrophone, MicrophoneChain, gateOptions, describeError } from './audio.js';
+import { audioContext, voiceOutput, openMicrophone, MicrophoneChain, gateOptions, noiseSuppressionOf, describeError } from './audio.js';
 
 // What BrowserMediaPeer passes as the kind of a callback
 const Event = {
@@ -266,9 +266,13 @@ class Peer {
         const request = ++this.captureRequest;
         this.capture = { deviceId, noiseSuppression, echoCancellation, autoGainControl };
 
+        // A level of NoiseSuppressionLevel: the suppressor of the browser on the capture, RNNoise in the worklet
+        const suppression = noiseSuppressionOf(noiseSuppression);
+        this.microphone.setDenoise(suppression.neural);
+
         let stream;
         try {
-            stream = await openMicrophone(deviceId, noiseSuppression, echoCancellation, autoGainControl);
+            stream = await openMicrophone(deviceId, suppression.browser, echoCancellation, autoGainControl);
         } catch (error) {
             if (request === this.captureRequest)
                 this.emit(Event.microphoneFailed, describeError(error));
@@ -383,8 +387,8 @@ export function stopMicrophone(peer) {
 }
 
 // NaN turns the gate off
-export function setVoiceGate(peer, thresholdDb, isAdaptiveThresholdEnabled) {
-    peer.setVoiceGate(gateOptions(thresholdDb, isAdaptiveThresholdEnabled));
+export function setVoiceGate(peer, thresholdDb, isVoiceDetectionEnabled, isAdaptiveThresholdEnabled) {
+    peer.setVoiceGate(gateOptions(thresholdDb, isVoiceDetectionEnabled, isAdaptiveThresholdEnabled));
 }
 
 export function setVolume(peer, mid, volume) {

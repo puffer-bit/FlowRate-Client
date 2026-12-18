@@ -83,9 +83,10 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
         if (input is not DeviceAudioInput device)
             return false;
 
-        // The browser has one suppressor: the levels of the desktop, RNNoise among them, all turn it on
-        Run(() => SetMicrophoneJs(_peer, device.DeviceId, noiseSuppression != NoiseSuppressionLevel.Off,
-            isEchoCancellationEnabled, isAutoGainControlEnabled));
+        // The level as it is: audio.js turns on the suppressor of the browser for the levels between, RNNoise for
+        // the neural ones, both for NeuralAndWebRtc
+        Run(() => SetMicrophoneJs(_peer, device.DeviceId, (int)noiseSuppression, isEchoCancellationEnabled,
+            isAutoGainControlEnabled));
         return true;
     }
 
@@ -94,11 +95,12 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
     public void StopMicrophone() => Run(() => StopMicrophoneJs(_peer));
 
     /// <summary>
-    /// The gate decides as the one of the desktop, in the worklet of the microphone, by the level alone: the
-    /// voice detection of RNNoise is not in the browser.
+    /// The gate decides as the one of the desktop, in the worklet of the microphone: by the level, and by the
+    /// voice detection of RNNoise where it is turned on and rnnoise.wasm loaded.
     /// </summary>
     public void SetVoiceGate(VoiceGateOptions? voiceGate) =>
-        Run(() => SetVoiceGateJs(_peer, voiceGate?.ThresholdDb ?? double.NaN, voiceGate?.IsAdaptiveThresholdEnabled ?? false));
+        Run(() => SetVoiceGateJs(_peer, voiceGate?.ThresholdDb ?? double.NaN, voiceGate?.IsVoiceDetectionEnabled ?? false,
+            voiceGate?.IsAdaptiveThresholdEnabled ?? false));
 
     public void SetVolume(string mid, double volume) => Run(() => SetVolumeJs(_peer, mid, volume));
 
@@ -199,7 +201,7 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
     private static partial void AnswerJs(JSObject peer, string sdp);
 
     [JSImport("setMicrophone", ModuleName)]
-    private static partial void SetMicrophoneJs(JSObject peer, string? deviceId, bool noiseSuppression, bool echoCancellation,
+    private static partial void SetMicrophoneJs(JSObject peer, string? deviceId, int noiseSuppression, bool echoCancellation,
         bool autoGainControl);
 
     [JSImport("setMicrophoneEnabled", ModuleName)]
@@ -212,7 +214,8 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
     private static partial void StopMicrophoneJs(JSObject peer);
 
     [JSImport("setVoiceGate", ModuleName)]
-    private static partial void SetVoiceGateJs(JSObject peer, double thresholdDb, bool isAdaptiveThresholdEnabled);
+    private static partial void SetVoiceGateJs(JSObject peer, double thresholdDb, bool isVoiceDetectionEnabled,
+        bool isAdaptiveThresholdEnabled);
 
     [JSImport("setVolume", ModuleName)]
     private static partial void SetVolumeJs(JSObject peer, string mid, double volume);
