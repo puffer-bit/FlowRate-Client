@@ -80,7 +80,7 @@
         </ui:SettingsCard>
 
         <controls:SettingsHeader services:SettingText.Section="debug.mediaOverlay"/>
-        <ui:SettingsCard IsEnabled="{x:Static services:LaunchSettings.CanUseMedia}">
+        <ui:SettingsCard IsEnabled="{x:Static services:LaunchSettings.CanShowMediaStats}">
             <ui:SettingsRow services:SettingText.Key="debug.mediaPerfOverlay">
                 <!-- The order of MediaPerfOverlayMode -->
                 <ComboBox MinWidth="200" SelectedIndex="{Binding MediaPerfOverlayIndex}">
