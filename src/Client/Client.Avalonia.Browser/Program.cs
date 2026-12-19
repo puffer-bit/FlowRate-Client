@@ -26,11 +26,18 @@ internal sealed class Program
         // The data folder main.js mounted over IndexedDB and the keyring of the page, see Platform/Storage
         await Platform.Storage.BrowserStorage.LoadAsync();
         await Platform.Storage.BrowserSecureStorage.LoadAsync();
+        await Platform.BrowserLanguageService.LoadAsync();
+        // The full screen of the page, which the content asks for, see Platform/BrowserHost
+        await Platform.BrowserHost.LoadAsync();
 
         // The audio of the page, then the peer connection of the voice that takes it, see Platform/Audio and
         // Platform/Media
         await Platform.Audio.BrowserAudio.LoadAsync();
+        // The screen we show, whose tracks peer.js takes
+        await Platform.Media.BrowserCapture.LoadAsync();
         await Platform.Media.BrowserMediaPeer.LoadModuleAsync();
+        // Which codecs the browser decodes and encodes, for what can be watched and shown
+        await Platform.Media.BrowserVideo.LoadAsync();
 
         TakeLinks(args);
 

@@ -3,6 +3,8 @@
 // coordinator answers at /app and anyone hosting the files may put beside them), and a newer version of the client
 // on the site (version.json of the build), offered as a reload.
 
+import { getTexts } from './texts.js';
+
 // How often an open page asks the site for its version; also when the page is shown again, at most once a minute
 const VERSION_CHECK_MS = 15 * 60 * 1000;
 const VERSION_RECHECK_MS = 60 * 1000;
@@ -39,14 +41,6 @@ export async function serverLink() {
     return link.href;
 }
 
-const texts = {
-    en: ['A new version of FlowRate is available.', 'Reload'],
-    ru: ['Доступна новая версия FlowRate.', 'Перезагрузить'],
-    es: ['Hay una nueva versión de FlowRate.', 'Recargar'],
-    ja: ['FlowRate の新しいバージョンがあります。', '再読み込み'],
-    zh: ['FlowRate 有新版本可用。', '重新加载'],
-};
-
 /**
  * Watches the version of the site and offers a reload once it differs from the one the page was loaded with: the
  * server was updated, and with it the client it serves. A site without version.json is not watched.
@@ -78,8 +72,7 @@ export async function watchVersion(beforeReload) {
 }
 
 function showUpdate(beforeReload) {
-    const language = (navigator.language || 'en').slice(0, 2);
-    const [text, action] = texts[language] ?? texts.en;
+    const { updateText: text, updateAction: action } = getTexts();
 
     const bar = document.createElement('div');
     bar.className = 'update-bar';

@@ -6,7 +6,7 @@ namespace Client.Browser.Platform.Media;
 
 /// <summary>
 /// The transports of the browser: the transport every platform shares, over <see cref="BrowserMediaPeer"/>.
-/// Voice only: without video media no screen is watched, and the browser has none to show.
+/// The peer decodes and draws the screens and cameras we watch itself, and captures and encodes the screen we show.
 /// </summary>
 internal sealed class BrowserWebRTCTransportFactory(ILoggerFactory loggerFactory) : IWebRTCTransportFactory
 {
@@ -15,8 +15,12 @@ internal sealed class BrowserWebRTCTransportFactory(ILoggerFactory loggerFactory
         var peerLogger = loggerFactory.CreateLogger<BrowserMediaPeer>();
 
         return new LibWebRTCTransport(sessionId,
-            listener => new MediaPeerWorker(peerListener => new BrowserMediaPeer(peerListener, peerLogger), listener),
-            loggerFactory.CreateLogger<LibWebRTCTransport>(), isPlaybackEnabled);
+            listener => new MediaPeerWorker(peerListener => new BrowserMediaPeer(peerListener, peerLogger), listener)
+            {
+                VideoCaptures = BrowserVideoCapture.Create,
+                AudioCaptures = BrowserAudioCapture.Create
+            },
+            loggerFactory.CreateLogger<LibWebRTCTransport>(), isPlaybackEnabled, isVideoDecodedByPeer: true);
     }
 }
 

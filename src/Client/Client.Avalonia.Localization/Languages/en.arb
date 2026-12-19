@@ -577,13 +577,7 @@
   },
   "hybrid.screen.stats.memory": "through memory",
   "hybrid.screen.stats.memoryBitmap": "through memory, drawn without OpenGL",
-  "hybrid.screen.stats.fallback": "{way} did not work, frames go through memory: {reason}",
-  "@hybrid.screen.stats.fallback": {
-    "placeholders": {
-      "way": {},
-      "reason": {}
-    }
-  },
+  "hybrid.screen.stats.surface": "played by the browser itself",
   "hybrid.screen.stats.stopped": "{name} stopped, no more frames come: {reason}",
   "@hybrid.screen.stats.stopped": {
     "placeholders": {
@@ -592,6 +586,14 @@
     }
   },
   "hybrid.screen.stats.noReason": "the reason is in the log",
+  "hybrid.screen.decoderStopped": "The picture from {user} stopped ({name}): {reason}. Open it again, or change the decoder or “Zero-copy rendering” in the video settings.",
+  "@hybrid.screen.decoderStopped": {
+    "placeholders": {
+      "user": {},
+      "name": {},
+      "reason": {}
+    }
+  },
   "hybrid.screen.perf.network": "Network",
   "hybrid.screen.perf.transport": "Transport",
   "hybrid.screen.perf.encoder": "Encoder",
@@ -1727,6 +1729,11 @@
   "source.audio.on": "With sound",
   "source.audio.window.hint": "Only the sound of the chosen application is shared.",
   "source.audio.monitor.hint": "Everything the computer plays is shared, except the sound of FlowRate.",
+  "source.audio.browser.hint": "The sound is chosen in the dialog of the browser: tick «Share audio» there. Chrome shares the sound of a tab, and of the whole system on Windows.",
+  "source.audio.browser.on": "The sound is shared with the picture.",
+  "source.audio.browser.off": "The browser gave no sound: the picture is shared silent.",
+  "source.browser.title": "The browser encodes the stream",
+  "source.browser.message": "The browser captures and encodes the screen itself and may give fewer frames than chosen, especially above 60 fps. For a high frame rate use the FlowRate application.",
   "source.audio.app.hint": "Only the sound of the chosen application is shared, whatever window you show.",
   "source.audio.app.empty": "No application is playing sound right now. Start the playback and it appears in the list.",
   "source.bitrate.unit": "kbit/s",
@@ -2677,6 +2684,9 @@
   "camera.stop": "Stop camera",
   "camera.startFailed": "Camera could not start: {reason}",
   "camera.unavailable": "Could not access the camera. Check its connection and permissions.",
+  "camera.captureFailed": "The camera stopped: capturing or encoding it failed.",
+  "camera.default": "Camera",
+  "camera.numbered": "Camera {number}",
   "camera.front": "Front camera",
   "camera.back": "Back camera",
   "camera.switch": "Switch camera",

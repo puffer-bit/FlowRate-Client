@@ -102,10 +102,19 @@ public sealed class MediaPeerWorker : IMediaPeer
     /// Makes the pictures the platform captures and encodes itself, as the camera of a phone. Called at
     /// once on the caller's thread: such a capture needs nothing of the peer that is not made yet.
     /// </summary>
-    public Func<VideoInput, ScreenShareSettings, IPeerVideoCapture?>? VideoCaptures { get; init; }
+    public Func<VideoInput, ScreenShareSettings, VideoCodec, IPeerVideoCapture?>? VideoCaptures { get; init; }
 
-    public IPeerVideoCapture? CreateVideoCapture(VideoInput input, ScreenShareSettings settings) =>
-        Volatile.Read(ref _isClosed) == 0 ? VideoCaptures?.Invoke(input, settings) : null;
+    public IPeerVideoCapture? CreateVideoCapture(VideoInput input, ScreenShareSettings settings, VideoCodec codec) =>
+        Volatile.Read(ref _isClosed) == 0 ? VideoCaptures?.Invoke(input, settings, codec) : null;
+
+    /// <summary>
+    /// Makes the sounds the platform captures and sends itself, as the one a browser shares with a screen.
+    /// Called at once on the caller's thread, as <see cref="VideoCaptures"/>.
+    /// </summary>
+    public Func<AudioInput, IPeerAudioCapture?>? AudioCaptures { get; init; }
+
+    public IPeerAudioCapture? CreateAudioCapture(AudioInput input) =>
+        Volatile.Read(ref _isClosed) == 0 ? AudioCaptures?.Invoke(input) : null;
 
     public void SetMicrophoneEnabled(bool isEnabled) => Enqueue(peer => peer.SetMicrophoneEnabled(isEnabled));
 
@@ -124,6 +133,7 @@ public sealed class MediaPeerWorker : IMediaPeer
     public void SetVoiceGate(VoiceGateOptions? voiceGate) => Enqueue(peer => peer.SetVoiceGate(voiceGate));
     public void SetVolume(string mid, double volume) => Enqueue(peer => peer.SetVolume(mid, volume));
     public void SetJitterBuffer(string mid, int minDelayMs) => Enqueue(peer => peer.SetJitterBuffer(mid, minDelayMs));
+    public void ReceiveVideo(string mid, PeerVideoReceive? receive) => Enqueue(peer => peer.ReceiveVideo(mid, receive));
     public void RequestStats(bool isDetailed) => Enqueue(peer => peer.RequestStats(isDetailed));
 
     public void Dispose()
@@ -142,6 +152,12 @@ public sealed class MediaPeerWorker : IMediaPeer
         public void OnOffered(string localSdp) => owner.Enqueue(_ => owner._listener.OnOffered(localSdp));
         public void OnFailed(string error) => owner.Enqueue(_ => owner._listener.OnFailed(error));
         public void OnStats(TransportStats stats) => owner.Enqueue(_ => owner._listener.OnStats(stats));
+
+        public void OnVideoSurface(string mid, string inbound, IVideoSurface? surface) =>
+            owner.Enqueue(_ => owner._listener.OnVideoSurface(mid, inbound, surface));
+
+        public void OnVideoDecoding(string mid, string inbound, VideoDecoding decoding) =>
+            owner.Enqueue(_ => owner._listener.OnVideoDecoding(mid, inbound, decoding));
 
         // The only call passed on at once: the picture is valid during it alone. Its receivers only
         // queue it for drawing, and never wait for the peer

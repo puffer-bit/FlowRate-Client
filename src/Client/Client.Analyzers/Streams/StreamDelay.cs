@@ -53,8 +53,14 @@ public sealed record StreamDelay(IReadOnlyList<(StreamDelayStage Stage, double M
         }
 
         if (stream?.Receive is { } receive)
-            stages.Add((StreamDelayStage.Receive,
-                receive.WaitMs is { IsEmpty: false } wait ? wait.AverageMs : receive.ProcessingMs));
+        {
+            // Where libwebrtc or the browser decodes itself, its processing ends with the decoded picture: the
+            // decode is a stage of its own below, so it is taken out here not to be counted twice
+            var receiveMs = receive.WaitMs is { IsEmpty: false } wait ? wait.AverageMs
+                : receive.DecodeMs is { } ownDecodeMs ? Math.Max(0, receive.ProcessingMs - ownDecodeMs)
+                : receive.ProcessingMs;
+            stages.Add((StreamDelayStage.Receive, receiveMs));
+        }
 
         if (stream?.Decoder is { DecodeMs.IsEmpty: false } decoder)
         {

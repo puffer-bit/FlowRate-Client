@@ -59,7 +59,7 @@ internal sealed record BotOptions
                                    decoding branches. The frames are only counted.
           --gpu-frames-fail <sec>  With --gpu-frames: report after the given number of seconds that
                                    GPU frames cannot be shown, as a screen does when the import
-                                   fails, so the branches are rebuilt to deliver frames in memory.
+                                   fails, so the streams stop and report why.
           --rejoin-interval <sec>  Leave the session and join it again every given number of seconds.
           --no-voice               Do not join a voice session: chat only.
           --chat-interval <sec>    Each bot writes a message to the chat every given number of

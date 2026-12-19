@@ -56,8 +56,11 @@ public interface IScreenCapture : IDisposable
     /// <summary>Every encoded picture, in the order to send it.</summary>
     event Action<EncodedVideoFrame>? EncodedFrameReady;
 
-    /// <returns>False when the capture could not start.</returns>
+    /// <returns>False when the capture could not start; <see cref="StartFailure"/> tells why, where known.</returns>
     bool Start();
+
+    /// <summary>Why <see cref="Start"/> failed, for the user, such as the error of the encoder; null when not known.</summary>
+    string? StartFailure => null;
 
     /// <summary>
     /// Makes the next picture a keyframe, for a viewer who joined or lost one. Any thread. The requests

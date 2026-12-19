@@ -68,6 +68,9 @@ public sealed class CodecSelectionVM : ReactiveObject
     public bool IsMissing(string? preferred) =>
         preferred != null && preferred != VideoSettings.Off && !_available.Contains(preferred);
 
+    /// <summary>Whether the codecs have parameters of their own: not in the browser, which decodes by itself.</summary>
+    public static bool HasParameters => Client.Core.ApplicationRuntime.SupportsMedia;
+
     public bool CanConfigure => MediaRuntime.IsEnabled && EffectiveFactory is { } factory
         && _getParameters(factory).Count > 0;
 

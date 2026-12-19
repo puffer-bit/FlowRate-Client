@@ -29,6 +29,8 @@ public partial class App : global::Avalonia.Application
 
     public override void Initialize()
     {
+        // The language of the system until the database tells the saved one; not kept for the page, see
+        // Platform/BrowserLanguageService
         new LanguageService().Apply(null);
 
         AvaloniaXamlLoader.Load(this);
@@ -46,15 +48,19 @@ public partial class App : global::Avalonia.Application
             // What the views created by markup take from the application
             ViewServices.Provider = services;
             DialogPresenter.Current = new WindowDialogPresenter();
-            DesktopHost.Current = new BrowserHost();
+            var host = new BrowserHost();
+            DesktopHost.Current = host;
 
             // The page is the main view, as the window is on the desktop
+            // One model for the view and the host: it is made anew on every request
+            var main = services.GetRequiredService<MainWindowVM>();
             var mainView = new MainView
             {
-                DataContext = services.GetRequiredService<MainWindowVM>(),
+                DataContext = main,
                 Sounds = services.GetRequiredService<ISoundService>()
             };
             singleView.MainView = mainView;
+            host.Attach(main);
 
             Dispatcher.UIThread.Post(async () =>
             {
@@ -84,6 +90,8 @@ public partial class App : global::Avalonia.Application
             .AddBrowserPlatform();
 
         services.AddViewModels();
+        // Over the one of AddViewModels: the screens of the page speak the language of the application too
+        services.AddSingleton<ILanguageService, Platform.BrowserLanguageService>();
 
         return services;
     }

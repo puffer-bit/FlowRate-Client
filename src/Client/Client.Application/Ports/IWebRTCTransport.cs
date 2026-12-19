@@ -12,8 +12,14 @@ namespace Client.Application.Ports;
 /// </summary>
 public interface IWebRTCTransport : IDisposable
 {
-    /// <summary>The capture of an outbound video track failed after starting.</summary>
-    event Action<string>? VideoCaptureFailed;
+    /// <summary>
+    /// The capture or the encoder of an outbound video track failed after starting: the id of the track and
+    /// why, when that is known.
+    /// </summary>
+    event Action<string, string?>? VideoCaptureFailed;
+
+    /// <summary>Why the last capture of an outbound video failed to start, for the user; null when not known.</summary>
+    string? LastCaptureFailure => null;
 
     /// <summary>The capture of an outbound sound of a screen failed after starting; the track goes on silent.</summary>
     event Action<string>? ScreenSoundFailed;
@@ -104,6 +110,17 @@ public interface IWebRTCTransport : IDisposable
     /// decodes without an <see cref="IVideoDecoder"/>. Raised on a thread of the track.
     /// </summary>
     event Action<int, MediaSourceType, VideoDecoding>? VideoDecodingChanged;
+
+    /// <summary>
+    /// Raised with the user and the source of an inbound video track whose picture the platform draws itself
+    /// (<see cref="IVideoSurface"/>) instead of handing frames to <see cref="VideoFrameReady"/>, and with null
+    /// once it is drawn no more. Raised on any thread.
+    /// </summary>
+    event Action<int, MediaSourceType, IVideoSurface?>? VideoSurfaceChanged
+    {
+        add { }
+        remove { }
+    }
 
     /// <summary>
     /// Raised with the ids of the inbound tracks the transport can receive from now on: their

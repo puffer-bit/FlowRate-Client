@@ -44,7 +44,7 @@ public sealed partial class LibWebRTCTransport
         }
 
         if (stats.Entries is { } entries && _statsSchedule.IsPerfSampleDue())
-            SamplePerf(entries);
+            SamplePerf(entries, stats.Decoders);
 
         if (sample is { } reading)
         {
@@ -72,7 +72,8 @@ public sealed partial class LibWebRTCTransport
     /// Takes what the encoders and decoders measured together with the reading, and passes the window
     /// on. Called on the thread of the readings, one at a time.
     /// </summary>
-    private void SamplePerf(IReadOnlyList<StatsEntry> entries)
+    /// <param name="peerDecoders">What the decoders of a peer that decodes the screens itself did, by mid.</param>
+    private void SamplePerf(IReadOnlyList<StatsEntry> entries, IReadOnlyDictionary<string, DecoderPerf>? peerDecoders)
     {
         Dictionary<uint, InboundTrack> inbounds;
         Dictionary<uint, OutboundTrack> outbounds;
@@ -96,6 +97,9 @@ public sealed partial class LibWebRTCTransport
         // Outside the lock: the decoders and the captures take locks of their own
         var decoders = streams.ToDictionary(item => item.Ssrc,
             item => (item.Stream.TakePerf(), _videoReceiver?.TakeTiming(item.Ssrc)));
+
+        foreach (var (ssrc, perf) in PeerDecoders(peerDecoders))
+            decoders.TryAdd(ssrc, perf);
         var encoders = videos.ToDictionary(item => item.Ssrc, item => item.Video.TakePerf());
 
         var report = _perfSampler.Read(entries, new MediaPerfSources(inbounds.GetValueOrDefault,

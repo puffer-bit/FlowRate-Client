@@ -129,7 +129,7 @@ the dialog also shows the element's own defaults for reference. Save persists ov
 for each factory in SQLite. Cancel discards the draft, and Reset clears only that factory's overrides
 when saved. Existing AV1 encoder overrides are migrated without changing their values.
 Changes apply to the next share or newly opened watched screen. Existing shares retain their
-original tuning through bitrate updates; decoder rebuilds retain their original parameter snapshot.
+original tuning through bitrate updates.
 Overrides are validated against the installed element before use; unsupported properties from a
 different runtime version are ignored.
 

@@ -13,11 +13,16 @@ internal static class DependencyInjection
         services.AddSingleton<IMediaRuntimeLoader, NoMediaRuntimeLoader>();
         services.AddSingleton<ILibWebRTCLoader, BrowserLibWebRTCLoader>();
         services.AddSingleton<IWebRTCTransportFactory, BrowserWebRTCTransportFactory>();
-        services.AddSingleton<IMediaCapabilities, NoMediaCapabilities>();
+        services.AddSingleton<IMediaCapabilities, BrowserMediaCapabilities>();
         services.AddSingleton<IAudioDeviceProvider, BrowserAudioDeviceProvider>();
         services.AddSingleton<IAudioPlayerService, SilentAudioPlayerService>();
         services.AddSingleton<ISoundPlayer, BrowserSoundPlayer>();
         services.AddSingleton<IMicrophoneTester, BrowserMicrophoneTester>();
+
+        // The screen is picked in the dialog of the browser, as in the one of a portal
+        services.AddSingleton<System.Func<IScreenCastClient>>(_ => () => new BrowserScreenCast());
+        // The cameras getUserMedia opens, sent as the screen is
+        services.AddSingleton<ICameraDeviceProvider, BrowserCameraDeviceProvider>();
 
         services.AddSingleton<Client.Services.ChatMediaPlayback>();
         services.AddSingleton<NoChatMediaSession>();

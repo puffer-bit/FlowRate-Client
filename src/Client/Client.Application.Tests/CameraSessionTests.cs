@@ -123,9 +123,10 @@ public class CameraSessionTests
             await session.StartCameraAsync(new CameraVideoInput("usb"), new ScreenShareSettings());
             var failed = new TaskCompletionSource<HybridSessionError>(TaskCreationOptions.RunContinuationsAsynchronously);
             session.ErrorOccurred += error => failed.TrySetResult(error);
-            transport.RaiseEvent(nameof(IWebRTCTransport.VideoCaptureFailed), "camera");
+            transport.RaiseEvent(nameof(IWebRTCTransport.VideoCaptureFailed), "camera", "GstV4l2Src: device lost");
             var error = await failed.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             Assert.Equal(HybridSessionErrorKind.CameraCaptureFailed, error.Kind);
+            Assert.Equal("GstV4l2Src: device lost", error.Details);
             Assert.False(session.IsCameraStarted);
             Assert.Empty(session.CameraUsers);
             Assert.Contains(nameof(ICoordinatorSession.StopVideoShareInHybridSession), coordinator.Calls);

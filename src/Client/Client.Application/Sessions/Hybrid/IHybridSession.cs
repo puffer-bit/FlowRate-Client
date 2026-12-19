@@ -144,6 +144,12 @@ public interface IHybridSession : IDisposable
     /// </summary>
     bool IsScreenShareStarted { get; }
 
+    /// <summary>
+    /// Why the last capture of our screen or camera failed to start, such as the error of the encoder; null when
+    /// not known. Read right after a start that failed with <see cref="Client.Core.Coordinator.ErrorCode.UnsupportedMedia"/>.
+    /// </summary>
+    string? LastCaptureFailure => null;
+
     bool IsCameraStarted { get; }
     IReadOnlyCollection<int> CameraUsers { get; }
     event Action<int, bool>? CameraChanged;
@@ -273,6 +279,12 @@ public interface IHybridSession : IDisposable
     /// decodes, before its first frame and again after it was rebuilt. Raised on a thread of the track.
     /// </summary>
     event Action<int, MediaSourceType, VideoDecoding>? VideoDecodingChanged;
+
+    /// <summary>
+    /// Raised with the user and the source of a watched stream whose picture the platform draws itself, and with
+    /// null once it is drawn no more; see <see cref="IWebRTCTransport.VideoSurfaceChanged"/>. Raised on any thread.
+    /// </summary>
+    event Action<int, MediaSourceType, IVideoSurface?>? VideoSurfaceChanged;
 
     /// <summary>
     /// Raised with how the media of the current transport fared, every few seconds while it runs.

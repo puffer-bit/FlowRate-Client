@@ -40,4 +40,17 @@ site.watchVersion(() => storage.flush());
 
 const config = dotnetRuntime.getConfig();
 
-await dotnetRuntime.runMain(config.mainAssemblyName, args);
+// Main returns once the application has started: the loading screen gives way to it
+try {
+    await dotnetRuntime.runMain(config.mainAssemblyName, args);
+} finally {
+    hideLoading();
+}
+
+function hideLoading() {
+    const loading = document.getElementById('loading');
+    if (!loading)
+        return;
+    loading.classList.add('closing');
+    setTimeout(() => loading.remove(), 200);
+}

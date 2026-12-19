@@ -87,6 +87,15 @@ public class VideoSourceSelectWindowVM : ReactiveObject
     /// </summary>
     public bool HasAudioApps { get; }
 
+    /// <summary>
+    /// The sound is chosen in the dialog of the browser, together with what is shown: the dialog here only
+    /// tells whether it came.
+    /// </summary>
+    public bool HasPickedAudio { get; }
+
+    /// <summary>The sound the browser gave with the picked source; null without it, or before the pick.</summary>
+    private AudioInput? PickedAudio => HasPickedAudio && SystemInput is { } input ? _screenCastClient!.AudioOf(input) : null;
+
     public bool IsAudioEnabled
     {
         get;
@@ -103,8 +112,17 @@ public class VideoSourceSelectWindowVM : ReactiveObject
     /// <summary>
     /// Where the sound of the share comes from, or null while it is shared silent.
     /// </summary>
-    public string? AudioHint =>
-        !IsAudioEnabled ? null : Strings.Get(IsMonitorsMode ? "source.audio.monitor.hint" : "source.audio.window.hint");
+    public string? AudioHint => HasPickedAudio
+        ? Strings.Get(SystemInput == null ? "source.audio.browser.hint"
+            : PickedAudio != null ? "source.audio.browser.on" : "source.audio.browser.off")
+        : !IsAudioEnabled ? null : Strings.Get(IsMonitorsMode ? "source.audio.monitor.hint" : "source.audio.window.hint");
+
+    /// <summary>
+    /// The browser captures and encodes the screen itself, and at a high frame rate it may well give fewer frames
+    /// than asked for; told below the other warnings of such a rate.
+    /// </summary>
+    public bool IsBrowserFramerateWarned =>
+        Client.Core.ApplicationRuntime.IsBrowser && !IsCameraMode && SelectedFramerate?.Value > ScreenShareSettings.HighFramerateThreshold;
 
     /// <summary>
     /// The applications that play sound, after the entry that shares none.
@@ -147,6 +165,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(HasSystemInput));
             this.RaisePropertyChanged(nameof(SystemInputSize));
+            this.RaisePropertyChanged(nameof(AudioHint));
             UpdateBitrate();
             UpdateAdvice();
         }
@@ -330,7 +349,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
         SourceHeight = SystemInput is PipeWireVideoInput { Height: > 0 } input ? input.Height : null,
         Framerate = Framerates.First(option => option.IsSelected).Value,
         BitrateKbps = IsCustomBitrate ? ParseCustomBitrate() : null,
-        IsAudioEnabled = HasAudioApps ? SelectedAudioApp?.Key != null : IsAudioEnabled,
+        IsAudioEnabled = HasAudioApps ? SelectedAudioApp?.Key != null : HasPickedAudio ? PickedAudio != null : IsAudioEnabled,
         AudioAppKey = HasAudioApps ? SelectedAudioApp?.Key : _savedAudioAppKey,
         // A server without the choice leaves the one made elsewhere as it was
         Codec = CanChooseCodec ? SelectedCodec.Codec : _openedWith.Codec,
@@ -446,6 +465,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
 
         HasAudioToggle = canShareAudio && screenSourceProvider != null && screenCastClient == null;
         HasAudioApps = canShareAudio && audioApps != null && screenCastClient != null;
+        HasPickedAudio = canShareAudio && !IsCameraMode && screenCastClient?.PicksAudio == true;
         IsAudioEnabled = settings.IsAudioEnabled;
         _savedAudioAppKey = settings.AudioAppKey;
 
@@ -577,6 +597,7 @@ public class VideoSourceSelectWindowVM : ReactiveObject
 
         this.RaisePropertyChanged(nameof(SelectedResolution));
         this.RaisePropertyChanged(nameof(SelectedFramerate));
+        this.RaisePropertyChanged(nameof(IsBrowserFramerateWarned));
         UpdateBitrate();
         UpdateAdvice();
     }
@@ -875,6 +896,9 @@ public class VideoSourceSelectWindowVM : ReactiveObject
     {
         if (HasAudioApps)
             return SelectedAudioApp?.Key is { } key ? new PipeWireAppAudioInput(key, _audioApps!) : null;
+
+        if (HasPickedAudio)
+            return PickedAudio;
 
         if (!HasAudioToggle || !IsAudioEnabled)
             return null;

@@ -87,9 +87,11 @@ public class ScreenFailureSessionTests
             Assert.True((await Start(session)).IsSuccess);
             var error = NextError(session);
 
-            transport.RaiseEvent(nameof(IWebRTCTransport.VideoCaptureFailed), "screen");
+            transport.RaiseEvent(nameof(IWebRTCTransport.VideoCaptureFailed), "screen", "GstVaH264Enc: encoding failed");
 
-            Assert.Equal(HybridSessionErrorKind.ScreenCaptureFailed, (await error).Kind);
+            var failure = await error;
+            Assert.Equal(HybridSessionErrorKind.ScreenCaptureFailed, failure.Kind);
+            Assert.Equal("GstVaH264Enc: encoding failed", failure.Details);
             Assert.False(session.IsScreenShareStarted);
             Assert.Single(coordinator.Calls, nameof(ICoordinatorSession.StopScreenShareInHybridSession));
 
@@ -121,7 +123,7 @@ public class ScreenFailureSessionTests
     {
         // Right after the capture started, before the session knows the track as its screen
         var (session, coordinator, _) = Create(transport =>
-            transport.RaiseEvent(nameof(IWebRTCTransport.VideoCaptureFailed), "screen"));
+            transport.RaiseEvent(nameof(IWebRTCTransport.VideoCaptureFailed), "screen", "GstVaH264Enc: encoding failed"));
         using (session)
         {
             Assert.Equal(ErrorCode.UnsupportedMedia, (await Start(session)).Error);

@@ -22,7 +22,7 @@ drawn from a bitmap, the way they always were.
 | `Interop/GstVideoNative.cs` | Native reads of a video buffer: PTS, video meta, DMA-BUF fds; the allocation probe |
 | `Interop/GstEncodedNative.cs` | Encoded frames in and out of a pipeline, and the keyframe requests that travel upstream |
 | `Video/GstVideoMedia.cs` | `IVideoMedia`: what a transport asks for a capture or a decoder |
-| `Video/GstVideoDecoder.cs` | The decoding pipeline of a stream, rebuilt in memory when GPU frames fail |
+| `Video/GstVideoDecoder.cs` | The decoding pipeline of a stream; stops and tells why when the decoder or its GPU frames fail |
 | `Video/GstScreenCapture.cs` | The capture pipeline of a shown screen: its source and `ScreenEncodingBranch` |
 | `Video/ScreenEncodingBranch.cs` | Scaling on the GPU for VA-API encoders, the encoder, the preview scaled to the height it is shown at on the Direct3D 11 path |
 | `Video/VideoEncoderSelector.cs` | The encoder, with the one picked in the settings first |
@@ -121,14 +121,14 @@ frames to exercise those branches.
 
 A pump that cannot make a GPU frame, or a presenter that cannot import one, calls
 `VideoSurfaceSupport.ReportFailure`. The kind is taken out of the supported ones for good, and every
-`GstVideoDecoder` of that kind builds its pipeline anew with the memory chain. The new decoder drops
-what comes until a keyframe and raises `KeyFrameNeeded`; the transport asks the sender for one
-(`fr_video_request_keyframe`, which libwebrtc turns into a PLI), so the picture comes back after
-about a second. The transport itself is not touched. Streams opened later use the memory chain from the start.
+`GstVideoDecoder` of that kind stops: it raises `DecodingChanged` with `IsStopped` and the reason, and the
+session shows it in a pop-up. Nothing is rebuilt in its place; the user opens the stream again. Streams
+opened later use the memory chain from the start. An error the decoding pipeline posts on its bus stops
+the stream the same way.
 `--gpu-frames-fail <sec>` of the test bot triggers this on purpose.
 
 When OpenGL breaks altogether, `GlVideoPresenter` reports every kind still supported, since all of
-them need it; `YuvMemory` streams are then rebuilt as BGRA for the bitmap.
+them need it; `YuvMemory` streams then stop as well, and open again as BGRA for the bitmap.
 
 ## Drawing on the render thread
 
@@ -218,7 +218,8 @@ ANGLE refuses contexts shared with the compositor, so the presenter draws in the
 context, and the probe cannot ask that context for the extensions. On Windows it claims
 `D3D11Shared` whenever OpenGL draws, and the renderer finds out with the first frame: when an
 extension is missing, the pbuffer cannot be made or bound, the kind is reported as failed with the
-reason, and the stream is rebuilt in memory. Turning off **Show frames without copying** keeps
+reason, and the stream stops with that reason shown in the session; nothing is rebuilt in its place.
+Streams opened after that take the frames in memory. Turning off **Show frames without copying** keeps
 the frames in memory from the start.
 
 A frame the pacer dropped, or that could not be taken in 4 ms, was never read, so its texture is still
@@ -296,7 +297,8 @@ On an AMD RX 7700/7800 with a 165 Hz monitor, KDE:
 - Avalonia with EGL on X11 renders about 160 fps.
 - A 1080p144 stream through the DMA-BUF path: 144 of 144 frames shown after the first second.
 - Two test bots through a local SFU: 144 fps sent and received; the DMA-BUF branch keeps 144 fps;
-  a rebuild to memory recovers within a second. Measured with the GStreamer transport, since removed.
+  a rebuild to memory recovered within a second (since replaced by stopping the stream). Measured with
+  the GStreamer transport, since removed.
 
 ## Not done or not verified
 

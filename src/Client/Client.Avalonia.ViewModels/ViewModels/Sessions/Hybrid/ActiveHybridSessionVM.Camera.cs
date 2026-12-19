@@ -22,6 +22,7 @@ public partial class ActiveHybridSessionVM
     private ScreenShareSettings? _cameraSettings;
     private readonly ConcurrentDictionary<int, ScreenStreamVM> _cameraStreamsByUser = new();
     private readonly ConcurrentDictionary<int, VideoDecoding> _cameraDecodings = new();
+    private readonly ConcurrentDictionary<int, IVideoSurface> _cameraSurfaces = new();
 
     /// <summary>
     /// The camera starts at once, with the one used last or the first the platform lists, and the
@@ -176,6 +177,7 @@ public partial class ActiveHybridSessionVM
         _cameraStreamsByUser[userId] = stream;
         _hybridSession.SetVideoShown(userId, MediaSourceType.Camera, stream.IsPictureShown);
         if (_cameraDecodings.TryGetValue(userId, out var decoding)) stream.PushDecoding(decoding);
+        if (_cameraSurfaces.TryGetValue(userId, out var surface)) stream.PushSurface(surface);
         ScreenStreams.Add(stream);
         UpdateCanExpand();
         UpdateAudienceNotes();

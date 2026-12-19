@@ -29,6 +29,7 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                     <Button Classes="ghost codecSettings iconButton" Classes.modified="{Binding HasOverrides}" IsEnabled="{Binding CanConfigure}"
+                            IsVisible="{x:Static pagesVm:CodecSelectionVM.HasParameters}"
                             Click="ConfigureCodec"
                             ToolTip.Tip="{l:Text settings.video.codecSettings.title}"
                             AutomationProperties.Name="{l:Text settings.video.codecSettings.title}">
@@ -72,8 +73,9 @@
         </Style>
     </UserControl.Styles>
     <ui:SettingsPage>
-        <controls:SettingsHeader services:SettingText.Section="video.acceleration"/>
-        <ui:SettingsCard>
+        <!-- The browser decodes by itself: no acceleration, decoders, zero-copy, encoders or parameters of its own -->
+        <controls:SettingsHeader services:SettingText.Section="video.acceleration" IsVisible="{Binding HasNativeCodecs}"/>
+        <ui:SettingsCard IsVisible="{Binding HasNativeCodecs}">
             <ui:SettingsRow services:SettingText.Key="video.hardwareAcceleration">
                 <CheckBox IsChecked="{Binding IsHardwareAccelerationEnabled}"
                           IsEnabled="{Binding !IsHardwareAccelerationForcedOff}"/>
@@ -83,7 +85,7 @@
         </ui:SettingsCard>
 
         <controls:SettingsHeader services:SettingText.Section="video.presentation"/>
-        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
+        <ui:SettingsCard IsEnabled="{Binding IsWatchEnabled}">
             <ui:SettingsRow services:SettingText.Key="video.timedPresentation">
                 <CheckBox IsChecked="{Binding IsTimedPresentationEnabled}"/>
             </ui:SettingsRow>
@@ -117,25 +119,26 @@
             </ui:SettingsRow>
         </ui:SettingsCard>
 
-        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.decoding}"/>
-        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
+        <!-- The browser picks its decoders itself: nothing to choose there -->
+        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.decoding}" IsVisible="{Binding HasNativeCodecs}"/>
+        <ui:SettingsCard IsEnabled="{Binding IsWatchEnabled}" IsVisible="{Binding HasNativeCodecs}">
             <!-- H.264 apart from the others: what is its own goes right under it -->
             <ContentControl Content="{Binding H264Decoder}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.h264HighDecoding" IndentLevel="1">
                 <CheckBox IsChecked="{Binding IsH264HighDecodingEnabled}"/>
             </ui:SettingsRow>
             <ItemsControl ItemsSource="{Binding OtherDecoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
-            <ui:SettingsRow services:SettingText.Key="video.zeroCopy">
+            <ui:SettingsRow services:SettingText.Key="video.zeroCopy" IsVisible="{Binding HasNativeCodecs}">
                 <CheckBox IsChecked="{Binding IsZeroCopyEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="video.zeroCopyStatus" IndentLevel="1"
-                            IsExpanded="{Binding IsZeroCopyEnabled}">
+                            IsExpanded="{Binding IsZeroCopyStatusShown}">
                 <TextBlock Classes="value" Text="{Binding ZeroCopyStatus}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 
-        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.encoding}"/>
-        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}">
+        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.encoding}" IsVisible="{Binding HasNativeCodecs}"/>
+        <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}" IsVisible="{Binding HasNativeCodecs}">
             <ContentControl Content="{Binding H264Encoder}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.h264HighEncoding" IndentLevel="1">
                 <CheckBox IsChecked="{Binding IsH264HighEncodingEnabled}"/>
@@ -150,7 +153,7 @@
         <!-- How the pictures go over a lossy network -->
         <TextBlock Classes="subsection" Text="{l:Text settings.video.section.transfer}"
                    IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-        <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}" IsEnabled="{Binding IsMediaEnabled}">
+        <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}" IsEnabled="{Binding IsWatchEnabled}">
             <ui:SettingsRow services:SettingText.Key="video.videoNack">
                 <CheckBox IsChecked="{Binding Transfer.IsVideoNackEnabled}"/>
             </ui:SettingsRow>

@@ -44,7 +44,14 @@ internal sealed class OutgoingSound : IDisposable
     /// <summary>A muted sound sends nothing, as the microphone does.</summary>
     public bool IsMuted
     {
-        set => _isMuted = value;
+        set
+        {
+            _isMuted = value;
+
+            // A sound the peer sends itself never passes through here
+            if (_source is IPeerAudioCapture own)
+                own.SetMuted(value);
+        }
     }
 
     public bool Start() => _capture.Start();

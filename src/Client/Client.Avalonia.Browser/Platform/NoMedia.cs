@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Client.Application.Ports;
 using Client.Application.Sounds;
 using Client.Core.Media;
-using Client.Core.Settings;
 using Client.Services;
 using Client.ViewModels.Sessions.Chat;
 
@@ -12,26 +10,12 @@ namespace Client.Browser.Platform;
 
 // What the desktop gets from Client.GStreamer and Client.OpenAL. The browser has neither: its voice goes
 // through Media/ (the peer connection of the browser), its devices, microphone test and interface sounds
-// through Audio/, and screens, cameras and the media of chats are off
+// through Audio/, what it decodes and the screen it shows through Media/, and the media of chats are off
 
 internal sealed class NoMediaRuntimeLoader : IMediaRuntimeLoader
 {
     public bool Load() => true;
     public bool UsesBundledRuntime => true;
-}
-
-internal sealed class NoMediaCapabilities : IMediaCapabilities
-{
-    public bool HasHardwareScreenShareEncoder => false;
-    public IReadOnlyList<string> ScreenShareDecoders => [];
-    public IReadOnlyList<string> ScreenShareAv1Decoders => [];
-    public IReadOnlyList<string> ScreenShareEncoders => [];
-    public IReadOnlyList<string> ScreenShareAv1Encoders => [];
-    public bool CanCaptureScreenAudio => false;
-
-    // No pictures are shown in the browser, so none are asked for
-    public VideoWatchBlock GetWatchBlock(VideoCodec codec, Shared.Models.Media.H264Profile profile, VideoSettings settings) =>
-        VideoWatchBlock.NoDecoder;
 }
 
 internal sealed class SilentAudioPlayerService : IAudioPlayerService

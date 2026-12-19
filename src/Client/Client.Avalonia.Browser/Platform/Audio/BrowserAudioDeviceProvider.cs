@@ -15,10 +15,12 @@ namespace Client.Browser.Platform.Audio;
 /// </summary>
 internal sealed partial class BrowserAudioDeviceProvider : IAudioDeviceProvider
 {
-    // The browser has one suppressor, on or off: the levels of the desktop all turn it on. Voice detection
-    // waits for RNNoise in the browser
-    private static readonly NoiseSuppressionLevel[] NoiseSuppressionLevels =
-        [NoiseSuppressionLevel.Off, NoiseSuppressionLevel.Moderate];
+    // The browser has one suppressor of its own, on or off, which the levels between all turn on; RNNoise of
+    // rnnoise.wasm gives the neural levels and the voice detection, as on the desktop, where it loaded
+    private static NoiseSuppressionLevel[] NoiseSuppressionLevels(bool hasRnnoise) => hasRnnoise
+        ? [NoiseSuppressionLevel.Off, NoiseSuppressionLevel.Moderate, NoiseSuppressionLevel.Neural,
+            NoiseSuppressionLevel.NeuralAndWebRtc]
+        : [NoiseSuppressionLevel.Off, NoiseSuppressionLevel.Moderate];
 
     private IReadOnlyList<AudioDeviceInfo> _inputs = [];
     private IReadOnlyList<AudioDeviceInfo> _outputs = [];
@@ -39,7 +41,8 @@ internal sealed partial class BrowserAudioDeviceProvider : IAudioDeviceProvider
     public event Action? OutputDevicesChanged;
 
     public AudioCapabilities Capabilities { get; } =
-        new(NoiseSuppressionLevels, HasVoiceDetection: false, CanChooseOutputDevice: BrowserAudio.CanChooseOutput());
+        new(NoiseSuppressionLevels(BrowserAudio.HasRnnoise()), HasVoiceDetection: BrowserAudio.HasRnnoise(),
+            CanChooseOutputDevice: BrowserAudio.CanChooseOutput());
 
     public bool IsAccessNeeded => !_hasAccess;
 

@@ -104,14 +104,14 @@ public partial class HybridSession
         finally { _cameraChange.Release(); }
     }
 
-    private async Task HandleCameraCaptureFailedAsync(IWebRTCTransport transport, string outboundId)
+    private async Task HandleCameraCaptureFailedAsync(IWebRTCTransport transport, string outboundId, string? reason)
     {
         await _cameraChange.WaitAsync();
         try
         {
             if (IsDisposed || transport != _webRTCService || _cameraOutbound?.Id != outboundId) return;
             await StopCameraCoreAsync();
-            ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.CameraCaptureFailed));
+            ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.CameraCaptureFailed, reason));
         }
         catch (Exception exception)
         {

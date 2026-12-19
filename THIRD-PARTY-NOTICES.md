@@ -45,6 +45,14 @@ LGPL requires; their full list and license texts are in `THIRD-PARTY-NOTICES.txt
 next to the executable. How the runtime is built is described in
 [src/Client/Client.GStreamer/Build/README.md](src/Client/Client.GStreamer/Build/README.md).
 
+## RNNoise (browser)
+
+The browser client ships `wwwroot/media/rnnoise.wasm`, [RNNoise](https://github.com/xiph/rnnoise) 0.2
+compiled to WebAssembly, under the BSD-3-Clause license; its text is in
+[src/Client/Client.Avalonia.Browser/Build/rnnoise/LICENSE.rnnoise](src/Client/Client.Avalonia.Browser/Build/rnnoise/LICENSE.rnnoise).
+How it is built is described in
+[src/Client/Client.Avalonia.Browser/Build/rnnoise/README.md](src/Client/Client.Avalonia.Browser/Build/rnnoise/README.md).
+
 ## Included source code
 
 ### FluentAvalonia.ProgressRing

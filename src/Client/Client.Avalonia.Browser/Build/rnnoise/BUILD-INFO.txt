@@ -1,0 +1,5 @@
+rnnoise.wasm (wwwroot/media), built by build.sh
+RNNoise 0.2, https://github.com/xiph/rnnoise/releases/download/v0.2/rnnoise-0.2.tar.gz
+  tarball sha256 90fce4b00b9ff24c08dbfe31b82ffd43bae383d85c5535676d28b0a2b11c0d37
+Emscripten emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.56 (57b21b8fdcbe3ebb523178b79465254668eab408)
+rnnoise.wasm sha256 78ec90740a80212ecb7a6f844030cff683b72cd815a990750bb928316b211b07, 1463554 bytes

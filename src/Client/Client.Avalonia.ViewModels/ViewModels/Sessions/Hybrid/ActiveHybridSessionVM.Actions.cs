@@ -39,6 +39,7 @@ public partial class ActiveHybridSessionVM
     // How the screen of each user is decoded, as last reported. A decoder reports it once, on its
     // first frame, and outlives a tile that is taken out and added again, or comes before its tile
     private readonly ConcurrentDictionary<int, VideoDecoding> _screenDecodings = new();
+    private readonly ConcurrentDictionary<int, IVideoSurface> _screenSurfaces = new();
 
     // Whose screens the user asked to watch, kept across a reconnect of the transport. UI thread only
     private readonly HashSet<int> _wantedScreens = [];
@@ -143,8 +144,10 @@ public partial class ActiveHybridSessionVM
             StatusBar.IsScreenShareOn = false;
             ReleaseScreenInput();
 
+            // A capture that did not start tells why, such as the error of its encoder
+            var details = result.Error == Shared.Enums.ErrorCode.UnsupportedMedia ? _connection.LastCaptureFailure : null;
             if (!result.IsRejected)
-                NotifyBroadcastError(Strings.Format("hybrid.screen.startFailed", ("reason", result)));
+                NotifyBroadcastError(Strings.Format("hybrid.screen.startFailed", ("reason", details ?? result.ToString())));
         }
 
         await _screenShareSettings.SaveAsync(request.Settings);
@@ -211,7 +214,8 @@ public partial class ActiveHybridSessionVM
     }
 
     /// <summary>The screen did not start, asked just now or brought back after a reconnect: it is given up.</summary>
-    private async Task OnScreenShareFailedAsync(RequestResult result)
+    /// <param name="details">Why the capture did not start, such as the error of its encoder; null when not known.</param>
+    private async Task OnScreenShareFailedAsync(RequestResult result, string? details = null)
     {
         // Stopped first: the source goes back to the system only once nothing tries to capture it
         await _connection.StopScreenShareAsync();
@@ -228,7 +232,7 @@ public partial class ActiveHybridSessionVM
 
         // A rejection is reported by the main window
         if (!result.IsRejected)
-            NotifyBroadcastError(Strings.Format("hybrid.screen.startFailed", ("reason", result)));
+            NotifyBroadcastError(Strings.Format("hybrid.screen.startFailed", ("reason", details ?? result.ToString())));
     }
 
     private async Task StopScreenShareAsync()
@@ -394,6 +398,8 @@ public partial class ActiveHybridSessionVM
         // After the stream is in the map, so that a report arriving now is not missed by both
         if (_screenDecodings.TryGetValue(userId, out var decoding))
             stream.PushDecoding(decoding);
+        if (_screenSurfaces.TryGetValue(userId, out var surface))
+            stream.PushSurface(surface);
 
         ScreenStreams.Add(stream);
         UpdateScreenViewers();
@@ -613,9 +619,30 @@ public partial class ActiveHybridSessionVM
             stream.PushFrame(frame);
     }
 
+    // Raised on any thread
+    private void OnVideoSurface(int userId, MediaSourceType source, IVideoSurface? surface)
+    {
+        if (source is not (MediaSourceType.Screen or MediaSourceType.Camera))
+            return;
+
+        var surfaces = source == MediaSourceType.Camera ? _cameraSurfaces : _screenSurfaces;
+        var streams = source == MediaSourceType.Camera ? _cameraStreamsByUser : _screenStreamsByUser;
+
+        if (surface == null)
+            surfaces.TryRemove(userId, out _);
+        else
+            surfaces[userId] = surface;
+
+        if (streams.TryGetValue(userId, out var stream))
+            stream.PushSurface(surface);
+    }
+
     // Raised on a thread of the track
     private void OnVideoDecoding(int userId, MediaSourceType source, VideoDecoding decoding)
     {
+        if (decoding.IsStopped && source is MediaSourceType.Screen or MediaSourceType.Camera)
+            NotifyDecodingStopped(userId, source, decoding);
+
         if (source == MediaSourceType.Camera)
         {
             _cameraDecodings[userId] = decoding;
@@ -631,4 +658,19 @@ public partial class ActiveHybridSessionVM
         if (_screenStreamsByUser.TryGetValue(userId, out var stream))
             stream.PushDecoding(decoding);
     }
+
+    // The decoder stopped for good: told once, nothing takes its place
+    private void NotifyDecodingStopped(int userId, MediaSourceType source, VideoDecoding decoding) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (IsClosed)
+                return;
+
+            var streams = source == MediaSourceType.Camera ? _cameraStreamsByUser : _screenStreamsByUser;
+            var user = streams.TryGetValue(userId, out var stream) ? stream.DisplayedName : userId.ToString();
+
+            NotifyBroadcastError(Strings.Format("hybrid.screen.decoderStopped", ("user", user),
+                ("name", VideoElementNames.Of(decoding.Decoder)),
+                ("reason", decoding.FailureReason ?? Strings.Get("hybrid.screen.stats.noReason"))));
+        });
 }
