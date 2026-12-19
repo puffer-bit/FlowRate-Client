@@ -47,7 +47,7 @@ internal sealed class AndroidMediaPeer : IMediaPeer
 
     public void Answer(string answer) => _peer.Answer(answer);
 
-    public IPeerVideoCapture? CreateVideoCapture(VideoInput input, ScreenShareSettings settings) =>
+    public IPeerVideoCapture? CreateVideoCapture(VideoInput input, ScreenShareSettings settings, VideoCodec codec) =>
         AndroidCameraCapture.Create(input, settings);
 
     public void SetMicrophoneEnabled(bool isEnabled) => _peer.SetMicrophoneEnabled(isEnabled && _isMicrophoneAllowed);

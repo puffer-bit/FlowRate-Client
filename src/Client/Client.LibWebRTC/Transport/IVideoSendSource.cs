@@ -29,7 +29,24 @@ public readonly record struct VideoSendTiming(long Pushed, long Encoded, TimingS
 /// the source of its section at once, so nothing is pushed into it and libwebrtc keeps the bitrate and
 /// the keyframes to itself.
 /// </summary>
-public interface IPeerVideoCapture : IScreenCapture, IVideoSendSource;
+public interface IPeerVideoCapture : IScreenCapture, IVideoSendSource
+{
+    /// <summary>
+    /// Where the peer draws what it sends itself, as a browser plays its own capture, in place of
+    /// <see cref="IScreenCapture.PreviewFrameReady"/>; null where the preview comes as frames.
+    /// </summary>
+    IVideoSurface? PreviewSurface => null;
+}
+
+/// <summary>
+/// A sound the peer captures and sends itself, as the one a browser shares with a screen: it is the capture
+/// and the source of its section at once, so no samples are pushed through it.
+/// </summary>
+public interface IPeerAudioCapture : IAudioCapture, IAudioSendSource
+{
+    /// <summary>Stops or resumes sending, as no samples pass through the muting of the transport.</summary>
+    void SetMuted(bool isMuted);
+}
 
 /// <summary>What libwebrtc wants of the encoder of a screen we send. Called on a thread of libwebrtc.</summary>
 public interface IVideoSendListener

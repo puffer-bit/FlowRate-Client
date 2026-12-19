@@ -52,7 +52,14 @@ public interface IMediaPeer : IDisposable
     /// section through <see cref="Negotiate"/>.
     /// </summary>
     /// <returns>Null where the peer captures no such input; the picture is then captured by the media.</returns>
-    IPeerVideoCapture? CreateVideoCapture(VideoInput input, ScreenShareSettings settings) => null;
+    IPeerVideoCapture? CreateVideoCapture(VideoInput input, ScreenShareSettings settings, VideoCodec codec) => null;
+
+    /// <summary>
+    /// A sound the peer captures and sends itself, as the one a browser shares with a screen: it goes into a
+    /// section through <see cref="Negotiate"/>.
+    /// </summary>
+    /// <returns>Null where the peer captures no such input; the sound is then captured by the media.</returns>
+    IPeerAudioCapture? CreateAudioCapture(AudioInput input) => null;
 
     /// <summary>
     /// A sound to send besides the microphone, as the one of a shown screen: it goes into a section

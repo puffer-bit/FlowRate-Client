@@ -10,8 +10,7 @@ namespace Client.Browser.Platform;
 
 // What the desktop gets from Client.GStreamer and Client.OpenAL. The browser has neither: its voice goes
 // through Media/ (the peer connection of the browser), its devices, microphone test and interface sounds
-// through Audio/, what it decodes through Media/BrowserMediaCapabilities, and sharing and the media of chats
-// are off
+// through Audio/, what it decodes and the screen it shows through Media/, and the media of chats are off
 
 internal sealed class NoMediaRuntimeLoader : IMediaRuntimeLoader
 {

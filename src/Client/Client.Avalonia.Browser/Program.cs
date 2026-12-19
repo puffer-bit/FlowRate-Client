@@ -33,8 +33,10 @@ internal sealed class Program
         // The audio of the page, then the peer connection of the voice that takes it, see Platform/Audio and
         // Platform/Media
         await Platform.Audio.BrowserAudio.LoadAsync();
+        // The screen we show, whose tracks peer.js takes
+        await Platform.Media.BrowserCapture.LoadAsync();
         await Platform.Media.BrowserMediaPeer.LoadModuleAsync();
-        // Which codecs the browser decodes, for what can be watched
+        // Which codecs the browser decodes and encodes, for what can be watched and shown
         await Platform.Media.BrowserVideo.LoadAsync();
 
         TakeLinks(args);

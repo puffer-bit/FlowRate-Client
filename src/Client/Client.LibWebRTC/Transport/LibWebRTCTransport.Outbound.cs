@@ -312,6 +312,13 @@ public sealed partial class LibWebRTCTransport
 
             case AudioOutboundStart { SourceType: MediaSourceType.Screen } sound:
             {
+                // A sound the peer captures itself is its own source as well, as the one a browser shares
+                if (peer.CreateAudioCapture(sound.Input) is { } own)
+                    return new PendingSend
+                    {
+                        Start = start, Kind = AudioKind, Sound = new OutgoingSound(own, own) { Volume = sound.Volume }
+                    };
+
                 // A screen is heard as it plays: nothing of the microphone, its gate or its volume applies
                 if (CreateSoundCapture(sound.Input) is not { } capture)
                 {
@@ -349,7 +356,7 @@ public sealed partial class LibWebRTCTransport
         ScreenShareSettings settings)
     {
         // Pictures the host encodes itself go out as they are, whatever the engine
-        var ownCapture = input is EncodedVideoInput ? null : peer.CreateVideoCapture(input, settings);
+        var ownCapture = input is EncodedVideoInput ? null : peer.CreateVideoCapture(input, settings, codec);
         var capture = input is EncodedVideoInput encoded
             ? encoded.CreateCapture(codec, settings)
             : ownCapture ?? _video?.CreateCapture(input, settings, codec, _sessionId.ToString(CultureInfo.InvariantCulture));
@@ -438,6 +445,17 @@ public sealed partial class LibWebRTCTransport
             VideoCaptureFailed?.Invoke(outbound.Id, exception.Message);
         };
         video.Capture.PreviewFrameReady += frame => VideoFrameReady?.Invoke(outbound.UserId, outbound.SourceType, frame);
+
+        // A peer that draws what it sends itself shows it as it shows what it receives
+        if (video.Capture is IPeerVideoCapture { PreviewSurface: { } surface })
+            VideoSurfaceChanged?.Invoke(outbound.UserId, outbound.SourceType, surface);
+    }
+
+    /// <summary>Takes away the picture a peer drew of what a track sent, once the track stops.</summary>
+    private void DropPreviewSurface(OutgoingVideo? video, OutboundTrack outbound)
+    {
+        if (video?.Capture is IPeerVideoCapture { PreviewSurface: not null })
+            VideoSurfaceChanged?.Invoke(outbound.UserId, outbound.SourceType, null);
     }
 
     private void Discard(IEnumerable<PendingSend?> sends)
@@ -572,10 +590,11 @@ public sealed partial class LibWebRTCTransport
         OutgoingSound? sound;
         bool isMicrophone;
         bool isLastMicrophone;
+        OutboundTrack? outbound;
 
         lock (_lock)
         {
-            if (!_outbounds.Remove(outboundId, out var outbound))
+            if (!_outbounds.Remove(outboundId, out outbound))
                 return;
 
             _outgoingVideos.Remove(outboundId, out video);
@@ -595,6 +614,7 @@ public sealed partial class LibWebRTCTransport
         }
 
         // Outside the lock: stopping the capture waits for its threads
+        DropPreviewSurface(video, outbound);
         video?.Dispose();
         sound?.Dispose();
 
@@ -684,11 +704,46 @@ public sealed partial class LibWebRTCTransport
             return;
         }
 
+        // A sound the peer captures itself is its own source: the section takes the new one in the next round
+        if (FindPeer()?.CreateAudioCapture(input) is { } own)
+        {
+            var replacement = new OutgoingSound(own, own);
+            bool isReplaced;
+
+            lock (_lock)
+            {
+                isReplaced = _outgoingSounds.TryGetValue(outboundId, out var current) && current == sound;
+                if (isReplaced)
+                    _outgoingSounds[outboundId] = replacement;
+            }
+
+            if (!isReplaced)
+            {
+                replacement.Dispose();
+                return;
+            }
+
+            replacement.Failed += () => ScreenSoundFailed?.Invoke(outboundId);
+            sound.Dispose();
+
+            if (replacement.Start())
+                Negotiate();
+            else
+                LogSoundCaptureFailed(_sessionId, input);
+            return;
+        }
+
         // Outside the lock: stopping the old capture waits for its thread
         if (CreateSoundCapture(input) is { } capture)
             sound.Replace(capture);
         else
             LogSoundCaptureFailed(_sessionId, input);
+    }
+
+    private IMediaPeer? FindPeer()
+    {
+        lock (_lock)
+            return _isDisposed ? null : _peer;
     }
 
     // The sound a host writes itself needs no media engine

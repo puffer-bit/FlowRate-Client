@@ -23,6 +23,15 @@ public interface IScreenCastClient : IDisposable
     /// Ends the capture of the selected source. The system stops showing its sharing indicator.
     /// </summary>
     Task CloseAsync();
+
+    /// <summary>
+    /// The dialog of the system offers the sound together with the picture, as the one of a browser does: the
+    /// user chooses it there, and the application has no choice of its own to show.
+    /// </summary>
+    bool PicksAudio => false;
+
+    /// <summary>The sound the user chose with <paramref name="input"/> in the dialog; null without it.</summary>
+    AudioInput? AudioOf(VideoInput input) => null;
 }
 
 public enum ScreenCastError

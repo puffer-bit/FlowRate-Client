@@ -3,6 +3,8 @@
 // applies descriptions, captures the microphone and plays the voices.
 //
 // The screens and cameras we watch the browser decodes and plays itself, each in a <video>, see video-receive.js.
+// The screen we show and its sound the browser captures and encodes itself too, see capture.js: a section we send
+// a screen in takes the track of the capture, in the codec .NET chose and under its bitrate and rate.
 //
 // The microphone goes through WebAudio: capture -> input volume -> the worklet of the voice gate -> the track
 // we send, see MicrophoneChain in audio.js. The voices go back through it too: one gain per section, which is
@@ -10,6 +12,32 @@
 
 import { audioContext, voiceOutput, openMicrophone, MicrophoneChain, gateOptions, noiseSuppressionOf, describeError } from './audio.js';
 import { VideoReceiver, placeSurface } from './video-receive.js';
+import { videoTrack, audioTrack, addTrackListener } from './capture.js';
+
+/**
+ * The codecs a new video section offers, the chosen one first and only it, with the resending and the protection
+ * the browser has: the SFU takes what we offer, so nothing else can be picked. Null where the browser does not
+ * send it, and the section offers all of its own.
+ */
+function codecPreferences(mimeType) {
+    const codecs = RTCRtpSender.getCapabilities?.('video')?.codecs ?? [];
+    const wanted = mimeType.toLowerCase();
+    let chosen = codecs.filter(codec => codec.mimeType.toLowerCase() === wanted);
+
+    // H.264 as the encoders of the desktop send it: Constrained Baseline in packetization mode 1
+    if (wanted === 'video/h264') {
+        const baseline = chosen.filter(codec => /profile-level-id=42e0/i.test(codec.sdpFmtpLine ?? '') &&
+            /packetization-mode=1/.test(codec.sdpFmtpLine ?? ''));
+        if (baseline.length > 0)
+            chosen = baseline;
+    }
+
+    if (chosen.length === 0)
+        return null;
+
+    const helpers = codecs.filter(codec => ['video/rtx', 'video/red', 'video/ulpfec'].includes(codec.mimeType.toLowerCase()));
+    return [...chosen, ...helpers];
+}
 
 // What BrowserMediaPeer passes as the kind of a callback
 const Event = {
@@ -88,6 +116,27 @@ class Peer {
 
         // The round we offer, between its offer and the answer of the SFU
         this.offered = null;
+
+        // What each section we send a capture in may send, by mid: { maxBitrate, maxFramerate }
+        this.limits = new Map();
+
+        // The capture each section we send in carries, by mid: a camera gets its track after the round that added it
+        this.captureOf = new Map();
+        this.stopListening = addTrackListener(id => this.onTrack(id));
+    }
+
+    async onTrack(id) {
+        for (const transceiver of this.connection.getTransceivers()) {
+            const mid = transceiver.mid;
+            if (mid === null || this.captureOf.get(mid) !== id || transceiver.receiver.track.kind !== 'video')
+                continue;
+            try {
+                await transceiver.sender.replaceTrack(videoTrack(id));
+            } catch (error) {
+                console.warn(`[peer] track of mid ${mid} not set: ${error?.message ?? error}`);
+            }
+        }
+        this.applyLimits();
     }
 
     emit(kind, first, second) {
@@ -99,8 +148,31 @@ class Peer {
         this.emit(Event.failed, `${step}: ${error?.message ?? error ?? 'unknown'}`);
     }
 
+    /**
+     * The track of a section we send in: the microphone, or the capture the send names; null keeps a video section
+     * silent, as a paused screen is.
+     */
+    trackOf(send, kind) {
+        if (kind === 'audio')
+            return send.capture ? audioTrack(send.capture) : this.microphoneTrack;
+        return send.capture ? videoTrack(send.capture) : null;
+    }
+
+    /**
+     * Offers only the chosen codec in a section we send a capture in. A section taken over from a paused screen
+     * would otherwise offer again just what its last round agreed on, and the SFU would find no other codec in it.
+     * Only for our own offers: in a round of the SFU the codec is already the one it offers.
+     */
+    preferCodec(transceiver, send) {
+        if (transceiver.receiver.track.kind !== 'video' || !send.codec || typeof transceiver.setCodecPreferences !== 'function')
+            return;
+        const preferences = codecPreferences(send.codec);
+        if (preferences !== null)
+            transceiver.setCodecPreferences(preferences);
+    }
+
     // A section we send in sends its track; a section that stopped stays, emptied
-    async attach(transceiver, sends) {
+    async attach(transceiver, sends, isOffering = false) {
         if (transceiver.stopped || transceiver.currentDirection === 'stopped')
             return;
 
@@ -109,11 +181,51 @@ class Peer {
 
         if (send !== undefined) {
             transceiver.direction = 'sendonly';
-            // No pictures from the browser yet: a video section is kept silent, as a stopped screen is
-            await transceiver.sender.replaceTrack(transceiver.receiver.track.kind === 'audio' ? this.microphoneTrack : null);
+            this.remember(mid, send);
+            if (isOffering)
+                this.preferCodec(transceiver, send);
+            const track = this.trackOf(send, transceiver.receiver.track.kind);
+            if (transceiver.sender.track !== track)
+                await transceiver.sender.replaceTrack(track);
         } else if (transceiver.sender.track !== null) {
+            this.limits.delete(mid);
+            this.captureOf.delete(mid);
             await transceiver.sender.replaceTrack(null);
             transceiver.direction = 'recvonly';
+        }
+    }
+
+    remember(mid, send) {
+        if (send.capture)
+            this.captureOf.set(mid, send.capture);
+        else
+            this.captureOf.delete(mid);
+
+        if (send.maxBitrate > 0)
+            this.limits.set(mid, { maxBitrate: send.maxBitrate, maxFramerate: send.maxFramerate });
+        else
+            this.limits.delete(mid);
+    }
+
+    // The bitrate and the rate of each capture we send, once the round gave its sender the encodings
+    async applyLimits() {
+        for (const transceiver of this.connection.getTransceivers()) {
+            const limit = transceiver.mid !== null ? this.limits.get(transceiver.mid) : undefined;
+            if (limit === undefined || transceiver.sender.track === null)
+                continue;
+
+            try {
+                const parameters = transceiver.sender.getParameters();
+                const encoding = parameters.encodings?.[0];
+                if (encoding === undefined || (encoding.maxBitrate === limit.maxBitrate && encoding.maxFramerate === limit.maxFramerate))
+                    continue;
+                encoding.maxBitrate = limit.maxBitrate;
+                encoding.maxFramerate = limit.maxFramerate;
+                await transceiver.sender.setParameters(parameters);
+            } catch (error) {
+                // The browser keeps its own limits: the share goes on
+                console.warn(`[peer] limits of mid ${transceiver.mid} not set: ${error?.message ?? error}`);
+            }
         }
     }
 
@@ -143,6 +255,7 @@ class Peer {
         }
 
         this.emit(Event.negotiated, this.connection.localDescription.sdp);
+        this.applyLimits();
     }
 
     async offer(sends) {
@@ -150,11 +263,14 @@ class Peer {
 
         try {
             for (const transceiver of this.connection.getTransceivers())
-                await this.attach(transceiver, sends);
+                await this.attach(transceiver, sends, true);
 
             for (const send of sends.filter(section => section.mid === null)) {
-                const isAudio = send.kind !== 'video';
-                added.push(this.connection.addTransceiver(isAudio ? this.microphoneTrack : 'video', { direction: 'sendonly' }));
+                const kind = send.kind !== 'video' ? 'audio' : 'video';
+                const transceiver = this.connection.addTransceiver(this.trackOf(send, kind) ?? kind, { direction: 'sendonly' });
+                added.push(transceiver);
+                transceiver.flowrateSend = send;
+                this.preferCodec(transceiver, send);
             }
         } catch (error) {
             this.drop(added);
@@ -209,7 +325,16 @@ class Peer {
             return;
         }
 
+        // The new sections have their mids only now
+        for (const transceiver of this.connection.getTransceivers()) {
+            if (transceiver.flowrateSend !== undefined && transceiver.mid !== null) {
+                this.remember(transceiver.mid, transceiver.flowrateSend);
+                delete transceiver.flowrateSend;
+            }
+        }
+
         this.emit(Event.negotiated, local);
+        this.applyLimits();
     }
 
     attachVoice(transceiver) {
@@ -348,6 +473,7 @@ class Peer {
             return;
 
         this.closed = true;
+        this.stopListening();
         clearInterval(this.levelTimer);
         this.video.dispose();
         this.microphone.close();

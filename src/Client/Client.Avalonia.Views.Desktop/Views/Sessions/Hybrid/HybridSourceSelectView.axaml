@@ -204,6 +204,7 @@
                         <MultiBinding Converter="{x:Static BoolConverters.Or}">
                             <Binding Path="HasAudioToggle"/>
                             <Binding Path="HasAudioApps"/>
+                            <Binding Path="HasPickedAudio"/>
                         </MultiBinding>
                     </Border.IsVisible>
                     <StackPanel Spacing="10">
@@ -252,6 +253,9 @@
                             <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding HasNoAudioApps}"
                                        Text="{l:Text source.audio.app.empty}"/>
                         </StackPanel>
+                        <!-- The browser offers the sound in its own dialog, with the picture -->
+                        <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding HasPickedAudio}"
+                                   Text="{Binding AudioHint}"/>
                     </StackPanel>
                 </Border>
 
@@ -379,6 +383,10 @@
                 <banners:WarningBanner IsVisible="{Binding IsScreenAccessDenied}"
                                        Header="{l:Text source.access.title}"
                                        Message="{l:Text source.access.macOS}"/>
+
+                <banners:WarningBanner IsVisible="{Binding IsBrowserFramerateWarned}"
+                                       Header="{l:Text source.browser.title}"
+                                       Message="{l:Text source.browser.message}"/>
 
                 <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                         BorderBrush="{DynamicResource ErrorBrush}"

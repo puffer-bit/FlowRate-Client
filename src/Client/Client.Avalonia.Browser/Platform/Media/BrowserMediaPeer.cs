@@ -20,7 +20,8 @@ namespace Client.Browser.Platform.Media;
 /// The peer of a hybrid session in the browser, over the RTCPeerConnection of wwwroot/media/peer.js: the
 /// rounds of the desktop shim, a microphone of getUserMedia and the voices played through WebAudio. It shows the
 /// screens and cameras we watch itself: the browser decodes each track and plays it in a video element of the page
-/// (<see cref="BrowserVideoSurface"/>), and no picture passes through .NET. It sends no screens or cameras.
+/// (<see cref="BrowserVideoSurface"/>), and no picture passes through .NET. The screen we show it captures and
+/// encodes itself as well, see <see cref="BrowserVideoCapture"/>.
 /// </summary>
 /// <remarks>
 /// The browser runs .NET on its one thread, so the calls of the module come on it, after the call that
@@ -60,8 +61,8 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
 
     public void Answer(string answer) => Run(() => AnswerJs(_peer, answer));
 
-    // Only what the module needs of a section: the browser sends the microphone and nothing else, so the
-    // sources of the desktop never get here
+    // Only what the module needs of a section: the microphone, or a capture of the browser with what it may send.
+    // The sources of the desktop never get here
     private static string SendsJson(IReadOnlyList<SendSection> sends)
     {
         using var buffer = new MemoryStream();
@@ -73,6 +74,17 @@ internal sealed partial class BrowserMediaPeer : IMediaPeer
                 writer.WriteStartObject();
                 writer.WriteString("mid", send.Mid);
                 writer.WriteString("kind", send.Kind);
+
+                if (send.Video is BrowserVideoCapture video)
+                {
+                    writer.WriteString("capture", video.Id);
+                    writer.WriteString("codec", BrowserCapture.MimeTypeOf(video.Codec));
+                    writer.WriteNumber("maxBitrate", video.MaxBitrate);
+                    writer.WriteNumber("maxFramerate", video.MaxFramerate);
+                }
+                else if (send.Audio is BrowserAudioCapture audio)
+                    writer.WriteString("capture", audio.Id);
+
                 writer.WriteEndObject();
             }
             writer.WriteEndArray();

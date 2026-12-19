@@ -7,8 +7,8 @@ using Shared.Models.Media;
 namespace Client.Browser.Platform.Media;
 
 /// <summary>
-/// What the browser decodes: the codecs its receivers take, by the decoder it picks itself, so there is no decoder to
-/// choose. Nothing is encoded or captured here.
+/// What the browser decodes and encodes: the codecs its receivers and senders take, by the decoder and the encoder it
+/// picks itself, so there is none to choose. It captures the screen and its sound itself, see BrowserCapture.
 /// </summary>
 internal sealed class BrowserMediaCapabilities : IMediaCapabilities
 {
@@ -17,13 +17,19 @@ internal sealed class BrowserMediaCapabilities : IMediaCapabilities
     public IReadOnlyList<string> ScreenShareAv1Decoders => [];
     public IReadOnlyList<string> ScreenShareEncoders => [];
     public IReadOnlyList<string> ScreenShareAv1Encoders => [];
-    public bool CanCaptureScreenAudio => false;
+    public bool CanCaptureScreenAudio => true;
 
     public IReadOnlyList<string> GetScreenShareDecoders(VideoCodec codec) => [];
 
-    public VideoSendBlock GetSendBlock(VideoCodec codec, VideoSettings settings) => VideoSendBlock.NoEncoder;
+    // The encoders of the settings are not shown in the browser, so none of them can block a codec
+    public VideoSendBlock GetSendBlock(VideoCodec codec, VideoSettings settings) =>
+        BrowserVideo.Encodes(codec) ? VideoSendBlock.None : VideoSendBlock.NoEncoder;
 
+    // The browser names no encoder before it encodes: no advice goes by one
     public string? GetEncoder(VideoCodec codec, VideoSettings settings) => null;
+
+    // Nor does it tell in advance whether the video card encodes: no warning of the processor
+    public bool HasHardwareEncoder(VideoCodec codec) => true;
 
     public CodecPropertyOverride? GetScreenShareBitrateOverride(VideoCodec codec, VideoSettings settings) => null;
 
