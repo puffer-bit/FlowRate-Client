@@ -49,6 +49,14 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
                         state => ApplyFullscreen(state == WindowState.FullScreen))
                     .DisposeWith(disposables);
             }
+            // In a page it is the full screen of the page, which the host tells
+            else if (DesktopHost.Current is { IsPageFullScreen: { } isPageFullScreen } host)
+            {
+                ApplyFullscreen(isPageFullScreen);
+                void OnPageFullScreenChanged() => ApplyFullscreen(host.IsPageFullScreen == true);
+                host.PageFullScreenChanged += OnPageFullScreenChanged;
+                Disposable.Create(() => host.PageFullScreenChanged -= OnPageFullScreenChanged).DisposeWith(disposables);
+            }
 
             // Handled events too: the tiles handle the moves over the pictures
             MainArea.AddHandler(PointerMovedEvent, OnMainAreaPointerMoved, handledEventsToo: true);

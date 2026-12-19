@@ -48,15 +48,19 @@ public partial class App : global::Avalonia.Application
             // What the views created by markup take from the application
             ViewServices.Provider = services;
             DialogPresenter.Current = new WindowDialogPresenter();
-            DesktopHost.Current = new BrowserHost();
+            var host = new BrowserHost();
+            DesktopHost.Current = host;
 
             // The page is the main view, as the window is on the desktop
+            // One model for the view and the host: it is made anew on every request
+            var main = services.GetRequiredService<MainWindowVM>();
             var mainView = new MainView
             {
-                DataContext = services.GetRequiredService<MainWindowVM>(),
+                DataContext = main,
                 Sounds = services.GetRequiredService<ISoundService>()
             };
             singleView.MainView = mainView;
+            host.Attach(main);
 
             Dispatcher.UIThread.Post(async () =>
             {
