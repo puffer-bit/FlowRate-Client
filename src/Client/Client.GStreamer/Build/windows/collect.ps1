@@ -239,15 +239,12 @@ try {
     $missingLicenses = @()
     foreach ($package in $licensePackages) {
         $folder = Join-Path $shareLicenses $package
-        if (Test-Path $folder) { Copy-Item -Recurse $folder $licenses } else { $missingLicenses += $package }
-    }
-    # Abseil is linked statically into webrtcdsp, and the installer carries no license folder for it
-    if ($missingLicenses -contains "abseil-cpp") {
-        $abseil = Join-Path $licenses "abseil-cpp"
-        New-Item -ItemType Directory -Force -Path $abseil | Out-Null
-        $ProgressPreference = "SilentlyContinue"
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/abseil/abseil-cpp/master/LICENSE" -OutFile (Join-Path $abseil "LICENSE")
-        $missingLicenses = @($missingLicenses | Where-Object { $_ -ne "abseil-cpp" })
+        # The official build carries few license folders (none for Abseil, linked statically into
+        # webrtcdsp): the texts kept in Build\licenses stand in for the missing ones
+        $kept = Join-Path $PSScriptRoot "..\licenses\$package"
+        if (Test-Path $folder) { Copy-Item -Recurse $folder $licenses }
+        elseif (Test-Path $kept) { Copy-Item -Recurse $kept $licenses }
+        else { $missingLicenses += $package }
     }
     if ($missingLicenses.Count -gt 0) {
         Write-Warning "License folders not in the installed runtime: $($missingLicenses -join ', ')"

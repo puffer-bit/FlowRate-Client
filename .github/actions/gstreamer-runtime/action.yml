@@ -32,14 +32,14 @@ runs:
       uses: actions/cache@v6
       with:
         path: src/Client/Client.GStreamer/Build/artifacts/win-x64
-        key: gstreamer-win-x64-${{ hashFiles('src/Client/Client.GStreamer/Build/windows/**') }}
+        key: gstreamer-win-x64-${{ hashFiles('src/Client/Client.GStreamer/Build/windows/**', 'src/Client/Client.GStreamer/Build/licenses/**') }}
 
     - name: GStreamer runtime cache (osx-arm64)
       if: inputs.rid == 'osx-arm64'
       uses: actions/cache@v6
       with:
         path: src/Client/Client.GStreamer/Build/artifacts/osx-arm64
-        key: gstreamer-osx-arm64-${{ inputs.macos-version }}-${{ hashFiles('src/Client/Client.GStreamer/Build/mac/**') }}
+        key: gstreamer-osx-arm64-${{ inputs.macos-version }}-${{ hashFiles('src/Client/Client.GStreamer/Build/mac/**', 'src/Client/Client.GStreamer/Build/licenses/**') }}
 
     - name: Build the runtime (linux-x64)
       if: inputs.rid == 'linux-x64'
