@@ -8,6 +8,10 @@ The build contains no GPL components (no x264/x265, no libav/ffmpeg, `-Dgpl=disa
 terms are met: the libraries stay separate, replaceable files, the license texts are in `licenses/`
 and the component list is in `THIRD-PARTY-NOTICES.txt`.
 
+The official Windows and macOS builds carry few license folders of their own. `licenses/` here keeps
+the upstream texts of every component of those bundles; `collect.ps1` and `collect.sh` take them
+when the build has no folder for a component. Update them when a component changes its license.
+
 ## Linux (linux-x64)
 
 Only Docker is required (the user must be in the `docker` group, no sudo needed).
