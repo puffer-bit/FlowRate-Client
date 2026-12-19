@@ -39,6 +39,7 @@ public partial class ActiveHybridSessionVM
     // How the screen of each user is decoded, as last reported. A decoder reports it once, on its
     // first frame, and outlives a tile that is taken out and added again, or comes before its tile
     private readonly ConcurrentDictionary<int, VideoDecoding> _screenDecodings = new();
+    private readonly ConcurrentDictionary<int, IVideoSurface> _screenSurfaces = new();
 
     // Whose screens the user asked to watch, kept across a reconnect of the transport. UI thread only
     private readonly HashSet<int> _wantedScreens = [];
@@ -397,6 +398,8 @@ public partial class ActiveHybridSessionVM
         // After the stream is in the map, so that a report arriving now is not missed by both
         if (_screenDecodings.TryGetValue(userId, out var decoding))
             stream.PushDecoding(decoding);
+        if (_screenSurfaces.TryGetValue(userId, out var surface))
+            stream.PushSurface(surface);
 
         ScreenStreams.Add(stream);
         UpdateScreenViewers();
@@ -614,6 +617,24 @@ public partial class ActiveHybridSessionVM
         var streams = source == MediaSourceType.Camera ? _cameraStreamsByUser : _screenStreamsByUser;
         if (streams.TryGetValue(userId, out var stream))
             stream.PushFrame(frame);
+    }
+
+    // Raised on any thread
+    private void OnVideoSurface(int userId, MediaSourceType source, IVideoSurface? surface)
+    {
+        if (source is not (MediaSourceType.Screen or MediaSourceType.Camera))
+            return;
+
+        var surfaces = source == MediaSourceType.Camera ? _cameraSurfaces : _screenSurfaces;
+        var streams = source == MediaSourceType.Camera ? _cameraStreamsByUser : _screenStreamsByUser;
+
+        if (surface == null)
+            surfaces.TryRemove(userId, out _);
+        else
+            surfaces[userId] = surface;
+
+        if (streams.TryGetValue(userId, out var stream))
+            stream.PushSurface(surface);
     }
 
     // Raised on a thread of the track

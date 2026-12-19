@@ -15,8 +15,8 @@ public static class ApplicationRuntime
     public static bool SupportsVoice => true;
 
     /// <summary>
-    /// Watching the streams of others, and the decoders, presentation and transfer of the video settings: everywhere,
-    /// the browser included, which decodes by WebCodecs. Wider than <see cref="SupportsMedia"/>.
+    /// Watching the streams of others, and the presentation and transfer of the video settings: everywhere,
+    /// the browser included, which decodes by itself. Wider than <see cref="SupportsMedia"/>.
     /// </summary>
     public static bool SupportsVideoWatching => true;
     public static bool SupportsTray => !IsBrowser;

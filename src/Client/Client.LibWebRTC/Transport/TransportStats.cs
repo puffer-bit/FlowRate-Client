@@ -9,8 +9,13 @@ namespace Client.LibWebRTC.Transport;
 /// <param name="Levels">The level of each section that plays a voice, and of the microphone.</param>
 /// <param name="Streams">The counters, or null from a peer that reads levels only.</param>
 /// <param name="Entries">The objects of the reading the statistics of the media need, or null with the levels only.</param>
+/// <param name="Decoders">
+/// What the decoders of a peer that decodes the screens itself did since its previous reading, by mid; null from
+/// a peer whose pictures the transport decodes.
+/// </param>
 public sealed record TransportStats(IReadOnlyList<VoiceLevel> Levels, StreamCounters? Streams = null,
-    IReadOnlyList<StatsEntry>? Entries = null, VoiceGateSummary? GateSummary = null);
+    IReadOnlyList<StatsEntry>? Entries = null, VoiceGateSummary? GateSummary = null,
+    IReadOnlyDictionary<string, DecoderPerf>? Decoders = null);
 
 /// <summary>
 /// One RTCStats object of a reading, with its numbers (flags as 0 and 1) and its texts by member.

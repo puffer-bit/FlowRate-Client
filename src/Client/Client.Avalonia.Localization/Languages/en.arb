@@ -546,8 +546,6 @@
       "element": {}
     }
   },
-  "settings.video.choice.browserGpu": "Browser, video card",
-  "settings.video.choice.browserCpu": "Browser, processor",
   "settings.video.zeroCopyStatus.title": "On this computer",
   "settings.video.zeroCopyStatus.failed": "Turned off after an error: {ways}. Comes back after a restart",
   "@settings.video.zeroCopyStatus.failed": {
@@ -579,6 +577,7 @@
   },
   "hybrid.screen.stats.memory": "through memory",
   "hybrid.screen.stats.memoryBitmap": "through memory, drawn without OpenGL",
+  "hybrid.screen.stats.surface": "played by the browser itself",
   "hybrid.screen.stats.stopped": "{name} stopped, no more frames come: {reason}",
   "@hybrid.screen.stats.stopped": {
     "placeholders": {

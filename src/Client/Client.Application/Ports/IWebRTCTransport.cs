@@ -112,6 +112,17 @@ public interface IWebRTCTransport : IDisposable
     event Action<int, MediaSourceType, VideoDecoding>? VideoDecodingChanged;
 
     /// <summary>
+    /// Raised with the user and the source of an inbound video track whose picture the platform draws itself
+    /// (<see cref="IVideoSurface"/>) instead of handing frames to <see cref="VideoFrameReady"/>, and with null
+    /// once it is drawn no more. Raised on any thread.
+    /// </summary>
+    event Action<int, MediaSourceType, IVideoSurface?>? VideoSurfaceChanged
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>
     /// Raised with the ids of the inbound tracks the transport can receive from now on: their
     /// sections went through a negotiation round. The SFU must not send a track before that, since
     /// packets of a stream the transport does not know yet are attached to the wrong section, or

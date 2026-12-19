@@ -2,11 +2,14 @@
 // desktop, over RTCPeerConnection. All of SDP is built and read in C# (Client.WebRTC); this only makes and
 // applies descriptions, captures the microphone and plays the voices.
 //
+// The screens and cameras we watch the browser decodes and plays itself, each in a <video>, see video-receive.js.
+//
 // The microphone goes through WebAudio: capture -> input volume -> the worklet of the voice gate -> the track
 // we send, see MicrophoneChain in audio.js. The voices go back through it too: one gain per section, which is
 // the volume of the participant, then the output volume and device of audio.js.
 
 import { audioContext, voiceOutput, openMicrophone, MicrophoneChain, gateOptions, noiseSuppressionOf, describeError } from './audio.js';
+import { VideoReceiver, placeSurface } from './video-receive.js';
 
 // What BrowserMediaPeer passes as the kind of a callback
 const Event = {
@@ -17,6 +20,9 @@ const Event = {
     stats: 4,
     microphoneFailed: 5,
     microphoneLost: 6,
+    videoSize: 7,
+    videoDecoding: 8,
+    videoStats: 9,
 };
 
 // RTCPeerConnectionState in the order of WebRTCConnectionState
@@ -50,6 +56,11 @@ class Peer {
             const state = States.indexOf(this.connection.connectionState);
             if (state >= 0)
                 this.emit(Event.state, String(state));
+        });
+        this.video = new VideoReceiver(this.connection, {
+            size: (inbound, width, height) => this.emit(Event.videoSize, inbound, `${width}x${height}`),
+            decoding: (mid, inbound, json) => this.emit(Event.videoDecoding, mid, json),
+            stats: json => this.emit(Event.videoStats, json),
         });
         this.connection.addEventListener('track', event => this.attachVoice(event.transceiver));
 
@@ -338,6 +349,7 @@ class Peer {
 
         this.closed = true;
         clearInterval(this.levelTimer);
+        this.video.dispose();
         this.microphone.close();
 
         for (const voice of this.voices.values()) {
@@ -397,6 +409,15 @@ export function setVolume(peer, mid, volume) {
 
 export function setJitterBuffer(peer, mid, minDelayMs) {
     peer.setJitterBuffer(mid, minDelayMs);
+}
+
+// What a video section carries now, as JSON, or null; a new track returns the <video> it plays in
+export function receiveVideo(peer, mid, receiveJson) {
+    return peer.closed ? null : peer.video.receive(mid, receiveJson === null ? null : JSON.parse(receiveJson));
+}
+
+export function placeVideo(element, isShown, x, y, width, height) {
+    placeSurface(element, isShown, x, y, width, height);
 }
 
 export function requestStats(peer) {

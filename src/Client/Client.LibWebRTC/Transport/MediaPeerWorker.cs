@@ -124,6 +124,7 @@ public sealed class MediaPeerWorker : IMediaPeer
     public void SetVoiceGate(VoiceGateOptions? voiceGate) => Enqueue(peer => peer.SetVoiceGate(voiceGate));
     public void SetVolume(string mid, double volume) => Enqueue(peer => peer.SetVolume(mid, volume));
     public void SetJitterBuffer(string mid, int minDelayMs) => Enqueue(peer => peer.SetJitterBuffer(mid, minDelayMs));
+    public void ReceiveVideo(string mid, PeerVideoReceive? receive) => Enqueue(peer => peer.ReceiveVideo(mid, receive));
     public void RequestStats(bool isDetailed) => Enqueue(peer => peer.RequestStats(isDetailed));
 
     public void Dispose()
@@ -142,6 +143,12 @@ public sealed class MediaPeerWorker : IMediaPeer
         public void OnOffered(string localSdp) => owner.Enqueue(_ => owner._listener.OnOffered(localSdp));
         public void OnFailed(string error) => owner.Enqueue(_ => owner._listener.OnFailed(error));
         public void OnStats(TransportStats stats) => owner.Enqueue(_ => owner._listener.OnStats(stats));
+
+        public void OnVideoSurface(string mid, string inbound, IVideoSurface? surface) =>
+            owner.Enqueue(_ => owner._listener.OnVideoSurface(mid, inbound, surface));
+
+        public void OnVideoDecoding(string mid, string inbound, VideoDecoding decoding) =>
+            owner.Enqueue(_ => owner._listener.OnVideoDecoding(mid, inbound, decoding));
 
         // The only call passed on at once: the picture is valid during it alone. Its receivers only
         // queue it for drawing, and never wait for the peer

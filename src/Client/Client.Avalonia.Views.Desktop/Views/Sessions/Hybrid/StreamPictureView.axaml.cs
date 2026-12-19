@@ -161,6 +161,7 @@ public partial class StreamPictureView : UserControl
             previous.FrameReady -= OnFrame;
             previous.Cleared -= Picture.Clear;
             previous.DecodingChanged -= Picture.SetDecoding;
+            previous.SurfaceChanged -= OnSurface;
             previous.PerfChanged -= Perf.SetPerf;
 
             if (previous.ReadFrameStats == _readFrameStats)
@@ -174,6 +175,7 @@ public partial class StreamPictureView : UserControl
         Interlocked.Exchange(ref _frameSize, 0);
         Picture.Clear();
         Picture.SetDecoding(null);
+        SetSurface(null);
         Perf.Expansion = stream?.PerfExpansion ?? new StreamPerfOverlay.PerfExpansion();
         Perf.Reset();
 
@@ -184,6 +186,8 @@ public partial class StreamPictureView : UserControl
         stream.Cleared += Picture.Clear;
         stream.DecodingChanged += Picture.SetDecoding;
         Picture.SetDecoding(stream.Decoding);
+        stream.SurfaceChanged += OnSurface;
+        SetSurface(stream.Surface);
         stream.ReadFrameStats = _readFrameStats;
         stream.PerfChanged += Perf.SetPerf;
         Perf.SetPerf(stream.Perf.Stream, stream.Perf.Network);
@@ -208,6 +212,43 @@ public partial class StreamPictureView : UserControl
         report(height);
     }
 
+    // The picture the platform draws itself
+    private IVideoSurface? _surface;
+
+    // Raised on any thread
+    private void OnSurface(IVideoSurface? surface) => Dispatcher.UIThread.Post(() =>
+    {
+        // A stream that was let go meanwhile has nothing to show here
+        if (_stream?.Surface == surface)
+            SetSurface(surface);
+    });
+
+    // On the UI thread
+    private void SetSurface(IVideoSurface? surface)
+    {
+        if (ReferenceEquals(_surface, surface))
+            return;
+
+        if (_surface != null)
+            _surface.FrameSizeChanged -= OnSurfaceSizeChanged;
+
+        _surface = surface;
+        Picture.SetSurface(surface);
+
+        if (surface == null)
+            return;
+
+        surface.FrameSizeChanged += OnSurfaceSizeChanged;
+        OnSurfaceSizeChanged();
+    }
+
+    // The frames of a surface never come here: its size stands for theirs. Raised on any thread
+    private void OnSurfaceSizeChanged()
+    {
+        if (_surface?.FrameSize is { } size)
+            UpdateFrameSize(size.Width, size.Height);
+    }
+
     // Raised on a thread of the track, and the pixels are only valid during the call
     private void OnFrame(RawVideoFrame frame)
     {
@@ -215,10 +256,16 @@ public partial class StreamPictureView : UserControl
         Picture.SetHasSound(_stream?.IsSoundHeard == true);
         Picture.PushFrame(frame);
 
-        if (frame.Width <= 0 || frame.Height <= 0)
+        UpdateFrameSize(frame.Width, frame.Height);
+    }
+
+    // Any thread
+    private void UpdateFrameSize(int width, int height)
+    {
+        if (width <= 0 || height <= 0)
             return;
 
-        var size = ((long)frame.Width << 32) | (uint)frame.Height;
+        var size = ((long)width << 32) | (uint)height;
 
         if (Interlocked.Exchange(ref _frameSize, size) != size)
             Dispatcher.UIThread.Post(() =>

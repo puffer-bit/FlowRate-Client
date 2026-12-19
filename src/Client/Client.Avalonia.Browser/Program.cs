@@ -27,12 +27,14 @@ internal sealed class Program
         await Platform.Storage.BrowserStorage.LoadAsync();
         await Platform.Storage.BrowserSecureStorage.LoadAsync();
         await Platform.BrowserLanguageService.LoadAsync();
+        // The full screen of the page, which the content asks for, see Platform/BrowserHost
+        await Platform.BrowserHost.LoadAsync();
 
         // The audio of the page, then the peer connection of the voice that takes it, see Platform/Audio and
         // Platform/Media
         await Platform.Audio.BrowserAudio.LoadAsync();
         await Platform.Media.BrowserMediaPeer.LoadModuleAsync();
-        // What WebCodecs decodes here, for the decoders of the settings
+        // Which codecs the browser decodes, for what can be watched
         await Platform.Media.BrowserVideo.LoadAsync();
 
         TakeLinks(args);

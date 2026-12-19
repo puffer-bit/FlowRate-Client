@@ -165,6 +165,7 @@ public sealed partial class LibWebRTCTransport
             // The receivers of the new sections exist only now
             ApplyVolumes();
             ApplyJitterBuffers();
+            ApplyPeerVideo();
         }
         finally
         {

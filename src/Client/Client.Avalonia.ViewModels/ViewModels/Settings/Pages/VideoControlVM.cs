@@ -47,12 +47,12 @@ public class VideoControlVM : ReactiveObject, ISettingVM
     /// <summary>All of the media: encoding and the parameters of the codecs as well.</summary>
     public bool IsMediaEnabled => MediaRuntime.IsEnabled;
 
-    /// <summary>Watching: the decoders, H.264 High, presentation and transfer, which the browser has too.</summary>
+    /// <summary>Watching: presentation and transfer, which the browser has too.</summary>
     public bool IsWatchEnabled => MediaRuntime.IsVideoWatchEnabled;
 
     /// <summary>
-    /// The codecs are the elements of the client itself, so hardware acceleration, zero-copy, the encoders and the
-    /// parameters of the codecs apply; the browser decodes by WebCodecs and has none of them.
+    /// The codecs are the elements of the client itself, so hardware acceleration, the decoders, zero-copy, the
+    /// encoders and the parameters of the codecs apply; the browser decodes by itself and has none of them.
     /// </summary>
     public bool HasNativeCodecs => ApplicationRuntime.SupportsMedia;
 
@@ -65,7 +65,6 @@ public class VideoControlVM : ReactiveObject, ISettingVM
             ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]))
         : SettingText.Entries("video",
             ("presentation", ["timedPresentation", "presentationBuffer"]),
-            ("decoding", ["decoder", "av1Decoder", "vp8Decoder", "vp9Decoder", "h264HighDecoding"]),
             ("transfer", ["videoNack", "videoBuffer", "keyFrameDelay"]));
 
     /// <summary>How the pictures go over a lossy network; null where the application does not set it.</summary>
@@ -292,7 +291,7 @@ public class VideoControlVM : ReactiveObject, ISettingVM
 
         IsAdvancedWarning = IsWatchEnabled && profiles.Any(profile =>
             (IsMediaEnabled && Encoders.Any(encoder => encoder.IsMissing(profile.GetEncoder(encoder.Codec))))
-            || Decoders.Any(decoder => decoder.IsMissing(profile.GetDecoder(decoder.Codec))));
+            || (HasNativeCodecs && Decoders.Any(decoder => decoder.IsMissing(profile.GetDecoder(decoder.Codec)))));
         AdvancedNotice = IsAdvancedWarning ? Strings.Get("settings.video.advanced.missing")
             : Transfer is { IsVideoChanged: true } || profiles.Any(IsAdvancedChanged)
                 ? Strings.Get("settings.video.advanced.changed")
@@ -374,8 +373,6 @@ public class VideoControlVM : ReactiveObject, ISettingVM
         ? available.Count == 0
             ? Strings.Get("settings.video.automatic")
             : Strings.Format("settings.video.automaticChoice", ("choice", ChoiceText(available[0], available)))
-        : VideoElementNames.IsBrowserDecoder(element)
-            ? Strings.Get(VideoElementNames.IsSoftware(element) ? "settings.video.choice.browserCpu" : "settings.video.choice.browserGpu")
         : Strings.Format(VideoElementNames.IsSoftware(element) ? "settings.video.choice.cpu" : "settings.video.choice.gpu",
             ("name", VideoElementNames.Of(element)), ("element", element));
 

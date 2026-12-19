@@ -73,7 +73,7 @@
         </Style>
     </UserControl.Styles>
     <ui:SettingsPage>
-        <!-- The browser decodes by WebCodecs: no acceleration, zero-copy, encoders or parameters of its own -->
+        <!-- The browser decodes by itself: no acceleration, decoders, zero-copy, encoders or parameters of its own -->
         <controls:SettingsHeader services:SettingText.Section="video.acceleration" IsVisible="{Binding HasNativeCodecs}"/>
         <ui:SettingsCard IsVisible="{Binding HasNativeCodecs}">
             <ui:SettingsRow services:SettingText.Key="video.hardwareAcceleration">
@@ -119,8 +119,9 @@
             </ui:SettingsRow>
         </ui:SettingsCard>
 
-        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.decoding}"/>
-        <ui:SettingsCard IsEnabled="{Binding IsWatchEnabled}">
+        <!-- The browser picks its decoders itself: nothing to choose there -->
+        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.decoding}" IsVisible="{Binding HasNativeCodecs}"/>
+        <ui:SettingsCard IsEnabled="{Binding IsWatchEnabled}" IsVisible="{Binding HasNativeCodecs}">
             <!-- H.264 apart from the others: what is its own goes right under it -->
             <ContentControl Content="{Binding H264Decoder}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.h264HighDecoding" IndentLevel="1">

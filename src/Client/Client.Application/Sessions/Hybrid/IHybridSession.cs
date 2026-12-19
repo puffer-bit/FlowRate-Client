@@ -281,6 +281,12 @@ public interface IHybridSession : IDisposable
     event Action<int, MediaSourceType, VideoDecoding>? VideoDecodingChanged;
 
     /// <summary>
+    /// Raised with the user and the source of a watched stream whose picture the platform draws itself, and with
+    /// null once it is drawn no more; see <see cref="IWebRTCTransport.VideoSurfaceChanged"/>. Raised on any thread.
+    /// </summary>
+    event Action<int, MediaSourceType, IVideoSurface?>? VideoSurfaceChanged;
+
+    /// <summary>
     /// Raised with how the media of the current transport fared, every few seconds while it runs.
     /// Raised on any thread.
     /// </summary>

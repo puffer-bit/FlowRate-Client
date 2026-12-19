@@ -9,8 +9,8 @@ using Client.Core.Media;
 namespace Client.Browser.Platform.Media;
 
 /// <summary>
-/// The imports of wwwroot/media/video.js: which codecs WebCodecs decodes here, on the GPU and on the CPU, as the
-/// browser answered at start.
+/// The imports of wwwroot/media/video.js: which codecs the browser receives and decodes itself, as its receivers
+/// said at start. The browser picks its decoder alone: there is nothing to choose.
 /// </summary>
 internal static partial class BrowserVideo
 {
@@ -19,33 +19,28 @@ internal static partial class BrowserVideo
     /// <summary>Where the module is, from the folder of dotnet.js.</summary>
     public const string ModuleUrl = "../media/video.js";
 
-    private static Dictionary<string, string[]> _decoders = [];
+    private static HashSet<string> _codecs = [];
 
     /// <summary>Loads the module and asks the browser, before the settings and the sessions read the answer.</summary>
     public static async Task LoadAsync()
     {
         await JSHost.ImportAsync(ModuleName, ModuleUrl);
         await InitAsync();
-        _decoders = Parse(DecodersJs());
+        _codecs = Parse(CodecsJs());
     }
 
-    /// <summary>The modes that decode <paramref name="codec"/> here, the GPU first.</summary>
-    public static IReadOnlyList<string> GetDecoders(VideoCodec codec) => Get(codec.ToString());
+    /// <summary>Whether the browser decodes <paramref name="codec"/>.</summary>
+    public static bool Decodes(VideoCodec codec) => _codecs.Contains(codec.ToString());
 
-    /// <summary>The modes that decode H.264 High here, the GPU first.</summary>
-    public static IReadOnlyList<string> H264HighDecoders => Get("H264High");
+    /// <summary>Whether the browser decodes H.264 High.</summary>
+    public static bool DecodesH264High => _codecs.Contains("H264High");
 
-    private static IReadOnlyList<string> Get(string name) =>
-        _decoders.TryGetValue(name, out var modes) ? modes : [];
-
-    private static Dictionary<string, string[]> Parse(string json)
+    private static HashSet<string> Parse(string json)
     {
         try
         {
             using var document = JsonDocument.Parse(json);
-            return document.RootElement.EnumerateObject().ToDictionary(codec => codec.Name,
-                codec => codec.Value.EnumerateArray().Select(mode => mode.GetString())
-                    .OfType<string>().Where(VideoElementNames.IsBrowserDecoder).ToArray());
+            return document.RootElement.EnumerateArray().Select(codec => codec.GetString()).OfType<string>().ToHashSet();
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException)
         {
@@ -56,6 +51,6 @@ internal static partial class BrowserVideo
     [JSImport("init", ModuleName)]
     private static partial Task InitAsync();
 
-    [JSImport("decoders", ModuleName)]
-    private static partial string DecodersJs();
+    [JSImport("codecs", ModuleName)]
+    private static partial string CodecsJs();
 }

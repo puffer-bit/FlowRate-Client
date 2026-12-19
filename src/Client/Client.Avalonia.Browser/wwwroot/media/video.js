@@ -1,62 +1,38 @@
-// The video of the page: what WebCodecs decodes here. Asked once at start, before the settings and the sessions
-// read it; the worker that will decode the streams answers the same.
+// The video of the page: which codecs the browser receives and decodes itself, as its receivers say. Asked once at
+// start, before the settings and the sessions read it.
 
-// The modes a user picks per codec, as Client.Browser.Platform.Media.BrowserVideo names them
-const Modes = {
-    'browser-gpu': 'prefer-hardware',
-    'browser-cpu': 'prefer-software',
-};
+import { canReceiveVideo } from './video-receive.js';
 
-// What a stream can be: the codec strings carry a level high enough for 1440p at 120 fps.
-// H.264 High is asked apart, for the block "the decoder does not take the profile" of the desktop
-const Codecs = {
-    H264: 'avc1.42e033',
-    H264High: 'avc1.640033',
-    VP8: 'vp8',
-    VP9: 'vp09.00.51.08',
-    AV1: 'av01.0.13M.08',
-};
+let support = '[]';
 
-let support = '{}';
-
-async function supports(codec, hardwareAcceleration) {
-    try {
-        const result = await VideoDecoder.isConfigSupported({
-            codec,
-            codedWidth: 2560,
-            codedHeight: 1440,
-            hardwareAcceleration,
-            optimizeForLatency: true,
-        });
-        return result.supported === true;
-    } catch {
-        return false;
-    }
-}
-
-/** Asks the browser about every codec and mode; a page without WebCodecs decodes nothing. */
+/** Reads the codecs of the receivers; a page that cannot show what it receives decodes nothing. */
 export async function init() {
-    const found = {};
-    if (typeof VideoDecoder === 'undefined') {
-        support = JSON.stringify(found);
-        return;
+    const found = new Set();
+    const codecs = canReceiveVideo() ? RTCRtpReceiver.getCapabilities?.('video')?.codecs ?? [] : [];
+
+    for (const codec of codecs) {
+        switch (codec.mimeType.toLowerCase()) {
+            case 'video/h264':
+                found.add('H264');
+                // H.264 High apart, for the block "the decoder does not take the profile" of the desktop
+                if (/profile-level-id=64/i.test(codec.sdpFmtpLine ?? ''))
+                    found.add('H264High');
+                break;
+            case 'video/vp8':
+                found.add('VP8');
+                break;
+            case 'video/vp9':
+                found.add('VP9');
+                break;
+            case 'video/av1':
+                found.add('AV1');
+                break;
+        }
     }
-    const checks = [];
-    for (const [name, codec] of Object.entries(Codecs)) {
-        found[name] = [];
-        for (const [mode, acceleration] of Object.entries(Modes))
-            checks.push(supports(codec, acceleration).then(ok => ok ? { name, mode } : null));
-    }
-    for (const result of await Promise.all(checks))
-        if (result !== null)
-            found[result.name].push(result.mode);
-    // The modes in the order of Modes: the GPU first, the automatic choice
-    for (const name of Object.keys(found))
-        found[name].sort((a, b) => Object.keys(Modes).indexOf(a) - Object.keys(Modes).indexOf(b));
-    support = JSON.stringify(found);
+    support = JSON.stringify([...found]);
 }
 
-/** The modes found by init, by codec: {"H264": ["browser-gpu", "browser-cpu"], ...}. */
-export function decoders() {
+/** The codecs found by init: ["H264", "H264High", "VP8", "VP9", "AV1"] or fewer. */
+export function codecs() {
     return support;
 }

@@ -95,6 +95,14 @@ public interface IMediaPeer : IDisposable
     void SetJitterBuffer(string mid, int minDelayMs) { }
 
     /// <summary>
+    /// Tells a peer that decodes the screens itself what the video section <paramref name="mid"/> carries now,
+    /// or that it carries nothing to decode with null. Told again after every round and whenever the pause
+    /// changes, so that a section that moved to another stream starts that one at a keyframe. A peer whose
+    /// pictures the transport decodes ignores it.
+    /// </summary>
+    void ReceiveVideo(string mid, PeerVideoReceive? receive) { }
+
+    /// <summary>
     /// Starts or stops handing the sound of each voice to <see cref="IMediaPeerListener.OnVoiceAudio"/>.
     /// </summary>
     /// <returns>False where the peer cannot.</returns>
@@ -131,6 +139,23 @@ public interface IMediaPeerListener
     }
 
     /// <summary>
+    /// The picture of the track <paramref name="inbound"/> in a section, from a peer that decodes the screens
+    /// itself and draws them without handing frames out; null once it draws it no more. Any thread.
+    /// </summary>
+    /// <param name="inbound">The track, as <see cref="PeerVideoReceive.Inbound"/> named it.</param>
+    void OnVideoSurface(string mid, string inbound, IVideoSurface? surface)
+    {
+    }
+
+    /// <summary>
+    /// How a peer that decodes the screens itself decodes the track <paramref name="inbound"/> of a section:
+    /// before its first picture, and once its decoder stopped. Any thread.
+    /// </summary>
+    void OnVideoDecoding(string mid, string inbound, VideoDecoding decoding)
+    {
+    }
+
+    /// <summary>
     /// 10 ms of the voice of a section before its playback volume, while
     /// <see cref="IMediaPeer.SetVoiceReceiving"/> asks for it. Comes on the audio thread that plays the
     /// voices, and is only valid during the call.
@@ -139,3 +164,9 @@ public interface IMediaPeerListener
     {
     }
 }
+
+/// <summary>The stream a peer that decodes the screens itself decodes in a section.</summary>
+/// <param name="Inbound">The track the section carries: a new one starts again at a keyframe.</param>
+/// <param name="Pause">How far it is paused while nobody sees it, see <see cref="VideoPause"/>.</param>
+public sealed record PeerVideoReceive(string Inbound, VideoCodec Codec, Shared.Models.Media.MediaSourceType Source,
+    Shared.Models.Media.H264Profile Profile, VideoPause Pause);

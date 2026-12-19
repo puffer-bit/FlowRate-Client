@@ -292,6 +292,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
         foreach (var stream in retired)
             stream.Dispose();
 
+        RaiseSurfacesGone();
         LogInboundRegistered(_sessionId, inbound.MediaType, inbound.UserId, inbound.SSRC);
         Negotiate();
     }
@@ -338,6 +339,8 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         foreach (var stream in streams)
             stream.SetDecoding(isDecoding);
+
+        ApplyPeerVideo();
     }
 
     public bool RequestKeyFrame(int userId, MediaSourceType sourceType)
@@ -383,6 +386,8 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
         foreach (var stream in streams)
             stream.SetPause(pause);
 
+        ApplyPeerVideo();
+
         if (streams.Count > 0)
             LogVideoPauseChanged(_sessionId, userId, sourceType, pause);
     }
@@ -411,6 +416,7 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
         foreach (var stream in retired)
             stream.Dispose();
 
+        RaiseSurfacesGone();
         Negotiate();
     }
 
@@ -425,6 +431,8 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
 
         if (_videoStreams.Remove(inboundId, out var stream))
             retired.Add(stream);
+
+        ReleaseSurfaceLocked(inboundId);
 
         foreach (var slot in _slots.Where(slot => slot.InboundId == inboundId))
             slot.InboundId = null;
@@ -606,6 +614,12 @@ public sealed partial class LibWebRTCTransport : IWebRTCTransport
         public void OnStats(TransportStats stats) => Run(() => transport.OnStats(stats));
 
         public void OnVideoFrame(string mid, RawVideoFrame frame) => Run(() => transport.OnVideoFrame(mid, frame));
+
+        public void OnVideoSurface(string mid, string inbound, IVideoSurface? surface) =>
+            Run(() => transport.OnVideoSurface(mid, inbound, surface));
+
+        public void OnVideoDecoding(string mid, string inbound, VideoDecoding decoding) =>
+            Run(() => transport.OnPeerVideoDecoding(mid, inbound, decoding));
 
         // Not through Run: a span cannot go into a lambda
         public void OnVoiceAudio(string mid, ReadOnlySpan<short> samples, int sampleRate, int channels)

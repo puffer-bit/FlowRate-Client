@@ -360,6 +360,19 @@ public sealed class ScreenStreamVM : ReactiveObject
     private volatile VideoDecoding? _decoding;
 
     /// <summary>
+    /// Raised when the picture the platform draws itself comes or goes, on any thread; see <see cref="Surface"/>.
+    /// </summary>
+    public event Action<IVideoSurface?>? SurfaceChanged;
+
+    /// <summary>
+    /// The picture of the stream where the platform decodes and draws it itself instead of raising
+    /// <see cref="FrameReady"/>, as the browser does; null otherwise.
+    /// </summary>
+    public IVideoSurface? Surface => _surface;
+
+    private volatile IVideoSurface? _surface;
+
+    /// <summary>
     /// The stream ended or is no longer watched, so its last frame must not stay on the tile.
     /// </summary>
     public event Action? Cleared;
@@ -429,6 +442,12 @@ public sealed class ScreenStreamVM : ReactiveObject
     public void ToggleMute() => IsMuted = !IsMuted;
 
     public void PushFrame(RawVideoFrame frame) => FrameReady?.Invoke(frame);
+
+    public void PushSurface(IVideoSurface? surface)
+    {
+        _surface = surface;
+        SurfaceChanged?.Invoke(surface);
+    }
 
     public void PushDecoding(VideoDecoding decoding)
     {

@@ -1,5 +1,5 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1f22; }
-#out { height: 100vh; width: 100vw; }
+#out { position: relative; z-index: 1; height: 100vh; width: 100vw; }
 
 /* The screen of a tab that does not own the data, see storage.js */
 .blocked-screen {
@@ -50,3 +50,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1f22; }
 }
 @keyframes loading-spin { to { transform: rotate(360deg); } }
 .noscript { color: #dbdee1; font-family: system-ui, sans-serif; text-align: center; margin-top: 40vh; }
+
+/* The picture of a watched screen or camera, played by the browser (media/video-receive.js) and placed by .NET under
+   its tile: the canvas of the app above is transparent there (VideoView), so menus over the tile stay over the picture */
+.video-surface {
+    position: fixed; z-index: 0; display: none;
+    pointer-events: none; object-fit: fill;
+}

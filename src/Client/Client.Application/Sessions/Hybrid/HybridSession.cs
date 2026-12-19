@@ -105,6 +105,8 @@ public partial class HybridSession : IHybridSession
 
     public event Action<int, MediaSourceType, VideoDecoding>? VideoDecodingChanged;
 
+    public event Action<int, MediaSourceType, IVideoSurface?>? VideoSurfaceChanged;
+
     public event Action<TransportStatsSample>? StatsSampled;
 
     public event Action<MediaPerfReport>? PerfSampled;
@@ -269,6 +271,11 @@ public partial class HybridSession : IHybridSession
         {
             if (transport == _webRTCService && !IsDisposed)
                 VideoDecodingChanged?.Invoke(userId, source, decoding);
+        };
+        transport.VideoSurfaceChanged += (userId, source, surface) =>
+        {
+            if (transport == _webRTCService && !IsDisposed)
+                VideoSurfaceChanged?.Invoke(userId, source, surface);
         };
 
         transport.AudioReceived += (userId, samples, sampleRate, channels) =>

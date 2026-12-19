@@ -9,17 +9,8 @@ public static class VideoElementNames
     private static readonly string[] SoftwareElements =
         ["openh264dec", "openh264enc", "dav1ddec", "svtav1enc", "vp8dec", "vp8enc", "vp9dec", "vp9enc"];
 
-    /// <summary>The decoding of WebCodecs in the browser client, which prefers the GPU.</summary>
-    public const string BrowserGpu = "browser-gpu";
-
-    /// <summary>The decoding of WebCodecs in the browser client, which prefers the CPU.</summary>
-    public const string BrowserCpu = "browser-cpu";
-
-    /// <summary>A mode of WebCodecs rather than an element: the browser picks the decoder itself.</summary>
-    public static bool IsBrowserDecoder(string element) => element is BrowserGpu or BrowserCpu;
-
     /// <summary>The CPU does the work of the element, not the GPU.</summary>
-    public static bool IsSoftware(string element) => SoftwareElements.Contains(element) || element == BrowserCpu;
+    public static bool IsSoftware(string element) => SoftwareElements.Contains(element);
 
     /// <summary>The technology or the library behind an element, such as "AMD AMF" for amfh264enc.</summary>
     public static string Of(string element) => element switch
@@ -36,8 +27,6 @@ public static class VideoElementNames
         _ when element.StartsWith("dav1d", StringComparison.Ordinal) => "dav1d",
         _ when element.StartsWith("svtav1", StringComparison.Ordinal) => "SVT-AV1",
         _ when element.StartsWith("vp", StringComparison.Ordinal) => "libvpx",
-        // The browser does not say which decoder it took; the interface names it in the language of the user
-        _ when IsBrowserDecoder(element) => "WebCodecs",
         _ => element
     };
 
