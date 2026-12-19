@@ -115,17 +115,14 @@ missing=()
 for package in "${license_packages[@]}"; do
     if [[ -d "$ROOT/share/licenses/$package" ]]; then
         cp -R "$ROOT/share/licenses/$package" "$OUT/licenses/"
+    # The framework carries few license folders (none for Abseil, linked statically into webrtcdsp):
+    # the texts kept in Build/licenses stand in for the missing ones
+    elif [[ -d "$SCRIPT_DIR/../licenses/$package" ]]; then
+        cp -R "$SCRIPT_DIR/../licenses/$package" "$OUT/licenses/"
     else
         missing+=("$package")
     fi
 done
-# Abseil is linked statically into webrtcdsp, and the framework carries no license folder for it
-if [[ " ${missing[*]} " == *" abseil-cpp "* ]]; then
-    mkdir -p "$OUT/licenses/abseil-cpp"
-    curl -fsSL https://raw.githubusercontent.com/abseil/abseil-cpp/master/LICENSE -o "$OUT/licenses/abseil-cpp/LICENSE"
-    missing=("${missing[@]/abseil-cpp}")
-    missing=(${missing[@]})
-fi
 (( ${#missing[@]} == 0 )) || echo "Note: license folders not in the framework: ${missing[*]}"
 
 {
