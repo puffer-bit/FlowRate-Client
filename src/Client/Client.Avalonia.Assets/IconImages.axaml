@@ -1,4 +1,4 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ResourceDictionary.MergedDictionaries>
@@ -153,7 +153,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M4.5 6.5 H4.51 M4.5 12 H4.51 M4.5 17.5 H4.51">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#2196F3" Thickness="2.6" LineCap="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="2.6" LineCap="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -457,7 +457,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M11.8 12.4 H17.2 M11.8 16.4 H17.2">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -472,7 +472,7 @@
                     <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
-            <GeometryDrawing Brush="#00B4FF" Geometry="M11 17.5 L13.5 14 L15.2 16 L16.5 14.5 L18.5 17.5 Z M11.2 11.8 A0.8 0.8 0 1 0 12.8 11.8 A0.8 0.8 0 1 0 11.2 11.8 Z"/>
+            <GeometryDrawing Brush="{DynamicResource SecondaryTextBrush}" Geometry="M11 17.5 L13.5 14 L15.2 16 L16.5 14.5 L18.5 17.5 Z M11.2 11.8 A0.8 0.8 0 1 0 12.8 11.8 A0.8 0.8 0 1 0 11.2 11.8 Z"/>
         </DrawingGroup>
     </DrawingImage>
 
@@ -490,7 +490,7 @@
                     <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
-            <GeometryDrawing Brush="#00B4FF" Geometry="M12.3 15.1 H14.4 A1.3 1.3 0 0 1 14.4 17.7 H12.3 A1.3 1.3 0 0 1 12.3 15.1 Z"/>
+            <GeometryDrawing Brush="{DynamicResource SecondaryTextBrush}" Geometry="M12.3 15.1 H14.4 A1.3 1.3 0 0 1 14.4 17.7 H12.3 A1.3 1.3 0 0 1 12.3 15.1 Z"/>
         </DrawingGroup>
     </DrawingImage>
 
@@ -503,14 +503,14 @@
                     <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
-            <GeometryDrawing Brush="#00B4FF" Geometry="M9.4 12 A2.6 2.6 0 1 0 14.6 12 A2.6 2.6 0 1 0 9.4 12 Z">
+            <GeometryDrawing Brush="{DynamicResource PrimaryTextBrush}" Geometry="M9.4 12 A2.6 2.6 0 1 0 14.6 12 A2.6 2.6 0 1 0 9.4 12 Z">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
             <GeometryDrawing Geometry="M4.5 4.5 L19.5 19.5">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#F44336" Thickness="2" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="2" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -785,7 +785,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M3 12 H15 M11 8 L15 12 L11 16">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#4CAF50" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -803,7 +803,7 @@
             <GeometryDrawing Brush="{DynamicResource PrimaryTextBrush}" Geometry="M9.5 12 A0.9 0.9 0 1 0 11.3 12 A0.9 0.9 0 1 0 9.5 12 Z"/>
             <GeometryDrawing Geometry="M15 12.4 L17.4 14.9 L21.6 9.6">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#24E265" Thickness="2" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="2" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -820,7 +820,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M9 12 H21 M17 8 L21 12 L17 16">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#F44336" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -878,9 +878,9 @@
                     <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
-            <GeometryDrawing Brush="#00B4FF" Geometry="M9.4 12 A2.6 2.6 0 1 0 14.6 12 A2.6 2.6 0 1 0 9.4 12 Z">
+            <GeometryDrawing Brush="{DynamicResource PrimaryTextBrush}" Geometry="M9.4 12 A2.6 2.6 0 1 0 14.6 12 A2.6 2.6 0 1 0 9.4 12 Z">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -977,7 +977,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M18 12 H12.75 M14.75 9.75 L12.5 12 L14.75 14.25">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="2" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="2" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -1082,7 +1082,7 @@
                     <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
-            <GeometryDrawing Brush="#4CAF50" Geometry="M15.6 8.7 A0.9 0.9 0 1 0 17.4 8.7 A0.9 0.9 0 1 0 15.6 8.7 Z M15.6 13.7 A0.9 0.9 0 1 0 17.4 13.7 A0.9 0.9 0 1 0 15.6 13.7 Z M15.6 18.7 A0.9 0.9 0 1 0 17.4 18.7 A0.9 0.9 0 1 0 15.6 18.7 Z"/>
+            <GeometryDrawing Brush="{DynamicResource SecondaryTextBrush}" Geometry="M15.6 8.7 A0.9 0.9 0 1 0 17.4 8.7 A0.9 0.9 0 1 0 15.6 8.7 Z M15.6 13.7 A0.9 0.9 0 1 0 17.4 13.7 A0.9 0.9 0 1 0 15.6 13.7 Z M15.6 18.7 A0.9 0.9 0 1 0 17.4 18.7 A0.9 0.9 0 1 0 15.6 18.7 Z"/>
         </DrawingGroup>
     </DrawingImage>
 
@@ -1091,7 +1091,7 @@
     <DrawingImage x:Key="BucketIcon">
         <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
             <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
-            <GeometryDrawing Brush="#2196F3" Geometry="M5.4 8.8 A6.6 1.7 0 1 0 18.6 8.8 A6.6 1.7 0 1 0 5.4 8.8 Z"/>
+            <GeometryDrawing Brush="{DynamicResource SecondaryTextBrush}" Geometry="M5.4 8.8 A6.6 1.7 0 1 0 18.6 8.8 A6.6 1.7 0 1 0 5.4 8.8 Z"/>
             <GeometryDrawing Geometry="M4 8.5 A8 2.6 0 1 0 20 8.5 A8 2.6 0 1 0 4 8.5 Z M4 8.5 L5.8 18.6 C6.1 20.3 8.6 21.2 12 21.2 C15.4 21.2 17.9 20.3 18.2 18.6 L20 8.5 M5 7.2 C5 1.6 19 1.6 19 7.2">
                 <GeometryDrawing.Pen>
                     <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
@@ -1344,9 +1344,9 @@
     <DrawingImage x:Key="PlayIcon">
         <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
             <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
-            <GeometryDrawing Brush="#24E265" Geometry="M8 5 L19 12 L8 19 Z">
+            <GeometryDrawing Brush="{DynamicResource SecondaryTextBrush}" Geometry="M8 5 L19 12 L8 19 Z">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#24E265" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -1409,7 +1409,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M18.5 6.5 L20 5 M19 9.5 H21 M18.5 12.5 L20 14">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -1561,7 +1561,7 @@
                     <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
-            <GeometryDrawing Brush="#24E265" Geometry="M6 7.5 A1.2 1.2 0 1 0 8.4 7.5 A1.2 1.2 0 1 0 6 7.5 Z M6 16.5 A1.2 1.2 0 1 0 8.4 16.5 A1.2 1.2 0 1 0 6 16.5 Z"/>
+            <GeometryDrawing Brush="{DynamicResource PrimaryTextBrush}" Geometry="M6 7.5 A1.2 1.2 0 1 0 8.4 7.5 A1.2 1.2 0 1 0 6 7.5 Z M6 16.5 A1.2 1.2 0 1 0 8.4 16.5 A1.2 1.2 0 1 0 6 16.5 Z"/>
         </DrawingGroup>
     </DrawingImage>
 
@@ -1574,9 +1574,9 @@
                     <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
-            <GeometryDrawing Brush="#00B4FF" Geometry="M5.8 12 H7.2 A0.8 0.8 0 0 1 8 12.8 V17.7 A0.8 0.8 0 0 1 7.2 18.5 H5.8 A0.8 0.8 0 0 1 5 17.7 V12.8 A0.8 0.8 0 0 1 5.8 12 Z M11.3 8 H12.7 A0.8 0.8 0 0 1 13.5 8.8 V17.7 A0.8 0.8 0 0 1 12.7 18.5 H11.3 A0.8 0.8 0 0 1 10.5 17.7 V8.8 A0.8 0.8 0 0 1 11.3 8 Z M16.8 4 H18.2 A0.8 0.8 0 0 1 19 4.8 V17.7 A0.8 0.8 0 0 1 18.2 18.5 H16.8 A0.8 0.8 0 0 1 16 17.7 V4.8 A0.8 0.8 0 0 1 16.8 4 Z">
+            <GeometryDrawing Brush="{DynamicResource SecondaryTextBrush}" Geometry="M5.8 12 H7.2 A0.8 0.8 0 0 1 8 12.8 V17.7 A0.8 0.8 0 0 1 7.2 18.5 H5.8 A0.8 0.8 0 0 1 5 17.7 V12.8 A0.8 0.8 0 0 1 5.8 12 Z M11.3 8 H12.7 A0.8 0.8 0 0 1 13.5 8.8 V17.7 A0.8 0.8 0 0 1 12.7 18.5 H11.3 A0.8 0.8 0 0 1 10.5 17.7 V8.8 A0.8 0.8 0 0 1 11.3 8 Z M16.8 4 H18.2 A0.8 0.8 0 0 1 19 4.8 V17.7 A0.8 0.8 0 0 1 18.2 18.5 H16.8 A0.8 0.8 0 0 1 16 17.7 V4.8 A0.8 0.8 0 0 1 16.8 4 Z">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -1926,7 +1926,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M12 7.75 V13.25 M9.25 10.5 H14.75">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="2" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="2" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -1955,7 +1955,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M3.7 17.5 A2.8 2.8 0 1 0 9.3 17.5 A2.8 2.8 0 1 0 3.7 17.5 Z M14.7 17.5 A2.8 2.8 0 1 0 20.3 17.5 A2.8 2.8 0 1 0 14.7 17.5 Z">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -1972,7 +1972,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M8.5 11.5 H15.5 M8.5 15.5 H13">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -1989,7 +1989,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M8.5 10 H15.5 M8.5 14 H15.5">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -2006,7 +2006,7 @@
             </GeometryDrawing>
             <GeometryDrawing Geometry="M4 6.5 H20 M9.5 6.5 V4.5 A1 1 0 0 1 10.5 3.5 H13.5 A1 1 0 0 1 14.5 4.5 V6.5">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#F44336" Thickness="2" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="2" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -2039,9 +2039,9 @@
     <DrawingImage x:Key="NetIcon">
         <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
             <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
-            <GeometryDrawing Brush="#24E265" Geometry="M3.8 15.5 H4.8 A0.8 0.8 0 0 1 5.6 16.3 V19.7 A0.8 0.8 0 0 1 4.8 20.5 H3.8 A0.8 0.8 0 0 1 3 19.7 V16.3 A0.8 0.8 0 0 1 3.8 15.5 Z M9 12 H10 A0.8 0.8 0 0 1 10.8 12.8 V19.7 A0.8 0.8 0 0 1 10 20.5 H9 A0.8 0.8 0 0 1 8.2 19.7 V12.8 A0.8 0.8 0 0 1 9 12 Z M14.2 8.2 H15.2 A0.8 0.8 0 0 1 16 9 V19.7 A0.8 0.8 0 0 1 15.2 20.5 H14.2 A0.8 0.8 0 0 1 13.4 19.7 V9 A0.8 0.8 0 0 1 14.2 8.2 Z M19.4 4 H20.4 A0.8 0.8 0 0 1 21.2 4.8 V19.7 A0.8 0.8 0 0 1 20.4 20.5 H19.4 A0.8 0.8 0 0 1 18.6 19.7 V4.8 A0.8 0.8 0 0 1 19.4 4 Z">
+            <GeometryDrawing Brush="{DynamicResource SecondaryTextBrush}" Geometry="M3.8 15.5 H4.8 A0.8 0.8 0 0 1 5.6 16.3 V19.7 A0.8 0.8 0 0 1 4.8 20.5 H3.8 A0.8 0.8 0 0 1 3 19.7 V16.3 A0.8 0.8 0 0 1 3.8 15.5 Z M9 12 H10 A0.8 0.8 0 0 1 10.8 12.8 V19.7 A0.8 0.8 0 0 1 10 20.5 H9 A0.8 0.8 0 0 1 8.2 19.7 V12.8 A0.8 0.8 0 0 1 9 12 Z M14.2 8.2 H15.2 A0.8 0.8 0 0 1 16 9 V19.7 A0.8 0.8 0 0 1 15.2 20.5 H14.2 A0.8 0.8 0 0 1 13.4 19.7 V9 A0.8 0.8 0 0 1 14.2 8.2 Z M19.4 4 H20.4 A0.8 0.8 0 0 1 21.2 4.8 V19.7 A0.8 0.8 0 0 1 20.4 20.5 H19.4 A0.8 0.8 0 0 1 18.6 19.7 V4.8 A0.8 0.8 0 0 1 19.4 4 Z">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#24E265" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>
@@ -2083,9 +2083,9 @@
                     <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
-            <GeometryDrawing Brush="#FF9800" Geometry="M9.0 7.5 H15.0 A1.5 1.5 0 0 1 16.5 9.0 V13.0 A1.5 1.5 0 0 1 15.0 14.5 H9.0 A1.5 1.5 0 0 1 7.5 13.0 V9.0 A1.5 1.5 0 0 1 9.0 7.5 Z">
+            <GeometryDrawing Brush="{DynamicResource SecondaryTextBrush}" Geometry="M9.0 7.5 H15.0 A1.5 1.5 0 0 1 16.5 9.0 V13.0 A1.5 1.5 0 0 1 15.0 14.5 H9.0 A1.5 1.5 0 0 1 7.5 13.0 V9.0 A1.5 1.5 0 0 1 9.0 7.5 Z">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#FF9800" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
             <GeometryDrawing Geometry="M3.6 17.5 L7.2 14 M20.4 17.5 L16.8 14">
@@ -2242,7 +2242,7 @@
             <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
             <GeometryDrawing Geometry="M12 3 A9 9 0 1 1 12 21 A9 9 0 1 1 12 3 Z M12 3 C7.5 7.5 7.5 16.5 12 21 C16.5 16.5 16.5 7.5 12 3 Z M3 12 H21 M4.5 7.5 H19.5 M4.5 16.5 H19.5">
                 <GeometryDrawing.Pen>
-                    <Pen Brush="#00B4FF" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                    <Pen Brush="{DynamicResource SecondaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
                 </GeometryDrawing.Pen>
             </GeometryDrawing>
         </DrawingGroup>

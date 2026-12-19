@@ -118,7 +118,7 @@ internal static unsafe partial class WindowsAppIcon
             }
 
             using var stream = new MemoryStream();
-            image.Save(stream);
+            image.Save(stream, PngBitmapEncoderOptions.Default);
             return stream.ToArray();
         }
         finally

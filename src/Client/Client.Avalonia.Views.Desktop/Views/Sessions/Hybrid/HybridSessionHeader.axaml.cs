@@ -4,7 +4,8 @@ using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Views.Sessions.Hybrid;
 
-public partial class HybridSessionStatusBarControl : UserControl
+/// <summary>The name of the session and the state of its connection, which opens its statistics</summary>
+public partial class HybridSessionHeader : UserControl
 {
     private void OnSessionLogs(object? sender, RoutedEventArgs e)
     {
@@ -12,7 +13,7 @@ public partial class HybridSessionStatusBarControl : UserControl
             HybridSessionLogsView.Open(this, session);
     }
 
-    public HybridSessionStatusBarControl()
+    public HybridSessionHeader()
     {
         InitializeComponent();
     }

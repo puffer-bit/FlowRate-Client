@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Collections.Specialized;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -589,6 +591,44 @@ public partial class ActiveHybridSessionVM
             other.IsExpanded = isExpanded && other == stream;
             other.IsHidden = isExpanded && other != stream;
         }
+    }
+
+    /// <summary>The picture collapses at once and is no longer watched</summary>
+    private void StopWatchingExpanded()
+    {
+        if (StatusBar.ExpandedStream is not { } stream)
+            return;
+
+        if (stream.IsExpanded)
+            ToggleExpanded(stream);
+        stream.StopWatchingCommand.Execute().Subscribe();
+    }
+
+    /// <summary>
+    /// The picture that takes the whole surface: the expanded one or the only tile there is, while it is watched
+    /// </summary>
+    private void UpdateExpandedStream()
+    {
+        // Only a picture that is watched: a card has nothing to stop
+        var tiles = ScreenStreams.Where(stream => stream is { IsInTile: true, IsLeaving: false }).ToList();
+        var shown = tiles.FirstOrDefault(stream => stream.IsExpanded) ?? (tiles is [var only] ? only : null);
+        StatusBar.ExpandedStream = shown is { IsWatched: true } ? shown : null;
+    }
+
+    private void OnScreenStreamsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        foreach (var stream in e.OldItems?.OfType<ScreenStreamVM>() ?? [])
+            stream.PropertyChanged -= OnScreenStreamPropertyChanged;
+        foreach (var stream in e.NewItems?.OfType<ScreenStreamVM>() ?? [])
+            stream.PropertyChanged += OnScreenStreamPropertyChanged;
+        UpdateExpandedStream();
+    }
+
+    private void OnScreenStreamPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ScreenStreamVM.IsExpanded) or nameof(ScreenStreamVM.IsWatched)
+            or nameof(ScreenStreamVM.Placement) or nameof(ScreenStreamVM.IsInTile) or nameof(ScreenStreamVM.IsLeaving))
+            UpdateExpandedStream();
     }
 
     /// <summary>

@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
+             xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+             xmlns:hybrid="clr-namespace:Client.Views.Sessions.Hybrid"
+             xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="280" d:DesignHeight="52"
+             x:DataType="hybridVm:HybridSessionStatusBarVM"
+             x:Class="Client.Views.Sessions.Hybrid.HybridSessionHeader">
+
+    <!-- The session and the state of its connection, floating at the left end of the band of the controls of the
+         session, straight on the picture -->
+    <Border Background="Transparent" Padding="6,4,12,4" MaxWidth="360">
+        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="6">
+            <!-- Opens the statistics of the connection -->
+            <Button Grid.Column="0" Classes="ghost" Padding="4" VerticalAlignment="Center"
+                    ToolTip.Tip="{l:Text hybrid.stats.open}"
+                    AutomationProperties.Name="{l:Text hybrid.stats.open}">
+                <Button.Flyout>
+                    <Flyout Placement="TopEdgeAlignedLeft">
+                        <hybrid:HybridSessionStatsFlyout DataContext="{Binding}"
+                                                          SessionLogsRequested="OnSessionLogs"/>
+                    </Flyout>
+                </Button.Flyout>
+                <Panel Width="24" Height="24">
+                    <loadingIndicators:ProgressRing Width="20" Height="20" MinWidth="20" MinHeight="20"
+                                                    IsIndeterminate="True"
+                                                    BorderThickness="3"
+                                                    Foreground="{DynamicResource ProgressRingBrush}"
+                                                    IsVisible="{Binding IsLoading}"/>
+                    <indicators:SignalIndicator Width="22" Height="22" Level="{Binding Stats.SignalLevel}"
+                                                IsVisible="{Binding IsConnected}"/>
+                    <Image Width="20" Height="20" Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}">
+                        <Image.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!IsLoading"/>
+                                <Binding Path="!IsConnected"/>
+                            </MultiBinding>
+                        </Image.IsVisible>
+                    </Image>
+                </Panel>
+            </Button>
+
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding SessionName}"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding ShortStatusText}"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       FontSize="{StaticResource MicroFontSize}"
+                                       TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

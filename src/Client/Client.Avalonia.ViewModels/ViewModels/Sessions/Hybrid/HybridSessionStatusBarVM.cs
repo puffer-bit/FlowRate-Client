@@ -132,6 +132,27 @@ public class HybridSessionStatusBarVM : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>The picture that takes the whole surface now, if any: the bar offers to stop watching it
+    /// in place of leaving the session</summary>
+    public ScreenStreamVM? ExpandedStream
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasExpandedStream));
+            this.RaisePropertyChanged(nameof(StopWatchingExpandedLabel));
+        }
+    }
+
+    public bool HasExpandedStream => ExpandedStream != null;
+
+    public string StopWatchingExpandedLabel => Client.Avalonia.Localization.Strings.Get(
+        ExpandedStream?.IsCamera == true ? "camera.stopWatching" : "hybrid.screen.stopWatching");
+
+    /// <summary>Brings the others back and stops watching the expanded picture</summary>
+    public ReactiveCommand<RxVoid, RxVoid> StopWatchingExpandedCommand { get; init; } = null!;
+
     public bool IsUserListVisible
     {
         get;

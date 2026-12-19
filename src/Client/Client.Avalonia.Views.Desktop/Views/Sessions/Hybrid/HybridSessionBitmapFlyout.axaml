@@ -2,6 +2,7 @@
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              x:Class="Client.Views.Sessions.Hybrid.HybridSessionBitmapFlyout"
              x:DataType="hybridVm:ScreenStreamVM">
@@ -61,6 +62,23 @@
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding ReturnToTileCommand}"
                                   IsVisible="{Binding !IsInTile}"/>
+        </StackPanel>
+
+        <!-- What our own tile sends: another source, or none -->
+        <StackPanel Spacing="2" IsVisible="{Binding IsSelf}">
+
+            <Separator/>
+
+            <menus:MenuItemButton Icon="{StaticResource GearIcon}"
+                                  Content="{l:Text hybrid.screen.change}"
+                                  IsVisible="{Binding ChangeSourceCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                  menus:FlyoutMenu.CloseOnClick="True"
+                                  Command="{Binding ChangeSourceCommand}"/>
+            <menus:MenuItemButton Classes="danger"
+                                  Icon="{Binding KindIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
+                                  Content="{Binding StopSharingLabel}"
+                                  menus:FlyoutMenu.CloseOnClick="True"
+                                  Command="{Binding StopSharingCommand}"/>
         </StackPanel>
 
         <!-- The sound of the user who shows the screen, the same settings as in the lists of peers.

@@ -25,7 +25,7 @@
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="Panel.streamBarZone:pointerover hybridViews|StreamBar.streamBar, hybridViews|HybridScreenTile.nearControls hybridViews|StreamBar.streamBar, hybridViews|HybridScreenTile.keyboardControls hybridViews|StreamBar.streamBar, hybridViews|StreamBar.streamBar.audienceOpen">
+        <Style Selector="Panel.streamBarZone:pointerover hybridViews|StreamBar.streamBar, hybridViews|HybridScreenTile.pointerActive hybridViews|StreamBar.streamBar, hybridViews|HybridScreenTile.keyboardControls hybridViews|StreamBar.streamBar, hybridViews|StreamBar.streamBar.audienceOpen">
             <Setter Property="Opacity" Value="1"/>
             <Setter Property="RenderTransform" Value="translateY(0px)"/>
         </Style>
@@ -168,7 +168,7 @@
                    Classes.watched="{Binding IsWatched}"
                    VerticalAlignment="Top"
                    DoubleTapped="OnBarZoneDoubleTapped">
-            <hybridViews:StreamBar Classes="streamBar" VerticalAlignment="Top">
+            <hybridViews:StreamBar x:Name="Bar" Classes="streamBar" VerticalAlignment="Top">
                 <hybridViews:StreamBar.Actions>
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <Panel>

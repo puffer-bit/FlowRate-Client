@@ -12,6 +12,7 @@ using Client.Core.Settings;
 using Client.Services;
 using Client.ViewModels.Notifications;
 using Shared.Models.Media;
+using ReactiveUI;
 
 namespace Client.ViewModels.Sessions.Hybrid;
 
@@ -126,7 +127,8 @@ public partial class ActiveHybridSessionVM
     private ScreenStreamVM CreateStream(int userId, MediaSourceType source, bool isWatched,
         Action<ScreenStreamVM, bool> setWatched)
     {
-        var stream = new ScreenStreamVM(userId, userId == _coordinatorSession.GetCurrentUser().Id,
+        var isSelf = userId == _coordinatorSession.GetCurrentUser().Id;
+        var stream = new ScreenStreamVM(userId, isSelf,
             ResolveDisplayedName(userId), _playbackService, setWatched, ToggleExpanded)
         {
             SourceType = source,
@@ -138,7 +140,15 @@ public partial class ActiveHybridSessionVM
             IsHidden = ScreenStreams.Any(other => other.IsExpanded),
             IsWatched = isWatched,
             IsWatchedWithSound = isWatched && source == MediaSourceType.Screen &&
-                                 _hybridSession.HasWatchedScreenAudio(userId)
+                                 _hybridSession.HasWatchedScreenAudio(userId),
+            // Our own tile changes or stops what it sends, as the bar of the session does
+            ChangeSourceCommand = isSelf && source == MediaSourceType.Screen
+                ? ReactiveCommand.Create(() => { StatusBar.ChangeScreenShareCommand.Execute().Subscribe(); })
+                : null,
+            StopSharingCommand = !isSelf ? null
+                : source == MediaSourceType.Screen
+                    ? ReactiveCommand.Create(() => { StatusBar.ToggleScreenShareCommand.Execute().Subscribe(); })
+                    : ReactiveCommand.Create(() => { StatusBar.ToggleCameraCommand.Execute().Subscribe(); })
         };
 
         UpdateStreamInfo(stream);

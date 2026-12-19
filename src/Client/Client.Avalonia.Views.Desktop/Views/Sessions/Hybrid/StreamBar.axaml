@@ -33,7 +33,7 @@
 
     <!-- The bar is opaque: its icons and the name are in the text color of the theme, which the picture
          can match -->
-    <Border Padding="8,4" Background="{DynamicResource BackgroundBrush}">
+    <Border Padding="8,6" Background="{DynamicResource BackgroundBrush}">
         <Grid ColumnDefinitions="*, Auto, Auto, Auto, Auto" ColumnSpacing="4">
             <!-- A screen or a camera, told by its icon before the name -->
             <Grid Grid.Column="0" ColumnDefinitions="Auto, *" ColumnSpacing="6" HorizontalAlignment="Left">
