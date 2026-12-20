@@ -141,10 +141,14 @@ public sealed partial class HybridMyCameraVM : ReactiveObject
             return new ScreenShareRequest(new CameraVideoInput(camera.Id), preferences.CaptureSettings);
         }
 
-        var dialog = new VideoSourceSelectWindowVM(null, null, null, false, preferences.CaptureSettings,
-            _dismissedPrompts, mediaCapabilities: _mediaCapabilities,
-            codec: _gate.AutomaticCodec(MediaSourceType.Camera), cameras: cameras, selectedCameraId: preferences.DeviceId,
-            canChooseCodec: _session.CanChooseStreamSettings, countCannotDecode: _peers.CountCannotDecode);
+        var dialog = new VideoSourceSelectWindowVM(
+            VideoSourceSelectOptions.ForCamera(preferences.CaptureSettings, _dismissedPrompts, cameras, preferences.DeviceId) with
+            {
+                MediaCapabilities = _mediaCapabilities,
+                SessionCodec = _gate.AutomaticCodec(MediaSourceType.Camera),
+                CanChooseCodec = _session.CanChooseStreamSettings,
+                CountCannotDecode = _peers.CountCannotDecode
+            });
 
         try
         {

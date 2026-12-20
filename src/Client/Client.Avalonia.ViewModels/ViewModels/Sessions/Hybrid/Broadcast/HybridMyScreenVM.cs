@@ -227,11 +227,19 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
 
         var encoderRuns = _encoderRuns == null ? [] : await _encoderRuns.GetRunsAsync();
 
-        var dialog = new VideoSourceSelectWindowVM(_screenSources, _screenCastClient,
-            _mediaCapabilities.CanCaptureScreenAudio ? _audioApps : null, _mediaCapabilities.CanCaptureScreenAudio,
-            settings, _dismissedPrompts, sharedInput, _mediaCapabilities, _gate.AutomaticCodec(MediaSourceType.Screen),
-            canChooseCodec: _session.CanChooseStreamSettings, countCannotDecode: _peers.CountCannotDecode,
-            encoderRuns: encoderRuns);
+        var dialog = new VideoSourceSelectWindowVM(VideoSourceSelectOptions.ForScreen(settings, _dismissedPrompts) with
+        {
+            ScreenSources = _screenSources,
+            ScreenCastClient = _screenCastClient,
+            AudioApps = _mediaCapabilities.CanCaptureScreenAudio ? _audioApps : null,
+            CanShareAudio = _mediaCapabilities.CanCaptureScreenAudio,
+            SharedInput = sharedInput,
+            MediaCapabilities = _mediaCapabilities,
+            SessionCodec = _gate.AutomaticCodec(MediaSourceType.Screen),
+            CanChooseCodec = _session.CanChooseStreamSettings,
+            CountCannotDecode = _peers.CountCannotDecode,
+            EncoderRuns = encoderRuns
+        });
         ScreenShareRequest? request = null;
 
         _sourceSelect = dialog;
