@@ -10,7 +10,7 @@ namespace Client.ViewModels.Main;
 /// <summary>
 /// The signed-in user shown at the bottom of the side panel, with its own menu.
 /// </summary>
-public class UserCardVM : ReactiveObject
+public sealed class UserCardVM : ReactiveObject
 {
     public string Username
     {

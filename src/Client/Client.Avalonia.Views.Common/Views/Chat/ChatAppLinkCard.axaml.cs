@@ -4,7 +4,7 @@ using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Views.Shared.Chat;
 
-public partial class ChatAppLinkCard : UserControl
+public sealed partial class ChatAppLinkCard : UserControl
 {
     public ChatAppLinkCard()
     {

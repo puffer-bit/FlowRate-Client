@@ -3,7 +3,7 @@ using Client.Core.Settings;
 
 namespace Client.Application.Settings;
 
-public class VideoService : IVideoService
+public sealed class VideoService : IVideoService
 {
     private readonly IVideoSettingsRepository _settings;
 

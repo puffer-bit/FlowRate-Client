@@ -14,7 +14,7 @@ namespace Client.Services;
 /// Shows a theme by replacing the <see cref="ThemeResources"/> of the application with ones built from it, and sets
 /// the variant of the toolkit controls to its brightness.
 /// </summary>
-public class ThemeService : IThemeService
+public sealed class ThemeService : IThemeService
 {
     private IPlatformSettings? _platformSettings;
 

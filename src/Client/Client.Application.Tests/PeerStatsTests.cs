@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class PeerStatsTests
+public sealed class PeerStatsTests
 {
     [Fact]
     public void ReadingUsesWeightedLossAndFirstActiveVideoJitter()

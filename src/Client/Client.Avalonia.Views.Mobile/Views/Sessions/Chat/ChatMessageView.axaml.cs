@@ -14,7 +14,7 @@ using Client.Views.Shared.Chat;
 
 namespace Client.Mobile.Views.Sessions.Chat;
 
-public partial class ChatMessageView : UserControl
+public sealed partial class ChatMessageView : UserControl
 {
     private readonly SerialDisposable _copySubscription = new();
 

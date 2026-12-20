@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class PushRepliesTests
+public sealed class PushRepliesTests
 {
     private const string Coordinator = "coordinator";
 

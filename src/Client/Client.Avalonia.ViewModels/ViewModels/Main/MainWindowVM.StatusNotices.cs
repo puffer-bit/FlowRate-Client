@@ -14,7 +14,7 @@ namespace Client.ViewModels.Main;
 /// The special notices at the left of the status bar: the dev or release build, the modes of the launch, a winter build and the
 /// streams of our session drawn in windows of their own. They go by priority, see <see cref="StatusNoticePriority"/>.
 /// </summary>
-public partial class MainWindowVM
+public sealed partial class MainWindowVM
 {
     private readonly HashSet<ScreenStreamVM> _trackedStreams = [];
     private ActiveHybridSessionVM? _noticeSession;

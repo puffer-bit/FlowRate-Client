@@ -9,7 +9,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// A one-line preview of the message being replied to, shown as a quote above a message
 /// and in the reply bar above the input.
 /// </summary>
-public class ChatReplyPreviewVM : ReactiveObject
+public sealed class ChatReplyPreviewVM : ReactiveObject
 {
     public int MessageId { get; }
 

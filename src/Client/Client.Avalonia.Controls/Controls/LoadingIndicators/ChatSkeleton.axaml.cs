@@ -5,7 +5,7 @@ using Client.Avalonia.Styles.Animation;
 
 namespace Client.Avalonia.Controls.LoadingIndicators;
 
-public partial class ChatSkeleton : UserControl
+public sealed partial class ChatSkeleton : UserControl
 {
     // In bubbles two of every five rows are the user's own, on the right, as a chat usually goes back and forth
     private static readonly ChatSkeletonRow[] InitialRows = Enumerable.Range(0, 30)

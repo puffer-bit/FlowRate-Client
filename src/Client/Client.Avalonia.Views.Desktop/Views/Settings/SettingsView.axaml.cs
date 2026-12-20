@@ -16,7 +16,7 @@ using Client.Services;
 
 namespace Client.Views.Settings;
 
-internal partial class SettingsView : ViewControl<SettingsWindowVM>
+internal sealed partial class SettingsView : ViewControl<SettingsWindowVM>
 {
     public SettingsView()
     {

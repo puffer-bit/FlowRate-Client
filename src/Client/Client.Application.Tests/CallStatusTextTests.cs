@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CallStatusTextTests
+public sealed class CallStatusTextTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
 

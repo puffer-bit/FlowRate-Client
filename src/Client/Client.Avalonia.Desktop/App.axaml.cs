@@ -35,7 +35,7 @@ using MainWindow = Client.Views.Main.MainWindow;
 
 namespace Client;
 
-public partial class App : global::Avalonia.Application
+public sealed partial class App : global::Avalonia.Application
 {
     public static IServiceProvider? Services { get; private set; }
 

@@ -14,7 +14,7 @@ using Client.Views.Shared.Common;
 
 namespace Client.Views.Sessions.Chat;
 
-public partial class GlobalChatPlayer : UserControl
+public sealed partial class GlobalChatPlayer : UserControl
 {
     private readonly ChatMediaPlayback? _global;
     private IChatMediaSession? _session => _global?.Current;

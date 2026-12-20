@@ -18,7 +18,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Settings.Pages;
 
-public class AccountingControlVM : ReactiveObject, ISettingVM, IDisposable
+public sealed class AccountingControlVM : ReactiveObject, ISettingVM, IDisposable
 {
     public string Name => SettingText.TabName("accounting");
     public SettingTabType Type => SettingTabType.Accounting;

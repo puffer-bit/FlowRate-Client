@@ -4,7 +4,7 @@ using Xunit;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class UserNotesRepositoryTests
+public sealed class UserNotesRepositoryTests
 {
     [Fact]
     public async Task NotesPersistAndAreIsolatedByCoordinatorAndUser()

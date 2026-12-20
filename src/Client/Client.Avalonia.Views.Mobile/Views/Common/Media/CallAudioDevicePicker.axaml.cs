@@ -10,7 +10,7 @@ using Client.Mobile.Platform;
 namespace Client.Mobile.Views.Common.Media;
 
 /// <summary>The same live device list in audio settings and in the call's quick controls.</summary>
-public partial class CallAudioDevicePicker : UserControl
+public sealed partial class CallAudioDevicePicker : UserControl
 {
     private sealed record Option(string? Key, string Name)
     {

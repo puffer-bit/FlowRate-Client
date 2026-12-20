@@ -1,6 +1,6 @@
 namespace Client.Core.Settings;
 
-public class SavedCoordinatorModel
+public sealed class SavedCoordinatorModel
 {
     public string CoordinatorId { get; init; } = string.Empty;
     public string? Name { get; init; }

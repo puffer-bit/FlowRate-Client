@@ -19,7 +19,7 @@ namespace Client.Avalonia.Controls.Chat;
 /// mark once it did not; the parts that are off take no room. A click on the red mark raises
 /// <see cref="SendStatusClickEvent"/>. Its styles are in ChatMessageMetaStyle (Views.Common).
 /// </summary>
-public class ChatMessageMeta : Control, ICustomHitTest
+public sealed class ChatMessageMeta : Control, ICustomHitTest
 {
     public static readonly RoutedEvent<RoutedEventArgs> SendStatusClickEvent =
         RoutedEvent.Register<ChatMessageMeta, RoutedEventArgs>(nameof(SendStatusClick), RoutingStrategies.Bubble);

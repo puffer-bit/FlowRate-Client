@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatCacheTests
+public sealed class ChatCacheTests
 {
     [Fact]
     public async Task SynchronousRepositoryWorkDoesNotBlockCaller()

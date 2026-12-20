@@ -16,7 +16,7 @@ namespace Client.Mobile.Views.Main;
 // The menus of the home screen and of the session list: the server, a chat, a voice session, a peer,
 // a category, the status, moving a session. Their items are bound in the markup, so the handlers live
 // in the view; each closes its menu before it acts.
-public partial class MainView
+public sealed partial class MainView
 {
     // The menu of the server we are connected to, or the connect form while there is none
     private void OnServerTitleClick(object? sender, RoutedEventArgs e)

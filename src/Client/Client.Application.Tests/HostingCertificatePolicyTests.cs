@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class HostingCertificatePolicyTests
+public sealed class HostingCertificatePolicyTests
 {
     private const string Fingerprint = "AB12CD34EF56AB12CD34EF56AB12CD34EF56AB12CD34EF56AB12CD34EF56AB12";
     private const string Other = "0012CD34EF56AB12CD34EF56AB12CD34EF56AB12CD34EF56AB12CD34EF56AB12";

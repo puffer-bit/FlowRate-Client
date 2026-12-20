@@ -16,7 +16,7 @@ namespace Client.Views.Dialogs;
 /// Hosts a dialog inside a window instead of in a window of its own. Created and removed by
 /// <see cref="InWindowDialog"/>.
 /// </summary>
-internal partial class DialogOverlay : UserControl
+internal sealed partial class DialogOverlay : UserControl
 {
     /// <summary>
     /// Raised when the dialog content closes it with a result, see <see cref="InWindowDialog.Close"/>.

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class AttenuationControllerTests : IDisposable
+public sealed class AttenuationControllerTests : IDisposable
 {
     private const int Session = 7;
     private const int Me = 1;

@@ -5,7 +5,7 @@ using Shared.Models.Responses.Coordinator;
 
 namespace Client.Api;
 
-internal partial class CoordinatorGateway
+internal sealed partial class CoordinatorGateway
 {
     // A token is asked for anew this long before it expires, so a request does not start with a stale one
     private static readonly TimeSpan MediaTokenMargin = TimeSpan.FromSeconds(30);

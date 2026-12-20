@@ -14,7 +14,7 @@ namespace Client.Views.Sessions.Hybrid;
 /// (<see cref="StreamPlacement.PictureInPicture"/>). Neither has an owner, so both stay while the main window
 /// is minimized or hidden to the tray. Opened and closed by <see cref="StreamWindowsHost"/>.
 /// </summary>
-public partial class StreamWindow : Window
+public sealed partial class StreamWindow : Window
 {
     private const double PictureInPictureMargin = 16;
     private static readonly Size DefaultWindowSize = new(960, 540);

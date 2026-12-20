@@ -5,7 +5,7 @@ using Shared.Enums;
 
 namespace Client.Application.Coordinator;
 
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     /// <summary>
     /// An event of the server. A handler that throws, of the host or of the session, takes neither the connection

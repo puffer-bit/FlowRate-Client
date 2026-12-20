@@ -4,7 +4,7 @@ namespace Client.Core.Settings;
 /// How much quieter sounds get while someone speaks in the joined session. Each group of sounds reacts on its own
 /// to our speech and to the speech of the others, each with its own amount.
 /// </summary>
-public class AttenuationSettings
+public sealed class AttenuationSettings
 {
     public const double DefaultAmount = 0.5;
 
@@ -23,7 +23,7 @@ public class AttenuationSettings
     public IReadOnlyList<string> ExcludedApps { get; set; } = [];
 }
 
-public class AttenuationGroup
+public sealed class AttenuationGroup
 {
     public bool WhenISpeak { get; set; }
 

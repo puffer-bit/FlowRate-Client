@@ -11,7 +11,7 @@ using Client.ViewModels.Sessions.List;
 
 namespace Client.Views.Sessions.List;
 
-public partial class SessionListItemHybridView : ViewControl<HybridSessionVM>
+public sealed partial class SessionListItemHybridView : ViewControl<HybridSessionVM>
 {
     public SessionListItemHybridView()
     {

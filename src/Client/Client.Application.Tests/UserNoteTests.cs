@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class UserNoteTests
+public sealed class UserNoteTests
 {
     [Fact]
     public async Task LoadsAndSavesUsingTheOriginalCoordinatorAndUser()

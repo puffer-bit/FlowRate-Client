@@ -3,7 +3,7 @@ using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Views.Shared.Chat;
 
-public partial class ChatLinkPreviewCard : UserControl
+public sealed partial class ChatLinkPreviewCard : UserControl
 {
     public static System.Action<Control, ChatLinkPreviewVM>? ImageOpener { get; set; }
 

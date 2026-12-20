@@ -11,7 +11,7 @@ using Client.Application.Ports;
 
 namespace Client.Application.Coordinator;
 
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     public event Action<RequestFailedException>? RequestRejected;
 

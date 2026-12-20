@@ -6,7 +6,7 @@ using Client.Views.Shared;
 
 namespace Client.Mobile.Views.Connections;
 
-public partial class ConnectView : UserControl
+public sealed partial class ConnectView : UserControl
 {
     public ConnectView()
     {

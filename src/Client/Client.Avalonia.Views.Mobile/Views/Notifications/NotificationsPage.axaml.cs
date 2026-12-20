@@ -9,7 +9,7 @@ namespace Client.Mobile.Views.Notifications;
 /// The notification center of the desktop as a page of its own: everything shown at the top of the
 /// screen before, with the sound and the clearing of the list in the menu of the header.
 /// </summary>
-public partial class NotificationsPage : UserControl
+public sealed partial class NotificationsPage : UserControl
 {
     public NotificationsPage()
     {

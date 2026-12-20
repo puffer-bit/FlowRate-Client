@@ -11,7 +11,7 @@ namespace Client.Views.Main;
 /// The strip under the content of the main window: the special notices on the left, the tasks in progress, the
 /// ping and the notification center on the right.
 /// </summary>
-internal partial class MainStatusBar : UserControl
+internal sealed partial class MainStatusBar : UserControl
 {
     private MainWindowVM? _notices;
 

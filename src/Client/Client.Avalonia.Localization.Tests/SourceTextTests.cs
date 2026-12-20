@@ -6,7 +6,7 @@ namespace Client.Avalonia.Localization.Tests;
 /// <summary>
 /// Reads the sources of the interface: every key they name has a text, and markup holds no text of its own.
 /// </summary>
-public partial class SourceTextTests
+public sealed partial class SourceTextTests
 {
     // Texts that are the same in every language
     private static readonly string[] AllowedLiterals =

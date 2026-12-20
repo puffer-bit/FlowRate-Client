@@ -6,7 +6,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.Application.Tests;
 
-public class ChatPinActionTests
+public sealed class ChatPinActionTests
 {
     private static ChatMessageModel Message(bool pinned = false) => new()
     {

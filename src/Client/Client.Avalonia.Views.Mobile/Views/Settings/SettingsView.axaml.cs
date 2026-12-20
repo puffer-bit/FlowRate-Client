@@ -32,7 +32,7 @@ namespace Client.Mobile.Views.Settings;
 /// a tap on one goes into its page. The pages answer the view models of the desktop tabs and show the
 /// settings of them that mean something on Android.
 /// </summary>
-public partial class SettingsView : UserControl
+public sealed partial class SettingsView : UserControl
 {
     private readonly AppearanceControlVM? _appearance;
     private readonly BehaviorControlVM? _behavior;

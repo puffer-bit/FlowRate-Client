@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class MediaPerfSamplerTests
+public sealed class MediaPerfSamplerTests
 {
     private const uint ScreenSsrc = 9;
     private const uint OurScreenSsrc = 77;

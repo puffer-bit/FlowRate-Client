@@ -23,7 +23,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Settings;
 
-public class SettingsWindowVM : ReactiveObject, IDisposable
+public sealed class SettingsWindowVM : ReactiveObject, IDisposable
 {
     /// <summary>
     /// The first tab is shown: the window has its list of tabs and stops showing that it loads.

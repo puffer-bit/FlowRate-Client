@@ -21,7 +21,7 @@ namespace Client.Avalonia.Controls.Pickers;
 [TemplatePart(HexPart, typeof(TextBox))]
 [TemplatePart(PalettePart, typeof(ItemsControl))]
 [PseudoClasses(":dropdownopen", ":pressed")]
-public class ColorPicker : TemplatedControl
+public sealed class ColorPicker : TemplatedControl
 {
     private const string PopupPart = "PART_Popup";
     private const string SquarePart = "PART_Square";

@@ -6,7 +6,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Settings.Pages;
 
-public class SoundItemVM : ReactiveObject
+public sealed class SoundItemVM : ReactiveObject
 {
     public SoundEvent Event { get; }
     public string Title { get; }

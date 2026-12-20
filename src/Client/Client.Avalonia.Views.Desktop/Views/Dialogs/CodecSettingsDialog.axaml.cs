@@ -6,7 +6,7 @@ using Client.Views.Shared;
 
 namespace Client.Views.Dialogs;
 
-internal partial class CodecSettingsDialog : UserControl
+internal sealed partial class CodecSettingsDialog : UserControl
 {
     public CodecSettingsDialog() => InitializeComponent();
 

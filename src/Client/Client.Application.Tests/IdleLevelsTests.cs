@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class IdleLevelsTests
+public sealed class IdleLevelsTests
 {
     private static readonly BehaviorSettings Defaults = new();
 

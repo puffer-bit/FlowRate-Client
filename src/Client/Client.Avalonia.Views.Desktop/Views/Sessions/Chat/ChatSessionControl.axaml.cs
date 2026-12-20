@@ -21,7 +21,7 @@ using ReactiveUI.Primitives;
 
 namespace Client.Views.Sessions.Chat;
 
-public partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
+public sealed partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
 {
     private readonly ChatScrollController _scroll;
     private IDisposable? _dropOverlayHide;

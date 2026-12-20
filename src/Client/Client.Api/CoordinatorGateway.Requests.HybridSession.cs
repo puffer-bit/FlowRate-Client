@@ -6,7 +6,7 @@ using Client.Core.Sessions.Hybrid;
 
 namespace Client.Api;
 
-internal partial class CoordinatorGateway
+internal sealed partial class CoordinatorGateway
 {
     public async Task<Dictionary<int, PeerModel>> GetAllHybridSessionPeers(int sessionId)
     {

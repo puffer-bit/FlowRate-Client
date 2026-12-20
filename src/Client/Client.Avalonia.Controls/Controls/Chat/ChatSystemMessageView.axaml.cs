@@ -8,7 +8,7 @@ using Shared.Models.DataTransferObjects.ChatSession.Messages;
 namespace Client.Avalonia.Controls.Chat;
 
 /// <summary>The same compact event row on desktop and mobile.</summary>
-public partial class ChatSystemMessageView : UserControl
+public sealed partial class ChatSystemMessageView : UserControl
 {
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<ChatSystemMessageView, string>(nameof(Text), string.Empty);

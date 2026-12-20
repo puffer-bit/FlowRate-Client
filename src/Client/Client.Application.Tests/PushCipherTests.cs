@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class PushCipherTests
+public sealed class PushCipherTests
 {
     // The same vector is opened by the server's cipher in its own tests, so the two stay compatible
     private const string Sealed =

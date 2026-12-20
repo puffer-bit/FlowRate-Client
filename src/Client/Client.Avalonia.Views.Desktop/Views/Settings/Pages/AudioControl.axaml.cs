@@ -13,7 +13,7 @@ using Client.Views.Shared;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class AudioControl : ViewControl<AudioControlVM>
+public sealed partial class AudioControl : ViewControl<AudioControlVM>
 {
     // Remembered with the collapsed sections of the settings, where a key that is listed is folded
     private const string SoundListKey = "audio.soundEvents";

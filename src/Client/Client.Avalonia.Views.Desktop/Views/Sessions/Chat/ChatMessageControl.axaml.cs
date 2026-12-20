@@ -22,7 +22,7 @@ using Client.Views.Shared.Chat;
 
 namespace Client.Views.Sessions.Chat;
 
-public partial class ChatMessageControl : ViewControl<ChatMessageVM>
+public sealed partial class ChatMessageControl : ViewControl<ChatMessageVM>
 {
     // The classes of the row's root and what each one follows; the styles of ChatMessageViewStyle place the parts
     // from them. One handler of the message sets them instead of a binding for each class

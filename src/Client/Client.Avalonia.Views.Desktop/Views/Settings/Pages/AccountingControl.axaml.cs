@@ -15,7 +15,7 @@ using Client.ViewModels.Settings.Pages;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class AccountingControl : ViewControl<AccountingControlVM>
+public sealed partial class AccountingControl : ViewControl<AccountingControlVM>
 {
     public AccountingControl()
     {

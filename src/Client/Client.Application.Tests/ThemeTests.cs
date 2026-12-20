@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ThemeTests
+public sealed class ThemeTests
 {
     [Theory]
     [InlineData("#6C63FF", 0x6C, 0x63, 0xFF)]

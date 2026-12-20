@@ -3,7 +3,7 @@ using Client.Application.Ports.Repositories;
 
 namespace Client.Application.Settings;
 
-public class BehaviorService : IBehaviorService
+public sealed class BehaviorService : IBehaviorService
 {
     public event Action<BehaviorSettings>? SettingsChanged;
 

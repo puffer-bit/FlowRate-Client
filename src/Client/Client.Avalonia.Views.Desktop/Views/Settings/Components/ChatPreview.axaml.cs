@@ -6,7 +6,7 @@ namespace Client.Views.Settings.Components;
 /// A piece of a chat shown on the appearance page, so that the theme and the colors picked there can be
 /// seen at once.
 /// </summary>
-internal partial class ChatPreview : UserControl
+internal sealed partial class ChatPreview : UserControl
 {
     public ChatPreview()
     {

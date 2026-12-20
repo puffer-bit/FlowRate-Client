@@ -3,7 +3,7 @@ using Client.Application.Ports;
 
 namespace Client.Api;
 
-internal partial class CoordinatorGateway
+internal sealed partial class CoordinatorGateway
 {
     public async Task<TransportConnectResult> ConnectWebSocketAsync(string address, int port, string? trustedFingerprint,
         CancellationToken cancellationToken = default)

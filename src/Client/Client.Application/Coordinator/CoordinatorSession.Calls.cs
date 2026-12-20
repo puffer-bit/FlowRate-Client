@@ -1,7 +1,7 @@
 using Client.Core.Coordinator;
 using Shared.Models.DataTransferObjects;
 namespace Client.Application.Coordinator;
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     public event Action<ChatCallDTO>? ChatCallChanged;
     public event Action<Shared.Enums.ErrorCode>? ChatCallFailed;

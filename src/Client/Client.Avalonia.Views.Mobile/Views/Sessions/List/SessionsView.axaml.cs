@@ -14,7 +14,7 @@ namespace Client.Mobile.Views.Sessions.List;
 /// The sessions of the server, as in the side panel of the desktop: the categories, the chats and the
 /// voice sessions with who is in them. The home screen shows it in place of the personal chats.
 /// </summary>
-public partial class SessionsView : UserControl
+public sealed partial class SessionsView : UserControl
 {
     public SessionsView()
     {

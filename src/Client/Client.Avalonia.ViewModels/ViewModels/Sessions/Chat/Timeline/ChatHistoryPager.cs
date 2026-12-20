@@ -10,7 +10,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// from the server. Exclusive message ID cursors remain stable across insertions and deletions.
 /// Historical pages never replace or extend the cached tail across a gap.
 /// </summary>
-public class ChatHistoryPager
+public sealed class ChatHistoryPager
 {
     public const int PageSize = 30;
 

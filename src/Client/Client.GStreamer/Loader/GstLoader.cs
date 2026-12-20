@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.GStreamer.Loader;
 
-public partial class GstLoader
+public sealed partial class GstLoader
 {
     /// <summary>
     /// What the binding was initialized with, once the runtime is loaded.

@@ -1,6 +1,6 @@
 namespace Client.ViewModels.Settings.Pages;
 
-public class SoundPackItem
+public sealed class SoundPackItem
 {
     /// <summary>
     /// Null for the built-in sounds.

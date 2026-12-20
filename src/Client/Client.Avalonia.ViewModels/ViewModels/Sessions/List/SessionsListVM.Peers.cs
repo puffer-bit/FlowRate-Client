@@ -18,7 +18,7 @@ namespace Client.ViewModels.Sessions.List;
 /// <summary>
 /// The peers of the voice channels and calls: loading them, the notifications about them and moving them.
 /// </summary>
-public partial class SessionsListVM
+public sealed partial class SessionsListVM
 {
     /// <summary>Moves a peer of one hybrid session into another; dragging peers is off without it.</summary>
     public ReactiveCommand<(int SessionId, int UserId, int TargetSessionId), RxVoid>? MovePeerCommand { get; set; }

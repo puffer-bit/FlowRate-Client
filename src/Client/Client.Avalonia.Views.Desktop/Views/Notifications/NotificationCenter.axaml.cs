@@ -4,7 +4,7 @@ using Client.ViewModels.Notifications;
 
 namespace Client.Views.Notifications;
 
-public partial class NotificationCenter : UserControl
+public sealed partial class NotificationCenter : UserControl
 {
     public NotificationCenter()
     {

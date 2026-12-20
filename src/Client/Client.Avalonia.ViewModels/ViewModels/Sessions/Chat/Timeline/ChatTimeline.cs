@@ -10,7 +10,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// Inserts and removals keep existing rows and update only the neighboring chains.
 /// Used on the UI thread only; message ids and sent times stay fixed while loaded.
 /// </summary>
-public class ChatTimeline
+public sealed class ChatTimeline
 {
     private static readonly TimeSpan ChainGap = TimeSpan.FromMinutes(2);
     private static readonly IComparer<ChatMessageVM> MessageOrder = Comparer<ChatMessageVM>.Create((left, right) =>

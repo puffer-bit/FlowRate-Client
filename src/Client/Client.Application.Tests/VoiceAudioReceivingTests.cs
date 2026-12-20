@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class VoiceAudioReceivingTests
+public sealed class VoiceAudioReceivingTests
 {
     /// <summary>A peer that only remembers what it was asked and lets the test call its listener.</summary>
     internal sealed class FakePeer : IMediaPeer

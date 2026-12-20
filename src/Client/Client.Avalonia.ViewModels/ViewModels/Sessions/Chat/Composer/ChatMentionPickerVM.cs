@@ -20,7 +20,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// names picked from the list are remembered with their users, and on sending they become the
 /// tokens the server reads. Typing "@" opens the user list; "/" at the start offers commands.
 /// </summary>
-public class ChatMentionPickerVM : ReactiveObject
+public sealed class ChatMentionPickerVM : ReactiveObject
 {
     private const int SuggestionsCount = 8;
     private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(150);

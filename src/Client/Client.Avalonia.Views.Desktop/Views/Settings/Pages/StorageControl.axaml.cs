@@ -13,7 +13,7 @@ using ReactiveUI.Primitives;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class StorageControl : ViewControl<StorageControlVM>
+public sealed partial class StorageControl : ViewControl<StorageControlVM>
 {
     public StorageControl()
     {

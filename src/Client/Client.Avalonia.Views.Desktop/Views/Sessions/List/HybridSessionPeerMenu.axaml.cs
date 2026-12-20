@@ -10,7 +10,7 @@ using Client.Views.Shared.Hybrid;
 
 namespace Client.Views.Sessions.List;
 
-public partial class HybridSessionPeerMenu : UserControl
+public sealed partial class HybridSessionPeerMenu : UserControl
 {
     public HybridSessionPeerMenu()
     {

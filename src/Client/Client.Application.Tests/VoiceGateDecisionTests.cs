@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class VoiceGateDecisionTests
+public sealed class VoiceGateDecisionTests
 {
     private const double Threshold = -40;
 

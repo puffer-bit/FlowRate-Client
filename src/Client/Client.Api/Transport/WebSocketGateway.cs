@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Api.Transport;
 
-internal partial class WebSocketGateway : IWebSocketGateway
+internal sealed partial class WebSocketGateway : IWebSocketGateway
 {
     public event Action<BaseMessage>? MessageReceived;
     public event Action<string>? ConnectionLost;

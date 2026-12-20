@@ -9,7 +9,7 @@ using ReactiveUI;
 
 namespace Client.ViewModels.Sessions.Chat;
 
-public partial class ActiveChatSessionVM
+public sealed partial class ActiveChatSessionVM
 {
     public AvaloniaList<ChatPinnedMessageVM> PinnedMessages { get; } = new();
     public bool HasPinnedMessages => PinnedMessages.Count > 0;

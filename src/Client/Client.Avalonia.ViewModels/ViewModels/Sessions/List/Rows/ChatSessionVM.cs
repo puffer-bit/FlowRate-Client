@@ -14,7 +14,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.List;
 
-public class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
+public sealed class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
 {
     // Session data
     public SessionModel Model

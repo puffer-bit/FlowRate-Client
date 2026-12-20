@@ -4,7 +4,7 @@ using Xunit;
 namespace Client.Avalonia.Localization.Tests;
 
 [Collection(nameof(StringsTests))]
-public class TextExtensionTests : IDisposable
+public sealed class TextExtensionTests : IDisposable
 {
     public void Dispose() => Strings.SetLanguage("en");
 

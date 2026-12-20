@@ -8,7 +8,7 @@ namespace Client.Avalonia.Controls.Indicators;
 /// Round trip to a server as signal bars and milliseconds. Fewer bars and a warmer color mean a
 /// slower connection; the levels are the :good, :fair, :poor and :bad pseudo-classes.
 /// </summary>
-public class PingIndicator : TemplatedControl
+public sealed class PingIndicator : TemplatedControl
 {
     private static readonly TimeSpan GoodLimit = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan FairLimit = TimeSpan.FromMilliseconds(200);

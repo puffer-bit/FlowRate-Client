@@ -8,7 +8,7 @@ namespace Client.ViewModels.ServerSettings;
 /// <summary>
 /// What the server is called and tells connecting users, and what it reported about itself on connecting.
 /// </summary>
-public class ServerInfoTabVM : ReactiveObject
+public sealed class ServerInfoTabVM : ReactiveObject
 {
     public CoordinatorSettingsFormVM Form { get; }
 

@@ -6,7 +6,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// <summary>
 /// One line of the input suggestions: a mention or a slash command.
 /// </summary>
-public class ChatMentionSuggestionVM : ReactiveObject
+public sealed class ChatMentionSuggestionVM : ReactiveObject
 {
     public bool IsCommand { get; init; }
     public string? CommandArguments { get; init; }

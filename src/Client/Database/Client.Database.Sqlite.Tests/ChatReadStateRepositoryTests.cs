@@ -5,7 +5,7 @@ using Xunit;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class ChatReadStateRepositoryTests
+public sealed class ChatReadStateRepositoryTests
 {
     [Fact]
     public async Task UpgradeAddsLocalReadsWithoutChangingExistingData()

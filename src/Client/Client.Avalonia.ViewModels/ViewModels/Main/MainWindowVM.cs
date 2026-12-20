@@ -48,7 +48,7 @@ namespace Client.ViewModels.Main;
 /// The main window: the connection to one coordinator, the list of its sessions and the session
 /// shown. The connection itself is handled in MainWindowVM.Connection.cs.
 /// </summary>
-public partial class MainWindowVM : ReactiveObject
+public sealed partial class MainWindowVM : ReactiveObject
 {
     public StatusLineVM StatusLine { get; } = new();
 

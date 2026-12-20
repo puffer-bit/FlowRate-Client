@@ -4,7 +4,7 @@ using Client.Views.Shared.Chat;
 
 namespace Client.Views.Sessions.Chat;
 
-public partial class ChatMessageFlyout : UserControl
+public sealed partial class ChatMessageFlyout : UserControl
 {
     public ChatMessageFlyout()
     {

@@ -8,7 +8,7 @@ namespace Client.ViewModels.Settings.Pages;
 /// <summary>
 /// A trusted certificate as shown in the settings.
 /// </summary>
-public class TrustedCertificateItem
+public sealed class TrustedCertificateItem
 {
     public ServerCertificateModel Certificate { get; }
 

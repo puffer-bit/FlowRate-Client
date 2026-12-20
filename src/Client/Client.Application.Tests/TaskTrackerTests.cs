@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class TaskTrackerTests
+public sealed class TaskTrackerTests
 {
     [Fact]
     public void BegunTaskIsRunningUntilCompleted()

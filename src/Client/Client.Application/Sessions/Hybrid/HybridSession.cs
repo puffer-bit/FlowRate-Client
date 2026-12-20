@@ -15,7 +15,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Application.Sessions.Hybrid;
 
-public partial class HybridSession : IHybridSession
+public sealed partial class HybridSession : IHybridSession
 {
     public HybridSessionModel Model { get; private set; }
 

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class AccountBackupTests
+public sealed class AccountBackupTests
 {
     private static AccountBackup Backup() => new()
     {

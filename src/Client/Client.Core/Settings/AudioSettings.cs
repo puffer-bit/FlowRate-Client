@@ -1,6 +1,6 @@
 namespace Client.Core.Settings;
 
-public class AudioSettings
+public sealed class AudioSettings
 {
     public const double MinInputVolume = 0.0;
     public const double MaxInputVolume = 2.0;

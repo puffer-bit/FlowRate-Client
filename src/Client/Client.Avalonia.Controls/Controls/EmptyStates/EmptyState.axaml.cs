@@ -13,7 +13,7 @@ namespace Client.Avalonia.Controls.EmptyStates;
 /// when one is given: the button that fills the place is shown where the sentence names it, in any language.
 /// </summary>
 [TemplatePart("PART_Text", typeof(TextBlock))]
-public class EmptyState : TemplatedControl
+public sealed class EmptyState : TemplatedControl
 {
     private const char IconPlace = '+';
     private const double TextIconSize = 18;

@@ -15,7 +15,7 @@ using Stub = Client.Application.Tests.HybridSessionNodeWaitingTests.Stub;
 namespace Client.Application.Tests;
 
 /// <summary>What a session does when the capture of a running screen share fails.</summary>
-public class ScreenFailureSessionTests
+public sealed class ScreenFailureSessionTests
 {
     private static OutboundTrack Track(string id, MediaType type) => new()
     {

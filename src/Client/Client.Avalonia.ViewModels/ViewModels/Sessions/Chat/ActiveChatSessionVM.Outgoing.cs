@@ -12,7 +12,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// the chat, and replaced in their row by the stored message once it comes back with the same client id. They are in
 /// the list only while it reaches the newest messages.
 /// </summary>
-public partial class ActiveChatSessionVM
+public sealed partial class ActiveChatSessionVM
 {
     private readonly ChatOutbox? _outbox;
     private readonly string _coordinatorInstanceId;

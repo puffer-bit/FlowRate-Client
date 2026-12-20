@@ -2,7 +2,7 @@ using Client.Core.Media;
 
 namespace Client.ViewModels.Settings.Pages;
 
-public class AudioInputDeviceItem
+public sealed class AudioInputDeviceItem
 {
     /// <summary>
     /// Null for the system default device.

@@ -4,7 +4,7 @@ using Avalonia.Controls;
 
 namespace Client.Avalonia.Controls.Media;
 
-public partial class ScreenViewersButton : UserControl
+public sealed partial class ScreenViewersButton : UserControl
 {
     private const int PreviewLimit = 5;
 

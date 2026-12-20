@@ -10,7 +10,7 @@ using MessageBoxIcon = Client.ViewModels.Dialogs.Icon;
 
 namespace Client.ViewModels.Dialogs;
 
-public class MessageBoxVM : ReactiveObject
+public sealed class MessageBoxVM : ReactiveObject
 {
     public ReactiveCommand<Unit, Result> CancelCommand { get; }
     public ReactiveCommand<Unit, Result> OkCommand { get; }

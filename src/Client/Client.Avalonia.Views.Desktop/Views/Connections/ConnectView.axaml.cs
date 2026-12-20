@@ -8,7 +8,7 @@ using Client.ViewModels.Connections;
 
 namespace Client.Views.Connections;
 
-internal partial class ConnectView : ViewControl<ConnectWindowVM>
+internal sealed partial class ConnectView : ViewControl<ConnectWindowVM>
 {
     public ConnectView()
     {

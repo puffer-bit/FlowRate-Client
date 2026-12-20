@@ -15,7 +15,7 @@ using Client.Views.Shared.Common;
 
 namespace Client.Views.Sessions.Chat;
 
-public partial class ChatVideoPlayer : UserControl
+public sealed partial class ChatVideoPlayer : UserControl
 {
     private readonly IChatVideoSession? _session;
     private readonly object _surfaceLock = new();

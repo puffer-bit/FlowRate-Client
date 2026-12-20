@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace Client.Views.ServerSettings.Pages;
 
-public partial class RolesPage : UserControl
+public sealed partial class RolesPage : UserControl
 {
     private bool? _isWide;
 

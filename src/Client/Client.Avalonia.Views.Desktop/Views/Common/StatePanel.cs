@@ -5,7 +5,7 @@ using Avalonia.Media;
 namespace Client.Views.Common;
 
 /// <summary>A list placeholder with an icon or progress ring and optional custom hint or action.</summary>
-public class StatePanel : ContentControl
+public sealed class StatePanel : ContentControl
 {
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<StatePanel, string?>(nameof(Title));

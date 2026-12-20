@@ -29,7 +29,7 @@ public enum MessageMenuPart
 /// The children say what they are with <see cref="PartProperty"/>. The menu stays in the tree while
 /// closed, so that it can be animated both ways, and takes no pointer input then.
 /// </remarks>
-public class MessageMenu : Panel
+public sealed class MessageMenu : Panel
 {
     private const double ScreenMargin = 8;
     private const double Gap = 8;

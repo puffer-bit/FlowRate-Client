@@ -10,7 +10,7 @@ using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Views.Sessions.Hybrid;
 
-public partial class HybridSourceSelectView : ViewControl<VideoSourceSelectWindowVM>
+public sealed partial class HybridSourceSelectView : ViewControl<VideoSourceSelectWindowVM>
 {
     private static readonly TimeSpan SourcesRefreshInterval = TimeSpan.FromSeconds(2);
 

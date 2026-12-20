@@ -25,7 +25,7 @@ namespace Client.ViewModels.Settings.Pages;
 /// <summary>
 /// How shared screens are decoded, shown and encoded.
 /// </summary>
-public class VideoControlVM : ReactiveObject, ISettingVM
+public sealed class VideoControlVM : ReactiveObject, ISettingVM
 {
     public string Name => SettingText.TabName("video");
     public SettingTabType Type => SettingTabType.Video;

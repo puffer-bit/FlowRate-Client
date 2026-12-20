@@ -7,7 +7,7 @@ namespace Client.Views.Dialogs;
 /// <summary>
 /// Asks for what finishes a login, see <see cref="LoginPromptVM"/>. Shown with <see cref="LoginPromptInteraction"/>.
 /// </summary>
-internal partial class LoginPromptDialog : UserControl
+internal sealed partial class LoginPromptDialog : UserControl
 {
     public LoginPromptDialog()
     {

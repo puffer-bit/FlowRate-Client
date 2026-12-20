@@ -5,7 +5,7 @@ using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Views.Sessions.Hybrid;
 
-public partial class HybridFullscreenBar : UserControl
+public sealed partial class HybridFullscreenBar : UserControl
 {
     public static readonly StyledProperty<bool> IsFullscreenProperty =
         AvaloniaProperty.Register<HybridFullscreenBar, bool>(nameof(IsFullscreen));

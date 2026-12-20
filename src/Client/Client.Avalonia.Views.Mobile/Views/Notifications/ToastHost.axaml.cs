@@ -10,7 +10,7 @@ using Client.ViewModels.Notifications;
 
 namespace Client.Mobile.Views.Notifications;
 
-public partial class ToastHost : UserControl
+public sealed partial class ToastHost : UserControl
 {
     // A card swiped this part of its width away goes, whatever the speed of the finger
     private const double DismissShare = 0.35;

@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Application.Coordinator;
 
-public partial class CoordinatorSession : ICoordinatorSession
+public sealed partial class CoordinatorSession : ICoordinatorSession
 {
     public CoordinatorState ConnectionStatus
     {

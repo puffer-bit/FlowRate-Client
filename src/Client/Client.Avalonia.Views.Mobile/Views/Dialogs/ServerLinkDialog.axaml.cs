@@ -9,7 +9,7 @@ namespace Client.Mobile.Views.Dialogs;
 /// <summary>
 /// The QR code of the server we are connected to, with a button that sends the link through the share sheet.
 /// </summary>
-public partial class ServerLinkDialog : UserControl
+public sealed partial class ServerLinkDialog : UserControl
 {
     public ServerLinkDialog()
     {

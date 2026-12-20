@@ -30,7 +30,7 @@ namespace Client.Views.Main;
 /// Everything the application shows, with the dialogs its view model asks for. It knows nothing of
 /// the window around it, so that it can be the whole page where there are no windows.
 /// </summary>
-public partial class MainView : ViewControl<MainWindowVM>
+public sealed partial class MainView : ViewControl<MainWindowVM>
 {
     /// <summary>
     /// Plays the sound of a message that came to a chat. Without it the messages come silently.

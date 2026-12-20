@@ -17,7 +17,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// An image of a message opened over the chat: the reduced copy at once, then the image itself
 /// when it has been downloaded.
 /// </summary>
-public class ChatImageViewerVM : ReactiveObject, IDisposable
+public sealed class ChatImageViewerVM : ReactiveObject, IDisposable
 {
     // Larger images are shown reduced to this; saving writes the file as it was sent
     private const int MaxShownSide = 4096;

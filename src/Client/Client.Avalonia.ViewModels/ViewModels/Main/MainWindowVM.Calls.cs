@@ -16,7 +16,7 @@ using Shared.Models.DataTransferObjects;
 
 namespace Client.ViewModels.Main;
 
-public partial class MainWindowVM
+public sealed partial class MainWindowVM
 {
     private readonly Client.Application.Sounds.ISoundService? _sounds;
     private readonly AutoIdleService? _autoIdle;

@@ -10,7 +10,7 @@ using Client.ViewModels.Sessions.List;
 
 namespace Client.Views.Sessions.List;
 
-internal partial class SessionsList : ViewControl<SessionsListVM>
+internal sealed partial class SessionsList : ViewControl<SessionsListVM>
 {
     private bool _pointerPressed;
 

@@ -23,7 +23,7 @@ namespace Client.Views.Settings;
 /// <summary>
 /// The side column of the settings: the search and, under it, the sections or the settings that match.
 /// </summary>
-internal partial class SettingsNavigation : ViewControl<SettingsWindowVM>
+internal sealed partial class SettingsNavigation : ViewControl<SettingsWindowVM>
 {
     public SettingsNavigation()
     {

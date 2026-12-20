@@ -10,7 +10,7 @@ using Client.ViewModels.Main;
 
 namespace Client.Mobile.Views.Main;
 
-internal partial class StartupScreen : UserControl
+internal sealed partial class StartupScreen : UserControl
 {
     public StartupScreen()
     {

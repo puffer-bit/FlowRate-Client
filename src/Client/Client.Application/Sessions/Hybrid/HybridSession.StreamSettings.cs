@@ -9,7 +9,7 @@ using Shared.Protocol;
 namespace Client.Application.Sessions.Hybrid;
 
 /// <summary>How our own pictures are sent: as their sender chose, where the server takes that, or as the session says.</summary>
-public partial class HybridSession
+public sealed partial class HybridSession
 {
     private IReadOnlyList<WebRTCVideoCodecs>? _decodedCodecs;
 

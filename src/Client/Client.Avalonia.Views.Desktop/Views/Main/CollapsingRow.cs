@@ -11,7 +11,7 @@ namespace Client.Views.Main;
 /// A row of a list that folds its height down to nothing while it fades out, so the rows under it move
 /// up smoothly instead of jumping once it is taken off the list.
 /// </summary>
-public class CollapsingRow : Panel
+public sealed class CollapsingRow : Panel
 {
     public static readonly StyledProperty<bool> IsCollapsedProperty =
         AvaloniaProperty.Register<CollapsingRow, bool>(nameof(IsCollapsed));

@@ -21,7 +21,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.ViewModels.Main;
 
-public partial class MainWindowVM
+public sealed partial class MainWindowVM
 {
     private ICoordinatorSession? _coordinatorSession;
     private CancellationTokenSource _connectionCancellationSource = new();

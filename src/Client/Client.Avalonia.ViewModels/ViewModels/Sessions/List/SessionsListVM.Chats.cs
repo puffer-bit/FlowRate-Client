@@ -24,7 +24,7 @@ namespace Client.ViewModels.Sessions.List;
 /// <summary>
 /// The chats of the list: adding and updating them, the title of a direct chat, muting, groups and unread counts.
 /// </summary>
-public partial class SessionsListVM
+public sealed partial class SessionsListVM
 {
     // A chat created just now is not muted
     private void AddNewChatSession(ChatSessionModel chatSessionModel) => Dispatcher.UIThread.Post(() =>

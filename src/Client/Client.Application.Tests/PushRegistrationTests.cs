@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class PushRegistrationTests
+public sealed class PushRegistrationTests
 {
     private readonly MemoryPushKeys _keys = new();
     private readonly FixedPushToken _token = new("token-1");

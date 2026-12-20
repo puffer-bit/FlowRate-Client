@@ -16,7 +16,7 @@ namespace Client.Avalonia.Controls.Settings;
 /// A section, which is everything from a header to the next one, is folded away while its header
 /// is collapsed; <see cref="CollapsedSectionsProperty"/> keeps which ones are.
 /// </summary>
-public class SettingsPage : ItemsControl
+public sealed class SettingsPage : ItemsControl
 {
     /// <summary>
     /// Marks a control of the page as the place of a setting, so that the settings search can show it.

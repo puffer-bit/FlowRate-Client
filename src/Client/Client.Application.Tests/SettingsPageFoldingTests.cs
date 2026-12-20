@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class SettingsPageFoldingTests
+public sealed class SettingsPageFoldingTests
 {
     [Fact]
     public Task WrappedHeaderFoldsOnlyItsOwnSectionAndKeepsItsRowVisible() => TestUiThread.RunAsync(() =>

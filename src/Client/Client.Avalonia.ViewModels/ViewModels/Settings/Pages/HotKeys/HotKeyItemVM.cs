@@ -10,7 +10,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 namespace Client.ViewModels.Settings.Pages;
 
 /// <summary>One action of the Hotkeys tab and its keys.</summary>
-public class HotKeyItemVM : ReactiveObject
+public sealed class HotKeyItemVM : ReactiveObject
 {
     public HotKeyAction Action { get; }
 

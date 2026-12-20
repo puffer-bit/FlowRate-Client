@@ -4,7 +4,7 @@ namespace Client.Core.Settings;
 /// User preferences of the Behavior tab. The remembered auto connection identity is data, not a
 /// preference, and lives outside of this model.
 /// </summary>
-public class BehaviorSettings
+public sealed class BehaviorSettings
 {
     public bool KeepScreenOnWhileWatching { get; set; } = true;
 

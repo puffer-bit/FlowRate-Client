@@ -14,7 +14,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.Chat;
 
-public class ChatStatusBarVM : ReactiveObject, IDisposable
+public sealed class ChatStatusBarVM : ReactiveObject, IDisposable
 {
     private UserModel? _peer;
     private readonly ReactiveCommand<int, RxVoid>? _viewProfile;

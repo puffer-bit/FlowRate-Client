@@ -4,7 +4,7 @@ namespace Client.Avalonia.Localization.Tests;
 
 // Strings is static, so the tests that switch the language must not run next to each other
 [Collection(nameof(StringsTests))]
-public class StringsTests : IDisposable
+public sealed class StringsTests : IDisposable
 {
     public void Dispose() => Strings.SetLanguage("en");
 

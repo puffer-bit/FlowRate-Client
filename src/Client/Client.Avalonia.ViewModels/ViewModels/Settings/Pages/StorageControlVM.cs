@@ -21,7 +21,7 @@ namespace Client.ViewModels.Settings.Pages;
 /// What of the chats is kept on this device: the messages and the images, how much of them,
 /// and how much they take now, along with the journal files on this device.
 /// </summary>
-public class StorageControlVM : ReactiveObject, ISettingVM
+public sealed class StorageControlVM : ReactiveObject, ISettingVM
 {
     private const long Megabyte = 1024 * 1024;
 

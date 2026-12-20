@@ -47,7 +47,7 @@ public sealed class ChatViewersTests
         Assert.Equal(2, settings.Writes);
     });
 
-    public class GroupingSettings : IAppearanceService
+    public sealed class GroupingSettings : IAppearanceService
     {
         public bool Enabled
         {

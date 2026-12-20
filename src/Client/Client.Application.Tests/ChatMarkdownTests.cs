@@ -11,7 +11,7 @@ using Client.Views.Shared.Chat;
 
 namespace Client.Application.Tests;
 
-public class ChatMarkdownTests
+public sealed class ChatMarkdownTests
 {
     private static ChatMarkdownDocument Parse(string text) => ChatMarkdown.Parse(new(text, []));
 

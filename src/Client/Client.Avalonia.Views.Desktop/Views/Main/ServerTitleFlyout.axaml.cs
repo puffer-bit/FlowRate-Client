@@ -6,7 +6,7 @@ using Client.Views.Shared;
 
 namespace Client.Views.Main;
 
-public partial class ServerTitleFlyout : UserControl
+public sealed partial class ServerTitleFlyout : UserControl
 {
     public ServerTitleFlyout()
     {

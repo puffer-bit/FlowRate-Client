@@ -9,7 +9,7 @@ using ReactiveUI;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class DebugAndLogsControl : ViewControl<DebugAndLogsControlVM>
+public sealed partial class DebugAndLogsControl : ViewControl<DebugAndLogsControlVM>
 {
     public DebugAndLogsControl()
     {

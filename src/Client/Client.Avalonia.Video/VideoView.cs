@@ -11,7 +11,7 @@ namespace Client.Avalonia.Video;
 /// bitmap for frames that presenter cannot draw. Tells the statistics of the screen how its frames are
 /// drawn.
 /// </summary>
-public class VideoView : Panel
+public sealed class VideoView : Panel
 {
     private readonly IVideoPresenter? _fast;
     private readonly BitmapVideoPresenter _bitmap = new() { IsVisible = false };

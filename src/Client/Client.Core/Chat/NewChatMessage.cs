@@ -3,7 +3,7 @@ namespace Client.Core.Chat;
 /// <summary>
 /// A message the user sends to a chat.
 /// </summary>
-public class NewChatMessage
+public sealed class NewChatMessage
 {
     public required int ChatId { get; init; }
     public required int SenderUserId { get; init; }

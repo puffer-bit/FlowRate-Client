@@ -6,7 +6,7 @@ using Client.ViewModels.Sessions.List;
 
 namespace Client.Views.Sessions.List;
 
-public partial class SessionListChatItemView : ViewControl<ChatSessionVM>
+public sealed partial class SessionListChatItemView : ViewControl<ChatSessionVM>
 {
     public SessionListChatItemView()
     {

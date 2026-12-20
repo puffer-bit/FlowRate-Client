@@ -6,7 +6,7 @@ namespace Client.Avalonia.Controls.Converters;
 /// <summary>
 /// Shows only the edges of a user identity, enough to tell saved accounts apart without exposing it.
 /// </summary>
-public class MaskedIdentityConverter : IValueConverter
+public sealed class MaskedIdentityConverter : IValueConverter
 {
     private const int VisibleChars = 4;
     private const string Mask = "••••••••";

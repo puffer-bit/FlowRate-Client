@@ -28,7 +28,7 @@ namespace Client.Mobile.Views.Sessions.Chat;
 /// for older messages near the top, follows new messages while the user reads the end and reports how
 /// far the end is. Holding the rows in place is the work of <see cref="MessageListPanel"/>.
 /// </summary>
-public partial class ChatView : UserControl
+public sealed partial class ChatView : UserControl
 {
     // A tap on an attachment opens what is done to it; its remove button does its own
     private void OnAttachmentTapped(object? sender, TappedEventArgs e)

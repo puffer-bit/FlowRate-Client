@@ -23,7 +23,7 @@ namespace Client.Mobile.Views.Common;
 /// the press that asked for the menu, on a button or a held item. Menus written next to what they act
 /// on are attached with <see cref="PopupMenus"/> and shown by one menu of the layer.
 /// </remarks>
-public class PopupMenu : ContentControl
+public sealed class PopupMenu : ContentControl
 {
     public static readonly StyledProperty<bool> IsOpenProperty =
         AvaloniaProperty.Register<PopupMenu, bool>(nameof(IsOpen));
@@ -163,7 +163,7 @@ public class PopupMenu : ContentControl
 /// anchor is on, below it or above when there is no room, and always inside the screen. The card grows
 /// out of the corner that is at the anchor.
 /// </summary>
-public class PopupMenuPanel : Panel
+public sealed class PopupMenuPanel : Panel
 {
     private const double ScreenMargin = 8;
     private const double Gap = 4;

@@ -4,7 +4,7 @@ using Client.ViewModels.Sessions.Chat;
 namespace Client.Views.Sessions.Chat;
 
 /// <summary>Adapts attachment loading and commands to the common desktop picture viewer.</summary>
-internal partial class ChatImageViewer : UserControl
+internal sealed partial class ChatImageViewer : UserControl
 {
     private ImagePreviewVM? _preview;
 

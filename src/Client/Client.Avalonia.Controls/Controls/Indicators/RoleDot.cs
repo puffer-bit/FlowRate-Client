@@ -10,7 +10,7 @@ namespace Client.Avalonia.Controls.Indicators;
 /// The dot of a role in its color, 0xRRGGBB; a role without a color gets the color of the text.
 /// The size is the one the place gives it, 10 px when it gives none.
 /// </summary>
-public class RoleDot : Ellipse
+public sealed class RoleDot : Ellipse
 {
     public static readonly StyledProperty<int?> RoleColorProperty =
         AvaloniaProperty.Register<RoleDot, int?>(nameof(RoleColor));

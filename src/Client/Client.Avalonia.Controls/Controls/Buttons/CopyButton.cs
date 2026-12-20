@@ -11,7 +11,7 @@ namespace Client.Avalonia.Controls.Buttons;
 /// A small button that puts <see cref="Text"/> on the clipboard of its window and shows a check mark for a moment
 /// after it, then the copy icon again. A new text brings the copy icon back at once.
 /// </summary>
-public class CopyButton : Button
+public sealed class CopyButton : Button
 {
     private static readonly TimeSpan FeedbackDuration = TimeSpan.FromSeconds(1.5);
 

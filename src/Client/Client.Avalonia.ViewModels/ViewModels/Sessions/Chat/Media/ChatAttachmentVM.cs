@@ -24,7 +24,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// is shown in the message; any other file goes as it is, to be downloaded. An image or a video may be
 /// compressed and stripped of its metadata before it goes, each chosen on its card.
 /// </summary>
-public class ChatAttachmentVM : ReactiveObject, IDisposable
+public sealed class ChatAttachmentVM : ReactiveObject, IDisposable
 {
     private static readonly HashSet<string> VideoExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".3gp" };

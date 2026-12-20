@@ -5,7 +5,7 @@ using Avalonia.Threading;
 
 namespace Client.ViewModels.Sessions.Chat;
 
-public partial class ActiveChatSessionVM
+public sealed partial class ActiveChatSessionVM
 {
     private readonly Dictionary<int, DateTimeOffset> _typingUsers = new();
     private IDisposable? _typingExpiry;

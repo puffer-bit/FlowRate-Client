@@ -11,7 +11,7 @@ namespace Client.Views.Settings.Components;
 /// A card of the user's own theme has a menu, opened by the right button, to delete it; the right
 /// button never picks a theme.
 /// </summary>
-internal partial class ThemePresetPicker : UserControl
+internal sealed partial class ThemePresetPicker : UserControl
 {
     // The card the menu was opened on
     private ThemeCardVM? _menuCard;

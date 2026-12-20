@@ -3,7 +3,7 @@ using Avalonia.Controls.Primitives;
 
 namespace Client.Avalonia.Controls.Banners;
 
-public class WarningBanner : TemplatedControl
+public sealed class WarningBanner : TemplatedControl
 {
     public static readonly StyledProperty<string> HeaderProperty =
         AvaloniaProperty.Register<WarningBanner, string>(nameof(Header));

@@ -12,7 +12,7 @@ namespace Client.Application.Sessions.Hybrid;
 /// The cameras of others, asked for one by one as their screens are: a camera that is announced is asked for by
 /// itself, a hidden one is paused on the SFU, and one this device does not decode is never sent to us.
 /// </summary>
-public partial class HybridSession
+public sealed partial class HybridSession
 {
     private readonly IMediaCapabilities? _capabilities;
 

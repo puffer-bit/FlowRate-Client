@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class SessionCapacityIndicatorTests
+public sealed class SessionCapacityIndicatorTests
 {
     private static HybridSessionModel Model(int capacity) => new()
     {

@@ -8,7 +8,7 @@ namespace Client.Views.Sessions.Hybrid;
 /// <summary>
 /// The quality of the connection of a hybrid session, with graphs of its round trip and its loss.
 /// </summary>
-public partial class HybridSessionStatsCard : UserControl
+public sealed partial class HybridSessionStatsCard : UserControl
 {
     public HybridSessionStatusBarVM? Session => DataContext as HybridSessionStatusBarVM;
 

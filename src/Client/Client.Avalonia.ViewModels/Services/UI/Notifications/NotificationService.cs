@@ -6,7 +6,7 @@ using Client.ViewModels.Notifications;
 
 namespace Client.Services;
 
-public class NotificationService : ReactiveObject, INotificationService
+public sealed class NotificationService : ReactiveObject, INotificationService
 {
     // More than this would climb over the content of the window: the oldest one leaves for a new one
     private const int MaxVisible = 4;

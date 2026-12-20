@@ -5,7 +5,7 @@ using Client.ViewModels.Main;
 
 namespace Client.Views.Main;
 
-public partial class UserCard : ViewControl<UserCardVM>
+public sealed partial class UserCard : ViewControl<UserCardVM>
 {
     public UserCard()
     {

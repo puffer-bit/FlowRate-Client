@@ -10,7 +10,7 @@ namespace Client.Application.Coordinator;
 /// Catching up on the chats after a reconnect, for a host with no chat views to sync themselves: what changed while
 /// the connection was away comes through the same events as what changes live.
 /// </summary>
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     // Pages of changes one chat may bring after a reconnect; past them it starts again from where it is now
     private const int MaxCatchUpPages = 10;

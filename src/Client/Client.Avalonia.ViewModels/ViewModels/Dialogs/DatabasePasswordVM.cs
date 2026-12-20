@@ -13,7 +13,7 @@ namespace Client.ViewModels.Dialogs;
 /// Asks for the password of the database. The dialog stays open while the password is put to use,
 /// so a wrong one is reported in place and a long encryption shows as busy.
 /// </summary>
-public class DatabasePasswordVM : ReactiveObject
+public sealed class DatabasePasswordVM : ReactiveObject
 {
     private readonly Func<string, Task<string?>> _accept;
 

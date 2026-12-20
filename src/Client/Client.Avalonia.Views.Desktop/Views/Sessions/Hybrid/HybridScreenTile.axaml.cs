@@ -12,7 +12,7 @@ namespace Client.Views.Sessions.Hybrid;
 /// The tile of one stream: a card that offers to watch it, its picture (<see cref="StreamPictureView"/>), or
 /// where the picture went while it is in a window of its own.
 /// </summary>
-public partial class HybridScreenTile : UserControl
+public sealed partial class HybridScreenTile : UserControl
 {
     /// <summary>How long the pointer rests before the bar goes</summary>
     private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(4);

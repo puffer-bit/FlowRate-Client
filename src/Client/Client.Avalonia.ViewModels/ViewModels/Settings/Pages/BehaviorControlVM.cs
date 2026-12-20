@@ -15,7 +15,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Settings.Pages;
 
-public class BehaviorControlVM : ReactiveObject, ISettingVM
+public sealed class BehaviorControlVM : ReactiveObject, ISettingVM
 {
     public string Name => SettingText.TabName("behavior");
     public SettingTabType Type => SettingTabType.AppBehavior;

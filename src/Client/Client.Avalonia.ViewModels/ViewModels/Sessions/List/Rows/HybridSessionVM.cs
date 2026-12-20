@@ -21,7 +21,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.List;
 
-public class HybridSessionVM : ReactiveObject, ISessionVM
+public sealed class HybridSessionVM : ReactiveObject, ISessionVM
 {
     // Session data
     public SessionModel Model

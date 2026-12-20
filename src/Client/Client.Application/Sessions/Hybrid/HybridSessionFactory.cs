@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Application.Sessions.Hybrid;
 
-public class HybridSessionFactory : IHybridSessionFactory
+public sealed class HybridSessionFactory : IHybridSessionFactory
 {
     private readonly IWebRTCTransportFactory _transportFactory;
     private readonly IPeerPlaybackService _peerPlayback;

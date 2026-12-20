@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class AvatarEditingTests
+public sealed class AvatarEditingTests
 {
     static AvatarEditingTests() => SkiaPlatform.Initialize();
 

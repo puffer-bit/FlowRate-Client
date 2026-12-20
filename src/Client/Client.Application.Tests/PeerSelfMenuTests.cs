@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class PeerSelfMenuTests
+public sealed class PeerSelfMenuTests
 {
     [Fact]
     public void Joining_DoesNotFlashMuteWhileTransportConnects_ButConfirmedMuteIsVisible()

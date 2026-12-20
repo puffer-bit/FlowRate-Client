@@ -12,7 +12,7 @@ using Client.ViewModels.Sessions.List;
 
 namespace Client.Views.Sessions.List;
 
-public partial class SessionListCategoryView : ViewControl<SessionCategoryVM>
+public sealed partial class SessionListCategoryView : ViewControl<SessionCategoryVM>
 {
     public SessionListCategoryView()
     {

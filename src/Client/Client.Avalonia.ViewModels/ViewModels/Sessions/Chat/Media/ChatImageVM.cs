@@ -16,7 +16,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// <summary>
 /// An image of a message: its reduced copy in a tile, opened in full by a click.
 /// </summary>
-public class ChatImageVM : ReactiveObject, IShownImage
+public sealed class ChatImageVM : ReactiveObject, IShownImage
 {
     // A GIF moves only in the file itself, which is downloaded for the tile up to this size
     private const long MaxAnimatedSize = 16 * 1024 * 1024;

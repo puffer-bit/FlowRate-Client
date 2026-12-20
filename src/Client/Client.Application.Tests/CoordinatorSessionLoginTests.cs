@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CoordinatorSessionLoginTests
+public sealed class CoordinatorSessionLoginTests
 {
     private static readonly LoginChallenge Password = new(true, false, false);
     private static readonly LoginChallenge Code = new(false, true, false);

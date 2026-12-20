@@ -39,7 +39,7 @@ public sealed class EmojiCell(EmojiEntry entry, bool russian) : INotifyPropertyC
 public sealed record EmojiRow(IReadOnlyList<EmojiCell> Cells);
 
 /// <summary>A reusable offline picker. Its host inserts text and persists the shared recent list.</summary>
-public partial class EmojiPickerView : UserControl
+public sealed partial class EmojiPickerView : UserControl
 {
     public static readonly StyledProperty<IImage?> RecentIconProperty =
         AvaloniaProperty.Register<EmojiPickerView, IImage?>(nameof(RecentIcon));

@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ProgressRingTests
+public sealed class ProgressRingTests
 {
     [Fact]
     public Task SweepFollowsAnglesAndRangeWithoutChangingTheRequestedAngles() => TestUiThread.RunAsync(() =>

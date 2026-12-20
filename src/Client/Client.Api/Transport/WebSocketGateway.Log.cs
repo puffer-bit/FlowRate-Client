@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Api.Transport;
 
-internal partial class WebSocketGateway
+internal sealed partial class WebSocketGateway
 {
     [LoggerMessage(LogLevel.Warning, "Failed to close the web socket gracefully")]
     private partial void LogCloseFailed(Exception exception);

@@ -9,7 +9,7 @@ using Stub = Client.Application.Tests.HybridSessionNodeWaitingTests.Stub;
 
 namespace Client.Application.Tests;
 
-public class CameraSendingControlTests
+public sealed class CameraSendingControlTests
 {
     private sealed class Preferences : ICameraPreferencesRepository
     {

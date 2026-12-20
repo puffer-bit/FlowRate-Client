@@ -11,7 +11,7 @@ namespace Client.Application.Coordinator;
 
 // How the session logs in. The plan of the first connect may add a device; the reconnects then log in as that device.
 // The account password is asked for each login that needs it and kept for the life of the session only.
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     // The server closes the connection after so many wrong answers
     private const int SecondStageTries = 3;

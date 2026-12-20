@@ -23,7 +23,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Settings.Pages;
 
-public class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
+public sealed class AudioControlVM : ReactiveObject, ISettingVM, IDisposable
 {
     private static readonly TimeSpan SettingsSaveDelay = TimeSpan.FromMilliseconds(300);
 

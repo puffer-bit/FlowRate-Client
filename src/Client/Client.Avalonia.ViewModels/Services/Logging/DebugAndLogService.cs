@@ -17,7 +17,7 @@ namespace Client.Services.Logging;
 /// <summary>
 /// The journal of the client, kept by <see cref="ClientLogging"/>, and the logs of its native libraries.
 /// </summary>
-public class DebugAndLogService : IDebugAndLogService
+public sealed class DebugAndLogService : IDebugAndLogService
 {
     private readonly IDebugSettingsRepository _settings;
     private readonly IReadOnlyList<INativeLog> _nativeLogs;

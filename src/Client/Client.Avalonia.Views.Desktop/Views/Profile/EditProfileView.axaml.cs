@@ -6,7 +6,7 @@ using Client.ViewModels.Profile;
 
 namespace Client.Views.Profile;
 
-internal partial class EditProfileView : ViewControl<EditProfileWindowVM>
+internal sealed partial class EditProfileView : ViewControl<EditProfileWindowVM>
 {
     public EditProfileView()
     {

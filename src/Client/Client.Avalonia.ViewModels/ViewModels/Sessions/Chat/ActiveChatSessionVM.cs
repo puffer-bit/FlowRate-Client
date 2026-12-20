@@ -28,7 +28,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// An opened chat: its messages, loaded page by page and kept current by revisions
 /// (ActiveChatSessionVM.Sync.cs), and the input under them, see <see cref="ChatComposerVM"/>.
 /// </summary>
-public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
+public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
 {
     public int Id { get; }
     public string Name { get; private set { this.RaiseAndSetIfChanged(ref field, value); } }

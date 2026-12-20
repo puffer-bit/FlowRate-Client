@@ -18,7 +18,7 @@ namespace Client.ViewModels.Settings.Pages;
 /// The tab about the application itself: its version, the system it runs on, where its code is and
 /// what it is built from, and its published release history.
 /// </summary>
-public class AboutControlVM : ReactiveObject, ISettingVM, IDisposable
+public sealed class AboutControlVM : ReactiveObject, ISettingVM, IDisposable
 {
     public string Name => Strings.Get("settings.about.name");
     public SettingTabType Type => SettingTabType.About;

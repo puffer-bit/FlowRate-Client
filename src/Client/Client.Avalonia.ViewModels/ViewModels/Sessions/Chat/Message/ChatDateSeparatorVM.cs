@@ -3,7 +3,7 @@ using Client.Avalonia.Localization;
 
 namespace Client.ViewModels.Sessions.Chat;
 
-public class ChatDateSeparatorVM : IMessageListItemVM
+public sealed class ChatDateSeparatorVM : IMessageListItemVM
 {
     public string DateText { get; set; }
     

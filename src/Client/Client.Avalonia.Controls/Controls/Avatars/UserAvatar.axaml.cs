@@ -16,7 +16,7 @@ namespace Client.Avalonia.Controls.Avatars;
 /// gets a ghost in place of the initial.
 /// </summary>
 [PseudoClasses(SpeakingPseudoClass, WaitingPseudoClass, DeletedPseudoClass, MobilePseudoClass)]
-public class UserAvatar : TemplatedControl
+public sealed class UserAvatar : TemplatedControl
 {
     private const string SpeakingPseudoClass = ":speaking";
     private const string MobilePseudoClass = ":mobile";

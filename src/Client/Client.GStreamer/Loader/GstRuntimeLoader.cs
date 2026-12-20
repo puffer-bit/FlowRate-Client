@@ -7,7 +7,7 @@ using Client.GStreamer.Video.Transcoding;
 
 namespace Client.GStreamer.Loader;
 
-public class GstRuntimeLoader : IMediaRuntimeLoader
+public sealed class GstRuntimeLoader : IMediaRuntimeLoader
 {
     private readonly ILogger<GstLoader> _logger;
 

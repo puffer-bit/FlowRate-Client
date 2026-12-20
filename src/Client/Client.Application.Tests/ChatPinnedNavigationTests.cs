@@ -17,7 +17,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.Application.Tests;
 
-public class ChatPinnedNavigationTests
+public sealed class ChatPinnedNavigationTests
 {
     private static ChatMessageModel Message(int id, long revision = 100, string text = "text", bool pinned = false, ChatImageContent? image = null, ChatFileContent? file = null) => new()
     {

@@ -33,7 +33,7 @@ namespace Client.Mobile.Views.Main;
 /// the open session slides in over it. The connect form, the profile and the settings take the whole
 /// screen, and message boxes lie over everything.
 /// </summary>
-public partial class MainView : UserControl
+public sealed partial class MainView : UserControl
 {
     private readonly MainWindowVM? _viewModel;
     // Made anew for every other chat that is opened: a view that showed one chat kept rows of it in its

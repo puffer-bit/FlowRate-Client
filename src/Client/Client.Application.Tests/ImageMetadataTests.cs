@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ImageMetadataTests
+public sealed class ImageMetadataTests
 {
     // A segment of a JPEG: marker, length, payload
     private static byte[] Segment(byte marker, byte[] payload)

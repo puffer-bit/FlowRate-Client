@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Application.Sessions.Hybrid;
 
-public partial class HybridSession
+public sealed partial class HybridSession
 {
     private OutboundTrack? _cameraOutbound;
     private readonly SemaphoreSlim _cameraChange = new(1, 1);

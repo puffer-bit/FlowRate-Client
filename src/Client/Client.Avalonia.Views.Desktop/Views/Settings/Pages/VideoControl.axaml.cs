@@ -11,7 +11,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class VideoControl : ViewControl<VideoControlVM>
+public sealed partial class VideoControl : ViewControl<VideoControlVM>
 {
     private void ConfigureCodec(object? sender, RoutedEventArgs e) => UiTask.Run(() => ConfigureCodecAsync(sender));
 

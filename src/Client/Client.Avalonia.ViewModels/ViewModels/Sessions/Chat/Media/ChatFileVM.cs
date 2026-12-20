@@ -19,7 +19,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// <summary>
 /// A file of a message: the first click caches it, a later click opens it, and its menu offers Save as.
 /// </summary>
-public class ChatFileVM : ReactiveObject, IShownImage
+public sealed class ChatFileVM : ReactiveObject, IShownImage
 {
     // The width of the inline player and the bounds of its picture's height
     private const double PlayerMaxWidth = 400;

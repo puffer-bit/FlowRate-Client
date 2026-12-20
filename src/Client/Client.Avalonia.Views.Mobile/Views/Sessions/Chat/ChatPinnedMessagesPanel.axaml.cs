@@ -5,7 +5,7 @@ using Client.ViewModels.Sessions.Chat;
 namespace Client.Mobile.Views.Sessions.Chat;
 
 /// <summary>The pinned messages of a chat, as a page over the whole chat.</summary>
-public partial class ChatPinnedMessagesPanel : UserControl
+public sealed partial class ChatPinnedMessagesPanel : UserControl
 {
     public ChatPinnedMessagesPanel() => InitializeComponent();
 

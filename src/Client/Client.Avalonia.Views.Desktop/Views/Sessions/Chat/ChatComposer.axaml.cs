@@ -23,7 +23,7 @@ namespace Client.Views.Sessions.Chat;
 /// The box a message is written in: the reply bar, the attached files, the input with its buttons and the
 /// notice of what keeps the message from going out.
 /// </summary>
-internal partial class ChatComposer : ViewControl<ChatComposerVM>
+internal sealed partial class ChatComposer : ViewControl<ChatComposerVM>
 {
     private static readonly Lazy<RecentEmoji> Recent = new(LoadRecentEmoji);
     private Flyout EmojiFlyout => (Flyout)FlyoutBase.GetAttachedFlyout(EmojiButton)!;

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class EncoderRunRecorderTests
+public sealed class EncoderRunRecorderTests
 {
     private const string Encoder = "vah264enc";
     private static readonly TimeSpan Window = TimeSpan.FromSeconds(1);

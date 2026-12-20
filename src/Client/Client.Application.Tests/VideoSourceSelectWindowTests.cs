@@ -10,7 +10,7 @@ using Xunit;
 namespace Client.Application.Tests;
 
 [Collection("Media mode")]
-public class VideoSourceSelectWindowTests
+public sealed class VideoSourceSelectWindowTests
 {
     [Fact]
     public async Task CameraSelectionReturnsCameraInputWithoutAudioAndRequiresADevice()

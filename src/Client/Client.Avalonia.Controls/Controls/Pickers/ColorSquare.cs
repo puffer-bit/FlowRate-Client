@@ -10,7 +10,7 @@ namespace Client.Avalonia.Controls.Pickers;
 /// The square of a color picker: every saturation, left to right, and every brightness, bottom to
 /// top, of one hue. The thumb is dragged with the pointer or moved with the arrow keys.
 /// </summary>
-public class ColorSquare : Control
+public sealed class ColorSquare : Control
 {
     // How far an arrow key moves the thumb, as a share of the square
     private const double KeyStep = 0.02;

@@ -8,7 +8,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Notifications;
 
-public class NotificationPopUpVM : ReactiveObject
+public sealed class NotificationPopUpVM : ReactiveObject
 {
     public enum PopUpType
     {

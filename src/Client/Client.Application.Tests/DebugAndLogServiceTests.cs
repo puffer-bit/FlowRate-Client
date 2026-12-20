@@ -10,7 +10,7 @@ namespace Client.Application.Tests;
 
 // The journal is one for the process; the tests of it must not run beside each other
 [Collection(nameof(JournalCollection))]
-public class DebugAndLogServiceTests : IDisposable
+public sealed class DebugAndLogServiceTests : IDisposable
 {
     private readonly MemorySettings _settings = new();
     private readonly RecordingNativeLog _gstreamer = new(NativeLogSource.GStreamer);

@@ -14,7 +14,7 @@ using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Views.Sessions.Hybrid;
 
-internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
+internal sealed partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
 {
     /// <summary>How long the pointer rests before the controls go</summary>
     private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(4);

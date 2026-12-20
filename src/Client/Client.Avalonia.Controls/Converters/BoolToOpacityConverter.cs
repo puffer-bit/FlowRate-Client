@@ -3,7 +3,7 @@ using Avalonia.Data.Converters;
 
 namespace Client.Avalonia.Controls.Converters;
 
-public class BoolToOpacityConverter : IValueConverter
+public sealed class BoolToOpacityConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

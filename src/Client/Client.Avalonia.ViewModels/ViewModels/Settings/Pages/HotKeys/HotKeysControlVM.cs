@@ -18,7 +18,7 @@ namespace Client.ViewModels.Settings.Pages;
 /// The hot keys: whether they are heard at all and in other applications, and the keys of each action.
 /// Every change is in effect at once.
 /// </summary>
-public class HotKeysControlVM : ReactiveObject, ISettingVM, IDisposable
+public sealed class HotKeysControlVM : ReactiveObject, ISettingVM, IDisposable
 {
     public string Name => SettingText.TabName("hotKeys");
     public SettingTabType Type => SettingTabType.HotKeys;

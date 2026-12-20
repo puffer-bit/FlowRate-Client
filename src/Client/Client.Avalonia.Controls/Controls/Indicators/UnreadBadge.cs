@@ -11,7 +11,7 @@ namespace Client.Avalonia.Controls.Indicators;
 /// of the plain counter, in their own color and with an "@". The owner decides when each shows:
 /// a muted chat, for one, shows only mentions.
 /// </summary>
-public class UnreadBadge : Border
+public sealed class UnreadBadge : Border
 {
     public static readonly StyledProperty<int> UnreadCountProperty =
         AvaloniaProperty.Register<UnreadBadge, int>(nameof(UnreadCount));
@@ -85,7 +85,7 @@ public class UnreadBadge : Border
 /// The dot of something unread where there is no room for a counter: on the switch to the other list
 /// of chats, on the menu with notifications. Red for mentions.
 /// </summary>
-public class UnreadDot : global::Avalonia.Controls.Shapes.Ellipse
+public sealed class UnreadDot : global::Avalonia.Controls.Shapes.Ellipse
 {
     public static readonly StyledProperty<bool> IsMentionProperty =
         AvaloniaProperty.Register<UnreadDot, bool>(nameof(IsMention));

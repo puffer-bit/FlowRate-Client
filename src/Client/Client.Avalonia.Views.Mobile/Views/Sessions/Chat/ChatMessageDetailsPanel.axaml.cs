@@ -9,7 +9,7 @@ namespace Client.Mobile.Views.Sessions.Chat;
 /// <summary>
 /// The whole list of who read a message or who reacted to it, opened from its island in the message menu.
 /// </summary>
-public partial class ChatMessageDetailsPanel : UserControl
+public sealed partial class ChatMessageDetailsPanel : UserControl
 {
     public ChatMessageDetailsPanel()
     {

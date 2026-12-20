@@ -8,7 +8,7 @@ namespace Client.Views.Shared.Hybrid;
 /// <summary>
 /// How the streams of one user reach us, with graphs of their loss and jitter.
 /// </summary>
-public partial class PeerStatsCard : UserControl
+public sealed partial class PeerStatsCard : UserControl
 {
     private bool _isAttached;
     private PeerStatsVM? _shownStats;

@@ -23,7 +23,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class AppearanceControl : ViewControl<AppearanceControlVM>
+public sealed partial class AppearanceControl : ViewControl<AppearanceControlVM>
 {
     public AppearanceControl()
     {

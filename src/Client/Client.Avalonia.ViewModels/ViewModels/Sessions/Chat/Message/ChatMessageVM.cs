@@ -14,7 +14,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.Chat;
 
-public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia.Controls.Chat.IChatOpenTraceItem
+public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia.Controls.Chat.IChatOpenTraceItem
 {
     string Client.Avalonia.Controls.Chat.IChatOpenTraceItem.TraceDescription
     {

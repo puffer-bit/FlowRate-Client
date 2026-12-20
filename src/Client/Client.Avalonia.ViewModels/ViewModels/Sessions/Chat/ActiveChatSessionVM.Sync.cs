@@ -15,7 +15,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// Keeps the loaded messages current: notifications are applied as they come, and what they missed
 /// is asked for by the revision of the chat.
 /// </summary>
-public partial class ActiveChatSessionVM
+public sealed partial class ActiveChatSessionVM
 {
     private readonly ChatHistoryPager _pager;
     // The same messages kept between runs; follows every change the chat learns of, shown or not

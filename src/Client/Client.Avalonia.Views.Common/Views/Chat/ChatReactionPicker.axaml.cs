@@ -5,7 +5,7 @@ using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Views.Shared.Chat;
 
-public partial class ChatReactionPicker : UserControl
+public sealed partial class ChatReactionPicker : UserControl
 {
     private readonly RecentEmoji _recent = new();
     private Flyout? _pickerFlyout;

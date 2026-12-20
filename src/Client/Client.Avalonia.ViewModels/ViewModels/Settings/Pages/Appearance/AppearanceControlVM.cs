@@ -24,7 +24,7 @@ namespace Client.ViewModels.Settings.Pages;
 /// The appearance page. It only changes the settings: what is shown follows from their change event, applied by
 /// <see cref="AppearanceApplier"/>, and the page shows back whatever the settings now are, whoever changed them.
 /// </summary>
-public class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
+public sealed class AppearanceControlVM : ReactiveObject, ISettingVM, IDisposable
 {
     public string Name => SettingText.TabName("appearance");
     public SettingTabType Type => SettingTabType.AppAppearance;

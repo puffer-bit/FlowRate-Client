@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatMediaPlaybackTests
+public sealed class ChatMediaPlaybackTests
 {
     [Fact]
     public void StartingVideo_StopsAudio_AndReleasesItsCoordinatorSubscription()

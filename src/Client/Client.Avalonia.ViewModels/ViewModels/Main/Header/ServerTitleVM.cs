@@ -13,7 +13,7 @@ namespace Client.ViewModels.Main;
 /// <summary>
 /// The server we are connected to, shown at the top of the side panel, with its own menu.
 /// </summary>
-public class ServerTitleVM : ReactiveObject
+public sealed class ServerTitleVM : ReactiveObject
 {
     private ICoordinatorSession? _coordinatorSession;
     

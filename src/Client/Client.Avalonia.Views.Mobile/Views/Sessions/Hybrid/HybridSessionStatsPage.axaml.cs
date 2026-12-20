@@ -4,7 +4,7 @@ using Avalonia.Interactivity;
 
 namespace Client.Mobile.Views.Sessions.Hybrid;
 
-public partial class HybridSessionStatsPage : UserControl
+public sealed partial class HybridSessionStatsPage : UserControl
 {
     public event Action? CloseRequested;
 

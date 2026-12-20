@@ -4,7 +4,7 @@ namespace Client.Core.Settings;
 /// An account remembered on this device. Secrets are not kept in the database: the server password, the device key
 /// and an unsaved recovery phrase live in the system keyring (see <c>ISecretVault</c>).
 /// </summary>
-public class SavedUserModel
+public sealed class SavedUserModel
 {
     public int Id { get; init; }
 

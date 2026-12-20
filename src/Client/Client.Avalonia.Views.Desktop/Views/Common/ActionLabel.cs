@@ -5,7 +5,7 @@ using Avalonia.Media;
 namespace Client.Views.Common;
 
 /// <summary>The shared icon and text arrangement inside a dialog action.</summary>
-public class ActionLabel : TemplatedControl
+public sealed class ActionLabel : TemplatedControl
 {
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<ActionLabel, string?>(nameof(Text));

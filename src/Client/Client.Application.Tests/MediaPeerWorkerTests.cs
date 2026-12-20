@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class MediaPeerWorkerTests
+public sealed class MediaPeerWorkerTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 

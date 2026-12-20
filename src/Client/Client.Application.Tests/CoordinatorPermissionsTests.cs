@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CoordinatorPermissionsTests
+public sealed class CoordinatorPermissionsTests
 {
     private const int EveryoneId = 1;
     private const int MemberId = 2;

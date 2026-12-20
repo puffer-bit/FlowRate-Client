@@ -22,7 +22,7 @@ using Serilog;
 
 namespace Client.Droid;
 
-public partial class App : global::Avalonia.Application
+public sealed partial class App : global::Avalonia.Application
 {
     internal static IServiceProvider? Services { get; private set; }
 

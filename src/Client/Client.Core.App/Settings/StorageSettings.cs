@@ -3,7 +3,7 @@ namespace Client.Core.Settings;
 /// <summary>
 /// User preferences of the Data and storage tab: what of the chats is kept on this device.
 /// </summary>
-public class StorageSettings
+public sealed class StorageSettings
 {
     public static IReadOnlyList<int> ChatCacheMessageChoices { get; } = [500, 1000, 2000, 5000];
     // The files of the browser version are held in the memory of the page as well and all read at its start

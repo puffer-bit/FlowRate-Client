@@ -6,7 +6,7 @@ using Shared.Enums.User;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class RememberedUsersRepositoryTests
+public sealed class RememberedUsersRepositoryTests
 {
     private static UserModel User(int id, string username = "user") => new()
     {

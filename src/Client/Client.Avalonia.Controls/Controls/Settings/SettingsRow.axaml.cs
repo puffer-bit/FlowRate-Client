@@ -27,7 +27,7 @@ public enum SettingsRowContentPlacement
 /// <see cref="IndentLevel"/> nests a row under the one above it, and <see cref="IsExpanded"/>
 /// folds a nested row away while the setting above it is off.
 /// </summary>
-public class SettingsRow : ContentControl
+public sealed class SettingsRow : ContentControl
 {
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<SettingsRow, string?>(nameof(Title));

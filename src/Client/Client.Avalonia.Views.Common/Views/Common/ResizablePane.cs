@@ -27,7 +27,7 @@ public enum PaneGripEdge
 /// hybrid session on the right. It slides open and shut, a double click on the grip gives it its
 /// default width back, and each kind of pane, by its <see cref="PanelKey"/>, keeps its width between runs.
 /// </summary>
-public class ResizablePane : Control
+public sealed class ResizablePane : Control
 {
     public static readonly StyledProperty<object?> ContentProperty =
         AvaloniaProperty.Register<ResizablePane, object?>(nameof(Content));

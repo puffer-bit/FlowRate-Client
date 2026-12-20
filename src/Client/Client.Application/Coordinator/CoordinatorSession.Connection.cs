@@ -9,7 +9,7 @@ namespace Client.Application.Coordinator;
 // The connection is owned by one loop. Everything that concerns it - what the user asked for, the
 // application leaving the screen, the network, a lost socket, an attempt that ended - comes as a
 // message and is handled one at a time, so the state below is never touched by two threads.
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     private enum ConnectionPhase
     {

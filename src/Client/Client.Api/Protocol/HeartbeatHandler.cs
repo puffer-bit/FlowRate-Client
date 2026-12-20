@@ -3,7 +3,7 @@ using Client.Application.Ports;
 
 namespace Client.Api.Protocol;
 
-internal class HeartbeatHandler : IHeartbeatHandler
+internal sealed class HeartbeatHandler : IHeartbeatHandler
 {
     private static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan PingTimeout = TimeSpan.FromSeconds(5);

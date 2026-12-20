@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class SessionLayoutTests
+public sealed class SessionLayoutTests
 {
     private static readonly SessionLayout Layout = new(5, [1, 2, 3],
         [new SessionCategory(10, "Voice", [4, 5]), new SessionCategory(20, "Games", [])]);

@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class HostingStopTests
+public sealed class HostingStopTests
 {
     private static readonly TimeSpan Soon = TimeSpan.FromSeconds(5);
 

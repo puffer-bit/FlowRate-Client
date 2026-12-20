@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ParticipantVoicePermissionsTests
+public sealed class ParticipantVoicePermissionsTests
 {
     [Fact]
     public void Joining_HidesUnconfirmedMute_AndAlwaysShowsThePermissionRestriction()

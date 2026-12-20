@@ -7,7 +7,7 @@ namespace Client.Views.Shared.Chat;
 /// drops it. The class "touch" gives it the sizes of a phone and keeps its buttons from taking the
 /// focus, so the keyboard stays up.
 /// </summary>
-public partial class ChatReplyBar : UserControl
+public sealed partial class ChatReplyBar : UserControl
 {
     public ChatReplyBar() => InitializeComponent();
 }

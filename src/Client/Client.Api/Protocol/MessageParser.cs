@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Api.Protocol;
 
-internal partial class MessageParser : IMessageParser
+internal sealed partial class MessageParser : IMessageParser
 {
     private readonly ILogger<MessageParser> _logger;
 

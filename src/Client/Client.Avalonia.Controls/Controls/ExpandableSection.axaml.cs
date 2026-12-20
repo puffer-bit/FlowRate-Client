@@ -18,7 +18,7 @@ namespace Client.Avalonia.Controls;
 /// </summary>
 [TemplatePart("PART_Header", typeof(Border))]
 [TemplatePart("PART_Clip", typeof(Panel))]
-public class ExpandableSection : ContentControl
+public sealed class ExpandableSection : ContentControl
 {
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<ExpandableSection, string?>(nameof(Title));

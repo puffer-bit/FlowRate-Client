@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class EventBusTests
+public sealed class EventBusTests
 {
     private record Joined(int UserId);
     private record Left(int UserId);

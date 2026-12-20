@@ -7,7 +7,7 @@ namespace Client.Mobile.Views.Profile;
 /// <summary>
 /// The profile of a user on the whole screen. It is also where the user is renamed and gets an avatar.
 /// </summary>
-public partial class ProfileView : UserControl
+public sealed partial class ProfileView : UserControl
 {
     public ProfileView()
     {

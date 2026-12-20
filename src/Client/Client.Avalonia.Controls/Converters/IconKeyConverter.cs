@@ -8,7 +8,7 @@ namespace Client.Avalonia.Controls.Converters;
 /// Turns the key of a DrawingImage resource from Client.Avalonia.Assets/IconImages.axaml into the
 /// image, so that a view model names an icon without holding one.
 /// </summary>
-public class IconKeyConverter : IValueConverter
+public sealed class IconKeyConverter : IValueConverter
 {
     public static readonly IconKeyConverter Instance = new();
 
