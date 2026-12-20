@@ -6,14 +6,14 @@ using Avalonia.Controls;
 using Client.Avalonia.Controls.Panels;
 using Client.ViewModels.Sessions.Chat;
 
-namespace Client.Views.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
 /// <summary>
-/// Connects the message list of <see cref="ChatSessionControl"/> with its chat: asks for older messages
+/// Connects the message list of a chat view, on the desktop and on the phone, with its chat: asks for older messages
 /// near the top, follows new messages while the user reads the end and reports how far the end is.
 /// Holding the rows in place is the work of <see cref="MessageListPanel"/>.
 /// </summary>
-internal sealed class ChatScrollController
+public sealed class ChatScrollController
 {
     // Older messages are requested while the viewport is within this many screens of the top,
     // so the next page is usually in place before the user reaches it
@@ -22,15 +22,17 @@ internal sealed class ChatScrollController
     // The scroll-down button shows once the newest message is further than this below the viewport
     private const double ScrolledUpThreshold = 150;
 
-    private readonly ChatSessionControl _view;
     private readonly ItemsControl _list;
+    private readonly Func<ActiveChatSessionVM?> _chat;
 
     private bool _isLoadingOlder;
 
-    public ChatScrollController(ChatSessionControl view, ItemsControl list)
+    /// <param name="list">The message list, with a <see cref="MessageListPanel"/> for its panel.</param>
+    /// <param name="chat">The chat the view shows now.</param>
+    public ChatScrollController(ItemsControl list, Func<ActiveChatSessionVM?> chat)
     {
-        _view = view;
         _list = list;
+        _chat = chat;
 
         // The panel is built with the template of the list, so its event is caught on the list
         _list.AddHandler(MessageListPanel.ScrollStateChangedEvent, (_, _) => OnScrollStateChanged());
@@ -52,7 +54,7 @@ internal sealed class ChatScrollController
         Panel?.ScrollToEnd();
 
         // Known before the layout pass, so that a message that comes in the meantime is followed too
-        if (_view.ViewModel is { } chat)
+        if (_chat() is { } chat)
             chat.IsScrolledUp = false;
     }
 
@@ -66,7 +68,7 @@ internal sealed class ChatScrollController
 
     private void OnScrollStateChanged()
     {
-        if (Panel is not { } panel || _view.ViewModel is not { } chat)
+        if (Panel is not { } panel || _chat() is not { } chat)
             return;
 
         chat.IsScrolledUp = chat.HasNewerMessages || panel.DistanceToEnd > ScrolledUpThreshold;
@@ -98,11 +100,11 @@ internal sealed class ChatScrollController
 
     private void OnMessagesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_view.ViewModel is { IsLoadingNewer: true })
+        if (_chat() is { IsLoadingNewer: true })
             Panel?.HoldScrollPosition();
 
         // A message appended while the user reads the newest ones keeps the list at the bottom
-        if (_view.ViewModel is { IsScrolledUp: false } chat
+        if (_chat() is { IsScrolledUp: false } chat
             && e.Action == NotifyCollectionChangedAction.Add
             && e.NewStartingIndex + e.NewItems!.Count == chat.Messages.Count)
         {

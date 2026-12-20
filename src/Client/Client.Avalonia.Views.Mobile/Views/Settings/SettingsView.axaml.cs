@@ -64,16 +64,17 @@ public partial class SettingsView : UserControl
     private Control? _shown;
     private CancellationTokenSource? _transition;
 
-    // The keys of the sections that are folded on the pages, which change the collection themselves
-    private readonly ObservableCollection<string> _collapsedSections = [];
-    private readonly ICollapsedSectionsRepository? _collapsedSectionsRepository;
+    // The sections that are folded on the pages, which change the collection themselves
+    private CollapsedSectionsStore? _collapsedSections;
 
-    // The last save of a folded section. The next one waits for it, so they land in the order they were made
-    private Task _collapsedSectionSaving = Task.CompletedTask;
+    private readonly SettingsPageEntry[] _pages;
+    private readonly SettingsSearchController _search;
 
     public SettingsView()
     {
         InitializeComponent();
+        _pages = BuildPages();
+        _search = new SettingsSearchController(_pages, SearchResults, CategoryList, NothingFound);
 
         // The wide search is as wide as the header, which is known after the layout and changes with the screen
         HeaderArea.SizeChanged += (_, _) => ArrangeHeader();
@@ -123,6 +124,8 @@ public partial class SettingsView : UserControl
         ExperimentalPage.DataContext = _experimental;
         AccountingPage.DataContext = _accounting;
         AboutPage.DataContext = _about;
+        _pages = BuildPages();
+        _search = new SettingsSearchController(_pages, SearchResults, CategoryList, NothingFound);
 
         _appearance.LoadCommand.Execute().Subscribe();
         _behavior.LoadCommand.Execute().Subscribe();
@@ -133,36 +136,32 @@ public partial class SettingsView : UserControl
         _experimental.LoadCommand.Execute().Subscribe();
         _accounting.LoadCommand.Execute().Subscribe();
 
-        _collapsedSectionsRepository = services.GetRequiredService<ICollapsedSectionsRepository>();
-        _ = LoadCollapsedSectionsAsync(_collapsedSectionsRepository);
+        _collapsedSections = new CollapsedSectionsStore(services.GetRequiredService<ICollapsedSectionsRepository>());
+        _ = LoadCollapsedSectionsAsync(_collapsedSections);
 
         _ = ShowPageAsync(null, "settings.title");
     }
 
-    private async Task LoadCollapsedSectionsAsync(ICollapsedSectionsRepository repository)
+    private async Task LoadCollapsedSectionsAsync(CollapsedSectionsStore collapsed)
     {
-        foreach (var key in await repository.GetAsync())
-            _collapsedSections.Add(key);
-        _collapsedSections.CollectionChanged += OnCollapsedSectionsChanged;
+        await collapsed.LoadAsync();
 
         // Inherited by the pages, which open with their sections as they were left
-        SettingsPage.SetCollapsedSections(this, _collapsedSections);
+        SettingsPage.SetCollapsedSections(this, collapsed.Keys);
     }
 
-    private void OnCollapsedSectionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        foreach (string key in e.OldItems ?? Array.Empty<string>())
-            _collapsedSectionSaving = SaveCollapsedSection(_collapsedSectionSaving, key, false);
-        foreach (string key in e.NewItems ?? Array.Empty<string>())
-            _collapsedSectionSaving = SaveCollapsedSection(_collapsedSectionSaving, key, true);
-    }
-
-    private async Task SaveCollapsedSection(Task previous, string key, bool isCollapsed)
-    {
-        // A save that failed does not hold back the ones after it
-        await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-        await _collapsedSectionsRepository!.SetAsync(key, isCollapsed);
-    }
+    private SettingsPageEntry[] BuildPages() =>
+    [
+        new(_appearance, AppearancePage, "settings.appearance.name"),
+        new(_behavior, BehaviorPage, "settings.behavior.name"),
+        new(_audio, AudioPage, "settings.audio.name"),
+        new(_video, VideoPage, "settings.video.name"),
+        new(_storage, StoragePage, "settings.storage.name"),
+        new(_debug, DebugPage, "settings.debug.name"),
+        new(_experimental, ExperimentalPage, "settings.experimental.name"),
+        new(_accounting, AccountingPage, "settings.accounting.name"),
+        new(_about, AboutPage, "settings.about.name")
+    ];
 
     /// <summary>
     /// Lets go of the services the pages listen to, once the settings are closed for good.
@@ -173,6 +172,7 @@ public partial class SettingsView : UserControl
         _about?.Dispose();
         _experimental?.Dispose();
         _appearance?.Dispose();
+        _collapsedSections?.Dispose();
     }
 
     /// <summary>
@@ -204,44 +204,9 @@ public partial class SettingsView : UserControl
         return false;
     }
 
-    // The settings the pages show here, each with the page it is on. A tab of the desktop lists more
-    // settings than its page has on Android, so only the ones a page marks with their key are searched.
-    // Built on every search: the texts are the ones of the language at that moment
-    private IReadOnlyList<SettingSearchResultVM> BuildSearchIndex()
-    {
-        var index = new List<SettingSearchResultVM>();
-
-        foreach (var (tab, page) in (ReadOnlySpan<(ISettingVM?, SettingsPage)>)
-                 [(_appearance, AppearancePage), (_behavior, BehaviorPage), (_audio, AudioPage), (_video, VideoPage),
-                     (_storage, StoragePage), (_debug, DebugPage), (_experimental, ExperimentalPage), (_accounting, AccountingPage),
-                     (_about, AboutPage)])
-        {
-            if (tab == null)
-                continue;
-
-            var shown = page.GetLogicalDescendants().OfType<Control>()
-                .Select(SettingsPage.GetSearchKey)
-                .ToHashSet();
-
-            index.AddRange(tab.SearchEntries
-                .Where(entry => shown.Contains(entry.Key))
-                .Select(entry => new SettingSearchResultVM(tab, entry)));
-        }
-
-        return index;
-    }
-
     private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
-        var query = SearchBox.Text;
-        var isSearching = !string.IsNullOrWhiteSpace(query);
-        IReadOnlyList<SettingSearchResultVM> results =
-            isSearching ? SettingsSearch.Find(query, BuildSearchIndex(), result => result.Entry) : [];
-
-        SearchResults.ItemsSource = results;
-        CategoryList.IsVisible = !isSearching;
-        SearchResults.IsVisible = results.Count > 0;
-        NothingFound.IsVisible = isSearching && results.Count == 0;
+        _search.Search(SearchBox.Text);
 
         ArrangeHeader();
     }
@@ -284,19 +249,8 @@ public partial class SettingsView : UserControl
         if ((sender as Control)?.DataContext is not SettingSearchResultVM result)
             return;
 
-        var (page, titleKey) = result.Tab switch
-        {
-            AppearanceControlVM => (AppearancePage, "settings.appearance.name"),
-            BehaviorControlVM => (BehaviorPage, "settings.behavior.name"),
-            AudioControlVM => (AudioPage, "settings.audio.name"),
-            CameraSendingControlVM => (VideoPage, "settings.video.name"),
-            StorageControlVM => (StoragePage, "settings.storage.name"),
-            DebugAndLogsControlVM => (DebugPage, "settings.debug.name"),
-            ExperimentalControlVM => (ExperimentalPage, "settings.experimental.name"),
-            AboutControlVM => (AboutPage, "settings.about.name"),
-            _ => (AccountingPage, "settings.accounting.name")
-        };
-
+        // A result the pages do not show goes to the accounts, as it always did
+        var (_, page, titleKey) = _search.PageOf(result) ?? _pages.First(entry => entry.Page == AccountingPage);
         await ShowPageAsync(page, titleKey);
 
         // The setting is scrolled to and flashed once the page has slid in and is laid out
@@ -348,8 +302,9 @@ public partial class SettingsView : UserControl
 
     private void ShowOnlyCurrent()
     {
-        foreach (var screen in (Control[])[Categories, AppearancePage, BehaviorPage, AudioPage, VideoPage, StoragePage, DebugPage, ExperimentalPage, AccountingPage, AboutPage])
-            screen.IsVisible = ReferenceEquals(screen, _shown);
+        Categories.IsVisible = ReferenceEquals(Categories, _shown);
+        foreach (var entry in _pages)
+            entry.Page.IsVisible = ReferenceEquals(entry.Page, _shown);
     }
 
     private void OnBackClick(object? sender, RoutedEventArgs e)

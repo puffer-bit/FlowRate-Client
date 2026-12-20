@@ -30,7 +30,7 @@ public partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
     public ChatSessionControl()
     {
         InitializeComponent();
-        _scroll = new ChatScrollController(this, MessagesList);
+        _scroll = new ChatScrollController(MessagesList, () => ViewModel);
         Selection = new ChatSelectionController(MessagesList);
 
         // Files dropped anywhere on the chat are attached to the message being typed
