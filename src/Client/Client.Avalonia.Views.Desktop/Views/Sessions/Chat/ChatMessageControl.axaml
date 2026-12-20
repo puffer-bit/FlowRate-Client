@@ -154,7 +154,7 @@
                               ToolTip.Tip="{l:Text chat.edited}"/>
                         <events:ChatMessageMeta Classes="msg-meta"
                                                 Time="{Binding LocalSentTime, StringFormat=\{0:HH:mm\}}"
-                                                IsDelivered="{Binding IsDelivered}" IsRead="{Binding IsRead}"
+                                                IsDelivered="{Binding Delivery.IsDelivered}" IsRead="{Binding Delivery.IsRead}"
                                                 IsSending="{Binding IsSending}" IsSendFailed="{Binding IsSendFailed}"
                                                 ToolTip.Tip="{Binding OutgoingStatusText}"
                                                 AutomationProperties.Name="{Binding OutgoingStatusText}"/>
@@ -231,7 +231,7 @@
                                     <Border Classes="msg-media-meta">
                                         <events:ChatMessageMeta Classes="msg-meta"
                                                                 Time="{Binding LocalSentTime, StringFormat=\{0:HH:mm\}}"
-                                                                IsDelivered="{Binding IsDelivered}" IsRead="{Binding IsRead}"
+                                                                IsDelivered="{Binding Delivery.IsDelivered}" IsRead="{Binding Delivery.IsRead}"
                                                                 IsSending="{Binding IsSending}" IsSendFailed="{Binding IsSendFailed}"
                                                                 ToolTip.Tip="{Binding OutgoingStatusText}"
                                                                 AutomationProperties.Name="{Binding OutgoingStatusText}"/>
@@ -317,8 +317,8 @@
                 <events:MessagePart Content="{Binding WithReactions}" IsVisible="{Binding HasReactions}">
                     <events:MessagePart.ContentTemplate>
                         <DataTemplate DataType="chatVm:ChatMessageVM">
-                            <ItemsControl ItemsSource="{Binding Reactions}"
-                                          IsEnabled="{Binding CanReact}" Margin="0,4,0,0">
+                            <ItemsControl ItemsSource="{Binding Reactions.Items}"
+                                          IsEnabled="{Binding Reactions.CanReact}" Margin="0,4,0,0">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
@@ -341,13 +341,13 @@
                            FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
                 <Image Source="{StaticResource PinIcon}" Width="14" Height="14"
                        HorizontalAlignment="Left" IsVisible="{Binding IsPinned}" ToolTip.Tip="{l:Text chat.pinned.title}"/>
-                <TextBlock Text="{Binding ReactionError}" IsVisible="{Binding HasReactionError}"
+                <TextBlock Text="{Binding Reactions.Error}" IsVisible="{Binding Reactions.HasError}"
                            Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"/>
 
                 <!-- A bubble without text ends with its time and mark on a line of their own -->
                 <events:ChatMessageMeta Classes="msg-meta msg-meta-row"
                                         Time="{Binding LocalSentTime, StringFormat=\{0:HH:mm\}}"
-                                        IsDelivered="{Binding IsDelivered}" IsRead="{Binding IsRead}"
+                                        IsDelivered="{Binding Delivery.IsDelivered}" IsRead="{Binding Delivery.IsRead}"
                                         IsSending="{Binding IsSending}" IsSendFailed="{Binding IsSendFailed}"
                                         ToolTip.Tip="{Binding OutgoingStatusText}"
                                         AutomationProperties.Name="{Binding OutgoingStatusText}"/>
@@ -363,7 +363,7 @@
             <!-- Own messages of direct chats and groups: one check when sent, two once someone read it -->
             <events:ChatMessageMeta Grid.Column="2" Classes="msg-status-column"
                                     SentIcon="{StaticResource ReceiptSentIcon}" ReadIcon="{StaticResource ReceiptReadIcon}"
-                                    IsDelivered="{Binding IsDelivered}" IsRead="{Binding IsRead}"
+                                    IsDelivered="{Binding Delivery.IsDelivered}" IsRead="{Binding Delivery.IsRead}"
                                     IsSending="{Binding IsSending}" IsSendFailed="{Binding IsSendFailed}"
                                     ToolTip.Tip="{Binding StatusTooltip}"
                                     AutomationProperties.Name="{Binding StatusTooltip}"

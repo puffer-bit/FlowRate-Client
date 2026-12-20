@@ -182,7 +182,7 @@ public sealed class ChatSenderDirectory : IDisposable
             id => _deleted.Contains(id) ? DeletedName : _displayNames.GetValueOrDefault(id) ?? GetName(id),
             id => _displayNames.ContainsKey(id) && !_deleted.Contains(id));
         messageVm.Body = messageVm.Message.TextContent is { } text ? RenderBody(text.Text) : null;
-        messageVm.ApplyUserNames(id => _deleted.Contains(id) ? DeletedName : GetName(id) ?? UnknownName, this,
+        messageVm.Reactions.ApplyUserNames(id => _deleted.Contains(id) ? DeletedName : GetName(id) ?? UnknownName, this,
             changedUserIds);
 
         if (messageVm.Reply != null)

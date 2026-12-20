@@ -15,10 +15,10 @@ public partial class ChatReactionPicker : UserControl
         InitializeComponent();
         AllEmoji.EmojiPicked += async (_, e) =>
         {
-            if (DataContext is not ChatMessageVM message || !message.CanReact)
+            if (DataContext is not ChatMessageVM message || !message.Reactions.CanReact)
                 return;
             e.Accepted = true;
-            await message.ChooseReactionAsync(e.Entry.Text);
+            await message.Reactions.ChooseAsync(e.Entry.Text);
         };
         AllEmoji.CloseRequested += (_, _) => _pickerFlyout?.Hide();
     }

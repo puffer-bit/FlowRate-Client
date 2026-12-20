@@ -150,7 +150,7 @@ public partial class ActiveChatSessionVM
         {
             Outgoing = message,
             IsDirectChat = _model.Kind == Shared.Enums.ChatKind.Direct,
-            IsReactionAllowed = false,
+            Reactions = { IsAllowed = false },
             IsNew = isNew,
             CreateLinkPreview = preview => new ChatLinkPreviewVM(preview, _coordinatorSession, _images)
             {

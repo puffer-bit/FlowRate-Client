@@ -307,6 +307,8 @@ public partial class MainWindowVM : ReactiveObject
         _changeSessionPermissionsCommand;
 
     private readonly UserActions _users;
+    private readonly AutoConnectVM _autoConnect;
+    private readonly ServerNoticesVM _serverNotices;
     private readonly ChatPushReporter _pushReporter;
     private readonly LastSessionKeeper _lastSession;
 
@@ -457,6 +459,16 @@ public partial class MainWindowVM : ReactiveObject
         _users.CallUser = user => OpenDirectChatAsync(user, call: true);
         _users.FindDirectChat = SessionsList.FindDirectChat;
         UserCard = new UserCardVM(_users.EditProfileCommand, _users.ViewProfileCommand, _users.SetStatusCommand);
+        _autoConnect = new AutoConnectVM(coordinatorFactory, accounting, behaviorService, StatusLine, ShowMessageBox,
+            session => LoginPromptVM.Attach(session, AskLogin), () => _coordinatorSession != null,
+            (serverName, stage) =>
+            {
+                if (serverName != null)
+                    StartupServerName = serverName;
+                StartupStage = stage;
+            }, _logger);
+        _serverNotices = new ServerNoticesVM(notifications, ShowMessageBox, () => _coordinatorSession, SetStatus,
+            _users.ManageSecurityCommand);
 
         _pushReporter = new ChatPushReporter(
             () => IsConnected && _coordinatorSession is { CoordinatorModel.Id: { } id } session ? (session, id) : null,

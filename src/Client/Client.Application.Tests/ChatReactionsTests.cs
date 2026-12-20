@@ -25,38 +25,41 @@ public sealed class ChatReactionsTests
         var vm = new ChatMessageVM(Message(new ChatReaction { Emoji = "👍", UserId = 2 }), 1,
             messages, users, messages, messages, users, _ => Task.FromResult(true), composer: composer)
         {
-            SetReaction = (emoji, added) =>
+            Reactions =
             {
-                sent.Add((emoji, added));
-                return Task.FromResult(true);
+                SetReaction = (emoji, added) =>
+                {
+                    sent.Add((emoji, added));
+                    return Task.FromResult(true);
+                }
             }
         };
-        Assert.True(vm.CanReact);
-        var reaction = Assert.Single(vm.Reactions);
+        Assert.True(vm.Reactions.CanReact);
+        var reaction = Assert.Single(vm.Reactions.Items);
         Assert.Equal(1, reaction.Count);
         Assert.False(reaction.IsMine);
         reaction.Toggle();
         Assert.Equal(("👍", true), Assert.Single(sent));
-        Assert.False(Assert.Single(vm.Reactions).IsMine);
+        Assert.False(Assert.Single(vm.Reactions.Items).IsMine);
 
         vm.Message = Message(new ChatReaction { Emoji = "👍", UserId = 2 }, new ChatReaction { Emoji = "👍", UserId = 1 });
-        reaction = Assert.Single(vm.Reactions);
+        reaction = Assert.Single(vm.Reactions.Items);
         Assert.Equal(2, reaction.Count);
         Assert.True(reaction.IsMine);
-        Assert.True(vm.ReactionChoices.Single(r => r.Emoji == "👍").IsMine);
+        Assert.True(vm.Reactions.Choices.Single(r => r.Emoji == "👍").IsMine);
         reaction.Toggle();
         Assert.Equal(("👍", false), sent.Last());
 
         composer.IsConnected = false;
         reaction.Toggle();
-        Assert.False(vm.CanReact);
+        Assert.False(vm.Reactions.CanReact);
         Assert.Equal(2, sent.Count);
         composer.IsConnected = true;
         composer.CanWrite = false;
         reaction.Toggle();
         Assert.Equal(2, sent.Count);
         composer.CanWrite = true;
-        vm.IsReactionAllowed = false;
+        vm.Reactions.IsAllowed = false;
         reaction.Toggle();
         Assert.Equal(2, sent.Count);
     });
@@ -71,12 +74,12 @@ public sealed class ChatReactionsTests
         var vm = new ChatMessageVM(Message(), 1, messages, users, messages, messages, users,
             _ => Task.FromResult(true), composer: composer)
         {
-            SetReaction = (_, _) => Task.FromResult(false)
+            Reactions = { SetReaction = (_, _) => Task.FromResult(false) }
         };
-        vm.ReactionChoices[0].Toggle();
-        Assert.True(vm.HasReactionError);
-        Assert.False(string.IsNullOrWhiteSpace(vm.ReactionError));
-        Assert.Empty(vm.Reactions);
+        vm.Reactions.Choices[0].Toggle();
+        Assert.True(vm.Reactions.HasError);
+        Assert.False(string.IsNullOrWhiteSpace(vm.Reactions.Error));
+        Assert.Empty(vm.Reactions.Items);
     });
 
     private static ChatMessageVM View(ChatMessageModel message)
@@ -90,6 +93,7 @@ public sealed class ChatReactionsTests
     {
         var raised = new List<string?>();
         vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        vm.Reactions.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
         return raised;
     }
 
@@ -109,8 +113,8 @@ public sealed class ChatReactionsTests
 
         Assert.Contains(nameof(ChatMessageVM.IsPinned), raised);
         Assert.Contains(nameof(ChatMessageVM.ShowsUnpinItem), raised);
-        Assert.DoesNotContain(nameof(ChatMessageVM.ReactionDetails), raised);
-        Assert.DoesNotContain(nameof(ChatMessageVM.ReactionChoices), raised);
+        Assert.DoesNotContain(nameof(MessageReactionsVM.Details), raised);
+        Assert.DoesNotContain(nameof(MessageReactionsVM.Choices), raised);
         Assert.DoesNotContain(nameof(ChatMessageVM.HasText), raised);
         Assert.DoesNotContain(nameof(ChatMessageVM.CanEdit), raised);
         Assert.DoesNotContain(nameof(ChatMessageVM.LinkPreview), raised);
@@ -122,12 +126,12 @@ public sealed class ChatReactionsTests
         var vm = View(Message(new ChatReaction { Emoji = "👍", UserId = 2 }, new ChatReaction { Emoji = "🔥", UserId = 3 }));
         var raised = RaisedBy(vm);
         var collectionChanges = 0;
-        ((System.Collections.Specialized.INotifyCollectionChanged)vm.Reactions).CollectionChanged += (_, _) => collectionChanges++;
+        ((System.Collections.Specialized.INotifyCollectionChanged)vm.Reactions.Items).CollectionChanged += (_, _) => collectionChanges++;
 
-        var details = vm.ReactionDetails;
-        Assert.Equal(2, vm.Reactions.Count);
-        Assert.Equal(2, vm.Reactions.Count);
-        Assert.Same(details, vm.ReactionDetails);
+        var details = vm.Reactions.Details;
+        Assert.Equal(2, vm.Reactions.Items.Count);
+        Assert.Equal(2, vm.Reactions.Items.Count);
+        Assert.Same(details, vm.Reactions.Details);
 
         Assert.Empty(raised);
         Assert.Equal(0, collectionChanges);
@@ -138,18 +142,18 @@ public sealed class ChatReactionsTests
     {
         var vm = View(Message(new ChatReaction { Emoji = "👍", UserId = 2 }));
         var names = new Dictionary<int, string> { [2] = "anna", [3] = "boris" };
-        vm.ApplyUserNames(id => names[id]);
-        Assert.Contains("anna", vm.Reactions[0].Details);
+        vm.Reactions.ApplyUserNames(id => names[id]);
+        Assert.Contains("anna", vm.Reactions.Items[0].Details);
         var raised = RaisedBy(vm);
 
         names[3] = "boris2";
-        vm.ApplyUserNames(id => names[id], changedUserIds: [3]);
+        vm.Reactions.ApplyUserNames(id => names[id], changedUserIds: [3]);
         Assert.Empty(raised);
 
         names[2] = "anna2";
-        vm.ApplyUserNames(id => names[id], changedUserIds: [2]);
-        Assert.Contains("anna2", vm.Reactions[0].Details);
-        Assert.Contains("anna2", Assert.Single(vm.ReactionDetails).Name);
-        Assert.Contains(nameof(ChatMessageVM.ReactionDetails), raised);
+        vm.Reactions.ApplyUserNames(id => names[id], changedUserIds: [2]);
+        Assert.Contains("anna2", vm.Reactions.Items[0].Details);
+        Assert.Contains("anna2", Assert.Single(vm.Reactions.Details).Name);
+        Assert.Contains(nameof(MessageReactionsVM.Details), raised);
     });
 }

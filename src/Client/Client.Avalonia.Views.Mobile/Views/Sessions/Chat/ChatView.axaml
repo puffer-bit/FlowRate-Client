@@ -761,10 +761,10 @@
 
             <!-- The palette at hand: one tap puts or takes back a reaction and closes the menu -->
             <Border common:MessageMenu.Part="Reactions" Classes="menu-card message-menu-part"
-                    CornerRadius="26" Padding="4" IsVisible="{Binding CanReact}">
+                    CornerRadius="26" Padding="4" IsVisible="{Binding Reactions.CanReact}">
                 <Grid ColumnDefinitions="*, Auto">
                     <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding ReactionChoices}">
+                        <ItemsControl ItemsSource="{Binding Reactions.Choices}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2"/></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
@@ -821,7 +821,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Classes="menu-card" IsVisible="{Binding CanShowReaders}">
+                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Classes="menu-card" IsVisible="{Binding Delivery.CanShowReaders}">
                     <StackPanel Margin="6,2" Spacing="2">
                         <Button Classes="borderless" Padding="0,4" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Stretch" Click="OnReadersExpandClick">
@@ -834,15 +834,15 @@
                         </Button>
                         <TextBlock Text="{l:Text chat.readers.loading}" FontSize="13"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
-                                   IsVisible="{Binding Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
-                        <TextBlock Text="{Binding Readers?.Error, FallbackValue={x:Null}}" FontSize="13" TextWrapping="Wrap"
+                                   IsVisible="{Binding Delivery.Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
+                        <TextBlock Text="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}" FontSize="13" TextWrapping="Wrap"
                                    Foreground="{DynamicResource ErrorBrush}"
-                                   IsVisible="{Binding Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
+                                   IsVisible="{Binding Delivery.Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
                         <TextBlock Text="{l:Text chat.readers.empty}" FontSize="13"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
-                                   IsVisible="{Binding Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
+                                   IsVisible="{Binding Delivery.Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
                         <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl ItemsSource="{Binding Readers?.Items, FallbackValue={x:Null}}">
+                            <ItemsControl ItemsSource="{Binding Delivery.Readers?.Items, FallbackValue={x:Null}}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="chatVm:ChatMessageReaderVM">
                                         <!-- Any press on a reader opens the same menu as an author in the chat -->
@@ -877,7 +877,7 @@
                             </Grid>
                         </Button>
                         <ScrollViewer MaxHeight="160" HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl ItemsSource="{Binding ReactionDetails}">
+                            <ItemsControl ItemsSource="{Binding Reactions.Details}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="chatVm:ChatReactionDetailVM">
                                         <!-- Any press on a user opens the same menu as an author in the chat -->
@@ -922,21 +922,21 @@
                                                   IsVisible="{Binding CanEdit}"
                                                   Command="{Binding StartEdit}"/>
                             <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text chat.menu.copyAll}"
-                                                  IsEnabled="{Binding HasCopyText}"
-                                                  Command="{Binding Copy}"/>
+                                                  IsEnabled="{Binding Menu.HasCopyText}"
+                                                  Command="{Binding Menu.Copy}"/>
                             <menus:MenuItemButton Icon="{StaticResource CopySelectionIcon}" Content="{l:Text chat.menu.selectText}"
-                                                  IsVisible="{Binding HasCopyText}"
+                                                  IsVisible="{Binding Menu.HasCopyText}"
                                                   Click="OnSelectMessageTextClick"/>
                             <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text chat.menu.copyLink}"
-                                                  IsVisible="{Binding HasCopyLink}"
-                                                  Command="{Binding CopyLink}"/>
+                                                  IsVisible="{Binding Menu.HasCopyLink}"
+                                                  Command="{Binding Menu.CopyLink}"/>
                             <menus:MenuItemButton Icon="{StaticResource DownloadIcon}" Content="{l:Text chat.menu.saveFileAs}"
-                                                  IsVisible="{Binding HasCopyImage}"
-                                                  Command="{Binding SaveImageAs}"/>
+                                                  IsVisible="{Binding Menu.HasCopyImage}"
+                                                  Command="{Binding Menu.SaveImageAs}"/>
                             <menus:MenuItemButton Icon="{StaticResource DownloadIcon}" Content="{l:Text chat.menu.saveFileAs}"
-                                                  IsVisible="{Binding HasContextFile}"
-                                                  IsEnabled="{Binding !ContextFile?.IsDownloading, FallbackValue=False, TargetNullValue=False}"
-                                                  Command="{Binding SaveFileAs}"/>
+                                                  IsVisible="{Binding Menu.HasContextFile}"
+                                                  IsEnabled="{Binding !Menu.ContextFile?.IsDownloading, FallbackValue=False, TargetNullValue=False}"
+                                                  Command="{Binding Menu.SaveFileAs}"/>
                             <menus:MenuItemButton Icon="{StaticResource SendIcon}" Content="{l:Text privateChats.write}"
                                                   IsVisible="{Binding CanWriteToSender}"
                                                   Command="{Binding WriteToSender}"/>

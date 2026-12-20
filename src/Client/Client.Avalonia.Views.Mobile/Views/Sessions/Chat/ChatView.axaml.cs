@@ -133,7 +133,7 @@ public partial class ChatView : UserControl
 
         var message = source?.GetSelfAndVisualAncestors().OfType<StyledElement>()
             .Select(element => element.DataContext).OfType<ChatMessageVM>().FirstOrDefault();
-        if (message is not { IsSystem: false, CanReact: true } || QuickReaction is not { } quickReaction)
+        if (message is not { IsSystem: false, Reactions.CanReact: true } || QuickReaction is not { } quickReaction)
             return;
 
         // Cancel before awaiting the reaction preference so a slow read cannot open the tap menu.
@@ -141,7 +141,7 @@ public partial class ChatView : UserControl
         TryCloseMenu();
         e.Handled = true;
         var emoji = await quickReaction();
-        message.ToggleReaction(ChatReactionEmoji.IsSupported(emoji) ? emoji : BehaviorSettings.DefaultQuickReaction);
+        message.Reactions.Toggle(ChatReactionEmoji.IsSupported(emoji) ? emoji : BehaviorSettings.DefaultQuickReaction);
     }
 
     // Older messages are requested while the viewport is within this many screens of the top,
@@ -194,11 +194,11 @@ public partial class ChatView : UserControl
         // Any emoji, for the message of the open menu; choosing one closes the picker and the menu
         AllEmoji.EmojiPicked += async (_, e) =>
         {
-            if (MessageMenu.DataContext is not ChatMessageVM { CanReact: true } message)
+            if (MessageMenu.DataContext is not ChatMessageVM { Reactions.CanReact: true } message)
                 return;
             e.Accepted = true;
             _emojiPickerFlyout?.Hide();
-            await message.ChooseReactionAsync(e.Entry.Text);
+            await message.Reactions.ChooseAsync(e.Entry.Text);
         };
         AllEmoji.CloseRequested += (_, _) => _emojiPickerFlyout?.Hide();
 
@@ -456,7 +456,7 @@ public partial class ChatView : UserControl
         if (message.IsSystem)
             return true;
 
-        message.ContextFile = source?.GetSelfAndVisualAncestors().OfType<StyledElement>()
+        message.Menu.ContextFile = source?.GetSelfAndVisualAncestors().OfType<StyledElement>()
             .Select(element => element.DataContext).OfType<ChatFileVM>().FirstOrDefault();
 
         _pendingTapMenu?.Cancel();
@@ -466,19 +466,19 @@ public partial class ChatView : UserControl
         // Every item closes the menu before it acts
         _menuSubscriptions.Disposable = new CompositeDisposable
         {
-            message.CloseFlyoutInteraction.RegisterHandler(interaction =>
+            message.Menu.CloseInteraction.RegisterHandler(interaction =>
             {
                 TryCloseMenu();
                 interaction.SetOutput(RxVoid.Default);
             }),
-            message.CopyMessageInteraction.RegisterHandler(async interaction =>
+            message.Menu.CopyTextInteraction.RegisterHandler(async interaction =>
             {
                 if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
                     await clipboard.SetTextAsync(interaction.Input);
 
                 interaction.SetOutput(RxVoid.Default);
             }),
-            message.SaveImageInteraction.RegisterHandler(async interaction =>
+            message.Menu.SaveImageInteraction.RegisterHandler(async interaction =>
             {
                 try
                 {
@@ -498,7 +498,7 @@ public partial class ChatView : UserControl
 
         // There is no selection to copy on a phone: the whole text is copied
         var text = message.Message.TextContent?.Text;
-        message.SetCopyText(string.IsNullOrEmpty(text) ? null : text, false);
+        message.Menu.SetCopyText(string.IsNullOrEmpty(text) ? null : text, false);
         message.IsFlyoutOpen = true;
 
         // The menu shows the message where it is in the list

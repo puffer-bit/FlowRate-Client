@@ -12,20 +12,20 @@
     <!-- The actions, and above them who read an own message as an island of its own, as on the phone -->
     <StackPanel Spacing="6" MaxWidth="320">
         <!-- Who read an own message and when; only its author sees it -->
-        <Border Classes="menu-island" IsVisible="{Binding CanShowReaders}">
+        <Border Classes="menu-island" IsVisible="{Binding Delivery.CanShowReaders}">
             <StackPanel Spacing="2">
                 <TextBlock Classes="menuLabel" Text="{l:Text chat.menu.readers}"/>
                 <TextBlock Text="{l:Text chat.readers.loading}" Margin="8,4"
                            Foreground="{DynamicResource SecondaryTextBrush}"
-                           IsVisible="{Binding Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
-                <TextBlock Text="{Binding Readers?.Error, FallbackValue={x:Null}}" Margin="8,4" TextWrapping="Wrap"
+                           IsVisible="{Binding Delivery.Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
+                <TextBlock Text="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}" Margin="8,4" TextWrapping="Wrap"
                            Foreground="{DynamicResource ErrorBrush}"
-                           IsVisible="{Binding Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
+                           IsVisible="{Binding Delivery.Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
                 <TextBlock Text="{l:Text chat.readers.empty}" Margin="8,4"
                            Foreground="{DynamicResource SecondaryTextBrush}"
-                           IsVisible="{Binding Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
+                           IsVisible="{Binding Delivery.Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
                 <ScrollViewer MaxHeight="200" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding Readers?.Items, FallbackValue={x:Null}}">
+                    <ItemsControl ItemsSource="{Binding Delivery.Readers?.Items, FallbackValue={x:Null}}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="chatVm:ChatMessageReaderVM">
                                 <!-- Any press on a reader opens the same menu as an author in the chat -->
@@ -66,7 +66,7 @@
                 <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.goToMessage}"
                                       IsVisible="{Binding IsPinnedListItem}" Command="{Binding GoToMessage}"/>
                 <menus:MenuItemButton Icon="{StaticResource AddReactionIcon}" Content="{l:Text chat.menu.react}"
-                                      IsVisible="{Binding CanReact}">
+                                      IsVisible="{Binding Reactions.CanReact}">
                     <menus:MenuItemButton.Flyout>
                         <Flyout Placement="RightEdgeAlignedTop" FlyoutPresenterClasses="reaction-picker">
                             <sharedChat:ChatReactionPicker/>
@@ -93,32 +93,32 @@
 
                 <!-- One copy item at a time: the selection when there is one, the whole text otherwise -->
                 <menus:MenuItemButton Icon="{StaticResource CopySelectionIcon}" Content="{l:Text chat.menu.copySelected}" Gesture="Ctrl+C"
-                                      IsVisible="{Binding IsTextSelected}"
-                                      IsEnabled="{Binding HasCopyText}"
-                                      Command="{Binding Copy}"/>
+                                      IsVisible="{Binding Menu.IsTextSelected}"
+                                      IsEnabled="{Binding Menu.HasCopyText}"
+                                      Command="{Binding Menu.Copy}"/>
                 <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text chat.menu.copyAll}" Gesture="Ctrl+C"
-                                      IsVisible="{Binding !IsTextSelected}"
-                                      IsEnabled="{Binding HasCopyText}"
-                                      Command="{Binding Copy}"/>
+                                      IsVisible="{Binding !Menu.IsTextSelected}"
+                                      IsEnabled="{Binding Menu.HasCopyText}"
+                                      Command="{Binding Menu.Copy}"/>
 
                 <!-- Only when the menu was opened over an image of the message -->
                 <menus:MenuItemButton Icon="{StaticResource CopyImageIcon}" Content="{l:Text chat.menu.copyImage}"
-                                      IsVisible="{Binding HasCopyImage}"
-                                      Command="{Binding CopyImage}"/>
+                                      IsVisible="{Binding Menu.HasCopyImage}"
+                                      Command="{Binding Menu.CopyImage}"/>
                 <menus:MenuItemButton Icon="{StaticResource DownloadIcon}" Content="{l:Text chat.menu.saveFileAs}"
-                                      IsVisible="{Binding HasCopyImage}"
-                                      Command="{Binding SaveImageAs}"/>
+                                      IsVisible="{Binding Menu.HasCopyImage}"
+                                      Command="{Binding Menu.SaveImageAs}"/>
 
                 <!-- Only when the menu was opened over a file of the message -->
                 <menus:MenuItemButton Icon="{StaticResource DownloadIcon}" Content="{l:Text chat.menu.saveFileAs}"
-                                      IsVisible="{Binding HasContextFile}"
-                                      IsEnabled="{Binding !ContextFile?.IsDownloading, FallbackValue=False, TargetNullValue=False}"
-                                      Command="{Binding SaveFileAs}"/>
+                                      IsVisible="{Binding Menu.HasContextFile}"
+                                      IsEnabled="{Binding !Menu.ContextFile?.IsDownloading, FallbackValue=False, TargetNullValue=False}"
+                                      Command="{Binding Menu.SaveFileAs}"/>
 
                 <!-- Only when the menu was opened over a link of the message -->
                 <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text chat.menu.copyLink}"
-                                      IsVisible="{Binding HasCopyLink}"
-                                      Command="{Binding CopyLink}"/>
+                                      IsVisible="{Binding Menu.HasCopyLink}"
+                                      Command="{Binding Menu.CopyLink}"/>
 
                 <menus:MenuItemButton Icon="{StaticResource SendIcon}" Content="{l:Text privateChats.write}"
                                       IsVisible="{Binding CanWriteToSender}"

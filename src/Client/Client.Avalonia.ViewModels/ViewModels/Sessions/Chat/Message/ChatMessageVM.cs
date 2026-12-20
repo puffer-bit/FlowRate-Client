@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Client.Avalonia.Localization;
-using Shared.Models.DataTransferObjects.ChatSession.Messages.Reactions;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Client.Core.Chat;
@@ -80,7 +79,7 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
             if (previous == null)
             {
                 SystemParts = ChatSystemMessageText.Parts(value, _ => null);
-                RefreshReactions();
+                Reactions.Refresh();
                 return;
             }
 
@@ -111,12 +110,12 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
             }
             if (accessChanged)
             {
-                this.RaisePropertyChanged(nameof(CanReact));
+                Reactions.RefreshAccess();
+                Delivery.RefreshAccess();
                 this.RaisePropertyChanged(nameof(CanDelete));
                 this.RaisePropertyChanged(nameof(CanDeleteStored));
                 this.RaisePropertyChanged(nameof(CanCancelSend));
                 this.RaisePropertyChanged(nameof(CanPin));
-                this.RaisePropertyChanged(nameof(CanShowReaders));
             }
             if (previous.IsPinned != value.IsPinned)
             {
@@ -126,10 +125,9 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
             }
             if (!SameReactions(previous.Reactions, value.Reactions))
             {
-                RefreshReactions();
+                Reactions.OnReactionsChanged();
                 this.RaisePropertyChanged(nameof(HasReactions));
                 this.RaisePropertyChanged(nameof(WithReactions));
-                this.RaisePropertyChanged(nameof(ReactionChoices));
             }
             if (accessChanged || previous.LinkPreview != value.LinkPreview)
             {
@@ -603,87 +601,11 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
     public bool IsNew { get; set; }
 
     /// <summary>
-    /// What the copy item of the flyout copies: the selection, or the whole text without one.
-    /// Set by the view when the flyout opens.
-    /// </summary>
-    public string? CopyText
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public bool IsTextSelected
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public bool HasCopyText => CopyText != null;
-
-    /// <summary>
-    /// The link the flyout was opened over, as it is written in the message; null when it was
-    /// opened elsewhere. Set by the view before the flyout opens.
-    /// </summary>
-    public string? CopyLinkText
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(HasCopyLink));
-        }
-    }
-
-    public bool HasCopyLink => CopyLinkText != null;
-
-    /// <summary>The image under the pointer when the message menu opens.</summary>
-    public ChatImageVM? CopyImageTarget
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(HasCopyImage));
-        }
-    }
-
-    public bool HasCopyImage => CopyImageTarget != null;
-
-    /// <summary>The file under the pointer when the message menu opens.</summary>
-    public ChatFileVM? ContextFile
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(HasContextFile));
-        }
-    }
-
-    public bool HasContextFile => ContextFile != null;
-
-    /// <summary>
     /// Asked by the view before it opens a link of the message; false leaves the link closed.
     /// </summary>
     public Func<Uri, Task<bool>> ConfirmOpenLink { get; }
 
-    public Interaction<RxVoid, RxVoid> CloseFlyoutInteraction { get; } = new();
-
-    // An action may come with no menu open, such as a reply by a swipe, and then no view handles the
-    // interaction: unhandled, it throws, and the action would be lost without a word
-    private async Task CloseFlyoutAsync()
-    {
-        try
-        {
-            await CloseFlyoutInteraction.Handle(RxVoid.Default);
-        }
-        catch (UnhandledInteractionException<RxVoid, RxVoid>)
-        {
-        }
-    }
-    public Interaction<string, RxVoid> CopyMessageInteraction { get; } = new();
-    public Interaction<ChatImageVM, RxVoid> CopyImageInteraction { get; } = new();
-    public Interaction<ChatImageVM, RxVoid> SaveImageInteraction { get; } = new();
+    private Task CloseFlyoutAsync() => Menu.CloseAsync();
 
     public ReactiveCommand<RxVoid, RxVoid> OpenReplyCommand { get; }
 
@@ -705,163 +627,17 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
     private readonly ReactiveCommand<int, RxVoid>? _openDirectChatCommand;
     private readonly ChatComposerVM? _composer;
 
-    public Func<string, bool, Task<bool>>? SetReaction { get; init; }
+    /// <summary>The reactions of the message and putting one.</summary>
+    public MessageReactionsVM Reactions { get; }
 
-    public bool IsReactionAllowed { get; set; } = true;
+    /// <summary>What the message menu acts on, and the copying and saving of it.</summary>
+    public MessageMenuVM Menu { get; } = new();
 
-    public bool CanReact => IsReactionAllowed && SetReaction != null && Message is { IsSystem: false, IsReadOnly: false, IsDeleted: false }
-                            && _composer is { CanWrite: true, IsConnected: true };
-
-    private readonly System.Collections.ObjectModel.ObservableCollection<ChatReactionVM> _reactions = [];
-
-    /// <summary>The reactions grouped by emoji, kept by <see cref="RefreshReactions"/>.</summary>
-    public IReadOnlyList<ChatReactionVM> Reactions => _reactions;
-
-    private IReadOnlyList<ChatReactionDetailVM>? _reactionDetails;
-
-    /// <summary>Every reaction with who set it and when, the earliest first.</summary>
-    public IReadOnlyList<ChatReactionDetailVM> ReactionDetails => _reactionDetails ??= DetailsOf(Message.Reactions);
-
-    // The groups are updated in place, so the view keeps the reactions that stay
-    private void RefreshReactions()
-    {
-        var groups = Message.Reactions.GroupBy(reaction => reaction.Emoji).ToArray();
-        var emojis = groups.Select(group => group.Key).ToHashSet();
-        for (var index = _reactions.Count - 1; index >= 0; index--)
-            if (!emojis.Contains(_reactions[index].Emoji))
-                _reactions.RemoveAt(index);
-        for (var index = 0; index < groups.Length; index++)
-        {
-            var group = groups[index];
-            var count = group.Select(reaction => reaction.UserId).Distinct().Count();
-            var mine = group.Any(reaction => reaction.UserId == _currentUserId);
-            var details = string.Join("\n", DetailsOf(group).Select(detail => $"{detail.Name} — {detail.TimeText}"));
-            var reaction = _reactions.FirstOrDefault(item => item.Emoji == group.Key);
-            if (reaction == null)
-                _reactions.Insert(index, new ChatReactionVM(group.Key, count, mine, ReactAsync, details));
-            else
-            {
-                var previous = _reactions.IndexOf(reaction);
-                if (previous != index)
-                    _reactions.Move(previous, index);
-                reaction.Update(count, mine, details);
-            }
-        }
-
-        _reactionDetails = null;
-        this.RaisePropertyChanged(nameof(ReactionDetails));
-    }
-
-    private List<ChatReactionDetailVM> DetailsOf(IEnumerable<ChatReaction> reactions) => reactions
-        .OrderBy(reaction => reaction.ReactedAt ?? DateTimeOffset.MinValue)
-        .Select(reaction => new ChatReactionDetailVM(reaction.Emoji,
-            _nameOf?.Invoke(reaction.UserId) ?? Strings.Get("chat.unknownUser"),
-            ChatReceiptTime.Format(reaction.ReactedAt), reaction.UserId,
-            _senders?.FindAvatarUrl(reaction.UserId), _senders?.FindStatus(reaction.UserId),
-            _senders?.IsMobile(reaction.UserId) ?? false))
-        .ToList();
-
-    private Func<int, string>? _nameOf;
-    private ChatSenderDirectory? _senders;
-
-    /// <summary>
-    /// Names of the users who reacted, from the chat's directory, which also gives their avatars and statuses;
-    /// called again when they change.
-    /// </summary>
-    /// <param name="changedUserIds">The users that changed; null when any of them may have.</param>
-    public void ApplyUserNames(Func<int, string> nameOf, ChatSenderDirectory? senders = null,
-        IReadOnlyCollection<int>? changedUserIds = null)
-    {
-        bool isFirst = _nameOf == null;
-        _nameOf = nameOf;
-        _senders = senders;
-        if (Message.Reactions.Count == 0)
-            return;
-        if (isFirst || changedUserIds == null
-            || Message.Reactions.Any(reaction => changedUserIds.Contains(reaction.UserId)))
-            RefreshReactions();
-    }
-
-    // ----- Read receipts: own messages of direct chats and groups -----
-
-    /// <summary>Set by the chat; None for messages of others, system messages and server channels.</summary>
-    public ChatDeliveryStatus DeliveryStatus
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(HasDeliveryStatus));
-            this.RaisePropertyChanged(nameof(IsDelivered));
-            this.RaisePropertyChanged(nameof(IsRead));
-            this.RaisePropertyChanged(nameof(DeliveryTooltip));
-            this.RaisePropertyChanged(nameof(StatusTooltip));
-        }
-    }
-
-    public bool HasDeliveryStatus => DeliveryStatus != ChatDeliveryStatus.None;
-    public bool IsDelivered => DeliveryStatus == ChatDeliveryStatus.Sent;
-    public bool IsRead => DeliveryStatus == ChatDeliveryStatus.Read;
-
-    /// <summary>A direct chat names the time it was read once that is known; groups have the readers list.</summary>
-    public bool ShowsReadTime { get; init; }
-
-    public string DeliveryTooltip => DeliveryStatus switch
-    {
-        ChatDeliveryStatus.Read when ShowsReadTime && _readers?.FirstReadAt is { } at =>
-            Strings.Format("chat.receipts.readAt", ("time", ChatReceiptTime.Format(at))),
-        ChatDeliveryStatus.Read => Strings.Get("chat.receipts.read"),
-        ChatDeliveryStatus.Sent => Strings.Get("chat.receipts.sent"),
-        _ => ""
-    };
+    /// <summary>The read receipt and the readers list of an own message.</summary>
+    public MessageDeliveryVM Delivery { get; }
 
     /// <summary>What the mark next to an own message means: how it goes while on its way, then its receipt.</summary>
-    public string? StatusTooltip => IsOutgoing ? OutgoingStatusText : HasDeliveryStatus ? DeliveryTooltip : null;
-
-    /// <summary>Creates the readers list of this message; null where the user may not see one.</summary>
-    public Func<ChatMessageReadersVM>? CreateReaders { get; init; }
-
-    public bool CanShowReaders => CreateReaders != null && HasDeliveryStatus && !Message.IsDeleted;
-
-    private ChatMessageReadersVM? _readers;
-
-    /// <summary>The readers list, made and loaded on first use; kept up to date while the message lives.</summary>
-    public ChatMessageReadersVM? Readers
-    {
-        get
-        {
-            if (_readers == null && CanShowReaders)
-            {
-                _readers = CreateReaders!();
-                _readers.ReadersChanged += () =>
-                {
-                    this.RaisePropertyChanged(nameof(DeliveryTooltip));
-                    this.RaisePropertyChanged(nameof(StatusTooltip));
-                };
-                _ = _readers.LoadAsync();
-            }
-            return _readers;
-        }
-    }
-
-    /// <summary>Asks who read the message when the time of reading is about to be shown.</summary>
-    public void LoadReadTime()
-    {
-        if (ShowsReadTime && IsRead)
-            _ = Readers;
-    }
-
-    public void DisposeReaders()
-    {
-        _readers?.Dispose();
-        _readers = null;
-    }
-
-    public IReadOnlyList<ChatReactionVM> ReactionChoices => ChatReactionEmoji.All.Select(emoji =>
-        new ChatReactionVM(emoji, Message.Reactions.Count(r => r.Emoji == emoji),
-            Message.Reactions.Any(r => r.Emoji == emoji && r.UserId == _currentUserId), ReactAsync)).ToList();
+    public string? StatusTooltip => IsOutgoing ? OutgoingStatusText : Delivery.HasStatus ? Delivery.Tooltip : null;
 
     public bool HasReactions => Message.Reactions.Count > 0;
 
@@ -877,44 +653,6 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
     public ChatMessageVM? WithAlbum => HasAlbum ? this : null;
     public ChatMessageVM? WithFiles => HasFiles ? this : null;
     public ChatMessageVM? WithReactions => HasReactions ? this : null;
-
-    public string? ReactionError
-    {
-        get;
-        private set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(HasReactionError));
-        }
-    }
-    public bool HasReactionError => ReactionError != null;
-    private bool _isSettingReaction;
-
-    public Task ChooseReactionAsync(string emoji) => ReactAsync(emoji, true);
-
-    /// <summary>Puts the reaction, or takes it back when it is already ours; no menu is involved.</summary>
-    public void ToggleReaction(string emoji) => _ = ReactAsync(emoji, false);
-
-    private async Task ReactAsync(string emoji, bool closeMenu)
-    {
-        if (closeMenu)
-            await CloseFlyoutAsync();
-        if (!CanReact || _isSettingReaction)
-            return;
-
-        _isSettingReaction = true;
-        ReactionError = null;
-        try
-        {
-            var add = !Message.Reactions.Any(r => r.UserId == _currentUserId && r.Emoji == emoji);
-            if (!await SetReaction!(emoji, add))
-                ReactionError = Strings.Get("chat.reaction.failed");
-        }
-        finally
-        {
-            _isSettingReaction = false;
-        }
-    }
 
     public bool CanMentionUser => _composer is { CanWrite: true, IsConnected: true };
 
@@ -941,6 +679,14 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
     {
         ConfirmOpenLink = confirmOpenLink;
         _currentUserId = currentUserId;
+        // The parts read the message, so they come before it
+        Reactions = new MessageReactionsVM(() => Message, currentUserId, composer, CloseFlyoutAsync);
+        Delivery = new MessageDeliveryVM(() => Message);
+        Delivery.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MessageDeliveryVM.Tooltip))
+                this.RaisePropertyChanged(nameof(StatusTooltip));
+        };
         Message = messageModel;
         Images = images ?? [];
         Files = files ?? [];
@@ -964,17 +710,11 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
                 : Reply.WatchProperty(nameof(ChatReplyPreviewVM.IsDeleted), reply => !reply.IsDeleted));
     }
 
-    public void RefreshReactionAccess()
+    /// <summary>The rights of the user or the state of the chat changed.</summary>
+    public void RefreshAccess()
     {
-        this.RaisePropertyChanged(nameof(CanReact));
+        Reactions.RefreshAccess();
         this.RaisePropertyChanged(nameof(CanPin));
-    }
-
-    public void SetCopyText(string? text, bool isTextSelected)
-    {
-        CopyText = text;
-        IsTextSelected = isTextSelected;
-        this.RaisePropertyChanged(nameof(HasCopyText));
     }
 
     // The flyout items are bound to these methods, so a message does not need commands of its own
@@ -983,16 +723,6 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
     public void StartReply() => _ = StartReplyAsync();
 
     public void StartEdit() => _ = StartEditAsync();
-
-    public void Copy() => _ = CopyMessage();
-
-    public void CopyLink() => _ = CopyLinkAsync();
-
-    public void CopyImage() => _ = CopyImageAsync();
-
-    public void SaveImageAs() => _ = SaveImageAsAsync();
-
-    public void SaveFileAs() => _ = SaveFileAsAsync();
 
     public void ViewProfile() => _ = ViewProfileAsync();
 
@@ -1039,49 +769,6 @@ public class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.Avalonia
         }
 
         _deleteCommand.Execute(Message).Subscribe();
-    }
-
-    private async Task CopyMessage()
-    {
-        await CloseFlyoutAsync();
-
-        if (CopyText != null)
-            await CopyMessageInteraction.Handle(CopyText);
-    }
-
-    private async Task CopyLinkAsync()
-    {
-        await CloseFlyoutAsync();
-
-        if (CopyLinkText != null)
-            await CopyMessageInteraction.Handle(CopyLinkText);
-    }
-
-    private async Task CopyImageAsync()
-    {
-        var image = CopyImageTarget;
-        await CloseFlyoutAsync();
-
-        if (image != null)
-            await CopyImageInteraction.Handle(image);
-    }
-
-    private async Task SaveImageAsAsync()
-    {
-        var image = CopyImageTarget;
-        await CloseFlyoutAsync();
-
-        if (image != null)
-            await SaveImageInteraction.Handle(image);
-    }
-
-    private async Task SaveFileAsAsync()
-    {
-        var file = ContextFile;
-        await CloseFlyoutAsync();
-
-        if (file is { IsDownloading: false })
-            file.DownloadCommand.Execute().Subscribe();
     }
 
     private async Task ViewProfileAsync()

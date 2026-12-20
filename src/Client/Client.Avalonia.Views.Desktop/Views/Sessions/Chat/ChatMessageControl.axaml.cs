@@ -69,20 +69,20 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
 
         this.WhenActivated(disposables =>
         {
-            ViewModel!.CloseFlyoutInteraction.RegisterHandler(async interaction =>
+            ViewModel!.Menu.CloseInteraction.RegisterHandler(async interaction =>
             {
                 MessageView.ContextFlyout?.Hide();
                 
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
             
-            ViewModel!.CopyMessageInteraction.RegisterHandler(async interaction =>
+            ViewModel!.Menu.CopyTextInteraction.RegisterHandler(async interaction =>
             {
                 await ClipboardAccess.SetTextAsync(this, interaction.Input);
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
 
-            ViewModel!.CopyImageInteraction.RegisterHandler(async interaction =>
+            ViewModel!.Menu.CopyImageInteraction.RegisterHandler(async interaction =>
             {
                 bool copied = false;
                 try
@@ -103,7 +103,7 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
 
-            ViewModel!.SaveImageInteraction.RegisterHandler(async interaction =>
+            ViewModel!.Menu.SaveImageInteraction.RegisterHandler(async interaction =>
             {
                 try
                 {
@@ -217,12 +217,12 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
             if (ChatUserMenu.TryOpenContext(vm, SenderAvatar, NameTextBlock, MessageTextBlock, e))
                 return;
 
-            vm.CopyImageTarget = (e.Source as Visual)?.GetSelfAndVisualAncestors()
+            vm.Menu.CopyImageTarget = (e.Source as Visual)?.GetSelfAndVisualAncestors()
                 .OfType<Control>().Select(control => control.DataContext).OfType<ChatImageVM>().FirstOrDefault();
-            vm.ContextFile = (e.Source as Visual)?.GetSelfAndVisualAncestors()
+            vm.Menu.ContextFile = (e.Source as Visual)?.GetSelfAndVisualAncestors()
                 .OfType<Control>().Select(control => control.DataContext).OfType<ChatFileVM>().FirstOrDefault();
 
-            vm.CopyLinkText = e.TryGetPosition(MessageTextBlock, out var position)
+            vm.Menu.CopyLinkText = e.TryGetPosition(MessageTextBlock, out var position)
                 ? ChatMessageText.GetLinkAt(MessageTextBlock, position)
                 : null;
         }
@@ -242,7 +242,7 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
 
     // A direct chat names the time it was read; asked for only when someone looks
     private void OnReceiptPointerEntered(object? sender, PointerEventArgs e) =>
-        (DataContext as ChatMessageVM)?.LoadReadTime();
+        (DataContext as ChatMessageVM)?.Delivery.LoadReadTime();
 
     // The red mark of a message that did not go opens its menu, with what can be done about it
     private void OnSendStatusClick(object? sender, RoutedEventArgs e)
@@ -270,7 +270,7 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
         // A selection over several messages is copied whole from any of them
         if (this.FindAncestorOfType<ChatSessionControl>()?.Selection is { HasSelection: true } selection)
         {
-            vm.SetCopyText(selection.GetText(), true);
+            vm.Menu.SetCopyText(selection.GetText(), true);
             return;
         }
 
@@ -283,7 +283,7 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
 
         if (string.IsNullOrEmpty(fullText))
         {
-            vm.SetCopyText(null, false);
+            vm.Menu.SetCopyText(null, false);
             return;
         }
 
@@ -301,7 +301,7 @@ public partial class ChatMessageControl : ViewControl<ChatMessageVM>
             textToSend = fullText;
         }
 
-        vm.SetCopyText(textToSend, hasSelection);
+        vm.Menu.SetCopyText(textToSend, hasSelection);
 
         Dispatcher.UIThread.Post(() =>
         {

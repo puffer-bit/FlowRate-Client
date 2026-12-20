@@ -53,7 +53,7 @@ public class ChatPinActionTests
         Assert.False(content.IsPinnedListItem);
         _ = new ChatPinnedMessageVM(content, () => Task.CompletedTask);
         Assert.True(content.IsPinnedListItem);
-        using var close = content.CloseFlyoutInteraction.RegisterHandler(context =>
+        using var close = content.Menu.CloseInteraction.RegisterHandler(context =>
         {
             actions.Add("close");
             context.SetOutput(RxVoid.Default);
@@ -78,7 +78,7 @@ public class ChatPinActionTests
             IsPinAllowed = true, CanPinInDirectChat = true,
             SetPinned = pinned => { requested.Add(pinned); return Task.FromResult(true); }
         };
-        using var close = vm.CloseFlyoutInteraction.RegisterHandler(context => context.SetOutput(RxVoid.Default));
+        using var close = vm.Menu.CloseInteraction.RegisterHandler(context => context.SetOutput(RxVoid.Default));
         Assert.True(vm.CanPin);
         Assert.False(vm.CanDelete);
         vm.TogglePinned();
@@ -121,7 +121,7 @@ public class ChatPinActionTests
             IsPinAllowed = true,
             SetPinned = pinned => { requested.Add(pinned); return Task.FromResult(true); }
         };
-        using var close = vm.CloseFlyoutInteraction.RegisterHandler(context => context.SetOutput(RxVoid.Default));
+        using var close = vm.Menu.CloseInteraction.RegisterHandler(context => context.SetOutput(RxVoid.Default));
         Assert.False(vm.CanPin);
         vm.CanManageMessages = true;
         Assert.True(vm.CanPin); // Moderators can manage pins in a read-only chat.

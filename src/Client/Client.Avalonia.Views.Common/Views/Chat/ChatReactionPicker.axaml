@@ -14,7 +14,7 @@
         </Style>
     </UserControl.Styles>
     <StackPanel Width="208" Spacing="6" anim:Presence.Appear="Grow">
-        <ItemsControl ItemsSource="{Binding ReactionChoices}">
+        <ItemsControl ItemsSource="{Binding Reactions.Choices}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
