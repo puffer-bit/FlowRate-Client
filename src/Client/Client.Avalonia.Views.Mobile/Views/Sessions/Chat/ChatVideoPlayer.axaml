@@ -38,7 +38,7 @@
                 </Button>
                 <Slider x:Name="SeekSlider" Grid.Column="1" Minimum="0" Maximum="1" IsEnabled="False"
                         Height="28" VerticalAlignment="Center"
-                        ValueChanged="OnSeek" ToolTip.Tip="{l:Text chat.video.seek}"/>
+                        ToolTip.Tip="{l:Text chat.video.seek}"/>
                 <TextBlock x:Name="TimeText" Grid.Column="2" Text="0:00 / 0:00" FontSize="10"
                            VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <Button x:Name="VolumeButton" Grid.Column="3" Classes="ghost" Width="28" Height="28" Padding="0"
@@ -50,7 +50,7 @@
                                 <TextBlock Classes="menuLabel" Text="{l:Text peer.volume}"/>
                                 <Grid Classes="menuRow" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                     <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="100"
-                                            ValueChanged="OnVolumeChanged" ToolTip.Tip="{l:Text peer.volume}"/>
+                                            ToolTip.Tip="{l:Text peer.volume}"/>
                                     <TextBlock x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
                                                TextAlignment="Right" VerticalAlignment="Center" FontSize="11"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>

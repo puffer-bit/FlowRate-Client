@@ -31,7 +31,7 @@
             </Button>
             <Slider x:Name="SeekSlider" Grid.Column="2" Minimum="0" Maximum="1" IsEnabled="False"
                     Height="24" VerticalAlignment="Center"
-                    ValueChanged="OnSeek" ToolTip.Tip="{l:Text chat.audio.seek}"/>
+                    ToolTip.Tip="{l:Text chat.audio.seek}"/>
             <Button x:Name="VolumeButton" Grid.Column="4" Classes="ghost" Width="24" Height="24" Padding="0"
                     ToolTip.Tip="{l:Text peer.volume}">
                 <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="14" Height="14"/>
@@ -41,7 +41,7 @@
                             <TextBlock Classes="menuLabel" Text="{l:Text peer.volume}"/>
                             <Grid Classes="menuRow" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="100"
-                                        ValueChanged="OnVolumeChanged" ToolTip.Tip="{l:Text peer.volume}"/>
+                                        ToolTip.Tip="{l:Text peer.volume}"/>
                                 <TextBlock x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
                                            TextAlignment="Right" VerticalAlignment="Center" FontSize="{StaticResource MicroFontSize}"
                                            Foreground="{DynamicResource SecondaryTextBrush}"/>

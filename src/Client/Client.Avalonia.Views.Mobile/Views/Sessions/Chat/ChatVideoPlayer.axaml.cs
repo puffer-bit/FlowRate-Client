@@ -1,14 +1,14 @@
 using System;
-using System.Globalization;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Client.Avalonia.Localization;
 using Client.Core.Media;
 using Client.Services;
+using Client.Views.Shared.Chat;
 using Client.Views.Shared.Common;
 using Client.ViewModels.Sessions.Chat;
 
@@ -17,9 +17,7 @@ namespace Client.Mobile.Views.Sessions.Chat;
 public partial class ChatVideoPlayer : UserControl
 {
     private readonly IChatVideoSession? _session;
-    private bool _updating;
-    private bool _seeking;
-    private bool _changingVolume;
+    private readonly ChatPlayerControls _controls;
     private bool _ready;
     private readonly object _surfaceLock = new();
     private bool _attached;
@@ -51,12 +49,10 @@ public partial class ChatVideoPlayer : UserControl
     {
         _session = session;
         InitializeComponent();
-        SeekSlider.AddHandler(PointerPressedEvent, OnSeekPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
-        SeekSlider.AddHandler(PointerReleasedEvent, OnSeekReleased, RoutingStrategies.Bubble, handledEventsToo: true);
-        SeekSlider.AddHandler(PointerCaptureLostEvent, OnSeekCaptureLost, RoutingStrategies.Bubble, handledEventsToo: true);
-        VolumeSlider.AddHandler(PointerPressedEvent, OnVolumePressed, RoutingStrategies.Tunnel, handledEventsToo: true);
-        VolumeSlider.AddHandler(PointerReleasedEvent, OnVolumeReleased, RoutingStrategies.Bubble, handledEventsToo: true);
-        VolumeSlider.AddHandler(PointerCaptureLostEvent, OnVolumeCaptureLost, RoutingStrategies.Bubble, handledEventsToo: true);
+        _controls = new ChatPlayerControls(SeekSlider, VolumeSlider, VolumeText, TimeText, VolumeButton,
+            canSeek: () => _session?.IsCurrent(DataContext as ChatFileVM) == true,
+            seek: position => { if (DataContext is ChatFileVM file) _session?.Seek(file, position); },
+            setVolume: volume => _session?.SetVolumeAsync(volume) ?? Task.CompletedTask);
         _ready = true;
         Refresh();
     }
@@ -79,25 +75,9 @@ public partial class ChatVideoPlayer : UserControl
             return;
         var current = _session?.IsCurrent(DataContext as ChatFileVM) == true;
         var duration = current ? _session!.Duration : 0;
-        var position = current ? _session!.Position : 0;
-        _updating = true;
-        try
-        {
-            if (!_seeking)
-            {
-                SeekSlider.Maximum = Math.Max(1, duration);
-                // Until the length is known the position has nothing to be a part of
-                SeekSlider.Value = duration > 0 ? position : 0;
-            }
-            SeekSlider.IsEnabled = duration > 0;
-            if (!_changingVolume)
-            {
-                VolumeSlider.Value = (_session?.Volume ?? 1) * 100;
-                VolumeText.Text = $"{VolumeSlider.Value:0}%";
-            }
-        }
-        finally { _updating = false; }
-        UpdateTime(_seeking ? SeekSlider.Value : position);
+        // Known from the server before the video is opened
+        var shownDuration = duration > 0 ? duration : (DataContext as ChatFileVM)?.KnownDuration ?? 0;
+        _controls.Show(duration, current ? _session!.Position : 0, _session?.Volume ?? 1, shownDuration);
         var playing = current && _session!.IsPlaying;
         var loading = current && _session!.IsLoading;
         if (!current)
@@ -115,89 +95,6 @@ public partial class ChatVideoPlayer : UserControl
             StreamBar.Value = share;
         ToolTip.SetTip(PlayButton, Strings.Get(loading ? "chat.file.cancel"
             : playing ? "chat.video.pause" : "chat.video.play"));
-    }
-
-    private static string FormatTime(double seconds) =>
-        TimeSpan.FromSeconds(Math.Max(0, seconds)).ToString(seconds >= 3600 ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture);
-
-    private void UpdateTime(double position)
-    {
-        var file = DataContext as ChatFileVM;
-        var duration = _session?.IsCurrent(file) == true ? _session.Duration : 0;
-        // Known from the server before the video is opened
-        if (duration <= 0)
-            duration = file?.KnownDuration ?? 0;
-        TimeText.Text = $"{FormatTime(position)} / {FormatTime(duration)}";
-    }
-
-    private void OnSeek(object? sender, RangeBaseValueChangedEventArgs e)
-    {
-        if (_updating || _session == null || DataContext is not ChatFileVM file || !_session.IsCurrent(file))
-            return;
-        UpdateTime(e.NewValue);
-        if (!_seeking)
-            _session.Seek(file, e.NewValue);
-    }
-
-    private void OnSeekPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (SeekSlider.IsEnabled && (e.Pointer.Type != PointerType.Mouse ||
-            e.GetCurrentPoint(SeekSlider).Properties.IsLeftButtonPressed))
-            _seeking = true;
-    }
-
-    private void OnSeekReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        if (e.Pointer.Type != PointerType.Mouse || e.InitialPressMouseButton == MouseButton.Left)
-            CompleteSeek();
-    }
-
-    private void OnSeekCaptureLost(object? sender, PointerCaptureLostEventArgs e) => CompleteSeek();
-
-    private void CompleteSeek()
-    {
-        if (!_seeking)
-            return;
-        _seeking = false;
-        if (DataContext is ChatFileVM file)
-            _session?.Seek(file, SeekSlider.Value);
-    }
-
-    private void OnVolumeChanged(object? sender, RangeBaseValueChangedEventArgs e)
-    {
-        if (!_ready || _updating)
-            return;
-        VolumeText.Text = $"{e.NewValue:0}%";
-        // The sound follows the slider while it is dragged
-        ApplyVolume();
-    }
-
-    private void OnVolumePressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (e.Pointer.Type != PointerType.Mouse || e.GetCurrentPoint(VolumeSlider).Properties.IsLeftButtonPressed)
-            _changingVolume = true;
-    }
-
-    private void OnVolumeReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        if (e.Pointer.Type != PointerType.Mouse || e.InitialPressMouseButton == MouseButton.Left)
-            CompleteVolumeChange();
-    }
-
-    private void OnVolumeCaptureLost(object? sender, PointerCaptureLostEventArgs e) => CompleteVolumeChange();
-
-    private void CompleteVolumeChange()
-    {
-        if (!_changingVolume)
-            return;
-        _changingVolume = false;
-        ApplyVolume();
-    }
-
-    private async void ApplyVolume()
-    {
-        if (_session != null)
-            await _session.SetVolumeAsync(VolumeSlider.Value / 100);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -234,10 +131,8 @@ public partial class ChatVideoPlayer : UserControl
 
     private void ResetInteraction()
     {
-        _seeking = false;
-        _changingVolume = false;
         if (_ready)
-            VolumeButton.Flyout?.Hide();
+            _controls.Reset();
     }
 
     protected override void OnDataContextChanged(EventArgs e)
