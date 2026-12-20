@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sharedHybrid="clr-namespace:Client.Views.Shared.Hybrid;assembly=Client.Avalonia.Views.Common"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:common="clr-namespace:Client.Views.Common"
@@ -12,14 +13,6 @@
              x:Class="Client.Views.Sessions.List.HybridSessionPeerMenu"
              x:DataType="listVm:PeerVM">
 
-    <UserControl.Styles>
-        <Style Selector="TextBlock.volumePercent">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.volumePercent.amplified">
-            <Setter Property="Foreground" Value="{DynamicResource OverdriveBrush}"/>
-        </Style>
-    </UserControl.Styles>
 
     <StackPanel Spacing="2">
 
@@ -143,26 +136,7 @@
                 <Separator/>
             </StackPanel>
 
-            <Grid ColumnDefinitions="*, Auto" Margin="8,4,8,0">
-                <TextBlock Grid.Column="0" Text="{l:Text peer.volume}"/>
-                <TextBlock Grid.Column="1"
-                           Classes="volumePercent"
-                           Classes.amplified="{Binding IsAmplified}"
-                           Text="{Binding VolumePercentText}"/>
-            </Grid>
-
-            <Slider Classes="menuRow"
-                    Minimum="0"
-                    Maximum="{Binding MaxVolume}"
-                    Value="{Binding Volume}"
-                    IsEnabled="{Binding !IsMuted}"/>
-
-            <menus:MenuItemButton Icon="{StaticResource CrossedNoVolumeIcon}" Content="{l:Text peer.muteSound}"
-                                  Command="{Binding ToggleMute}"
-                                  IsVisible="{Binding !IsMuted}"/>
-            <menus:MenuItemButton Icon="{StaticResource HighVolumeIcon}" Content="{l:Text peer.unmuteSound}"
-                                  Command="{Binding ToggleMute}"
-                                  IsVisible="{Binding IsMuted}"/>
+            <sharedHybrid:VolumeControls/>
 
 
             <Separator/>

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Client.Application.Coordinator;
-using Client.Core.Chat;
 using ReactiveUI;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
@@ -124,8 +123,6 @@ public sealed class SessionCategoryVM : ReactiveObject, ISessionListRow
     // An expanded category shows the counters of its chats, so it shows none of its own
     public bool ShowsUnreadCount => IsCollapsed && UnreadCount > 0 && MentionCount == 0;
     public bool ShowsMentionCount => IsCollapsed && MentionCount > 0;
-    public string UnreadCountText => CountText(UnreadCount);
-    public string MentionCountText => "@" + CountText(MentionCount);
 
     /// <summary>
     /// The name is being typed in place of the header.
@@ -203,11 +200,5 @@ public sealed class SessionCategoryVM : ReactiveObject, ISessionListRow
         this.RaisePropertyChanged(nameof(HasUnread));
         this.RaisePropertyChanged(nameof(ShowsUnreadCount));
         this.RaisePropertyChanged(nameof(ShowsMentionCount));
-        this.RaisePropertyChanged(nameof(UnreadCountText));
-        this.RaisePropertyChanged(nameof(MentionCountText));
     }
-
-    // The same cap as the counter of a chat
-    private static string CountText(int count) =>
-        count >= ChatReadState.MaxCount ? $"{ChatReadState.MaxCount - 1}+" : count.ToString();
 }

@@ -228,12 +228,8 @@
                            IsVisible="{Binding ShowsMutedMark}"
                            ToolTip.Tip="{Binding MutedToolTip}"
                            Source="{StaticResource CrossedBellIcon}"/>
-                    <Border Classes="unreadBadge" IsVisible="{Binding ShowsUnreadCount}">
-                        <TextBlock Text="{Binding UnreadCountText}"/>
-                    </Border>
-                    <Border Classes="unreadBadge mention" IsVisible="{Binding ShowsMentionCount}">
-                        <TextBlock Text="{Binding MentionCountText}"/>
-                    </Border>
+                    <indicators:UnreadBadge UnreadCount="{Binding UnreadCount}" MentionCount="{Binding MentionCount}"
+                                            ShowsUnread="{Binding ShowsUnreadCount}" ShowsMentions="{Binding ShowsMentionCount}"/>
                 </Panel>
                 </StackPanel>
             </Grid>

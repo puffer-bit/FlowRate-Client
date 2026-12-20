@@ -3,24 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
-             x:Class="Client.Views.Sessions.Hybrid.PeerStatsCard"
-             x:DataType="hybridVm:PeerStatsVM"
-             Width="320">
+             x:Class="Client.Views.Shared.Hybrid.PeerStatsCard"
+             x:DataType="hybridVm:PeerStatsVM">
 
     <UserControl.Styles>
-        <Style Selector="TextBlock.caption">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-        </Style>
-        <Style Selector="TextBlock.figure">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-        <Style Selector="indicators|LineChart">
-            <Setter Property="Height" Value="72"/>
-            <Setter Property="Capacity" Value="{x:Static hybridVm:HybridSessionStatsVM.HistoryLength}"/>
-            <Setter Property="GridBrush" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
+        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Hybrid/StatsStyle.axaml"/>
     </UserControl.Styles>
 
     <StackPanel Spacing="10" Margin="4">

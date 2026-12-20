@@ -326,8 +326,6 @@ public class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
     /// </summary>
     public bool ShowsMutedMark => IsMuted && !ShowsMentionCount;
 
-    public string UnreadCountText => CountText(UnreadCount);
-    public string MentionCountText => "@" + CountText(MentionCount);
 
     public Interaction<MessageBoxVM, Result> ShowMessageBox { get; }
 
@@ -386,11 +384,5 @@ public class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
         this.RaisePropertyChanged(nameof(ShowsUnreadCount));
         this.RaisePropertyChanged(nameof(ShowsMentionCount));
         this.RaisePropertyChanged(nameof(ShowsMutedMark));
-        this.RaisePropertyChanged(nameof(UnreadCountText));
-        this.RaisePropertyChanged(nameof(MentionCountText));
     }
-
-    // The server stops counting at the limit, so reaching it means "more than shown"
-    private static string CountText(int count) =>
-        count >= ChatReadState.MaxCount ? $"{ChatReadState.MaxCount - 1}+" : count.ToString();
 }

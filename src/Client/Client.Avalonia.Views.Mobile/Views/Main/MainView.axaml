@@ -13,6 +13,7 @@
              xmlns:main="clr-namespace:Client.Mobile.Views.Main"
              xmlns:media="clr-namespace:Client.Mobile.Views.Common.Media"
              xmlns:hybrid="clr-namespace:Client.Mobile.Views.Sessions.Hybrid"
+             xmlns:sharedHybrid="clr-namespace:Client.Views.Shared.Hybrid;assembly=Client.Avalonia.Views.Common"
              xmlns:notifications="clr-namespace:Client.Mobile.Views.Notifications"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
              xmlns:user="clr-namespace:Shared.Enums.User;assembly=Shared.Core"
@@ -24,13 +25,6 @@
              Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
-        <!-- The volume of a peer, in the color of overdrive once it is louder than the original -->
-        <Style Selector="TextBlock.volumePercent">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.volumePercent.amplified">
-            <Setter Property="Foreground" Value="{DynamicResource OverdriveBrush}"/>
-        </Style>
 
         <!-- The arrow of the back button in the headers of a chat and a session, drawn on a 22 px grid -->
         <Style Selector="Path.back-arrow">
@@ -158,9 +152,9 @@
                                IsVisible="{Binding !SessionsList.IsPrivateMode}"
                                ToolTip.Tip="{l:Text privateChats.showPrivate}"/>
                         <!-- The list it leads to has unread messages; red for mentions -->
-                        <Ellipse Classes="unread-dot" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        <indicators:UnreadDot
                                  Margin="0,-1,-3,0"
-                                 Classes.mention="{Binding SessionsList.SwitchTargetHasMentions}"
+                                 IsMention="{Binding SessionsList.SwitchTargetHasMentions}"
                                  IsVisible="{Binding SessionsList.SwitchTargetHasUnread}"/>
                     </Panel>
                 </Button>
@@ -171,7 +165,7 @@
                     <!-- The dot tells of notifications that have not been looked at -->
                     <Panel>
                         <Image Width="22" Height="22" Source="{StaticResource MoreIcon}"/>
-                        <Ellipse Classes="unread-dot" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        <indicators:UnreadDot
                                  Margin="0,-1,-3,0"
                                  IsVisible="{Binding Notifications.HasUnread}"/>
                     </Panel>
@@ -209,7 +203,7 @@
                             <menus:MenuItemButton Icon="{StaticResource BellIcon}" Click="OnNotificationsClick">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock Text="{l:Text notification.center.title}" VerticalAlignment="Center"/>
-                                    <Ellipse Classes="unread-dot" VerticalAlignment="Center"
+                                    <indicators:UnreadDot VerticalAlignment="Center"
                                              IsVisible="{Binding Notifications.HasUnread}"/>
                                 </StackPanel>
                             </menus:MenuItemButton>
@@ -568,26 +562,7 @@
                                 <indicators:SignalIndicator Level="{Binding ConnectionStats?.SignalLevel, FallbackValue=0, TargetNullValue=0}"/>
                             </menus:MenuItemButton.IconContent>
                         </menus:MenuItemButton>
-                        <Grid ColumnDefinitions="*, Auto" Margin="12,6,12,0">
-                            <TextBlock Grid.Column="0" Text="{l:Text peer.volume}"/>
-                            <TextBlock Grid.Column="1"
-                                       Classes="volumePercent"
-                                       Classes.amplified="{Binding IsAmplified}"
-                                       Text="{Binding VolumePercentText}"/>
-                        </Grid>
-
-                        <Slider Margin="12,0"
-                                Minimum="0"
-                                Maximum="{Binding MaxVolume}"
-                                Value="{Binding Volume}"
-                                IsEnabled="{Binding !IsMuted}"/>
-
-                        <menus:MenuItemButton Icon="{StaticResource CrossedNoVolumeIcon}" Content="{l:Text peer.muteSound}"
-                                              Command="{Binding ToggleMute}"
-                                              IsVisible="{Binding !IsMuted}"/>
-                        <menus:MenuItemButton Icon="{StaticResource HighVolumeIcon}" Content="{l:Text peer.unmuteSound}"
-                                              Command="{Binding ToggleMute}"
-                                              IsVisible="{Binding IsMuted}"/>
+                        <sharedHybrid:VolumeControls Classes="touch"/>
 
 
                         <menus:MenuItemButton Icon="{StaticResource DoorWithMarkIcon}" Content="{l:Text peer.approve}"
@@ -643,7 +618,7 @@
             </common:PopupMenu>
 
             <common:PopupMenu x:Name="PeerStatsMenu" Classes="wide" DataContext="{x:Null}">
-                <hybrid:PeerStatsView/>
+                <sharedHybrid:PeerStatsCard Margin="12,8"/>
             </common:PopupMenu>
 
             <!-- Where a session goes: a step up or down, or into a category. The data context is the session -->

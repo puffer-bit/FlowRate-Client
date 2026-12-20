@@ -4,10 +4,10 @@
         xmlns:common="clr-namespace:Client.Views.Common"
         xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:permissionsVm="clr-namespace:Client.ViewModels.Sessions.Permissions;assembly=Client.Avalonia.ViewModels"
-        xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
         xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
         mc:Ignorable="d" d:DesignWidth="780" d:DesignHeight="560"
         x:Class="Client.Views.Sessions.Permissions.SessionPermissionsView"
@@ -64,12 +64,6 @@
         <Style Selector="Grid.permissionRow:disabled">
             <Setter Property="Opacity" Value="0.5"/>
         </Style>
-        <Style Selector="Ellipse.roleDot">
-            <Setter Property="Width" Value="10"/>
-            <Setter Property="Height" Value="10"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Fill" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
     </UserControl.Styles>
 
     <dialogs:DialogLayout>
@@ -91,13 +85,7 @@
                         <DataTemplate x:DataType="permissionsVm:SessionRoleOverrideVM">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="4,7"
                                   ToolTip.Tip="{Binding Name}">
-                                <Panel VerticalAlignment="Center">
-                                    <Ellipse Classes="roleDot"
-                                             IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                    <Ellipse Classes="roleDot"
-                                             Fill="{Binding Color, Converter={x:Static converters:RoleColorConverter.Instance}}"
-                                             IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                </Panel>
+                                <indicators:RoleDot RoleColor="{Binding Color}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Medium"
                                            Classes.hint="{Binding !IsEditable}" TextTrimming="CharacterEllipsis"/>
                             </Grid>

@@ -3,7 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Client.ViewModels.Sessions.Hybrid;
 
-namespace Client.Views.Sessions.Hybrid;
+namespace Client.Views.Shared.Hybrid;
 
 /// <summary>
 /// How the streams of one user reach us, with graphs of their loss and jitter.

@@ -2,6 +2,7 @@
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
@@ -96,12 +97,8 @@
 
             <!-- A collapsed category counts what its chats hide; mentions take the place of the plain counter -->
             <Panel Grid.Column="2" VerticalAlignment="Center">
-                <Border Classes="unreadBadge" IsVisible="{Binding ShowsUnreadCount}">
-                    <TextBlock Text="{Binding UnreadCountText}"/>
-                </Border>
-                <Border Classes="unreadBadge mention" IsVisible="{Binding ShowsMentionCount}">
-                    <TextBlock Text="{Binding MentionCountText}"/>
-                </Border>
+                <indicators:UnreadBadge UnreadCount="{Binding UnreadCount}" MentionCount="{Binding MentionCount}"
+                                        ShowsUnread="{Binding ShowsUnreadCount}" ShowsMentions="{Binding ShowsMentionCount}"/>
             </Panel>
 
             <!-- The button shows on hover by its style, so the roles hide its place instead -->

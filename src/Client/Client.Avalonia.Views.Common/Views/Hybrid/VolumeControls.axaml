@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:local="clr-namespace:Client.Views.Shared.Hybrid"
+             x:Class="Client.Views.Shared.Hybrid.VolumeControls"
+             x:DataType="hybridVm:IVolumeControl">
+
+    <UserControl.Styles>
+        <!-- The volume in percent, in the color of overdrive once it is louder than the original -->
+        <Style Selector="TextBlock.volumePercent">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.volumePercent.amplified">
+            <Setter Property="Foreground" Value="{DynamicResource OverdriveBrush}"/>
+        </Style>
+
+        <Style Selector="Grid.volumeHeader">
+            <Setter Property="Margin" Value="8,4,8,0"/>
+        </Style>
+        <!-- On a phone the rows of a menu have wider gutters -->
+        <Style Selector="local|VolumeControls.touch Grid.volumeHeader">
+            <Setter Property="Margin" Value="12,6,12,0"/>
+        </Style>
+        <Style Selector="local|VolumeControls.touch Slider">
+            <Setter Property="Margin" Value="12,0"/>
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="2">
+        <Grid Classes="volumeHeader" ColumnDefinitions="*, Auto">
+            <TextBlock Grid.Column="0" Text="{l:Text peer.volume}"/>
+            <TextBlock Grid.Column="1"
+                       Classes="volumePercent"
+                       Classes.amplified="{Binding IsAmplified}"
+                       Text="{Binding VolumePercentText}"/>
+        </Grid>
+
+        <Slider Classes="menuRow"
+                Minimum="0"
+                Maximum="{Binding MaxVolume}"
+                Value="{Binding Volume}"
+                IsEnabled="{Binding !IsMuted}"/>
+
+        <menus:MenuItemButton Icon="{StaticResource CrossedNoVolumeIcon}" Content="{l:Text peer.muteSound}"
+                              Command="{Binding ToggleMute}"
+                              IsVisible="{Binding !IsMuted}"/>
+        <menus:MenuItemButton Icon="{StaticResource HighVolumeIcon}" Content="{l:Text peer.unmuteSound}"
+                              Command="{Binding ToggleMute}"
+                              IsVisible="{Binding IsMuted}"/>
+    </StackPanel>
+</UserControl>

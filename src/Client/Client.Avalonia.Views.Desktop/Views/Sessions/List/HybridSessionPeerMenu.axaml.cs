@@ -6,6 +6,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Client.ViewModels.Sessions.List;
 using Client.Views.Sessions.Hybrid;
+using Client.Views.Shared.Hybrid;
 
 namespace Client.Views.Sessions.List;
 
@@ -64,7 +65,7 @@ public partial class HybridSessionPeerMenu : UserControl
         Dispatcher.UIThread.Post(() => new Flyout
         {
             Placement = PlacementMode.BottomEdgeAlignedRight,
-            Content = new PeerStatsCard { DataContext = stats }
+            Content = new PeerStatsCard { DataContext = stats, Width = 320 }
         }.ShowAt(target), DispatcherPriority.Background);
     }
 }

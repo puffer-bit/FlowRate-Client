@@ -9,42 +9,7 @@
              Width="320">
 
     <UserControl.Styles>
-        <Style Selector="TextBlock.caption">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-        </Style>
-        <Style Selector="TextBlock.figure">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-        <Style Selector="indicators|LineChart">
-            <Setter Property="Height" Value="72"/>
-            <Setter Property="Capacity" Value="{x:Static hybridVm:HybridSessionStatsVM.HistoryLength}"/>
-            <Setter Property="GridBrush" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="Border.transport">
-            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{StaticResource SmallCornerRadius}"/>
-            <Setter Property="Padding" Value="4,0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Border.transport > TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-        </Style>
-        <Style Selector="Border.transport.tcp">
-            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="Border.transport.tcp > TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="Ellipse.legend">
-            <Setter Property="Width" Value="8"/>
-            <Setter Property="Height" Value="8"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
+        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Hybrid/StatsStyle.axaml"/>
     </UserControl.Styles>
 
     <StackPanel Spacing="10" Margin="4" x:DataType="hybridVm:HybridSessionStatsVM"

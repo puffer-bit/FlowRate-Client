@@ -26,6 +26,7 @@
              the ancestors of the controls they could style, which every control elsewhere would pay for -->
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageViewStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageMetaStyle.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatComposerStyle.axaml"/>
 
         <!-- Round buttons of the header, list and composer, sized for a finger -->
         <Style Selector="Button.chat-round">
@@ -37,45 +38,10 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
-        <!-- Floating "scroll to latest" button over the bottom right corner of the list -->
-        <Style Selector="Panel.chat-scroll-down">
-            <Setter Property="Opacity" Value="0"/>
-            <Setter Property="IsHitTestVisible" Value="False"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Panel.chat-scroll-down.visible">
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="IsHitTestVisible" Value="True"/>
-        </Style>
-        <Style Selector="Button.chat-scroll-down-button /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Border.chat-unread-badge">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="CornerRadius" Value="9"/>
-            <Setter Property="MinWidth" Value="18"/>
-            <Setter Property="Height" Value="18"/>
-            <Setter Property="Padding" Value="5,0"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment" Value="Top"/>
-            <Setter Property="Margin" Value="0,-8,0,0"/>
-            <Setter Property="IsHitTestVisible" Value="False"/>
-        </Style>
-        <Style Selector="Border.chat-unread-badge > TextBlock">
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-
         <!-- ====== Mention list ====== -->
         <Style Selector="Border.mention-list">
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="BoxShadow" Value="0 0 0 0 Transparent"/>
             <Setter Property="Background" Value="{DynamicResource FlyoutBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -112,26 +78,10 @@
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="Border.composer-box:focus-within">
-            <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
-        </Style>
-        <!-- A notice colors the frame, focused or not -->
-        <Style Selector="Border.composer-box.warning, Border.composer-box.warning:focus-within">
-            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="Border.composer-box.error, Border.composer-box.error:focus-within">
-            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
-        </Style>
 
         <Style Selector="Grid.composer-notice TextBlock">
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-        </Style>
-        <Style Selector="Grid.composer-notice.warning TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="Grid.composer-notice.error TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
         </Style>
 
         <!-- The box draws the frame, so the input itself has none in any state -->
@@ -149,47 +99,10 @@
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
         </Style>
-        <Style Selector="TextBox.composer-input /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="TextBox.composer-input:pointerover /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="TextBox.composer-input:focus /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="TextBox.composer-input:disabled /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
 
         <!-- Send: an accent circle while there is something to send, a faint plane otherwise -->
         <Style Selector="Button.composer-send">
             <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.composer-send /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Short}"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Button.composer-send:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.composer-send:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <!-- The circle stays while the message is on its way -->
-        <Style Selector="Button.composer-send.sending:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         </Style>
 
         <Style Selector="Path.composer-send-plane">
@@ -201,6 +114,7 @@
         </Style>
         <Style Selector="Button.composer-send:disabled Path.composer-send-plane">
             <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="Opacity" Value="1"/>
         </Style>
     </UserControl.Styles>
 
@@ -371,21 +285,11 @@
                                 Title="{l:Text chat.empty.title}"
                                 Text="{l:Text chat.empty.text}"/>
 
-        <Panel Grid.Row="2"
-               Classes="chat-scroll-down"
-               Classes.visible="{Binding IsScrolledUp}"
-               HorizontalAlignment="Right"
-               VerticalAlignment="Bottom"
-               Margin="0,0,12,12">
-            <Border CornerRadius="22" BoxShadow="{DynamicResource FloatingButtonShadow}">
-                <Button Classes="chat-round chat-scroll-down-button" Command="{Binding ScrollToEndCommand}">
-                    <Image Width="20" Height="20" Source="{StaticResource DownArrowIcon}"/>
-                </Button>
-            </Border>
-            <Border Classes="chat-unread-badge" IsVisible="{Binding HasUnreadBelow}">
-                <TextBlock Text="{Binding UnreadBelowCount}"/>
-            </Border>
-        </Panel>
+        <!-- Floating "scroll to latest" button over the bottom right corner of the list -->
+        <sharedChat:ChatScrollDownButton Grid.Row="2" Classes="touch"
+                                         HorizontalAlignment="Right"
+                                         VerticalAlignment="Bottom"
+                                         Margin="0,0,12,12"/>
 
         <!-- Composer: the input and the send button in one rounded box. Enter starts a new line, as
              the keyboard of a phone has no other key for it; the button sends -->
@@ -430,68 +334,8 @@
                     Classes.warning="{Binding Composer.IsComposerWarning}"
                     Classes.error="{Binding Composer.IsComposerError}">
                 <StackPanel>
-                <!-- The reply bar unfolds when a reply is attached and folds back when it is
-                     detached; the part that is folded is cut off, not drawn over the input -->
-                <Grid Classes="reply-bar"
-                      anim:Presence.Appear="Unfold"
-                      anim:Presence.Leave="Fold"
-                      anim:Presence.IsLeaving="{Binding Composer.IsReplyBarLeaving}"
-                      IsVisible="{Binding Composer.ReplyBarPreview, Converter={x:Static ObjectConverters.IsNotNull}}"
-                      ColumnDefinitions="Auto, *, Auto"
-                      Margin="14,8,6,0">
-                    <Grid.Styles>
-                        <!-- A style and not a value of the element: the end of a fold clears
-                             the value the element has -->
-                        <Style Selector="Grid.reply-bar">
-                            <Setter Property="ClipToBounds" Value="True"/>
-                        </Style>
-                    </Grid.Styles>
-                    <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
-                           VerticalAlignment="Center"
-                           IsVisible="{Binding !Composer.ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
-                           Source="{StaticResource ReplyIcon}"/>
-                    <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
-                           VerticalAlignment="Center"
-                           IsVisible="{Binding Composer.ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
-                           Source="{StaticResource PencilIcon}"/>
-
-                    <!-- A tap goes to the message being answered -->
-                    <Button Grid.Column="1"
-                            Classes="msg-reply"
-                            Margin="0"
-                            MaxWidth="Infinity"
-                            HorizontalAlignment="Stretch"
-                            Focusable="False"
-                            Command="{Binding Composer.JumpToReplyTargetCommand}">
-                        <Border Classes="msg-reply-body">
-                            <StackPanel>
-                                <TextBlock Classes="msg-reply-username"
-                                           Text="{Binding Composer.ReplyBarPreview?.ReplyTitle}"/>
-                                <Grid ColumnDefinitions="Auto,*">
-                                        <Image Width="14" Height="14" Margin="0,0,5,0"
-                                               Source="{StaticResource ClipIcon}"
-                                               IsVisible="{Binding Composer.ReplyBarPreview?.HasAttachments, FallbackValue=False, TargetNullValue=False}"/>
-                                        <TextBlock Grid.Column="1" FontSize="13"
-                                           Foreground="{DynamicResource PrimaryTextBrush}"
-                                           Text="{Binding Composer.ReplyBarPreview?.Text}"
-                                           MaxLines="1"
-                                           TextTrimming="CharacterEllipsis"/>
-                                    </Grid>
-                            </StackPanel>
-                        </Border>
-                    </Button>
-
-                    <Button Grid.Column="2"
-                            Classes="borderless"
-                            Width="36" Height="36" Padding="0"
-                            Margin="6,0,0,0"
-                            VerticalAlignment="Center"
-                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                            Focusable="False"
-                            Command="{Binding Composer.ResetReplyMessageCommand}">
-                        <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
-                    </Button>
-                </Grid>
+                <!-- The reply bar unfolds when a reply is attached and folds back when it is detached -->
+                <sharedChat:ChatReplyBar Classes="touch" DataContext="{Binding Composer}"/>
 
                 <!-- The card of the flowrate:// link being typed, as the message will show it -->
                 <ContentControl Margin="14,8,6,0" HorizontalAlignment="Left" HorizontalContentAlignment="Left"

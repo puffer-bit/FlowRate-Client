@@ -21,7 +21,7 @@ namespace Client.ViewModels.Sessions.Hybrid;
 /// <summary>
 /// The screen one user shows: a card that offers to watch it, or its picture once it is watched.
 /// </summary>
-public sealed class ScreenStreamVM : ReactiveObject
+public sealed class ScreenStreamVM : ReactiveObject, IVolumeControl
 {
     // The views that draw the picture where it can be seen; a view that takes over may tell before the one it
     // takes over from stops

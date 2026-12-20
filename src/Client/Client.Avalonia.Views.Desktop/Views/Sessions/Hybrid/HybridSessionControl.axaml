@@ -11,7 +11,7 @@
     xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
     xmlns:notificationViews="clr-namespace:Client.Views.Notifications"
     xmlns:hybridViews="clr-namespace:Client.Views.Sessions.Hybrid"
-    xmlns:common="clr-namespace:Client.Views.Common"
+             xmlns:shared="clr-namespace:Client.Views.Shared.Common;assembly=Client.Avalonia.Views.Common"
     mc:Ignorable="d"
     x:DataType="hybridVm:ActiveHybridSessionVM"
     x:Class="Client.Views.Sessions.Hybrid.HybridSessionControl">
@@ -212,9 +212,9 @@
             </Grid>
 
             <!-- USER LIST: the side panel of every session, as the members and the pins of a chat -->
-            <common:SidePanelHost Grid.Column="1" PanelKey="hybrid" IsOpen="{Binding IsUserListVisible}">
+            <shared:ResizablePane Grid.Column="1" PanelKey="hybrid" IsOpen="{Binding IsUserListVisible}">
                 <hybridViews:HybridSessionPeersPanel/>
-            </common:SidePanelHost>
+            </shared:ResizablePane>
         </Grid>
     </Grid>
 </UserControl>

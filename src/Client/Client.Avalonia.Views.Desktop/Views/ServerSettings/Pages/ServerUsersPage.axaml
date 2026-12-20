@@ -10,7 +10,6 @@
              xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
-             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              xmlns:ui="clr-namespace:Client.Avalonia.Controls.Settings;assembly=Client.Avalonia.Controls"
              x:Class="Client.Views.ServerSettings.Pages.ServerUsersPage"
@@ -31,12 +30,6 @@
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
         <!-- A role without a color shows a plain dot -->
-        <Style Selector="Ellipse.roleDot">
-            <Setter Property="Width" Value="8"/>
-            <Setter Property="Height" Value="8"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Fill" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
         <Style Selector="Border.chip">
             <Setter Property="Padding" Value="6,1"/>
             <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
@@ -205,13 +198,7 @@
                                             <DataTemplate DataType="coordinator:RoleModel">
                                                 <Border Classes="chip">
                                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                                        <Panel VerticalAlignment="Center">
-                                                            <Ellipse Classes="roleDot"
-                                                                     IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                                            <Ellipse Classes="roleDot"
-                                                                     Fill="{Binding Color, Converter={x:Static converters:RoleColorConverter.Instance}}"
-                                                                     IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                                        </Panel>
+                                                        <indicators:RoleDot RoleColor="{Binding Color}" Width="8" Height="8"/>
                                                         <TextBlock Text="{Binding Name}"/>
                                                     </StackPanel>
                                                 </Border>

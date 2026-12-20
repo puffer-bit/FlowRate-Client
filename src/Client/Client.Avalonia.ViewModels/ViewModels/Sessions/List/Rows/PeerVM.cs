@@ -14,7 +14,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.List;
 
-public class PeerVM : ReactiveObject
+public class PeerVM : ReactiveObject, IVolumeControl
 {
     // Peer data
     public PeerModel PeerData { get; private set; }

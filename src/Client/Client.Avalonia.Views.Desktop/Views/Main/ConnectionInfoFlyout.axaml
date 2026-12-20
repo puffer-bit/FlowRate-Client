@@ -8,13 +8,7 @@
              Width="300">
 
     <UserControl.Styles>
-        <Style Selector="TextBlock.caption">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-        </Style>
-        <Style Selector="TextBlock.figure">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
+        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Hybrid/StatsStyle.axaml"/>
     </UserControl.Styles>
 
     <StackPanel Spacing="10" Margin="4">

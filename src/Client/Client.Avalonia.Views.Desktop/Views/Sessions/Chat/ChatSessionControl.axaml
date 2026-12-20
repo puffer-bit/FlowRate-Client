@@ -12,7 +12,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              xmlns:chatViews="clr-namespace:Client.Views.Sessions.Chat"
-             xmlns:common="clr-namespace:Client.Views.Common"
+             xmlns:shared="clr-namespace:Client.Views.Shared.Common;assembly=Client.Avalonia.Views.Common"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:DataType="chatVm:ActiveChatSessionVM"
              x:Class="Client.Views.Sessions.Chat.ChatSessionControl">
@@ -110,7 +110,7 @@
                                 Text="{l:Text chat.empty.text}"/>
                 
         <!-- Floating "scroll to latest" button over the bottom right corner of the list -->
-        <chatViews:ChatScrollDownButton Grid.Row="1"
+        <sharedChat:ChatScrollDownButton Grid.Row="1"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Bottom"
                                         Margin="0,0,12,12"/>
@@ -123,7 +123,7 @@
 
         <!-- Both lists use the same column beside the timeline and composer: the side panel of every
              session, which slides open and is resized by its left edge -->
-        <common:SidePanelHost Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" PanelKey="chat"
+        <shared:ResizablePane Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" PanelKey="chat"
                               IsOpen="{Binding StatusBar.IsSidePanelOpen}">
             <Grid>
                 <Panel IsVisible="{Binding StatusBar.Viewers?.IsOpen, TargetNullValue=False}">
@@ -131,7 +131,7 @@
                 </Panel>
                 <chatViews:ChatPinnedMessagesPanel IsVisible="{Binding StatusBar.IsPinsOpen}"/>
             </Grid>
-        </common:SidePanelHost>
+        </shared:ResizablePane>
 
         <!-- An image of a message opened over the chat; the wheel or a double click zooms it, a drag
              moves the zoomed one, a click beside it or Esc closes it -->

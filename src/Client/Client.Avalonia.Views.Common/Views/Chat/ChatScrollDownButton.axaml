@@ -4,7 +4,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              x:DataType="chatVm:ActiveChatSessionVM"
-             x:Class="Client.Views.Sessions.Chat.ChatScrollDownButton"
+             xmlns:local="clr-namespace:Client.Views.Shared.Chat"
+             x:Class="Client.Views.Shared.Chat.ChatScrollDownButton"
              ClipToBounds="False">
     <!-- Not clipped: the shadow of the button and the badge above it reach past the bounds -->
 
@@ -68,11 +69,23 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
+
+        <!-- On a phone: a bigger target on the surface color, with the shadow of floating buttons -->
+        <Style Selector="local|ChatScrollDownButton.touch Button.chat-scroll-down-button">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+        </Style>
+        <Style Selector="local|ChatScrollDownButton.touch Button.chat-scroll-down-button /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        </Style>
+        <Style Selector="local|ChatScrollDownButton.touch Border.chat-scroll-down-shadow">
+            <Setter Property="BoxShadow" Value="{DynamicResource FloatingButtonShadow}"/>
+        </Style>
     </UserControl.Styles>
 
     <Panel Classes="chat-scroll-down"
            Classes.visible="{Binding IsScrolledUp}">
-        <Border CornerRadius="{StaticResource PillCornerRadius}" BoxShadow="{DynamicResource ElevationLowShadow}">
+        <Border Classes="chat-scroll-down-shadow" CornerRadius="{StaticResource PillCornerRadius}" BoxShadow="{DynamicResource ElevationLowShadow}">
             <Button Classes="chat-scroll-down-button"
                     Command="{Binding ScrollToEndCommand}"
                     ToolTip.Tip="{l:Text chat.scrollToLatest}"

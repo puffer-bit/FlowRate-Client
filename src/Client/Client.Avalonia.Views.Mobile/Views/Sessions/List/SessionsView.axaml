@@ -354,12 +354,8 @@
                                      LostFocus="OnCategoryEditorLostFocus"/>
 
                             <Panel Grid.Column="2" VerticalAlignment="Center">
-                                <Border Classes="unreadBadge" IsVisible="{Binding ShowsUnreadCount}">
-                                    <TextBlock Text="{Binding UnreadCountText}"/>
-                                </Border>
-                                <Border Classes="unreadBadge mention" IsVisible="{Binding ShowsMentionCount}">
-                                    <TextBlock Text="{Binding MentionCountText}"/>
-                                </Border>
+                                <indicators:UnreadBadge UnreadCount="{Binding UnreadCount}" MentionCount="{Binding MentionCount}"
+                                                        ShowsUnread="{Binding ShowsUnreadCount}" ShowsMentions="{Binding ShowsMentionCount}"/>
                             </Panel>
                         </Grid>
                     </Border>
