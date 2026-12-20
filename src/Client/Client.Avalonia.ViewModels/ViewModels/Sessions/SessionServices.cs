@@ -34,6 +34,10 @@ public sealed record ChatSessionServices(
 /// <param name="CreateScreenCastClient">Null where screens cannot be shared through a portal.</param>
 /// <param name="ScreenSources">Null where the screens to share cannot be listed.</param>
 /// <param name="AudioApps">Null where the sound of an application cannot be shared.</param>
+/// <param name="StartsCameraWithoutDialog">
+/// The camera starts right away with the last used one and the saved quality instead of asking in the sources
+/// dialog. Set on phones, where cameras are switched while sending.
+/// </param>
 public sealed record HybridSessionServices(
     Func<IScreenCastClient>? CreateScreenCastClient,
     IAudioPlayerService AudioPlayer,
@@ -56,4 +60,5 @@ public sealed record HybridSessionServices(
     IScreenAwakeService? ScreenAwake = null,
     IProcessActivityService? ProcessActivity = null,
     Microsoft.Extensions.Logging.ILogger<Client.Application.Sessions.Hybrid.HybridSessionConnection>? ConnectionLogger = null,
-    IEncoderRunsRepository? EncoderRuns = null);
+    IEncoderRunsRepository? EncoderRuns = null,
+    bool StartsCameraWithoutDialog = false);

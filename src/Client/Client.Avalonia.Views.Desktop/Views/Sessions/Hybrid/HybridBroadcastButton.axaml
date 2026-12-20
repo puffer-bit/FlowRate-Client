@@ -24,7 +24,7 @@
     </UserControl.Styles>
     <Grid ColumnDefinitions="*,16" ColumnSpacing="1" IsEnabled="{Binding !IsBroadcastBusy}">
         <Button Grid.Column="0" Classes="broadcast hybridAction barAction" Classes.sharing="{Binding IsBroadcastOn}"
-                Command="{Binding ToggleBroadcastCommand}"
+                Command="{Binding BroadcastCommand}"
                 ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding BroadcastHint}" AutomationProperties.Name="{l:Text broadcast.toggle}">
             <Image Classes="broadcastIcon" anim:IconSwap.Animate="True" Source="{Binding BroadcastIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
         </Button>

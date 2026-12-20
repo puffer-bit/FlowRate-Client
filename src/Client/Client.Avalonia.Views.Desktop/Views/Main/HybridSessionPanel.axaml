@@ -76,7 +76,7 @@
                     AutomationProperties.Name="{l:Text hybrid.stats.open}">
                 <Button.Flyout>
                     <Flyout Placement="TopEdgeAlignedLeft">
-                        <hybrid:HybridSessionStatsFlyout DataContext="{Binding StatusBar, FallbackValue={x:Null}}"
+                        <hybrid:HybridSessionStatsCard DataContext="{Binding StatusBar, FallbackValue={x:Null}}"
                                                           SessionLogsRequested="OnSessionLogs"/>
                     </Flyout>
                 </Button.Flyout>

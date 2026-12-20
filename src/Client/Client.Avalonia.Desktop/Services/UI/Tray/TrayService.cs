@@ -330,7 +330,7 @@ internal sealed partial class TrayService : IDisposable
         var state = GetVoiceState();
 
         var isInSession = state != null;
-        _microphoneItem.IsVisible = isInSession && _session!.CanSpeak;
+        _microphoneItem.IsVisible = isInSession && _session!.StatusBar.CanSpeak;
         _soundItem.IsVisible = isInSession;
         _afkItem.IsVisible = isInSession;
         _voiceSeparator.IsVisible = isInSession;
@@ -361,7 +361,7 @@ internal sealed partial class TrayService : IDisposable
             return TrayVoiceState.Afk;
         if (!statusBar.IsSoundOn)
             return TrayVoiceState.SoundOff;
-        if (!session.CanSpeak)
+        if (!session.StatusBar.CanSpeak)
             return TrayVoiceState.Idle;
         if (!statusBar.IsMicrophoneOn)
             return TrayVoiceState.MicrophoneOff;

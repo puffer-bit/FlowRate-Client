@@ -127,7 +127,7 @@
                     <Panel>
                         <!-- One tile per shared screen, laid out as a grid; a tile that is expanded
                              hides the others and so gets the whole area -->
-                        <ItemsControl ItemsSource="{Binding ScreenStreams}">
+                        <ItemsControl ItemsSource="{Binding Watch.Streams}">
                             <ItemsControl.Styles>
                                 <Style Selector="ItemsControl > ContentPresenter" x:DataType="hybridVm:ScreenStreamVM">
                                     <Setter Property="IsVisible" Value="{Binding !IsHidden}"/>
@@ -152,7 +152,7 @@
                         </ItemsControl>
 
                         <!-- Shown while nobody shares a screen -->
-                        <StackPanel IsVisible="{Binding !ScreenStreams.Count}"
+                        <StackPanel IsVisible="{Binding !Watch.Streams.Count}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Spacing="8">
@@ -177,7 +177,7 @@
                 </Border>
 
                 <ItemsControl
-                    ItemsSource="{Binding NotificationsListViewModel}"
+                    ItemsSource="{Binding PopUps.Items}"
                     ZIndex="10"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Top">

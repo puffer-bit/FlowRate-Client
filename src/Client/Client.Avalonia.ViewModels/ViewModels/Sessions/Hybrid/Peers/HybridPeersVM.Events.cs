@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Client.Application.Events;
+using Client.Application.Sounds;
+using Client.Core.Coordinator;
+using Client.Core.Sessions.Hybrid;
+using Client.ViewModels.Sessions.Hybrid.Events;
+using Microsoft.Extensions.Logging;
+using ReactiveUI;
+using RxVoid = ReactiveUI.Primitives.RxVoid;
+
+namespace Client.ViewModels.Sessions.Hybrid;
+
+// The session events this part reacts to. They arrive on the UI thread, in the order set by ActiveHybridSessionVM
+public sealed partial class HybridPeersVM :
+    IEventHandler<SessionJoinedEvent>, IEventHandler<PeerJoinedEvent>,
+    IEventHandler<PeerLeftEvent>, IEventHandler<PeerStateChangedEvent>,
+    IEventHandler<PeerMicrophoneMuteChangedEvent>, IEventHandler<SpeakingChangedEvent>,
+    IEventHandler<UserUpdatedEvent>, IEventHandler<PermissionsChangedEvent>,
+    IEventHandler<HybridSessionReconfiguredEvent>
+{
+    public ValueTask HandleAsync(SessionJoinedEvent evt, CancellationToken ct)
+    {
+        if (_context.IsClosed)
+            return ValueTask.CompletedTask;
+
+        // The connection loaded them as it joined
+        var peers = _connection.Participants;
+
+        foreach (var peer in peers)
+        {
+            List.AddPeerToSession(peer);
+            if (peer.UserId == _context.CurrentUserId)
+                UpdateAdmission(peer.State);
+        }
+
+        // The names come later on their own: the screens and our voice shouldn't wait for the server
+        _ = LoadUsersAsync(peers.Select(peer => peer.UserId).ToList());
+        return ValueTask.CompletedTask;
+    }
+
+    public async ValueTask HandleAsync(PeerJoinedEvent evt, CancellationToken ct)
+    {
+        var peer = evt.Peer;
+
+        // We get announced again after every rejoin, with the admission state the server kept.
+        // A peer moved here from another session gets its join sound later, when its client actually joins.
+        if (peer.UserId != _context.CurrentUserId)
+        {
+            if (evt.MovedFromSessionId == null)
+                _sounds.Play(SoundEvent.Join);
+        }
+        else
+            UpdateAdmission(peer.State);
+
+        List.AddPeerToSession(peer);
+        List.UpdateUserModel(peer.UserId, await _coordinator.GetUser(peer.UserId));
+    }
+
+    // Kicks, moves and rejections arrive here too, since they are subclasses of PeerLeftEvent
+    public ValueTask HandleAsync(PeerLeftEvent evt, CancellationToken ct)
+    {
+        if (evt.UserId == _context.CurrentUserId)
+            return ValueTask.CompletedTask;
+
+        _sounds.Play(evt is PeerKickedEvent or PeerRejectedEvent or PeerMovedOutEvent
+            ? SoundEvent.UserKicked
+            : SoundEvent.Leave);
+        List.RemovePeerFromSession(evt.UserId);
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask HandleAsync(PeerStateChangedEvent evt, CancellationToken ct)
+    {
+        List.UpdatePeerStatus(evt.UserId, evt.State);
+        if (evt.UserId == _context.CurrentUserId)
+            UpdateAdmission(evt.State);
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask HandleAsync(PeerMicrophoneMuteChangedEvent evt, CancellationToken ct)
+    {
+        List.UpdateMicrophoneMuted(evt.UserId, evt.IsMuted);
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask HandleAsync(SpeakingChangedEvent evt, CancellationToken ct)
+    {
+        List.UpdateSpeaking(evt.UserId, evt.IsSpeaking);
+        if (evt.UserId == _context.CurrentUserId)
+            IsSpeaking = evt.IsSpeaking;
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask HandleAsync(UserUpdatedEvent evt, CancellationToken ct)
+    {
+        List.UpdateUserModel(evt.User.Id, evt.User);
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask HandleAsync(PermissionsChangedEvent evt, CancellationToken ct)
+    {
+        ApplyAccess(evt.Permissions);
+        return ValueTask.CompletedTask;
+    }
+
+    // The host may have changed. HybridLifecycleVM runs first and has already put the new model in the context
+    public ValueTask HandleAsync(HybridSessionReconfiguredEvent evt, CancellationToken ct)
+    {
+        if (_context.Model.CallId == null)
+            ApplyAccess(_coordinator.Permissions);
+        return ValueTask.CompletedTask;
+    }
+
+    private async Task LoadUsersAsync(List<int> userIds)
+    {
+        try
+        {
+            var users = await _coordinator.GetUsers(userIds);
+            if (_context.IsClosed)
+                return;
+
+            foreach (var (userId, user) in users)
+                List.UpdateUserModel(userId, user);
+
+            await _bus.PublishAsync(new SessionUsersLoadedEvent());
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogError(exception, "Loading the peers of session {SessionId} failed.", _context.Model.Id);
+        }
+    }
+}

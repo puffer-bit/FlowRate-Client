@@ -96,7 +96,7 @@
                 <!-- A card per screen or camera: who shows it and a button to watch it, then its picture
                      and the volume of its sound. Our own screen is not shared from Android, so it never
                      shows; our own camera does, with the button that turns it to the other side -->
-                <ItemsControl Margin="8,0" ItemsSource="{Binding ScreenStreams}">
+                <ItemsControl Margin="8,0" ItemsSource="{Binding Watch.Streams}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="hybridVm:ScreenStreamVM">
                             <Border Margin="0,4" CornerRadius="12" ClipToBounds="True"
@@ -292,7 +292,7 @@
                 <!-- Who is in a call, which the list of sessions does not have: the participants of the
                      session itself. Shown from code in place of the list above -->
                 <ItemsControl x:Name="CallParticipants" Margin="8,0" IsVisible="False"
-                              ItemsSource="{Binding ParticipantsListVM.Participants}">
+                              ItemsSource="{Binding Peers.List.Participants}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="hybridVm:HybridSessionParticipantVM">
                             <Grid ColumnDefinitions="40, *, Auto" ColumnSpacing="12" Margin="8,6">

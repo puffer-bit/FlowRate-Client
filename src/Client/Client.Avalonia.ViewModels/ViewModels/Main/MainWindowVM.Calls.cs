@@ -141,7 +141,7 @@ public partial class MainWindowVM
             if (call.State == ChatCallState.Ended || !call.IsSelectedDevice)
                 OpenedSessions!.LeaveHybridSession();
             else
-                opened.ApplyCall(call, SessionsList.FindChat(call.ChatId));
+                opened.Call.Apply(call, SessionsList.FindChat(call.ChatId));
             return;
         }
         if (call.State != ChatCallState.Active || !call.IsSelectedDevice || call.Session is not { } session) return;
@@ -179,14 +179,14 @@ public partial class MainWindowVM
         if (session?.Model.CallId is not { } callId)
         {
             await SessionsList.SetCallSessionAsync(null);
-            if (session != null) session.PeerList = SessionsList.FindHybridSession(session.Model.Id);
+            if (session != null) session.Peers.PeerList = SessionsList.FindHybridSession(session.Model.Id);
             return;
         }
-        session.RemoveFromGroup = SessionsList.RemoveFromGroupAsync;
+        session.Call.RemoveFromGroup = SessionsList.RemoveFromGroupAsync;
         var setting = SessionsList.SetCallSessionAsync(session.Model);
-        session.PeerList = SessionsList.CallSession;
+        session.Peers.PeerList = SessionsList.CallSession;
         if (_coordinatorSession?.ChatCalls.GetValueOrDefault(session.Model.Id) is { } call && call.CallId == callId)
-            session.ApplyCall(call, SessionsList.FindChat(call.ChatId));
+            session.Call.Apply(call, SessionsList.FindChat(call.ChatId));
         await setting;
     }
 

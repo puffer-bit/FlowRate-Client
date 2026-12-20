@@ -55,7 +55,7 @@
     <!-- The menu of this very screen, on the card as well as on the picture -->
     <UserControl.ContextFlyout>
         <Flyout Placement="Pointer">
-            <hybridViews:HybridSessionBitmapFlyout/>
+            <hybridViews:ScreenTileMenu/>
         </Flyout>
     </UserControl.ContextFlyout>
 

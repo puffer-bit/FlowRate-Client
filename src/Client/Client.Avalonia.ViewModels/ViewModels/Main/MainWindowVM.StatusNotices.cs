@@ -98,7 +98,7 @@ public partial class MainWindowVM
     public IReadOnlyList<StatusNoticeVM> StatusNotices { get; private set; } = [];
 
     private IEnumerable<ScreenStreamVM> DetachedStreams =>
-        _noticeSession?.ScreenStreams.Where(stream => !stream.IsInTile) ?? [];
+        _noticeSession?.Watch.Streams.Where(stream => !stream.IsInTile) ?? [];
 
     private string DetachedStreamsTitle()
     {
@@ -130,7 +130,7 @@ public partial class MainWindowVM
             return;
 
         if (_noticeSession != null)
-            _noticeSession.ScreenStreams.CollectionChanged -= OnNoticeStreamsChanged;
+            _noticeSession.Watch.Streams.CollectionChanged -= OnNoticeStreamsChanged;
 
         foreach (var stream in _trackedStreams)
             stream.PropertyChanged -= OnNoticeStreamPropertyChanged;
@@ -139,7 +139,7 @@ public partial class MainWindowVM
         _noticeSession = session;
         if (session != null)
         {
-            session.ScreenStreams.CollectionChanged += OnNoticeStreamsChanged;
+            session.Watch.Streams.CollectionChanged += OnNoticeStreamsChanged;
             SyncTrackedStreams();
         }
 
@@ -154,7 +154,7 @@ public partial class MainWindowVM
 
     private void SyncTrackedStreams()
     {
-        var current = _noticeSession?.ScreenStreams.ToHashSet() ?? [];
+        var current = _noticeSession?.Watch.Streams.ToHashSet() ?? [];
 
         foreach (var gone in _trackedStreams.Where(stream => !current.Contains(stream)).ToList())
         {

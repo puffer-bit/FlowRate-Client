@@ -32,7 +32,7 @@
     <!-- The same menu as on the tile: watching and the sound of the one who shows it -->
     <Window.ContextFlyout>
         <Flyout Placement="Pointer">
-            <hybridViews:HybridSessionBitmapFlyout/>
+            <hybridViews:ScreenTileMenu/>
         </Flyout>
     </Window.ContextFlyout>
 

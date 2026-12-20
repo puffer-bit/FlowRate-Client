@@ -25,7 +25,7 @@
             <!-- Built when the menu first opens, not with every row -->
             <menus:LazyFlyout.ContentTemplate>
                 <DataTemplate x:DataType="listVm:PeerVM">
-                    <listViews:HybridSessionPeerFlyout/>
+                    <listViews:HybridSessionPeerMenu/>
                 </DataTemplate>
             </menus:LazyFlyout.ContentTemplate>
         </Flyout>

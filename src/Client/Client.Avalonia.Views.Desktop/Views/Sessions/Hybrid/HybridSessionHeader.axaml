@@ -23,7 +23,7 @@
                     AutomationProperties.Name="{l:Text hybrid.stats.open}">
                 <Button.Flyout>
                     <Flyout Placement="TopEdgeAlignedLeft">
-                        <hybrid:HybridSessionStatsFlyout DataContext="{Binding}"
+                        <hybrid:HybridSessionStatsCard DataContext="{Binding}"
                                                           SessionLogsRequested="OnSessionLogs"/>
                     </Flyout>
                 </Button.Flyout>

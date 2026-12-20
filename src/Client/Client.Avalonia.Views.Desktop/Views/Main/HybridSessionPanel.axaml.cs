@@ -12,7 +12,7 @@ internal partial class HybridSessionPanel : UserControl
 {
     private void OnSessionLogs(object? sender, RoutedEventArgs e)
     {
-        if (sender is HybridSessionStatsFlyout { Session: { } session })
+        if (sender is HybridSessionStatsCard { Session: { } session })
             HybridSessionLogsView.Open(this, session);
     }
 
