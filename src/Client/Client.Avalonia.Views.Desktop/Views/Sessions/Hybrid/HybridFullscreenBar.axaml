@@ -6,6 +6,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:hybrid="clr-namespace:Client.Views.Sessions.Hybrid"
              xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="56"
              x:DataType="hybridVm:HybridSessionStatusBarVM"
@@ -54,6 +55,20 @@
             <Setter Property="Width" Value="22"/>
             <Setter Property="Height" Value="22"/>
         </Style>
+        <!-- On a narrow session the secondary buttons go into the "more" menu -->
+        <Style Selector="hybrid|HybridFullscreenBar.compact :is(Control).secondary">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <!-- On a very narrow one only the microphone, the sound, "more" and the way out stay -->
+        <Style Selector="hybrid|HybridFullscreenBar.minimal :is(Control).minor">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="Button.barAction.more">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="hybrid|HybridFullscreenBar.compact Button.barAction.more">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
         <Style Selector="Button.barAction.arrow > Image">
             <Setter Property="Width" Value="12"/>
             <Setter Property="Height" Value="12"/>
@@ -86,7 +101,7 @@
                     </Panel>
                 </Button>
 
-                <Grid ColumnDefinitions="40,16" ColumnSpacing="1">
+                <Grid Classes="minor" ColumnDefinitions="40,16" ColumnSpacing="1">
                     <Button Grid.Column="1" Classes="barAction arrow" Width="16" MinWidth="0"
                             ToolTip.Tip="{l:Text hybrid.afk.title}" AutomationProperties.Name="{l:Text hybrid.afk.title}">
                         <Button.Flyout>
@@ -101,17 +116,77 @@
                     </Button>
                 </Grid>
 
-                <hybrid:HybridBroadcastButton/>
+                <hybrid:HybridBroadcastButton Classes="minor"/>
 
-                <Border Width="1" Height="24" Margin="4,0" VerticalAlignment="Center"
+                <Border Classes="minor" Width="1" Height="24" Margin="4,0" VerticalAlignment="Center"
                         Background="{DynamicResource SettingsCardBorderBrush}"/>
 
-                <ToggleButton Classes="barAction"
+                <Button Classes="barAction more"
+                        ToolTip.Tip="{l:Text chat.more}"
+                        AutomationProperties.Name="{l:Text chat.more}">
+                    <Button.Flyout>
+                        <Flyout Placement="TopEdgeAlignedRight">
+                            <StackPanel Spacing="2">
+                                <!-- AFK and the broadcast, when the bar has no room for their own buttons -->
+                                <StackPanel x:Name="MinorItems" Spacing="2" IsVisible="False">
+                                    <menus:MenuItemButton Icon="{StaticResource AfkIcon}"
+                                                          Content="{l:Text hybrid.afk.go}"
+                                                          IsVisible="{Binding !IsAfk}"
+                                                          Command="{Binding ToggleAfkCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Icon="{StaticResource AfkIcon}"
+                                                          Content="{Binding AfkHint}"
+                                                          IsVisible="{Binding IsAfk}"
+                                                          Command="{Binding ToggleAfkCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
+                                                          IsVisible="{Binding !IsCameraOn}"
+                                                          ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding CameraBlockText}"
+                                                          Command="{Binding ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.stop}"
+                                                          IsVisible="{Binding IsCameraOn}" Command="{Binding ToggleCameraCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Icon="{StaticResource ScreenShareIcon}" Content="{l:Text broadcast.screen.start}"
+                                                          IsVisible="{Binding !IsScreenShareOn}"
+                                                          ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ScreenBlockText}"
+                                                          Command="{Binding ToggleScreenShareCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text hybrid.screen.change}"
+                                                          IsVisible="{Binding IsScreenShareOn}" Command="{Binding ChangeScreenShareCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
+                                                          IsVisible="{Binding IsScreenShareOn}" Command="{Binding ToggleScreenShareCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <Separator/>
+                                </StackPanel>
+                                <menus:MenuItemButton Icon="{StaticResource BaseUsersIcon}"
+                                                      Content="{l:Text hybrid.participants.toggle}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      Click="OnParticipantsClick"/>
+                                <menus:MenuItemButton x:Name="MenuFullscreen"
+                                                      Icon="{StaticResource FullscreenIcon}"
+                                                      Content="{l:Text hybrid.fullscreen}"
+                                                      Command="{Binding ToggleFullscreenCommand}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"/>
+                                <menus:MenuItemButton x:Name="MenuExitFullscreen"
+                                                      Icon="{StaticResource CollapseIcon}"
+                                                      Content="{l:Text hybrid.fullscreen.exit}"
+                                                      Command="{Binding ToggleFullscreenCommand}"
+                                                      IsVisible="False"
+                                                      menus:FlyoutMenu.CloseOnClick="True"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                    <Image Source="{StaticResource MoreIcon}"/>
+                </Button>
+
+                <ToggleButton Classes="barAction secondary"
                               IsChecked="{Binding IsUserListVisible}"
                               ToolTip.Tip="{l:Text hybrid.participants.toggle}"
                               AutomationProperties.Name="{l:Text hybrid.participants.toggle}">
                     <Image Source="{StaticResource BaseUsersIcon}"/>
                 </ToggleButton>
+                <Panel Classes="secondary">
                 <Button Classes="barAction"
                         IsVisible="{Binding !$parent[hybrid:HybridFullscreenBar].IsFullscreen}"
                         Command="{Binding ToggleFullscreenCommand}"
@@ -126,6 +201,7 @@
                         AutomationProperties.Name="{l:Text hybrid.fullscreen.exit}">
                     <Image Source="{StaticResource CollapseIcon}"/>
                 </Button>
+                </Panel>
 
             </StackPanel>
         </Border>

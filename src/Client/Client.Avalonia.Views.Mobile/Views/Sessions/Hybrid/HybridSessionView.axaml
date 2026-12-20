@@ -58,6 +58,9 @@
          the camera, the sound and the way out. Screens are only watched from here, not shared -->
     <Grid RowDefinitions="Auto, *, Auto">
         <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8" Margin="4,8,16,8">
+            <!-- A faint card behind the signal and the name, as on the desktop -->
+            <Border Grid.Column="1" Grid.ColumnSpan="2" Margin="-4,-2"
+                    CornerRadius="10" Background="{DynamicResource ColorOverlaySubtle}"/>
             <Button Grid.Column="0" Classes="borderless screen-action" Width="44" Height="44"
                     Click="OnBackClick">
                 <Path Classes="back-arrow"/>

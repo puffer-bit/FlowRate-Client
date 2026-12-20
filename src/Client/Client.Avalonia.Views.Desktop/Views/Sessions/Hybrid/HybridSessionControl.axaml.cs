@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Media;
@@ -19,9 +20,14 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
 {
     /// <summary>How long the pointer rests before the controls go</summary>
     private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(4);
+    /// <summary>How long they stay once the pointer has left the session</summary>
+    private static readonly TimeSpan LeaveDelay = TimeSpan.FromSeconds(1.5);
 
+    // The controls only ever go by this timer, never straight away: leaving the area, closing a menu or
+    // dragging the edge of the side panel all used to drop them mid-gesture
     private readonly DispatcherTimer _idle = new() { Interval = IdleDelay };
-    private bool _pointerInside;
+    private bool _shown;
+    private bool _pressed;
     private int _openMenus;
 
     public HybridSessionControl()
@@ -33,13 +39,13 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
         _idle.Tick += (_, _) =>
         {
             _idle.Stop();
-            if (FullscreenBar.IsPointerOver || SessionHeader.IsPointerOver)
+            // Kept while in use: under the pointer, with a menu open, or while a button is held (a drag)
+            if (_openMenus > 0 || _pressed || FullscreenBar.IsPointerOver || SessionHeader.IsPointerOver)
             {
-                _idle.Start();
+                Wake();
                 return;
             }
-            _pointerInside = false;
-            UpdateBar();
+            SetShown(false);
         };
 
         this.WhenActivated(disposables =>
@@ -74,13 +80,20 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
 
             // Handled events too: the tiles handle the moves over the pictures, the buttons their clicks
             MainArea.AddHandler(PointerMovedEvent, OnMainAreaActivity, handledEventsToo: true);
-            MainArea.AddHandler(PointerPressedEvent, OnMainAreaActivity, handledEventsToo: true);
-            MainArea.AddHandler(PointerReleasedEvent, OnMainAreaActivity, handledEventsToo: true);
+            MainArea.AddHandler(PointerPressedEvent, OnMainAreaPressed, handledEventsToo: true);
+            MainArea.AddHandler(PointerReleasedEvent, OnMainAreaReleased, handledEventsToo: true);
+            MainArea.AddHandler(PointerCaptureLostEvent, OnMainAreaCaptureLost, handledEventsToo: true);
             MainArea.AddHandler(PointerWheelChangedEvent, OnMainAreaActivity, handledEventsToo: true);
             MainArea.PointerExited += OnMainAreaPointerExited;
 
-            // A menu of the bar keeps it shown while it is open, the pointer being over the menu and not
-            // over the area; when it closes, the pause starts again if the pointer is in the session
+            if (FullscreenBar.Parent is Control band)
+            {
+                band.SizeChanged += OnBandSizeChanged;
+                Disposable.Create(() => band.SizeChanged -= OnBandSizeChanged).DisposeWith(disposables);
+            }
+
+            // A menu of the bar keeps it shown while it is open. When it closes the pause simply starts
+            // again: right after a popup closes, whether the pointer is over the session isn't known yet
             var menus = ObservableExtensions.Subscribe(Popup.IsOpenProperty.Changed, change =>
             {
                 if (change.Sender is Popup { PlacementTarget: Visual target }
@@ -90,14 +103,7 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
                         _openMenus++;
                     else
                         _openMenus = Math.Max(0, _openMenus - 1);
-                    if (_openMenus == 0 && MainArea.IsPointerOver)
-                    {
-                        Wake();
-                        return;
-                    }
-                    if (_openMenus == 0)
-                        _pointerInside = false;
-                    UpdateBar();
+                    Wake();
                 }
             });
             menus.DisposeWith(disposables);
@@ -105,18 +111,67 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
             Disposable.Create(() =>
             {
                 MainArea.RemoveHandler(PointerMovedEvent, OnMainAreaActivity);
-                MainArea.RemoveHandler(PointerPressedEvent, OnMainAreaActivity);
-                MainArea.RemoveHandler(PointerReleasedEvent, OnMainAreaActivity);
+                MainArea.RemoveHandler(PointerPressedEvent, OnMainAreaPressed);
+                MainArea.RemoveHandler(PointerReleasedEvent, OnMainAreaReleased);
+                MainArea.RemoveHandler(PointerCaptureLostEvent, OnMainAreaCaptureLost);
                 MainArea.RemoveHandler(PointerWheelChangedEvent, OnMainAreaActivity);
                 MainArea.PointerExited -= OnMainAreaPointerExited;
 
                 // A menu of the bar that closes after this is not counted down: start again from none
                 _openMenus = 0;
+                _pressed = false;
                 _idle.Stop();
-                _pointerInside = false;
-                UpdateBar();
+                SetShown(false);
             }).DisposeWith(disposables);
         });
+    }
+
+    /// <summary>Space kept between the name and the controls, and from the edge of the session</summary>
+    private const double BandGap = 8;
+    private const double BandEdge = 16;
+    /// <summary>The name narrower than this isn't worth showing</summary>
+    private const double HeaderMinWidth = 120;
+    private const double HeaderMaxWidth = 360;
+    /// <summary>The signal alone, in its card</summary>
+    private const double HeaderTinyWidth = 40;
+
+    private void OnBandSizeChanged(object? sender, SizeChangedEventArgs e) => FitBand(e.NewSize.Width);
+
+    /// <summary>
+    /// The controls stay centred, the name takes what is left on their left. When it gets too tight the
+    /// secondary buttons go into "more" first, and then the name itself, leaving only the signal.
+    /// </summary>
+    private void FitBand(double width)
+    {
+        if (width <= 0)
+            return;
+
+        double RoomForHeader(bool compact, bool minimal)
+        {
+            FullscreenBar.Classes.Set("compact", compact);
+            FullscreenBar.IsMinimal = minimal;
+            FullscreenBar.Measure(Size.Infinity);
+            return (width - FullscreenBar.DesiredSize.Width) / 2 - BandEdge - BandGap;
+        }
+
+        var room = RoomForHeader(false, false);
+        if (room < HeaderMinWidth)
+            room = RoomForHeader(true, false);
+        // Not even the signal fits: everything but the microphone, the sound and the way out goes into "more"
+        var minimal = room < HeaderTinyWidth;
+        if (minimal)
+            room = RoomForHeader(true, true);
+
+        // The signal always stays. If the centred controls would still cover it, they move right of it
+        var crowded = room < HeaderTinyWidth;
+        FullscreenBar.HorizontalAlignment = crowded ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        FullscreenBar.Margin = crowded
+            ? new Thickness(BandEdge + HeaderTinyWidth + BandGap, 0, 0, BandEdge)
+            : new Thickness(0, 0, 0, BandEdge);
+
+        var tiny = room < HeaderMinWidth;
+        SessionHeader.Classes.Set("tiny", tiny);
+        SessionHeader.MaxWidth = tiny ? double.PositiveInfinity : Math.Min(HeaderMaxWidth, room);
     }
 
     private bool IsInBars(Visual target) =>
@@ -130,26 +185,44 @@ internal partial class HybridSessionControl : ViewControl<ActiveHybridSessionVM>
 
     private void OnMainAreaActivity(object? sender, PointerEventArgs e) => Wake();
 
-    /// <summary>Shows the controls and counts the pause again</summary>
+    private void OnMainAreaPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _pressed = true;
+        Wake();
+    }
+
+    private void OnMainAreaReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _pressed = false;
+        Wake();
+    }
+
+    private void OnMainAreaCaptureLost(object? sender, PointerCaptureLostEventArgs e) => _pressed = false;
+
+    /// <summary>Shows the controls and counts the full pause again</summary>
     private void Wake()
     {
-        _pointerInside = true;
         _idle.Stop();
+        _idle.Interval = IdleDelay;
         _idle.Start();
-        UpdateBar();
+        SetShown(true);
     }
 
+    /// <summary>The pointer has left the session: the controls go soon, unless it comes back or is still in use</summary>
     private void OnMainAreaPointerExited(object? sender, PointerEventArgs e)
     {
+        if (!_shown)
+            return;
         _idle.Stop();
-        _pointerInside = false;
-        UpdateBar();
+        _idle.Interval = LeaveDelay;
+        _idle.Start();
     }
 
-    /// <summary>The bar stays while it is in use: under the pointer anywhere in the session or with one of its menus open. Not by focus: a click leaves it on a button</summary>
-    private void UpdateBar()
+    private void SetShown(bool shown)
     {
-        var shown = _pointerInside || _openMenus > 0;
+        if (_shown == shown)
+            return;
+        _shown = shown;
         FullscreenBar.Classes.Set("shown", shown);
         SessionHeader.Classes.Set("shown", shown);
     }
