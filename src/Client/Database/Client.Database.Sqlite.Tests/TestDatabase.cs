@@ -1,5 +1,4 @@
 using Client.Application.Ports;
-using Client.Database.Sqlite;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
 

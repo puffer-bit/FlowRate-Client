@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Client.Application;
 using Client.Application.Ports;
 using Microsoft.Extensions.Logging;
 using Client.GStreamer.Audio;

@@ -1,10 +1,9 @@
 using System;
-using Client.Services;
 using System.Runtime.InteropServices;
-using Client.Core.Media;
-using Microsoft.Extensions.Logging;
 using System.Threading;
 using System.Threading.Tasks;
+using Client.Core.Media;
+using Microsoft.Extensions.Logging;
 using Avalonia.Threading;
 using Client.GStreamer.Video;
 using Client.Application.Attenuation;

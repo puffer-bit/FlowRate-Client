@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using Client.Application.Ports;
 using Client.Core.Settings;
 using Client.LibWebRTC.Transport;
-using Shared.Enums.WebRTC;
 using Xunit;
 
 namespace Client.Application.Tests;

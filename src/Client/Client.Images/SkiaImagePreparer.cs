@@ -1,7 +1,3 @@
-using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
 using Client.Application.Chat;
 using Client.Application.Ports;
 using Microsoft.Extensions.Logging;

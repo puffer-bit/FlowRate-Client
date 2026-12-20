@@ -1,5 +1,5 @@
-using Client.Avalonia.Localization;
 using System;
+using Client.Avalonia.Localization;
 
 namespace Client.ViewModels.Sessions.Chat;
 

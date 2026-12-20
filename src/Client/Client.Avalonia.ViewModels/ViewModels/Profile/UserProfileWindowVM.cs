@@ -1,6 +1,3 @@
-using Client.Services;
-using Client.Application.Ports.Repositories;
-using Client.Avalonia.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -8,6 +5,9 @@ using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Client.Services;
+using Client.Application.Ports.Repositories;
+using Client.Avalonia.Localization;
 using ReactiveUI;
 using Client.Core.Coordinator;
 using Client.Core.Users;
@@ -15,6 +15,7 @@ using Client.ViewModels.Roles;
 using Client.ViewModels.Sessions.List;
 using Shared.Enums;
 using Shared.Enums.User;
+
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Profile;

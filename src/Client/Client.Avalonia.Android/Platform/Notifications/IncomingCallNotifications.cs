@@ -2,7 +2,6 @@ using System;
 using System.Threading.Tasks;
 using Android.App;
 using Android.Content;
-using Android.Graphics;
 using Android.Media;
 using AndroidX.Core.App;
 using AndroidX.Core.Graphics.Drawable;

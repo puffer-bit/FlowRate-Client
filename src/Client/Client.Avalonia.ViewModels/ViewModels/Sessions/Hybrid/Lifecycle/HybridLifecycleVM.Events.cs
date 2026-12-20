@@ -1,17 +1,8 @@
-using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Client.Application.Coordinator.Users;
 using Client.Application.Events;
-using Client.Application.Sounds;
-using Client.Avalonia.Localization;
 using Client.Core.Coordinator;
-using Client.Services;
-using Client.ViewModels.Dialogs;
-using Client.ViewModels.Notifications;
 using Client.ViewModels.Sessions.Hybrid.Events;
-using Shared.Enums;
-using Result = Client.ViewModels.Dialogs.Result;
 
 namespace Client.ViewModels.Sessions.Hybrid;
 

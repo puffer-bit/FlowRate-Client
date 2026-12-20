@@ -10,7 +10,6 @@ using Client.Application.Sessions.Hybrid;
 using Client.Application.Settings;
 using Client.Application.Sounds;
 using Client.Avalonia.Localization;
-using Client.Core.Sessions.Hybrid;
 using Client.Core.Settings;
 using Client.Services;
 using ReactiveUI;

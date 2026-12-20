@@ -1,8 +1,8 @@
 using System.Collections;
 using System.Diagnostics;
+using System.Collections.Concurrent;
 using Client.Application.Chat;
 using Client.Application.Ports;
-using System.Collections.Concurrent;
 using Client.Core.Chat;
 using Client.GStreamer.Audio;
 using Client.GStreamer.Video;

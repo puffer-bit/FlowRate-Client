@@ -1,5 +1,3 @@
-using Gst;
-
 namespace Client.GStreamer.Interop;
 
 /// <summary>

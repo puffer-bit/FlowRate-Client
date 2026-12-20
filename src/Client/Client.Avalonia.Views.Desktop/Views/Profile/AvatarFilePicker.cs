@@ -1,7 +1,7 @@
-using Client.Avalonia.Localization;
 using System;
 using System.Linq;
 using System.Reactive.Disposables;
+using Client.Avalonia.Localization;
 using Client.Avalonia.Controls.Avatars;
 using Client.Services;
 using Client.Views.Dialogs;
@@ -9,7 +9,6 @@ using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using ReactiveUI;
 using Client.ViewModels.Profile;
-using Client.ViewModels.Sessions.Chat;
 using Client.Views.Shared.Chat;
 
 namespace Client.Views.Profile;

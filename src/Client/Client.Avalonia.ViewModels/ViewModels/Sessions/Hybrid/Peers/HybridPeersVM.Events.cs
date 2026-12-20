@@ -6,11 +6,9 @@ using System.Threading.Tasks;
 using Client.Application.Events;
 using Client.Application.Sounds;
 using Client.Core.Coordinator;
-using Client.Core.Sessions.Hybrid;
 using Client.ViewModels.Sessions.Hybrid.Events;
 using Microsoft.Extensions.Logging;
 using ReactiveUI;
-using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.Hybrid;
 

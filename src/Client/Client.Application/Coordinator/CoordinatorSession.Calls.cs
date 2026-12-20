@@ -1,4 +1,3 @@
-using Client.Application.Ports;
 using Client.Core.Coordinator;
 using Shared.Models.DataTransferObjects;
 namespace Client.Application.Coordinator;

@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using System.Reactive.Disposables;
 using Client.Services;
 using Client.Views.Common;
 using Avalonia.Input;

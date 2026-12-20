@@ -6,8 +6,6 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Client.Mobile.Views.Common;
 using Client.Mobile.Views.Dialogs;
-using Client.ViewModels.Sessions;
-using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.ViewModels.Sessions.List;
 using Client.Views.Shared;

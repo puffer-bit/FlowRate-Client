@@ -1,5 +1,4 @@
 using Client.Core.Chat;
-using Client.Database.Sqlite;
 using Client.Database.Sqlite.Repositories;
 using Xunit;
 

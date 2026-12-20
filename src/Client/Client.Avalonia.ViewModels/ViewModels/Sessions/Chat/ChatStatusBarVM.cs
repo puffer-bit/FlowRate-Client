@@ -1,15 +1,15 @@
 using System;
-using Client.Services;
-using Avalonia.Threading;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Client.Services;
+using Avalonia.Threading;
 using Client.Avalonia.Localization;
 using ReactiveUI;
 using Client.Core.Sessions;
 using Client.Core.Users;
 using Shared.Enums;
+
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.Chat;

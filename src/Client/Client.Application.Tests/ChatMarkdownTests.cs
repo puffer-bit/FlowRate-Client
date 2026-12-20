@@ -6,7 +6,6 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Client.Avalonia.Controls.Text;
 using Client.Core.Chat;
-using Client.ViewModels.Sessions.Chat;
 using Xunit;
 using Client.Views.Shared.Chat;
 

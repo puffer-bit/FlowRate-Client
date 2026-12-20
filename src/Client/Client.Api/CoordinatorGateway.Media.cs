@@ -1,6 +1,5 @@
 using Client.Api.Transport.HTTP;
 using Client.Core.Chat;
-using Shared.Enums;
 using Shared.Models.Requests.Coordinator;
 using Shared.Models.Responses.Coordinator;
 

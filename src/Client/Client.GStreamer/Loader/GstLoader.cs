@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using Client.Platform;
 using Microsoft.Extensions.Logging;
-using Client.GStreamer.Interop;
 
 namespace Client.GStreamer.Loader;
 

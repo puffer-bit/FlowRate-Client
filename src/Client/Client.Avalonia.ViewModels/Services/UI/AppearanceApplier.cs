@@ -1,4 +1,3 @@
-using System;
 using Avalonia.Threading;
 using Client.Application.Settings;
 using Client.Core.Settings;

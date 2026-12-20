@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using Gst.Interop;
 
 namespace Client.GStreamer.Interop;
 

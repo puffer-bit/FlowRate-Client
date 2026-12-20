@@ -1,6 +1,5 @@
 using Client.Core.Coordinator;
 using Client.Core.Settings;
-using Shared.Enums;
 using Shared.Models.Media;
 using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;

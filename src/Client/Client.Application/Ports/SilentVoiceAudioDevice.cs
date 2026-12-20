@@ -1,4 +1,3 @@
-using Client.Core.Media;
 using Client.Core.Settings;
 
 namespace Client.Application.Ports;

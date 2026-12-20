@@ -2,7 +2,6 @@ using Xunit;
 using Client.Core.Coordinator;
 using Client.Core.Media;
 using Client.Core.Settings;
-using Client.Core.Settings.Themes;
 using Client.Database.Sqlite.Repositories;
 
 namespace Client.Database.Sqlite.Tests;

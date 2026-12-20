@@ -1,8 +1,6 @@
 using Shared.Enums;
-using Shared.Enums.User;
 using Shared.Models.Media;
 using Client.Core.Chat;
-using Client.Core.Coordinator;
 using Client.Core.Sessions;
 using Client.Core.Sessions.Hybrid;
 using Client.Core.Users;

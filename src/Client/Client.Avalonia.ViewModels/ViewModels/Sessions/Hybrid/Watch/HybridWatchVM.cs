@@ -17,7 +17,6 @@ using Client.Avalonia.Localization;
 using Client.Avalonia.Styles.Animation;
 using Client.Core.Coordinator;
 using Client.Core.Media;
-using Client.Core.Users;
 using Client.Services;
 using ReactiveUI;
 using Shared.Models.Media;

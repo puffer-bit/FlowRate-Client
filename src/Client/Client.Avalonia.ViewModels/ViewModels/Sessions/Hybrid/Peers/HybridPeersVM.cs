@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Threading.Tasks;
 using Client.Application.Coordinator;
 using Client.Application.Sessions.Hybrid;
 using Client.Application.Sounds;

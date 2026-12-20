@@ -1,10 +1,10 @@
 using System;
+using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using System.Reactive.Linq;
 using Client.Views.Common;
 using Client.ViewModels.Sessions.Chat;
 

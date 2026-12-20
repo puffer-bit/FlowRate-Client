@@ -1,10 +1,8 @@
 using Client.Application.Ports;
-using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
 using Client.Core.Settings;
 using Client.LibWebRTC.Transport;
 using Microsoft.Extensions.Logging.Abstractions;
-using Shared.Enums.WebRTC;
 using Shared.Models.Media;
 using Xunit;
 

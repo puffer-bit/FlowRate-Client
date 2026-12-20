@@ -1,11 +1,11 @@
-using Shared.Enums.User;
-using Shared.Models.DataTransferObjects.ChatSession.Messages;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Client.Avalonia.Localization;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Shared.Enums.User;
+using Shared.Models.DataTransferObjects.ChatSession.Messages;
+using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using Client.Services;
 using ReactiveUI;

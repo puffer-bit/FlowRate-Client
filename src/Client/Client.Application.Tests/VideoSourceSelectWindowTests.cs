@@ -1,8 +1,8 @@
+using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using Client.Application.Ports.Repositories;
 using Client.Application.Ports;
 using Client.Core.Settings;
-using System.Reactive.Linq;
-using System.Reactive.Threading.Tasks;
 using Client.Core.Media;
 using Client.ViewModels.Sessions.Hybrid;
 using Xunit;

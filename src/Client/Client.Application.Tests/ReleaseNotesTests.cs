@@ -1,4 +1,3 @@
-using System.Net.Http;
 using Client.Application.Ports;
 using Client.Application.Updates;
 using Client.Core.Settings;

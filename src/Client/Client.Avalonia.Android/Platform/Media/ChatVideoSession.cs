@@ -1,7 +1,7 @@
 using System;
-using Client.Services;
 using System.Threading;
 using System.Threading.Tasks;
+using Client.Services;
 using Avalonia.Threading;
 using Client.Application.Attenuation;
 using Client.Application.Ports.Repositories;

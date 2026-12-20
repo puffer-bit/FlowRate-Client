@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Avalonia.Localization;
 using Client.Core.Coordinator;
-using Client.Core.Sessions;
 using Client.Core.Sessions.Hybrid;
 using Client.ViewModels.Sessions.Chat;
 using Client.Services;

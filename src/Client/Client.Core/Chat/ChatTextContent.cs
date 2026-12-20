@@ -1,5 +1,5 @@
-using Shared.Models.DataTransferObjects.ChatSession.Messages.Commands;
 using System.Text;
+using Shared.Models.DataTransferObjects.ChatSession.Messages.Commands;
 using Shared.Validation;
 
 namespace Client.Core.Chat;

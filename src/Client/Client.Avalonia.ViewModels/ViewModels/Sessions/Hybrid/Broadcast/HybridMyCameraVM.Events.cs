@@ -1,14 +1,10 @@
-using System.Linq;
-using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Client.Application.Events;
-using Client.Application.Ports.Repositories;
 using Client.Application.Sessions.Hybrid;
 using Client.Avalonia.Localization;
 using Client.Core.Sessions.Hybrid;
 using Client.ViewModels.Sessions.Hybrid.Events;
-using Shared.Models.Media;
 
 namespace Client.ViewModels.Sessions.Hybrid;
 

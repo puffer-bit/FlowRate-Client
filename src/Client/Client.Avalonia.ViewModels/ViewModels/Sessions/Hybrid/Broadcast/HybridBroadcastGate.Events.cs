@@ -1,13 +1,7 @@
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Client.Application.Events;
-using Client.Application.Sessions.Hybrid;
-using Client.Avalonia.Localization;
-using Client.Core.Media;
-using Client.Core.Settings;
 using Client.ViewModels.Sessions.Hybrid.Events;
-using Shared.Models.Media;
 
 namespace Client.ViewModels.Sessions.Hybrid;
 

@@ -5,7 +5,6 @@ using Avalonia.Threading;
 using Client.Application.Ports;
 using Client.Avalonia.Localization;
 using Client.Core.Media;
-using Client.Core.Settings;
 using ReactiveUI;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;

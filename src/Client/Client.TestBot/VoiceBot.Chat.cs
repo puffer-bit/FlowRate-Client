@@ -1,9 +1,8 @@
-using Client.Core.Coordinator;
 using System.Globalization;
+using Client.Core.Coordinator;
 using Client.Application.Coordinator;
 using Client.Core.Chat;
 using Client.Core.Sessions;
-using Shared.Enums;
 
 namespace Client.TestBot;
 

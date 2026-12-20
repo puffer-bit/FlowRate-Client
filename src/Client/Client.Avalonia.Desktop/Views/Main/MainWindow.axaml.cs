@@ -7,7 +7,6 @@ using Avalonia.Input;
 using Client.Avalonia.Styles.Scaling;
 using ReactiveUI;
 using ReactiveUI.Primitives;
-using ReactiveUI.Primitives.Disposables;
 using Client.Application.Sounds;
 using Client.Avalonia.Video;
 using Microsoft.Extensions.DependencyInjection;

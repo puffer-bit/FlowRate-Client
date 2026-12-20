@@ -2,7 +2,6 @@ using System;
 using System.Threading.Tasks;
 using Client.Services;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Threading;
 using ReactiveUI;
 using ReactiveUI.Primitives;

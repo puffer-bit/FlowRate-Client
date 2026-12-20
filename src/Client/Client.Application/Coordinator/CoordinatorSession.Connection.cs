@@ -2,7 +2,6 @@ using System.Threading.Channels;
 using Shared.Enums;
 using Shared.Enums.Auth;
 using Client.Core.Coordinator;
-using Client.Core.Settings;
 using Client.Application.Ports;
 
 namespace Client.Application.Coordinator;

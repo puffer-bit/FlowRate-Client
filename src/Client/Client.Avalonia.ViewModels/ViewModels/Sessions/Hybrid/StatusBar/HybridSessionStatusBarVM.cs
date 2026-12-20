@@ -1,14 +1,15 @@
-using Client.Avalonia.Localization;
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Client.Avalonia.Localization;
 using Shared.Validation;
 using ReactiveUI;
 using Client.Core.Sessions.Hybrid;
 using Avalonia.Threading;
-using System.Threading;
-using System.Threading.Tasks;
 using Client.Application.Events;
 using Client.ViewModels.Sessions.Hybrid.Events;
+
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.Hybrid;

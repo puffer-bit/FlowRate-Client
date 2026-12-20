@@ -2,7 +2,6 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Client.ViewModels.Sessions.Chat;
 using Client.Views.Shared.Chat;
 
 namespace Client.Mobile.Views.Sessions.Chat;

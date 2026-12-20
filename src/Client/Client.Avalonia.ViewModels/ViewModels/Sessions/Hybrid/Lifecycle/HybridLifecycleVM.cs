@@ -2,7 +2,6 @@ using System;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Client.Application.Coordinator;
-using Client.Application.Events;
 using Client.Application.Sessions.Hybrid;
 using Client.Application.Sounds;
 using Client.Avalonia.Localization;

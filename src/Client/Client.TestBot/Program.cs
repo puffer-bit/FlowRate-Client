@@ -1,6 +1,5 @@
 using Client.Hosting;
 using Client.Hybrid;
-using Client.Application.Coordinator.Users;
 using Client.GStreamer.Loader;
 using Client.GStreamer.Audio;
 using Client.GStreamer.Hybrid;

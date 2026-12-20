@@ -1,12 +1,12 @@
 using System;
 using System.Reactive.Disposables;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using System.Linq;
 using Client.Avalonia.Styles.Animation;
 using Client.ViewModels.Sessions.Chat;
 using ReactiveUI.Primitives;

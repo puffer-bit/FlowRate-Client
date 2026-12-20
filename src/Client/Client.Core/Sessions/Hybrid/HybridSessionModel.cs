@@ -1,5 +1,4 @@
 using Shared.Enums.WebRTC;
-using Client.Core.Sessions;
 
 namespace Client.Core.Sessions.Hybrid;
 

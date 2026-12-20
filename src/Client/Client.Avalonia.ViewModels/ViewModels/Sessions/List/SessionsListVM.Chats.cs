@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
-using Client.Application.Coordinator;
 using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using Client.Core.Sessions;
@@ -17,7 +16,6 @@ using Client.ViewModels.Sessions.Create;
 using ReactiveUI;
 using Shared.Enums;
 using Shared.Models.DataTransferObjects;
-using Shared.Validation;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 

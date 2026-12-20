@@ -9,7 +9,6 @@ using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
 using Client.Avalonia.Localization;
 using Client.Core.Media;
-using Client.Core.Settings;
 using Client.Services;
 using Client.ViewModels.Dialogs;
 using ReactiveUI;

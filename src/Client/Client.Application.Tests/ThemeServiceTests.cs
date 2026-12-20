@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Client.Avalonia.Styles.Theming;

@@ -1,7 +1,7 @@
-using Client.Images;
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Client.Images;
 using Avalonia.Media;
 using Client.Application.Coordinator;
 using Client.Core.Users;

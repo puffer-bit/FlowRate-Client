@@ -1,7 +1,6 @@
 using Client.Application.Ports;
 using Client.Application.Security;
 using Client.Core.Coordinator;
-using Client.Core.Settings;
 using Client.Core.Users;
 using Shared.Auth;
 using Shared.Enums;

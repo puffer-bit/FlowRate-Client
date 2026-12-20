@@ -1,8 +1,8 @@
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Client.Core.Chat;
-using System.Windows.Input;
 using Shared.Models.DataTransferObjects.ChatSession.Messages;
 
 namespace Client.Avalonia.Controls.Chat;

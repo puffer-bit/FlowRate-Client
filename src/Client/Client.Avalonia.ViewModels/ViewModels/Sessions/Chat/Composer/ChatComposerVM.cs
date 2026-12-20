@@ -1,10 +1,9 @@
-using Shared.Models.DataTransferObjects.ChatSession.Messages.Commands;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
-using System.Threading;
 using System.Threading.Tasks;
+using Shared.Models.DataTransferObjects.ChatSession.Messages.Commands;
 using Avalonia.Collections;
 using Avalonia.Threading;
 using Client.Application.Chat;

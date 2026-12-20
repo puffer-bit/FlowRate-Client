@@ -1,10 +1,11 @@
-using Client.Avalonia.Localization;
 using System;
 using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
+using Client.Avalonia.Localization;
 using Client.Services;
 using ReactiveUI;
+
 using MessageBoxIcon = Client.ViewModels.Dialogs.Icon;
 
 namespace Client.ViewModels.Dialogs;

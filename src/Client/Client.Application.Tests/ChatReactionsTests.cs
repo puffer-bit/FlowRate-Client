@@ -2,7 +2,6 @@ using Client.Core.Chat;
 using Client.ViewModels.Sessions.Chat;
 using ReactiveUI;
 using Xunit;
-using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.Application.Tests;
 

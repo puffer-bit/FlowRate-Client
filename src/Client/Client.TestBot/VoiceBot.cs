@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 using Shared.Enums;
 using Shared.Enums.WebRTC;
 using Client.Core.Sessions;
-using Shared.Models.Media;
 using Client.Core.Media;
 using Client.Core.Coordinator;
 using Client.Core.Sessions.Hybrid;

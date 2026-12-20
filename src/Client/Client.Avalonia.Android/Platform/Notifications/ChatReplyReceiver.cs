@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
-using Android.App;
 using Android.Content;
 using Client.Application.Push;
 using Client.Avalonia.Localization;

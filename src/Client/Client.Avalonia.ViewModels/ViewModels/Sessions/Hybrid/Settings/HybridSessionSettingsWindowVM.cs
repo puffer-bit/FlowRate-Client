@@ -1,9 +1,10 @@
-using Client.Core.Coordinator;
 using System;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Client.Core.Coordinator;
 using ReactiveUI;
+
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 using Shared.Enums;
 using Client.Avalonia.Localization;

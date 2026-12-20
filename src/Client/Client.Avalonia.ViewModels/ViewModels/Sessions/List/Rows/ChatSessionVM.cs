@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
-using Client.Avalonia.Localization;
 using System.Collections.Generic;
+using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using Client.Core.Coordinator;
 using Client.Core.Sessions;

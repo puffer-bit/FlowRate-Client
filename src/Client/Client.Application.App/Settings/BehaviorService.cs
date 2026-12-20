@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Client.Core.Settings;
 using Client.Application.Ports.Repositories;
 

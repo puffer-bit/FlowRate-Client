@@ -8,8 +8,6 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Avalonia.Media;
-using Client.Services;
 using ReactiveUI.Primitives;
 using Client.Views.Common;
 using Client.ViewModels.Sessions.Hybrid;

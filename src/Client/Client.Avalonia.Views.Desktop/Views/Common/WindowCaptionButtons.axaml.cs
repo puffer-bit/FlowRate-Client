@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Client.Views.Main;
 
 namespace Client.Views.Common;
 

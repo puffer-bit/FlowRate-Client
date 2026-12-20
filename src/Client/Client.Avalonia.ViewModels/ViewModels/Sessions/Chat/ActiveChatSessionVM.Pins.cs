@@ -6,7 +6,6 @@ using Avalonia.Collections;
 using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using ReactiveUI;
-using Shared.Enums.User;
 
 namespace Client.ViewModels.Sessions.Chat;
 

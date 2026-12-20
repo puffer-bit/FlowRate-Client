@@ -1,6 +1,5 @@
 using System;
 using System.Threading.Tasks;
-using Android.App;
 using Android.Content;
 using Client.Application.Push;
 using Microsoft.Extensions.DependencyInjection;

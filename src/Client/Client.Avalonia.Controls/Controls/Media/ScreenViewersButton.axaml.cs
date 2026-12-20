@@ -1,6 +1,6 @@
+using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
-using System.Collections.ObjectModel;
 
 namespace Client.Avalonia.Controls.Media;
 

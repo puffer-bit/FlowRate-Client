@@ -1,7 +1,7 @@
-using Client.Avalonia.Localization;
 using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
+using Client.Avalonia.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Client.Core.Settings;
 using Client.Application.Settings;
 using Microsoft.Extensions.Logging;
+
 using CloseAppDialog = Client.Views.Dialogs.CloseAppDialog;
 using Client.Views.Dialogs;
 using Client.Views.Main;

@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Application.Coordinator;
-using Client.Application.Ports;
 using Client.Application.Tasks;
 using Client.Avalonia.Localization;
 using Client.Core.Coordinator;
@@ -19,7 +18,6 @@ using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.ViewModels.Sessions.List;
 using Microsoft.Extensions.Logging;
-using Shared.Enums;
 
 namespace Client.ViewModels.Main;
 

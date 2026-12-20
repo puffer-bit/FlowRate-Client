@@ -1,5 +1,5 @@
-using Shared.Models.Media;
 using System.Collections.Concurrent;
+using Shared.Models.Media;
 using Client.Application.Ports;
 using Client.Core.Coordinator;
 using Client.Core.Media;

@@ -9,7 +9,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Client.Avalonia.Controls.Avatars;
-using Client.Avalonia.Controls.Images;
 using Client.ViewModels.Sessions.Chat;
 using Client.Views.Profile;
 using Client.Views.Sessions.Chat;

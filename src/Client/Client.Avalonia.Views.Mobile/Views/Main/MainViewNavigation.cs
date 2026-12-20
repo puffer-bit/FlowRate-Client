@@ -1,3 +1,9 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reactive.Disposables;
+using System.Reactive.Linq;
+using System.Threading.Tasks;
 using Client.Mobile.Views.Connections;
 using Client.Mobile.Views.Dialogs;
 using Client.Mobile.Views.Notifications;
@@ -6,12 +12,6 @@ using Client.Mobile.Views.Sessions.Create;
 using Client.Mobile.Views.Sessions.Hybrid;
 using Client.Mobile.Views.Settings;
 using Client.Avalonia.Controls.Avatars;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reactive.Disposables;
-using System.Reactive.Linq;
-using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
@@ -23,9 +23,9 @@ using Client.ViewModels.Dialogs;
 using Client.Views.Shared.Dialogs;
 using Client.ViewModels.Notifications;
 using Client.ViewModels.Profile;
-using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Create;
 using Client.ViewModels.Sessions.Hybrid;
+
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 using Client.Views.Shared.Chat;
 

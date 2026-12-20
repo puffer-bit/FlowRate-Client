@@ -1,7 +1,7 @@
 using System;
+using System.Threading.Tasks;
 using Shared.Enums.User;
 using ReactiveUI;
-using System.Threading.Tasks;
 
 namespace Client.ViewModels.Sessions.Chat;
 
