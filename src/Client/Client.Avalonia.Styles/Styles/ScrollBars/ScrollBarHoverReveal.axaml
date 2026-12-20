@@ -1,0 +1,20 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
+
+    <!-- Scroll bars show up only while the pointer is over the scrolled area. The bar keeps its strip,
+         so the content does not shift when it appears. Only for pointer platforms: a touch screen has
+         no hover, so the phone does not include this file. While the thumb is dragged the pointer is
+         captured by it, and the area counts as hovered even when the pointer leaves it. -->
+    <Style Selector="ScrollViewer /template/ ScrollBar">
+        <Setter Property="Opacity" Value="0"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Brief}" Easing="{anim:Ease Standard}"/>
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="ScrollViewer:pointerover /template/ ScrollBar">
+        <Setter Property="Opacity" Value="1"/>
+    </Style>
+</Styles>

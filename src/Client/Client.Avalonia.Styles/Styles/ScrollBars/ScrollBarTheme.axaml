@@ -4,18 +4,18 @@
 
     <!-- Replaces the Fluent scroll bar everywhere: no arrows and no visible track, only a rounded thumb
          that stays thin and faint at rest, widens while the pointer is over the bar and takes the accent
-         color while it is dragged. The bar keeps a 12 px strip, so it is easy to hit. -->
+         color while it is dragged. The bar keeps an 8 px strip. -->
     <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Cursor" Value="Arrow"/>
 
         <Style Selector="^:vertical">
-            <Setter Property="Width" Value="12"/>
-            <Setter Property="MinWidth" Value="12"/>
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
             <Setter Property="Template">
                 <ControlTemplate>
                     <!-- Inset from the ends, so the thumb never touches the edges of the scrolled area -->
-                    <Border Background="{TemplateBinding Background}" Padding="0,4">
+                    <Border Background="{TemplateBinding Background}" Padding="0,2">
                         <Track Minimum="{TemplateBinding Minimum}"
                                Maximum="{TemplateBinding Maximum}"
                                Value="{TemplateBinding Value, Mode=TwoWay}"
@@ -37,11 +37,11 @@
         </Style>
 
         <Style Selector="^:horizontal">
-            <Setter Property="Height" Value="12"/>
-            <Setter Property="MinHeight" Value="12"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="MinHeight" Value="8"/>
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="{TemplateBinding Background}" Padding="4,0">
+                    <Border Background="{TemplateBinding Background}" Padding="2,0">
                         <Track Minimum="{TemplateBinding Minimum}"
                                Maximum="{TemplateBinding Maximum}"
                                Value="{TemplateBinding Value, Mode=TwoWay}"
@@ -70,7 +70,7 @@
             </Setter>
         </Style>
 
-        <!-- The thumb fills the 12 px strip; its padding leaves the visible bar in the middle.
+        <!-- The thumb fills the 8 px strip; its padding leaves the visible bar in the middle.
              Sized by padding because a style here may not reach into the thumb's own template -->
         <Style Selector="^ /template/ Thumb.scrollThumb">
             <Setter Property="Background" Value="{DynamicResource ScrollBarThumbBrush}"/>
@@ -90,20 +90,20 @@
             </Setter>
         </Style>
 
-        <!-- Thin at rest (4 px), wide (8 px) while the pointer is over the bar or the thumb is held -->
+        <!-- Thin at rest (4 px), wide (6 px) while the pointer is over the bar or the thumb is held -->
         <Style Selector="^:vertical /template/ Thumb.scrollThumb">
-            <Setter Property="Padding" Value="4,0"/>
+            <Setter Property="Padding" Value="2,0"/>
         </Style>
         <Style Selector="^:vertical:pointerover /template/ Thumb.scrollThumb,
                          ^:vertical /template/ Thumb.scrollThumb:pressed">
-            <Setter Property="Padding" Value="2,0"/>
+            <Setter Property="Padding" Value="1,0"/>
         </Style>
         <Style Selector="^:horizontal /template/ Thumb.scrollThumb">
-            <Setter Property="Padding" Value="0,4"/>
+            <Setter Property="Padding" Value="0,2"/>
         </Style>
         <Style Selector="^:horizontal:pointerover /template/ Thumb.scrollThumb,
                          ^:horizontal /template/ Thumb.scrollThumb:pressed">
-            <Setter Property="Padding" Value="0,2"/>
+            <Setter Property="Padding" Value="0,1"/>
         </Style>
 
         <Style Selector="^:pointerover /template/ Thumb.scrollThumb">

@@ -3,7 +3,7 @@
                     xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
 
     <!-- Replaces the Fluent scroll viewer everywhere. A scroll bar never lies over the content: it takes
-         a strip of its own next to it and stands 4 px away, so the distance between the content and
+         a strip of its own next to it and stands 2 px away, so the distance between the content and
          the bar is the same in every scrolled area and no view has to leave a margin for the bar.
          The presenter scrolls smoothly on the mouse wheel. -->
     <ControlTheme x:Key="{x:Type ScrollViewer}" TargetType="ScrollViewer">
@@ -25,11 +25,11 @@
                     <ScrollBar Name="PART_HorizontalScrollBar"
                                Orientation="Horizontal"
                                Grid.Row="1" Grid.Column="0"
-                               Margin="0,4,0,0"/>
+                               Margin="0,2,0,0"/>
                     <ScrollBar Name="PART_VerticalScrollBar"
                                Orientation="Vertical"
                                Grid.Column="1" Grid.Row="0"
-                               Margin="4,0,0,0"/>
+                               Margin="2,0,0,0"/>
                 </Grid>
             </ControlTemplate>
         </Setter>

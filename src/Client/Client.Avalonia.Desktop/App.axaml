@@ -37,6 +37,7 @@
             <Setter Property="IsVisible" Value="False"/>
         </Style>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Button.axaml"/>
+        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/ScrollBars/ScrollBarHoverReveal.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/SecondaryButtonStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/BorderlessButtonStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ToggleButtonStyle.axaml"/>
