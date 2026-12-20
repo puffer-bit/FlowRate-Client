@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Client.Mobile.Platform;
 using Client.ViewModels.Profile;
+using Client.Views.Shared;
 
 namespace Client.Mobile.Views.Profile;
 
@@ -23,9 +24,9 @@ public partial class AccountSecurityView : UserControl
             security.TogglePhraseVisibility = true;
     }
 
-    private async void OnScanLinkClick(object? sender, RoutedEventArgs e)
+    private void OnScanLinkClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is AccountSecurityVM viewModel && MobilePlatform.Current is { } platform)
-            await viewModel.ScanLinkCodeAsync(platform.ScanQrCodeAsync);
+            UiTask.Run(() => viewModel.ScanLinkCodeAsync(platform.ScanQrCodeAsync));
     }
 }

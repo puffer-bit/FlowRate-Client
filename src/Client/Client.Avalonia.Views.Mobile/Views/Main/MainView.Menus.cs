@@ -6,11 +6,12 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Client.Mobile.Views.Common;
 using Client.Mobile.Views.Dialogs;
-using Client.Views.Shared.Dialogs;
 using Client.ViewModels.Sessions;
 using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.ViewModels.Sessions.List;
+using Client.Views.Shared;
+using Client.Views.Shared.Dialogs;
 
 namespace Client.Mobile.Views.Main;
 
@@ -310,12 +311,12 @@ public partial class MainView
             _ = dialogs.ShowAsync<object?>(new ServerLinkDialog { DataContext = title }, this, null);
     }
 
-    private async void OnCopyAddressClick(object? sender, RoutedEventArgs e)
+    private void OnCopyAddressClick(object? sender, RoutedEventArgs e)
     {
         TryCloseServerMenu();
 
         if (_viewModel?.ServerTitle.Address is { } address && _topLevel?.Clipboard is { } clipboard)
-            await clipboard.SetTextAsync(address);
+            UiTask.Run(() => clipboard.SetTextAsync(address));
     }
 
     private void OnCreateSessionClick(object? sender, RoutedEventArgs e)

@@ -1,14 +1,15 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Client.Avalonia.Styles.Animation;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Client.Avalonia.Localization;
+using Client.Avalonia.Styles.Animation;
 using Client.Services;
 using Client.ViewModels.Sessions.Chat;
+using Client.Views.Shared;
 using Client.Views.Shared.Chat;
 using Client.Views.Shared.Common;
 
@@ -38,10 +39,10 @@ public partial class GlobalChatPlayer : UserControl
         Refresh();
     }
 
-    private async void OnPlay(object? sender, RoutedEventArgs e)
+    private void OnPlay(object? sender, RoutedEventArgs e)
     {
         if (_session != null && _global?.File is ChatFileVM file)
-            await _session.ToggleAsync(file);
+            UiTask.Run(() => _session.ToggleAsync(file));
     }
 
     private void Refresh()
@@ -140,11 +141,11 @@ public partial class GlobalChatPlayer : UserControl
             _controls.Reset();
     }
 
-    private async void OnStop(object? sender, RoutedEventArgs e)
+    private void OnStop(object? sender, RoutedEventArgs e)
     {
         ResetInteraction();
         if (_global != null)
-            await _global.ResetAsync();
+            UiTask.Run(_global.ResetAsync);
     }
 
     private void OnClose(object? sender, RoutedEventArgs e)

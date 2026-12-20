@@ -1,4 +1,3 @@
-using Client.Mobile.Views.Common;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -22,10 +21,12 @@ using Client.Application.Sounds;
 using Client.Avalonia.Controls.Settings;
 using Client.Avalonia.Localization;
 using Client.Mobile.Platform;
+using Client.Mobile.Views.Common;
 using Client.Services;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Settings;
 using Client.ViewModels.Settings.Pages;
+using Client.Views.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI;
 
@@ -244,7 +245,9 @@ public partial class SettingsView : UserControl
         TitleText.Opacity = isSearchWide ? 0 : 1;
     }
 
-    private async void OnSearchResultClick(object? sender, RoutedEventArgs e)
+    private void OnSearchResultClick(object? sender, RoutedEventArgs e) => UiTask.Run(() => ShowSearchResultAsync(sender));
+
+    private async Task ShowSearchResultAsync(object? sender)
     {
         if ((sender as Control)?.DataContext is not SettingSearchResultVM result)
             return;
@@ -380,7 +383,9 @@ public partial class SettingsView : UserControl
             _ = _topLevel?.Launcher.LaunchUriAsync(_about.RepositoryUrl);
     }
 
-    private async void OnResetClick(object? sender, RoutedEventArgs e)
+    private void OnResetClick(object? sender, RoutedEventArgs e) => UiTask.Run(ResetAllAsync);
+
+    private async Task ResetAllAsync()
     {
         if (_showMessageBox == null || _appearance == null || _behavior == null || _accounting == null)
             return;

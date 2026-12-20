@@ -1,19 +1,21 @@
 using System;
-using System.Linq;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input.Platform;
-using Client.Views.Common;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using ReactiveUI.Primitives;
-using Client.ViewModels.Sessions.Chat;
 using Client.Avalonia.Controls.Emoji;
+using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using Client.Tools.AppInfo;
-using Client.Avalonia.Localization;
+using Client.ViewModels.Sessions.Chat;
+using Client.Views.Common;
+using Client.Views.Shared;
 using Client.Views.Shared.Chat;
+using ReactiveUI.Primitives;
 
 namespace Client.Views.Sessions.Chat;
 
@@ -210,7 +212,9 @@ internal partial class ChatComposer : ViewControl<ChatComposerVM>
     /// Pasting attaches what the clipboard holds as files or as a picture; anything else is pasted
     /// into the input as usual.
     /// </summary>
-    private async void OnInputPreviewKeyDown(object? sender, KeyEventArgs e)
+    private void OnInputPreviewKeyDown(object? sender, KeyEventArgs e) => UiTask.Run(() => PasteAsync(e));
+
+    private async Task PasteAsync(KeyEventArgs e)
     {
         var topLevel = TopLevel.GetTopLevel(this);
         if (ViewModel is not { } vm || topLevel?.Clipboard is not { } clipboard

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -10,6 +11,7 @@ using Client.Avalonia.Styles.Animation;
 using Client.Mobile.Platform;
 using Client.Mobile.Views.Common;
 using Client.ViewModels.Sessions.Chat;
+using Client.Views.Shared;
 
 namespace Client.Mobile.Views.Sessions.Chat;
 
@@ -95,7 +97,9 @@ internal sealed class ChatReplySwipeController
         _isReplyArmed = isArmed;
     }
 
-    private async void End()
+    private void End() => UiTask.Run(EndAsync);
+
+    private async Task EndAsync()
     {
         if (_swipedRow is not { } row || _swipeShift is not { } shift)
             return;

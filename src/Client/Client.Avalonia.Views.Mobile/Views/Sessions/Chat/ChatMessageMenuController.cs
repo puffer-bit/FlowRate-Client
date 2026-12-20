@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
-using System.Reactive.Linq;
 using System.Reactive.Disposables;
+using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -16,6 +16,7 @@ using Client.Core.Settings;
 using Client.Mobile.Platform;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Sessions.Chat;
+using Client.Views.Shared;
 using Client.Views.Shared.Chat;
 using ReactiveUI;
 using Shared.Models.DataTransferObjects.ChatSession.Messages.Reactions;
@@ -133,7 +134,9 @@ internal sealed class ChatMessageMenuController
         source?.GetSelfAndVisualAncestors().OfType<StyledElement>()
             .Select(element => element.DataContext).OfType<ChatMessageVM>().FirstOrDefault();
 
-    private async void OnMessageDoubleTapped(object? sender, TappedEventArgs e)
+    private void OnMessageDoubleTapped(object? sender, TappedEventArgs e) => UiTask.Run(() => ReactQuicklyAsync(e));
+
+    private async Task ReactQuicklyAsync(TappedEventArgs e)
     {
         var source = e.Source as Visual;
         // A double tap on what has a tap of its own, such as an image or a reaction, is two taps on it
@@ -209,7 +212,9 @@ internal sealed class ChatMessageMenuController
 
     // A tap on a message opens its menu. What has a tap of its own keeps it: a button, such as an image,
     // a file, a reaction or the quoted message, a link or a mention in the text, the avatar and the name
-    private async void OnMessageTapped(object? sender, TappedEventArgs e)
+    private void OnMessageTapped(object? sender, TappedEventArgs e) => UiTask.Run(() => OpenMenuAfterTapAsync(e));
+
+    private async Task OpenMenuAfterTapAsync(TappedEventArgs e)
     {
         if (e.Handled || _isPressDuringScroll || e.Source is not Visual source || _view.MessageMenu.IsOpen)
             return;

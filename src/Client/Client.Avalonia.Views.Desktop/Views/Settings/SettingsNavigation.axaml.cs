@@ -4,7 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Disposables;
 using System.Threading;
-using Client.Views.Common;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
@@ -13,6 +13,8 @@ using Avalonia.Layout;
 using Avalonia.Styling;
 using Client.Avalonia.Styles.Animation;
 using Client.ViewModels.Settings;
+using Client.Views.Common;
+using Client.Views.Shared;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -74,7 +76,9 @@ internal partial class SettingsNavigation : ViewControl<SettingsWindowVM>
         }
     }
 
-    private async void Fold(Control container, bool isFolded)
+    private void Fold(Control container, bool isFolded) => UiTask.Run(() => FoldAsync(container, isFolded));
+
+    private async Task FoldAsync(Control container, bool isFolded)
     {
         // Where a folding that is cut short has got to, before cancelling it gives the line its own values back
         var height = container.IsVisible ? container.Bounds.Height : 0;

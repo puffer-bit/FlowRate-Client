@@ -1,16 +1,17 @@
 using System;
 using System.Threading.Tasks;
-using Client.Core.Media;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Client.Avalonia.Localization;
+using Client.Core.Media;
 using Client.Services;
+using Client.ViewModels.Sessions.Chat;
+using Client.Views.Shared;
 using Client.Views.Shared.Chat;
 using Client.Views.Shared.Common;
-using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Views.Sessions.Chat;
 
@@ -101,10 +102,10 @@ public partial class ChatVideoPlayer : UserControl
         OnPlay(sender, e);
     }
 
-    private async void OnPlay(object? sender, RoutedEventArgs e)
+    private void OnPlay(object? sender, RoutedEventArgs e)
     {
         if (_session != null && _attached && DataContext is ChatFileVM file)
-            await _session.ToggleAsync(file);
+            UiTask.Run(() => _session.ToggleAsync(file));
     }
 
     private void Refresh()

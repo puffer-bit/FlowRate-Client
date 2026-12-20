@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Client.Avalonia.Styles.Animation;
+using Client.Views.Shared;
 
 namespace Client.Mobile.Views.Main;
 
@@ -54,7 +55,9 @@ internal sealed class ScreenSlideController
         Slide(show: false);
     }
 
-    private async void Slide(bool show)
+    private void Slide(bool show) => UiTask.Run(() => SlideAsync(show));
+
+    private async Task SlideAsync(bool show)
     {
         // A slide the other way that is still running turns around from where it got to
         var current = _shift.X;

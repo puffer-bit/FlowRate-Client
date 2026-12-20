@@ -158,8 +158,5 @@ public sealed class ChatPlayerControls
         ApplyVolume();
     }
 
-    private async void ApplyVolume()
-    {
-        await _setVolume(_volumeSlider.Value / 100);
-    }
+    private void ApplyVolume() => UiTask.Run(() => _setVolume(_volumeSlider.Value / 100));
 }

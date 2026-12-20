@@ -1,13 +1,15 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using ReactiveUI.Primitives;
 using Client.ViewModels.Settings.Pages;
 using Client.Views.Common;
 using Client.Views.Dialogs;
+using Client.Views.Shared;
 using ReactiveUI;
+using ReactiveUI.Primitives;
 
 namespace Client.Views.Settings.Pages;
 
@@ -23,7 +25,9 @@ public partial class StorageControl : ViewControl<StorageControlVM>
         });
     }
 
-    private async void OnOpenFolder(object? sender, RoutedEventArgs e)
+    private void OnOpenFolder(object? sender, RoutedEventArgs e) => UiTask.Run(OpenFolderAsync);
+
+    private async Task OpenFolderAsync()
     {
         if (ViewModel?.LogDirectory is not { } path || TopLevel.GetTopLevel(this) is not { } topLevel)
             return;

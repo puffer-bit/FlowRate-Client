@@ -1,18 +1,21 @@
-using Avalonia.Interactivity;
+using System.Threading.Tasks;
 using Avalonia.Controls;
-using Client.Views.Dialogs;
+using Avalonia.Interactivity;
 using Client.ViewModels.Settings.Pages;
 using Client.Views.Common;
+using Client.Views.Dialogs;
+using Client.Views.Shared;
 using ReactiveUI;
 using ReactiveUI.Primitives;
-
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.Views.Settings.Pages;
 
 public partial class VideoControl : ViewControl<VideoControlVM>
 {
-    private async void ConfigureCodec(object? sender, RoutedEventArgs e)
+    private void ConfigureCodec(object? sender, RoutedEventArgs e) => UiTask.Run(() => ConfigureCodecAsync(sender));
+
+    private async Task ConfigureCodecAsync(object? sender)
     {
         if (DataContext is not VideoControlVM vm || sender is not Control { DataContext: CodecSelectionVM selection })
             return;
