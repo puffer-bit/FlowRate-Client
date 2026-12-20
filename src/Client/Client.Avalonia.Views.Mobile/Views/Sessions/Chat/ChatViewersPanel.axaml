@@ -34,7 +34,7 @@
                     <Button Classes="borderless" Width="44" Height="44" Padding="12" Click="OnBackClick">
                         <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                     </Button>
-                    <TextBlock Grid.Column="1" Text="{l:Text chat.viewers.title}" FontSize="18"
+                    <TextBlock Grid.Column="1" Text="{l:Text chat.viewers.title}" FontSize="{StaticResource DialogTitleFontSize}"
                                FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                     <Button Grid.Column="2" Classes="borderless" Padding="0" Width="44" Height="44"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
@@ -51,9 +51,9 @@
                     </Button>
                 </Grid>
                 <TextBlock Text="{l:Text chat.viewers.loading}" IsVisible="{Binding IsLoading}"
-                           Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           Margin="6,0" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <TextBlock Text="{l:Text chat.viewers.error}" IsVisible="{Binding HasError}"
-                           Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           Margin="6,0" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
             <!-- Only the rows in view are made, so a chat of many users opens at once -->
             <ItemsControl Grid.Row="1" ItemsSource="{Binding Users}">
@@ -71,9 +71,9 @@
                     <DataTemplate x:DataType="chatVm:ChatViewerVM">
                         <StackPanel Margin="0,0,0,2">
                             <TextBlock Text="{l:Text profile.status.online}" IsVisible="{Binding ShowOnlineHeader}"
-                                       Margin="6,8,6,4" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                       Margin="6,8,6,4" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                             <TextBlock Text="{l:Text profile.status.offline}" IsVisible="{Binding ShowOfflineHeader}"
-                                       Margin="6,8,6,4" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                       Margin="6,8,6,4" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                         <Button Classes="borderless" Command="{Binding ViewProfile}"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6" MinHeight="56">
                             <common:PopupMenus.ContextMenu>

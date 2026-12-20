@@ -16,20 +16,20 @@
                         <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                     </Button>
                     <Panel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="ReadersTitle" Text="{l:Text chat.menu.readers}" FontSize="18"
+                        <TextBlock x:Name="ReadersTitle" Text="{l:Text chat.menu.readers}" FontSize="{StaticResource DialogTitleFontSize}"
                                    FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock x:Name="ReactionsTitle" Text="{l:Text chat.reaction.who}" FontSize="18"
+                        <TextBlock x:Name="ReactionsTitle" Text="{l:Text chat.reaction.who}" FontSize="{StaticResource DialogTitleFontSize}"
                                    FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                     </Panel>
                 </Grid>
                 <StackPanel x:Name="ReadersState" Margin="6,0" Spacing="2">
-                    <TextBlock Text="{l:Text chat.readers.loading}" FontSize="13"
+                    <TextBlock Text="{l:Text chat.readers.loading}" FontSize="{StaticResource SmallFontSize}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                IsVisible="{Binding Delivery.Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
-                    <TextBlock Text="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}" FontSize="13" TextWrapping="Wrap"
+                    <TextBlock Text="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
                                Foreground="{DynamicResource ErrorBrush}"
                                IsVisible="{Binding Delivery.Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
-                    <TextBlock Text="{l:Text chat.readers.empty}" FontSize="13"
+                    <TextBlock Text="{l:Text chat.readers.empty}" FontSize="{StaticResource SmallFontSize}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                IsVisible="{Binding Delivery.Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
                 </StackPanel>
@@ -41,7 +41,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="chatVm:ChatMessageReaderVM">
                                 <!-- Any press on a user opens the same menu as an author in the chat -->
-                                <Border Background="Transparent" CornerRadius="6" Padding="8,6" MinHeight="56"
+                                <Border Background="Transparent" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,6" MinHeight="56"
                                         PointerReleased="OnUserPointerReleased">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                                         <avatars:UserAvatar Width="40" Height="40" UserName="{Binding Name}"
@@ -49,7 +49,7 @@
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                   FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                   FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -59,7 +59,7 @@
                     <ItemsControl x:Name="ReactionsList" ItemsSource="{Binding Reactions.Details}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="chatVm:ChatReactionDetailVM">
-                                <Border Background="Transparent" CornerRadius="6" Padding="8,6" MinHeight="56"
+                                <Border Background="Transparent" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,6" MinHeight="56"
                                         PointerReleased="OnUserPointerReleased">
                                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
                                         <avatars:UserAvatar Width="40" Height="40" UserName="{Binding Name}"
@@ -67,7 +67,7 @@
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                   FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                   FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                         <TextBlock Grid.Column="3" Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}"
                                                    FontSize="22" VerticalAlignment="Center"/>
                                     </Grid>

@@ -32,7 +32,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         </Style>
         <Style Selector="TextBlock.sectionTitle">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
@@ -50,7 +50,7 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style Selector="TextBlock.infoCaption">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
 
@@ -77,7 +77,7 @@
                 <!-- The arrow of the scroll-down button, turned to point back -->
                 <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
-            <TextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+            <TextBlock Grid.Column="1" FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                        Text="{l:Text main.profile.title}"/>
         </Grid>
 
@@ -115,7 +115,7 @@
                                                  TextAlignment="Center" Text="{Binding Username}"/>
                             <indicators:UserKindBadge Grid.Column="1" Kind="{Binding Kind}" IconSize="24" Margin="6,0,0,0"/>
                         </Grid>
-                        <TextBlock Classes="hint" FontSize="14" TextAlignment="Center" Text="{Binding StatusText}"/>
+                        <TextBlock Classes="hint" FontSize="{StaticResource BodyFontSize}" TextAlignment="Center" Text="{Binding StatusText}"/>
                     </StackPanel>
 
                     <StackPanel Spacing="8" IsVisible="{Binding IsEditing}">
@@ -151,14 +151,14 @@
                                 IsVisible="{Binding CanWriteMessage}" AutomationProperties.Name="{l:Text privateChats.write}">
                             <StackPanel Spacing="6">
                                 <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource SendIcon}"/>
-                                <TextBlock FontSize="13" HorizontalAlignment="Center" Text="{l:Text privateChats.write}"/>
+                                <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text privateChats.write}"/>
                             </StackPanel>
                         </Button>
                         <Button Classes="profileAction" Command="{Binding CallCommand}"
                                 IsVisible="{Binding CanCall}" AutomationProperties.Name="{l:Text calls.start}">
                             <StackPanel Spacing="6">
                                 <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource ChatCallStartedIcon}"/>
-                                <TextBlock FontSize="13" HorizontalAlignment="Center" Text="{l:Text calls.start}"/>
+                                <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text calls.start}"/>
                             </StackPanel>
                         </Button>
                         <!-- The sound of the direct chat with the user, shown by what a click changes it to -->
@@ -167,11 +167,11 @@
                             <Panel>
                                 <StackPanel Spacing="6" IsVisible="{Binding !IsChatMuted}">
                                     <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource BellIcon}"/>
-                                    <TextBlock FontSize="13" HorizontalAlignment="Center" Text="{l:Text profile.action.mute}"/>
+                                    <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text profile.action.mute}"/>
                                 </StackPanel>
                                 <StackPanel Spacing="6" IsVisible="{Binding IsChatMuted}">
                                     <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource CrossedBellIcon}"/>
-                                    <TextBlock FontSize="13" HorizontalAlignment="Center" Text="{l:Text profile.action.unmute}"/>
+                                    <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text profile.action.unmute}"/>
                                 </StackPanel>
                             </Panel>
                         </Button>
@@ -179,7 +179,7 @@
                                 IsVisible="{Binding CanEdit}" AutomationProperties.Name="{l:Text common.edit}">
                             <StackPanel Spacing="6">
                                 <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource PencilIcon}"/>
-                                <TextBlock FontSize="13" HorizontalAlignment="Center" Text="{l:Text common.edit}"/>
+                                <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text common.edit}"/>
                             </StackPanel>
                         </Button>
                     </UniformGrid>

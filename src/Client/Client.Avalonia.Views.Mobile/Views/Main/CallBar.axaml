@@ -106,7 +106,7 @@
                             <Image Width="14" Height="14" VerticalAlignment="Center"
                                    Source="{StaticResource AfkIcon}"
                                    IsVisible="{Binding StatusBar.IsAfk}"/>
-                            <TextBlock FontSize="12"
+                            <TextBlock FontSize="{StaticResource CaptionFontSize}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                        Text="{Binding StatusBar.ShortStatusText}"/>

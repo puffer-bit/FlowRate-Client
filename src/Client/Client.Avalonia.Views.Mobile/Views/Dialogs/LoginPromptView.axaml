@@ -24,7 +24,7 @@
             Background="{DynamicResource BackgroundBrush}"
             BorderBrush="{DynamicResource DialogBorderBrush}"
             BorderThickness="1"
-            CornerRadius="8"
+            CornerRadius="{StaticResource SurfaceCornerRadius}"
             BoxShadow="{DynamicResource DialogShadow}"
             anim:Presence.Appear="Grow"
             anim:Presence.Duration="Short">
@@ -61,11 +61,11 @@
 
             <!-- The answer asked for is the filled button and stands last, under the right thumb -->
             <UniformGrid Grid.Row="2" Rows="1" Margin="12,20,12,16">
-                <Button Command="{Binding CancelCommand}" Margin="4,0" MinHeight="46" CornerRadius="8"
+                <Button Command="{Binding CancelCommand}" Margin="4,0" MinHeight="46" CornerRadius="{StaticResource SurfaceCornerRadius}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
                     <TextBlock Text="{l:Text common.cancel}" FontSize="15" FontWeight="SemiBold"/>
                 </Button>
-                <Button Classes="primary" Command="{Binding ConfirmCommand}" Margin="4,0" MinHeight="46" CornerRadius="8"
+                <Button Classes="primary" Command="{Binding ConfirmCommand}" Margin="4,0" MinHeight="46" CornerRadius="{StaticResource SurfaceCornerRadius}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
                     <TextBlock Text="{l:Text loginPrompt.confirm}" FontSize="15" FontWeight="SemiBold"/>
                 </Button>

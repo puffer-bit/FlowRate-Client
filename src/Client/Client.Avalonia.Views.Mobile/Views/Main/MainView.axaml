@@ -72,12 +72,12 @@
 
         <!-- A fact about the server: what it is on the left, the value on the right -->
         <Style Selector="TextBlock.infoLabel">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
         <Style Selector="TextBlock.infoValue">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -112,10 +112,10 @@
                         </Border>
 
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock FontSize="16" FontWeight="SemiBold"
+                            <TextBlock FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                        Text="{Binding ServerTitle.DisplayName}"/>
-                            <TextBlock FontSize="12"
+                            <TextBlock FontSize="{StaticResource CaptionFontSize}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                        Text="{Binding ServerTitle.DisplayAddress}"/>
@@ -188,7 +188,7 @@
                                         <TextBlock FontSize="15" FontWeight="SemiBold"
                                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                                    Text="{Binding UserCard.Username}"/>
-                                        <TextBlock FontSize="12"
+                                        <TextBlock FontSize="{StaticResource CaptionFontSize}"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                                    Text="{Binding UserCard.StatusText}"/>
@@ -292,10 +292,10 @@
                         </Border>
 
                         <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                            <TextBlock FontSize="16" FontWeight="SemiBold"
+                            <TextBlock FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                        Text="{Binding ServerTitle.DisplayName}"/>
-                            <TextBlock FontSize="12"
+                            <TextBlock FontSize="{StaticResource CaptionFontSize}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                        Text="{Binding ServerTitle.DisplayAddress}"/>
@@ -303,7 +303,7 @@
                     </Grid>
 
                     <!-- A few facts about the server -->
-                    <Border Margin="4,0,4,6" Padding="12,10" CornerRadius="8"
+                    <Border Margin="4,0,4,6" Padding="12,10" CornerRadius="{StaticResource SurfaceCornerRadius}"
                             Background="{DynamicResource MenuItemHoverBrush}">
                         <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ColumnSpacing="12" RowSpacing="8">
                             <TextBlock Grid.Row="0" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.platform}"/>
@@ -346,7 +346,7 @@
             <!-- The status of the user, opened from the menu of the home screen -->
             <common:PopupMenu x:Name="StatusMenu">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                Text="{l:Text profile.status.title}"/>
                     <menus:MenuItemButton Icon="{StaticResource StatusOnlineIcon}"
                                           Content="{l:Text profile.status.online}"
@@ -383,7 +383,7 @@
                             <Image Source="{StaticResource HashIcon}" IsVisible="{Binding !IsPrivate}"/>
                             <avatars:UserAvatar UserName="{Binding DisplayName}" AvatarUrl="{Binding AvatarUrl}" IsVisible="{Binding IsPrivate}"/>
                         </Panel>
-                        <TextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="1" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                    Text="{Binding DisplayName}"/>
                     </Grid>
@@ -440,7 +440,7 @@
                         <avatars:UserAvatar Grid.Column="0" Width="32" Height="32"
                                             UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
                                             AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"/>
-                        <TextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="1" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                    Text="{Binding DisplayedName}"/>
                     </Grid>
@@ -458,7 +458,7 @@
                         </menus:MenuItemButton.IsVisible>
                     </menus:MenuItemButton>
                     <!-- Why this device cannot show it -->
-                    <TextBlock Margin="16,0,16,8" FontSize="13" TextWrapping="Wrap"
+                    <TextBlock Margin="16,0,16,8" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
                                Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding ScreenBlockText}">
                         <TextBlock.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -491,7 +491,7 @@
                         </menus:MenuItemButton.IsVisible>
                     </menus:MenuItemButton>
                     <!-- Why this device cannot show it -->
-                    <TextBlock Margin="16,0,16,8" FontSize="13" TextWrapping="Wrap"
+                    <TextBlock Margin="16,0,16,8" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
                                Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding CameraBlockText}">
                         <TextBlock.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -586,7 +586,7 @@
 
             <common:PopupMenu x:Name="PokeMenu" Classes="wide" DataContext="{x:Null}" x:DataType="listVm:PeerVM">
                 <StackPanel Margin="12,8" Spacing="12">
-                    <TextBlock Text="{Binding PokeTitle}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding PokeTitle}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <TextBlock Text="{l:Text peer.poke.subtitle}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
                     <TextBox Text="{Binding PokeMessage}" PlaceholderText="{l:Text peer.poke.message.placeholder}"
                              MaxLength="{x:Static validation:Limits.PokeMessageMaxLength}"/>
@@ -598,7 +598,7 @@
 
             <common:PopupMenu x:Name="AfkMenu" Classes="wide" DataContext="{x:Null}" x:DataType="hybridVm:HybridSessionStatusBarVM">
                 <StackPanel Margin="12,8" Spacing="12">
-                    <TextBlock Text="{l:Text hybrid.afk.title}" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock Text="{l:Text hybrid.afk.title}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"/>
                     <TextBlock Text="{l:Text hybrid.afk.subtitle}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
                     <ItemsControl ItemsSource="{Binding AfkPresets}">
                         <ItemsControl.ItemTemplate>
@@ -627,7 +627,7 @@
                                DataContext="{x:Null}"
                                x:DataType="listVm:ChatSessionVM">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                Text="{l:Text sessions.muteNotifications}"/>
                     <menus:MenuItemButton Content="{l:Text sessions.mute.for15Minutes}" Command="{Binding MuteForCommand}" CommandParameter="15"
@@ -652,7 +652,7 @@
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10" Margin="12,8,12,10">
                         <Image Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
                                Source="{StaticResource HybridSessionIcon}"/>
-                        <TextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="1" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                    Text="{Binding Model.Name}"/>
                     </Grid>
@@ -681,7 +681,7 @@
                                DataContext="{x:Null}"
                                x:DataType="listVm:ISessionVM">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                Text="{Binding Model.Name}"/>
 
@@ -690,7 +690,7 @@
 
                     <Separator/>
 
-                    <TextBlock Margin="12,6,12,4" FontSize="12"
+                    <TextBlock Margin="12,6,12,4" FontSize="{StaticResource CaptionFontSize}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                Text="{l:Text sessions.moveTo}"/>
                     <ItemsControl ItemsSource="{Binding MoveTargets}">
@@ -721,7 +721,7 @@
                                DataContext="{x:Null}"
                                x:DataType="listVm:SessionCategoryVM">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                Text="{Binding Name}"/>
 
@@ -752,7 +752,7 @@
                                DataContext="{x:Null}"
                                x:DataType="listVm:SessionCategoryVM">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                Text="{l:Text sessions.category.color}"/>
                     <ItemsControl ItemsSource="{Binding ColorChoices}">

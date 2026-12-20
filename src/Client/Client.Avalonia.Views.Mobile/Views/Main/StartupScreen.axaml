@@ -47,7 +47,7 @@
                 <text:EmphasisTextBlock IsVisible="{Binding !IsDevelopmentWarningShown}" Source="{Binding StartupStage}"
                                         Emphasis="{Binding StartupServerName}"
                                         MinHeight="18"
-                                        FontSize="13"
+                                        FontSize="{StaticResource SmallFontSize}"
                                         HorizontalAlignment="Stretch" TextAlignment="Center" TextWrapping="Wrap"
                                         Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <!-- Stops waiting for the saved server: the interface opens offline -->
@@ -81,7 +81,7 @@
                                 </VisualBrush>
                             </Border.OpacityMask>
                         </Border>
-                        <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                     </Grid>
                     <TextBlock Text="{l:Text main.startup.development.message}" TextWrapping="Wrap" TextAlignment="Center"/>
                     <CheckBox IsChecked="{Binding DoNotShowDevelopmentWarning, Mode=TwoWay}" HorizontalAlignment="Center">
@@ -97,7 +97,7 @@
 
         <TextBlock Text="{Binding Version}"
                    Margin="0,0,0,16"
-                   FontSize="11"
+                   FontSize="{StaticResource MicroFontSize}"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Bottom"
                    Foreground="{DynamicResource SecondaryTextBrush}"/>

@@ -87,9 +87,9 @@
                 </Panel>
             </Button>
             <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
-                <TextBlock FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                <TextBlock FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                            Text="{Binding StatusBar.SessionName}"/>
-                <TextBlock FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}"
+                <TextBlock FontSize="{StaticResource SmallFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                            TextTrimming="CharacterEllipsis" Text="{Binding StatusBar.ShortStatusText}"/>
             </StackPanel>
         </Grid>
@@ -102,7 +102,7 @@
                 <ItemsControl Margin="8,0" ItemsSource="{Binding Watch.Streams}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="hybridVm:ScreenStreamVM">
-                            <Border Margin="0,4" CornerRadius="12" ClipToBounds="True"
+                            <Border Margin="0,4" CornerRadius="{StaticResource LargeCornerRadius}" ClipToBounds="True"
                                     Background="{DynamicResource SurfaceRaisedBrush}"
                                     anim:Presence.Appear="Fade"
                                     anim:Presence.Leave="Fade"
@@ -123,15 +123,15 @@
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock FontSize="15" TextTrimming="CharacterEllipsis"
                                                        Text="{Binding DisplayedName}"/>
-                                            <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                            <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                        Text="{Binding SharingLabel}"/>
                                             <!-- Why this device does not show the picture -->
-                                            <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                            <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                        TextWrapping="Wrap"
                                                        IsVisible="{Binding IsWatchBlocked}"
                                                        Text="{Binding WatchBlockText}"/>
                                             <!-- Our own camera: who of the participants cannot play its codec -->
-                                            <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                            <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                        TextWrapping="Wrap" Text="{Binding AudienceNote}"
                                                        IsVisible="{Binding AudienceNote, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                         </StackPanel>
@@ -243,7 +243,7 @@
                                 <!-- The reason of an away user goes under the name, and stays readable -->
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <Grid ColumnDefinitions="*, Auto, Auto" HorizontalAlignment="Left">
-                                        <TextBlock Grid.Column="0" Classes="afkDim" FontSize="16" TextTrimming="CharacterEllipsis"
+                                        <TextBlock Grid.Column="0" Classes="afkDim" FontSize="{StaticResource SectionTitleFontSize}" TextTrimming="CharacterEllipsis"
                                                    Text="{Binding DisplayedName}"/>
                                         <indicators:UserKindBadge Grid.Column="2" Margin="6,0,0,0" Kind="{Binding Kind}"/>
                                         <!-- The owner has a crown after the name -->
@@ -253,7 +253,7 @@
                                     </Grid>
                                     <TextBlock Text="{Binding AfkReason}"
                                                IsVisible="{Binding AfkReason, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                               FontSize="12"
+                                               FontSize="{StaticResource CaptionFontSize}"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
@@ -326,7 +326,7 @@
                                     </loadingIndicators:ProgressRing>
                                 </Panel>
                                 <Grid Grid.Column="1" ColumnDefinitions="*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                    <TextBlock FontSize="16" TextTrimming="CharacterEllipsis" Text="{Binding DisplayedName}"/>
+                                    <TextBlock FontSize="{StaticResource SectionTitleFontSize}" TextTrimming="CharacterEllipsis" Text="{Binding DisplayedName}"/>
                                     <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding Kind}"/>
                                 </Grid>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
@@ -347,7 +347,7 @@
 
         <StackPanel Grid.Row="2" Margin="0,12,0,20" Spacing="8">
         <!-- Why the button of the camera does nothing: a finger gets no tooltip -->
-        <TextBlock Margin="24,0" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
+        <TextBlock Margin="24,0" FontSize="{StaticResource CaptionFontSize}" TextAlignment="Center" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding StatusBar.CameraBlockText}">
             <TextBlock.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">

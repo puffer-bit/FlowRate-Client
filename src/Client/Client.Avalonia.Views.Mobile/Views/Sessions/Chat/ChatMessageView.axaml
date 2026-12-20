@@ -170,11 +170,11 @@
                                         <Image Source="{StaticResource CoinIcon}" IsVisible="{Binding CommandResult?.IsFlip, TargetNullValue=False}"/>
                                         <Image Source="{StaticResource DiceIcon}" IsVisible="{Binding CommandResult?.IsRoll, TargetNullValue=False}"/>
                                     </Panel>
-                                    <TextBlock Text="{Binding CommandResult?.Caption}" FontSize="12" VerticalAlignment="Center"
+                                    <TextBlock Text="{Binding CommandResult?.Caption}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <TextBlock Text="→" FontSize="12" VerticalAlignment="Center"
+                                    <TextBlock Text="→" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <TextBlock Text="{Binding CommandResult?.DisplayValue}" FontSize="14" MinWidth="32"
+                                    <TextBlock Text="{Binding CommandResult?.DisplayValue}" FontSize="{StaticResource BodyFontSize}" MinWidth="32"
                                                FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
@@ -355,7 +355,7 @@
                                         <Button anim:Presence.Appear="None" anim:Presence.Leave="None" Classes="msg-reaction" Classes.mine="{Binding IsMine}"
                                                 Command="{Binding Toggle}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}" FontSize="16" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}" FontSize="{StaticResource SectionTitleFontSize}" VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding Count}" IsVisible="{Binding HasCount}" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                         </Button>
@@ -366,11 +366,11 @@
                     </events:MessagePart.ContentTemplate>
                 </events:MessagePart>
                 <TextBlock Text="{Binding PinError}" IsVisible="{Binding HasPinError}"
-                           FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+                           FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
                 <Image Source="{StaticResource PinIcon}" Width="14" Height="14"
                        HorizontalAlignment="Left" IsVisible="{Binding IsPinned}" ToolTip.Tip="{l:Text chat.pinned.title}"/>
                 <TextBlock Text="{Binding Reactions.Error}" IsVisible="{Binding Reactions.HasError}"
-                           Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap"/>
+                           Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"/>
 
                 <!-- A bubble without text ends with its time and mark on a line of their own -->
                 <events:ChatMessageMeta Classes="msg-meta msg-meta-row"

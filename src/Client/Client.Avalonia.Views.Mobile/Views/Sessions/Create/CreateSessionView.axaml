@@ -58,7 +58,7 @@
                 <!-- The arrow of the scroll-down button, turned to point back -->
                 <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
-            <TextBlock Grid.Column="1" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"
+            <TextBlock Grid.Column="1" FontSize="{StaticResource DialogTitleFontSize}" FontWeight="Bold" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis"
                        Text="{Binding DialogTitle}"/>
         </Grid>
@@ -207,7 +207,7 @@
                             </ScrollViewer>
                             <TextBox x:Name="MemberSearchInput" PlaceholderText="{l:Text privateChats.search}"
                                      Text="{Binding SearchQuery}" MinHeight="44"/>
-                            <Border BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" CornerRadius="8"
+                            <Border BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource SurfaceCornerRadius}"
                                     Background="{DynamicResource BackgroundBrush}" ClipToBounds="True">
                                 <Grid MinHeight="200">
                                     <ScrollViewer MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
@@ -288,12 +288,12 @@
                 </StackPanel>
 
                 <!-- A failure that belongs to no single field -->
-                <Border Padding="10,8" CornerRadius="6" BorderThickness="1"
+                <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                         BorderBrush="{DynamicResource ErrorBrush}"
                         IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
                         <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
-                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="13" Text="{Binding GeneralError}"/>
+                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding GeneralError}"/>
                     </Grid>
                 </Border>
 

@@ -15,7 +15,7 @@
         <!-- The title over a card -->
         <Style Selector="TextBlock.sectionTitle">
             <Setter Property="Margin" Value="16,0"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
@@ -74,13 +74,13 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style Selector="TextBlock.rowHint">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
         <!-- What a tap on the row does, on its right -->
         <Style Selector="TextBlock.rowAction">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
@@ -126,7 +126,7 @@
                     <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                 </Button>
             </Panel>
-            <TextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+            <TextBlock Grid.Column="1" FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                        Text="{l:Text accountSecurity.title}"/>
         </Grid>
 
@@ -466,7 +466,7 @@
                         <images:QrCode Width="240" Height="240" Margin="0,6" HorizontalAlignment="Center"
                                        Text="{Binding Setup?.Uri, FallbackValue={x:Null}}"/>
                         <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.secret}"/>
-                        <SelectableTextBlock FontFamily="monospace" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
+                        <SelectableTextBlock FontFamily="monospace" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" TextWrapping="Wrap"
                                              Text="{Binding Setup?.Secret, FallbackValue=''}"/>
                         <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.uri}"/>
                         <SelectableTextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Setup?.Uri, FallbackValue=''}"/>

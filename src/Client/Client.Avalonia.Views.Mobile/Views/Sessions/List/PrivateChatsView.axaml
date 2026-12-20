@@ -51,7 +51,7 @@
         </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*">
-        <TextBlock Text="{l:Text privateChats.showPrivate}" FontSize="16" FontWeight="SemiBold" Margin="20,16,20,4"/>
+        <TextBlock Text="{l:Text privateChats.showPrivate}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Margin="20,16,20,4"/>
         <Grid Grid.Row="1">
             <StackPanel Classes="placeholder" IsVisible="{Binding IsOffline}">
                 <Image Source="{StaticResource PlugIcon}"/>

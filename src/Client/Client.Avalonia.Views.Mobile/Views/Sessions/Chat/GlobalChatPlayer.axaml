@@ -8,11 +8,11 @@
              x:DataType="vm:ChatFileVM"
              anim:Presence.Appear="Fade" anim:Presence.Leave="Fade" anim:Presence.Duration="Short"
              IsVisible="False">
-    <Border Padding="6,3" Margin="4" CornerRadius="6"
+    <Border Padding="6,3" Margin="4" CornerRadius="{StaticResource ControlCornerRadius}"
             Background="{DynamicResource ColorOverlaySubtle}">
         <StackPanel Spacing="0">
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-                <TextBlock x:Name="FileNameText" FontSize="11" VerticalAlignment="Center"
+                <TextBlock x:Name="FileNameText" FontSize="{StaticResource MicroFontSize}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
                 <TextBlock x:Name="TimeText" Grid.Column="1" Text="0:00 / 0:00" FontSize="10"
                            VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
@@ -44,7 +44,7 @@
                                     <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="100"
                                             ToolTip.Tip="{l:Text peer.volume}"/>
                                     <TextBlock x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
-                                               TextAlignment="Right" VerticalAlignment="Center" FontSize="11"
+                                               TextAlignment="Right" VerticalAlignment="Center" FontSize="{StaticResource MicroFontSize}"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 </Grid>
                             </StackPanel>
@@ -57,7 +57,7 @@
                 </Button>
             </Grid>
             <TextBlock x:Name="PlaybackError" Text="{l:Text chat.media.failed}" IsVisible="False"
-                       Foreground="{DynamicResource ErrorBrush}" FontSize="11" TextWrapping="Wrap"/>
+                       Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource MicroFontSize}" TextWrapping="Wrap"/>
         </StackPanel>
     </Border>
 </UserControl>

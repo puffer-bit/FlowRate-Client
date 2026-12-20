@@ -149,7 +149,7 @@
             <Setter Property="Margin" Value="5,0,0,2"/>
         </Style>
         <Style Selector="ListBox.themeCards StackPanel.label > TextBlock">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 

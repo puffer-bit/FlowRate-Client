@@ -27,7 +27,7 @@
             <Setter Property="Padding" Value="6,0,0,0"/>
         </Style>
         <Style Selector="TextBlock.peerName">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
         </Style>
 
         <!-- The count of peers is the fold of their list: no button look, a chevron that turns -->
@@ -107,7 +107,7 @@
             <Setter Property="Padding" Value="8,4,12,4"/>
         </Style>
         <Style Selector="Border.categoryHeader TextBlock.categoryName">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
         </Style>
         <!-- A user away from the keyboard fades out, all but the AFK mark -->
         <Style Selector="Grid.peerRow :is(Control).afkDim">
@@ -191,7 +191,7 @@
                                            Source="{StaticResource CrossIcon}"/>
                                 </Panel>
 
-                                <TextBlock Grid.Column="1" Classes="sessionName" FontSize="16"
+                                <TextBlock Grid.Column="1" Classes="sessionName" FontSize="{StaticResource SectionTitleFontSize}"
                                            Text="{Binding Model.Name}"/>
 
 
@@ -202,7 +202,7 @@
                                               AutomationProperties.Name="{l:Text sessions.participants}">
                                     <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                         <Image Width="14" Height="14" Source="{StaticResource BaseUserIcon}"/>
-                                        <TextBlock Classes="sessionCounter" FontSize="14" Text="{Binding Peers.Count}"/>
+                                        <TextBlock Classes="sessionCounter" FontSize="{StaticResource BodyFontSize}" Text="{Binding Peers.Count}"/>
                                         <Path Classes="chevron" Width="10" Height="6" Stretch="None" Margin="2,0,0,0"
                                               VerticalAlignment="Center" Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
                                               StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
@@ -279,7 +279,7 @@
                                                 </Grid>
                                                 <TextBlock Text="{Binding AfkReason}"
                                                            IsVisible="{Binding AfkReason, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                                           FontSize="11"
+                                                           FontSize="{StaticResource MicroFontSize}"
                                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                                            TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>

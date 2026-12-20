@@ -46,7 +46,7 @@
 
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Title}"
-                                       FontSize="14"
+                                       FontSize="{StaticResource BodyFontSize}"
                                        FontWeight="SemiBold"
                                        TextWrapping="Wrap"
                                        MaxLines="2"
@@ -54,7 +54,7 @@
                                        Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Text="{Binding Message}"
                                        IsVisible="{Binding HasMessage}"
-                                       FontSize="13"
+                                       FontSize="{StaticResource SmallFontSize}"
                                        TextWrapping="Wrap"
                                        MaxLines="3"
                                        TextTrimming="CharacterEllipsis"

@@ -9,7 +9,7 @@
              x:Class="Client.Mobile.Views.Sessions.Chat.ChatVideoPlayer"
              x:DataType="vm:ChatFileVM">
     <!-- A plate in the list; in a bubble the bubble is its plate and the name is left out (ChatMessageViewStyle) -->
-    <Border Classes="msg-video-card" MaxWidth="320" HorizontalAlignment="Stretch" Margin="0,0,0,4" CornerRadius="6"
+    <Border Classes="msg-video-card" MaxWidth="320" HorizontalAlignment="Stretch" Margin="0,0,0,4" CornerRadius="{StaticResource ControlCornerRadius}"
             sharedChat:ChatImagePresence.Image="{Binding}">
         <StackPanel Spacing="2">
             <images:MediaFrame MediaWidth="{Binding PlayerWidth}" MediaHeight="{Binding PlayerHeight}">
@@ -22,7 +22,7 @@
                 </Border>
             </images:MediaFrame>
             <Grid Classes="msg-video-title" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                <TextBlock Text="{Binding FileName}" FontSize="11" TextTrimming="CharacterEllipsis" MaxLines="1"
+                <TextBlock Text="{Binding FileName}" FontSize="{StaticResource MicroFontSize}" TextTrimming="CharacterEllipsis" MaxLines="1"
                            ToolTip.Tip="{Binding FileName}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="10" VerticalAlignment="Center"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
@@ -52,7 +52,7 @@
                                     <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="100"
                                             ToolTip.Tip="{l:Text peer.volume}"/>
                                     <TextBlock x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
-                                               TextAlignment="Right" VerticalAlignment="Center" FontSize="11"
+                                               TextAlignment="Right" VerticalAlignment="Center" FontSize="{StaticResource MicroFontSize}"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 </Grid>
                             </StackPanel>
@@ -60,15 +60,15 @@
                     </Button.Flyout>
                 </Button>
             </Grid>
-            <TextBlock Text="{l:Text chat.file.saved}" IsVisible="{Binding IsSaved}" FontSize="11"
+            <TextBlock Text="{l:Text chat.file.saved}" IsVisible="{Binding IsSaved}" FontSize="{StaticResource MicroFontSize}"
                        Foreground="{DynamicResource SecondaryTextBrush}"/>
             <ProgressBar x:Name="StreamBar" Minimum="0" Maximum="1" Height="3" IsVisible="False"/>
             <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Height="3"
                          IsVisible="{Binding IsDownloading}"/>
-            <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="11"
+            <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="{StaticResource MicroFontSize}"
                        Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
             <TextBlock x:Name="PlaybackError" Text="{l:Text chat.video.failed}" IsVisible="False"
-                       Foreground="{DynamicResource ErrorBrush}" FontSize="11" TextWrapping="Wrap"/>
+                       Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource MicroFontSize}" TextWrapping="Wrap"/>
         </StackPanel>
     </Border>
 </UserControl>

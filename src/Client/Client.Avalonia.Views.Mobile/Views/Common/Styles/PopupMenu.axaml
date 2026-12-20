@@ -24,7 +24,7 @@
     <!-- A caption inside a menu, as the flyouts have it -->
     <Style Selector="Border.menu-card TextBlock.menuLabel">
         <Setter Property="Margin" Value="12,4,12,2"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </Style>
 

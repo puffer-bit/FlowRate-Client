@@ -11,7 +11,7 @@
         <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Hybrid/StatsStyle.axaml"/>
         <!-- Bigger on the full page of a phone -->
         <Style Selector="TextBlock.caption">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
         </Style>
         <Style Selector="indicators|LineChart">
             <Setter Property="Height" Value="120"/>
@@ -32,8 +32,8 @@
                 <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                <TextBlock FontSize="18" FontWeight="Bold" Text="{l:Text hybrid.stats.title}"/>
-                <TextBlock FontSize="13" Text="{Binding SessionName}" TextTrimming="CharacterEllipsis"
+                <TextBlock FontSize="{StaticResource DialogTitleFontSize}" FontWeight="Bold" Text="{l:Text hybrid.stats.title}"/>
+                <TextBlock FontSize="{StaticResource SmallFontSize}" Text="{Binding SessionName}" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
         </Grid>
