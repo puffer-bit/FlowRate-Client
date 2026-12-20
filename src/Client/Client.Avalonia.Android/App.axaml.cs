@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml;
 using Client.Api;
 using Client.Application;
 using Client.Avalonia.Localization;
+using Client.Avalonia.Styles.ScrollBars;
 using Client.Droid.Platform;
 using Client.Mobile.Platform;
 using Client.Mobile.Views.Main;
@@ -30,6 +31,7 @@ public partial class App : global::Avalonia.Application
         Strings.SetLanguage(CultureInfo.CurrentUICulture.Name);
 
         AvaloniaXamlLoader.Load(this);
+        ScrollingClass.Install();
         ApplicationFontResources.Initialize(this);
     }
 
