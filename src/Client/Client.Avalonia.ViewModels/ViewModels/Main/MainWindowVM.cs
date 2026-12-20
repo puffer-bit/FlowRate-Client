@@ -313,7 +313,6 @@ public sealed partial class MainWindowVM : ReactiveObject
     private readonly LastSessionKeeper _lastSession;
 
     // DI
-    private readonly ICoordinatorFactory _coordinatorFactory;
     private readonly ApplicationLoader _applicationLoader;
     private readonly INotificationService _notifications;
     private readonly IBehaviorService _behaviorService;
@@ -365,7 +364,6 @@ public sealed partial class MainWindowVM : ReactiveObject
         ChatReads = new ChatReadTracker(chatReads, loggerFactory.CreateLogger<ChatReadTracker>());
         _behaviorService = behaviorService;
         _accounting = accounting;
-        _coordinatorFactory = coordinatorFactory;
         _applicationLoader = applicationLoader;
         _notifications = notifications;
         _sounds = sounds;

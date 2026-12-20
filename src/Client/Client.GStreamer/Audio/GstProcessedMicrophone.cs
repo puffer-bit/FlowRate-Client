@@ -22,6 +22,7 @@ internal sealed class GstProcessedMicrophone : IDisposable
     private readonly AppSinkReader _reader;
     private readonly Pad _pcmInput;
     private readonly ILogger _logger;
+    // Never read: the reference keeps the probe callback alive for as long as the microphone is
     private readonly CaptureTimestamps? _captureTimestamps;
     private long _lastLatencyReport;
     private long _maxAge;

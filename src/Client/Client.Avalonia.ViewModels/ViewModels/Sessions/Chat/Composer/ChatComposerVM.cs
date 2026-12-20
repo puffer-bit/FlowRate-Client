@@ -350,7 +350,6 @@ public sealed partial class ChatComposerVM : ReactiveObject, IDisposable
     private readonly int _chatId;
     private readonly string _chatName;
     private readonly ICoordinatorSession _session;
-    private readonly IChatMediaUploader _mediaUploader;
     private readonly IChatImageService _images;
     private readonly ChatSenderDirectory _senders;
     private readonly ChatAttachmentOptions? _attachmentOptions;
@@ -383,7 +382,6 @@ public sealed partial class ChatComposerVM : ReactiveObject, IDisposable
         session.CoordinatorReconfigured += OnCoordinatorReconfigured;
         _chatId = chatId;
         _session = session;
-        _mediaUploader = mediaUploader;
         _images = images;
         _senders = senders;
         _chatName = chatName;
