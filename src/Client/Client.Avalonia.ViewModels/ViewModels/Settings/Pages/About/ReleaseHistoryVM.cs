@@ -157,7 +157,7 @@ public sealed class ReleaseHistoryVM : ReactiveObject, IDisposable
             _loaded = true;
             IsEmpty = _all.Count == 0;
         }
-        catch (OperationCanceledException) when (request.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { /* Cancelled on purpose: nothing is left to do */ }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException or FormatException)
         {
             if (!request.IsCancellationRequested)

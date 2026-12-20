@@ -179,6 +179,7 @@ public sealed partial class MediaCache : IMediaCache
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            // The access time only orders trimming; an untouched file still works
         }
 
         return path;
@@ -332,6 +333,7 @@ public sealed partial class MediaCache : IMediaCache
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            // A file that cannot be deleted now is left for a later cleanup
         }
     }
 

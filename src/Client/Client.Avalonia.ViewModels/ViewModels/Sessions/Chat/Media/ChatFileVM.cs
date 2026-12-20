@@ -369,6 +369,7 @@ public sealed class ChatFileVM : ReactiveObject, IShownImage
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -486,6 +487,7 @@ public sealed class ChatFileVM : ReactiveObject, IShownImage
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         // The place picked to save to could not be written
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

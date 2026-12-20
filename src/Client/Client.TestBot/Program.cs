@@ -181,6 +181,7 @@ async Task RunBotAsync(VoiceBot bot, TimeSpan delay, CancellationToken cancellat
     }
     catch (OperationCanceledException)
     {
+        // Cancelled on purpose: nothing is left to do
     }
     catch (Exception exception)
     {

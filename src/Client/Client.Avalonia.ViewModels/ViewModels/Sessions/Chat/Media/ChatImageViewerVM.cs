@@ -154,6 +154,7 @@ public sealed class ChatImageViewerVM : ReactiveObject, IDisposable
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         finally
         {

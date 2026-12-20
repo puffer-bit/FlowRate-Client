@@ -320,7 +320,7 @@ public sealed class MainWindow : Window
             _captureButton.Content = "Stop PipeWire";
             _captureText.Text = $"PipeWire node {input.NodeId} · {input.Width}×{input.Height}";
         }
-        catch (OperationCanceledException) when (_closed) { }
+        catch (OperationCanceledException) when (_closed) { /* Cancelled on purpose: nothing is left to do */ }
         catch (Exception exception)
         {
             _logger.LogError(exception, "Failed to start or stop PipeWire preview");

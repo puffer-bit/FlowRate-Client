@@ -368,6 +368,7 @@ public sealed class ChatMentionPickerVM : ReactiveObject
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         finally
         {

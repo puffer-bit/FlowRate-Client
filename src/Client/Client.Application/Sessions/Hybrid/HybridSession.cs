@@ -381,6 +381,7 @@ public sealed partial class HybridSession : IHybridSession
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (Exception exception)
         {

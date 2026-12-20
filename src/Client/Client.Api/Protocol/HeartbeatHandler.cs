@@ -53,6 +53,6 @@ internal sealed class HeartbeatHandler : IHeartbeatHandler
                     await Task.Delay(untilNextPing, cancellationToken);
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { /* Cancelled on purpose: nothing is left to do */ }
     }
 }

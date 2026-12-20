@@ -168,7 +168,7 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
             _timer.Start();
             Refresh();
         }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { /* Cancelled on purpose: nothing is left to do */ }
         catch (Exception exception)
         {
             if (ReferenceEquals(_loading, cancellation))

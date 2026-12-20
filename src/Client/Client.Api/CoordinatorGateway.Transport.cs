@@ -74,7 +74,7 @@ internal sealed partial class CoordinatorGateway
             {
                 await _webSocketTokenSource.CancelAsync();
             }
-            catch (ObjectDisposedException) { }
+            catch (ObjectDisposedException) { /* Disposed already: nothing is left to cancel */ }
 
             _webSocketTokenSource.Dispose();
             _webSocketTokenSource = null;

@@ -200,6 +200,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 
@@ -280,6 +281,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 
@@ -426,6 +428,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 
@@ -452,6 +455,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (Exception exception)
         {
@@ -519,6 +523,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 
@@ -532,6 +537,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (InvalidOperationException exception)
         {
@@ -549,6 +555,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (InvalidOperationException exception)
         {
@@ -592,6 +599,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 
@@ -680,6 +688,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 

@@ -64,6 +64,7 @@ internal sealed partial class VoiceBot
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 

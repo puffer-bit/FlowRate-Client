@@ -233,7 +233,7 @@ public sealed partial class DesktopUserIdleProvider
                 if (From(data) is { } idle)
                     Volatile.Write(ref idle._idledAt, Math.Max(1, Stopwatch.GetTimestamp()));
             }
-            catch { }
+            catch { /* An exception must not cross into native code */ }
         }
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -244,7 +244,7 @@ public sealed partial class DesktopUserIdleProvider
                 if (From(data) is { } idle)
                     Volatile.Write(ref idle._idledAt, 0);
             }
-            catch { }
+            catch { /* An exception must not cross into native code */ }
         }
 
         /// <summary>

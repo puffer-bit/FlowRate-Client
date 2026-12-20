@@ -109,7 +109,7 @@ public sealed partial class DesktopScreenAwakeService : ScreenAwakeService
                 if (cancellation.IsCancellationRequested) return;
                 _handle = handle;
             }
-            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { /* Cancelled on purpose: nothing is left to do */ }
             catch (Exception exception)
             {
                 if (!cancellation.IsCancellationRequested)

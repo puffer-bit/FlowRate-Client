@@ -116,9 +116,11 @@ public static class VideoTranscoder
         }
         catch (IOException)
         {
+            // A file that cannot be deleted now is left for a later cleanup
         }
         catch (UnauthorizedAccessException)
         {
+            // A file that cannot be deleted now is left for a later cleanup
         }
     }
 

@@ -141,6 +141,7 @@ public sealed partial class ChatComposerVM
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 

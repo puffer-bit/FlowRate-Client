@@ -70,6 +70,7 @@ public sealed partial class HybridSession
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (Exception exception)
         {

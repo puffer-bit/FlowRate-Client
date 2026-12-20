@@ -284,7 +284,7 @@ public sealed partial class SettingsView : UserControl
         {
             await new ScreenSlide().Start(from, to, page != null, transition.Token);
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { /* Cancelled on purpose: nothing is left to do */ }
         finally
         {
             // Unless a newer transition has taken over, which leaves the screens in order itself

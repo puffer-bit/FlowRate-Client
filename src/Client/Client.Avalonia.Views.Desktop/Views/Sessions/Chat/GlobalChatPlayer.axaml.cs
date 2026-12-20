@@ -111,7 +111,7 @@ public sealed partial class GlobalChatPlayer : UserControl
             if (ReferenceEquals(_hideCancellation, cancellation))
                 HideImmediately();
         }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { /* Cancelled on purpose: nothing is left to do */ }
         finally
         {
             if (ReferenceEquals(_hideCancellation, cancellation))

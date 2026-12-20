@@ -58,7 +58,7 @@ internal static class OrderedTestScheduler
             {
                 // Like the task pool before it: a failing work item does not stop the ones after it
                 try { callback(state); }
-                catch { }
+                catch { /* Swallowed so that the next work items still run */ }
             }
         }
     }

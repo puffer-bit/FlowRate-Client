@@ -94,6 +94,7 @@ public sealed class MessageMenuVM : ReactiveObject
         }
         catch (UnhandledInteractionException<RxVoid, RxVoid>)
         {
+            // No menu is open, so no view handles it: there is nothing to close
         }
     }
 

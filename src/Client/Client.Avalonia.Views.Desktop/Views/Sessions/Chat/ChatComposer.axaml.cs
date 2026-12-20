@@ -190,7 +190,7 @@ internal sealed partial class ChatComposer : ViewControl<ChatComposerVM>
             File.WriteAllLines(RecentPath, Recent.Value.Entries.Select(entry => entry.Text));
         }
         catch (IOException) { /* Picking still works when the profile cannot be written. */ }
-        catch (UnauthorizedAccessException) { }
+        catch (UnauthorizedAccessException) { /* The same: picking still works */ }
     }
 
     /// <summary>

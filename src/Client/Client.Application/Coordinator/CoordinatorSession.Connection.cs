@@ -649,7 +649,7 @@ public sealed partial class CoordinatorSession
                 await Task.Delay(delay, cancellationToken);
                 Post(message);
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException) { /* Cancelled on purpose: nothing is left to do */ }
         }, CancellationToken.None);
     }
 
