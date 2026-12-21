@@ -42,13 +42,6 @@
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
-        <!-- The list from before a lost connection stays, but takes no input until it is loaded again -->
-        <Style Selector="ListBox.sessionsList:disabled">
-            <Setter Property="Opacity" Value="0.5"/>
-        </Style>
-        <Style Selector="ListBox.sessionsList">
-            <Setter Property="anim:Presence.Appear" Value="Fade"/>
-        </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*">
         <TextBlock Text="{l:Text privateChats.showPrivate}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Margin="20,16,20,4"/>
@@ -87,7 +80,8 @@
                                     Text="{l:Text privateChats.emptyList.text}"/>
 
             <!-- The bottom padding keeps the last chat clear of the new chat button over the list -->
-            <ListBox x:Name="Chats" Classes="sessionsList byContent" Margin="8" Padding="0,0,0,80"
+            <ListBox x:Name="Chats" ItemsPanel="{StaticResource SessionListPanel}"
+                     ItemContainerTheme="{StaticResource SessionListItem}" anim:Presence.Appear="Fade" Margin="8" Padding="0,0,0,80"
                      ItemsSource="{Binding PrivateChats}" IsVisible="{Binding HasPrivateChats}"
                      IsEnabled="{Binding !IsStale}" Background="Transparent" Tapped="OnChatTapped">
                 <ListBox.ItemTemplate>

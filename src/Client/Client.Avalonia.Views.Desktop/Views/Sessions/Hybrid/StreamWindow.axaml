@@ -68,7 +68,7 @@
                                PointerPressed="OnBarPointerPressed">
             <hybridViews:StreamBar.Actions>
                 <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Button x:Name="FullScreenButton"
+                    <Button x:Name="FullScreenButton" Theme="{StaticResource GhostButton}"
                             Classes="streamBarAction"
                             Click="OnFullScreenClick"
                             ToolTip.Tip="{l:Text hybrid.screen.fullScreen}"

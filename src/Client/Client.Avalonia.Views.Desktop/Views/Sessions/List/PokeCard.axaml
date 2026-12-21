@@ -35,7 +35,7 @@
             <TextBox Text="{Binding PokeMessage}"
                      PlaceholderText="{l:Text peer.poke.message.placeholder}"
                      MaxLength="{x:Static validation:Limits.PokeMessageMaxLength}"/>
-            <TextBlock Classes="pokeCaption" HorizontalAlignment="Right" Text="{Binding PokeMessageCounter}"/>
+            <TextBlock FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Right" Text="{Binding PokeMessageCounter}"/>
         </StackPanel>
 
         <Button Theme="{StaticResource PrimaryButton}" x:Name="ConfirmButton"

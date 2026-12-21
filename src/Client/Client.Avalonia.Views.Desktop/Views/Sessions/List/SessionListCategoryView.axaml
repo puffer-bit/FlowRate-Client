@@ -12,7 +12,8 @@
              x:DataType="listVm:SessionCategoryVM"
              x:Name="Root">
 
-    <Border Classes="categoryHeader"
+    <!-- The class "categoryHeader" only marks the header for SessionListDrag -->
+    <Border x:Name="Header" Theme="{StaticResource CategoryHeader}" Classes="categoryHeader"
             Classes.collapsed="{Binding IsCollapsed}"
             Classes.unread="{Binding HasUnread}"
             Classes.dropTarget="{Binding IsDropTarget}"
@@ -79,9 +80,11 @@
         </Border.ContextFlyout>
 
         <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="4">
-            <Path Grid.Column="0" Classes="categoryChevron" Data="M0,0 L4,4 L8,0"/>
+            <Path Grid.Column="0" Theme="{StaticResource CategoryChevron}" Data="M0,0 L4,4 L8,0"
+                  Classes.collapsed="{Binding IsCollapsed}"
+                  Stroke="{Binding #Header.(TextElement.Foreground)}"/>
 
-            <TextBlock Grid.Column="1" Classes="categoryName"
+            <TextBlock Grid.Column="1" Theme="{StaticResource CategoryName}"
                        Text="{Binding Name}"
                        ToolTip.Tip="{Binding Name}"
                        IsVisible="{Binding !IsEditing}"/>
@@ -101,9 +104,11 @@
                                         ShowsUnread="{Binding ShowsUnreadCount}" ShowsMentions="{Binding ShowsMentionCount}"/>
             </Panel>
 
-            <!-- The button shows on hover by its style, so the roles hide its place instead -->
+            <!-- The button shows only while the header is under the pointer, so the headers stay quiet;
+                 the roles hide its place instead -->
             <Panel Grid.Column="3" IsVisible="{Binding CanCreateSessions}">
-                <Button Theme="{StaticResource BorderlessButton}" Classes="categoryAdd"
+                <Button Theme="{StaticResource BorderlessButton}"
+                        IsVisible="{Binding #Header.IsPointerOver}"
                         ToolTip.Tip="{l:Text sessions.category.createSession}"
                         Width="24" Height="24" Padding="0"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"

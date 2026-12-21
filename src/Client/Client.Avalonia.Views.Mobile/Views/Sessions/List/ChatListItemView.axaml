@@ -6,15 +6,9 @@
              xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Mobile.Views.Sessions.List.ChatListItemView"
              x:DataType="listVm:ChatSessionVM">
-    <UserControl.Styles>
-        <Style Selector="Border.sessionHeader">
-            <Setter Property="MinHeight" Value="60"/>
-            <Setter Property="Padding" Value="12,6"/>
-        </Style>
-    </UserControl.Styles>
     <Grid anim:Presence.Leave="Fold"
           anim:Presence.IsLeaving="{Binding IsLeaving}">
-        <Border Classes="sessionHeader" Classes.shown="{Binding IsShown}">
+        <Border Theme="{StaticResource SessionHeader}" MinHeight="60" Padding="12,6" Classes.shown="{Binding IsShown}">
             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                 <Panel Grid.Column="0" VerticalAlignment="Center">
                     <Image Width="32" Height="32" Source="{StaticResource HashIcon}" IsVisible="{Binding !IsPrivate}"/>
@@ -27,7 +21,7 @@
 
                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                     <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
-                        <TextBlock Classes="sessionName" FontSize="{StaticResource SectionTitleFontSize}" Classes.unread="{Binding HasUnread}" Text="{Binding DisplayName}"
+                        <TextBlock Theme="{StaticResource SessionName}" FontSize="{StaticResource SectionTitleFontSize}" Classes.unread="{Binding HasUnread}" Text="{Binding DisplayName}"
                                    TextTrimming="CharacterEllipsis"/>
                         <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding PeerKind}"/>
                     </Grid>

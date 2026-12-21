@@ -172,14 +172,14 @@
                 <hybridViews:StreamBar.Actions>
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <Panel>
-                            <Button Classes="streamBarAction"
+                            <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
                                     IsVisible="{Binding !IsExpanded}"
                                     Command="{Binding ToggleExpandCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.expand}"
                                     AutomationProperties.Name="{l:Text hybrid.screen.expand}">
                                 <Image Width="20" Height="20" Source="{StaticResource ExpandIcon}"/>
                             </Button>
-                            <Button Classes="streamBarAction"
+                            <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
                                     IsVisible="{Binding IsExpanded}"
                                     Command="{Binding ToggleExpandCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.collapse}"
@@ -188,14 +188,14 @@
                             </Button>
                         </Panel>
                         <Panel>
-                            <Button Classes="streamBarAction"
+                            <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
                                     IsVisible="{Binding !IsWatched}"
                                     Command="{Binding WatchCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.watch}"
                                     AutomationProperties.Name="{l:Text hybrid.screen.watch}">
                                 <Image Width="20" Height="20" Source="{StaticResource EyeIcon}"/>
                             </Button>
-                            <Button Classes="streamBarAction"
+                            <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
                                     IsVisible="{Binding IsWatched}"
                                     Command="{Binding StopWatchingCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.stopWatching}"

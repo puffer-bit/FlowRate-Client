@@ -81,6 +81,23 @@
         <Setter Property="Padding" Value="0"/>
     </ControlTheme>
 
+    <!-- The screen or camera mark of a peer in the sessions list; filled while that video is watched -->
+    <ControlTheme x:Key="ScreenWatchButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Padding" Value="2"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SmallCornerRadius}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PeerItemSelectedBrush}"/>
+        </Style>
+        <!-- A video that is being watched stays visible at a glance -->
+        <Style Selector="^.watching /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
+        </Style>
+    </ControlTheme>
+
     <!-- Filled buttons: white text in every state, a neutral outline -->
     <ControlTheme x:Key="FilledButtonBase" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="BorderBrush" Value="{DynamicResource ColorSecondary}"/>
@@ -227,5 +244,25 @@
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
         </Style>
+    </ControlTheme>
+
+    <!-- The count of peers in a session header that folds their list: no button look in any state.
+         A template of its own, so no fill of a checked toggle shows through -->
+    <ControlTheme x:Key="PeersToggleButton" TargetType="ToggleButton">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter x:Name="PART_ContentPresenter"
+                                  Background="Transparent"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Padding="{TemplateBinding Padding}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </ControlTemplate>
+        </Setter>
     </ControlTheme>
 </ResourceDictionary>

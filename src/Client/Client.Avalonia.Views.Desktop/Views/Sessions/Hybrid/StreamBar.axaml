@@ -70,14 +70,14 @@
                         Spacing="4"
                         IsVisible="{Binding CanPopOut}">
                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsWatched}">
-                    <Button Classes="streamBarAction"
+                    <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
                             IsVisible="{Binding !IsInWindow}"
                             Command="{Binding PopOutCommand}"
                             ToolTip.Tip="{l:Text hybrid.screen.popOut}"
                             AutomationProperties.Name="{l:Text hybrid.screen.popOut}">
                         <Image Width="20" Height="20" Source="{StaticResource PinIcon}" RenderTransform="rotate(45deg)"/>
                     </Button>
-                    <Button Classes="streamBarAction"
+                    <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
                             IsVisible="{Binding !IsInPictureInPicture}"
                             Command="{Binding PictureInPictureCommand}"
                             ToolTip.Tip="{l:Text hybrid.screen.pictureInPicture}"
@@ -85,7 +85,7 @@
                         <Image Width="20" Height="20" Source="{StaticResource PictureInPictureIcon}"/>
                     </Button>
                 </StackPanel>
-                <Button Classes="streamBarAction"
+                <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
                         IsVisible="{Binding !IsInTile}"
                         Command="{Binding ReturnToTileCommand}"
                         ToolTip.Tip="{l:Text hybrid.screen.returnToTile}"

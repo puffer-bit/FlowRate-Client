@@ -40,7 +40,9 @@
                            FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                            Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
             </Grid>
-            <ListBox Classes="peersList"
+            <ListBox Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     ItemsPanel="{StaticResource SessionListPanel}" ItemContainerTheme="{StaticResource PeerListItem}"
                      ItemsSource="{Binding Peers.PeerList?.Peers}"
                      SelectedItem="{Binding Peers.PeerList?.SelectedPeer}">
                 <ListBox.ItemTemplate>

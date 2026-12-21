@@ -41,17 +41,6 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
-        <!-- A user away from the keyboard fades out, all but the AFK mark, as in the list of sessions -->
-        <Style Selector="Grid.peerRow :is(Control).afkDim">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Grid.peerRow.afk :is(Control).afkDim">
-            <Setter Property="Opacity" Value="0.35"/>
-        </Style>
     </UserControl.Styles>
 
     <!-- The session we are in: the screens and cameras shown in it, who is in it, and the microphone,
@@ -211,10 +200,8 @@
                                   anim:Presence.Appear="Unfold"
                                   anim:Presence.Leave="Fold"
                                   anim:Presence.IsLeaving="{Binding IsLeaving}"
-                                  Classes="peerRow"
-                                  Classes.afk="{Binding IsAfk}"
                                   Background="Transparent" Tapped="OnParticipantTapped">
-                                <Panel Grid.Column="0" Classes="afkDim" Width="40" Height="40">
+                                <Panel Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" Width="40" Height="40">
                                     <avatars:UserAvatar UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
                                                         AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"
                                                         IsAnimated="True"
@@ -243,7 +230,7 @@
                                 <!-- The reason of an away user goes under the name, and stays readable -->
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <Grid ColumnDefinitions="*, Auto, Auto" HorizontalAlignment="Left">
-                                        <TextBlock Grid.Column="0" Classes="afkDim" FontSize="{StaticResource SectionTitleFontSize}" TextTrimming="CharacterEllipsis"
+                                        <TextBlock Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" FontSize="{StaticResource SectionTitleFontSize}" TextTrimming="CharacterEllipsis"
                                                    Text="{Binding DisplayedName}"/>
                                         <indicators:UserKindBadge Grid.Column="2" Margin="6,0,0,0" Kind="{Binding Kind}"/>
                                         <!-- The owner has a crown after the name -->
@@ -259,10 +246,10 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
                                             VerticalAlignment="Center">
-                                    <Image Width="20" Height="20" Classes="afkDim"
+                                    <Image Width="20" Height="20" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                                            Source="{StaticResource ScreenShareIcon}"
                                            IsVisible="{Binding IsSharingScreen}"/>
-                                    <Image Width="20" Height="20" Classes="afkDim"
+                                    <Image Width="20" Height="20" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                                            Source="{StaticResource VideoCameraIcon}"
                                            IsVisible="{Binding IsCameraOn}"/>
                                     <!-- A bot receives media of the session -->

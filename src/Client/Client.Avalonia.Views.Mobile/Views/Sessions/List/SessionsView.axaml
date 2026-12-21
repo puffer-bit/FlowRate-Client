@@ -15,42 +15,6 @@
              Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Styles>
-        <!-- Rows tall enough for a finger; the desktop list keeps its 36 -->
-        <Style Selector="Border.sessionHeader">
-            <Setter Property="MinHeight" Value="52"/>
-            <Setter Property="Padding" Value="12,2"/>
-        </Style>
-
-        <!-- The line runs down from the center of the session icon, which is larger here than on the desktop -->
-        <Style Selector="Border.peersBranch">
-            <Setter Property="Margin" Value="24,0,0,6"/>
-            <Setter Property="Padding" Value="6,0,0,0"/>
-        </Style>
-        <Style Selector="TextBlock.peerName">
-            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
-        </Style>
-
-        <!-- The count of peers is the fold of their list: no button look, a chevron that turns -->
-        <Style Selector="ToggleButton.peersToggle">
-            <Setter Property="MinHeight" Value="40"/>
-            <Setter Property="Padding" Value="8,0"/>
-            <Setter Property="Margin" Value="0,0,-8,0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="ToggleButton.peersToggle /template/ ContentPresenter, ToggleButton.peersToggle:checked /template/ ContentPresenter, ToggleButton.peersToggle:pressed /template/ ContentPresenter, ToggleButton.peersToggle:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="ToggleButton.peersToggle Path.chevron">
-            <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="RenderTransform" Value="rotate(0deg)"/>
-        </Style>
-        <Style Selector="ToggleButton.peersToggle:checked Path.chevron">
-            <Setter Property="RenderTransform" Value="rotate(180deg)"/>
-        </Style>
-
         <!-- Placeholders shown in place of the list, one at a time -->
         <Style Selector="StackPanel.placeholder">
             <Setter Property="Orientation" Value="Vertical"/>
@@ -84,45 +48,6 @@
         <Style Selector="StackPanel.placeholder TextBlock.title">
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-        <!-- The list from before a lost connection stays, but takes no input until it is loaded again -->
-        <Style Selector="ListBox.sessionsList:disabled">
-            <Setter Property="Opacity" Value="0.5"/>
-        </Style>
-        <Style Selector="ListBox.sessionsList">
-            <Setter Property="anim:Presence.Appear" Value="Fade"/>
-        </Style>
-        <!-- The rows of a collapsed category stay in the list, hidden, and drop in again on expanding -->
-        <Style Selector="ListBox.sessionsList > ListBoxItem" x:DataType="listVm:ISessionListRow">
-            <Setter Property="IsVisible" Value="{Binding !IsFolded}"/>
-            <!-- The colored zone of a category -->
-            <Setter Property="Background" Value="{Binding Zone.Background}"/>
-            <Setter Property="CornerRadius" Value="{Binding Zone.Corners}"/>
-            <Setter Property="Margin" Value="{Binding Zone.Margin}"/>
-            <Setter Property="Padding" Value="{Binding Zone.Padding}"/>
-        </Style>
-        <!-- Category headers tall enough for a finger -->
-        <Style Selector="Border.categoryHeader">
-            <Setter Property="MinHeight" Value="44"/>
-            <Setter Property="Padding" Value="8,4,12,4"/>
-        </Style>
-        <Style Selector="Border.categoryHeader TextBlock.categoryName">
-            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
-        </Style>
-        <!-- A user away from the keyboard fades out, all but the AFK mark -->
-        <Style Selector="Grid.peerRow :is(Control).afkDim">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Grid.peerRow.afk :is(Control).afkDim">
-            <Setter Property="Opacity" Value="0.35"/>
-        </Style>
-        <!-- Greyed while the application has no voice to enter it with -->
-        <Style Selector="Border.noVoice">
-            <Setter Property="Opacity" Value="0.5"/>
         </Style>
     </UserControl.Styles>
 
@@ -163,7 +88,9 @@
                                 Text="{l:Text sessions.empty.text}"/>
 
         <!-- A tap opens a chat or joins a voice session; the visible session stays selected. -->
-        <ListBox Classes="sessionsList byContent"
+        <ListBox ItemsPanel="{StaticResource SessionListPanel}"
+                 ItemContainerTheme="{StaticResource SessionListZoneItem}"
+                 anim:Presence.Appear="Fade"
                  x:Name="SessionsListBox"
                  Margin="8,8"
                  ItemsSource="{Binding Rows}"
@@ -178,7 +105,9 @@
                           anim:Presence.Leave="Fold"
                           anim:Presence.IsLeaving="{Binding IsLeaving}">
                         <!-- A tap on the header enters the session, or brings it back on screen -->
-                        <Border Grid.Row="0" Classes="sessionHeader" Classes.shown="{Binding IsShown}"
+                        <!-- Rows tall enough for a finger; the desktop list keeps its 36 -->
+                        <Border Grid.Row="0" Theme="{StaticResource SessionHeader}" MinHeight="52" Padding="12,2"
+                                Classes.shown="{Binding IsShown}"
                                 Classes.noVoice="{Binding IsVoiceUnavailable}"
                                 Tapped="OnHybridSessionTapped">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
@@ -191,19 +120,20 @@
                                            Source="{StaticResource CrossIcon}"/>
                                 </Panel>
 
-                                <TextBlock Grid.Column="1" Classes="sessionName" FontSize="{StaticResource SectionTitleFontSize}"
+                                <TextBlock Grid.Column="1" Theme="{StaticResource SessionName}" FontSize="{StaticResource SectionTitleFontSize}"
                                            Text="{Binding Model.Name}"/>
 
 
                                 <!-- The count of peers folds and unfolds their list; at first it is unfolded -->
-                                <ToggleButton Grid.Column="2" x:Name="PeersToggle" Classes="peersToggle"
+                                <ToggleButton Grid.Column="2" x:Name="PeersToggle" Theme="{StaticResource PeersToggleButton}"
+                                              MinHeight="40" Padding="8,0" Margin="0,0,-8,0"
                                               IsChecked="True" VerticalAlignment="Center"
                                               IsVisible="{Binding !!Peers.Count}"
                                               AutomationProperties.Name="{l:Text sessions.participants}">
                                     <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                         <Image Width="14" Height="14" Source="{StaticResource BaseUserIcon}"/>
-                                        <TextBlock Classes="sessionCounter" FontSize="{StaticResource BodyFontSize}" Text="{Binding Peers.Count}"/>
-                                        <Path Classes="chevron" Width="10" Height="6" Stretch="None" Margin="2,0,0,0"
+                                        <TextBlock Theme="{StaticResource SessionCounter}" Classes.shown="{Binding IsShown}" FontSize="{StaticResource BodyFontSize}" Text="{Binding Peers.Count}"/>
+                                        <Path Theme="{StaticResource FoldChevron}" Classes.shown="{Binding IsShown}" Classes.expanded="{Binding #PeersToggle.IsChecked}" Width="10" Height="6" Stretch="None" Margin="2,0,0,0"
                                               VerticalAlignment="Center" Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
                                               StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
                                     </StackPanel>
@@ -213,7 +143,8 @@
 
                         <!-- Who is in the session. Not a list box: a tap on a peer opens its menu -->
                         <Border Grid.Row="1"
-                                Classes="peersBranch"
+                                Theme="{StaticResource PeersBranch}"
+                                Margin="24,0,0,6" Padding="6,0,0,0"
                                 Classes.noVoice="{Binding IsVoiceUnavailable}">
                             <Border.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -232,11 +163,9 @@
                                               anim:Presence.Appear="Unfold"
                                               anim:Presence.Leave="Fold"
                                               anim:Presence.IsLeaving="{Binding IsLeaving}"
-                                              Classes="peerRow"
-                                              Classes.afk="{Binding IsAfk}"
                                               Background="Transparent"
                                               Tapped="OnPeerTapped">
-                                            <Panel Grid.Column="0" Classes="afkDim" Width="28" Height="28">
+                                            <Panel Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" Width="28" Height="28">
                                                 <avatars:UserAvatar UserName="{Binding UserData?.Username}"
                                                                     IsAnimated="True"
                                                                     AvatarUrl="{Binding UserData?.AvatarUrl}"
@@ -268,7 +197,8 @@
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <!-- The owner has a crown after the name -->
                                                 <Grid ColumnDefinitions="*, Auto, Auto" HorizontalAlignment="Left">
-                                                    <TextBlock Grid.Column="0" Classes="peerName afkDim"
+                                                    <TextBlock Grid.Column="0" Theme="{StaticResource PeerName}" Classes.afk="{Binding IsAfk}"
+                                                               FontSize="{StaticResource BodyFontSize}"
                                                                Classes.connecting="{Binding !IsConnected}"
                                                                TextTrimming="CharacterEllipsis"
                                                                Text="{Binding DisplayedName}"/>
@@ -287,11 +217,11 @@
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
                                                         VerticalAlignment="Center">
                                                 <!-- The user shows a screen -->
-                                                <Image Width="20" Height="20" Classes="afkDim"
+                                                <Image Width="20" Height="20" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                                                        Source="{StaticResource ScreenShareIcon}"
                                                        IsVisible="{Binding IsSharingScreen}"/>
                                                 <!-- The user has the camera on -->
-                                                <Image Width="20" Height="20" Classes="afkDim"
+                                                <Image Width="20" Height="20" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                                                        Source="{StaticResource VideoCameraIcon}"
                                                        IsVisible="{Binding IsCameraOn}" anim:IconSwap.Animate="True"/>
                                                 <!-- A bot receives media of the session -->
@@ -333,14 +263,17 @@
 
                 <!-- A tap folds the category, a long press opens its menu -->
                 <DataTemplate DataType="listVm:SessionCategoryVM">
-                    <Border Classes="categoryHeader"
+                    <!-- Category headers tall enough for a finger -->
+                    <Border x:Name="CategoryHeader" Theme="{StaticResource CategoryHeader}" MinHeight="44" Padding="8,4,12,4"
                             Classes.collapsed="{Binding IsCollapsed}"
                             Classes.unread="{Binding HasUnread}"
                             Tapped="OnCategoryTapped">
                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="6">
-                            <Path Grid.Column="0" Classes="categoryChevron" Data="M0,0 L4,4 L8,0"/>
+                            <Path Grid.Column="0" Theme="{StaticResource CategoryChevron}" Data="M0,0 L4,4 L8,0"
+                                  Classes.collapsed="{Binding IsCollapsed}"
+                                  Stroke="{Binding #CategoryHeader.(TextElement.Foreground)}"/>
 
-                            <TextBlock Grid.Column="1" Classes="categoryName"
+                            <TextBlock Grid.Column="1" Theme="{StaticResource CategoryName}" FontSize="{StaticResource SmallFontSize}"
                                        Text="{Binding Name}"
                                        IsVisible="{Binding !IsEditing}"/>
 
