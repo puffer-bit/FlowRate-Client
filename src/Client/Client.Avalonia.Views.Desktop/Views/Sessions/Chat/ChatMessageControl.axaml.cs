@@ -24,7 +24,7 @@ namespace Client.Views.Sessions.Chat;
 
 public sealed partial class ChatMessageControl : ViewControl<ChatMessageVM>
 {
-    // The classes of the row's root and what each one follows; the styles of ChatMessageViewStyle place the parts
+    // The classes of the row's root and what each one follows; the themes of ChatThemes place the parts
     // from them. One handler of the message sets them instead of a binding for each class
     private static readonly (string Class, string Property, Func<ChatMessageVM, bool> Has)[] RootClasses =
     [
@@ -48,6 +48,7 @@ public sealed partial class ChatMessageControl : ViewControl<ChatMessageVM>
         ("pinned", nameof(ChatMessageVM.IsPinned), vm => vm.IsPinned),
     ];
 
+    // The avatar has its own theme (ChatThemes), which sees only the avatar, so it gets these classes too
     private static readonly Dictionary<string, int[]> RootClassesByProperty = RootClasses
         .Select((entry, index) => (entry.Property, index))
         .GroupBy(entry => entry.Property)

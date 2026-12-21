@@ -10,35 +10,36 @@
              x:CompileBindings="True" x:DataType="vm:ChatMessageVM"
              x:Name="Root"
              HorizontalAlignment="Left">
-    <!-- The same card as a file the server has (Button.msg-file), with the upload on a ring around its icon;
+    <!-- The same card as a file the server has (MsgFileTheme), with the upload on a ring around its icon;
          pressed, it gives the message up as the cross of a download stops that -->
-    <ItemsControl Classes="msg-files" ItemsSource="{Binding OutgoingFiles}">
+    <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding OutgoingFiles}">
         <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:ChatAttachmentVM">
                 <!-- As wide as the row at most: the width of the list follows the card, and in a bubble the
                      width of the bubble does too -->
-                <Button Classes="msg-file" Classes.error="{Binding HasError}"
+                <Button Theme="{StaticResource MsgFileTheme}" x:Name="FileCard" Classes.error="{Binding HasError}"
                         MaxWidth="{Binding $parent[Grid].Bounds.Width}"
                         Command="{Binding $parent[ItemsControl].((vm:ChatMessageVM)DataContext)?.Delete}"
                         ToolTip.Tip="{l:Text chat.outgoing.cancel}"
                         AutomationProperties.Name="{l:Text chat.outgoing.cancel}">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
-                        <Border Grid.Column="0" Classes="msg-file-icon">
+                        <Border Grid.Column="0" Theme="{StaticResource MsgFileIconTheme}">
                             <Panel>
-                                <loadingIndicators:ProgressRing Classes="smooth file-ring" Width="36" Height="36"
+                                <loadingIndicators:ProgressRing Theme="{StaticResource MsgFileRingTheme}" Width="36" Height="36"
                                                                 MinWidth="0" MinHeight="0"
                                                                 Maximum="1" Value="{Binding Progress}"
                                                                 IsIndeterminate="{Binding IsPreparing}"
                                                                 IsVisible="{Binding !HasError}"
                                                                 BorderThickness="2.5"/>
-                                <Image Source="{StaticResource CloseIcon}"/>
+                                <Image Width="18" Height="18" Source="{StaticResource CloseIcon}"/>
                             </Panel>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Classes="msg-file-name" Text="{Binding FileName}"/>
-                            <TextBlock Classes="msg-file-size" Text="{Binding OutgoingStatusText}"
+                            <TextBlock Theme="{StaticResource MsgFileNameTheme}" Text="{Binding FileName}"
+                                       Classes.hover="{Binding #FileCard.IsPointerOver}"/>
+                            <TextBlock Theme="{StaticResource MsgFileSizeTheme}" Text="{Binding OutgoingStatusText}"
                                        IsVisible="{Binding !HasError}"/>
-                            <TextBlock Classes="msg-file-error" Text="{Binding Error}"
+                            <TextBlock Theme="{StaticResource MsgFileErrorTheme}" Text="{Binding Error}"
                                        IsVisible="{Binding HasError}"/>
                         </StackPanel>
                     </Grid>

@@ -17,25 +17,29 @@
     </StackPanel>
   </Design.PreviewWith>
 
-  <Style Selector="loadingIndicators|ProgressRing">
-    <Setter Property="Foreground" Value="{DynamicResource SystemAccentColor}"/>
-    <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}" />
-    <Setter Property="BorderThickness" Value="9" />
-    <Setter Property="MinHeight" Value="16" />
-    <Setter Property="MinWidth" Value="16" />
-  </Style>
+  <!-- The look of every ring is its theme, found by its type, and not a style: a style would win over a named
+       theme that a ring is given (ChatThemes), and every ring would match it -->
+  <Styles.Resources>
+    <ControlTheme x:Key="{x:Type loadingIndicators:ProgressRing}" TargetType="loadingIndicators:ProgressRing">
+      <Setter Property="Foreground" Value="{DynamicResource SystemAccentColor}"/>
+      <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}" />
+      <Setter Property="BorderThickness" Value="9" />
+      <Setter Property="MinHeight" Value="16" />
+      <Setter Property="MinWidth" Value="16" />
 
-  <!-- class "smooth": the arc moves to a new value instead of jumping there -->
-  <Style Selector="loadingIndicators|ProgressRing.smooth">
-    <Setter Property="Transitions">
-      <Transitions>
-        <DoubleTransition Property="ValueAngle" Duration="0:0:0.25" Easing="CubicEaseOut"/>
-      </Transitions>
-    </Setter>
-  </Style>
+      <!-- class "smooth": the arc moves to a new value instead of jumping there -->
+      <Style Selector="^.smooth">
+        <Setter Property="Transitions">
+          <Transitions>
+            <DoubleTransition Property="ValueAngle" Duration="0:0:0.25" Easing="CubicEaseOut"/>
+          </Transitions>
+        </Setter>
+      </Style>
 
-  <Style Selector="loadingIndicators|ProgressRing:preserveaspect">
-    <Setter Property="MinWidth" Value="32" />
-    <Setter Property="MinHeight" Value="32" />
-  </Style>
+      <Style Selector="^:preserveaspect">
+        <Setter Property="MinWidth" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
 </Styles>

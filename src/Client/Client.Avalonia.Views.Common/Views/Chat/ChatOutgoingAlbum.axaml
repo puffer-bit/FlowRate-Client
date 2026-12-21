@@ -35,7 +35,7 @@
         </Style>
     </UserControl.Styles>
 
-    <ItemsControl Classes="msg-images" ItemsSource="{Binding OutgoingImages}"
+    <ItemsControl ItemsSource="{Binding OutgoingImages}"
                   Width="{Binding OutgoingAlbumWidth}" Height="{Binding OutgoingAlbumHeight}">
         <!-- Each tile stands at its place in the album by its margin -->
         <ItemsControl.ItemsPanel>

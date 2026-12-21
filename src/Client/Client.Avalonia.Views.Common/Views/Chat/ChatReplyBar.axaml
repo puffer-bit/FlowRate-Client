@@ -50,15 +50,15 @@
                Source="{StaticResource PencilIcon}"/>
 
         <Button Grid.Column="1"
-                Classes="msg-reply"
+                Theme="{StaticResource MsgReplyTheme}"
                 Margin="0"
                 MaxWidth="Infinity"
                 HorizontalAlignment="Stretch"
                 Command="{Binding JumpToReplyTargetCommand}"
                 ToolTip.Tip="{l:Text chat.goToMessage}">
-            <Border Classes="msg-reply-body">
+            <Border Theme="{StaticResource MsgReplyBodyTheme}">
                 <StackPanel>
-                    <TextBlock Classes="msg-reply-username"
+                    <TextBlock Theme="{StaticResource MsgReplyUsernameTheme}" Foreground="{DynamicResource ColorAccentHover}"
                                Text="{Binding ReplyBarPreview?.ReplyTitle}"/>
                     <Grid ColumnDefinitions="Auto,*">
                         <Image Width="14" Height="14" Margin="0,0,5,0"

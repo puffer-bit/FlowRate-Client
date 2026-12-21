@@ -8,8 +8,8 @@
              xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
              x:Class="Client.Views.Sessions.Chat.ChatVideoPlayer"
              x:DataType="vm:ChatFileVM">
-    <!-- A plate in the list; in a bubble the bubble is its plate and the name is left out (ChatMessageViewStyle) -->
-    <Border x:Name="PlayerBorder" Classes="msg-video-card" MaxWidth="400" HorizontalAlignment="Left" Margin="0,0,0,4" CornerRadius="{StaticResource ControlCornerRadius}"
+    <!-- A plate in the list; in a bubble the bubble is its plate and the name is left out (MsgPlayerCardTheme, MsgListOnlyTheme) -->
+    <Border x:Name="PlayerBorder" Theme="{StaticResource MsgPlayerCardTheme}" MaxWidth="400" HorizontalAlignment="Left" Margin="0,0,0,4" CornerRadius="{StaticResource ControlCornerRadius}"
             sharedChat:ChatImagePresence.Image="{Binding}">
         <Grid x:Name="PlayerLayout" RowDefinitions="Auto,Auto" RowSpacing="4">
             <images:MediaFrame x:Name="VideoFrame" MediaWidth="{Binding PlayerWidth}" MediaHeight="{Binding PlayerHeight}">
@@ -22,7 +22,7 @@
                 </Border>
             </images:MediaFrame>
             <StackPanel Grid.Row="1" Spacing="2">
-                <Grid Classes="msg-video-title" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <Grid Theme="{StaticResource MsgListOnlyTheme}" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                     <TextBlock Text="{Binding FileName}" FontSize="{StaticResource MicroFontSize}" TextTrimming="CharacterEllipsis" MaxLines="1"
                                ToolTip.Tip="{Binding FileName}" VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="{StaticResource MicroFontSize}" VerticalAlignment="Center"

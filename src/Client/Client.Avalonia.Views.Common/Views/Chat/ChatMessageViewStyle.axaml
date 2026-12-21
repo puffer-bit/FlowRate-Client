@@ -1,0 +1,58 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- What of the chat is still styles: the message rows themselves are drawn by the themes of ChatThemes.
+         The runs of a message text (code, links, mentions) are no controls and take no theme -->
+    <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageTextStyle.axaml"/>
+
+    <!-- ====== A file attached to the message being typed ====== -->
+    <!-- Darker than the composer box the cards sit in -->
+    <Style Selector="Border.chat-attachment">
+        <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Margin" Value="0,0,6,6"/>
+        <Setter Property="Width" Value="220"/>
+    </Style>
+    <Style Selector="Border.chat-attachment.error">
+        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+    </Style>
+    <Style Selector="Border.chat-attachment Border.chat-attachment-thumbnail">
+        <Setter Property="Width" Value="40"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SmallCornerRadius}"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+    </Style>
+    <!-- A file that is not an image has no picture: the clip stands for it -->
+    <Style Selector="Border.chat-attachment Border.chat-attachment-thumbnail Image.chat-attachment-file">
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+    </Style>
+    <Style Selector="Border.chat-attachment TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="MaxLines" Value="1"/>
+    </Style>
+    <Style Selector="Border.chat-attachment TextBlock.chat-attachment-name">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+    </Style>
+    <Style Selector="Border.chat-attachment TextBlock.chat-attachment-size">
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </Style>
+    <Style Selector="Border.chat-attachment TextBlock.chat-attachment-error">
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+    </Style>
+    <Style Selector="Border.chat-attachment ProgressBar">
+        <Setter Property="Height" Value="3"/>
+        <Setter Property="MinHeight" Value="3"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Minimum" Value="0"/>
+        <Setter Property="Maximum" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorAccent}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+    </Style>
+</Styles>

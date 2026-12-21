@@ -67,11 +67,11 @@
                                 </DataTemplate>
                             </ContentControl.ContentTemplate>
                         </ContentControl>
-                        <Border Grid.Column="1" Classes="msg-link" HorizontalAlignment="Left"
+                        <Border Grid.Column="1" Theme="{StaticResource MsgLinkTheme}" HorizontalAlignment="Left"
                                 IsVisible="{Binding IsLinkPreviewLoading}">
                             <StackPanel Spacing="1">
-                                <TextBlock Classes="msg-link-site" Text="{Binding LinkPreviewLoadingHost}"/>
-                                <TextBlock Classes="msg-link-description" Text="{l:Text chat.linkPreview.loading}"
+                                <TextBlock Theme="{StaticResource MsgLinkSiteTheme}" Text="{Binding LinkPreviewLoadingHost}"/>
+                                <TextBlock Theme="{StaticResource MsgLinkDescriptionTheme}" Text="{l:Text chat.linkPreview.loading}"
                                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                             </StackPanel>
                         </Border>

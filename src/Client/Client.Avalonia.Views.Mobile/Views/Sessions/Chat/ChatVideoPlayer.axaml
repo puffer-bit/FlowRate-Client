@@ -8,8 +8,8 @@
              xmlns:views="clr-namespace:Client.Mobile.Views.Common.Media"
              x:Class="Client.Mobile.Views.Sessions.Chat.ChatVideoPlayer"
              x:DataType="vm:ChatFileVM">
-    <!-- A plate in the list; in a bubble the bubble is its plate and the name is left out (ChatMessageViewStyle) -->
-    <Border Classes="msg-video-card" MaxWidth="320" HorizontalAlignment="Stretch" Margin="0,0,0,4" CornerRadius="{StaticResource ControlCornerRadius}"
+    <!-- A plate in the list; in a bubble the bubble is its plate and the name is left out (MsgPlayerCardTheme, MsgListOnlyTheme) -->
+    <Border Theme="{StaticResource MsgPlayerCardTheme}" MaxWidth="320" HorizontalAlignment="Stretch" Margin="0,0,0,4" CornerRadius="{StaticResource ControlCornerRadius}"
             sharedChat:ChatImagePresence.Image="{Binding}">
         <StackPanel Spacing="2">
             <images:MediaFrame MediaWidth="{Binding PlayerWidth}" MediaHeight="{Binding PlayerHeight}">
@@ -21,7 +21,7 @@
                     </Panel>
                 </Border>
             </images:MediaFrame>
-            <Grid Classes="msg-video-title" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <Grid Theme="{StaticResource MsgListOnlyTheme}" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                 <TextBlock Text="{Binding FileName}" FontSize="{StaticResource MicroFontSize}" TextTrimming="CharacterEllipsis" MaxLines="1"
                            ToolTip.Tip="{Binding FileName}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="10" VerticalAlignment="Center"

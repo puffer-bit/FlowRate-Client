@@ -17,7 +17,7 @@ namespace Client.Avalonia.Controls.Chat;
 /// fifteen controls. Laid out from left to right: the time, one or two checks (or the icons
 /// <see cref="SentIcon"/> and <see cref="ReadIcon"/> when given), then a clock while the message goes or a red
 /// mark once it did not; the parts that are off take no room. A click on the red mark raises
-/// <see cref="SendStatusClickEvent"/>. Its styles are in ChatMessageMetaStyle (Views.Common).
+/// <see cref="SendStatusClickEvent"/>. Its looks are the themes of ChatThemes (Views.Common).
 /// </summary>
 public sealed class ChatMessageMeta : Control, ICustomHitTest
 {
