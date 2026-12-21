@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Markup.Xaml.MarkupExtensions;
+using Avalonia.Styling;
 using Client.Avalonia.Localization;
 
 namespace Client.Avalonia.Controls.Buttons;
@@ -35,7 +36,7 @@ public sealed class CopyButton : Button
         MinHeight = 0;
         Width = Height = 24;
         CornerRadius = new CornerRadius(4);
-        Classes.Add("ghost");
+        Theme = global::Avalonia.Application.Current?.FindResource("GhostButton") as ControlTheme;
         _icon.Width = _icon.Height = IconSize;
         Content = _icon;
         ShowCopyIcon();

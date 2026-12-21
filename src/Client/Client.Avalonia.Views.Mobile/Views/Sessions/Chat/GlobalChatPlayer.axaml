@@ -16,13 +16,13 @@
                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
                 <TextBlock x:Name="TimeText" Grid.Column="1" Text="0:00 / 0:00" FontSize="10"
                            VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
-                <Button Grid.Column="2" Classes="ghost" Click="OnClose" Width="28" Height="28" Padding="0"
+                <Button Theme="{StaticResource GhostButton}" Grid.Column="2" Click="OnClose" Width="28" Height="28" Padding="0"
                         ToolTip.Tip="{l:Text chat.media.close}">
                     <Image Source="{StaticResource CloseIcon}" Width="16" Height="16"/>
                 </Button>
             </Grid>
             <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
-                <Button x:Name="PlayButton" Classes="ghost" Click="OnPlay" Width="28" Height="28" Padding="0"
+                <Button Theme="{StaticResource GhostButton}" x:Name="PlayButton" Click="OnPlay" Width="28" Height="28" Padding="0"
                         ToolTip.Tip="{l:Text chat.audio.play}">
                     <Panel>
                         <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="16" Height="16" IsVisible="False"/>
@@ -33,7 +33,7 @@
                 <Slider x:Name="SeekSlider" Grid.Column="1" Minimum="0" Maximum="1" IsEnabled="False"
                         Height="28" VerticalAlignment="Center"
                         ToolTip.Tip="{l:Text chat.audio.seek}"/>
-                <Button x:Name="VolumeButton" Grid.Column="2" Classes="ghost" Width="28" Height="28" Padding="0"
+                <Button Theme="{StaticResource GhostButton}" x:Name="VolumeButton" Grid.Column="2" Width="28" Height="28" Padding="0"
                         ToolTip.Tip="{l:Text peer.volume}">
                     <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="16" Height="16"/>
                     <Button.Flyout>
@@ -51,7 +51,7 @@
                         </Flyout>
                     </Button.Flyout>
                 </Button>
-                <Button Grid.Column="3" Classes="ghost" Click="OnStop" Width="28" Height="28" Padding="0"
+                <Button Theme="{StaticResource GhostButton}" Grid.Column="3" Click="OnStop" Width="28" Height="28" Padding="0"
                         ToolTip.Tip="{l:Text chat.media.stop}">
                     <Image Source="{StaticResource MediaStopIcon}" Width="16" Height="16"/>
                 </Button>

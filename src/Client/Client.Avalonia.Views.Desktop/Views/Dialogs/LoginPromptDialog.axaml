@@ -48,7 +48,7 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="20,16,20,16">
             <Button Content="{l:Text common.cancel}" Command="{Binding CancelCommand}" IsCancel="True"/>
-            <Button Classes="primary" Content="{l:Text loginPrompt.confirm}" Command="{Binding ConfirmCommand}"
+            <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text loginPrompt.confirm}" Command="{Binding ConfirmCommand}"
                     IsDefault="True" MinWidth="110"/>
         </StackPanel>
     </Grid>

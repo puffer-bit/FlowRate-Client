@@ -57,7 +57,7 @@
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{l:Text calls.notInCall}"
                                FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
-                    <Button Grid.Column="2" Classes="borderless" Padding="4" Width="24" Height="24"
+                    <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" Padding="4" Width="24" Height="24"
                             Command="{Binding Call.RingEveryone}"
                             ToolTip.Tip="{l:Text calls.ringEveryone}"
                             AutomationProperties.Name="{l:Text calls.ringEveryone}">
@@ -112,7 +112,7 @@
                                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                                    Classes.ringing="{Binding IsRinging}"/>
                                     </StackPanel>
-                                    <Button Grid.Column="2" Classes="ghost" Padding="4" CornerRadius="{StaticResource ControlCornerRadius}"
+                                    <Button Theme="{StaticResource GhostButton}" Grid.Column="2" Padding="4" CornerRadius="{StaticResource ControlCornerRadius}"
                                             VerticalAlignment="Center"
                                             IsVisible="{Binding !IsRinging}"
                                             Command="{Binding Ring}"

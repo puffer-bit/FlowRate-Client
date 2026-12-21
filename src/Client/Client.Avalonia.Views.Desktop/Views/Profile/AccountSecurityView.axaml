@@ -184,7 +184,7 @@
                                                     <TextBlock Classes="rowHint" Text="{Binding Details}"/>
                                                     <TextBlock Classes="rowHint" Text="{Binding AddedBy}"/>
                                                 </StackPanel>
-                                                <Button Grid.Column="2" Classes="borderless" VerticalAlignment="Center"
+                                                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" VerticalAlignment="Center"
                                                         MinHeight="32" Padding="10,0" Margin="0,0,-6,0"
                                                         IsVisible="{Binding IsOther}"
                                                         Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.EndSessionCommand}"
@@ -316,7 +316,7 @@
                                                 <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Label}"/>
                                                 <TextBlock Classes="rowHint" Text="{Binding Details}"/>
                                             </StackPanel>
-                                            <Button Grid.Column="1" Classes="borderless" Width="32" Height="32" CornerRadius="16"
+                                            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Width="32" Height="32" CornerRadius="16"
                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                     AutomationProperties.Name="{l:Text common.delete}"
                                                     Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.DeletePasskeyCommand}"
@@ -365,7 +365,7 @@
                                     </Grid>
                                 </Border>
                                 <CheckBox IsChecked="{Binding KeepPhraseOnDevice}" Content="{l:Text recoveryPhrase.keepOnDevice}"/>
-                                <Button Classes="primary" HorizontalAlignment="Left"
+                                <Button Theme="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
                                         Command="{Binding ConfirmPhraseSavedCommand}">
                                     <TextBlock Text="{l:Text accountSecurity.phrase.saved}"/>
                                 </Button>
@@ -454,7 +454,7 @@
 
         <!-- Footer -->
         <Panel Grid.Row="4" Margin="{StaticResource DialogFooterMargin}">
-            <Button HorizontalAlignment="Left" Classes="danger" Command="{Binding LogoutCommand}">
+            <Button Theme="{StaticResource DangerButton}" HorizontalAlignment="Left" Command="{Binding LogoutCommand}">
                 <common:ActionLabel Icon="{StaticResource DoorWithRedArrowIcon}" Text="{l:Text accountSecurity.logout.title}"/>
                 <Button.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -471,7 +471,7 @@
 
             <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsChanging}">
                 <Button Command="{Binding BackCommand}" IsCancel="{Binding IsChanging}" Content="{l:Text accountSecurity.back}"/>
-                <Button Classes="primary" Command="{Binding ConfirmCommand}" IsDefault="{Binding IsChanging}" MinWidth="110">
+                <Button Theme="{StaticResource PrimaryButton}" Command="{Binding ConfirmCommand}" IsDefault="{Binding IsChanging}" MinWidth="110">
                     <Panel>
                         <TextBlock Text="{Binding ConfirmText}" HorizontalAlignment="Center" IsVisible="{Binding !IsBusy}"/>
                         <loadingIndicators:ProgressRing Width="16" Height="16" MinWidth="0" MinHeight="0"

@@ -192,7 +192,7 @@
                        IsVisible="{Binding IsSaved}"/>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <Button Classes="primary" Command="{Binding SaveCommand}" HorizontalContentAlignment="Center"
+                <Button Theme="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" HorizontalContentAlignment="Center"
                         IsVisible="{Binding ShowsSettingsFooter}" AutomationProperties.Name="{l:Text serverSettings.save}">
                     <!-- Both states stay measured, so the button keeps the width of the longer one -->
                     <Grid>

@@ -115,12 +115,12 @@
         <!-- Header: back to where it was opened from, or out of a change -->
         <Grid Grid.Row="0" Margin="4,8,12,8" ColumnDefinitions="Auto, *" ColumnSpacing="8">
             <Panel Grid.Column="0">
-                <Button Classes="borderless" Width="44" Height="44" Padding="0" CornerRadius="22"
+                <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="0" CornerRadius="22"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         Command="{Binding CloseCommand}" IsVisible="{Binding IsOverview}">
                     <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                 </Button>
-                <Button Classes="borderless" Width="44" Height="44" Padding="0" CornerRadius="22"
+                <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="0" CornerRadius="22"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         Command="{Binding BackCommand}" IsVisible="{Binding IsChanging}">
                     <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
@@ -191,7 +191,7 @@
                                                     <TextBlock Classes="rowHint" Text="{Binding Details}"/>
                                                     <TextBlock Classes="rowHint" Text="{Binding AddedBy}"/>
                                                 </StackPanel>
-                                                <Button Grid.Column="2" Classes="borderless" VerticalAlignment="Center"
+                                                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" VerticalAlignment="Center"
                                                         MinHeight="40" Padding="10,0" Margin="0,0,-8,0"
                                                         IsVisible="{Binding IsOther}"
                                                         Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.EndSessionCommand}"
@@ -323,7 +323,7 @@
                                                 <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Label}"/>
                                                 <TextBlock Classes="rowHint" Text="{Binding Details}"/>
                                             </StackPanel>
-                                            <Button Grid.Column="1" Classes="borderless" Width="44" Height="44" CornerRadius="22"
+                                            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Width="44" Height="44" CornerRadius="22"
                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                     AutomationProperties.Name="{l:Text common.delete}"
                                                     Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.DeletePasskeyCommand}"
@@ -372,7 +372,7 @@
                                     </Grid>
                                 </Border>
                                 <CheckBox IsChecked="{Binding KeepPhraseOnDevice}" Content="{l:Text recoveryPhrase.keepOnDevice}"/>
-                                <Button Classes="primary" MinHeight="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                <Button Theme="{StaticResource PrimaryButton}" MinHeight="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                         Command="{Binding ConfirmPhraseSavedCommand}">
                                     <TextBlock Text="{l:Text accountSecurity.phrase.saved}"/>
                                 </Button>
@@ -479,7 +479,7 @@
                                IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
                     <StackPanel Classes="actions" Spacing="10" Margin="0,4,0,0">
-                        <Button Classes="primary" Command="{Binding ConfirmCommand}">
+                        <Button Theme="{StaticResource PrimaryButton}" Command="{Binding ConfirmCommand}">
                             <Panel>
                                 <TextBlock Text="{Binding ConfirmText}" IsVisible="{Binding !IsBusy}"/>
                                 <loadingIndicators:ProgressRing Width="16" Height="16" MinWidth="0" MinHeight="0"

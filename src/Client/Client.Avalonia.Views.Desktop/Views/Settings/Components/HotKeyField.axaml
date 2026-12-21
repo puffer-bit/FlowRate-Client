@@ -12,7 +12,7 @@
         <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
             <!-- Its place is kept while nothing is assigned, so the field does not move -->
             <Panel Width="28" VerticalAlignment="Center">
-                <Button Classes="ghost" IsVisible="{Binding HasGesture}"
+                <Button Theme="{StaticResource GhostButton}" IsVisible="{Binding HasGesture}"
                         Command="{Binding ClearCommand}" ToolTip.Tip="{l:Text common.clear}"
                         AutomationProperties.Name="{l:Text common.clear}">
                     <Image Width="14" Height="14" Source="{StaticResource CloseIcon}"/>

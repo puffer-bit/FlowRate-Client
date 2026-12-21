@@ -94,8 +94,7 @@
         <Grid Grid.Row="0" x:Name="Home" RowDefinitions="Auto, 1, Auto, *, Auto">
             <Grid Grid.Row="0" Margin="4" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="2">
                 <!-- The server we are connected to. A tap opens its menu, or the connect form while there is no server -->
-                <Button Grid.Column="0"
-                        Classes="borderless"
+                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
                         Padding="8,6"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                         Click="OnServerTitleClick">
@@ -136,7 +135,7 @@
 
                 <!-- The personal chats or the sessions of the server; the icon shows where a tap leads, the dot
                      whether something is unread there -->
-                <Button Grid.Column="1" Classes="borderless home-action"
+                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Classes="home-action"
                         Command="{Binding ServerTitle.ToggleListModeCommand}">
                     <Button.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -160,7 +159,7 @@
                 </Button>
 
                 <!-- The user and the settings -->
-                <Button Grid.Column="2" Classes="borderless home-action"
+                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" Classes="home-action"
                         ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
                     <!-- The dot tells of notifications that have not been looked at -->
                     <Panel>
@@ -172,7 +171,7 @@
                     <common:PopupMenus.Menu>
                         <StackPanel Spacing="2">
                             <!-- The signed-in user: a tap opens the profile -->
-                            <Button Classes="borderless" Padding="10,8" Margin="0,0,0,4"
+                            <Button Theme="{StaticResource BorderlessButton}" Padding="10,8" Margin="0,0,0,4"
                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                     menus:FlyoutMenu.CloseOnClick="True"
                                     IsVisible="{Binding IsConnected}"
@@ -761,7 +760,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="listVm:CategoryColorChoiceVM">
-                                <Button Classes="ghost" Width="48" Height="44" Padding="0"
+                                <Button Theme="{StaticResource GhostButton}" Width="48" Height="44" Padding="0"
                                         HorizontalAlignment="Center"
                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                         CornerRadius="{DynamicResource SurfaceCornerRadius}"

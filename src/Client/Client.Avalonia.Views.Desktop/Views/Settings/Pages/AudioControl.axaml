@@ -310,7 +310,7 @@
                             <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="36">
                                 <TextBlock Grid.Column="0" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis" Text="{Binding Title}"/>
-                                <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Center"
+                                <Button Theme="{StaticResource GhostButton}" Grid.Column="1" VerticalAlignment="Center"
                                         Command="{Binding PlayCommand}"
                                         ToolTip.Tip="{l:Text settings.audio.soundEvents.listen}" AutomationProperties.Name="{l:Text settings.audio.soundEvents.listen}">
                                     <Image Width="16" Height="16" Source="{StaticResource PlayIcon}"/>

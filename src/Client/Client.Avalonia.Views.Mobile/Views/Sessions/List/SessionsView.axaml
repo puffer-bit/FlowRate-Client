@@ -133,7 +133,7 @@
             <Image Source="{StaticResource PlugIcon}"/>
             <TextBlock Classes="title" Text="{l:Text sessions.notConnected.title}"/>
             <TextBlock Text="{l:Text sessions.notConnected.text}"/>
-            <Button Classes="primary" Command="{Binding ConnectCommand}"
+            <Button Theme="{StaticResource PrimaryButton}" Command="{Binding ConnectCommand}"
                     HorizontalAlignment="Center" MinWidth="140" MinHeight="44" Margin="0,10,0,0"
                     HorizontalContentAlignment="Center">
                 <TextBlock Text="{l:Text connect.button}" Foreground="{DynamicResource OnAccentTextBrush}"/>

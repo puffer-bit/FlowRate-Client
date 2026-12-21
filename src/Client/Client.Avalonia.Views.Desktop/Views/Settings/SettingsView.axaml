@@ -99,7 +99,7 @@
         
         <Grid Column="0" ColumnSpan="2" Row="4" Margin="10,0,10,0" ColumnDefinitions="160, *">
             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button Classes="danger" Command="{Binding ResetAllSettingsCommand}"
+                <Button Theme="{StaticResource DangerButton}" Command="{Binding ResetAllSettingsCommand}"
                         IsEnabled="{Binding !IsReset}"
                         Focusable="{Binding IsLoaded}"
                         IsHitTestVisible="{Binding IsLoaded}" AutomationProperties.Name="{l:Text settings.reset}">

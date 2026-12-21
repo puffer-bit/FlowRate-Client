@@ -118,7 +118,7 @@
                            MaxWidth="260"
                            FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
-                <Button Classes="primary"
+                <Button Theme="{StaticResource PrimaryButton}"
                         HorizontalAlignment="Center"
                         Margin="0,4,0,0"
                         Command="{Binding WatchCommand}">

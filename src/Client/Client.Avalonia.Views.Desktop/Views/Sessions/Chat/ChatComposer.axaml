@@ -75,8 +75,8 @@
                                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                             </StackPanel>
                         </Border>
-                        <Button Grid.Column="2"
-                                Classes="borderless composer-icon"
+                        <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2"
+                                Classes="composer-icon"
                                 Width="28" Height="28"
                                 Margin="6,0,0,0"
                                 VerticalAlignment="Center"
@@ -91,8 +91,8 @@
 
                     <!-- The buttons stay on the last line while the input grows -->
                     <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto" Margin="4">
-                        <Button Grid.Column="0"
-                                Classes="borderless composer-icon iconButton"
+                        <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
+                                Classes="composer-icon iconButton"
                                 VerticalAlignment="Bottom"
                                 Command="{Binding AttachFilesCommand}"
                                 ToolTip.Tip="{Binding AttachToolTip}"
@@ -187,9 +187,9 @@
                                    IsVisible="{Binding IsLengthCounterVisible}"
                                    Text="{Binding RemainingCharacters}"/>
 
-                        <Button Grid.Column="3"
+                        <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3"
                                 x:Name="EmojiButton"
-                                Classes="borderless composer-icon iconButton"
+                                Classes="composer-icon iconButton"
                                   VerticalAlignment="Bottom"
                                 IsEnabled="{Binding CanWrite}"
                                 Click="OnEmojiButtonClick"

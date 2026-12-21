@@ -57,7 +57,7 @@
                     <ContentPresenter Grid.Column="2" Grid.RowSpan="2" VerticalAlignment="Center"
                                       Content="{TemplateBinding InlineContent}"
                                       IsVisible="{TemplateBinding InlineContent, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <Button Grid.Column="3" Grid.RowSpan="2" Classes="borderless iconButton"
+                    <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3" Grid.RowSpan="2" Classes="iconButton"
                             VerticalAlignment="Center" Command="{TemplateBinding CloseCommand}"
                             IsVisible="{TemplateBinding CloseCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
                             ToolTip.Tip="{l:Text common.close}" AutomationProperties.Name="{l:Text common.close}">

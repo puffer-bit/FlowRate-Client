@@ -162,7 +162,7 @@
                                        TextAlignment="Center"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource SecondaryTextBrush}"/>
-                            <Button Classes="save"
+                            <Button Theme="{StaticResource SaveButton}"
                                     HorizontalAlignment="Center"
                                     Margin="0,4,0,0"
                                     ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding StatusBar.ScreenBlockText}"

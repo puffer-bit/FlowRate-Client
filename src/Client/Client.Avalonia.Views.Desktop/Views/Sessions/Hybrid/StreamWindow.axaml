@@ -53,7 +53,7 @@
                        HorizontalAlignment="Center"
                        Foreground="White"
                        TextTrimming="CharacterEllipsis"/>
-            <Button Classes="primary"
+            <Button Theme="{StaticResource PrimaryButton}"
                     HorizontalAlignment="Center"
                     Command="{Binding WatchCommand}"
                     Content="{l:Text hybrid.screen.watch}"/>

@@ -65,7 +65,7 @@
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
                     <TextBlock Text="{l:Text common.cancel}" FontSize="15" FontWeight="SemiBold"/>
                 </Button>
-                <Button Classes="primary" Command="{Binding ConfirmCommand}" Margin="4,0" MinHeight="46" CornerRadius="{StaticResource SurfaceCornerRadius}"
+                <Button Theme="{StaticResource PrimaryButton}" Command="{Binding ConfirmCommand}" Margin="4,0" MinHeight="46" CornerRadius="{StaticResource SurfaceCornerRadius}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
                     <TextBlock Text="{l:Text loginPrompt.confirm}" FontSize="15" FontWeight="SemiBold"/>
                 </Button>

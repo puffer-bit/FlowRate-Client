@@ -36,7 +36,7 @@
                     <SelectableTextBlock FontFamily="monospace" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                          VerticalAlignment="Center" Text="{Binding Code}"/>
                     <buttons:CopyButton Grid.Column="1" VerticalAlignment="Center" Text="{Binding Code}"/>
-                    <Button Grid.Column="3" Classes="ghost" Command="{Binding HideCodeCommand}"
+                    <Button Theme="{StaticResource GhostButton}" Grid.Column="3" Command="{Binding HideCodeCommand}"
                             Content="{l:Text common.hide}"/>
                 </Grid>
             </StackPanel>
@@ -74,7 +74,7 @@
                             <Button Grid.Column="2" VerticalAlignment="Center"
                                     Command="{Binding NewCodeCommand}" CommandParameter="{Binding}"
                                     Content="{l:Text serverSettings.bots.newCode}"/>
-                            <Button Grid.Column="3" VerticalAlignment="Center" Classes="danger"
+                            <Button Theme="{StaticResource DangerButton}" Grid.Column="3" VerticalAlignment="Center"
                                     Command="{Binding DeleteCommand}" CommandParameter="{Binding}"
                                     Content="{l:Text serverSettings.bots.delete}"/>
                         </Grid>

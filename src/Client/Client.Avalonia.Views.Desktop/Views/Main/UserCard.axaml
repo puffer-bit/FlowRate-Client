@@ -24,7 +24,7 @@
     </UserControl.Styles>
 
     <!-- The same ghost button as the hybrid session header above, so the avatar and its icon line up -->
-    <Button Classes="ghost userCard"
+    <Button Theme="{StaticResource GhostButton}" Classes="userCard"
             HorizontalAlignment="Stretch"
             HorizontalContentAlignment="Stretch"
             VerticalAlignment="Center"

@@ -24,7 +24,7 @@
 
         <!-- Header: back, the title and the menu with the sound and the clearing of the list -->
         <Grid Grid.Row="0" Margin="4,8,4,8" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
-            <Button Grid.Column="0" Classes="borderless"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
                     Width="44" Height="44" Padding="0" CornerRadius="22"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Click="OnBackClick">
@@ -43,7 +43,7 @@
                 </StackPanel>
             </StackPanel>
 
-            <Button Grid.Column="2" Classes="borderless"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2"
                     Width="44" Height="44" Padding="0" CornerRadius="22"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
@@ -127,7 +127,7 @@
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 </StackPanel>
 
-                                <Button Grid.Column="2" Classes="borderless"
+                                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2"
                                         Width="32" Height="32" Padding="0" CornerRadius="16"
                                         Margin="0,-6,-6,0" VerticalAlignment="Top"
                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"

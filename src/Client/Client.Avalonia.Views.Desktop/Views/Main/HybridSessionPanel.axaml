@@ -71,7 +71,7 @@
 
             <!-- Connection statistics, the session name and status, and the way out of the session. -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
-            <Button Grid.Column="0" Classes="ghost" Padding="6,2"
+            <Button Theme="{StaticResource GhostButton}" Grid.Column="0" Padding="6,2"
                     ToolTip.Tip="{l:Text hybrid.stats.open}"
                     AutomationProperties.Name="{l:Text hybrid.stats.open}">
                 <Button.Flyout>
@@ -102,7 +102,7 @@
                 </Panel>
             </Button>
 
-            <Button Grid.Column="1" Classes="ghost" Padding="8,2,6,2"
+            <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Padding="8,2,6,2"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Command="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.ShowHybridSessionCommand}"
                     ToolTip.Tip="{l:Text sessions.return}"

@@ -146,7 +146,7 @@
                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 <TextBlock text:CodeText.Source="{Binding Text}" TextWrapping="Wrap"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
-                <Button Classes="primary" HorizontalAlignment="Left" Click="OnDownloadApp"
+                <Button Theme="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="OnDownloadApp"
                         AutomationProperties.Name="{l:Text main.downloadApp}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <Image Width="16" Height="16" VerticalAlignment="Center"

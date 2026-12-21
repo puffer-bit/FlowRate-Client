@@ -52,7 +52,7 @@
     </UserControl.Styles>
 
     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="2">
-        <Button Grid.Column="0" Classes="ghost serverTitle"
+        <Button Theme="{StaticResource GhostButton}" Grid.Column="0" Classes="serverTitle"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
                 VerticalAlignment="Center"
@@ -104,7 +104,7 @@
 
         <!-- The personal chats or the channels of the server; the icon shows where a click leads, the dot
              whether something is unread there -->
-        <Button Grid.Column="1" Classes="ghost listSwitch"
+        <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Classes="listSwitch"
                 Command="{Binding ToggleListModeCommand}">
             <Button.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">

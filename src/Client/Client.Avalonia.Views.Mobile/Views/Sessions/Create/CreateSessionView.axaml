@@ -51,7 +51,7 @@
 
         <!-- Header: back to where the form was opened from -->
         <Grid Grid.Row="0" Margin="4,8,12,8" ColumnDefinitions="Auto, *" ColumnSpacing="8">
-            <Button Grid.Column="0" Classes="borderless"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
                     Width="44" Height="44" Padding="0" CornerRadius="22"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Command="{Binding CloseCommand}">
@@ -76,7 +76,7 @@
                     <StackPanel Spacing="8" IsVisible="{Binding ShowServerOptions}">
                         <TextBlock Classes="fieldLabel" Text="{l:Text createSession.field.type}"/>
                         <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
-                            <Button Grid.Column="0" Classes="choiceCard typeCard"
+                            <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="0" Classes="typeCard"
                                     Classes.selected="{Binding HybridOption.IsSelected}"
                                     Command="{Binding SelectTypeCommand}"
                                     CommandParameter="{Binding HybridOption}">
@@ -87,7 +87,7 @@
                                     <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding HybridOption.Description}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Grid.Column="1" Classes="choiceCard typeCard"
+                            <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="1" Classes="typeCard"
                                     Classes.selected="{Binding ChatOption.IsSelected}"
                                     Command="{Binding SelectTypeCommand}"
                                     CommandParameter="{Binding ChatOption}">
@@ -109,7 +109,7 @@
                                 <TextBlock Text="{l:Text privateChats.section.kind}"/>
                             </StackPanel>
                             <Grid ColumnDefinitions="*, *" ColumnSpacing="10" IsEnabled="{Binding !IsEditingGroup}">
-                                <Button Grid.Column="0" Classes="choiceCard typeCard" Classes.selected="{Binding !IsGroup}"
+                                <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="0" Classes="typeCard" Classes.selected="{Binding !IsGroup}"
                                         Command="{Binding SelectDirectCommand}">
                                     <StackPanel Spacing="6">
                                         <Image Width="24" Height="24" HorizontalAlignment="Left" Source="{StaticResource BaseUserIcon}"/>
@@ -117,7 +117,7 @@
                                         <TextBlock Classes="hint" Text="{l:Text privateChats.directDescription}"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Grid.Column="1" Classes="choiceCard typeCard" Classes.selected="{Binding IsGroup}"
+                                <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="1" Classes="typeCard" Classes.selected="{Binding IsGroup}"
                                         Command="{Binding SelectGroupCommand}">
                                     <StackPanel Spacing="6">
                                         <Image Width="24" Height="24" HorizontalAlignment="Left" Source="{StaticResource BaseUsersIcon}"/>
@@ -191,7 +191,7 @@
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="createVm:ChatMemberChoiceVM">
-                                            <Button Classes="choiceCard memberChip" Margin="0,0,6,6"
+                                            <Button Theme="{StaticResource ChoiceCardButton}" Classes="memberChip" Margin="0,0,6,6"
                                                     ToolTip.Tip="{l:Text common.remove}"
                                                     Command="{Binding $parent[UserControl].((createVm:CreateSessionWindowVM)DataContext)?.ToggleMemberCommand}"
                                                     CommandParameter="{Binding}">
@@ -214,7 +214,7 @@
                                         <ItemsControl ItemsSource="{Binding SearchResults}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="createVm:ChatMemberChoiceVM">
-                                                    <Button Classes="choiceCard memberRow" Margin="2" Classes.selected="{Binding IsSelected}"
+                                                    <Button Theme="{StaticResource ChoiceCardButton}" Classes="memberRow" Margin="2" Classes.selected="{Binding IsSelected}"
                                                             IsEnabled="{Binding CanToggle}"
                                                             Command="{Binding $parent[UserControl].((createVm:CreateSessionWindowVM)DataContext)?.ToggleMemberCommand}"
                                                             CommandParameter="{Binding}">
@@ -297,7 +297,7 @@
                     </Grid>
                 </Border>
 
-                <Button Classes="primary" Command="{Binding CreateCommand}"
+                <Button Theme="{StaticResource PrimaryButton}" Command="{Binding CreateCommand}"
                         MinHeight="48"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                     <Panel>

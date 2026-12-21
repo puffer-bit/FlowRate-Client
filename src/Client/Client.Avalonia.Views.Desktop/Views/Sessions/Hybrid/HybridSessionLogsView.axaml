@@ -176,7 +176,7 @@
                                         Title="{l:Text hybrid.logs.empty.title}" Text="{l:Text hybrid.logs.empty}"/>
                 <emptyStates:EmptyState x:Name="NoMatches" Icon="{StaticResource FindIcon}"
                                         Title="{l:Text hybrid.logs.noMatches}"/>
-                <Button x:Name="Latest" Classes="primary" IsVisible="False" Margin="0,0,0,12"
+                <Button Theme="{StaticResource PrimaryButton}" x:Name="Latest" IsVisible="False" Margin="0,0,0,12"
                         HorizontalAlignment="Center" VerticalAlignment="Bottom"
                         Content="{l:Text hybrid.logs.latest}"/>
             </Panel>

@@ -133,8 +133,8 @@
                                            IsVisible="{Binding HasError}"/>
                                 <ProgressBar Value="{Binding Progress}" IsVisible="{Binding IsUploading}"/>
                             </StackPanel>
-                            <Button Grid.Column="2"
-                                    Classes="borderless composer-icon"
+                            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2"
+                                    Classes="composer-icon"
                                     Width="20" Height="20"
                                     VerticalAlignment="Top"
                                     ToolTip.Tip="{l:Text common.remove}"

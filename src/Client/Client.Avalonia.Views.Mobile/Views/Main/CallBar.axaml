@@ -72,7 +72,7 @@
                 </StackPanel>
             </common:PopupMenus.ContextMenu>
 
-            <Button Grid.Column="0" Classes="borderless" Padding="6,4"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0" Padding="6,4"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Click="OnOpenClick">
                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">

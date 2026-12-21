@@ -19,7 +19,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
                 <!-- While the file comes, its download goes around the button, which stops it -->
                 <Panel>
-                    <Button x:Name="PlayButton" Classes="ghost" Click="OnPlay" Width="24" Height="24" Padding="0"
+                    <Button Theme="{StaticResource GhostButton}" x:Name="PlayButton" Click="OnPlay" Width="24" Height="24" Padding="0"
                             ToolTip.Tip="{l:Text chat.audio.play}">
                         <Panel>
                             <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="14" Height="14" IsVisible="False"/>
@@ -37,7 +37,7 @@
                         ValueChanged="OnSeek" ToolTip.Tip="{l:Text chat.audio.seek}"/>
                 <TextBlock x:Name="TimeText" Grid.Column="2" Text="0:00 / 0:00" FontSize="{StaticResource MicroFontSize}"
                            VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
-                <Button x:Name="VolumeButton" Grid.Column="3" Classes="ghost" Width="24" Height="24" Padding="0"
+                <Button Theme="{StaticResource GhostButton}" x:Name="VolumeButton" Grid.Column="3" Width="24" Height="24" Padding="0"
                         ToolTip.Tip="{l:Text peer.volume}">
                     <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="14" Height="14"/>
                     <Button.Flyout>

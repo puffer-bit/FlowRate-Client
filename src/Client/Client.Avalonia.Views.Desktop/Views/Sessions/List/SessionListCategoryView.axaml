@@ -42,7 +42,7 @@
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="listVm:CategoryColorChoiceVM">
-                                                        <Button Classes="ghost" Width="48" Height="44" Padding="0"
+                                                        <Button Theme="{StaticResource GhostButton}" Width="48" Height="44" Padding="0"
                                                                 HorizontalAlignment="Center"
                                                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                                 CornerRadius="{DynamicResource SurfaceCornerRadius}"
@@ -103,7 +103,7 @@
 
             <!-- The button shows on hover by its style, so the roles hide its place instead -->
             <Panel Grid.Column="3" IsVisible="{Binding CanCreateSessions}">
-                <Button Classes="categoryAdd borderless"
+                <Button Theme="{StaticResource BorderlessButton}" Classes="categoryAdd"
                         ToolTip.Tip="{l:Text sessions.category.createSession}"
                         Width="24" Height="24" Padding="0"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"

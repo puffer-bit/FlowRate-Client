@@ -89,7 +89,7 @@
                     </CheckBox>
                     <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" ItemSpacing="12" LineSpacing="8">
                         <Button Content="{l:Text tray.exit}" Click="OnExitClick" MinWidth="110"/>
-                        <Button Content="{l:Text main.startup.development.continue}" Classes="primary" Click="OnContinueClick" MinWidth="110"/>
+                        <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text main.startup.development.continue}" Click="OnContinueClick" MinWidth="110"/>
                     </WrapPanel>
                 </StackPanel>
             </StackPanel>

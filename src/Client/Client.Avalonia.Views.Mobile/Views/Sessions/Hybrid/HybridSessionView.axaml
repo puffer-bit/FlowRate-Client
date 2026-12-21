@@ -61,11 +61,11 @@
             <!-- A faint card behind the signal and the name, as on the desktop -->
             <Border Grid.Column="1" Grid.ColumnSpan="2" Margin="-4,-2"
                     CornerRadius="10" Background="{DynamicResource ColorOverlaySubtle}"/>
-            <Button Grid.Column="0" Classes="borderless screen-action" Width="44" Height="44"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0" Classes="screen-action" Width="44" Height="44"
                     Click="OnBackClick">
                 <Path Classes="back-arrow"/>
             </Button>
-            <Button Grid.Column="1" Classes="borderless screen-action" Width="44" Height="44"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Classes="screen-action" Width="44" Height="44"
                     Click="OnStatsClick" ToolTip.Tip="{l:Text hybrid.stats.open}">
                 <Panel Width="24" Height="24">
                     <loadingIndicators:ProgressRing Width="20" Height="20" MinWidth="20" MinHeight="20"

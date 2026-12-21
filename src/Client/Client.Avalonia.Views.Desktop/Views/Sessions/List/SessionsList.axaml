@@ -56,7 +56,7 @@
     <Grid x:Name="ListArea" Background="{DynamicResource BackgroundBrush}">
         <common:StatePanel IsVisible="{Binding IsOffline}" Icon="{StaticResource PlugIcon}"
                            Title="{l:Text sessions.notConnected.title}" Text="{l:Text sessions.notConnected.text}">
-            <Button Classes="primary" Command="{Binding ConnectCommand}" HorizontalAlignment="Center"
+            <Button Theme="{StaticResource PrimaryButton}" Command="{Binding ConnectCommand}" HorizontalAlignment="Center"
                     MinWidth="110" Content="{l:Text connect.button}"/>
         </common:StatePanel>
         <common:StatePanel IsVisible="{Binding IsReconnecting}" IsBusy="True" Title="{l:Text sessions.connectionLost.title}" Text="{l:Text sessions.connectionLost.text}"/>

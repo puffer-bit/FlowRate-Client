@@ -89,7 +89,7 @@
                         </StackPanel>
                         <StackPanel Spacing="10" IsVisible="{Binding ListsScreens}">
                             <Grid ColumnDefinitions="*, *" ColumnSpacing="6">
-                                <Button x:Name="WindowsSourceButton" Grid.Column="0" Classes="choiceCard kind"
+                                <Button Theme="{StaticResource ChoiceCardButton}" x:Name="WindowsSourceButton" Grid.Column="0" Classes="kind"
                                         Classes.selected="{Binding Sources.IsWindowsMode}"
                                         Command="{Binding Sources.SelectWindowsCommand}">
                                     <StackPanel>
@@ -97,7 +97,7 @@
                                         <TextBlock Text="{l:Text source.applications}"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Grid.Column="1" Classes="choiceCard kind"
+                                <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="1" Classes="kind"
                                         Classes.selected="{Binding Sources.IsMonitorsMode}"
                                         Command="{Binding Sources.SelectMonitorsCommand}">
                                     <StackPanel>
@@ -214,7 +214,7 @@
                         </StackPanel>
                         <StackPanel Spacing="6" IsVisible="{Binding Audio.HasAudioToggle}">
                             <Grid ColumnDefinitions="*, *" ColumnSpacing="6">
-                                <Button Grid.Column="0" Classes="choiceCard kind"
+                                <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="0" Classes="kind"
                                         Classes.selected="{Binding Audio.IsAudioDisabled}"
                                         Command="{Binding Audio.DisableAudioCommand}">
                                     <StackPanel>
@@ -222,7 +222,7 @@
                                         <TextBlock Text="{l:Text source.audio.off}"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Grid.Column="1" Classes="choiceCard kind"
+                                <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="1" Classes="kind"
                                         Classes.selected="{Binding Audio.IsAudioEnabled}"
                                         Command="{Binding Audio.EnableAudioCommand}">
                                     <StackPanel>
@@ -314,7 +314,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="hybridVm:VideoCodecOptionVM">
-                                    <Button Classes="choiceCard" Classes.selected="{Binding IsSelected}"
+                                    <Button Theme="{StaticResource ChoiceCardButton}" Classes.selected="{Binding IsSelected}"
                                             HorizontalContentAlignment="Stretch" Padding="10,8"
                                             IsEnabled="{Binding IsAvailable}" Command="{Binding SelectCommand}"
                                             AutomationProperties.Name="{Binding Label}">
@@ -349,12 +349,12 @@
                         <StackPanel Spacing="6" IsEnabled="{Binding !Codec.IsBitrateOverridden}">
                             <TextBlock Classes="fieldLabel" Text="{l:Text source.field.bitrate}"/>
                             <Grid ColumnDefinitions="*, *" ColumnSpacing="6">
-                                <Button Classes="choiceCard kind" Classes.selected="{Binding IsAutoBitrate}"
+                                <Button Theme="{StaticResource ChoiceCardButton}" Classes="kind" Classes.selected="{Binding IsAutoBitrate}"
                                         Command="{Binding SelectAutoBitrateCommand}">
                                     <TextBlock Text="{Binding AutoBitrateLabel}" TextTrimming="CharacterEllipsis"
                                                ToolTip.Tip="{Binding AutoBitrateLabel}"/>
                                 </Button>
-                                <Button Grid.Column="1" Classes="choiceCard kind" Classes.selected="{Binding IsCustomBitrate}"
+                                <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="1" Classes="kind" Classes.selected="{Binding IsCustomBitrate}"
                                         Command="{Binding SelectCustomBitrateCommand}">
                                     <TextBlock Text="{l:Text source.bitrate.custom}"/>
                                 </Button>
@@ -407,7 +407,7 @@
                 <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>
             </Button>
 
-            <Button Classes="save" Command="{Binding GoLive}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center">
+            <Button Theme="{StaticResource SaveButton}" Command="{Binding GoLive}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <Image Margin="0,1,0,0" Width="16" Height="16" Source="{StaticResource PlayIcon}" VerticalAlignment="Center"/>
                     <TextBlock Text="{l:Text source.start}" IsVisible="{Binding !IsChangingShare}"/>

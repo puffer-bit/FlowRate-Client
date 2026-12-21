@@ -41,7 +41,7 @@
         <Border Classes="headerCard">
         <Grid Classes="headerRow" ColumnDefinitions="Auto, *">
             <!-- Opens the statistics of the connection -->
-            <Button Grid.Column="0" Classes="ghost" Padding="4" VerticalAlignment="Center"
+            <Button Theme="{StaticResource GhostButton}" Grid.Column="0" Padding="4" VerticalAlignment="Center"
                     ToolTip.Tip="{l:Text hybrid.stats.open}"
                     AutomationProperties.Name="{l:Text hybrid.stats.open}">
                 <Button.Flyout>

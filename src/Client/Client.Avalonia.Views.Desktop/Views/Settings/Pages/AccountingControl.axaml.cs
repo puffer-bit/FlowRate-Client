@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Client.Avalonia.Localization;
 using ReactiveUI;
 using Client.Views.Common;
@@ -76,7 +77,8 @@ public sealed partial class AccountingControl : ViewControl<AccountingControlVM>
             return null;
 
         var input = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 80 };
-        var ok = new Button { Content = Strings.Get("common.ok"), Classes = { "primary" }, IsDefault = true };
+        var ok = new Button { Content = Strings.Get("common.ok"), IsDefault = true,
+            Theme = global::Avalonia.Application.Current?.FindResource("PrimaryButton") as ControlTheme };
         var cancel = new Button { Content = Strings.Get("common.cancel"), IsCancel = true };
         var form = new StackPanel
         {

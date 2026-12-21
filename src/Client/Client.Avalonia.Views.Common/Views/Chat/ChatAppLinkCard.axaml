@@ -27,7 +27,7 @@
                 <TextBlock Theme="{StaticResource MsgLinkDescriptionTheme}" Text="{Binding Description}"
                            IsVisible="{Binding HasDescription}"/>
             </StackPanel>
-            <Button Grid.Row="1" Grid.Column="1" Classes="primary" Margin="0,6,0,0" Padding="12,4" HorizontalAlignment="Left"
+            <Button Theme="{StaticResource PrimaryButton}" Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" Padding="12,4" HorizontalAlignment="Left"
                     Content="{Binding ActionText}" IsVisible="{Binding CanOpen}"
                     Click="OnOpenClick"/>
         </Grid>

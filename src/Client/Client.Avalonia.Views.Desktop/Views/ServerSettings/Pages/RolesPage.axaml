@@ -122,9 +122,9 @@
                             <TextBlock Text="{l:Text serverSettings.roles.unsaved}" IsVisible="{Binding Editor.IsDirty}"
                                        Foreground="{DynamicResource WarningBrush}" FontSize="{StaticResource CaptionFontSize}"/>
                         </StackPanel>
-                        <Button Grid.Column="1" Classes="ghost" Command="{Binding ReloadCommand}"
+                        <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Command="{Binding ReloadCommand}"
                                 IsVisible="{Binding Editor.IsDirty}" Content="{l:Text common.cancel}"/>
-                        <Button Grid.Column="2" Classes="save" Command="{Binding SaveCommand}"
+                        <Button Theme="{StaticResource SaveButton}" Grid.Column="2" Command="{Binding SaveCommand}"
                                 IsVisible="{Binding Editor.CanEdit}" Content="{l:Text serverSettings.roles.save}"/>
                     </Grid>
 

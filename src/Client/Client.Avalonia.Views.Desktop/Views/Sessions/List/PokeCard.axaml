@@ -38,7 +38,7 @@
             <TextBlock Classes="pokeCaption" HorizontalAlignment="Right" Text="{Binding PokeMessageCounter}"/>
         </StackPanel>
 
-        <Button x:Name="ConfirmButton" Classes="primary"
+        <Button Theme="{StaticResource PrimaryButton}" x:Name="ConfirmButton"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center"
                 Padding="10,8"

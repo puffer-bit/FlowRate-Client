@@ -28,7 +28,7 @@
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
                 <TextBlock Text="{l:Text common.close}" FontSize="15" FontWeight="SemiBold"/>
             </Button>
-            <Button Classes="primary" Click="OnShareClick" Margin="4,0" MinHeight="46" CornerRadius="{StaticResource SurfaceCornerRadius}"
+            <Button Theme="{StaticResource PrimaryButton}" Click="OnShareClick" Margin="4,0" MinHeight="46" CornerRadius="{StaticResource SurfaceCornerRadius}"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <!-- The glyph of ShareIcon, in the text color of a filled button -->

@@ -35,7 +35,7 @@
                     <TextBlock Text="{l:Text common.cancel}"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="SaveButton" Classes="primary" IsDefault="True" MinWidth="110">
+            <Button Theme="{StaticResource PrimaryButton}" x:Name="SaveButton" IsDefault="True" MinWidth="110">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <Image Width="16" Height="16" Source="{StaticResource DisketteIcon}" VerticalAlignment="Center"/>
                     <TextBlock Text="{l:Text common.save}"/>

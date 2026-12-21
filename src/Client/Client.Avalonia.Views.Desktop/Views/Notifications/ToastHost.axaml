@@ -46,7 +46,7 @@
                             BorderBrush="{DynamicResource FlyoutBorderBrush}"
                             Background="{DynamicResource FlyoutBackgroundBrush}">
                         <Grid ColumnDefinitions="4, Auto, *, Auto">
-                            <Border Grid.Column="0" Classes="stripe"
+                            <Border Grid.Column="0" Theme="{StaticResource NotificationStripe}"
                                     Classes.success="{Binding IsSuccess}"
                                     Classes.warning="{Binding IsWarning}"
                                     Classes.error="{Binding IsError}"/>
@@ -92,7 +92,7 @@
                                 </StackPanel>
                             </StackPanel>
 
-                            <Button Grid.Column="3" Classes="borderless close"
+                            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3" Classes="close"
                                     Width="16" Height="16" Margin="8,12,10,0"
                                     VerticalAlignment="Top"
                                     Command="{Binding CloseCommand}" IsVisible="{Binding !HasActions}">

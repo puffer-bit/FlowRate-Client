@@ -85,7 +85,7 @@
                        FontSize="{StaticResource BodyFontSize}"
                        FontWeight="SemiBold"
                        VerticalAlignment="Center"/>
-            <Button Grid.Column="1" Classes="borderless" Width="26" Height="26"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Width="26" Height="26"
                     IsVisible="{Binding HasEnded}"
                     ToolTip.Tip="{l:Text tasks.clear}"
                     Command="{Binding ClearEndedCommand}"
@@ -162,7 +162,7 @@
                                 </StackPanel>
 
                                 <Panel Grid.Column="2" Margin="8,9,8,0" VerticalAlignment="Top">
-                                    <Button Classes="borderless"
+                                    <Button Theme="{StaticResource BorderlessButton}"
                                             Width="16" Height="16"
                                             IsVisible="{Binding CanCancel}"
                                             ToolTip.Tip="{l:Text tasks.cancel}"
@@ -170,7 +170,7 @@
                                             Command="{Binding CancelCommand}">
                                         <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
                                     </Button>
-                                    <Button Classes="borderless"
+                                    <Button Theme="{StaticResource BorderlessButton}"
                                             Width="16" Height="16"
                                             IsVisible="{Binding IsEnded}"
                                             ToolTip.Tip="{l:Text tasks.dismiss}"

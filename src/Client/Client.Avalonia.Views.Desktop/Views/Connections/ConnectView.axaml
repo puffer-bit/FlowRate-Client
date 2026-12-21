@@ -204,7 +204,7 @@
                 <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>
             </Button>
 
-            <Button Grid.Column="2" Classes="primary" MinWidth="130" HorizontalContentAlignment="Center"
+            <Button Theme="{StaticResource PrimaryButton}" Grid.Column="2" MinWidth="130" HorizontalContentAlignment="Center"
                     Command="{Binding ConnectCommand}"
                     IsEnabled="{Binding IsFormValid}"
                     IsDefault="True" AutomationProperties.Name="{l:Text connect.button}">

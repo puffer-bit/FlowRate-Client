@@ -187,7 +187,7 @@
                             Content="{l:Text common.cancel}"/>
                 </StackPanel>
 
-                <Button Classes="primary"
+                <Button Theme="{StaticResource PrimaryButton}"
                         Command="{Binding ConnectCommand}"
                         IsEnabled="{Binding IsFormValid}"
                         MinHeight="48" Margin="0,4,0,0"

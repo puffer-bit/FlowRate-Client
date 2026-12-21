@@ -172,8 +172,7 @@
 
         <!-- Header: back to the list of categories, or out of the settings from the list itself -->
         <Grid Grid.Row="0" Margin="4,8,12,8" ColumnDefinitions="Auto, *" ColumnSpacing="8">
-            <Button Grid.Column="0" x:Name="BackButton"
-                    Classes="borderless"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0" x:Name="BackButton"
                     Width="44" Height="44" Padding="0" CornerRadius="22"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Click="OnBackClick">
@@ -227,7 +226,7 @@
             <StackPanel Classes="page">
                 <StackPanel x:Name="CategoryList" Spacing="12">
                     <ui:SettingsCard>
-                        <Button Classes="borderless category" Click="OnAppearanceClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnAppearanceClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource PaintRollerIcon}"/>
@@ -237,7 +236,7 @@
                             </Grid>
                         </Button>
 
-                        <Button Classes="borderless category" Click="OnBehaviorClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnBehaviorClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource LightningIcon}"/>
@@ -247,7 +246,7 @@
                             </Grid>
                         </Button>
 
-                        <Button Classes="borderless category" Click="OnAudioClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnAudioClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource VoiceIcon}"/>
@@ -257,7 +256,7 @@
                             </Grid>
                         </Button>
 
-                        <Button Classes="borderless category" Click="OnVideoClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnVideoClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource VideoCameraIcon}"/>
@@ -267,7 +266,7 @@
                             </Grid>
                         </Button>
 
-                        <Button Classes="borderless category" Click="OnStorageClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnStorageClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource StorageIcon}"/>
@@ -277,7 +276,7 @@
                             </Grid>
                         </Button>
 
-                        <Button Classes="borderless category" Click="OnAccountingClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnAccountingClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource ShieldedUser}"/>
@@ -287,7 +286,7 @@
                             </Grid>
                         </Button>
 
-                        <Button Classes="borderless category" Click="OnDebugClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnDebugClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource DebugIcon}"/>
@@ -297,7 +296,7 @@
                             </Grid>
                         </Button>
 
-                        <Button Classes="borderless category" Click="OnExperimentalClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnExperimentalClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource RadiationIcon}"/>
@@ -308,7 +307,7 @@
                         </Button>
 
                         <!-- Has no settings yet, as on the desktop: listed, but cannot be opened -->
-                        <Button Classes="borderless category" IsEnabled="False">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" IsEnabled="False">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource AndroidIcon}"/>
@@ -320,7 +319,7 @@
 
                     <!-- Red: it cannot be undone -->
                     <ui:SettingsCard>
-                        <Button Classes="borderless category danger" Click="OnResetClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category danger" Click="OnResetClick">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource ResetIcon}"/>
@@ -332,7 +331,7 @@
 
                     <!-- Not settings, so it stands apart and closes the list -->
                     <ui:SettingsCard>
-                        <Button Classes="borderless category" Click="OnAboutClick">
+                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnAboutClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="category-icon">
                                     <Image Source="{StaticResource IInCircleIcon}"/>
@@ -348,7 +347,7 @@
                 <ItemsControl x:Name="SearchResults" IsVisible="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="settingsVm:SettingSearchResultVM">
-                            <Button Classes="borderless category" Click="OnSearchResultClick">
+                            <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnSearchResultClick">
                                 <StackPanel Spacing="2">
                                     <TextBlock FontWeight="Medium" Text="{Binding Title}"/>
                                     <TextBlock FontSize="{StaticResource CaptionFontSize}"
@@ -651,7 +650,7 @@
                                 <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8" MinHeight="48">
                                     <TextBlock Grid.Column="0" VerticalAlignment="Center"
                                                TextWrapping="Wrap" Text="{Binding Title}"/>
-                                    <Button Grid.Column="1" Classes="borderless listen"
+                                    <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Classes="listen"
                                             Command="{Binding PlayCommand}">
                                         <Image Width="18" Height="18" Source="{StaticResource PlayIcon}"/>
                                     </Button>
@@ -939,7 +938,7 @@
                                     </TextBlock>
                                 </StackPanel>
 
-                                <Button Grid.Row="0" Grid.Column="2" Classes="borderless forget"
+                                <Button Theme="{StaticResource BorderlessButton}" Grid.Row="0" Grid.Column="2" Classes="forget"
                                         Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.DeleteCoordinatorCommand}"
                                         CommandParameter="{Binding}">
                                     <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
@@ -970,7 +969,7 @@
                                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                                            TextTrimming="CharacterEllipsis"
                                                            Text="{l:Text connect.identity.needsLogin}" IsVisible="{Binding !CanLogIn}"/>
-                                            <Button Grid.Column="3" Classes="borderless" VerticalAlignment="Center"
+                                            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3" VerticalAlignment="Center"
                                                     ToolTip.Tip="{l:Text settings.accounting.identityActions}"
                                                     AutomationProperties.Name="{l:Text settings.accounting.identityActions}">
                                                 <Image Width="16" Height="16" Source="{StaticResource MoreIcon}"/>
@@ -1039,7 +1038,7 @@
                                                Text="{Binding Subject}"/>
                                 </StackPanel>
 
-                                <Button Grid.Row="0" Grid.Column="2" Classes="borderless forget"
+                                <Button Theme="{StaticResource BorderlessButton}" Grid.Row="0" Grid.Column="2" Classes="forget"
                                         Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.ForgetCertificateCommand}"
                                         CommandParameter="{Binding}">
                                     <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
