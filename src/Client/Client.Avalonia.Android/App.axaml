@@ -36,11 +36,7 @@
         <StyleInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/PopupMenu.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/Notifications.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/Dialogs.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/ExpandableSection.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsCard.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
         <!-- Last, as the styles the message row carried itself -->
     </Application.Styles>
 
@@ -62,6 +58,11 @@
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Dividers/DividerThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ReleaseNotesThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsCard.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
             </ResourceDictionary.MergedDictionaries>

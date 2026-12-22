@@ -26,7 +26,7 @@
         <controls:SettingsHeader services:SettingText.Section="accounting.database"/>
         <ui:SettingsCard IsEnabled="{Binding !IsDatabaseBusy}">
             <ui:SettingsRow services:SettingText.Key="accounting.encryptDatabase">
-                <CheckBox IsChecked="{Binding IsDatabaseEncryptionEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsDatabaseEncryptionEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="accounting.changePassword"
                             IsExpanded="{Binding IsDatabaseEncryptionEnabled}">
@@ -37,11 +37,11 @@
             <ui:SettingsRow services:SettingText.Key="accounting.keyringPassword"
                             IsExpanded="{Binding IsDatabaseEncryptionEnabled}"
                             IsEnabled="{Binding CanStorePassword}">
-                <CheckBox IsChecked="{Binding IsDatabasePasswordSaveEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsDatabasePasswordSaveEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="accounting.lockDatabase"
                             IsEnabled="{Binding CanLockFile}">
-                <CheckBox IsChecked="{Binding IsDatabaseLockEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsDatabaseLockEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 
@@ -51,7 +51,7 @@
         <hints:HintBlock Text="{l:Text settings.accounting.encryptionHint}"/>
 
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-            <controls:SettingsHeader services:SettingText.Section="accounting.savedServers" ui:SettingsPage.SearchKey="accounting.savedServers"/>
+            <controls:SettingsHeader Margin="0" services:SettingText.Section="accounting.savedServers" ui:SettingsPage.SearchKey="accounting.savedServers"/>
             <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="{StaticResource PillCornerRadius}"
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
@@ -181,7 +181,7 @@
 
         <!-- Encrypted backups of the accounts, as files or through a shared folder -->
         <StackPanel Spacing="{StaticResource BlockSpacing}" Margin="{StaticResource SectionMargin}" IsVisible="{Binding AreBackupsAvailable}">
-            <controls:SettingsHeader Text="{l:Text settings.backup.title}"/>
+            <controls:SettingsHeader Margin="0" Text="{l:Text settings.backup.title}"/>
             <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.backup.hint}"/>
             <WrapPanel Orientation="Horizontal">
                 <Button Margin="0,0,8,4" Content="{l:Text settings.backup.import}" Command="{Binding ImportBackupCommand}"/>
@@ -195,7 +195,7 @@
         </StackPanel>
 
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-            <controls:SettingsHeader services:SettingText.Section="accounting.trustedCertificates" ui:SettingsPage.SearchKey="accounting.trustedCertificates"/>
+            <controls:SettingsHeader Margin="0" services:SettingText.Section="accounting.trustedCertificates" ui:SettingsPage.SearchKey="accounting.trustedCertificates"/>
             <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="{StaticResource PillCornerRadius}"
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">

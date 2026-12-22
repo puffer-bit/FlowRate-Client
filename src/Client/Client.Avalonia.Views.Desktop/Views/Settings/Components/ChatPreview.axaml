@@ -9,34 +9,11 @@
              x:DataType="pagesVm:AppearanceControlVM"
              x:Class="Client.Views.Settings.Components.ChatPreview">
 
-    <UserControl.Styles>
-        <!-- The chat of the preview: the window background, and the box and the send button of the composer -->
-        <Style Selector="Border.chatPreview">
-            <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
-            <Setter Property="ClipToBounds" Value="True"/>
-            <Setter Property="MaxWidth" Value="620"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-        </Style>
-        <Style Selector="Border.chatPreview Border.composer">
-            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource PeerItemHoverBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
-        </Style>
-        <Style Selector="Border.chatPreview Border.send">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="Width" Value="32"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="Margin" Value="2"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-    </UserControl.Styles>
 
-    <Border Classes="chatPreview">
+    <!-- The chat of the preview: the window background, and the box and the send button of the composer -->
+    <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource SettingsCardBorderBrush}"
+            BorderThickness="1" CornerRadius="{StaticResource SurfaceCornerRadius}" ClipToBounds="True"
+            MaxWidth="620" HorizontalAlignment="Left">
         <StackPanel>
             <!-- The rows of a real message, with the themes of its parts (ChatThemes) and the classes its view
                  model would give its root; bubbles or not follow the layout of the chats -->
@@ -184,14 +161,16 @@
             </StackPanel>
 
             <Border Padding="12">
-                <Border Classes="composer">
+                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource PeerItemHoverBrush}"
+                        BorderThickness="1" CornerRadius="{StaticResource LargeCornerRadius}">
                     <Grid ColumnDefinitions="Auto, *, Auto" Margin="4">
                         <Image Grid.Column="0" Width="20" Height="20" Margin="8" VerticalAlignment="Center"
                                Source="{StaticResource ClipIcon}"/>
                         <TextBlock Grid.Column="1" Margin="6,0" FontSize="{StaticResource BodyFontSize}" VerticalAlignment="Center"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Text="{l:Text settings.appearance.preview.chat.input}"/>
-                        <Border Grid.Column="2" Classes="send">
+                        <Border Grid.Column="2" Background="{DynamicResource AccentBrush}" Width="32" Height="32"
+                                CornerRadius="16" Margin="2" VerticalAlignment="Center">
                             <!-- Paper plane pointing right, drawn on an 18 px grid -->
                             <Path Width="18" Height="18" Stretch="None"
                                   Stroke="{DynamicResource OnAccentTextBrush}" StrokeThickness="1.75"

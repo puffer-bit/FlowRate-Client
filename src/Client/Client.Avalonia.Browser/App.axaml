@@ -26,6 +26,11 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Dividers/DividerThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ReleaseNotesThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsCard.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Notifications/NotificationThemes.axaml"/>
@@ -43,11 +48,7 @@
         <!-- The message rows are drawn by their themes (ChatThemes, in the resources); the runs of their texts are
              styled by the chat views (ChatMessageViewStyle) -->
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Windows/PopupStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/ExpandableSection.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsCard.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Banners/InfoBanner.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Banners/WarningBanner.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Hints/HintBlock.axaml"/>

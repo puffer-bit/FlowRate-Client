@@ -1,16 +1,12 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
-        xmlns:controls="clr-namespace:Client.Avalonia.Controls">
-    <Design.PreviewWith>
-        <StackPanel Width="360" Spacing="10">
-            <controls:SettingsHeader Text="Section"/>
-            <controls:SettingsHeader Text="Section that folds" SectionKey="tab.section"/>
-            <controls:SettingsHeader Text="Folded section" SectionKey="tab.folded" IsCollapsed="True" Notice="Changed"/>
-        </StackPanel>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:controls="clr-namespace:Client.Avalonia.Controls">
 
-    <Style Selector="controls|SettingsHeader">
+    <!-- A section title; a section that follows another one stands a little further from it.
+         Outside a settings page (a header inside a grid) the margin is set to 0 in place -->
+    <ControlTheme x:Key="{x:Type controls:SettingsHeader}" TargetType="controls:SettingsHeader">
+        <Setter Property="Margin" Value="{DynamicResource SectionMargin}"/>
         <Setter Property="Template">
             <ControlTemplate>
                 <!-- The background makes the whole line take the click, not only the text -->
@@ -54,36 +50,39 @@
                 </Grid>
             </ControlTemplate>
         </Setter>
-    </Style>
+        <Style Selector="^:nth-child(1)">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
 
-    <!-- Only while the section is folded: the rows tell it themselves once they are shown -->
-    <Style Selector="controls|SettingsHeader /template/ TextBlock#notice">
-        <Setter Property="IsVisible" Value="False"/>
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-    </Style>
-    <Style Selector="controls|SettingsHeader:warning /template/ TextBlock#notice">
-        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
-    </Style>
-    <Style Selector="controls|SettingsHeader:collapsed:notice /template/ TextBlock#notice">
-        <Setter Property="IsVisible" Value="True"/>
-    </Style>
+        <!-- Only while the section is folded: the rows tell it themselves once they are shown -->
+        <Style Selector="^ /template/ TextBlock#notice">
+            <Setter Property="IsVisible" Value="False"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+        <Style Selector="^:warning /template/ TextBlock#notice">
+            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="^:collapsed:notice /template/ TextBlock#notice">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
 
-    <Style Selector="controls|SettingsHeader:collapsible">
-        <Setter Property="Cursor" Value="Hand"/>
-    </Style>
-    <Style Selector="controls|SettingsHeader:collapsible /template/ Path#chevron">
-        <Setter Property="IsVisible" Value="True"/>
-        <Setter Property="RenderTransform" Value="rotate(0deg)"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
-            </Transitions>
-        </Setter>
-    </Style>
-    <Style Selector="controls|SettingsHeader:collapsible:pointerover /template/ Path#chevron">
-        <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
-    </Style>
-    <Style Selector="controls|SettingsHeader:collapsed /template/ Path#chevron">
-        <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
-    </Style>
-</Styles>
+        <Style Selector="^:collapsible">
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="^:collapsible /template/ Path#chevron">
+            <Setter Property="IsVisible" Value="True"/>
+            <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:collapsible:pointerover /template/ Path#chevron">
+            <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+        <Style Selector="^:collapsed /template/ Path#chevron">
+            <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

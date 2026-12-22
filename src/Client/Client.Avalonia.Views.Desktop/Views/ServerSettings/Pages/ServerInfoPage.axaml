@@ -25,7 +25,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.motd}"
                             Description="{l:Text serverSettings.info.motd.description}">
-                <CheckBox IsChecked="{Binding Form.IsMotdEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Form.IsMotdEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.motd.text}"
                             IndentLevel="1"

@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
+    <!-- The list of releases in About (Desktop and Mobile): the cards, their dots, the expanders of their notes
+         and the plain buttons around them -->
+
+    <!-- The header of a release's notes: flat, lit only under the pointer, its background blending in -->
+    <ControlTheme x:Key="ReleaseNoteHeader" TargetType="ToggleButton" BasedOn="{StaticResource FluentExpanderToggleButtonDownTheme}">
+        <Style Selector="^ /template/ ContentPresenter, ^:checked /template/ ContentPresenter, ^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter, ^:checked:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="^ /template/ Border#ToggleButtonBackground">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#ToggleButtonBackground, ^:checked:pointerover /template/ Border#ToggleButtonBackground, ^:pressed /template/ Border#ToggleButtonBackground, ^:checked:pressed /template/ Border#ToggleButtonBackground">
+            <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#ExpandCollapseChevronBorder, ^:checked:pointerover /template/ Border#ExpandCollapseChevronBorder, ^:pressed /template/ Border#ExpandCollapseChevronBorder, ^:checked:pressed /template/ Border#ExpandCollapseChevronBorder">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The expander of one release's notes, with the header above -->
+    <ControlTheme x:Key="ReleaseNoteExpander" TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}">
+        <Style Selector="^ /template/ Border#ExpanderContent">
+            <Setter Property="Padding" Value="16,16,16,0"/>
+        </Style>
+        <Style Selector="^:down /template/ ToggleButton#ExpanderHeader">
+            <Setter Property="Theme" Value="{StaticResource ReleaseNoteHeader}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- Refresh, open the release, show more: plain buttons with the card's border color under the pointer -->
+    <ControlTheme x:Key="ReleaseActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Style Selector="^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The release timeline: a card only around the notes that are open, the newest release in the accent;
+         everything blends from one state to the next -->
+    <ControlTheme x:Key="ReleaseCard" TargetType="Border">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Short}"/>
+                <anim:SmoothBrushTransition Property="BorderBrush" Duration="{anim:Motion Short}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.expanded">
+            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
+        </Style>
+        <Style Selector="^.expanded.latest">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="ReleaseDot" TargetType="Ellipse">
+        <Setter Property="Fill" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
+        <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="StrokeThickness" Value="2"/>
+        <Setter Property="RenderTransform" Value="scale(1)"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Fill" Duration="{anim:Motion Short}"/>
+                <anim:SmoothBrushTransition Property="Stroke" Duration="{anim:Motion Short}"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.expanded">
+            <Setter Property="RenderTransform" Value="scale(1.25)"/>
+            <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+        <Style Selector="^.latest">
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

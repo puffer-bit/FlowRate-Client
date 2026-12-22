@@ -108,7 +108,7 @@
                     </ComboBox>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="appearance.advancedColors">
-                    <CheckBox IsChecked="{Binding ShowAdvancedColors}"/>
+                    <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding ShowAdvancedColors}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="appearance.resetColors">
                     <Button Content="{l:Text common.reset}" Command="{Binding ResetColorsCommand}"/>
@@ -187,7 +187,7 @@
         <controls:SettingsHeader services:SettingText.Section="appearance.animations"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="appearance.animations">
-                <CheckBox IsChecked="{Binding IsAnimationEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsAnimationEnabled}"/>
             </ui:SettingsRow>
             <!-- The speed only matters while there is something to speed up -->
             <ui:SettingsRow services:SettingText.Key="appearance.animationSpeed"
@@ -203,7 +203,7 @@
         <controls:SettingsHeader services:SettingText.Section="appearance.streams" IsVisible="{Binding SupportsStreamTiles}"/>
         <ui:SettingsCard IsVisible="{Binding SupportsStreamTiles}">
             <ui:SettingsRow services:SettingText.Key="appearance.highlightOwnStream">
-                <CheckBox IsChecked="{Binding HighlightOwnStream}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding HighlightOwnStream}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
         <controls:SettingsHeader services:SettingText.Section="appearance.statusBar" IsVisible="{Binding SupportsStatusBar}"/>
@@ -219,7 +219,7 @@
         <controls:SettingsHeader services:SettingText.Section="appearance.window" IsVisible="{Binding SupportsCustomTitleBar}"/>
         <ui:SettingsCard IsVisible="{Binding SupportsCustomTitleBar}">
             <ui:SettingsRow services:SettingText.Key="appearance.customTitleBar">
-                <CheckBox IsChecked="{Binding UseCustomTitleBar}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding UseCustomTitleBar}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
     </ui:SettingsPage>

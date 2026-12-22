@@ -24,7 +24,7 @@
         <controls:SettingsHeader services:SettingText.Section="storage.messages"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="storage.keepMessages">
-                <CheckBox IsChecked="{Binding IsChatCacheEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsChatCacheEnabled}"/>
             </ui:SettingsRow>
             <!-- How much is kept only matters while messages are kept, and is folded away otherwise -->
             <ui:SettingsRow services:SettingText.Key="storage.messagesPerChat"

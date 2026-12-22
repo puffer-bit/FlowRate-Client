@@ -14,44 +14,29 @@
              xmlns:ui="clr-namespace:Client.Avalonia.Controls.Settings;assembly=Client.Avalonia.Controls"
              x:Class="Client.Views.Settings.Pages.AboutControl"
              x:DataType="pagesVm:AboutControlVM">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ReleaseNotesStyle.axaml"/>
-        <!-- A fact, on the right of what it is -->
-        <Style Selector="ui|SettingsRow TextBlock.value">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="ui|SettingsRow > Button">
-            <Setter Property="MinWidth" Value="130"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        </Style>
-        <!-- Each library is alone in the container of its item, so its row cannot tell that rows stand above it -->
-        <Style Selector="ContentPresenter:nth-child(n+2) > ui|SettingsRow /template/ Border#separator">
-            <Setter Property="IsVisible" Value="True"/>
-        </Style>
-        <Style Selector="Border.latestBadge">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="CornerRadius" Value="{StaticResource SmallCornerRadius}"/>
-            <Setter Property="Padding" Value="6,1"/>
-        </Style>
-        <Style Selector="Border.latestBadge > TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
-        </Style>
-        <Style Selector="Border.releaseChip">
+    <UserControl.Resources>
+        <!-- A count of changes on a chip, beside the section it belongs to -->
+        <ControlTheme x:Key="ReleaseChip" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
             <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
             <Setter Property="Padding" Value="7,2"/>
-        </Style>
-        <Style Selector="Border.releaseChip TextBlock">
+        </ControlTheme>
+        <ControlTheme x:Key="ReleaseChipText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-        <Style Selector="Border.releaseChip TextBlock.count">
+        </ControlTheme>
+        <ControlTheme x:Key="ReleaseChipCount" TargetType="TextBlock" BasedOn="{StaticResource ReleaseChipText}">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Each library is alone in the container of its item, so its row cannot tell that rows stand above it.
+             Kept as a style until SettingsCard makes the rows its containers -->
+        <Style Selector="ContentPresenter:nth-child(n+2) > ui|SettingsRow /template/ Border#separator">
+            <Setter Property="IsVisible" Value="True"/>
         </Style>
     </UserControl.Styles>
 
@@ -63,7 +48,7 @@
         <controls:SettingsHeader services:SettingText.Section="about.application"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="about.version">
-                <TextBlock Classes="value" Text="{Binding Version}"/>
+                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding Version}"/>
             </ui:SettingsRow>
             <!-- Not by the key: the description is the release of the system and not a text -->
             <ui:SettingsRow Title="{l:Text settings.about.platform.title}"
@@ -72,7 +57,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Image Width="20" Height="20" VerticalAlignment="Center"
                            Source="{Binding PlatformIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                    <TextBlock Classes="value" Text="{Binding PlatformName}"/>
+                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding PlatformName}"/>
                 </StackPanel>
             </ui:SettingsRow>
         </ui:SettingsCard>
@@ -82,7 +67,7 @@
             <ui:SettingsRow Title="{l:Text settings.about.repository.title}"
                             Description="{Binding RepositoryName}"
                             ui:SettingsPage.SearchKey="about.repository">
-                <Button Click="OnRepositoryClick">
+                <Button Click="OnRepositoryClick" MinWidth="130">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <Image Margin="0,1,0,0" Width="16" Height="16" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
                         <TextBlock Text="{l:Text settings.about.repository.open}"/>
@@ -91,7 +76,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="about.support">
                 <!-- Leads nowhere yet: there is no place to support the project at -->
-                <Button>
+                <Button MinWidth="130">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <Image Margin="0,1,0,0" Width="16" Height="16" Source="{StaticResource CoinIcon}" VerticalAlignment="Center"/>
                         <TextBlock Text="{l:Text settings.about.support.button}"/>
@@ -146,7 +131,7 @@
                         <ListBoxItem Content="{l:Text settings.about.releaseNotes.dev}"/>
                     </ListBox>
                 </Border>
-                <Button Classes="releaseAction" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsLoading}"
+                <Button Theme="{StaticResource ReleaseActionButton}" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsLoading}"
                         VerticalAlignment="Center" Content="{l:Text settings.about.releaseNotes.refresh}"/>
             </WrapPanel>
             <StackPanel Spacing="8" IsVisible="{Binding IsLoading}">
@@ -172,13 +157,13 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="pagesVm:ReleaseNote">
                             <Grid ColumnDefinitions="20,*" ColumnSpacing="8" anim:Presence.Appear="Rise">
-                                <Ellipse Classes="releaseDot" Classes.latest="{Binding IsLatest}"
+                                <Ellipse Theme="{StaticResource ReleaseDot}" Classes.latest="{Binding IsLatest}"
                                          Classes.expanded="{Binding #ReleaseExpander.IsExpanded}"
                                          Width="12" Height="12" Margin="0,18,0,0"
                                          HorizontalAlignment="Center" VerticalAlignment="Top"/>
-                                <Border Grid.Column="1" Classes="releaseCard" Classes.expanded="{Binding #ReleaseExpander.IsExpanded}"
+                                <Border Grid.Column="1" Theme="{StaticResource ReleaseCard}" Classes.expanded="{Binding #ReleaseExpander.IsExpanded}"
                                         Classes.latest="{Binding IsLatest}" CornerRadius="{StaticResource LargeCornerRadius}" BorderThickness="1">
-                                    <Expander Name="ReleaseExpander" Classes="releaseNote"
+                                    <Expander Name="ReleaseExpander" Theme="{StaticResource ReleaseNoteExpander}"
                                               HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                               IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
                                               BorderThickness="0" Background="Transparent" CornerRadius="{StaticResource LargeCornerRadius}" Padding="0">
@@ -191,8 +176,10 @@
                                                     <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
                                                         <TextBlock Text="{Binding Title}" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"
                                                                    VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                                        <Border Classes="latestBadge" IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
-                                                            <TextBlock Text="{l:Text settings.about.releaseNotes.latest}"/>
+                                                        <Border Background="{DynamicResource AccentBrush}" CornerRadius="{StaticResource SmallCornerRadius}" Padding="6,1"
+                                                                IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
+                                                            <TextBlock Text="{l:Text settings.about.releaseNotes.latest}" FontSize="{StaticResource MicroFontSize}"
+                                                                       FontWeight="SemiBold" Foreground="{DynamicResource OnAccentTextBrush}"/>
                                                         </Border>
                                                     </WrapPanel>
                                                     <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
@@ -207,12 +194,12 @@
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="pagesVm:ReleaseNoteSection">
-                                                            <Border Classes="releaseChip">
+                                                            <Border Theme="{StaticResource ReleaseChip}">
                                                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                                                     <Image Width="12" Height="12" VerticalAlignment="Center"
                                                                            Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                                                                    <TextBlock Text="{Binding Heading}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
-                                                                    <TextBlock Classes="count" Text="{Binding ChangeCount}"/>
+                                                                    <TextBlock Theme="{StaticResource ReleaseChipText}" Text="{Binding Heading}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+                                                                    <TextBlock Theme="{StaticResource ReleaseChipCount}" Text="{Binding ChangeCount}"/>
                                                                 </StackPanel>
                                                             </Border>
                                                         </DataTemplate>
@@ -238,8 +225,8 @@
                                                                         <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="{StaticResource SmallFontSize}"
                                                                                    VerticalAlignment="Center" TextWrapping="Wrap"
                                                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                                                        <Border Classes="releaseChip" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
-                                                                            <TextBlock Classes="count" Text="{Binding ChangeCount}"/>
+                                                                        <Border Theme="{StaticResource ReleaseChip}" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
+                                                                            <TextBlock Theme="{StaticResource ReleaseChipCount}" Text="{Binding ChangeCount}"/>
                                                                         </Border>
                                                                     </StackPanel>
                                                                     <ItemsControl ItemsSource="{Binding Blocks}">
@@ -263,7 +250,7 @@
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                    <Button Classes="releaseAction" Click="OnReleaseClick" Tag="{Binding Url}" HorizontalAlignment="Left"
+                                                    <Button Theme="{StaticResource ReleaseActionButton}" Click="OnReleaseClick" Tag="{Binding Url}" HorizontalAlignment="Left"
                                                             Padding="8,5" FontSize="{StaticResource CaptionFontSize}" Background="Transparent"
                                                             Foreground="{DynamicResource SecondaryTextBrush}">
                                                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -282,7 +269,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </Grid>
-            <Button Classes="releaseAction" Command="{Binding ShowMoreCommand}" IsVisible="{Binding HasMore}" anim:Presence.Appear="Fade"
+            <Button Theme="{StaticResource ReleaseActionButton}" Command="{Binding ShowMoreCommand}" IsVisible="{Binding HasMore}" anim:Presence.Appear="Fade"
                     HorizontalAlignment="Left" Margin="28,0,0,0">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="{l:Text settings.about.releaseNotes.showMore}"/>
@@ -296,7 +283,7 @@
             <ui:SettingsCard.ItemTemplate>
                 <DataTemplate x:DataType="pagesVm:AboutLibrary">
                     <ui:SettingsRow Title="{Binding Name}" Description="{Binding Description^}">
-                        <TextBlock Classes="value" Text="{Binding Version}"/>
+                        <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding Version}"/>
                     </ui:SettingsRow>
                 </DataTemplate>
             </ui:SettingsCard.ItemTemplate>

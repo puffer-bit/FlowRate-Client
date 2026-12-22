@@ -46,7 +46,7 @@
         <Grid x:Name="RolesLayout" ColumnDefinitions="230,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="16">
             <StackPanel x:Name="RoleList" Spacing="10">
                 <Grid ColumnDefinitions="*, Auto">
-                    <controls:SettingsHeader Text="{l:Text serverSettings.roles.section.roles}"/>
+                    <controls:SettingsHeader Margin="0" Text="{l:Text serverSettings.roles.section.roles}"/>
                     <Button Grid.Column="1" VerticalAlignment="Center" Command="{Binding CreateCommand}"
                             IsVisible="{Binding CanCreate}" AutomationProperties.Name="{l:Text serverSettings.roles.create}">
                         <common:ActionLabel Icon="{StaticResource PlusIcon}" Text="{l:Text serverSettings.roles.create}"/>
@@ -189,7 +189,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="serverSettingsVm:PermissionOptionVM">
                                         <ui:SettingsRow Title="{Binding Title}" Description="{Binding Description}" IsEnabled="{Binding IsEnabled}">
-                                            <CheckBox IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Title}"/>
+                                            <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Title}"/>
                                         </ui:SettingsRow>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

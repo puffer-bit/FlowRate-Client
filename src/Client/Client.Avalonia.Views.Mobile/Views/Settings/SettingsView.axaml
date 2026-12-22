@@ -25,44 +25,34 @@
 
     <UserControl.Resources>
         <converters:MaskedIdentityConverter x:Key="MaskedIdentityConverter"/>
-    </UserControl.Resources>
-
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ReleaseNotesStyle.axaml"/>
-        <!-- A category of the list: its icon, its name and an arrow into it; tall enough for a finger -->
-        <Style Selector="Button.category">
+        <!-- A category of the list: its icon, its name and an arrow into it; tall enough for a finger.
+             One that cannot be opened reads as secondary text, without the grey fill of Fluent -->
+        <ControlTheme x:Key="CategoryButton" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
             <Setter Property="MinHeight" Value="60"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        </Style>
-        <Style Selector="Button.category TextBlock">
+            <Style Selector="^:disabled /template/ ContentPresenter">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            </Style>
+            <Style Selector="^.danger /template/ ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="CategoryLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-        </Style>
-        <!-- A category that cannot be opened reads as secondary text, without the grey fill of Fluent -->
-        <Style Selector="Button.category:disabled /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
-        <Style Selector="Button.category:disabled TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="Button.category.danger TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-        </Style>
-        <Style Selector="Border.category-icon">
+        </ControlTheme>
+        <ControlTheme x:Key="CategoryIcon" TargetType="Border">
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="40"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Border.category-icon > Image">
-            <Setter Property="Width" Value="22"/>
-            <Setter Property="Height" Value="22"/>
-        </Style>
-        <Style Selector="Path.category-arrow">
+        </ControlTheme>
+        <ControlTheme x:Key="CategoryArrow" TargetType="Path">
             <Setter Property="Width" Value="6"/>
             <Setter Property="Height" Value="10"/>
             <Setter Property="Stretch" Value="Uniform"/>
@@ -72,101 +62,88 @@
             <Setter Property="StrokeThickness" Value="1.5"/>
             <Setter Property="StrokeLineCap" Value="Round"/>
             <Setter Property="StrokeJoin" Value="Round"/>
-        </Style>
+        </ControlTheme>
 
-        <!-- The list of categories, with the room a page has around its settings -->
-        <Style Selector="StackPanel.page">
-            <Setter Property="Margin" Value="12,16,12,24"/>
-            <Setter Property="Spacing" Value="12"/>
-        </Style>
-        <!-- The same room around the settings of a page; its sections fold at a tap on their header, as on the desktop -->
-        <Style Selector="ui|SettingsPage /template/ ItemsPresenter#PART_ItemsPresenter">
-            <Setter Property="Margin" Value="12,16,12,24"/>
-        </Style>
-        <Style Selector="TextBlock.empty">
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
+        <!-- A page of settings, with the room the list of categories has; its sections fold at a tap on their header -->
+        <ControlTheme x:Key="MobileSettingsPage" TargetType="ui:SettingsPage" BasedOn="{StaticResource {x:Type ui:SettingsPage}}">
+            <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter">
+                <Setter Property="Margin" Value="12,16,12,24"/>
+            </Style>
+        </ControlTheme>
 
         <!-- The row title is the label of a switch, so it has no words of its own -->
-        <Style Selector="ui|SettingsRow ToggleSwitch">
+        <ControlTheme x:Key="RowSwitch" TargetType="ToggleSwitch" BasedOn="{StaticResource {x:Type ToggleSwitch}}">
             <Setter Property="MinWidth" Value="0"/>
             <Setter Property="OnContent" Value="{x:Null}"/>
             <Setter Property="OffContent" Value="{x:Null}"/>
-        </Style>
-        <Style Selector="ui|SettingsRow > ComboBox">
+        </ControlTheme>
+        <ControlTheme x:Key="RowComboBox" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="MinHeight" Value="44"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        </Style>
-        <Style Selector="ui|SettingsRow > Button">
+        </ControlTheme>
+        <ControlTheme x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="MinHeight" Value="40"/>
             <Setter Property="MinWidth" Value="90"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- A fact about the application, on the right of what it is -->
-        <Style Selector="ui|SettingsRow TextBlock.value">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <!-- Each library is alone in the container of its item, so its row cannot tell that rows stand above it -->
-        <Style Selector="ContentPresenter:nth-child(n+2) > ui|SettingsRow /template/ Border#separator">
-            <Setter Property="IsVisible" Value="True"/>
-        </Style>
+        </ControlTheme>
 
         <!-- Listens to a sound of the list -->
-        <Style Selector="Button.listen">
+        <ControlTheme x:Key="ListenButton" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="CornerRadius" Value="22"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- A saved server or a trusted certificate -->
-        <Style Selector="TextBlock.detail">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-        </Style>
-        <Style Selector="TextBlock.detail.label">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="Button.forget">
+        </ControlTheme>
+        <!-- Forgets a saved server or a trusted certificate -->
+        <ControlTheme x:Key="ForgetButton" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+        </ControlTheme>
+        <!-- A detail of a saved server or a trusted certificate; its labels are quieter -->
+        <ControlTheme x:Key="Detail" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Style Selector="^.label">
+                <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            </Style>
+        </ControlTheme>
+
+        <!-- One of the palette of the message menu -->
+        <ControlTheme x:Key="QuickReactionItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Border.latestBadge">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="CornerRadius" Value="5"/>
-            <Setter Property="Padding" Value="6,1"/>
-        </Style>
-        <Style Selector="Border.latestBadge > TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
-        </Style>
-        <Style Selector="Border.releaseChip">
+        </ControlTheme>
+
+        <!-- A count of changes on a chip, beside the section it belongs to -->
+        <ControlTheme x:Key="ReleaseChip" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
             <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
             <Setter Property="Padding" Value="7,2"/>
-        </Style>
-        <Style Selector="Border.releaseChip TextBlock">
+        </ControlTheme>
+        <ControlTheme x:Key="ReleaseChipText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-        <Style Selector="Border.releaseChip TextBlock.count">
+        </ControlTheme>
+        <ControlTheme x:Key="ReleaseChipCount" TargetType="TextBlock" BasedOn="{StaticResource ReleaseChipText}">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Each library is alone in the container of its item, so its row cannot tell that rows stand above it.
+             Kept as a style until SettingsCard makes the rows its containers -->
+        <Style Selector="ContentPresenter:nth-child(n+2) > ui|SettingsRow /template/ Border#separator">
+            <Setter Property="IsVisible" Value="True"/>
         </Style>
     </UserControl.Styles>
+
 
     <Grid RowDefinitions="Auto, 1, *">
 
@@ -223,121 +200,121 @@
 
         <!-- ====== The list of categories ====== -->
         <ScrollViewer Grid.Row="2" x:Name="Categories" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Classes="page">
+            <StackPanel Margin="12,16,12,24" Spacing="12">
                 <StackPanel x:Name="CategoryList" Spacing="12">
                     <ui:SettingsCard>
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnAppearanceClick">
+                        <Button Theme="{StaticResource CategoryButton}" Click="OnAppearanceClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource PaintRollerIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource PaintRollerIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.appearance.name}"/>
-                                <Path Grid.Column="2" Classes="category-arrow"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.appearance.name}"/>
+                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
                             </Grid>
                         </Button>
 
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnBehaviorClick">
+                        <Button Theme="{StaticResource CategoryButton}" Click="OnBehaviorClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource LightningIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource LightningIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.behavior.name}"/>
-                                <Path Grid.Column="2" Classes="category-arrow"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.behavior.name}"/>
+                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
                             </Grid>
                         </Button>
 
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnAudioClick">
+                        <Button Theme="{StaticResource CategoryButton}" Click="OnAudioClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource VoiceIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource VoiceIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.audio.name}"/>
-                                <Path Grid.Column="2" Classes="category-arrow"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.audio.name}"/>
+                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
                             </Grid>
                         </Button>
 
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnVideoClick">
+                        <Button Theme="{StaticResource CategoryButton}" Click="OnVideoClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource VideoCameraIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource VideoCameraIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.video.name}"/>
-                                <Path Grid.Column="2" Classes="category-arrow"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.video.name}"/>
+                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
                             </Grid>
                         </Button>
 
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnStorageClick">
+                        <Button Theme="{StaticResource CategoryButton}" Click="OnStorageClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource StorageIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource StorageIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.storage.name}"/>
-                                <Path Grid.Column="2" Classes="category-arrow"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.storage.name}"/>
+                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
                             </Grid>
                         </Button>
 
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnAccountingClick">
+                        <Button Theme="{StaticResource CategoryButton}" Click="OnAccountingClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource ShieldedUser}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource ShieldedUser}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.accounting.name}"/>
-                                <Path Grid.Column="2" Classes="category-arrow"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.accounting.name}"/>
+                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
                             </Grid>
                         </Button>
 
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnDebugClick">
+                        <Button Theme="{StaticResource CategoryButton}" Click="OnDebugClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource DebugIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource DebugIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.debug.name}"/>
-                                <Path Grid.Column="2" Classes="category-arrow"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.debug.name}"/>
+                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
                             </Grid>
                         </Button>
 
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnExperimentalClick">
+                        <Button Theme="{StaticResource CategoryButton}" Click="OnExperimentalClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource RadiationIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource RadiationIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.experimental.name}"/>
-                                <Path Grid.Column="2" Classes="category-arrow"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.experimental.name}"/>
+                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
                             </Grid>
                         </Button>
 
                         <!-- Has no settings yet, as on the desktop: listed, but cannot be opened -->
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" IsEnabled="False">
+                        <Button Theme="{StaticResource CategoryButton}" IsEnabled="False">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource AndroidIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource AndroidIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.platform.name}"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.platform.name}"/>
                             </Grid>
                         </Button>
                     </ui:SettingsCard>
 
                     <!-- Red: it cannot be undone -->
                     <ui:SettingsCard>
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category danger" Click="OnResetClick">
+                        <Button Theme="{StaticResource CategoryButton}" Classes="danger" Click="OnResetClick">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource ResetIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource ResetIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.reset}"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.reset}"/>
                             </Grid>
                         </Button>
                     </ui:SettingsCard>
 
                     <!-- Not settings, so it stands apart and closes the list -->
                     <ui:SettingsCard>
-                        <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnAboutClick">
+                        <Button Theme="{StaticResource CategoryButton}" Click="OnAboutClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Classes="category-icon">
-                                    <Image Source="{StaticResource IInCircleIcon}"/>
+                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
+                                    <Image Width="22" Height="22" Source="{StaticResource IInCircleIcon}"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{l:Text settings.about.name}"/>
-                                <Path Grid.Column="2" Classes="category-arrow"/>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.about.name}"/>
+                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
                             </Grid>
                         </Button>
                     </ui:SettingsCard>
@@ -347,10 +324,10 @@
                 <ItemsControl x:Name="SearchResults" IsVisible="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="settingsVm:SettingSearchResultVM">
-                            <Button Theme="{StaticResource BorderlessButton}" Classes="category" Click="OnSearchResultClick">
+                            <Button Theme="{StaticResource CategoryButton}" Click="OnSearchResultClick">
                                 <StackPanel Spacing="2">
-                                    <TextBlock FontWeight="Medium" Text="{Binding Title}"/>
-                                    <TextBlock FontSize="{StaticResource CaptionFontSize}"
+                                    <TextBlock Theme="{StaticResource CategoryLabel}" FontWeight="Medium" Text="{Binding Title}"/>
+                                    <TextBlock Theme="{StaticResource CategoryLabel}" FontSize="{StaticResource CaptionFontSize}"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                Text="{Binding Path}"/>
                                 </StackPanel>
@@ -359,18 +336,18 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <TextBlock x:Name="NothingFound" Classes="empty" IsVisible="False"
+                <TextBlock x:Name="NothingFound" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="False"
                            Text="{l:Text settings.search.nothingFound}"/>
             </StackPanel>
         </ScrollViewer>
 
         <!-- ====== Appearance: without the scale and the colors, which are picked with desktop controls ====== -->
-        <ui:SettingsPage Grid.Row="2" x:Name="AppearancePage" IsVisible="False"
+        <ui:SettingsPage Theme="{StaticResource MobileSettingsPage}" Grid.Row="2" x:Name="AppearancePage" IsVisible="False"
                          x:DataType="pagesVm:AppearanceControlVM">
             <controls:SettingsHeader services:SettingText.Section="appearance.language"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="appearance.language" ContentPlacement="Below">
-                    <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
+                    <ComboBox Theme="{StaticResource RowComboBox}" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="pagesVm:LanguageOption">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -397,13 +374,13 @@
             <controls:SettingsHeader services:SettingText.Section="appearance.animations"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="appearance.animations">
-                    <ToggleSwitch IsChecked="{Binding IsAnimationEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsAnimationEnabled}"/>
                 </ui:SettingsRow>
                 <!-- The speed only matters while there is something to speed up -->
                 <ui:SettingsRow services:SettingText.Key="appearance.animationSpeed" ContentPlacement="Below"
                                 IsExpanded="{Binding IsAnimationEnabled}">
                     <!-- Items are in the order of AnimationSpeed -->
-                    <ComboBox SelectedIndex="{Binding AnimationSpeedIndex}">
+                    <ComboBox Theme="{StaticResource RowComboBox}" SelectedIndex="{Binding AnimationSpeedIndex}">
                         <ComboBoxItem Content="{l:Text settings.appearance.animationSpeed.slow}"/>
                         <ComboBoxItem Content="{l:Text settings.appearance.animationSpeed.normal}"/>
                         <ComboBoxItem Content="{l:Text settings.appearance.animationSpeed.fast}"/>
@@ -413,31 +390,31 @@
         </ui:SettingsPage>
 
         <!-- ====== Behavior: without the tray, which Android does not have ====== -->
-        <ui:SettingsPage Grid.Row="2" x:Name="BehaviorPage" IsVisible="False"
+        <ui:SettingsPage Theme="{StaticResource MobileSettingsPage}" Grid.Row="2" x:Name="BehaviorPage" IsVisible="False"
                          x:DataType="pagesVm:BehaviorControlVM">
             <controls:SettingsHeader services:SettingText.Section="behavior.playback"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="behavior.keepScreenOn">
-                    <ToggleSwitch IsChecked="{Binding KeepScreenOnWhileWatching}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding KeepScreenOnWhileWatching}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
             <!-- The microphone button blinks when we talk and nobody hears it; the phone has no push to talk -->
             <controls:SettingsHeader services:SettingText.Section="behavior.warnings"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="behavior.mutedMicrophoneWarning">
-                    <ToggleSwitch IsChecked="{Binding IsMutedMicrophoneWarningEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsMutedMicrophoneWarningEnabled}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
 
             <controls:SettingsHeader services:SettingText.Section="behavior.autoConnection"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="behavior.autoConnect">
-                    <ToggleSwitch IsChecked="{Binding IsAutoConnectedEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsAutoConnectedEnabled}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="behavior.server"
                             IsExpanded="{Binding IsAutoConnectedEnabled}"
                             IsEnabled="{Binding IsAutoConnectedEnabled}">
-                <ComboBox Width="180" HorizontalAlignment="Right"
+                <ComboBox Theme="{StaticResource RowComboBox}" Width="180" HorizontalAlignment="Right"
                           PlaceholderText="{l:Text settings.behavior.server.placeholder}"
                           ItemsSource="{Binding SavedServers}"
                           SelectedItem="{Binding SelectedServer, Mode=TwoWay}">
@@ -479,7 +456,7 @@
             <ui:SettingsRow services:SettingText.Key="behavior.identity"
                             IsExpanded="{Binding IsAutoConnectedEnabled}"
                             IsEnabled="{Binding IsAutoConnectedEnabled}">
-                <ComboBox Width="180" HorizontalAlignment="Right"
+                <ComboBox Theme="{StaticResource RowComboBox}" Width="180" HorizontalAlignment="Right"
                           PlaceholderText="{l:Text settings.behavior.identity.placeholder}"
                           ItemsSource="{Binding Identities}"
                           IsEnabled="{Binding IsIdentitySelectable}"
@@ -537,16 +514,16 @@
             <controls:SettingsHeader services:SettingText.Section="behavior.manualConnection"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="behavior.fallbackServers">
-                    <ToggleSwitch IsChecked="{Binding IsAutoConnectedToFallbackServersEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsAutoConnectedToFallbackServersEnabled}"/>
                 </ui:SettingsRow>
                 <!-- The warnings only matter while fallback servers are allowed, and are folded away otherwise -->
                 <ui:SettingsRow services:SettingText.Key="behavior.fallbackWarning"
                                 IsExpanded="{Binding IsAutoConnectedToFallbackServersEnabled}">
-                    <ToggleSwitch IsChecked="{Binding IsFallbackConnectionWarningEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsFallbackConnectionWarningEnabled}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="behavior.propagatedWarning"
                                 IsExpanded="{Binding IsAutoConnectedToFallbackServersEnabled}">
-                    <ToggleSwitch IsChecked="{Binding IsPropagatedConnectionWarningEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsPropagatedConnectionWarningEnabled}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
 
@@ -557,21 +534,13 @@
                     <ListBox ItemsSource="{Binding QuickReactionChoices}"
                              SelectedItem="{Binding QuickReaction, Mode=TwoWay}"
                              SelectionMode="Single,AlwaysSelected"
+                             ItemContainerTheme="{StaticResource QuickReactionItem}"
                              Background="Transparent">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <UniformGrid Columns="8"/>
                             </ItemsPanelTemplate>
                         </ListBox.ItemsPanel>
-                        <ListBox.Styles>
-                            <Style Selector="ListBoxItem">
-                                <Setter Property="Padding" Value="0"/>
-                                <Setter Property="MinHeight" Value="44"/>
-                                <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
-                                <Setter Property="HorizontalContentAlignment" Value="Center"/>
-                                <Setter Property="VerticalContentAlignment" Value="Center"/>
-                            </Style>
-                        </ListBox.Styles>
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
                                 <TextBlock Text="{Binding}" FontFamily="{x:Static icons:EmojiFont.Family}" FontSize="22"
@@ -584,7 +553,7 @@
         </ui:SettingsPage>
 
         <!-- Voice routing and the sounds of the interface. -->
-        <ui:SettingsPage Grid.Row="2" x:Name="AudioPage" IsVisible="False"
+        <ui:SettingsPage Theme="{StaticResource MobileSettingsPage}" Grid.Row="2" x:Name="AudioPage" IsVisible="False"
                          x:DataType="pagesVm:AudioControlVM">
             <ui:SettingsPage.Resources>
                 <DataTemplate x:Key="AttenuationGroupTemplate" x:DataType="pagesVm:AttenuationGroupVM">
@@ -614,19 +583,19 @@
                                      IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <ui:SettingsRow services:SettingText.Key="audio.fec">
-                    <ToggleSwitch IsChecked="{Binding Transfer.IsFecEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding Transfer.IsFecEnabled}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="audio.voiceDtx">
-                    <ToggleSwitch IsChecked="{Binding Transfer.IsVoiceDtxEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding Transfer.IsVoiceDtxEnabled}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="audio.audioNack">
-                    <ToggleSwitch IsChecked="{Binding Transfer.IsAudioNackEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding Transfer.IsAudioNackEnabled}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
             <controls:SettingsHeader services:SettingText.Section="audio.sounds"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="audio.soundsEnabled">
-                    <ToggleSwitch IsChecked="{Binding AreSoundsEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding AreSoundsEnabled}"/>
                 </ui:SettingsRow>
                 <!-- The volume and the list only matter while the sounds are played, and are folded away otherwise -->
                 <ui:SettingsRow services:SettingText.Key="audio.soundsVolume" ContentPlacement="Below"
@@ -650,11 +619,11 @@
                                 <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8" MinHeight="48">
                                     <TextBlock Grid.Column="0" VerticalAlignment="Center"
                                                TextWrapping="Wrap" Text="{Binding Title}"/>
-                                    <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Classes="listen"
+                                    <Button Theme="{StaticResource ListenButton}" Grid.Column="1"
                                             Command="{Binding PlayCommand}">
                                         <Image Width="18" Height="18" Source="{StaticResource PlayIcon}"/>
                                     </Button>
-                                    <ToggleSwitch Grid.Column="2" VerticalAlignment="Center"
+                                    <ToggleSwitch Theme="{StaticResource RowSwitch}" Grid.Column="2" VerticalAlignment="Center"
                                                   IsChecked="{Binding IsEnabled}"/>
                                 </Grid>
                             </DataTemplate>
@@ -692,7 +661,7 @@
         <!-- ====== Servers and security: without the database encryption, which is not implemented anywhere yet ====== -->
         <!-- ====== Data and storage: what of the chats is kept on the phone ====== -->
         <!-- ====== Video: how our camera is sent ====== -->
-        <ui:SettingsPage Grid.Row="2" x:Name="VideoPage" IsVisible="False"
+        <ui:SettingsPage Theme="{StaticResource MobileSettingsPage}" Grid.Row="2" x:Name="VideoPage" IsVisible="False"
                          x:DataType="pagesVm:CameraSendingControlVM">
             <controls:SettingsHeader services:SettingText.Section="video.camera"/>
             <ui:SettingsCard>
@@ -717,7 +686,7 @@
                     </StackPanel>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="video.cameraResending">
-                    <ToggleSwitch IsChecked="{Binding IsRtxEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsRtxEnabled}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
             <!-- How the pictures go over a lossy network. No buffer: Android does not let it be set -->
@@ -726,26 +695,26 @@
                                      IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <ui:SettingsRow services:SettingText.Key="video.videoNack">
-                    <ToggleSwitch IsChecked="{Binding Transfer.IsVideoNackEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding Transfer.IsVideoNackEnabled}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="video.keyFrameDelay">
-                    <ComboBox MinWidth="120" ItemsSource="{Binding Transfer.KeyFrameRequestDelayChoices}"
+                    <ComboBox Theme="{StaticResource RowComboBox}" MinWidth="120" ItemsSource="{Binding Transfer.KeyFrameRequestDelayChoices}"
                               SelectedIndex="{Binding Transfer.KeyFrameRequestDelayIndex}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
         </ui:SettingsPage>
 
-        <ui:SettingsPage Grid.Row="2" x:Name="StoragePage" IsVisible="False"
+        <ui:SettingsPage Theme="{StaticResource MobileSettingsPage}" Grid.Row="2" x:Name="StoragePage" IsVisible="False"
                          x:DataType="pagesVm:StorageControlVM">
             <controls:SettingsHeader services:SettingText.Section="storage.messages"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="storage.keepMessages">
-                    <ToggleSwitch IsChecked="{Binding IsChatCacheEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsChatCacheEnabled}"/>
                 </ui:SettingsRow>
                 <!-- How much is kept only matters while messages are kept, and is folded away otherwise -->
                 <ui:SettingsRow services:SettingText.Key="storage.messagesPerChat"
                                 IsExpanded="{Binding IsChatCacheEnabled}">
-                    <ComboBox MinWidth="110" ItemsSource="{Binding ChatCacheMessageChoices}"
+                    <ComboBox Theme="{StaticResource RowComboBox}" MinWidth="110" ItemsSource="{Binding ChatCacheMessageChoices}"
                               SelectedIndex="{Binding ChatCacheMessagesIndex}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="storage.clearMessages"
@@ -763,7 +732,7 @@
             <controls:SettingsHeader services:SettingText.Section="storage.media"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="storage.mediaLimit">
-                    <ComboBox MinWidth="110" ItemsSource="{Binding MediaCacheLimitChoices}"
+                    <ComboBox Theme="{StaticResource RowComboBox}" MinWidth="110" ItemsSource="{Binding MediaCacheLimitChoices}"
                               SelectedIndex="{Binding MediaCacheLimitIndex}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="storage.clearMedia">
@@ -793,13 +762,13 @@
 
         <!-- ====== Logging and debug: the journal and the log of libwebrtc, then the statistics of the
              media; the phone has no GStreamer, and its folder of the journal is the application's own ====== -->
-        <ui:SettingsPage Grid.Row="2" x:Name="DebugPage" IsVisible="False"
+        <ui:SettingsPage Theme="{StaticResource MobileSettingsPage}" Grid.Row="2" x:Name="DebugPage" IsVisible="False"
                          x:DataType="pagesVm:DebugAndLogsControlVM">
             <controls:SettingsHeader services:SettingText.Section="debug.journal"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="debug.level">
                     <!-- The order of DebugAndLogsControlVM.JournalLevels, after the level of the build -->
-                    <ComboBox Width="160" SelectedIndex="{Binding JournalLevelIndex}">
+                    <ComboBox Theme="{StaticResource RowComboBox}" Width="160" SelectedIndex="{Binding JournalLevelIndex}">
                         <ComboBoxItem Content="{l:Text settings.debug.levels.default}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.levels.verbose}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.levels.debug}"/>
@@ -810,7 +779,7 @@
                 </ui:SettingsRow>
                 <!-- The order of NativeLogLevel -->
                 <ui:SettingsRow services:SettingText.Key="debug.libwebrtc" IsVisible="{Binding HasLibWebRTCLog}">
-                    <ComboBox Width="160" SelectedIndex="{Binding LibWebRTCLogLevelIndex}">
+                    <ComboBox Theme="{StaticResource RowComboBox}" Width="160" SelectedIndex="{Binding LibWebRTCLogLevelIndex}">
                         <ComboBoxItem Content="{l:Text settings.debug.levels.off}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.levels.error}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.levels.warning}"/>
@@ -821,7 +790,7 @@
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="debug.mediaPerfJournal">
                     <!-- The order of MediaPerfJournalMode -->
-                    <ComboBox Width="160" SelectedIndex="{Binding MediaPerfJournalIndex}">
+                    <ComboBox Theme="{StaticResource RowComboBox}" Width="160" SelectedIndex="{Binding MediaPerfJournalIndex}">
                         <ComboBoxItem Content="{l:Text settings.debug.levels.off}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfJournal.summary}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfJournal.detailed}"/>
@@ -829,7 +798,7 @@
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="debug.mediaPerfSummary" IsEnabled="{Binding IsMediaJournalOn}">
                     <!-- DebugSettings.MediaPerfSummaryPeriods -->
-                    <ComboBox Width="160" SelectedIndex="{Binding MediaPerfSummaryIndex}">
+                    <ComboBox Theme="{StaticResource RowComboBox}" Width="160" SelectedIndex="{Binding MediaPerfSummaryIndex}">
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfSummary.five}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfSummary.ten}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfSummary.thirty}"/>
@@ -837,10 +806,10 @@
                     </ComboBox>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="debug.mediaPerfAnomalies">
-                    <ToggleSwitch IsChecked="{Binding LogMediaPerfAnomalies}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding LogMediaPerfAnomalies}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="debug.writeToFiles" IsVisible="{Binding HasLogFiles}">
-                    <ToggleSwitch IsChecked="{Binding WriteToFiles}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding WriteToFiles}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="debug.archive">
                     <StackPanel Spacing="4" HorizontalAlignment="Right">
@@ -857,14 +826,14 @@
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="debug.mediaPerfOverlay">
                     <!-- The order of MediaPerfOverlayMode -->
-                    <ComboBox MinWidth="110" SelectedIndex="{Binding MediaPerfOverlayIndex}">
+                    <ComboBox Theme="{StaticResource RowComboBox}" MinWidth="110" SelectedIndex="{Binding MediaPerfOverlayIndex}">
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfOverlay.off}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfOverlay.all}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfOverlay.expanded}"/>
                     </ComboBox>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="debug.mediaPerfExpanded" IsEnabled="{Binding IsOverlayShown}">
-                    <ToggleSwitch IsChecked="{Binding IsMediaPerfExpanded}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsMediaPerfExpanded}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="debug.mediaPerfSections" IsEnabled="{Binding IsOverlayShown}">
                     <StackPanel Spacing="2" HorizontalAlignment="Right">
@@ -877,23 +846,23 @@
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="debug.mediaPerfInterval">
                     <!-- DebugSettings.MediaPerfIntervals -->
-                    <ComboBox MinWidth="110" SelectedIndex="{Binding MediaPerfIntervalIndex}">
+                    <ComboBox Theme="{StaticResource RowComboBox}" MinWidth="110" SelectedIndex="{Binding MediaPerfIntervalIndex}">
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfInterval.half}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfInterval.one}"/>
                         <ComboBoxItem Content="{l:Text settings.debug.mediaPerfInterval.two}"/>
                     </ComboBox>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="debug.mediaPerfGraphs" IsEnabled="{Binding IsOverlayShown}">
-                    <ToggleSwitch IsChecked="{Binding ShowMediaPerfGraphs}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding ShowMediaPerfGraphs}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
 
         </ui:SettingsPage>
 
-        <ui:SettingsPage Grid.Row="2" x:Name="AccountingPage" IsVisible="False"
+        <ui:SettingsPage Theme="{StaticResource MobileSettingsPage}" Grid.Row="2" x:Name="AccountingPage" IsVisible="False"
                          x:DataType="pagesVm:AccountingControlVM">
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="8">
-            <controls:SettingsHeader services:SettingText.Section="accounting.savedServers" ui:SettingsPage.SearchKey="accounting.savedServers"/>
+            <controls:SettingsHeader Margin="0" services:SettingText.Section="accounting.savedServers" ui:SettingsPage.SearchKey="accounting.savedServers"/>
             <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="{StaticResource LargeCornerRadius}"
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
@@ -909,7 +878,7 @@
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding ServersPage.HasItems}"/>
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding ServersPage.HasNoMatches}"/>
-            <TextBlock Classes="empty"
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
                        IsVisible="{Binding !CoordinatorSessions.Count}"
                        Text="{l:Text settings.accounting.noServers}"/>
             <ItemsControl ItemsSource="{Binding ServersPage.Items}">
@@ -928,7 +897,7 @@
                                 <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                     <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                Text="{Binding Name, Converter={x:Static viewConverters:TextOrDefaultConverter.Instance}, ConverterParameter=settings.accounting.unnamedServer}"/>
-                                    <TextBlock Classes="detail label" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
+                                    <TextBlock Theme="{StaticResource Detail}" Classes="label" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
                                         <TextBlock.Text>
                                             <MultiBinding StringFormat="{}{0}:{1}">
                                                 <Binding Path="Address"/>
@@ -938,14 +907,14 @@
                                     </TextBlock>
                                 </StackPanel>
 
-                                <Button Theme="{StaticResource BorderlessButton}" Grid.Row="0" Grid.Column="2" Classes="forget"
+                                <Button Theme="{StaticResource ForgetButton}" Grid.Row="0" Grid.Column="2"
                                         Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.DeleteCoordinatorCommand}"
                                         CommandParameter="{Binding}">
                                     <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
                                 </Button>
 
                                 <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
-                                           Classes="detail label" FontStyle="Italic"
+                                           Theme="{StaticResource Detail}" Classes="label" FontStyle="Italic"
                                            IsVisible="{Binding !Users.Count}"
                                            Text="{l:Text settings.accounting.noAccounts}"/>
 
@@ -1000,7 +969,7 @@
         </Grid>
 
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="8">
-            <controls:SettingsHeader services:SettingText.Section="accounting.trustedCertificates" ui:SettingsPage.SearchKey="accounting.trustedCertificates"/>
+            <controls:SettingsHeader Margin="0" services:SettingText.Section="accounting.trustedCertificates" ui:SettingsPage.SearchKey="accounting.trustedCertificates"/>
             <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="{StaticResource LargeCornerRadius}"
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
@@ -1016,7 +985,7 @@
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding CertificatesPage.HasItems}"/>
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding CertificatesPage.HasNoMatches}"/>
-            <TextBlock Classes="empty"
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
                        IsVisible="{Binding !TrustedCertificates.Count}"
                        Text="{l:Text settings.accounting.noCertificates}"/>
             <ItemsControl ItemsSource="{Binding CertificatesPage.Items}">
@@ -1034,11 +1003,11 @@
 
                                 <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                     <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Address}"/>
-                                    <TextBlock Classes="detail label" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Theme="{StaticResource Detail}" Classes="label" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                                Text="{Binding Subject}"/>
                                 </StackPanel>
 
-                                <Button Theme="{StaticResource BorderlessButton}" Grid.Row="0" Grid.Column="2" Classes="forget"
+                                <Button Theme="{StaticResource ForgetButton}" Grid.Row="0" Grid.Column="2"
                                         Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.ForgetCertificateCommand}"
                                         CommandParameter="{Binding}">
                                     <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
@@ -1046,20 +1015,20 @@
 
                                 <!-- Each fact under its name: a fingerprint does not fit beside one on a phone -->
                                 <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,10,0,0" Spacing="3">
-                                    <TextBlock Classes="detail label" Text="{l:Text settings.accounting.certificate.fingerprint}"/>
-                                    <TextBlock Classes="detail" Text="{Binding Fingerprint}"/>
+                                    <TextBlock Theme="{StaticResource Detail}" Classes="label" Text="{l:Text settings.accounting.certificate.fingerprint}"/>
+                                    <TextBlock Theme="{StaticResource Detail}" Text="{Binding Fingerprint}"/>
 
-                                    <TextBlock Classes="detail label" Margin="0,6,0,0"
+                                    <TextBlock Theme="{StaticResource Detail}" Classes="label" Margin="0,6,0,0"
                                                Text="{l:Text settings.accounting.certificate.validUntil}"/>
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBlock Classes="detail" Text="{Binding ValidUntil}"/>
+                                        <TextBlock Theme="{StaticResource Detail}" Text="{Binding ValidUntil}"/>
                                         <Image Width="14" Height="14" IsVisible="{Binding IsExpired}"
                                                Source="{StaticResource WarningIcon}"/>
                                     </StackPanel>
 
-                                    <TextBlock Classes="detail label" Margin="0,6,0,0"
+                                    <TextBlock Theme="{StaticResource Detail}" Classes="label" Margin="0,6,0,0"
                                                Text="{l:Text settings.accounting.certificate.coordinator}"/>
-                                    <TextBlock Classes="detail" Text="{Binding Coordinator}"/>
+                                    <TextBlock Theme="{StaticResource Detail}" Text="{Binding Coordinator}"/>
                                 </StackPanel>
                             </Grid>
                         </ui:SettingsCard>
@@ -1076,12 +1045,12 @@
         </ui:SettingsPage>
 
         <!-- ====== Experimental features: the same as on the desktop ====== -->
-        <ui:SettingsPage Grid.Row="2" x:Name="ExperimentalPage" IsVisible="False"
+        <ui:SettingsPage Theme="{StaticResource MobileSettingsPage}" Grid.Row="2" x:Name="ExperimentalPage" IsVisible="False"
                          x:DataType="pagesVm:ExperimentalControlVM">
             <controls:SettingsHeader services:SettingText.Section="experimental.general"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="experimental.enable">
-                    <ToggleSwitch IsChecked="{Binding IsExperimentalEnabled}"/>
+                    <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding IsExperimentalEnabled}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
 
@@ -1090,7 +1059,7 @@
             <ui:SettingsCard IsEnabled="{Binding IsExperimentalEnabled}">
                 <ui:SettingsRow services:SettingText.Key="experimental.messageLayout" ContentPlacement="Below">
                     <!-- Items are in the order of ChatMessageLayout -->
-                    <ComboBox SelectedIndex="{Binding MessageLayoutIndex}">
+                    <ComboBox Theme="{StaticResource RowComboBox}" SelectedIndex="{Binding MessageLayoutIndex}">
                         <ComboBoxItem Content="{l:Text settings.experimental.messageLayout.list}"/>
                         <ComboBoxItem Content="{l:Text settings.experimental.messageLayout.bubbles}"/>
                     </ComboBox>
@@ -1099,12 +1068,12 @@
         </ui:SettingsPage>
 
         <!-- ====== About the application: the same facts as on the desktop ====== -->
-        <ui:SettingsPage Grid.Row="2" x:Name="AboutPage" IsVisible="False"
+        <ui:SettingsPage Theme="{StaticResource MobileSettingsPage}" Grid.Row="2" x:Name="AboutPage" IsVisible="False"
                          x:DataType="pagesVm:AboutControlVM">
             <controls:SettingsHeader services:SettingText.Section="about.application"/>
             <ui:SettingsCard>
                 <ui:SettingsRow services:SettingText.Key="about.version">
-                    <TextBlock Classes="value" Text="{Binding Version}"/>
+                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding Version}"/>
                 </ui:SettingsRow>
                 <!-- Not by the key: the description is the release of the system and not a text -->
                 <ui:SettingsRow Title="{l:Text settings.about.platform.title}"
@@ -1113,7 +1082,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <Image Width="20" Height="20" VerticalAlignment="Center"
                                Source="{Binding PlatformIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                        <TextBlock Classes="value" Text="{Binding PlatformName}"/>
+                        <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding PlatformName}"/>
                     </StackPanel>
                 </ui:SettingsRow>
             </ui:SettingsCard>
@@ -1123,7 +1092,7 @@
                 <ui:SettingsRow Title="{l:Text settings.about.repository.title}"
                                 Description="{Binding RepositoryName}"
                                 ui:SettingsPage.SearchKey="about.repository">
-                    <Button Click="OnRepositoryClick">
+                    <Button Theme="{StaticResource RowButton}" Click="OnRepositoryClick">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Image Width="18" Height="18" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
                             <TextBlock Text="{l:Text settings.about.repository.open}" VerticalAlignment="Center"/>
@@ -1132,7 +1101,7 @@
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="about.support">
                     <!-- Leads nowhere yet: there is no place to support the project at -->
-                    <Button>
+                    <Button Theme="{StaticResource RowButton}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Image Width="18" Height="18" Source="{StaticResource CoinIcon}" VerticalAlignment="Center"/>
                             <TextBlock Text="{l:Text settings.about.support.button}" VerticalAlignment="Center"/>
@@ -1186,7 +1155,7 @@
                             <ListBoxItem Content="{l:Text settings.about.releaseNotes.dev}"/>
                         </ListBox>
                     </Border>
-                    <Button Classes="releaseAction" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsLoading}"
+                    <Button Theme="{StaticResource ReleaseActionButton}" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsLoading}"
                             VerticalAlignment="Center" Content="{l:Text settings.about.releaseNotes.refresh}"/>
                 </WrapPanel>
                 <StackPanel Spacing="8" IsVisible="{Binding IsLoading}">
@@ -1212,13 +1181,13 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="pagesVm:ReleaseNote">
                                 <Grid ColumnDefinitions="20,*" ColumnSpacing="8" anim:Presence.Appear="Rise">
-                                    <Ellipse Classes="releaseDot" Classes.latest="{Binding IsLatest}"
+                                    <Ellipse Theme="{StaticResource ReleaseDot}" Classes.latest="{Binding IsLatest}"
                                              Classes.expanded="{Binding #ReleaseExpander.IsExpanded}"
                                              Width="12" Height="12" Margin="0,18,0,0"
                                              HorizontalAlignment="Center" VerticalAlignment="Top"/>
-                                    <Border Grid.Column="1" Classes="releaseCard" Classes.expanded="{Binding #ReleaseExpander.IsExpanded}"
+                                    <Border Grid.Column="1" Theme="{StaticResource ReleaseCard}" Classes.expanded="{Binding #ReleaseExpander.IsExpanded}"
                                             Classes.latest="{Binding IsLatest}" CornerRadius="10" BorderThickness="1">
-                                        <Expander Name="ReleaseExpander" Classes="releaseNote"
+                                        <Expander Name="ReleaseExpander" Theme="{StaticResource ReleaseNoteExpander}"
                                                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                                   IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
                                                   BorderThickness="0" Background="Transparent" CornerRadius="10" Padding="0">
@@ -1231,8 +1200,8 @@
                                                         <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
                                                             <TextBlock Text="{Binding Title}" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"
                                                                        VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                                            <Border Classes="latestBadge" IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
-                                                                <TextBlock Text="{l:Text settings.about.releaseNotes.latest}"/>
+                                                            <Border Background="{DynamicResource AccentBrush}" CornerRadius="5" Padding="6,1" IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
+                                                                <TextBlock FontSize="{StaticResource MicroFontSize}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentTextBrush}" Text="{l:Text settings.about.releaseNotes.latest}"/>
                                                             </Border>
                                                         </WrapPanel>
                                                         <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
@@ -1247,12 +1216,12 @@
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="pagesVm:ReleaseNoteSection">
-                                                                <Border Classes="releaseChip">
+                                                                <Border Theme="{StaticResource ReleaseChip}">
                                                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                                                         <Image Width="12" Height="12" VerticalAlignment="Center"
                                                                                Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                                                                        <TextBlock Text="{Binding Heading}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
-                                                                        <TextBlock Classes="count" Text="{Binding ChangeCount}"/>
+                                                                        <TextBlock Theme="{StaticResource ReleaseChipText}" Text="{Binding Heading}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+                                                                        <TextBlock Theme="{StaticResource ReleaseChipCount}" Text="{Binding ChangeCount}"/>
                                                                     </StackPanel>
                                                                 </Border>
                                                             </DataTemplate>
@@ -1274,8 +1243,8 @@
                                                                     <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="{StaticResource SmallFontSize}"
                                                                                VerticalAlignment="Center" TextWrapping="Wrap"
                                                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                                                    <Border Classes="releaseChip" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
-                                                                        <TextBlock Classes="count" Text="{Binding ChangeCount}"/>
+                                                                    <Border Theme="{StaticResource ReleaseChip}" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
+                                                                        <TextBlock Theme="{StaticResource ReleaseChipCount}" Text="{Binding ChangeCount}"/>
                                                                     </Border>
                                                                 </StackPanel>
                                                                 <ItemsControl ItemsSource="{Binding Blocks}">
@@ -1299,7 +1268,7 @@
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
-                                                <Button Classes="releaseAction" Click="OnReleaseClick" Tag="{Binding Url}" HorizontalAlignment="Left"
+                                                <Button Theme="{StaticResource ReleaseActionButton}" Click="OnReleaseClick" Tag="{Binding Url}" HorizontalAlignment="Left"
                                                         Padding="8,5" FontSize="{StaticResource CaptionFontSize}" Background="Transparent"
                                                         Foreground="{DynamicResource SecondaryTextBrush}">
                                                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -1315,7 +1284,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Grid>
-                <Button Classes="releaseAction" Command="{Binding ShowMoreCommand}" IsVisible="{Binding HasMore}" anim:Presence.Appear="Fade"
+                <Button Theme="{StaticResource ReleaseActionButton}" Command="{Binding ShowMoreCommand}" IsVisible="{Binding HasMore}" anim:Presence.Appear="Fade"
                         HorizontalAlignment="Left" Margin="28,0,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="{l:Text settings.about.releaseNotes.showMore}"/>
@@ -1329,7 +1298,7 @@
                 <ui:SettingsCard.ItemTemplate>
                     <DataTemplate x:DataType="pagesVm:AboutLibrary">
                         <ui:SettingsRow Title="{Binding Name}" Description="{Binding Description^}">
-                            <TextBlock Classes="value" Text="{Binding Version}"/>
+                            <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding Version}"/>
                         </ui:SettingsRow>
                     </DataTemplate>
                 </ui:SettingsCard.ItemTemplate>

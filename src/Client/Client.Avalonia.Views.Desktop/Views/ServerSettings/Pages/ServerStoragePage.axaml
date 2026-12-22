@@ -34,7 +34,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.storage.allowOriginalImages}"
                             Description="{l:Text serverSettings.storage.allowOriginalImages.description}">
-                <CheckBox IsChecked="{Binding Form.AllowOriginalImages}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Form.AllowOriginalImages}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 
@@ -47,7 +47,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.storage.allowOriginalVideos}"
                             Description="{l:Text serverSettings.storage.allowOriginalVideos.description}">
-                <CheckBox IsChecked="{Binding Form.AllowOriginalVideos}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Form.AllowOriginalVideos}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 
