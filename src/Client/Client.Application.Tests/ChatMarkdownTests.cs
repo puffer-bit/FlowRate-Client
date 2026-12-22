@@ -179,6 +179,12 @@ public sealed class ChatMarkdownTests
         {
             Source = new Uri("avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageTextStyle.axaml")
         });
+        // The room for the copy button of a code block comes from the message body theme
+        scope.Resources.MergedDictionaries.Add(new ResourceInclude(new Uri("avares://Client.Avalonia.Views.Common/"))
+        {
+            Source = new Uri("avares://Client.Avalonia.Views.Common/Views/Chat/ChatThemes.axaml")
+        });
+        block.Theme = (ControlTheme)scope.FindResource("MsgBodyTheme")!;
         ChatMessageText.SetBody(block, new("`code` [site](https://example.com)", []));
         block.ApplyStyling();
         var code = block.Inlines!.OfType<Run>().Single(run => run.Classes.Contains("code"));

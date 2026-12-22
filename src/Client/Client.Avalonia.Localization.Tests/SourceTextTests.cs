@@ -15,7 +15,7 @@ public sealed partial class SourceTextTests
     ];
 
     // Elements whose content is a value and not a text
-    private static readonly string[] ValueElements = ["Color"];
+    private static readonly string[] ValueElements = ["Color", "x:Boolean"];
 
     private static readonly string[] InterfaceProjects =
         ["Client.Avalonia.Desktop", "Client.Avalonia.Controls", "Client.Avalonia.Styles"];
