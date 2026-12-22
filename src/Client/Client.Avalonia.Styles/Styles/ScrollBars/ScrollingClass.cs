@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 
@@ -15,12 +16,25 @@ public static class ScrollingClass
     private static readonly ConditionalWeakTable<ScrollViewer, DispatcherTimer> Timers = new();
     private static bool _installed;
 
+    /// <summary>
+    /// Whether the scroll viewer shows its bars while the pointer is over it. True on pointer platforms;
+    /// <see cref="Install"/> turns it off, since a touch screen has no hover and shows them while scrolling.
+    /// </summary>
+    // Hosted on Control rather than ScrollViewer: registering on ScrollViewer gives it metadata there already,
+    // and Install's override for ScrollViewer would then throw
+    public static readonly AttachedProperty<bool> RevealOnHoverProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>("RevealOnHover", typeof(ScrollingClass), true);
+
+    public static bool GetRevealOnHover(ScrollViewer viewer) => viewer.GetValue(RevealOnHoverProperty);
+    public static void SetRevealOnHover(ScrollViewer viewer, bool value) => viewer.SetValue(RevealOnHoverProperty, value);
+
     /// <summary>Starts watching all scroll viewers of the application. Call once, on the UI thread.</summary>
     public static void Install()
     {
         if (_installed)
             return;
         _installed = true;
+        RevealOnHoverProperty.OverrideDefaultValue<ScrollViewer>(false);
         ScrollViewer.ScrollChangedEvent.AddClassHandler<ScrollViewer>(OnScrollChanged);
     }
 

@@ -40,7 +40,7 @@
             <events:MessagePart Content="{Binding AsSystem}" IsVisible="{Binding IsSystem}">
                 <events:MessagePart.ContentTemplate>
                     <DataTemplate DataType="chatVm:ChatMessageVM">
-                        <events:ChatSystemMessageView CenterInlineUsers="True" Parts="{Binding SystemParts}" OpenUserCommand="{Binding OpenSystemUserCommand}"
+                        <events:ChatSystemMessageView CenterInlineUsers="True" EventLineHeight="20" Parts="{Binding SystemParts}" OpenUserCommand="{Binding OpenSystemUserCommand}"
                                                       Kind="{Binding SystemEventKind}" Time="{Binding LocalSentTime}"/>
                     </DataTemplate>
                 </events:MessagePart.ContentTemplate>

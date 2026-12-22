@@ -10,12 +10,6 @@
              anim:Presence.Appear="Fade"
              anim:Presence.Duration="Short">
 
-    <UserControl.Styles>
-        <Style Selector="TextBox">
-            <Setter Property="MinHeight" Value="44"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-    </UserControl.Styles>
 
     <!-- Modal like a message box: the backdrop takes the pointer input -->
     <Border Margin="20"
@@ -38,7 +32,7 @@
 
                     <StackPanel Spacing="6" IsVisible="{Binding IsPasswordAsked}">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text loginPrompt.password}"/>
-                        <TextBox Classes="password"
+                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Classes="password"
                                  Text="{Binding Password}"
                                  RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
                                  Classes.invalid="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
@@ -46,7 +40,7 @@
 
                     <StackPanel Spacing="6" IsVisible="{Binding IsCodeAsked}">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text loginPrompt.code}"/>
-                        <TextBox Text="{Binding Code}"
+                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Text="{Binding Code}"
                                  MaxLength="12"
                                  PlaceholderText="000000"
                                  TextInputOptions.ContentType="Digits"

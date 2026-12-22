@@ -18,15 +18,18 @@
              x:Class="Client.Views.Sessions.Chat.ChatSessionControl">
 
     <UserControl.Styles>
-        <!-- The runs of message texts and the attachments of the composer, here rather than in the application:
-             their selectors look through the ancestors of the controls they could style, which every control
-             elsewhere would pay for. The rows themselves are drawn by their themes (ChatThemes) -->
-        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageViewStyle.axaml"/>
-        <!-- A style and not a value of the element: the end of a leave clears the value the element has -->
-        <Style Selector="Border#DropOverlay">
-            <Setter Property="IsHitTestVisible" Value="False"/>
-        </Style>
+        <!-- The runs of message texts, here rather than in the application: their selectors look through the
+             ancestors of the runs they could style, which every text elsewhere would pay for. The rows themselves
+             are drawn by their themes (ChatThemes); runs are no controls and take no theme -->
+        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageTextStyle.axaml"/>
     </UserControl.Styles>
+
+    <UserControl.Resources>
+        <!-- A theme and not a value of the element: the end of a leave clears the value the element has -->
+        <ControlTheme x:Key="DropOverlay" TargetType="Border">
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Control.DataTemplates>
         <DataTemplate DataType="chatVm:ChatStatusBarVM">
@@ -75,12 +78,12 @@
                 </DataTemplate>
             </ItemsControl.DataTemplates>
 
-            <ItemsControl.Styles>
-                <!-- The spacing the rows had as list items -->
-                <Style Selector="ItemsControl#MessagesList panels|MessageListPanel > ContentPresenter">
+            <!-- The spacing the rows had as list items -->
+            <ItemsControl.ItemContainerTheme>
+                <ControlTheme TargetType="ContentPresenter">
                     <Setter Property="Margin" Value="0,2"/>
-                </Style>
-            </ItemsControl.Styles>
+                </ControlTheme>
+            </ItemsControl.ItemContainerTheme>
         </ItemsControl>
         
         <loadingIndicators:ChatSkeleton Grid.Row="1"
@@ -146,7 +149,7 @@
         </ContentControl>
 
         <!-- Shown while files are dragged over the chat: it takes no pointer, so the drop goes through it -->
-        <Border x:Name="DropOverlay" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="2"
+        <Border x:Name="DropOverlay" Theme="{StaticResource DropOverlay}" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="2"
                 IsVisible="False" Padding="12"
                 anim:Presence.Appear="Fade" anim:Presence.Leave="Fade"
                 Background="{DynamicResource BackgroundBrush}">

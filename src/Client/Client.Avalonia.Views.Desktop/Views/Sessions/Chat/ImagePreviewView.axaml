@@ -8,8 +8,8 @@
              KeyboardNavigation.TabNavigation="Cycle"
              x:DataType="chat:ImagePreviewVM"
              x:Class="Client.Views.Sessions.Chat.ImagePreviewView">
-    <Grid x:Name="ViewerLayout" Classes="image-viewer" RowDefinitions="Auto, *" anim:Presence.Appear="Fade">
-        <Button Grid.Row="0" Grid.RowSpan="2" Classes="image-viewer-backdrop"
+    <Grid x:Name="ViewerLayout" Theme="{StaticResource ImageViewer}" RowDefinitions="Auto, *" anim:Presence.Appear="Fade">
+        <Button Grid.Row="0" Grid.RowSpan="2" Theme="{StaticResource ImageViewerBackdrop}"
                 Focusable="False" Command="{Binding CloseCommand}"/>
 
         <images:ZoomableImage Grid.Row="1" Padding="24" QuarterTurns="{Binding QuarterTurns}"
@@ -30,11 +30,11 @@
             </images:ZoomableImage.ContextFlyout>
         </images:ZoomableImage>
 
-        <Border Grid.Row="0" Classes="image-viewer-bar">
+        <Border Grid.Row="0" Theme="{StaticResource ImageViewerBar}">
             <Grid ColumnDefinitions="*, Auto, Auto, Auto, Auto, Auto" RowDefinitions="Auto, Auto" ColumnSpacing="4">
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
                     <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Classes="image-viewer-error" Text="{Binding Error}"
+                    <TextBlock Theme="{StaticResource ImageViewerError}" Text="{Binding Error}"
                                IsVisible="{Binding HasError}"/>
                 </StackPanel>
                 <Button Theme="{StaticResource IconButton}" Grid.Column="1" Command="{Binding RotateCommand}"
@@ -60,7 +60,7 @@
                         AutomationProperties.Name="{l:Text common.close}">
                     <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
                 </Button>
-                <ProgressBar Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="6" Margin="0,6,6,0"
+                <ProgressBar Height="3" MinHeight="3" MinWidth="0" Minimum="0" Maximum="1" Foreground="{DynamicResource ColorAccent}" Background="{DynamicResource ColorOverlaySubtle}" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="6" Margin="0,6,6,0"
                              Value="{Binding Progress}" IsVisible="{Binding IsLoading}"/>
             </Grid>
         </Border>

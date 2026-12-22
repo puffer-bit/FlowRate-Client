@@ -10,30 +10,29 @@
              x:CompileBindings="True" x:DataType="vm:ChatMessageVM"
              x:Name="Root"
              HorizontalAlignment="Left">
-    <UserControl.Styles>
-        <Style Selector="Button.outgoing-ring">
+    <UserControl.Resources>
+        <!-- The ring of a tile, on the picture: pressed, it gives the message up -->
+        <ControlTheme x:Key="OutgoingRing" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Padding" Value="0"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Button.outgoing-ring.on-picture">
             <Setter Property="Background" Value="#8C000000"/>
-        </Style>
-        <Style Selector="Button.outgoing-ring.on-picture:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#B3000000"/>
-        </Style>
-        <Style Selector="Path.outgoing-cross">
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="#B3000000"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="OutgoingCross" TargetType="Path">
             <Setter Property="Data" Value="M7,7 L17,17 M17,7 L7,17"/>
             <Setter Property="Stretch" Value="Uniform"/>
             <Setter Property="Stroke" Value="White"/>
             <Setter Property="StrokeThickness" Value="2.4"/>
             <Setter Property="StrokeLineCap" Value="Round"/>
             <Setter Property="IsHitTestVisible" Value="False"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <ItemsControl ItemsSource="{Binding OutgoingImages}"
                   Width="{Binding OutgoingAlbumWidth}" Height="{Binding OutgoingAlbumHeight}">
@@ -52,7 +51,7 @@
                     <Panel>
                         <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
                         <Border Background="#40000000"/>
-                        <Button Classes="outgoing-ring on-picture" Width="48" Height="48"
+                        <Button Theme="{StaticResource OutgoingRing}" Width="48" Height="48"
                                 Command="{Binding $parent[ItemsControl].((vm:ChatMessageVM)DataContext)?.Delete}"
                                 ToolTip.Tip="{l:Text chat.outgoing.cancel}"
                                 AutomationProperties.Name="{l:Text chat.outgoing.cancel}">
@@ -63,7 +62,7 @@
                                                                 IsIndeterminate="{Binding IsPreparing}"
                                                                 BorderThickness="3" Foreground="White"
                                                                 Background="#33FFFFFF"/>
-                                <Path Classes="outgoing-cross" Width="14" Height="14"/>
+                                <Path Theme="{StaticResource OutgoingCross}" Width="14" Height="14"/>
                             </Panel>
                         </Button>
                         <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"

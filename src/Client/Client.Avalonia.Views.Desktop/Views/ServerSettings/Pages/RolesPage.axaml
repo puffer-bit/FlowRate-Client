@@ -12,15 +12,15 @@
              x:Class="Client.Views.ServerSettings.Pages.RolesPage"
              x:DataType="serverSettingsVm:RolesTabVM"
              x:Name="Root">
-    <UserControl.Styles>
-        <Style Selector="Border.card">
+    <UserControl.Resources>
+        <ControlTheme x:Key="RolesCard" TargetType="Border">
             <Setter Property="Padding" Value="14,10"/>
             <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </Style>
-        <Style Selector="Button.swatch">
+        </ControlTheme>
+        <ControlTheme x:Key="Swatch" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Width" Value="26"/>
             <Setter Property="Height" Value="26"/>
             <Setter Property="Padding" Value="2"/>
@@ -28,19 +28,11 @@
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="Background" Value="Transparent"/>
-            <!-- The ellipses have no size of their own: centered, as every Button is, they shrink to nothing -->
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
-        </Style>
-        <Style Selector="Button.swatch.selected">
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.permissionDescription">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.selected">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <ui:SettingsPage>
         <Grid x:Name="RolesLayout" ColumnDefinitions="230,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="16">
@@ -56,7 +48,7 @@
                 <TextBlock Text="{l:Text serverSettings.roles.hierarchyHint}" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <!-- Highest first: a role manages only the roles below it -->
-                <Border Classes="card" Padding="4">
+                <Border Theme="{StaticResource RolesCard}" Padding="4">
                     <ListBox MaxHeight="420" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" Background="Transparent">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="serverSettingsVm:RoleRowVM">
@@ -141,7 +133,7 @@
 
                     <hints:HintBlock Text="{l:Text serverSettings.roles.cannotEdit}" IsVisible="{Binding !Editor.CanEdit}"/>
 
-                    <Border Classes="card">
+                    <Border Theme="{StaticResource RolesCard}">
                         <StackPanel Spacing="10" IsEnabled="{Binding Editor.CanEdit}">
                             <StackPanel Spacing="6" IsVisible="{Binding !Editor.IsEveryone}">
                                 <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text serverSettings.roles.name}"/>
@@ -159,12 +151,12 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="serverSettingsVm:RoleColorVM">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsSelected}"
+                                            <Button Theme="{StaticResource Swatch}" Classes.selected="{Binding IsSelected}"
                                                     Command="{Binding Select}">
                                                 <Panel>
-                                                    <Ellipse Stroke="{DynamicResource ColorSwatchBorderBrush}" StrokeThickness="1"
+                                                    <Ellipse Width="18" Height="18" Stroke="{DynamicResource ColorSwatchBorderBrush}" StrokeThickness="1"
                                                              IsVisible="{Binding IsNone}"/>
-                                                    <Ellipse Fill="{Binding Color, Converter={x:Static converters:RoleColorConverter.Instance}}"
+                                                    <Ellipse Width="18" Height="18" Fill="{Binding Color, Converter={x:Static converters:RoleColorConverter.Instance}}"
                                                              IsVisible="{Binding !IsNone}"/>
                                                 </Panel>
                                             </Button>

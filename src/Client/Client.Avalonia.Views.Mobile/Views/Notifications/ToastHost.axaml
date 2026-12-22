@@ -32,7 +32,7 @@
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
                         <!-- The kind of the notification: its icon on a circle of its color -->
                         <Panel Grid.Column="0" Width="36" Height="36" VerticalAlignment="Top">
-                            <Ellipse Classes="kind-tint"
+                            <Ellipse Theme="{StaticResource KindTint}"
                                      Classes.success="{Binding IsSuccess}"
                                      Classes.warning="{Binding IsWarning}"
                                      Classes.error="{Binding IsError}"/>

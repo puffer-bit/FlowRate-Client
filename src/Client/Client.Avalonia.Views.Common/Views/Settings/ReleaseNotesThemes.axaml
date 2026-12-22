@@ -1,6 +1,11 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
+    <!-- The application's own button theme to base on: a dictionary of the application doesn't see its
+         neighbours while it loads, and would get Fluent's instead -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
     <!-- The list of releases in About (Desktop and Mobile): the cards, their dots, the expanders of their notes
          and the plain buttons around them -->
 

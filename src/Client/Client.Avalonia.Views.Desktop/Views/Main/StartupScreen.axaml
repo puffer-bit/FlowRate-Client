@@ -13,16 +13,30 @@
              IsVisible="{Binding IsStartupScreenShown}"
              IsHitTestVisible="{Binding !IsStartupScreenLeaving}">
 
-    <UserControl.Styles>
-        <Style Selector="StackPanel.warningLeaving">
-            <Setter Property="Opacity" Value="0"/>
-        </Style>
+    <UserControl.Resources>
         <!-- Keeps its room while hidden, so the logo does not move when the connection starts or ends -->
-        <Style Selector="Button.skipHidden">
-            <Setter Property="Opacity" Value="0"/>
-            <Setter Property="IsHitTestVisible" Value="False"/>
-        </Style>
-    </UserControl.Styles>
+        <ControlTheme x:Key="SkipButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+            <Style Selector="^.hidden">
+                <Setter Property="Opacity" Value="0"/>
+                <Setter Property="IsHitTestVisible" Value="False"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="DevelopmentWarning" TargetType="StackPanel">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Exit}"/>
+                </Transitions>
+            </Setter>
+            <Style Selector="^.leaving">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid>
         <!-- Under everything; started by a click on the logo -->
@@ -56,24 +70,14 @@
                                     HorizontalAlignment="Center"
                                     Foreground="{DynamicResource SecondaryTextBrush}"/>
             <!-- Stops waiting for the saved server: the interface opens offline -->
-            <Button Content="{l:Text main.startup.skipConnection}" HorizontalAlignment="Center" MinWidth="110"
+            <Button Content="{l:Text main.startup.skipConnection}" Theme="{StaticResource SkipButton}" HorizontalAlignment="Center" MinWidth="110"
                     IsVisible="{Binding !IsDevelopmentWarningShown}"
-                    Classes.skipHidden="{Binding !IsStartupConnecting}"
+                    Classes.hidden="{Binding !IsStartupConnecting}"
                     Click="OnSkipConnectionClick">
-                <Button.Transitions>
-                    <Transitions>
-                        <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
-                    </Transitions>
-                </Button.Transitions>
             </Button>
             <StackPanel IsVisible="{Binding IsDevelopmentWarningShown}" MaxWidth="460" Margin="24,0" Spacing="16"
-                        Classes.warningLeaving="{Binding IsDevelopmentWarningLeaving}"
+                        Theme="{StaticResource DevelopmentWarning}" Classes.leaving="{Binding IsDevelopmentWarningLeaving}"
                         IsHitTestVisible="{Binding !IsDevelopmentWarningLeaving}">
-                <StackPanel.Transitions>
-                    <Transitions>
-                        <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Exit}"/>
-                    </Transitions>
-                </StackPanel.Transitions>
                 <!-- The mark of the dev build from the status bar -->
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" HorizontalAlignment="Center">
                     <!-- The icon is white for a coloured badge; masked here so it takes the colour of the text -->

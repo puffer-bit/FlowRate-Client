@@ -10,15 +10,16 @@
              x:Class="Client.Mobile.Views.Notifications.NotificationsPage"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
-        <Style Selector="Border.entry">
+    <UserControl.Resources>
+        <!-- A notification in the list: a card of its own -->
+        <ControlTheme x:Key="NotificationEntry" TargetType="Border">
             <Setter Property="CornerRadius" Value="14"/>
             <Setter Property="Padding" Value="12"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto, 1, *">
 
@@ -89,11 +90,11 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="notificationVm:ToastVM">
-                        <Border Classes="entry">
+                        <Border Theme="{StaticResource NotificationEntry}">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <!-- The kind of the notification: its icon on a circle of its color -->
                                 <Panel Grid.Column="0" Width="36" Height="36" VerticalAlignment="Top">
-                                    <Ellipse Classes="kind-tint"
+                                    <Ellipse Theme="{StaticResource KindTint}"
                                              Classes.success="{Binding IsSuccess}"
                                              Classes.warning="{Binding IsWarning}"
                                              Classes.error="{Binding IsError}"/>

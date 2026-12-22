@@ -19,7 +19,7 @@ public sealed partial class ChatSkeleton : UserControl
 
     private static readonly ChatSkeletonRow[] OlderRows = InitialRows.Take(2).ToArray();
 
-    /// <summary>Drawn as bubbles, as the chat is when its messages are; set as the class "bubbles".</summary>
+    /// <summary>Drawn as bubbles, as the chat is when its messages are; the rows read it themselves.</summary>
     public static readonly StyledProperty<bool> IsBubblesProperty =
         AvaloniaProperty.Register<ChatSkeleton, bool>(nameof(IsBubbles));
 
@@ -29,8 +29,6 @@ public sealed partial class ChatSkeleton : UserControl
     static ChatSkeleton()
     {
         IsCompactProperty.Changed.AddClassHandler<ChatSkeleton>((control, _) => control.UpdateRows());
-        IsBubblesProperty.Changed.AddClassHandler<ChatSkeleton>((control, _) =>
-            control.Classes.Set("bubbles", control.IsBubbles));
     }
 
     public bool IsBubbles

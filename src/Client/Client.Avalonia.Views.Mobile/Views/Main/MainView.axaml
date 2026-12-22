@@ -24,22 +24,9 @@
              FontFamily="{DynamicResource ContentControlThemeFontFamily}"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
-
-        <!-- The arrow of the back button in the headers of a chat and a session, drawn on a 22 px grid -->
-        <Style Selector="Path.back-arrow">
-            <Setter Property="Width" Value="22"/>
-            <Setter Property="Height" Value="22"/>
-            <Setter Property="Stretch" Value="None"/>
-            <Setter Property="Data" Value="M19,11 H4 M10,5 L4,11 L10,17"/>
-            <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
-            <Setter Property="StrokeThickness" Value="1.75"/>
-            <Setter Property="StrokeLineCap" Value="Round"/>
-            <Setter Property="StrokeJoin" Value="Round"/>
-        </Style>
-
+    <UserControl.Resources>
         <!-- The round buttons of the header of the home screen -->
-        <Style Selector="Button.home-action">
+        <ControlTheme x:Key="HomeAction" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="0"/>
@@ -47,20 +34,19 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
+        </ControlTheme>
         <!-- The new chat button of the home screen: an accent circle with a plus -->
-        <Style Selector="Button.new-chat-button">
+        <ControlTheme x:Key="NewChatButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.new-chat-button /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.new-chat-button:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
-        </Style>
-        <Style Selector="Path.new-chat-plus">
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="NewChatPlus" TargetType="Path">
             <Setter Property="Width" Value="22"/>
             <Setter Property="Height" Value="22"/>
             <Setter Property="Stretch" Value="None"/>
@@ -68,22 +54,21 @@
             <Setter Property="Stroke" Value="{DynamicResource OnAccentTextBrush}"/>
             <Setter Property="StrokeThickness" Value="2"/>
             <Setter Property="StrokeLineCap" Value="Round"/>
-        </Style>
-
+        </ControlTheme>
         <!-- A fact about the server: what it is on the left, the value on the right -->
-        <Style Selector="TextBlock.infoLabel">
+        <ControlTheme x:Key="InfoLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.infoValue">
+        </ControlTheme>
+        <ControlTheme x:Key="InfoValue" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <!-- The padding of the view itself belongs to the system: it keeps the content out of the status
          bar and the gesture area. Room for the keyboard is made by the margin of this panel -->
@@ -135,7 +120,7 @@
 
                 <!-- The personal chats or the sessions of the server; the icon shows where a tap leads, the dot
                      whether something is unread there -->
-                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Classes="home-action"
+                <Button Theme="{StaticResource HomeAction}" Grid.Column="1"
                         Command="{Binding ServerTitle.ToggleListModeCommand}">
                     <Button.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -159,7 +144,7 @@
                 </Button>
 
                 <!-- The user and the settings -->
-                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" Classes="home-action"
+                <Button Theme="{StaticResource HomeAction}" Grid.Column="2"
                         ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
                     <!-- The dot tells of notifications that have not been looked at -->
                     <Panel>
@@ -237,21 +222,21 @@
                     </MultiBinding>
                 </Border.IsVisible>
                 <Panel>
-                    <Button Classes="new-chat-button" Width="56" Height="56" Padding="0" CornerRadius="28"
+                    <Button Theme="{StaticResource NewChatButton}" Width="56" Height="56" Padding="0" CornerRadius="28"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             IsVisible="{Binding SessionsList.IsPrivateMode}"
                             Command="{Binding CreatePrivateChatCommand}"
                             ToolTip.Tip="{l:Text privateChats.newChat}"
                             AutomationProperties.Name="{l:Text privateChats.newChat}">
-                        <Path Classes="new-chat-plus"/>
+                        <Path Theme="{StaticResource NewChatPlus}"/>
                     </Button>
-                    <Button Classes="new-chat-button" Width="56" Height="56" Padding="0" CornerRadius="28"
+                    <Button Theme="{StaticResource NewChatButton}" Width="56" Height="56" Padding="0" CornerRadius="28"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             IsVisible="{Binding !SessionsList.IsPrivateMode}"
                             Command="{Binding ServerTitle.CreateSessionCommand}"
                             ToolTip.Tip="{l:Text main.createSession}"
                             AutomationProperties.Name="{l:Text main.createSession}">
-                        <Path Classes="new-chat-plus"/>
+                        <Path Theme="{StaticResource NewChatPlus}"/>
                     </Button>
                 </Panel>
             </Border>
@@ -305,17 +290,17 @@
                     <Border Margin="4,0,4,6" Padding="12,10" CornerRadius="{StaticResource SurfaceCornerRadius}"
                             Background="{DynamicResource MenuItemHoverBrush}">
                         <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ColumnSpacing="12" RowSpacing="8">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.platform}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.platform}"/>
                             <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
                                 <Image Width="16" Height="16" VerticalAlignment="Center" Source="{StaticResource LinuxIcon}"/>
-                                <TextBlock Classes="infoValue" Text="{Binding ServerTitle.Platform}"/>
+                                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding ServerTitle.Platform}"/>
                             </StackPanel>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.version}"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="infoValue" Text="{Binding ServerTitle.Version}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.version}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Theme="{StaticResource InfoValue}" Text="{Binding ServerTitle.Version}"/>
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.online}"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Classes="infoValue" Text="{Binding ServerTitle.OnlineText}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.online}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Theme="{StaticResource InfoValue}" Text="{Binding ServerTitle.OnlineText}"/>
                         </Grid>
                     </Border>
 
@@ -561,7 +546,7 @@
                                 <indicators:SignalIndicator Level="{Binding ConnectionStats?.SignalLevel, FallbackValue=0, TargetNullValue=0}"/>
                             </menus:MenuItemButton.IconContent>
                         </menus:MenuItemButton>
-                        <sharedHybrid:VolumeControls Classes="touch"/>
+                        <sharedHybrid:VolumeControls IsTouch="True"/>
 
 
                         <menus:MenuItemButton Icon="{StaticResource DoorWithMarkIcon}" Content="{l:Text peer.approve}"

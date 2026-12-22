@@ -77,6 +77,24 @@
         </Style>
     </ControlTheme>
 
+    <!-- A small square icon on the bar of a shared screen, with the bar's neighbours in its host.
+         An action that is off is dimmed, without the gray box of a disabled button -->
+    <ControlTheme x:Key="StreamBarAction" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4"/>
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+    </ControlTheme>
+
     <!-- The same square icon button with the ghost outline -->
     <ControlTheme x:Key="GhostIconButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
         <Setter Property="Width" Value="{DynamicResource IconButtonSize}"/>

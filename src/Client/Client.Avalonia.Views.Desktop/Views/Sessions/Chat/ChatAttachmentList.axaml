@@ -57,7 +57,7 @@
                 <DataTemplate DataType="chatVm:ChatAttachmentVM">
                     <!-- The card shows how far the file got, and why it did not go -->
                     <!-- A click or a right click opens what is done to this file -->
-                    <Border Classes="chat-attachment" Classes.error="{Binding HasError}"
+                    <Border Theme="{StaticResource ChatAttachment}" Classes.error="{Binding HasError}"
                             ToolTip.Tip="{Binding Key}" Tapped="OnAttachmentTapped">
                         <Border.ContextFlyout>
                             <Flyout Placement="TopEdgeAlignedLeft">
@@ -116,25 +116,24 @@
                             </Flyout>
                         </Border.ContextFlyout>
                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
-                            <Border Grid.Column="0" Classes="chat-attachment-thumbnail">
+                            <Border Grid.Column="0" Theme="{StaticResource ChatAttachmentThumbnail}">
                                 <Panel>
                                     <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
                                            IsVisible="{Binding IsImage}"/>
-                                    <Image Classes="chat-attachment-file" Source="{StaticResource ClipIcon}"
+                                    <Image Width="20" Height="20" Source="{StaticResource ClipIcon}"
                                            IsVisible="{Binding IsFile}"/>
                                 </Panel>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Classes="chat-attachment-name" Text="{Binding FileName}"/>
-                                <TextBlock Classes="chat-attachment-size" Text="{Binding SizeText}"
+                                <TextBlock Theme="{StaticResource ChatAttachmentName}" Text="{Binding FileName}"/>
+                                <TextBlock Theme="{StaticResource ChatAttachmentSize}" Text="{Binding SizeText}"
                                            IsVisible="{Binding !HasError}"/>
-                                <TextBlock Classes="chat-attachment-error" Text="{Binding Error}"
+                                <TextBlock Theme="{StaticResource ChatAttachmentError}" Text="{Binding Error}"
                                            ToolTip.Tip="{Binding Error}"
                                            IsVisible="{Binding HasError}"/>
-                                <ProgressBar Value="{Binding Progress}" IsVisible="{Binding IsUploading}"/>
+                                <ProgressBar Height="3" MinHeight="3" MinWidth="0" Minimum="0" Maximum="1" Foreground="{DynamicResource ColorAccent}" Background="{DynamicResource ColorOverlaySubtle}" Value="{Binding Progress}" IsVisible="{Binding IsUploading}"/>
                             </StackPanel>
-                            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2"
-                                    Classes="composer-icon"
+                            <Button Theme="{StaticResource ComposerIcon}" Grid.Column="2"
                                     Width="20" Height="20"
                                     VerticalAlignment="Top"
                                     ToolTip.Tip="{l:Text common.remove}"

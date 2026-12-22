@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The shared message box (Client.Avalonia.Views.Common, MessageBoxView) sized for a finger. The backdrop and the card around it are drawn by DialogFrame. Every platform has these
+         keys; the box takes them as DynamicResource. Keys of other dictionaries are taken as DynamicResource
+         too: a dictionary of the application doesn't see its neighbours while it loads -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <ControlTheme x:Key="MessageBox" TargetType="UserControl">
+        <!-- Its own plain template: there is no UserControl theme to base on -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Background="{TemplateBinding Background}"
+                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                  BorderThickness="{TemplateBinding BorderThickness}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="MessageBoxTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="17"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+    <x:Double x:Key="MessageBoxIconSize">40</x:Double>
+    <Thickness x:Key="MessageBoxBodyMargin">16,0,0,0</Thickness>
+    <!-- Selecting with a finger fights scrolling; what can be copied has its button -->
+    <x:Boolean x:Key="MessageBoxTextHitTest">False</x:Boolean>
+
+    <!-- The buttons share the width of the box equally, each tall enough for a finger. The answer the box
+         asks for stands last, under the right thumb -->
+    <ControlTheme x:Key="MessageBoxButtons" TargetType="ItemsControl">
+        <!-- Its own plain template, so the theme needs no base -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="Margin" Value="12,20,12,16"/>
+        <Setter Property="FlowDirection" Value="RightToLeft"/>
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <UniformGrid Rows="1"/>
+            </ItemsPanelTemplate>
+        </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="MessageBoxButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Margin" Value="4,0"/>
+        <Setter Property="MinHeight" Value="46"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+        <Setter Property="FlowDirection" Value="LeftToRight"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+</ResourceDictionary>

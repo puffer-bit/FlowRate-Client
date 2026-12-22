@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- An image opened over a chat, or over the whole window for pictures from elsewhere; in the application
+         resources, as it is shown outside the chat views as well -->
+    <ControlTheme x:Key="ImageViewer" TargetType="Grid">
+        <Setter Property="Background" Value="{DynamicResource DialogBackdropBrush}"/>
+    </ControlTheme>
+    <!-- The whole backdrop is a button that closes the viewer; it shows nothing of its own -->
+    <ControlTheme x:Key="ImageViewerBackdrop" TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent"/>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="ImageViewerBar" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="Padding" Value="12,6,6,6"/>
+    </ControlTheme>
+    <ControlTheme x:Key="ImageViewerError" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+    </ControlTheme>
+</ResourceDictionary>

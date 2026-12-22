@@ -9,8 +9,8 @@
              x:Class="Client.Views.Sessions.Hybrid.AfkReasonCard">
 
     <!-- Going away from the keyboard: what happens, a reason picked with one press or typed, and the way out -->
-    <UserControl.Styles>
-        <Style Selector="Button.afkPreset">
+    <UserControl.Resources>
+        <ControlTheme x:Key="AfkPreset" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Padding" Value="12,5"/>
             <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -18,16 +18,16 @@
             <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="Margin" Value="0,0,6,6"/>
-        </Style>
-        <Style Selector="Button.afkPreset:pointerover /template/ ContentPresenter">
-            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.afkCaption">
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="AfkCaption" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <StackPanel Width="300" Margin="10" Spacing="14">
 
@@ -49,7 +49,7 @@
 
         <!-- One press goes away with a ready reason -->
         <StackPanel Spacing="6">
-            <TextBlock Classes="afkCaption" Text="{l:Text hybrid.afk.presets}"/>
+            <TextBlock Theme="{StaticResource AfkCaption}" Text="{l:Text hybrid.afk.presets}"/>
             <ItemsControl ItemsSource="{Binding AfkPresets}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -58,7 +58,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="x:String">
-                        <Button Classes="afkPreset"
+                        <Button Theme="{StaticResource AfkPreset}"
                                 Content="{Binding}"
                                 menus:FlyoutMenu.CloseOnClick="True"
                                 Command="{Binding $parent[ItemsControl].((hybridVm:HybridSessionStatusBarVM)DataContext)?.GoAfkWithPresetCommand}"
@@ -73,7 +73,7 @@
             <TextBox Text="{Binding AfkReasonDraft}"
                      PlaceholderText="{l:Text hybrid.afk.reason.placeholder}"
                      MaxLength="{x:Static validation:Limits.ReasonMaxLength}"/>
-            <TextBlock Classes="afkCaption" HorizontalAlignment="Right" Text="{Binding AfkReasonCounter}"/>
+            <TextBlock Theme="{StaticResource AfkCaption}" HorizontalAlignment="Right" Text="{Binding AfkReasonCounter}"/>
         </StackPanel>
 
         <Button Theme="{StaticResource PrimaryButton}" x:Name="ConfirmButton"

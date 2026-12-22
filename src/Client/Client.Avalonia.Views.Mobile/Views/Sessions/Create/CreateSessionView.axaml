@@ -10,42 +10,33 @@
              x:DataType="createVm:CreateSessionWindowVM"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- Session type cards: a selectable tile with an icon, a title and a short description -->
-        <Style Selector="Button.typeCard">
+        <ControlTheme x:Key="TypeCard" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="VerticalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Top"/>
             <Setter Property="Padding" Value="12"/>
-        </Style>
-        <Style Selector="Button.typeCard TextBlock.cardTitle">
+        </ControlTheme>
+        <ControlTheme x:Key="CardTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-
-        <!-- Fields and the button tall enough for a finger; the desktop form keeps its own height -->
-        <Style Selector="TextBox">
-            <Setter Property="MinHeight" Value="44"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="NumericUpDown">
-            <Setter Property="MinHeight" Value="44"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        </Style>
-        <Style Selector="Button.memberRow">
+        </ControlTheme>
+        <!-- Rows and chips tall enough for a finger -->
+        <ControlTheme x:Key="MemberRow" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="MinHeight" Value="52"/>
-        </Style>
-        <Style Selector="Button.memberChip">
+        </ControlTheme>
+        <ControlTheme x:Key="MemberChip" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="Padding" Value="8,5"/>
             <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="MinHeight" Value="44"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto, 1, *">
 
@@ -76,25 +67,25 @@
                     <StackPanel Spacing="8" IsVisible="{Binding ShowServerOptions}">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text createSession.field.type}"/>
                         <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
-                            <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="0" Classes="typeCard"
+                            <Button Theme="{StaticResource TypeCard}" Grid.Column="0"
                                     Classes.selected="{Binding HybridOption.IsSelected}"
                                     Command="{Binding SelectTypeCommand}"
                                     CommandParameter="{Binding HybridOption}">
                                 <StackPanel Spacing="6">
                                     <Image Width="24" Height="24" HorizontalAlignment="Left"
                                            Source="{StaticResource HybridSessionIcon}"/>
-                                    <TextBlock Classes="cardTitle" TextWrapping="Wrap" Text="{Binding HybridOption.Title}"/>
+                                    <TextBlock Theme="{StaticResource CardTitle}" TextWrapping="Wrap" Text="{Binding HybridOption.Title}"/>
                                     <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding HybridOption.Description}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="1" Classes="typeCard"
+                            <Button Theme="{StaticResource TypeCard}" Grid.Column="1"
                                     Classes.selected="{Binding ChatOption.IsSelected}"
                                     Command="{Binding SelectTypeCommand}"
                                     CommandParameter="{Binding ChatOption}">
                                 <StackPanel Spacing="6">
                                     <Image Width="24" Height="24" HorizontalAlignment="Left"
                                            Source="{StaticResource SendIcon}"/>
-                                    <TextBlock Classes="cardTitle" TextWrapping="Wrap" Text="{Binding ChatOption.Title}"/>
+                                    <TextBlock Theme="{StaticResource CardTitle}" TextWrapping="Wrap" Text="{Binding ChatOption.Title}"/>
                                     <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding ChatOption.Description}"/>
                                 </StackPanel>
                             </Button>
@@ -109,19 +100,19 @@
                                 <TextBlock Theme="{StaticResource FormSectionTitle}" Text="{l:Text privateChats.section.kind}"/>
                             </StackPanel>
                             <Grid ColumnDefinitions="*, *" ColumnSpacing="10" IsEnabled="{Binding !IsEditingGroup}">
-                                <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="0" Classes="typeCard" Classes.selected="{Binding !IsGroup}"
+                                <Button Theme="{StaticResource TypeCard}" Grid.Column="0" Classes.selected="{Binding !IsGroup}"
                                         Command="{Binding SelectDirectCommand}">
                                     <StackPanel Spacing="6">
                                         <Image Width="24" Height="24" HorizontalAlignment="Left" Source="{StaticResource BaseUserIcon}"/>
-                                        <TextBlock Classes="cardTitle" Text="{l:Text privateChats.direct}"/>
+                                        <TextBlock Theme="{StaticResource CardTitle}" Text="{l:Text privateChats.direct}"/>
                                         <TextBlock Theme="{StaticResource Hint}" Text="{l:Text privateChats.directDescription}"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Theme="{StaticResource ChoiceCardButton}" Grid.Column="1" Classes="typeCard" Classes.selected="{Binding IsGroup}"
+                                <Button Theme="{StaticResource TypeCard}" Grid.Column="1" Classes.selected="{Binding IsGroup}"
                                         Command="{Binding SelectGroupCommand}">
                                     <StackPanel Spacing="6">
                                         <Image Width="24" Height="24" HorizontalAlignment="Left" Source="{StaticResource BaseUsersIcon}"/>
-                                        <TextBlock Classes="cardTitle" Text="{l:Text privateChats.group}"/>
+                                        <TextBlock Theme="{StaticResource CardTitle}" Text="{l:Text privateChats.group}"/>
                                         <TextBlock Theme="{StaticResource Hint}" Text="{l:Text privateChats.groupDescription}"/>
                                     </StackPanel>
                                 </Button>
@@ -166,7 +157,7 @@
                         <!-- Name -->
                         <StackPanel Spacing="6" IsVisible="{Binding ShowName}">
                             <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text profile.field.name}"/>
-                            <TextBox PlaceholderText="{l:Text createSession.name.watermark}"
+                            <TextBox MinHeight="44" VerticalContentAlignment="Center" PlaceholderText="{l:Text createSession.name.watermark}"
                                      Text="{Binding Name}"
                                      Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                             <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" Text="{Binding NameError}"
@@ -191,7 +182,7 @@
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="createVm:ChatMemberChoiceVM">
-                                            <Button Theme="{StaticResource ChoiceCardButton}" Classes="memberChip" Margin="0,0,6,6"
+                                            <Button Theme="{StaticResource MemberChip}" Margin="0,0,6,6"
                                                     ToolTip.Tip="{l:Text common.remove}"
                                                     Command="{Binding $parent[UserControl].((createVm:CreateSessionWindowVM)DataContext)?.ToggleMemberCommand}"
                                                     CommandParameter="{Binding}">
@@ -205,7 +196,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
-                            <TextBox x:Name="MemberSearchInput" PlaceholderText="{l:Text privateChats.search}"
+                            <TextBox x:Name="MemberSearchInput" VerticalContentAlignment="Center" PlaceholderText="{l:Text privateChats.search}"
                                      Text="{Binding SearchQuery}" MinHeight="44"/>
                             <Border BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource SurfaceCornerRadius}"
                                     Background="{DynamicResource BackgroundBrush}" ClipToBounds="True">
@@ -214,7 +205,7 @@
                                         <ItemsControl ItemsSource="{Binding SearchResults}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="createVm:ChatMemberChoiceVM">
-                                                    <Button Theme="{StaticResource ChoiceCardButton}" Classes="memberRow" Margin="2" Classes.selected="{Binding IsSelected}"
+                                                    <Button Theme="{StaticResource MemberRow}" Margin="2" Classes.selected="{Binding IsSelected}"
                                                             IsEnabled="{Binding CanToggle}"
                                                             Command="{Binding $parent[UserControl].((createVm:CreateSessionWindowVM)DataContext)?.ToggleMemberCommand}"
                                                             CommandParameter="{Binding}">
@@ -259,7 +250,8 @@
                     <!-- Capacity: the hint goes under the field, there is no room beside it -->
                     <StackPanel Spacing="6" IsVisible="{Binding ShowCapacity}">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text createSession.field.participants}"/>
-                        <NumericUpDown Value="{Binding Capacity}"
+                        <!-- Tall enough for a finger; the desktop form keeps its own height -->
+                        <NumericUpDown MinHeight="44" HorizontalAlignment="Stretch" Value="{Binding Capacity}"
                                        Minimum="{Binding CapacityMin}"
                                        Maximum="{Binding CapacityMax}"
                                        Increment="1"
@@ -274,7 +266,7 @@
                     <!-- Chat only -->
                     <StackPanel Spacing="6" IsVisible="{Binding ShowDescription}">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text createSession.field.description}"/>
-                        <TextBox Height="96"
+                        <TextBox MinHeight="44" Height="96"
                                  PlaceholderText="{l:Text createSession.description.watermark}"
                                  Text="{Binding Description}"
                                  MaxLength="{Binding DescriptionMaxLength}"

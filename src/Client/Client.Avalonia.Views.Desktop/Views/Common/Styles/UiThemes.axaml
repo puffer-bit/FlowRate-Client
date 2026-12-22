@@ -22,6 +22,11 @@
                 </StackPanel>
             </ControlTemplate>
         </Setter>
+        <!-- Out of sight but still measured, unlike a control that is not visible: a button keeps the width
+             of its longer state -->
+        <Style Selector="^.hidden">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
     </ControlTheme>
 
     <!-- The title of a dialog or a settings page: icon, title, subtitle, close button and extra content.

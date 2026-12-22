@@ -12,13 +12,13 @@
              x:Class="Client.Mobile.Views.Main.CallBar"
              x:DataType="mainVm:MainWindowVM">
 
-    <UserControl.Styles>
-        <!-- The part that has not unfolded yet is cut off. A style and not a value of the element: the
+    <UserControl.Resources>
+        <!-- The part that has not unfolded yet is cut off. A theme and not a value of the element: the
              end of a fold clears the value the element has -->
-        <Style Selector="Border.callBar">
+        <ControlTheme x:Key="CallBarFrame" TargetType="Border">
             <Setter Property="ClipToBounds" Value="True"/>
-        </Style>
-        <Style Selector="Button.callAction">
+        </ControlTheme>
+        <ControlTheme x:Key="CallAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="40"/>
             <Setter Property="Padding" Value="0"/>
@@ -28,20 +28,20 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.callAction /template/ ContentPresenter">
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
-        <Style Selector="Button.callAction.mutedSpeech /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
+            <Style Selector="^.mutedSpeech /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <!-- The voice session we are in, at the bottom of the home screen: its state, and the microphone, the
          sound and the way out. A tap brings the session on screen, a long press offers the rest. It unfolds
          when we join and folds back when we leave, so the list above gives way smoothly -->
-    <Border Classes="callBar"
+    <Border Theme="{StaticResource CallBarFrame}"
             Background="{DynamicResource BackgroundBrush}"
             BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0,1,0,0"
             anim:Presence.Appear="Unfold"
@@ -115,7 +115,7 @@
                 </Grid>
             </Button>
 
-            <Button Grid.Column="1" Classes="callAction"
+            <Button Grid.Column="1" Theme="{StaticResource CallAction}"
                     Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit}"
                     Command="{Binding StatusBar.ToggleMicrophoneCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleMicrophone}">
@@ -123,7 +123,7 @@
                        Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             </Button>
 
-            <Button Grid.Column="2" Classes="callAction"
+            <Button Grid.Column="2" Theme="{StaticResource CallAction}"
                     Command="{Binding StatusBar.ToggleSoundCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleSound}">
                 <Panel>
@@ -134,7 +134,7 @@
                 </Panel>
             </Button>
 
-            <Button Grid.Column="3" Classes="callAction"
+            <Button Grid.Column="3" Theme="{StaticResource CallAction}"
                     Command="{Binding StatusBar.CloseCommand}"
                     ToolTip.Tip="{l:Text main.voice.leave}">
                 <Image Width="20" Height="20" Source="{StaticResource DoorWithRedArrowIcon}"/>

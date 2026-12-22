@@ -15,31 +15,13 @@
 
     <!-- The session and the state of its connection, floating at the left end of the band of the controls of the
          session, straight on the picture -->
-    <UserControl.Styles>
-        <!-- With no room left beside the controls only the signal stays, the name goes -->
-        <Style Selector="hybrid|HybridSessionHeader.tiny StackPanel.sessionTitle">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
-        <!-- Set in styles, not on the elements: a value right on the element would beat the tiny state -->
-        <Style Selector="Border.headerCard">
-            <Setter Property="Padding" Value="6,4,12,4"/>
-        </Style>
-        <Style Selector="hybrid|HybridSessionHeader.tiny Border.headerCard">
-            <Setter Property="Padding" Value="4"/>
-        </Style>
-        <Style Selector="Grid.headerRow">
-            <Setter Property="ColumnSpacing" Value="6"/>
-        </Style>
-        <Style Selector="hybrid|HybridSessionHeader.tiny Grid.headerRow">
-            <Setter Property="ColumnSpacing" Value="0"/>
-        </Style>
-    </UserControl.Styles>
 
     <!-- A faint card behind the name, so it reads on any picture without standing out like the controls -->
     <Panel MaxWidth="360">
         <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="10" Opacity="0.5"/>
-        <Border Classes="headerCard">
-        <Grid Classes="headerRow" ColumnDefinitions="Auto, *">
+        <!-- Narrow (IsTiny): only the signal stays, the name goes -->
+        <Border Padding="{Binding $parent[hybrid:HybridSessionHeader].CardPadding}">
+        <Grid ColumnSpacing="{Binding $parent[hybrid:HybridSessionHeader].RowSpacing}" ColumnDefinitions="Auto, *">
             <!-- Opens the statistics of the connection -->
             <Button Theme="{StaticResource GhostButton}" Grid.Column="0" Padding="4" VerticalAlignment="Center"
                     ToolTip.Tip="{l:Text hybrid.stats.open}"
@@ -69,7 +51,7 @@
                 </Panel>
             </Button>
 
-            <StackPanel Grid.Column="1" Classes="sessionTitle" Spacing="2" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" IsVisible="{Binding !$parent[hybrid:HybridSessionHeader].IsTiny}" Spacing="2" VerticalAlignment="Center">
                 <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding SessionName}"
                                        FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis"/>

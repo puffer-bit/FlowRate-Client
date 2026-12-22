@@ -17,18 +17,29 @@
              Background="{DynamicResource BackgroundBrush}">
     <!-- Members who are not rung fade out as users away from the keyboard do. Here and not in each row:
          a large group would make the same styles once for every member -->
-    <UserControl.Styles>
-        <Style Selector=":is(Control).notRung">
+    <UserControl.Resources>
+        <!-- Someone who was called and hasn't answered yet stays dimmed while the call rings -->
+        <ControlTheme x:Key="NotRungAvatar" TargetType="avatars:UserAvatar" BasedOn="{StaticResource {x:Type avatars:UserAvatar}}">
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector=":is(Control).notRung.dim">
-            <Setter Property="Opacity" Value="0.35"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.dim">
+                <Setter Property="Opacity" Value="0.35"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="NotRungText" TargetType="StackPanel">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+            <Style Selector="^.dim">
+                <Setter Property="Opacity" Value="0.35"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <!-- The peers have the same rows and menus as under the session in the sessions list -->
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -96,11 +107,11 @@
                                 </Border.ContextFlyout>
                                 <Grid ColumnDefinitions="28,*,Auto" ColumnSpacing="8">
                                     <avatars:UserAvatar Width="28" Height="28"
-                                                        Classes="notRung" Classes.dim="{Binding !IsRinging}"
+                                                        Theme="{StaticResource NotRungAvatar}" Classes.dim="{Binding !IsRinging}"
                                                         UserName="{Binding UserData?.Username}"
                                                         AvatarUrl="{Binding UserData?.AvatarUrl}"/>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center"
-                                                Classes="notRung" Classes.dim="{Binding !IsRinging}">
+                                                Theme="{StaticResource NotRungText}" Classes.dim="{Binding !IsRinging}">
                                         <StackPanel Orientation="Horizontal" Spacing="4">
 
                                             <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding DisplayedName}"

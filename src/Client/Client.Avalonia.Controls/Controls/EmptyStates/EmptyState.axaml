@@ -1,11 +1,8 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates">
-    <Design.PreviewWith>
-        <emptyStates:EmptyState Title="No messages yet" Text="Write the first one to start the conversation"/>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates">
 
-    <Style Selector="emptyStates|EmptyState">
+    <ControlTheme x:Key="{x:Type emptyStates:EmptyState}" TargetType="emptyStates:EmptyState">
         <Setter Property="MaxWidth" Value="340"/>
         <Setter Property="Margin" Value="24"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -29,5 +26,5 @@
                 </StackPanel>
             </ControlTemplate>
         </Setter>
-    </Style>
-</Styles>
+    </ControlTheme>
+</ResourceDictionary>

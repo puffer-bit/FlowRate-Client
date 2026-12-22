@@ -27,6 +27,16 @@ public sealed partial class HybridFullscreenBar : UserControl
         set => SetValue(IsMinimalProperty, value);
     }
 
+    public static readonly StyledProperty<bool> IsCompactProperty =
+        AvaloniaProperty.Register<HybridFullscreenBar, bool>(nameof(IsCompact));
+
+    /// <summary>Whether the session is narrow: the secondary buttons then go into the "more" menu</summary>
+    public bool IsCompact
+    {
+        get => GetValue(IsCompactProperty);
+        set => SetValue(IsCompactProperty, value);
+    }
+
     public HybridFullscreenBar()
     {
         InitializeComponent();
@@ -44,7 +54,6 @@ public sealed partial class HybridFullscreenBar : UserControl
         }
         else if (change.Property == IsMinimalProperty)
         {
-            Classes.Set("minimal", IsMinimal);
             MinorItems.IsVisible = IsMinimal;
         }
     }

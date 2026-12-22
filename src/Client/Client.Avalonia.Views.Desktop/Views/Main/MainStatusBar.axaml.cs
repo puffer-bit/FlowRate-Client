@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Styling;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Client.ViewModels.Main;
@@ -47,7 +48,7 @@ internal sealed partial class MainStatusBar : UserControl
         foreach (var notice in vm.StatusNotices)
         {
             var button = new Button();
-            button.Classes.AddRange(["segment", "notice"]);
+            button.Theme = (ControlTheme)Resources["NoticeButton"]!;
             button.Classes.Set("special", notice.IsSpecial);
             button.Classes.Set("release", notice.IsRelease);
             // A passive notice only shows its icon and title: no hover, no tooltip, no click, no focus

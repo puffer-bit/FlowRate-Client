@@ -12,16 +12,6 @@
              x:DataType="connectVm:ConnectWindowVM"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
-        <!-- Fields tall enough for a finger; the desktop form keeps its own height -->
-        <Style Selector="TextBox">
-            <Setter Property="MinHeight" Value="44"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="ComboBox">
-            <Setter Property="MinHeight" Value="44"/>
-        </Style>
-    </UserControl.Styles>
 
     <ScrollViewer>
         <Grid RowDefinitions="Auto, 1, Auto">
@@ -51,7 +41,7 @@
                         </StackPanel>
                     </Button>
 
-                    <ComboBox ItemsSource="{Binding SavedServers}" SelectedItem="{Binding SelectedSavedServer}"
+                    <ComboBox MinHeight="44" ItemsSource="{Binding SavedServers}" SelectedItem="{Binding SelectedSavedServer}"
                               IsVisible="{Binding !!SavedServers.Count}" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="connectVm:SavedServerItem">
@@ -71,13 +61,13 @@
                         </Grid>
                         <Grid ColumnDefinitions="*, 96" ColumnSpacing="10">
                             <!-- A host:port or a link typed here is accepted too -->
-                            <TextBox Grid.Column="0"
+                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Grid.Column="0"
                                      x:Name="AddressInput"
                                      PlaceholderText="{l:Text connect.address.placeholder}"
                                      Text="{Binding ServerAddress}"
                                      TextInputOptions.ContentType="Url"
                                      Classes.invalid="{Binding AddressError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                            <TextBox Grid.Column="1"
+                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Grid.Column="1"
                                      Text="{Binding Port}"
                                      PlaceholderText="{Binding PortPlaceholder}"
                                      MaxLength="5"
@@ -96,7 +86,7 @@
                     <!-- Password -->
                     <StackPanel Spacing="6">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text connect.field.password}"/>
-                        <TextBox Classes="password"
+                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Classes="password"
                                  PlaceholderText="{l:Text connect.password.placeholder}"
                                  Text="{Binding Password}"
                                  RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
@@ -109,7 +99,7 @@
                     <!-- Account: a saved one, a new one, or one this device does not know yet -->
                     <StackPanel Spacing="6">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text connect.field.identity}"/>
-                        <ComboBox HorizontalAlignment="Stretch"
+                        <ComboBox MinHeight="44" HorizontalAlignment="Stretch"
                                   ItemsSource="{Binding Identities}"
                                   SelectedItem="{Binding SelectedIdentity, Mode=TwoWay}"
                                   Classes.invalid="{Binding IdentityError, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -157,7 +147,7 @@
                         <RadioButton GroupName="LoginMethod" IsChecked="{Binding IsCodeLogin}" Content="{l:Text connect.login.byCode}"/>
 
                         <StackPanel Spacing="6" IsVisible="{Binding IsUsernameLogin}">
-                            <TextBox Text="{Binding LoginUsername}" PlaceholderText="{l:Text connect.login.usernamePlaceholder}" MaxLength="32"/>
+                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Text="{Binding LoginUsername}" PlaceholderText="{l:Text connect.login.usernamePlaceholder}" MaxLength="32"/>
                             <hints:HintBlock Text="{l:Text connect.login.usernameHint}"/>
                         </StackPanel>
                         <StackPanel Spacing="6" IsVisible="{Binding IsRecoveryLogin}">
@@ -167,7 +157,7 @@
                             <hints:HintBlock Text="{l:Text connect.login.phraseHint}"/>
                         </StackPanel>
                         <StackPanel Spacing="6" IsVisible="{Binding IsCodeLogin}">
-                            <TextBox Text="{Binding LoginCodeText}" PlaceholderText="{l:Text connect.login.codePlaceholder}" MaxLength="32"/>
+                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Text="{Binding LoginCodeText}" PlaceholderText="{l:Text connect.login.codePlaceholder}" MaxLength="32"/>
                             <hints:HintBlock Text="{l:Text connect.login.codeHint}"/>
                         </StackPanel>
                         <hints:HintBlock Text="{l:Text connect.login.deviceHint}"

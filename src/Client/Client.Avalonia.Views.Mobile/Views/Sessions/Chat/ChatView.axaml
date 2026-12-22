@@ -21,112 +21,86 @@
              x:DataType="chatVm:ActiveChatSessionVM"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
-        <!-- The runs of message texts and the attachments of the composer, here rather than in the application:
-             their selectors look through the ancestors of the controls they could style, which every control
-             elsewhere would pay for. The rows themselves are drawn by their themes (ChatThemes) -->
-        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageViewStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatComposerStyle.axaml"/>
-
+    <UserControl.Resources>
+        <!-- A reaction already put on the message stands out in the row of the message menu -->
+        <ControlTheme x:Key="QuickReaction" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Style Selector="^.selected">
+                <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+            </Style>
+        </ControlTheme>
         <!-- Round buttons of the header, list and composer, sized for a finger -->
-        <Style Selector="Button.chat-round">
+        <ControlTheme x:Key="ChatRound" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="CornerRadius" Value="22"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ChatRoundGhost" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </ControlTheme>
 
-        <!-- ====== Mention list ====== -->
-        <Style Selector="Border.mention-list">
+        <!-- The parts of the composer (ChatComposerThemes) in a phone's sizes -->
+        <ControlTheme x:Key="MobileMentionList" TargetType="Border" BasedOn="{StaticResource MentionList}">
             <Setter Property="Margin" Value="0"/>
             <Setter Property="BoxShadow" Value="0 0 0 0 Transparent"/>
-            <Setter Property="Background" Value="{DynamicResource FlyoutBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
-            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
-            <Setter Property="Padding" Value="4"/>
-        </Style>
+        </ControlTheme>
         <!-- Not focusable: a tap on it would take the focus from the input and fold the keyboard -->
-        <Style Selector="Button.mention-item">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
+        <ControlTheme x:Key="MobileMentionItem" TargetType="Button" BasedOn="{StaticResource MentionItem}">
             <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Focusable" Value="False"/>
-        </Style>
-        <Style Selector="Button.mention-item.selected, Button.mention-item:pressed">
-            <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
-        </Style>
-        <Style Selector="Button.mention-item TextBlock.mention-hint">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-
-        <!-- ====== Composer ====== -->
-        <Style Selector="Border.composer-box">
-            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Style Selector="^:pressed">
+                <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="MobileComposerBox" TargetType="Border" BasedOn="{StaticResource ComposerBox}">
             <Setter Property="CornerRadius" Value="22"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <anim:SmoothBrushTransition Property="BorderBrush" Duration="{anim:Motion Short}"/>
-                </Transitions>
-            </Setter>
-        </Style>
-
-        <Style Selector="Grid.composer-notice TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-        </Style>
-
-        <!-- The box draws the frame, so the input itself has none in any state -->
-        <Style Selector="TextBox.composer-input">
-            <Setter Property="MinHeight" Value="0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
+        </ControlTheme>
+        <ControlTheme x:Key="MobileComposerInput" TargetType="TextBox" BasedOn="{StaticResource ComposerInput}">
             <Setter Property="MaxHeight" Value="140"/>
             <Setter Property="Padding" Value="8,10,8,10"/>
             <Setter Property="FontSize" Value="15"/>
+        </ControlTheme>
+        <ControlTheme x:Key="MobileComposerSend" TargetType="Button" BasedOn="{StaticResource ComposerSend}">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="AcceptsReturn" Value="True"/>
-            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
-        </Style>
-
-        <!-- Send: an accent circle while there is something to send, a faint plane otherwise -->
-        <Style Selector="Button.composer-send">
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-
-        <Style Selector="Path.composer-send-plane">
-            <Setter Property="Stroke" Value="{DynamicResource OnAccentTextBrush}"/>
-            <Setter Property="StrokeThickness" Value="1.75"/>
-            <Setter Property="StrokeLineCap" Value="Round"/>
-            <Setter Property="StrokeJoin" Value="Round"/>
+        </ControlTheme>
+        <ControlTheme x:Key="MobileComposerSendPlane" TargetType="Path" BasedOn="{StaticResource ComposerSendPlane}">
             <Setter Property="Stretch" Value="Uniform"/>
-        </Style>
-        <Style Selector="Button.composer-send:disabled Path.composer-send-plane">
-            <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
+            <Style Selector="^.off">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- The runs of message texts, here rather than in the application: their selectors look through the
+             ancestors of the runs they could style, which every text elsewhere would pay for. The rows themselves
+             are drawn by their themes (ChatThemes); runs are no controls and take no theme -->
+        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageTextStyle.axaml"/>
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto, 1, *, Auto">
 
         <!-- Header: back to the list, then the chat with its status under the name -->
         <Grid Grid.Row="0" Margin="4,8,12,8" ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
-            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0" Classes="chat-round" Click="OnBackClick">
-                <Path Classes="back-arrow"/>
+            <Button Theme="{StaticResource ChatRound}" Grid.Column="0" Click="OnBackClick">
+                <Path Theme="{StaticResource BackArrow}"/>
             </Button>
 
-            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Classes="chat-round" Click="OnChatTitleClick">
+            <Button Theme="{StaticResource ChatRound}" Grid.Column="1" Click="OnChatTitleClick">
                 <Panel Width="40" Height="40">
                     <Image Source="{StaticResource HashIcon}" IsVisible="{Binding !StatusBar.HasAvatar}"/>
                     <avatars:UserAvatar Width="40" Height="40" UserName="{Binding StatusBar.Name}" AvatarUrl="{Binding StatusBar.AvatarUrl}"
@@ -168,7 +142,7 @@
             <!-- Only the call stays in sight, as in Telegram; the rest of the chat is under the three dots -->
             <StackPanel Grid.Column="3" Orientation="Horizontal">
                 <!-- A phone to start a call; a door to join the one running without us -->
-                <Button Theme="{StaticResource GhostButton}" Classes="chat-round" IsVisible="{Binding StatusBar.CanHaveCalls}"
+                <Button Theme="{StaticResource ChatRoundGhost}" IsVisible="{Binding StatusBar.CanHaveCalls}"
                         Command="{Binding StatusBar.CallCommand}" ToolTip.Tip="{Binding StatusBar.CallTip}">
                     <Panel>
                         <Image Width="24" Height="24" Source="{StaticResource ChatCallStartedIcon}"
@@ -177,7 +151,7 @@
                                IsVisible="{Binding StatusBar.IsCallRunning}"/>
                     </Panel>
                 </Button>
-                <Button Theme="{StaticResource GhostButton}" Classes="chat-round"
+                <Button Theme="{StaticResource ChatRoundGhost}"
                         ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
                     <Image Width="20" Height="20" Source="{StaticResource MoreIcon}"/>
                     <common:PopupMenus.Menu>
@@ -243,11 +217,12 @@
                 </DataTemplate>
             </ItemsControl.DataTemplates>
 
-            <ItemsControl.Styles>
-                <Style Selector="ItemsControl#MessagesList panels|MessageListPanel > ContentPresenter">
+            <!-- The spacing the rows had as list items -->
+            <ItemsControl.ItemContainerTheme>
+                <ControlTheme TargetType="ContentPresenter">
                     <Setter Property="Margin" Value="0,2"/>
-                </Style>
-            </ItemsControl.Styles>
+                </ControlTheme>
+            </ItemsControl.ItemContainerTheme>
         </ItemsControl>
 
         <!-- What a message swiped to the left asks for: a reply. It shows in the room the message leaves,
@@ -284,7 +259,7 @@
                                 Text="{l:Text chat.empty.text}"/>
 
         <!-- Floating "scroll to latest" button over the bottom right corner of the list -->
-        <sharedChat:ChatScrollDownButton Grid.Row="2" Classes="touch"
+        <sharedChat:ChatScrollDownButton Grid.Row="2" IsTouch="True"
                                          HorizontalAlignment="Right"
                                          VerticalAlignment="Bottom"
                                          Margin="0,0,12,12"/>
@@ -293,13 +268,13 @@
              the keyboard of a phone has no other key for it; the button sends -->
         <StackPanel Grid.Row="3" Margin="10,6,10,10" Spacing="6" IsEnabled="{Binding !IsInitialLoading}">
             <!-- Mention and command suggestions; a tap completes the input -->
-            <Border Classes="mention-list" IsVisible="{Binding Composer.MentionPicker.IsOpen}">
+            <Border Theme="{StaticResource MobileMentionList}" IsVisible="{Binding Composer.MentionPicker.IsOpen}">
                 <ScrollViewer MaxHeight="220">
                     <StackPanel>
                         <ItemsControl ItemsSource="{Binding Composer.MentionPicker.Suggestions}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="chatVm:ChatMentionSuggestionVM">
-                                    <Button Classes="mention-item" Classes.selected="{Binding IsSelected}"
+                                    <Button Theme="{StaticResource MobileMentionItem}" Classes.selected="{Binding IsSelected}"
                                             Click="OnMentionClick" PointerEntered="OnMentionPointerEntered">
                                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
                                             <avatars:UserAvatar Grid.Column="0" Width="28" Height="28"
@@ -313,7 +288,7 @@
                                                            Text="{Binding DisplayName}"/>
                                                 <indicators:UserKindBadge Kind="{Binding Kind}"/>
                                             </StackPanel>
-                                            <TextBlock Grid.Column="2" Classes="mention-hint" VerticalAlignment="Center"
+                                            <TextBlock Grid.Column="2" Theme="{StaticResource MentionHint}" VerticalAlignment="Center"
                                                        IsVisible="{Binding HasHint}" Text="{Binding Hint}"/>
                                         </Grid>
                                     </Button>
@@ -328,12 +303,12 @@
                 </ScrollViewer>
             </Border>
 
-            <Border Classes="composer-box"
+            <Border Theme="{StaticResource MobileComposerBox}"
                     Classes.warning="{Binding Composer.IsComposerWarning}"
                     Classes.error="{Binding Composer.IsComposerError}">
                 <StackPanel>
                 <!-- The reply bar unfolds when a reply is attached and folds back when it is detached -->
-                <sharedChat:ChatReplyBar Classes="touch" DataContext="{Binding Composer}"/>
+                <sharedChat:ChatReplyBar IsTouch="True" DataContext="{Binding Composer}"/>
 
                 <!-- The card of the flowrate:// link being typed, as the message will show it -->
                 <ContentControl Margin="14,8,6,0" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
@@ -406,7 +381,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="chatVm:ChatAttachmentVM">
                                 <!-- A tap opens what is done to this file -->
-                                <Border Classes="chat-attachment" Classes.error="{Binding HasError}" Tapped="OnAttachmentTapped">
+                                <Border Theme="{StaticResource ChatAttachment}" Classes.error="{Binding HasError}" Tapped="OnAttachmentTapped">
                                     <common:PopupMenus.ContextMenu>
                                             <StackPanel Spacing="2">
                                                 <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.compress}" IsVisible="{Binding IsImage}"
@@ -426,21 +401,21 @@
                                             </StackPanel>
                                     </common:PopupMenus.ContextMenu>
                                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
-                                        <Border Grid.Column="0" Classes="chat-attachment-thumbnail">
+                                        <Border Grid.Column="0" Theme="{StaticResource ChatAttachmentThumbnail}">
                                             <Panel>
                                                 <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
                                                        IsVisible="{Binding IsImage}"/>
-                                                <Image Classes="chat-attachment-file" Source="{StaticResource ClipIcon}"
+                                                <Image Width="20" Height="20" Source="{StaticResource ClipIcon}"
                                                        IsVisible="{Binding IsFile}"/>
                                             </Panel>
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                            <TextBlock Classes="chat-attachment-name" Text="{Binding FileName}"/>
-                                            <TextBlock Classes="chat-attachment-size" Text="{Binding SizeText}"
+                                            <TextBlock Theme="{StaticResource ChatAttachmentName}" Text="{Binding FileName}"/>
+                                            <TextBlock Theme="{StaticResource ChatAttachmentSize}" Text="{Binding SizeText}"
                                                        IsVisible="{Binding !HasError}"/>
-                                            <TextBlock Classes="chat-attachment-error" Text="{Binding Error}"
+                                            <TextBlock Theme="{StaticResource ChatAttachmentError}" Text="{Binding Error}"
                                                        IsVisible="{Binding HasError}"/>
-                                            <ProgressBar Value="{Binding Progress}" IsVisible="{Binding IsUploading}"/>
+                                            <ProgressBar Height="3" MinHeight="3" MinWidth="0" Minimum="0" Maximum="1" Foreground="{DynamicResource ColorAccent}" Background="{DynamicResource ColorOverlaySubtle}" Value="{Binding Progress}" IsVisible="{Binding IsUploading}"/>
                                         </StackPanel>
                                         <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2"
                                                 Width="32" Height="32" Padding="0"
@@ -461,8 +436,7 @@
                 <!-- The buttons stay on the last line while the input grows -->
                 <Grid ColumnDefinitions="Auto, *, Auto, Auto" Margin="4">
                     <!-- Not focusable, like the send button: the keyboard stays as it was -->
-                    <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
-                            Classes="chat-round"
+                    <Button Theme="{StaticResource ChatRound}" Grid.Column="0"
                             VerticalAlignment="Bottom"
                             Focusable="False"
                             IsVisible="{Binding Composer.IsAttachmentsAllowed}"
@@ -487,12 +461,17 @@
                     <TextBox Grid.Column="1"
                              x:Name="MessageInput"
                              text:ChatInputFormatting.Enabled="True"
-                             Classes="composer-input"
+                             Theme="{StaticResource MobileComposerInput}"
                              PlaceholderText="{Binding Composer.InputWatermark}"
                              Text="{Binding Composer.InputtedText}"
                              MaxLength="{Binding Composer.MaxMessageLength}"
                              IsReadOnly="{Binding Composer.IsMessageSending}"
                              IsEnabled="{Binding Composer.CanWrite}">
+                        <TextBox.Resources>
+                            <!-- The box draws the frame and the fill: the input stays clear under the pointer and in focus -->
+                            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent"/>
+                            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent"/>
+                        </TextBox.Resources>
                     </TextBox>
 
                     <!-- Characters left; appears only near the limit -->
@@ -506,7 +485,8 @@
 
                     <!-- Not focusable: a tap on it would take the focus from the input and fold the keyboard -->
                     <Button Grid.Column="3"
-                            Classes="chat-round composer-send"
+                            x:Name="SendButton"
+                            Theme="{StaticResource MobileComposerSend}"
                             Classes.sending="{Binding Composer.IsMessageSending}"
                             VerticalAlignment="Bottom"
                             Focusable="False"
@@ -518,7 +498,8 @@
                                                             Foreground="{DynamicResource OnAccentTextBrush}"
                                                             IsVisible="{Binding Composer.IsMessageSending}"/>
                             <!-- Paper plane pointing right, drawn on an 18 px grid -->
-                            <Path Classes="composer-send-plane"
+                            <Path Theme="{StaticResource MobileComposerSendPlane}"
+                                  Classes.off="{Binding !#SendButton.IsEnabled}"
                                   IsVisible="{Binding !Composer.IsMessageSending}"
                                   Width="20" Height="20"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -530,17 +511,17 @@
             </Border>
 
             <!-- What keeps the message from going out, in the color of the frame above -->
-            <Grid Classes="composer-notice"
-                  Classes.warning="{Binding Composer.IsComposerWarning}"
-                  Classes.error="{Binding Composer.IsComposerError}"
-                  IsVisible="{Binding Composer.HasComposerNotice}"
+            <Grid                   IsVisible="{Binding Composer.HasComposerNotice}"
                   ColumnDefinitions="Auto, *" ColumnSpacing="6"
                   Margin="12,0">
                 <Panel Grid.Column="0" Width="14" Height="14" VerticalAlignment="Top" Margin="0,1,0,0">
                     <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding Composer.IsComposerWarning}"/>
                     <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding Composer.IsComposerError}"/>
                 </Panel>
-                <TextBlock Grid.Column="1" Text="{Binding Composer.ComposerNotice}"/>
+                <TextBlock Grid.Column="1" Theme="{StaticResource ComposerNotice}"
+                           Classes.warning="{Binding Composer.IsComposerWarning}"
+                           Classes.error="{Binding Composer.IsComposerError}"
+                           Text="{Binding Composer.ComposerNotice}"/>
             </Grid>
         </StackPanel>
 
@@ -551,36 +532,36 @@
                         Content="{Binding ImageViewer}">
             <ContentControl.ContentTemplate>
                 <DataTemplate DataType="chatVm:ChatImageViewerVM">
-                    <Grid Classes="image-viewer" RowDefinitions="Auto, *" anim:Presence.Appear="Fade"
+                    <Grid Theme="{StaticResource ImageViewer}" RowDefinitions="Auto, *" anim:Presence.Appear="Fade"
                           Loaded="OnImageViewerLoaded">
-                        <Button Grid.Row="0" Grid.RowSpan="2" Classes="image-viewer-backdrop"
+                        <Button Grid.Row="0" Grid.RowSpan="2" Theme="{StaticResource ImageViewerBackdrop}"
                                 Focusable="False"
                                 Command="{Binding CloseCommand}"/>
 
                         <images:ZoomableImage Grid.Row="1" Padding="8" QuarterTurns="{Binding QuarterTurns}"
                                               Source="{Binding Picture}"/>
 
-                        <Border Grid.Row="0" Classes="image-viewer-bar">
+                        <Border Grid.Row="0" Theme="{StaticResource ImageViewerBar}">
                             <Grid ColumnDefinitions="*, Auto, Auto, Auto" RowDefinitions="Auto, Auto" ColumnSpacing="4">
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
                                     <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Classes="image-viewer-error" Text="{Binding Error}"
+                                    <TextBlock Theme="{StaticResource ImageViewerError}" Text="{Binding Error}"
                                                TextWrapping="Wrap"
                                                IsVisible="{Binding HasError}"/>
                                 </StackPanel>
-                                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Classes="chat-round" Command="{Binding RotateCommand}"
+                                <Button Theme="{StaticResource ChatRound}" Grid.Column="1" Command="{Binding RotateCommand}"
                                         ToolTip.Tip="{l:Text chat.image.rotate}" AutomationProperties.Name="{l:Text chat.image.rotate}">
                                     <Image Width="20" Height="20" Source="{StaticResource RotateImageIcon}"/>
                                 </Button>
-                                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" Classes="chat-round" Focusable="False"
+                                <Button Theme="{StaticResource ChatRound}" Grid.Column="2" Focusable="False"
                                         Command="{Binding SaveCommand}">
                                     <Image Width="20" Height="20" Source="{StaticResource DownloadIcon}"/>
                                 </Button>
-                                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3" Classes="chat-round" Focusable="False"
+                                <Button Theme="{StaticResource ChatRound}" Grid.Column="3" Focusable="False"
                                         Command="{Binding CloseCommand}">
                                     <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
                                 </Button>
-                                <ProgressBar Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,6,6,0"
+                                <ProgressBar Height="3" MinHeight="3" MinWidth="0" Minimum="0" Maximum="1" Foreground="{DynamicResource ColorAccent}" Background="{DynamicResource ColorOverlaySubtle}" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,6,6,0"
                                              Value="{Binding Progress}" IsVisible="{Binding IsLoading}"/>
                             </Grid>
                         </Border>
@@ -597,10 +578,10 @@
                             x:Name="MessageMenu"
                             DataContext="{x:Null}"
                             x:DataType="chatVm:ChatMessageVM">
-            <Border common:MessageMenu.Part="Backdrop" Classes="message-menu-backdrop"/>
+            <Border common:MessageMenu.Part="Backdrop" Theme="{StaticResource MessageMenuBackdrop}" Classes.open="{Binding #MessageMenu.IsOpen}"/>
 
             <!-- The palette at hand: one tap puts or takes back a reaction and closes the menu -->
-            <Border common:MessageMenu.Part="Reactions" Classes="menu-card message-menu-part"
+            <Border common:MessageMenu.Part="Reactions" Theme="{StaticResource MessageMenuCardPart}" Classes.open="{Binding #MessageMenu.IsOpen}"
                     CornerRadius="26" Padding="4" IsVisible="{Binding Reactions.CanReact}">
                 <Grid ColumnDefinitions="*, Auto">
                     <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
@@ -610,7 +591,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="chatVm:ChatReactionVM">
-                                    <Button Theme="{StaticResource GhostButton}" Classes="quick-reaction" Classes.selected="{Binding IsMine}"
+                                    <Button Theme="{StaticResource QuickReaction}" Classes.selected="{Binding IsMine}"
                                             Width="44" Height="44" Padding="0" CornerRadius="22"
                                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                             Command="{Binding Choose}" AutomationProperties.Name="{Binding Emoji}">
@@ -622,7 +603,7 @@
                         </ItemsControl>
                     </ScrollViewer>
                     <!-- Any other emoji -->
-                    <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Classes="quick-reaction" Width="44" Height="44" Padding="0" CornerRadius="22"
+                    <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Width="44" Height="44" Padding="0" CornerRadius="22"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             ToolTip.Tip="{l:Text chat.reaction.more}" AutomationProperties.Name="{l:Text chat.reaction.more}">
                         <Image Width="22" Height="22" Source="{StaticResource AddReactionIcon}"/>
@@ -637,7 +618,7 @@
 
             <!-- The message itself, only to show what the menu is about: a tap on it closes the menu. It is not
                  in the list, so it is drawn as a bubble or not on its own, set when the menu opens -->
-            <Border x:Name="MenuMessage" common:MessageMenu.Part="Message" Classes="message-menu-part"
+            <Border x:Name="MenuMessage" common:MessageMenu.Part="Message" Theme="{StaticResource MessageMenuPart}" Classes.open="{Binding #MessageMenu.IsOpen}"
                     Background="{DynamicResource BackgroundBrush}" CornerRadius="14" Padding="4,6"
                     ClipToBounds="True" IsHitTestVisible="False">
                 <views:ChatMessageView/>
@@ -645,10 +626,10 @@
 
             <!-- The actions, and above them who read an own message and who reacted, as islands of their own.
                  The header of an island opens the whole list on a page -->
-            <DockPanel common:MessageMenu.Part="Actions" Classes="message-menu-part">
+            <DockPanel common:MessageMenu.Part="Actions" Theme="{StaticResource MessageMenuPart}" Classes.open="{Binding #MessageMenu.IsOpen}">
                 <!-- Who read an own message and when; only its author sees it -->
                 <!-- A message that did not go: why, and what can be done about it -->
-                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Classes="menu-card" IsVisible="{Binding IsSendFailed}">
+                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Theme="{StaticResource MenuCard}" IsVisible="{Binding IsSendFailed}">
                     <StackPanel Spacing="2">
                         <TextBlock Text="{Binding OutgoingStatusText}" Margin="12,6" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
                                    Foreground="{DynamicResource ErrorBrush}"/>
@@ -661,7 +642,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Classes="menu-card" IsVisible="{Binding Delivery.CanShowReaders}">
+                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Theme="{StaticResource MenuCard}" IsVisible="{Binding Delivery.CanShowReaders}">
                     <StackPanel Margin="6,2" Spacing="2">
                         <Button Theme="{StaticResource BorderlessButton}" Padding="0,4" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Stretch" Click="OnReadersExpandClick">
@@ -705,7 +686,7 @@
                 </Border>
 
                 <!-- Who reacted and when, for everyone -->
-                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Classes="menu-card" IsVisible="{Binding HasReactions}">
+                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Theme="{StaticResource MenuCard}" IsVisible="{Binding HasReactions}">
                     <StackPanel Margin="6,2" Spacing="2">
                         <Button Theme="{StaticResource BorderlessButton}" Padding="0,4" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Stretch" Click="OnReactionsExpandClick">
@@ -741,7 +722,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Classes="menu-card">
+                <Border Theme="{StaticResource MenuCard}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Spacing="2">
                             <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.goToMessage}"

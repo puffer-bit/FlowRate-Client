@@ -7,39 +7,33 @@
              x:DataType="chatVm:ChatComposerVM"
              xmlns:local="clr-namespace:Client.Views.Shared.Chat"
              x:Class="Client.Views.Shared.Chat.ChatReplyBar">
-    <Grid Classes="reply-bar"
+    <UserControl.Resources>
+        <!-- ClipToBounds in the theme and not a value of the element: the end of a fold clears the value
+             the element has -->
+        <ControlTheme x:Key="ReplyBarGrid" TargetType="Grid">
+            <Setter Property="Margin" Value="10,8,6,0"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Style Selector="^.touch">
+                <Setter Property="Margin" Value="14,8,6,0"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ReplyBarClose" TargetType="Button" BasedOn="{StaticResource ComposerIcon}">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Style Selector="^.touch">
+                <Setter Property="Width" Value="36"/>
+                <Setter Property="Height" Value="36"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+    <!-- On a phone (IsTouch) the bar takes its sizes, and its buttons don't take the focus, so the keyboard
+         stays up -->
+    <Grid Theme="{StaticResource ReplyBarGrid}" Classes.touch="{Binding $parent[local:ChatReplyBar].IsTouch}"
           anim:Presence.Appear="Unfold"
           anim:Presence.Leave="Fold"
           anim:Presence.IsLeaving="{Binding IsReplyBarLeaving}"
           IsVisible="{Binding ReplyBarPreview, Converter={x:Static ObjectConverters.IsNotNull}}"
           ColumnDefinitions="Auto, *, Auto">
-        <Grid.Styles>
-            <Style Selector="Grid.reply-bar">
-                <Setter Property="Margin" Value="10,8,6,0"/>
-            </Style>
-            <Style Selector="Button.reply-bar-close">
-                <Setter Property="Width" Value="28"/>
-                <Setter Property="Height" Value="28"/>
-                <Setter Property="Padding" Value="0"/>
-                <Setter Property="HorizontalContentAlignment" Value="Center"/>
-                <Setter Property="VerticalContentAlignment" Value="Center"/>
-            </Style>
-            <!-- A style and not a value of the element: the end of a fold clears
-                 the value the element has -->
-            <Style Selector="Grid.reply-bar">
-                <Setter Property="ClipToBounds" Value="True"/>
-            </Style>
-            <Style Selector="local|ChatReplyBar.touch Grid.reply-bar">
-                <Setter Property="Margin" Value="14,8,6,0"/>
-            </Style>
-            <Style Selector="local|ChatReplyBar.touch Button">
-                <Setter Property="Focusable" Value="False"/>
-            </Style>
-            <Style Selector="local|ChatReplyBar.touch Button.reply-bar-close">
-                <Setter Property="Width" Value="36"/>
-                <Setter Property="Height" Value="36"/>
-            </Style>
-        </Grid.Styles>
         <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
                VerticalAlignment="Center" Opacity="0.8"
                IsVisible="{Binding !ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
@@ -51,6 +45,7 @@
 
         <Button Grid.Column="1"
                 Theme="{StaticResource MsgReplyTheme}"
+                Focusable="{Binding !$parent[local:ChatReplyBar].IsTouch}"
                 Margin="0"
                 MaxWidth="Infinity"
                 HorizontalAlignment="Stretch"
@@ -74,8 +69,9 @@
             </Border>
         </Button>
 
-        <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2"
-                Classes="composer-icon reply-bar-close"
+        <Button Theme="{StaticResource ReplyBarClose}" Grid.Column="2"
+                Classes.touch="{Binding $parent[local:ChatReplyBar].IsTouch}"
+                Focusable="{Binding !$parent[local:ChatReplyBar].IsTouch}"
                 Margin="6,0,0,0"
                 VerticalAlignment="Center"
                 ToolTip.Tip="{Binding CancelBarToolTip}"

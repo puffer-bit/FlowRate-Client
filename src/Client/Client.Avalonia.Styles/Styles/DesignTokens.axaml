@@ -46,4 +46,14 @@
     <Thickness x:Key="DialogPadding">20</Thickness>
     <!-- Above a section that follows another; with BlockSpacing it parts sections by 20 -->
     <Thickness x:Key="SectionMargin">0,8,0,0</Thickness>
+
+    <!-- Menu items (MenuItemButton) of a desktop menu; a phone has its own, tall enough for a finger and
+         without keyboard shortcuts (Mobile PopupMenuThemes) -->
+    <x:Double x:Key="MenuItemMinHeight">32</x:Double>
+    <Thickness x:Key="MenuItemPadding">8,4,6,4</Thickness>
+    <x:Boolean x:Key="MenuItemShowGesture">True</x:Boolean>
+    <!-- The size Fluent gives the text of a flyout -->
+    <x:Double x:Key="MenuItemFontSize">14</x:Double>
+    <!-- A slider of a desktop is as tall as its track; a phone has its own (Mobile MobileThemes) -->
+    <x:Double x:Key="SliderMinHeight">0</x:Double>
 </ResourceDictionary>

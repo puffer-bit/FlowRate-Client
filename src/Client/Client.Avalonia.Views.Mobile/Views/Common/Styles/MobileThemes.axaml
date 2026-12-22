@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
+    <!-- Small parts several screens of a phone share. Keys of other dictionaries are taken as DynamicResource:
+         a dictionary of the application doesn't see its neighbours while it loads -->
+
+    <!-- Replaces the token of DesignTokens: a slider tall enough for a finger -->
+    <x:Double x:Key="SliderMinHeight">44</x:Double>
+
+    <!-- The arrow of the back button in the headers of a chat and a session, drawn on a 22 px grid -->
+    <ControlTheme x:Key="BackArrow" TargetType="Path">
+        <Setter Property="Width" Value="22"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="Stretch" Value="None"/>
+        <Setter Property="Data" Value="M19,11 H4 M10,5 L4,11 L10,17"/>
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="StrokeThickness" Value="1.75"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+        <Setter Property="StrokeJoin" Value="Round"/>
+    </ControlTheme>
+
+    <!-- The circle under the icon of a notification, a faint tint of the color of its kind -->
+    <ControlTheme x:Key="KindTint" TargetType="Ellipse">
+        <Setter Property="Opacity" Value="0.16"/>
+        <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+        <Style Selector="^.success">
+            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+        </Style>
+        <Style Selector="^.warning">
+            <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="^.error">
+            <Setter Property="Fill" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- Placeholders shown in place of a list, one at a time, in the proportions of EmptyState, so the
+         states of a list look alike -->
+    <ControlTheme x:Key="ListPlaceholder" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Vertical"/>
+        <Setter Property="Spacing" Value="6"/>
+        <Setter Property="Margin" Value="24"/>
+        <Setter Property="MaxWidth" Value="340"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="anim:Presence.Appear" Value="Rise"/>
+    </ControlTheme>
+    <ControlTheme x:Key="PlaceholderImage" TargetType="Image">
+        <Setter Property="Width" Value="72"/>
+        <Setter Property="Height" Value="72"/>
+        <Setter Property="Margin" Value="0,0,0,10"/>
+    </ControlTheme>
+    <ControlTheme x:Key="PlaceholderText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="TextWrapping" Value="WrapWithOverflow"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+    </ControlTheme>
+    <ControlTheme x:Key="PlaceholderTitle" TargetType="TextBlock" BasedOn="{StaticResource PlaceholderText}">
+        <Setter Property="FontSize" Value="{DynamicResource DialogTitleFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+</ResourceDictionary>

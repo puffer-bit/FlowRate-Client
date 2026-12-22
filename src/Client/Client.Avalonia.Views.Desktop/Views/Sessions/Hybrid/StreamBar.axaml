@@ -11,26 +11,6 @@
              x:Class="Client.Views.Sessions.Hybrid.StreamBar"
              x:DataType="hybridVm:ScreenStreamVM">
 
-    <UserControl.Styles>
-        <!-- The buttons of the place that shows the bar look the same as its own -->
-        <Style Selector="Button.streamBarAction">
-            <Setter Property="Width" Value="28"/>
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <!-- An action that is off is dimmed, without the gray box of a disabled button -->
-        <Style Selector="Button.streamBarAction:disabled">
-            <Setter Property="Opacity" Value="0.4"/>
-        </Style>
-        <Style Selector="Button.streamBarAction:disabled /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
-    </UserControl.Styles>
-
     <!-- The bar is opaque: its icons and the name are in the text color of the theme, which the picture
          can match -->
     <Border Padding="8,6" Background="{DynamicResource BackgroundBrush}">
@@ -70,14 +50,14 @@
                         Spacing="4"
                         IsVisible="{Binding CanPopOut}">
                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsWatched}">
-                    <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
+                    <Button Theme="{StaticResource StreamBarAction}"
                             IsVisible="{Binding !IsInWindow}"
                             Command="{Binding PopOutCommand}"
                             ToolTip.Tip="{l:Text hybrid.screen.popOut}"
                             AutomationProperties.Name="{l:Text hybrid.screen.popOut}">
                         <Image Width="20" Height="20" Source="{StaticResource PinIcon}" RenderTransform="rotate(45deg)"/>
                     </Button>
-                    <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
+                    <Button Theme="{StaticResource StreamBarAction}"
                             IsVisible="{Binding !IsInPictureInPicture}"
                             Command="{Binding PictureInPictureCommand}"
                             ToolTip.Tip="{l:Text hybrid.screen.pictureInPicture}"
@@ -85,7 +65,7 @@
                         <Image Width="20" Height="20" Source="{StaticResource PictureInPictureIcon}"/>
                     </Button>
                 </StackPanel>
-                <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
+                <Button Theme="{StaticResource StreamBarAction}"
                         IsVisible="{Binding !IsInTile}"
                         Command="{Binding ReturnToTileCommand}"
                         ToolTip.Tip="{l:Text hybrid.screen.returnToTile}"

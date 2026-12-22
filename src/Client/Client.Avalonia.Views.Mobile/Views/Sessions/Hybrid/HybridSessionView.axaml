@@ -16,32 +16,38 @@
              x:DataType="hybridVm:ActiveHybridSessionVM"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- Round buttons of the bar, sized for a finger -->
-        <Style Selector="Button.voice-action">
+        <ControlTheme x:Key="VoiceAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Width" Value="56"/>
             <Setter Property="Height" Value="56"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="CornerRadius" Value="28"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
-        <Style Selector="Button.voice-action.mutedSpeech /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-
+            <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
+            <Style Selector="^.mutedSpeech /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
+            </Style>
+        </ControlTheme>
         <!-- Small round buttons over and under a screen -->
-        <Style Selector="Button.screen-action">
+        <ControlTheme x:Key="ScreenAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="40"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="CornerRadius" Value="20"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+        <ControlTheme x:Key="ScreenActionBorderless" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <!-- The session we are in: the screens and cameras shown in it, who is in it, and the microphone,
          the camera, the sound and the way out. Screens are only watched from here, not shared -->
@@ -50,11 +56,11 @@
             <!-- A faint card behind the signal and the name, as on the desktop -->
             <Border Grid.Column="1" Grid.ColumnSpan="2" Margin="-4,-2"
                     CornerRadius="10" Background="{DynamicResource ColorOverlaySubtle}"/>
-            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0" Classes="screen-action" Width="44" Height="44"
+            <Button Theme="{StaticResource ScreenActionBorderless}" Grid.Column="0" Width="44" Height="44"
                     Click="OnBackClick">
-                <Path Classes="back-arrow"/>
+                <Path Theme="{StaticResource BackArrow}"/>
             </Button>
-            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Classes="screen-action" Width="44" Height="44"
+            <Button Theme="{StaticResource ScreenActionBorderless}" Grid.Column="1" Width="44" Height="44"
                     Click="OnStatsClick" ToolTip.Tip="{l:Text hybrid.stats.open}">
                 <Panel Width="24" Height="24">
                     <loadingIndicators:ProgressRing Width="20" Height="20" MinWidth="20" MinHeight="20"
@@ -131,7 +137,7 @@
                                                 Background="{DynamicResource SettingsCardBorderBrush}"
                                                 IsVisible="{Binding #ViewersButton.HasViewers}"/>
                                         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
-                                            <Button Classes="screen-action" Click="OnSwitchCameraClick"
+                                            <Button Theme="{StaticResource ScreenAction}" Click="OnSwitchCameraClick"
                                                     ToolTip.Tip="{l:Text camera.switch}">
                                                 <Button.IsVisible>
                                                     <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -142,12 +148,12 @@
                                                 <Image Width="20" Height="20" Source="{StaticResource SwitchCameraIcon}"/>
                                             </Button>
                                             <Panel>
-                                                <Button Classes="screen-action" Command="{Binding WatchCommand}"
+                                                <Button Theme="{StaticResource ScreenAction}" Command="{Binding WatchCommand}"
                                                         IsVisible="{Binding !IsWatched}"
                                                         ToolTip.Tip="{l:Text hybrid.screen.watch}">
                                                     <Image Width="20" Height="20" Source="{StaticResource EyeIcon}"/>
                                                 </Button>
-                                                <Button Classes="screen-action" Command="{Binding StopWatchingCommand}"
+                                                <Button Theme="{StaticResource ScreenAction}" Command="{Binding StopWatchingCommand}"
                                                         IsVisible="{Binding IsWatched}"
                                                         ToolTip.Tip="{l:Text hybrid.screen.stopWatching}">
                                                     <Image Width="20" Height="20" Source="{StaticResource CrossedEyeIcon}"/>
@@ -164,7 +170,7 @@
                                         </Panel>
 
                                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8" Margin="8,4">
-                                            <Button Grid.Column="0" Classes="screen-action" Command="{Binding ToggleMute}" IsVisible="{Binding HasSoundControls}">
+                                            <Button Grid.Column="0" Theme="{StaticResource ScreenAction}" Command="{Binding ToggleMute}" IsVisible="{Binding HasSoundControls}">
                                                 <Panel>
                                                     <Image Width="20" Height="20" Source="{StaticResource HighVolumeIcon}"
                                                            IsVisible="{Binding !IsMuted}"/>
@@ -177,7 +183,7 @@
                                                     Maximum="{Binding MaxVolume}"
                                                     Value="{Binding Volume}"
                                                     IsEnabled="{Binding !IsMuted}"/>
-                                            <Button Grid.Column="2" Classes="screen-action" Click="OnFullscreenClick"
+                                            <Button Grid.Column="2" Theme="{StaticResource ScreenAction}" Click="OnFullscreenClick"
                                                     ToolTip.Tip="{l:Text hybrid.screen.expand}">
                                                 <Image Width="20" Height="20" Source="{StaticResource FullscreenIcon}"/>
                                             </Button>
@@ -344,14 +350,14 @@
             </TextBlock.IsVisible>
         </TextBlock>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
-            <Button Classes="voice-action" Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit}"
+            <Button Theme="{StaticResource VoiceAction}" Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit}"
                     Command="{Binding StatusBar.ToggleMicrophoneCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleMicrophone}">
                 <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             </Button>
 
             <!-- Starts with the camera facing the user; the card of our camera turns it around -->
-            <Button Classes="voice-action" Command="{Binding StatusBar.ToggleCameraCommand}"
+            <Button Theme="{StaticResource VoiceAction}" Command="{Binding StatusBar.ToggleCameraCommand}"
                     IsVisible="{Binding StatusBar.CanUseCamera}"
                     ToolTip.Tip="{l:Text camera.start}">
                 <Panel>
@@ -362,7 +368,7 @@
                 </Panel>
             </Button>
 
-            <Button Classes="voice-action" Command="{Binding StatusBar.ToggleSoundCommand}"
+            <Button Theme="{StaticResource VoiceAction}" Command="{Binding StatusBar.ToggleSoundCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleSound}">
                 <Panel>
                     <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{StaticResource HeadphonesIcon}"
@@ -372,12 +378,12 @@
                 </Panel>
             </Button>
 
-            <Button Classes="voice-action" Click="OnAudioDevicesClick"
+            <Button Theme="{StaticResource VoiceAction}" Click="OnAudioDevicesClick"
                     ToolTip.Tip="{l:Text hybrid.audio.device}">
                 <Image Width="24" Height="24" Source="{StaticResource GearIcon}"/>
             </Button>
 
-            <Button Classes="voice-action" Command="{Binding StatusBar.CloseCommand}"
+            <Button Theme="{StaticResource VoiceAction}" Command="{Binding StatusBar.CloseCommand}"
                     ToolTip.Tip="{l:Text main.voice.leave}">
                 <Image Width="24" Height="24" Source="{StaticResource DoorWithRedArrowIcon}"/>
             </Button>
@@ -391,7 +397,7 @@
                 <views:PictureView x:Name="FullscreenPicture" Stream="{x:Null}"/>
             </images:ZoomDecorator>
             <hybrid:ScreenPerfView x:Name="FullscreenPerf" Stream="{x:Null}" IsFullscreen="True"/>
-            <Button Classes="screen-action" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Top"
+            <Button Theme="{StaticResource ScreenAction}" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Top"
                     Opacity="0.7" Click="OnCloseFullscreenClick"
                     ToolTip.Tip="{l:Text hybrid.screen.collapse}">
                 <Image Width="20" Height="20" Source="{StaticResource CollapseIcon}"/>

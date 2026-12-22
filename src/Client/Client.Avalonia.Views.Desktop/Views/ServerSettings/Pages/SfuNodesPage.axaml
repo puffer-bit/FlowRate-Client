@@ -8,15 +8,15 @@
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              x:Class="Client.Views.ServerSettings.Pages.SfuNodesPage"
              x:DataType="serverSettingsVm:SfuNodesTabVM">
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- A node the server cannot send sessions through stands out -->
-        <Style Selector="TextBlock.connection">
+        <ControlTheme x:Key="NodeConnection" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.connection.problem">
-            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.problem">
+                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <ui:SettingsPage>
         <controls:SettingsHeader Text="{l:Text serverSettings.sfu.section.nodes}"/>
@@ -50,7 +50,7 @@
                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                                 <TextBlock Text="{Binding Address}" FontSize="{StaticResource CaptionFontSize}"
                                            Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                <TextBlock Classes="connection" Text="{Binding ConnectionText}" FontSize="{StaticResource CaptionFontSize}"
+                                <TextBlock Theme="{StaticResource NodeConnection}" Text="{Binding ConnectionText}" FontSize="{StaticResource CaptionFontSize}"
                                            Classes.problem="{Binding IsConnectionProblem}"
                                            IsVisible="{Binding HasConnection}"
                                            ToolTip.Tip="{Binding ConnectionError}"/>

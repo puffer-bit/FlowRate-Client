@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -18,6 +19,18 @@ namespace Client.Views.Dialogs;
 /// </summary>
 internal sealed partial class DialogOverlay : UserControl
 {
+    public static readonly StyledProperty<bool> IsExperimentalProperty =
+        AvaloniaProperty.Register<DialogOverlay, bool>(nameof(IsExperimental));
+
+    /// <summary>
+    /// Set by the settings while the experimental features are on: the card gets the orange frame of an own stream.
+    /// </summary>
+    public bool IsExperimental
+    {
+        get => GetValue(IsExperimentalProperty);
+        set => SetValue(IsExperimentalProperty, value);
+    }
+
     /// <summary>
     /// Raised when the dialog content closes it with a result, see <see cref="InWindowDialog.Close"/>.
     /// </summary>

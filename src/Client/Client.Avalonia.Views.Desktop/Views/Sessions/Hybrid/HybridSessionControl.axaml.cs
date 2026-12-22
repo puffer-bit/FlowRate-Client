@@ -146,7 +146,7 @@ internal sealed partial class HybridSessionControl : ViewControl<ActiveHybridSes
 
         double RoomForHeader(bool compact, bool minimal)
         {
-            FullscreenBar.Classes.Set("compact", compact);
+            FullscreenBar.IsCompact = compact;
             FullscreenBar.IsMinimal = minimal;
             FullscreenBar.Measure(Size.Infinity);
             return (width - FullscreenBar.DesiredSize.Width) / 2 - BandEdge - BandGap;
@@ -168,7 +168,7 @@ internal sealed partial class HybridSessionControl : ViewControl<ActiveHybridSes
             : new Thickness(0, 0, 0, BandEdge);
 
         var tiny = room < HeaderMinWidth;
-        SessionHeader.Classes.Set("tiny", tiny);
+        SessionHeader.IsTiny = tiny;
         SessionHeader.MaxWidth = tiny ? double.PositiveInfinity : Math.Min(HeaderMaxWidth, room);
     }
 

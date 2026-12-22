@@ -15,10 +15,10 @@
              x:DataType="mainVm:MainWindowVM"
              x:Class="Client.Views.Main.MainStatusBar">
 
-    <UserControl.Styles>
-        <!-- Segments: small rounded buttons with room around them, lit by the
-             theme on hover -->
-        <Style Selector="Button.segment">
+
+    <UserControl.Resources>
+        <!-- Segments: small rounded buttons with room around them, lit by the theme on hover -->
+        <ControlTheme x:Key="SegmentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="{StaticResource SmallCornerRadius}"/>
@@ -28,117 +28,117 @@
             <Setter Property="VerticalAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Button.segment /template/ ContentPresenter">
-            <Setter Property="CornerRadius" Value="{StaticResource SmallCornerRadius}"/>
-        </Style>
-        <Style Selector="Button.segment:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.segment:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.segment:flyout-open /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
-        </Style>
-
-        <!-- A special notice, such as the mark of a dev build: coloured whatever the theme -->
-        <Style Selector="Button.segment.special">
-            <Setter Property="Background" Value="#68217A"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-        <Style Selector="Button.segment.special /template/ ContentPresenter">
-            <Setter Property="Background" Value="#68217A"/>
-        </Style>
-        <Style Selector="Button.segment.special:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#7D2F91"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-        <Style Selector="Button.segment.special:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="#561B66"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-        <!-- The mark of a release build is the same one in green -->
-        <Style Selector="Button.segment.special.release">
-            <Setter Property="Background" Value="#1E6B34"/>
-        </Style>
-        <Style Selector="Button.segment.special.release /template/ ContentPresenter">
-            <Setter Property="Background" Value="#1E6B34"/>
-        </Style>
-        <Style Selector="Button.segment.special.release:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#26823F"/>
-        </Style>
-        <Style Selector="Button.segment.special.release:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="#17542A"/>
-        </Style>
-
-        <!-- A special notice: its icon, its title unless only icons are asked for, and on hover what it means -->
-        <Style Selector="Button.notice" x:DataType="mainVm:StatusNoticeVM">
-            <Setter Property="Command" Value="{Binding Command}"/>
-            <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
-            <Setter Property="ToolTip.Tip">
-                <Template>
-                    <StackPanel Spacing="2" MaxWidth="320" x:DataType="mainVm:StatusNoticeVM">
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        <TextBlock text:CodeText.Source="{Binding Text}" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" Opacity="0.7"/>
-                    </StackPanel>
-                </Template>
-            </Setter>
-            <Setter Property="Content">
-                <Template>
-                    <StackPanel Orientation="Horizontal" x:DataType="mainVm:StatusNoticeVM">
-                        <Image Width="14" Height="14" VerticalAlignment="Center"
-                               Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                        <!-- The gap after the icon folds away with the title -->
-                        <mainViews:WidthReveal Classes="noticeLabel" VerticalAlignment="Center">
-                            <TextBlock Classes="noticeLabel"
-                                       Classes.special="{Binding IsSpecial}"
-                                       Classes.info="{Binding IsInfo}"
-                                       Classes.warning="{Binding IsWarning}"
-                                       Margin="6,0,0,0"
-                                       Text="{Binding Title}"/>
-                        </mainViews:WidthReveal>
-                    </StackPanel>
-                </Template>
-            </Setter>
-        </Style>
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="CornerRadius" Value="{StaticResource SmallCornerRadius}"/>
+            </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style Selector="^:flyout-open /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
+            </Style>
+            <!-- A special notice, such as the mark of a dev build: coloured whatever the theme -->
+            <Style Selector="^.special">
+                <Setter Property="Background" Value="#68217A"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+            <Style Selector="^.special /template/ ContentPresenter">
+                <Setter Property="Background" Value="#68217A"/>
+            </Style>
+            <Style Selector="^.special:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="#7D2F91"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+            <Style Selector="^.special:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="#561B66"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+            <!-- The mark of a release build is the same one in green -->
+            <Style Selector="^.special.release">
+                <Setter Property="Background" Value="#1E6B34"/>
+            </Style>
+            <Style Selector="^.special.release /template/ ContentPresenter">
+                <Setter Property="Background" Value="#1E6B34"/>
+            </Style>
+            <Style Selector="^.special.release:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="#26823F"/>
+            </Style>
+            <Style Selector="^.special.release:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="#17542A"/>
+            </Style>
+        </ControlTheme>
         <!-- A hint, such as a detached stream, is in the main text color of the theme -->
-        <Style Selector="TextBlock.noticeLabel">
+        <ControlTheme x:Key="NoticeLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.noticeLabel.special"><Setter Property="Foreground" Value="White"/></Style>
-        <Style Selector="TextBlock.noticeLabel.info"><Setter Property="Foreground" Value="{DynamicResource InfoBrush}"/></Style>
-        <Style Selector="TextBlock.noticeLabel.warning"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/></Style>
-        <!-- Only icons asked for: the titles fold away, and unfold back when they are asked for again -->
-        <Style Selector="Border.iconsOnly mainViews|WidthReveal.noticeLabel"><Setter Property="IsRevealed" Value="False"/></Style>
-
+            <Style Selector="^.special"><Setter Property="Foreground" Value="White"/></Style>
+            <Style Selector="^.info"><Setter Property="Foreground" Value="{DynamicResource InfoBrush}"/></Style>
+            <Style Selector="^.warning"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/></Style>
+        </ControlTheme>
+        <!-- A special notice: its icon, its title unless only icons are asked for, and on hover what it means -->
+        <ControlTheme x:Key="NoticeButton" TargetType="Button" BasedOn="{StaticResource SegmentButton}" x:DataType="mainVm:StatusNoticeVM">
+                <Setter Property="Command" Value="{Binding Command}"/>
+                <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+                <Setter Property="ToolTip.Tip">
+                    <Template>
+                        <StackPanel Spacing="2" MaxWidth="320" x:DataType="mainVm:StatusNoticeVM">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock text:CodeText.Source="{Binding Text}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" Opacity="0.7"/>
+                        </StackPanel>
+                    </Template>
+                </Setter>
+                <Setter Property="Content">
+                    <Template>
+                        <StackPanel Orientation="Horizontal" x:DataType="mainVm:StatusNoticeVM">
+                            <Image Width="14" Height="14" VerticalAlignment="Center"
+                                   Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                            <!-- The gap after the icon folds away with the title -->
+                            <!-- Folded while only icons are asked for, and unfolded back when titles are -->
+                            <mainViews:WidthReveal VerticalAlignment="Center"
+                                                   IsRevealed="{Binding $parent[mainViews:MainStatusBar].((mainVm:MainWindowVM)DataContext).ShowStatusNoticeLabels}">
+                                <TextBlock Theme="{StaticResource NoticeLabel}"
+                                           Classes.special="{Binding IsSpecial}"
+                                           Classes.info="{Binding IsInfo}"
+                                           Classes.warning="{Binding IsWarning}"
+                                           Margin="6,0,0,0"
+                                           Text="{Binding Title}"/>
+                            </mainViews:WidthReveal>
+                        </StackPanel>
+                    </Template>
+                </Setter>
+        </ControlTheme>
         <!-- The icons of the task segment cross-fade into each other: spinner, check, warning, list -->
-        <Style Selector=":is(Control).swap">
+        <ControlTheme x:Key="SwapIcon" TargetType="Image">
             <Setter Property="Opacity" Value="0"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector=":is(Control).swap.on"><Setter Property="Opacity" Value="1"/></Style>
-
-        <Style Selector="TextBlock.segmentText">
+            <Style Selector="^.on"><Setter Property="Opacity" Value="1"/></Style>
+        </ControlTheme>
+        <ControlTheme x:Key="SwapProgressRing" TargetType="loadingIndicators:ProgressRing" BasedOn="{StaticResource {x:Type loadingIndicators:ProgressRing}}">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+            <Style Selector="^.on"><Setter Property="Opacity" Value="1"/></Style>
+        </ControlTheme>
+        <ControlTheme x:Key="SegmentText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="TextBlock.segmentText.failed">
-            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-        </Style>
-    </UserControl.Styles>
-
-    <UserControl.Resources>
+            <Style Selector="^.failed"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/></Style>
+        </ControlTheme>
         <!-- What a notice that offers the full application opens: its title, its text and the button that
              downloads it. Opened by the code over the notice, or over the "…" button when it is in its menu -->
         <Flyout x:Key="FullAppCard" Placement="TopEdgeAlignedLeft">
@@ -159,7 +159,6 @@
     </UserControl.Resources>
 
     <Border Height="30"
-            Classes.iconsOnly="{Binding !ShowStatusNoticeLabels}"
             Background="{DynamicResource BackgroundBrush}"
             BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0"
             IsVisible="{Binding !IsContentFullScreen}">
@@ -174,7 +173,7 @@
                     <!-- The notices are put here by the code, in their order, before the button -->
 
                     <!-- Always the last child: the panel shows it only when something did not fit -->
-                    <Button x:Name="MoreButton" Classes="segment"
+                    <Button x:Name="MoreButton" Theme="{StaticResource SegmentButton}"
                             ToolTip.Tip="{l:Text main.notices.more}"
                             AutomationProperties.Name="{l:Text main.notices.more}">
                         <Button.Flyout>
@@ -207,7 +206,7 @@
                 <!-- The uploads, downloads and compressions in progress: "⟳ 2 · 45%", the list on a click -->
                 <Panel Grid.Column="1" DataContext="{Binding Tasks}">
                     <!-- Always there, so the list opens even when nothing runs -->
-                    <Button Classes="segment"
+                    <Button Theme="{StaticResource SegmentButton}"
                             x:DataType="tasksVm:TasksVM"
                             ToolTip.Tip="{l:Text tasks.open}"
                             AutomationProperties.Name="{l:Text tasks.open}">
@@ -228,18 +227,18 @@
                                                                 IsIndeterminate="{Binding IsIndeterminate}"
                                                                 Minimum="0" Maximum="1"
                                                                 Value="{Binding Progress}"
-                                                                Classes="smooth swap"
+                                                                Theme="{StaticResource SwapProgressRing}" Classes="smooth"
                                                                 Classes.on="{Binding IsRunning}"
                                                                 Foreground="{DynamicResource ProgressRingBrush}"/>
                                 <Image Width="14" Height="14" Source="{StaticResource WarningIcon}"
-                                       Classes="swap" Classes.on="{Binding IsFailedOnly}"/>
+                                       Theme="{StaticResource SwapIcon}" Classes.on="{Binding IsFailedOnly}"/>
                                 <Image Width="14" Height="14" Source="{StaticResource DoneCheckIcon}"
-                                       Classes="swap" Classes.on="{Binding IsDone}"/>
+                                       Theme="{StaticResource SwapIcon}" Classes.on="{Binding IsDone}"/>
                                 <Image Width="16" Height="16" Margin="-1" Source="{StaticResource TasksIcon}"
-                                       Classes="swap" Classes.on="{Binding !HasItems}"/>
+                                       Theme="{StaticResource SwapIcon}" Classes.on="{Binding !HasItems}"/>
                             </Panel>
                             <!-- Nothing to count when idle or all is done: the icon stays alone in the middle -->
-                            <TextBlock Classes="segmentText" Classes.failed="{Binding IsFailedOnly}"
+                            <TextBlock Theme="{StaticResource SegmentText}" Classes.failed="{Binding IsFailedOnly}"
                                        IsVisible="{Binding HasSummary}"
                                        Text="{Binding SummaryText}"/>
                         </StackPanel>
@@ -247,7 +246,7 @@
                 </Panel>
 
                 <!-- The ping; opens what is known about the connection -->
-                <Button Grid.Column="2" Classes="segment"
+                <Button Grid.Column="2" Theme="{StaticResource SegmentButton}"
                         IsVisible="{Binding IsConnected}"
                         ToolTip.Tip="{l:Text main.connection.open}"
                         AutomationProperties.Name="{l:Text main.connection.open}">
@@ -268,7 +267,7 @@
 
                 <!-- The notification center: everything the corner of the window has shown. The dot tells
                      that something came since it was last opened -->
-                <Button Grid.Column="3" Classes="segment"
+                <Button Grid.Column="3" Theme="{StaticResource SegmentButton}"
                         DataContext="{Binding Notifications}"
                         ToolTip.Tip="{l:Text notification.center.title}"
                         AutomationProperties.Name="{l:Text notification.center.title}">

@@ -10,8 +10,10 @@
              x:Class="Client.Views.Main.TasksFlyout"
              Width="340">
 
-    <UserControl.Styles>
-        <Style Selector="Border.entry">
+    <UserControl.Resources>
+        <!-- A row of the list: lit under the pointer; what is done fades back, a failure keeps its weight until
+             dismissed, and a row fades out before the list takes it off -->
+        <ControlTheme x:Key="TaskEntry" TargetType="Border">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Transitions">
                 <Transitions>
@@ -19,54 +21,51 @@
                     <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="Border.entry:pointerover">
-            <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
-        </Style>
-        <!-- What is done fades back, a failure keeps its weight until dismissed -->
-        <Style Selector="Border.entry.ended">
-            <Setter Property="Opacity" Value="0.6"/>
-        </Style>
-        <Style Selector="Border.entry.failed">
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
-        <!-- Fades out before the list takes it off -->
-        <Style Selector="Border.entry.leaving">
-            <Setter Property="Opacity" Value="0"/>
-        </Style>
-
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+            </Style>
+            <Style Selector="^.ended">
+                <Setter Property="Opacity" Value="0.6"/>
+            </Style>
+            <Style Selector="^.failed">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+            <Style Selector="^.leaving">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+        </ControlTheme>
         <!-- A new row slides up into its place while it fades in; a wrapper of its own, so the held end of
              the animation does not fight the fading of the row -->
-        <Style Selector="Panel.appear">
+        <ControlTheme x:Key="TaskAppear" TargetType="Panel">
             <Setter Property="RenderTransform">
                 <TranslateTransform/>
             </Setter>
-            <Style.Animations>
-                <Animation Duration="0:0:0.25" Easing="CubicEaseOut" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0"/>
-                        <Setter Property="TranslateTransform.Y" Value="8"/>
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="1"/>
-                        <Setter Property="TranslateTransform.Y" Value="0"/>
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-
-        <Style Selector="TextBlock.status">
+            <Style Selector="^">
+                <Style.Animations>
+                    <Animation Duration="0:0:0.25" Easing="CubicEaseOut" FillMode="Forward">
+                        <KeyFrame Cue="0%">
+                            <Setter Property="Opacity" Value="0"/>
+                            <Setter Property="TranslateTransform.Y" Value="8"/>
+                        </KeyFrame>
+                        <KeyFrame Cue="100%">
+                            <Setter Property="Opacity" Value="1"/>
+                            <Setter Property="TranslateTransform.Y" Value="0"/>
+                        </KeyFrame>
+                    </Animation>
+                </Style.Animations>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="TaskStatus" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-        </Style>
-        <Style Selector="TextBlock.status.failed">
-            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="TextTrimming" Value="None"/>
-        </Style>
-
-        <Style Selector="ProgressBar.task">
+            <Style Selector="^.failed">
+                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="TextTrimming" Value="None"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="TaskProgress" TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
             <Setter Property="Height" Value="3"/>
             <Setter Property="MinHeight" Value="3"/>
             <Setter Property="MinWidth" Value="0"/>
@@ -74,8 +73,8 @@
             <Setter Property="Maximum" Value="1"/>
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto, Auto">
 
@@ -114,8 +113,8 @@
                     <DataTemplate DataType="tasksVm:TrackedTaskVM">
                         <!-- Folds its height away while the row fades out, so the rows under it move up smoothly -->
                         <mainViews:CollapsingRow IsCollapsed="{Binding IsLeaving}">
-                        <Panel Classes="appear">
-                        <Border Classes="entry" Classes.ended="{Binding IsEnded}" Classes.failed="{Binding IsFailed}"
+                        <Panel Theme="{StaticResource TaskAppear}">
+                        <Border Theme="{StaticResource TaskEntry}" Classes.ended="{Binding IsEnded}" Classes.failed="{Binding IsFailed}"
                                 Classes.leaving="{Binding IsLeaving}"
                                 CornerRadius="{StaticResource SmallCornerRadius}" ClipToBounds="True">
                             <Grid ColumnDefinitions="Auto, *, Auto">
@@ -146,17 +145,17 @@
                                                TextTrimming="CharacterEllipsis"
                                                ToolTip.Tip="{Binding Title}"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                    <TextBlock Classes="status"
+                                    <TextBlock Theme="{StaticResource TaskStatus}"
                                                Text="{Binding Context}"
                                                IsVisible="{Binding HasContext}"/>
-                                    <ProgressBar Classes="task"
+                                    <ProgressBar Theme="{StaticResource TaskProgress}"
                                                  Value="{Binding Progress}"
                                                  IsIndeterminate="{Binding IsIndeterminate}"
                                                  IsVisible="{Binding IsRunning}"/>
                                     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                                        <TextBlock Grid.Column="0" Classes="status" Classes.failed="{Binding IsFailed}"
+                                        <TextBlock Grid.Column="0" Theme="{StaticResource TaskStatus}" Classes.failed="{Binding IsFailed}"
                                                    Text="{Binding StatusText}"/>
-                                        <TextBlock Grid.Column="1" Classes="status"
+                                        <TextBlock Grid.Column="1" Theme="{StaticResource TaskStatus}"
                                                    Text="{Binding DetailText}"/>
                                     </Grid>
                                 </StackPanel>

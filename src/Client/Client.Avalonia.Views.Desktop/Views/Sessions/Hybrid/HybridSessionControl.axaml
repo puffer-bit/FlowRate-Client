@@ -16,8 +16,26 @@
     x:DataType="hybridVm:ActiveHybridSessionVM"
     x:Class="Client.Views.Sessions.Hybrid.HybridSessionControl">
 
-    <UserControl.Styles>
-        <Style Selector="hybridViews|HybridFullscreenBar.sessionBar">
+    <UserControl.Resources>
+        <!-- The controls and the header slide in from the bottom edge together, as one band, while the
+             pointer moves over the session -->
+        <ControlTheme x:Key="SessionBand" TargetType="UserControl">
+            <!-- Its own plain template: there is no UserControl theme to base on -->
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </ControlTemplate>
+            </Setter>
+
             <Setter Property="Opacity" Value="0"/>
             <Setter Property="IsHitTestVisible" Value="False"/>
             <Setter Property="RenderTransform" Value="translateY(40px)"/>
@@ -27,30 +45,13 @@
                     <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="hybridViews|HybridFullscreenBar.sessionBar.shown">
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="IsHitTestVisible" Value="True"/>
-            <Setter Property="RenderTransform" Value="translateY(0px)"/>
-        </Style>
-        <!-- The header comes and goes with the controls, from the bottom edge, as one band -->
-        <Style Selector="hybridViews|HybridSessionHeader.sessionHeader">
-            <Setter Property="Opacity" Value="0"/>
-            <Setter Property="IsHitTestVisible" Value="False"/>
-            <Setter Property="RenderTransform" Value="translateY(40px)"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="hybridViews|HybridSessionHeader.sessionHeader.shown">
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="IsHitTestVisible" Value="True"/>
-            <Setter Property="RenderTransform" Value="translateY(0px)"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.shown">
+                <Setter Property="Opacity" Value="1"/>
+                <Setter Property="IsHitTestVisible" Value="True"/>
+                <Setter Property="RenderTransform" Value="translateY(0px)"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid x:Name="Root">
 
@@ -128,16 +129,14 @@
                         <!-- One tile per shared screen, laid out as a grid; a tile that is expanded
                              hides the others and so gets the whole area -->
                         <ItemsControl ItemsSource="{Binding Watch.Streams}">
-                            <ItemsControl.Styles>
-                                <Style Selector="ItemsControl > ContentPresenter" x:DataType="hybridVm:ScreenStreamVM">
+                            <ItemsControl.ItemContainerTheme>
+                                <ControlTheme TargetType="ContentPresenter" x:DataType="hybridVm:ScreenStreamVM">
                                     <Setter Property="IsVisible" Value="{Binding !IsHidden}"/>
-                                </Style>
-                                <!-- A tile grows in from slightly smaller as it fades in: when a screen starts
-                                     being shared, and when the tiles come back after one was expanded -->
-                                <Style Selector="ItemsControl > ContentPresenter">
+                                    <!-- A tile grows in from slightly smaller as it fades in: when a screen starts
+                                         being shared, and when the tiles come back after one was expanded -->
                                     <Setter Property="anim:Presence.Appear" Value="Grow"/>
-                                </Style>
-                            </ItemsControl.Styles>
+                                </ControlTheme>
+                            </ItemsControl.ItemContainerTheme>
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <!-- The tiles glide to their new place and size when the grid changes -->
@@ -194,7 +193,7 @@
                 <Panel ZIndex="20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="16,0,0,16"
                        Height="{Binding #FullscreenBar.Bounds.Height}">
                     <hybridViews:HybridSessionHeader x:Name="SessionHeader"
-                                                     Classes="sessionHeader"
+                                                     Theme="{StaticResource SessionBand}"
                                                      DataContext="{Binding StatusBar}"
                                                      VerticalAlignment="Center"/>
                 </Panel>
@@ -202,7 +201,7 @@
                 <!-- The controls of the session slide in from the bottom edge while the pointer moves
                      over the session -->
                 <hybridViews:HybridFullscreenBar x:Name="FullscreenBar"
-                                                 Classes="sessionBar"
+                                                 Theme="{StaticResource SessionBand}"
                                                  DataContext="{Binding StatusBar}"
                                                  ZIndex="20"
                                                  HorizontalAlignment="Center"

@@ -10,22 +10,26 @@
              x:Class="Client.Mobile.Views.Sessions.Chat.ChatViewersPanel"
              x:DataType="chatVm:ChatViewersVM">
     <!-- Here and not in each row: a list of many users would make the same styles once for every one -->
-    <UserControl.Styles>
-        <Style Selector="Grid.viewerRow">
+    <UserControl.Resources>
+        <!-- A banned viewer stays in the list, faded -->
+        <ControlTheme x:Key="ViewerRow" TargetType="Grid">
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="Grid.viewerRow.banned">
-            <Setter Property="Opacity" Value="0.35"/>
-        </Style>
-        <Style Selector="TextBlock.role-colored" x:DataType="chatVm:ChatViewerVM">
-            <Setter Property="Foreground"
-                    Value="{Binding RoleColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.banned">
+                <Setter Property="Opacity" Value="0.35"/>
+            </Style>
+        </ControlTheme>
+        <!-- The name in the color of the viewer's role, when the role has one -->
+        <ControlTheme x:Key="ViewerName" TargetType="TextBlock">
+            <Style Selector="^.role-colored" x:DataType="chatVm:ChatViewerVM">
+                <Setter Property="Foreground"
+                        Value="{Binding RoleColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
     <Border Background="{DynamicResource BackgroundBrush}" Padding="8,8,8,6">
         <Grid RowDefinitions="Auto,*" RowSpacing="6">
             <StackPanel Spacing="4">
@@ -99,7 +103,7 @@
                                                               Command="{Binding ViewProfile}"/>
                                     </StackPanel>
                             </common:PopupMenus.ContextMenu>
-                            <Grid ColumnDefinitions="40,*" ColumnSpacing="8" Classes="viewerRow" Classes.banned="{Binding IsBanned}">
+                            <Grid ColumnDefinitions="40,*" ColumnSpacing="8" Theme="{StaticResource ViewerRow}" Classes.banned="{Binding IsBanned}">
                                 <avatars:UserAvatar Width="40" Height="40" UserName="{Binding Username}"
                                                     AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                 <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -108,6 +112,7 @@
                                            Source="{StaticResource CrownIcon}" IsVisible="{Binding IsOwner}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Username}" VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
+                                               Theme="{StaticResource ViewerName}"
                                                Classes.role-colored="{Binding RoleColor, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
                                         <indicators:UserKindBadge Kind="{Binding Kind}"/>

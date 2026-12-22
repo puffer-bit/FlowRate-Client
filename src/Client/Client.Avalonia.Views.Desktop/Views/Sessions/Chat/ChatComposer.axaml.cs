@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -45,6 +46,7 @@ internal sealed partial class ChatComposer : ViewControl<ChatComposerVM>
         // The picker is unused while reading or typing. Defer its control tree and
         // bindings until the user opens it instead of building it during navigation.
         _emojiPicker = new EmojiPickerView { Width = 360, Height = 380 };
+        _emojiPicker.Bind(EmojiPickerView.RecentIconProperty, this.GetResourceObservable("RecentEmojiIcon"));
         _emojiPicker.CloseRequested += (_, _) =>
         {
             EmojiFlyout.Hide();

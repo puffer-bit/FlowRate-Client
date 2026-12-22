@@ -13,9 +13,26 @@
              x:DataType="hybridVm:ScreenStreamVM"
              Padding="4">
 
-    <UserControl.Styles>
-        <!-- The bar slides in from the top edge as the pointer comes near it, not only onto it -->
-        <Style Selector="hybridViews|StreamBar.streamBar">
+    <UserControl.Resources>
+        <!-- The bar slides in from the top edge as the pointer comes near it, not only onto it. The tile
+             says when (shown); an open list of viewers keeps it -->
+        <ControlTheme x:Key="TileStreamBar" TargetType="hybridViews:StreamBar">
+            <!-- Its own plain template: there is no UserControl theme to base on -->
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </ControlTemplate>
+            </Setter>
+
             <Setter Property="Opacity" Value="0"/>
             <Setter Property="RenderTransform" Value="translateY(-40px)"/>
             <Setter Property="Transitions">
@@ -24,33 +41,29 @@
                     <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="Panel.streamBarZone:pointerover hybridViews|StreamBar.streamBar, hybridViews|HybridScreenTile.pointerActive hybridViews|StreamBar.streamBar, hybridViews|HybridScreenTile.keyboardControls hybridViews|StreamBar.streamBar, hybridViews|StreamBar.streamBar.audienceOpen">
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="RenderTransform" Value="translateY(0px)"/>
-        </Style>
-        <Style Selector="Border.streamTile">
+            <Style Selector="^.shown, ^.audienceOpen">
+                <Setter Property="Opacity" Value="1"/>
+                <Setter Property="RenderTransform" Value="translateY(0px)"/>
+            </Style>
+        </ControlTheme>
+        <!-- The tile of our own stream is framed in the accent color of the theme, unless the appearance
+             settings say otherwise (highlight, set by the tile); it stays framed while the picture is in a
+             window of its own, the windows themselves are not -->
+        <ControlTheme x:Key="StreamTile" TargetType="Border">
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-        <Style Selector="Border.streamTileContent">
+            <Style Selector="^.own.highlight">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="BorderThickness" Value="2"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="StreamTileContent" TargetType="Border">
             <Setter Property="CornerRadius" Value="7"/>
-        </Style>
-        <!-- The tile of our own stream is framed in the accent color of the theme, unless the appearance
-             settings say otherwise; it stays framed while the picture is in a window of its own, the windows
-             themselves are not -->
-        <Style Selector="hybridViews|HybridScreenTile.highlightOwn Border.streamTile.own">
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="BorderThickness" Value="2"/>
-        </Style>
-        <Style Selector="hybridViews|HybridScreenTile.highlightOwn Border.streamTile.own > Border.streamTileContent">
-            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
-        </Style>
-        <!-- Pointer tracking on the tile keeps the reach identical on cards and watched screens. -->
-        <Style Selector="Panel.streamBarZone">
-            <Setter Property="Height" Value="120"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.own.highlight">
+                <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <!-- The menu of this very screen, on the card as well as on the picture -->
     <UserControl.ContextFlyout>
@@ -61,7 +74,7 @@
 
     <!-- A screen that stopped being shared shrinks a little as it fades out, the reverse of how a
          tile comes in, and stays faded until the tile is taken out -->
-    <Border Classes="streamTile"
+    <Border x:Name="Tile" Theme="{StaticResource StreamTile}"
             Classes.own="{Binding IsSelf}"
             anim:Presence.Leave="Shrink"
             anim:Presence.IsLeaving="{Binding IsLeaving}"
@@ -70,7 +83,7 @@
             ClipToBounds="True">
         <!-- The content is cut to the inside of the frame, rounded by the radius of the tile less the width of
              the frame: cut by the outer rounding, the square corners of the bar and the picture would cover it -->
-        <Border Classes="streamTileContent" ClipToBounds="True">
+        <Border x:Name="TileContent" Theme="{StaticResource StreamTileContent}" Classes.own="{Binding IsSelf}" ClipToBounds="True">
         <Panel>
 
             <!-- Not watched: nothing is received, the card only offers to start -->
@@ -164,22 +177,21 @@
             <!-- The tile tracks nearing the bar without covering the watch button or the statistics.
                  The controls are the same on the card and on the picture; only the eye
                  changes with what it does -->
-            <Panel Classes="streamBarZone"
-                   Classes.watched="{Binding IsWatched}"
+            <Panel x:Name="BarZone" Height="120"
                    VerticalAlignment="Top"
                    DoubleTapped="OnBarZoneDoubleTapped">
-            <hybridViews:StreamBar x:Name="Bar" Classes="streamBar" VerticalAlignment="Top">
+            <hybridViews:StreamBar x:Name="Bar" Theme="{StaticResource TileStreamBar}" VerticalAlignment="Top">
                 <hybridViews:StreamBar.Actions>
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <Panel>
-                            <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
+                            <Button Theme="{StaticResource StreamBarAction}"
                                     IsVisible="{Binding !IsExpanded}"
                                     Command="{Binding ToggleExpandCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.expand}"
                                     AutomationProperties.Name="{l:Text hybrid.screen.expand}">
                                 <Image Width="20" Height="20" Source="{StaticResource ExpandIcon}"/>
                             </Button>
-                            <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
+                            <Button Theme="{StaticResource StreamBarAction}"
                                     IsVisible="{Binding IsExpanded}"
                                     Command="{Binding ToggleExpandCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.collapse}"
@@ -188,14 +200,14 @@
                             </Button>
                         </Panel>
                         <Panel>
-                            <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
+                            <Button Theme="{StaticResource StreamBarAction}"
                                     IsVisible="{Binding !IsWatched}"
                                     Command="{Binding WatchCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.watch}"
                                     AutomationProperties.Name="{l:Text hybrid.screen.watch}">
                                 <Image Width="20" Height="20" Source="{StaticResource EyeIcon}"/>
                             </Button>
-                            <Button Theme="{StaticResource GhostButton}" Classes="streamBarAction"
+                            <Button Theme="{StaticResource StreamBarAction}"
                                     IsVisible="{Binding IsWatched}"
                                     Command="{Binding StopWatchingCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.stopWatching}"

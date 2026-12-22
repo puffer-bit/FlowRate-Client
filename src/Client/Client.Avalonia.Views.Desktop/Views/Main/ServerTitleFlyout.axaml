@@ -9,20 +9,20 @@
              x:Class="Client.Views.Main.ServerTitleFlyout"
              Width="256">
 
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- A fact about the server: what it is on the left, the value on the right -->
-        <Style Selector="TextBlock.infoLabel">
+        <ControlTheme x:Key="InfoLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.infoValue">
+        </ControlTheme>
+        <ControlTheme x:Key="InfoValue" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <StackPanel Spacing="2">
 
@@ -42,7 +42,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Ellipse Width="7" Height="7" VerticalAlignment="Center"
                              Fill="{DynamicResource SuccessBrush}"/>
-                    <TextBlock Classes="infoLabel" Text="{l:Text main.status.connected}"/>
+                    <TextBlock Theme="{StaticResource InfoLabel}" Text="{l:Text main.status.connected}"/>
                 </StackPanel>
             </StackPanel>
         </Grid>
@@ -51,18 +51,18 @@
         <Border Margin="4,0,4,4" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}"
                 Background="{DynamicResource MenuItemHoverBrush}">
             <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ColumnSpacing="12" RowSpacing="6">
-                <TextBlock Grid.Row="0" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.platform}"/>
+                <TextBlock Grid.Row="0" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.platform}"/>
                 <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
                     <Image Width="14" Height="14" VerticalAlignment="Center" Source="{StaticResource LinuxIcon}"/>
-                    <TextBlock Classes="infoValue" Text="{Binding Platform}"/>
+                    <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding Platform}"/>
                 </StackPanel>
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.version}"/>
-                <TextBlock Grid.Row="1" Grid.Column="1" Classes="infoValue" HorizontalAlignment="Right"
+                <TextBlock Grid.Row="1" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.version}"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Theme="{StaticResource InfoValue}" HorizontalAlignment="Right"
                            Text="{Binding Version}"/>
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.online}"/>
-                <TextBlock Grid.Row="2" Grid.Column="1" Classes="infoValue" HorizontalAlignment="Right"
+                <TextBlock Grid.Row="2" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.online}"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Theme="{StaticResource InfoValue}" HorizontalAlignment="Right"
                            Text="{Binding OnlineText}"/>
             </Grid>
         </Border>
@@ -97,7 +97,7 @@
                               Command="{Binding ToggleServerLinkCommand}"/>
         <StackPanel IsVisible="{Binding IsServerLinkShown}" Spacing="6" Margin="8,2,8,4">
             <images:QrCode Width="200" Height="200" HorizontalAlignment="Center" Text="{Binding ServerLink}"/>
-            <TextBlock Classes="infoLabel" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"
+            <TextBlock Theme="{StaticResource InfoLabel}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"
                        Text="{l:Text main.server.shareLink.hint}"/>
             <menus:MenuItemButton Icon="{StaticResource FormatLinkIcon}" Content="{l:Text main.server.copyLink}"
                                   menus:FlyoutMenu.CloseOnClick="True"

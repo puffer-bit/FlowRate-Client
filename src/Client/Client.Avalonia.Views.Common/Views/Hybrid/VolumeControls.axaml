@@ -7,40 +7,39 @@
              x:Class="Client.Views.Shared.Hybrid.VolumeControls"
              x:DataType="hybridVm:IVolumeControl">
 
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- The volume in percent, in the color of overdrive once it is louder than the original -->
-        <Style Selector="TextBlock.volumePercent">
+        <ControlTheme x:Key="VolumePercent" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.volumePercent.amplified">
-            <Setter Property="Foreground" Value="{DynamicResource OverdriveBrush}"/>
-        </Style>
-
-        <Style Selector="Grid.volumeHeader">
+            <Style Selector="^.amplified">
+                <Setter Property="Foreground" Value="{DynamicResource OverdriveBrush}"/>
+            </Style>
+        </ControlTheme>
+        <!-- On a phone (touch) the rows of a menu have wider gutters -->
+        <ControlTheme x:Key="VolumeHeader" TargetType="Grid">
             <Setter Property="Margin" Value="8,4,8,0"/>
-        </Style>
-        <Style Selector="Slider.volumeSlider">
+            <Style Selector="^.touch">
+                <Setter Property="Margin" Value="12,6,12,0"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="VolumeSlider" TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
             <Setter Property="Margin" Value="8,0"/>
-        </Style>
-        <!-- On a phone the rows of a menu have wider gutters -->
-        <Style Selector="local|VolumeControls.touch Grid.volumeHeader">
-            <Setter Property="Margin" Value="12,6,12,0"/>
-        </Style>
-        <Style Selector="local|VolumeControls.touch Slider.volumeSlider">
-            <Setter Property="Margin" Value="12,0"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.touch">
+                <Setter Property="Margin" Value="12,0"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <StackPanel Spacing="2">
-        <Grid Classes="volumeHeader" ColumnDefinitions="*, Auto">
+        <Grid Theme="{StaticResource VolumeHeader}" Classes.touch="{Binding $parent[local:VolumeControls].IsTouch}" ColumnDefinitions="*, Auto">
             <TextBlock Grid.Column="0" Text="{l:Text peer.volume}"/>
             <TextBlock Grid.Column="1"
-                       Classes="volumePercent"
+                       Theme="{StaticResource VolumePercent}"
                        Classes.amplified="{Binding IsAmplified}"
                        Text="{Binding VolumePercentText}"/>
         </Grid>
 
-        <Slider Classes="volumeSlider"
+        <Slider Theme="{StaticResource VolumeSlider}" Classes.touch="{Binding $parent[local:VolumeControls].IsTouch}"
                 Minimum="0"
                 Maximum="{Binding MaxVolume}"
                 Value="{Binding Volume}"
