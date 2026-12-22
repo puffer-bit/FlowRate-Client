@@ -51,7 +51,7 @@
             <TextBlock Text="{l:Text hybrid.stats.peer.lossGraph}" Classes="caption"/>
             <indicators:LineChart Values="{Binding LossHistory}"
                                   Stroke="{DynamicResource WarningBrush}"
-                                  MinimumMaximum="5" Unit="%"/>
+                                  MinimumMaximum="5" MaximumLimit="100" Unit="%"/>
         </StackPanel>
 
         <StackPanel Spacing="4">
