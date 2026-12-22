@@ -116,7 +116,22 @@ public class PeerStatsTests
         Assert.Same(otherSession, service.Get(2, 1));
     }
 
-    private static TransportStatsSample Sample(params InboundStreamSample[] streams) => new(null, 0, 0, streams);
+    [Fact]
+    public void SilentVoiceIsRatedByItsJitter()
+    {
+        var service = new PeerStatsService();
+        var peer = service.Get(1, 1);
+
+        service.Add(1, Sample(Stream(1, 5, 0, 15, MediaType.Audio)));
+
+        Assert.Equal("—", peer.LossText);
+        Assert.Equal(ConnectionQuality.Good, peer.Quality);
+    }
+
+    // The window holds the same packets as the reading
+    private static TransportStatsSample Sample(params InboundStreamSample[] streams) => new(null, 0, 0, streams,
+        Window: streams.Select(stream => new InboundPackets(stream.UserId, stream.Packets,
+            (long)Math.Round(stream.Packets * stream.LossPercent / (100 - stream.LossPercent)))).ToArray());
 
     private static InboundStreamSample Stream(int userId, long packets, double loss, double jitter,
         MediaType type = MediaType.Video) => new(userId, MediaSourceType.Screen, type, packets, loss, jitter, 0);

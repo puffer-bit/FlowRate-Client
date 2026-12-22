@@ -27,6 +27,7 @@ public static class StatsReader
         var candidates = new Dictionary<string, string>();
         var pairs = new Dictionary<string, (string? Local, string? Remote)>();
         var available = new Dictionary<string, double>();
+        var checks = new Dictionary<string, (double? RoundTripMs, long? Responses)>();
         string? selectedPair = null;
         var entries = new List<StatsEntry>();
 
@@ -81,6 +82,8 @@ public static class StatsReader
                     {
                         pairs[pairId] = (String(stats, "localCandidateId"), String(stats, "remoteCandidateId"));
 
+                        checks[pairId] = (Number(stats, "currentRoundTripTime") * 1000, (long?)Number(stats, "responsesReceived"));
+
                         if (Number(stats, "availableOutgoingBitrate") is { } bitrate)
                             available[pairId] = bitrate / 1000;
                     }
@@ -106,8 +109,11 @@ public static class StatsReader
             ? localProtocol == "tcp" || remoteProtocol == "tcp"
             : null;
 
+        var check = selectedPair != null ? checks.GetValueOrDefault(selectedPair) : default;
+
         return new TransportStats(levels, new StreamCounters(inbound, outbound, isOverTcp,
-            selectedPair != null && available.TryGetValue(selectedPair, out var kbps) ? kbps : null), entries);
+            selectedPair != null && available.TryGetValue(selectedPair, out var kbps) ? kbps : null,
+            check.RoundTripMs, check.Responses), entries);
 
         string? Protocol(string? candidateId) =>
             candidateId == null ? null : candidates.GetValueOrDefault(candidateId);

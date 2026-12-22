@@ -49,7 +49,7 @@ public sealed partial class LibWebRTCTransport
         if (sample is { } reading)
         {
             if (_logger.IsEnabled(LogLevel.Debug))
-                LogStatsSample(_sessionId, reading.RoundTripMs ?? 0, reading.InboundLossPercent, reading.OutboundLossPercent,
+                LogStatsSample(_sessionId, reading.RoundTripMs, reading.InboundLossPercent, reading.OutboundLossPercent,
                     reading.IsOverTcp, string.Join(", ", reading.Inbound?.Select(stream =>
                         $"user {stream.UserId}: {stream.Packets} packets, jitter {stream.JitterMs:F0} ms") ?? []));
 

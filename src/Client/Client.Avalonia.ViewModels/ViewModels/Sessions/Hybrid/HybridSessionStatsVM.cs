@@ -20,6 +20,7 @@ public class HybridSessionStatsVM : ReactiveObject
     public const int HistoryLength = 60;
 
     private readonly Queue<TransportStatsSample> _history = new();
+    private readonly ConnectionQualityFilter _quality = new();
 
     public ConnectionQuality Quality
     {
@@ -99,7 +100,7 @@ public class HybridSessionStatsVM : ReactiveObject
     } = "—";
 
     /// <summary>
-    /// The round trips of the readings, oldest first; null where the SFU reported none.
+    /// The round trips of the readings, oldest first; null where none was measured.
     /// </summary>
     public IReadOnlyList<double?> RoundTripHistory
     {
@@ -129,19 +130,16 @@ public class HybridSessionStatsVM : ReactiveObject
         while (_history.Count > HistoryLength)
             _history.Dequeue();
 
-        Quality = sample.Quality;
-        // The last known round trip stays shown through readings without one
-        RoundTripText = _history.LastOrDefault(reading => reading.RoundTripMs != null).RoundTripMs is { } roundTrip
-            ? $"{Math.Ceiling(roundTrip):0} ms"
-            : "—";
+        Quality = _quality.Update(sample.Quality);
+        RoundTripText = sample.RoundTripMs is { } roundTrip ? $"{Math.Ceiling(roundTrip):0} ms" : "—";
         IsOverTcp = sample.IsOverTcp;
-        InboundLossText = $"{sample.OwnInboundLossPercent:0.#} %";
-        OutboundLossText = $"{sample.OutboundLossPercent:0.#} %";
+        InboundLossText = LossText(sample.OwnInboundLossPercent);
+        OutboundLossText = LossText(sample.OutboundLossPercent);
 
         // New lists, so that the graphs see a change
         RoundTripHistory = _history.Select(reading => reading.RoundTripMs).ToArray();
-        InboundLossHistory = _history.Select(reading => (double?)reading.OwnInboundLossPercent).ToArray();
-        OutboundLossHistory = _history.Select(reading => (double?)reading.OutboundLossPercent).ToArray();
+        InboundLossHistory = _history.Select(reading => reading.OwnInboundLossPercent).ToArray();
+        OutboundLossHistory = _history.Select(reading => reading.OutboundLossPercent).ToArray();
     }
 
     /// <summary>
@@ -149,7 +147,10 @@ public class HybridSessionStatsVM : ReactiveObject
     /// </summary>
     public void ResetQuality()
     {
+        _quality.Reset();
         Quality = ConnectionQuality.Unknown;
         IsOverTcp = null;
     }
+
+    private static string LossText(double? loss) => loss is { } percent ? $"{percent:0.#} %" : "—";
 }

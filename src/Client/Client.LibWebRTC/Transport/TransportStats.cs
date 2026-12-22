@@ -41,8 +41,10 @@ public readonly record struct VoiceLevel(string? Mid, double Level);
 
 /// <param name="IsOverTcp">The media goes over a TCP candidate pair, or null while none is selected.</param>
 /// <param name="AvailableOutgoingKbps">What the bandwidth estimate lets us send, or null before there is one.</param>
+/// <param name="CheckRoundTripMs">The last round trip of the connectivity checks on the selected pair, or null before one is answered.</param>
+/// <param name="CheckResponses">How many checks the SFU answered on the selected pair, or null where the peer does not count them.</param>
 public sealed record StreamCounters(IReadOnlyList<InboundCounters> Inbound, IReadOnlyList<OutboundCounters> Outbound,
-    bool? IsOverTcp, double? AvailableOutgoingKbps = null);
+    bool? IsOverTcp, double? AvailableOutgoingKbps = null, double? CheckRoundTripMs = null, long? CheckResponses = null);
 
 /// <summary>The counters of a stream we receive since it started.</summary>
 /// <param name="KeyframeRequests">The keyframes we asked the sender of a picture for (PLI).</param>

@@ -39,6 +39,8 @@ public class LibWebRTCStatsTests
         Assert.Equal([new OutboundCounters(MicrophoneSsrc, 400, 0.25, 40), new OutboundCounters(OurScreenSsrc, 900, null, null)],
             streams.Outbound);
         Assert.Equal(true, streams.IsOverTcp);
+        Assert.Equal(25, streams.CheckRoundTripMs);
+        Assert.Equal(12, streams.CheckResponses);
     }
 
     [Fact]
@@ -76,7 +78,7 @@ public class LibWebRTCStatsTests
 
         Assert.Equal(10, sample.InboundLossPercent, 3);
         // The SFU reports the worst listener of a voice, not our own loss; the round trip is ours
-        Assert.Equal(0, sample.OutboundLossPercent);
+        Assert.Null(sample.OutboundLossPercent);
         Assert.Equal(40, sample.RoundTripMs);
 
         var voice = Assert.Single(sample.Inbound!);
@@ -120,7 +122,7 @@ public class LibWebRTCStatsTests
         var sample = Assert.IsType<TransportStatsSample>(
             sampler.Read(Counters(200, 0, 200, 0.05), FindVoice, FindVideo));
 
-        Assert.Equal(5, sample.OutboundLossPercent, 3);
+        Assert.Equal(5, sample.OutboundLossPercent!.Value, 3);
 
         static OutboundTrack? FindVideo(uint ssrc) =>
             ssrc == MicrophoneSsrc ? Microphone with { SourceType = MediaSourceType.Screen, MediaType = MediaType.Video } : null;
@@ -138,8 +140,56 @@ public class LibWebRTCStatsTests
         // The SFU repeats its last report of a stream we no longer send in
         var sample = Read(sampler, received: 100, lost: 0, sent: 100, fractionLost: 0.5);
 
-        Assert.Equal(0, sample.OutboundLossPercent);
+        Assert.Null(sample.OutboundLossPercent);
         Assert.Null(sample.RoundTripMs);
+    }
+
+    [Fact]
+    public void ChecksGiveTheRoundTripWithoutMediaUntilTheyStopBeingAnswered()
+    {
+        var sampler = new TransportStatsSampler();
+
+        Assert.Equal(25, Check(responses: 1).RoundTripMs);
+        Assert.Equal(25, Check(responses: 1).RoundTripMs);
+        Assert.Equal(25, Check(responses: 1).RoundTripMs);
+        Assert.Null(Check(responses: 1).RoundTripMs);
+        Assert.Equal(25, Check(responses: 2).RoundTripMs);
+
+        TransportStatsSample Check(long responses) =>
+            Next(sampler, new StreamCounters([], [], false, CheckRoundTripMs: 25, CheckResponses: responses));
+    }
+
+    [Fact]
+    public void LossIsToldFromTheWindow()
+    {
+        var sampler = new TransportStatsSampler();
+        Next(sampler, Counters(1, 0, 0, null));
+
+        // 10 of 100 packets lost, then two samples without a loss, then the loss leaves the window
+        Assert.Equal(10, Next(sampler, Counters(91, 10, 0, null)).OwnInboundLossPercent!.Value, 3);
+        Assert.Equal(5, Next(sampler, Counters(191, 10, 0, null)).OwnInboundLossPercent!.Value, 3);
+        Assert.Equal(100.0 * 10 / 300, Next(sampler, Counters(291, 10, 0, null)).OwnInboundLossPercent!.Value, 3);
+        Assert.Equal(0, Next(sampler, Counters(391, 10, 0, null)).OwnInboundLossPercent!.Value, 3);
+    }
+
+    [Fact]
+    public void ALatePacketIsNotLost()
+    {
+        var sampler = new TransportStatsSampler();
+        Next(sampler, Counters(1, 0, 0, null));
+        Next(sampler, Counters(96, 5, 0, null));
+
+        Assert.Equal(0, Next(sampler, Counters(201, 0, 0, null)).OwnInboundLossPercent);
+    }
+
+    // The counters of the next sample, past the readings between two of them
+    private static TransportStatsSample Next(TransportStatsSampler sampler, StreamCounters counters)
+    {
+        while (true)
+        {
+            if (sampler.Read(counters, FindVoice, FindMicrophone) is { } sample)
+                return sample;
+        }
     }
 
     private static TransportStatsSample Read(TransportStatsSampler sampler, long received, long lost, long sent,
@@ -170,7 +220,7 @@ public class LibWebRTCStatsTests
           {"type":"outbound-rtp","id":"OT01V77","kind":"video","ssrc":{{OurScreenSsrc}},"packetsSent":900},
           {"type":"remote-inbound-rtp","id":"RI01A1","kind":"audio","ssrc":{{MicrophoneSsrc}},"fractionLost":{{fractionLost.ToString(System.Globalization.CultureInfo.InvariantCulture)}},"roundTripTime":0.04},
           {"type":"transport","id":"T01","selectedCandidatePairId":"CP1"},
-          {"type":"candidate-pair","id":"CP1","localCandidateId":"L1","remoteCandidateId":"R1"},
+          {"type":"candidate-pair","id":"CP1","localCandidateId":"L1","remoteCandidateId":"R1","currentRoundTripTime":0.025,"responsesReceived":"12"},
           {"type":"local-candidate","id":"L1","protocol":"{{(overTcp ? "tcp" : "udp")}}"},
           {"type":"remote-candidate","id":"R1","protocol":"{{(overTcp ? "tcp" : "udp")}}"},
           {"type":"flowrate-voice-level","mid":"2","peak":16384}

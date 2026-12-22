@@ -20,6 +20,7 @@ public class PeerStatsVM : ReactiveObject
     private const double FairJitterMs = 80;
 
     private readonly Queue<(double? LossPercent, double? JitterMs)> _history = new();
+    private readonly ConnectionQualityFilter _quality = new();
     private int _historyViewers;
     private bool _historyChanged;
 
@@ -66,7 +67,7 @@ public class PeerStatsVM : ReactiveObject
     } = "—";
 
     /// <summary>
-    /// The loss of the readings, oldest first; null where the user sent nothing.
+    /// The loss of the readings, oldest first; null where the user sent too little to tell.
     /// </summary>
     public IReadOnlyList<double?> LossHistory
     {
@@ -90,7 +91,7 @@ public class PeerStatsVM : ReactiveObject
         while (_history.Count > HybridSessionStatsVM.HistoryLength)
             _history.Dequeue();
 
-        Quality = Rate(loss, jitter);
+        Quality = _quality.Update(Rate(loss, jitter));
         LossText = loss is { } percent ? $"{percent:0.#} %" : "—";
         JitterText = jitter is { } ms ? $"{Math.Ceiling(ms):0} ms" : "—";
 
@@ -122,9 +123,11 @@ public class PeerStatsVM : ReactiveObject
 
     private static ConnectionQuality Rate(double? loss, double? jitter)
     {
-        if (loss is not { } percent)
+        if (loss == null && jitter == null)
             return ConnectionQuality.Unknown;
 
+        // A silent voice sends too little to tell its loss, but its jitter is still known
+        var percent = loss ?? 0;
         var ms = jitter ?? 0;
 
         if (percent < GoodLossPercent && ms < GoodJitterMs)
