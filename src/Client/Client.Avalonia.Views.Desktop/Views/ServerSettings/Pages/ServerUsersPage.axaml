@@ -133,7 +133,7 @@
                                                                   CommandParameter="{Binding}"
                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
 
-                                            <Separator IsVisible="{Binding CanModerate}"/>
+                                            <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanModerate}"/>
 
                                             <menus:MenuItemButton Classes="danger" Icon="{StaticResource HammerIcon}"
                                                                   Content="{l:Text serverSettings.users.action.ban}"

@@ -11,7 +11,6 @@
             <Setter Property="MinHeight" Value="44"/>
         </Style>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/ScrollBars/ScrollBarScrollReveal.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormSectionStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBoxes/TextBoxStyle.axaml"/>
         <Style Selector=":is(TextBox)">
             <Setter Property="platform:NativeTextMenu.Enabled" Value="True"/>
@@ -25,7 +24,6 @@
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/EmptyStates/EmptyState.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Avatars/UserAvatar.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Menus/MenuItemButton.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutStyle.axaml"/>
         <Style Selector="menus|MenuItemButton">
             <Setter Property="ShowGesture" Value="False"/>
             <Setter Property="MinHeight" Value="48"/>
@@ -60,6 +58,9 @@
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ScrollBars/ScrollViewerTheme.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBoxes/TextBoxTheme.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ComboBoxes/ComboBoxTheme.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
             </ResourceDictionary.MergedDictionaries>

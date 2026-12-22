@@ -41,4 +41,11 @@
             <Setter Property="Opacity" Value="0.5"/>
         </Style>
     </ControlTheme>
+
+    <!-- A row of a list inside a form section (screen share sources): an icon and a line of text -->
+    <ControlTheme x:Key="SourceListItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Margin" Value="0,1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+    </ControlTheme>
 </ResourceDictionary>

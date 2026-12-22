@@ -76,7 +76,7 @@
                               IsVisible="{Binding SessionList?.CanCreateCategory, TargetNullValue=False}"
                               Command="{Binding CreateCategoryCommand}"/>
 
-        <Separator/>
+        <Separator Theme="{StaticResource MenuSeparator}"/>
 
         <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text main.server.settings}"
                               menus:FlyoutMenu.CloseOnClick="True"
@@ -104,7 +104,7 @@
                                   Click="CopyLink_Click"/>
         </StackPanel>
 
-        <Separator/>
+        <Separator Theme="{StaticResource MenuSeparator}"/>
 
         <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithRedArrowIcon}" Content="{l:Text main.menu.disconnect.plain}"
                               menus:FlyoutMenu.CloseOnClick="True"

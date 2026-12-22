@@ -14,7 +14,7 @@
                         </Flyout>
                     </menus:MenuItemButton.Flyout>
                 </menus:MenuItemButton>
-                <Separator/>
+                <Separator Theme="{StaticResource MenuSeparator}"/>
                 <menus:MenuItemButton Classes="danger" Content="Delete" Gesture="Delete"/>
             </StackPanel>
         </Border>

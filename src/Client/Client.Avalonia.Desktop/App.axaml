@@ -24,6 +24,9 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/NumericUpDown/NumericUpDownTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ComboBoxes/ComboBoxTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Windows/WindowTheme.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Notifications/NotificationThemes.axaml"/>
@@ -42,14 +45,12 @@
             <Setter Property="IsVisible" Value="False"/>
         </Style>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/ScrollBars/ScrollBarHoverReveal.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormSectionStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CheckBoxes/CheckBoxStyle.axaml"/> 
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBoxes/TextBoxStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextBlockStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ImageViewerStyle.axaml"/>
         <!-- The message rows are drawn by their themes (ChatThemes, in the resources); the runs of their texts are
              styled by the chat views (ChatMessageViewStyle) -->
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Windows/PopupStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/ExpandableSection.axaml"/>

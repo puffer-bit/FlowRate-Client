@@ -30,18 +30,18 @@
 
                 <!-- Name -->
                 <StackPanel Spacing="6">
-                    <TextBlock Classes="fieldLabel" Text="{l:Text profile.field.name}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text profile.field.name}"/>
                     <TextBox x:Name="NameInput"
                              PlaceholderText="{l:Text createSession.name.watermark}"
                              Text="{Binding Name}"
                              Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <TextBlock Classes="fieldError" Text="{Binding NameError}"
+                    <TextBlock Theme="{StaticResource FieldError}" Text="{Binding NameError}"
                                IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </StackPanel>
 
                 <!-- Capacity -->
                 <StackPanel Spacing="6">
-                    <TextBlock Classes="fieldLabel" Text="{l:Text createSession.field.participants}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text createSession.field.participants}"/>
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <NumericUpDown Width="140"
                                        Value="{Binding Capacity}"
@@ -53,7 +53,7 @@
                                        Classes.invalid="{Binding CapacityError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                         <hints:HintBlock VerticalAlignment="Center" Text="{Binding CapacityHint}"/>
                     </StackPanel>
-                    <TextBlock Classes="fieldError" Text="{Binding CapacityError}"
+                    <TextBlock Theme="{StaticResource FieldError}" Text="{Binding CapacityError}"
                                IsVisible="{Binding CapacityError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </StackPanel>
 

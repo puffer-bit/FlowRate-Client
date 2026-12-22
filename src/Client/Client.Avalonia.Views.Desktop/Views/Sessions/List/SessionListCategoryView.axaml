@@ -59,7 +59,7 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                            <Separator IsVisible="{Binding HasColor}"/>
+                                            <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasColor}"/>
                                             <menus:MenuItemButton Icon="{StaticResource CrossIcon}" Content="{l:Text sessions.category.color.none}"
                                                                   menus:FlyoutMenu.CloseOnClick="True"
                                                                   IsVisible="{Binding HasColor}"
@@ -68,7 +68,7 @@
                                     </Flyout>
                                 </menus:MenuItemButton.Flyout>
                             </menus:MenuItemButton>
-                            <Separator IsVisible="{Binding CanManage}"/>
+                            <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanManage}"/>
                             <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text sessions.category.delete}"
                                                   menus:FlyoutMenu.CloseOnClick="True"
                                                   IsVisible="{Binding CanManage}"

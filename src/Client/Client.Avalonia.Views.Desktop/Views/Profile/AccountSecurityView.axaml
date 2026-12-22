@@ -147,7 +147,7 @@
                         <Binding Path="Security" Converter="{x:Static ObjectConverters.IsNull}"/>
                     </MultiBinding>
                 </StackPanel.IsVisible>
-                <TextBlock Classes="fieldError" TextWrapping="Wrap" TextAlignment="Center" Text="{Binding Error}"/>
+                <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" TextAlignment="Center" Text="{Binding Error}"/>
                 <Button HorizontalAlignment="Center" Content="{l:Text accountSecurity.retry}" Command="{Binding LoadCommand}"/>
             </StackPanel>
 
@@ -387,7 +387,7 @@
                     </Border>
                     <hints:HintBlock Margin="12,2,12,0" Text="{l:Text accountSecurity.phrase.hint}"/>
 
-                    <TextBlock Classes="fieldError" Margin="4,8,4,0" TextWrapping="Wrap" Text="{Binding Error}"
+                    <TextBlock Theme="{StaticResource FieldError}" Margin="4,8,4,0" TextWrapping="Wrap" Text="{Binding Error}"
                                IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </StackPanel>
             </common:StableScrollViewer>
@@ -401,18 +401,18 @@
                 <StackPanel Spacing="6" IsVisible="{Binding IsProofAsked}">
                     <hints:HintBlock Text="{l:Text accountSecurity.proof.hint}"/>
                     <StackPanel Spacing="6" IsVisible="{Binding IsPasswordProofAsked}">
-                        <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.proof.password}"/>
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.proof.password}"/>
                         <TextBox Classes="password" Text="{Binding ProofPassword}"
                                  RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
                     </StackPanel>
                     <StackPanel Spacing="6" IsVisible="{Binding IsCodeProofAsked}">
-                        <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.proof.code}"/>
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.proof.code}"/>
                         <TextBox Text="{Binding ProofCode}" MaxLength="12" PlaceholderText="000000"/>
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Spacing="6" IsVisible="{Binding IsLinkCodeAsked}">
-                    <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.link.code}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.link.code}"/>
                     <TextBox Text="{Binding LinkCode}" MaxLength="40" PlaceholderText="{l:Text accountSecurity.link.codePlaceholder}"/>
                     <StackPanel Spacing="6" IsVisible="{Binding IsLinkInfoShown}">
                         <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding LinkInfoText}"/>
@@ -422,10 +422,10 @@
                 </StackPanel>
 
                 <StackPanel Spacing="6" IsVisible="{Binding IsNewPasswordAsked}">
-                    <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.newPassword}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.newPassword}"/>
                     <TextBox Classes="password" Text="{Binding NewPassword}" MaxLength="{Binding PasswordMaxLength}"
                              RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
-                    <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.repeatPassword}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.repeatPassword}"/>
                     <TextBox Classes="password" Text="{Binding RepeatPassword}" MaxLength="{Binding PasswordMaxLength}"
                              RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
                     <hints:HintBlock Text="{Binding NewPasswordHint}"/>
@@ -436,16 +436,16 @@
                     <!-- Scanned by the authenticator app; the key below is for typing it in by hand -->
                     <images:QrCode Width="200" Height="200" Margin="0,6" HorizontalAlignment="Center"
                                    Text="{Binding Setup?.Uri, FallbackValue={x:Null}}"/>
-                    <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.secret}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.codes.secret}"/>
                     <SelectableTextBlock FontFamily="monospace" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" TextWrapping="Wrap"
                                          Text="{Binding Setup?.Secret, FallbackValue=''}"/>
-                    <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.uri}"/>
-                    <SelectableTextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Setup?.Uri, FallbackValue=''}"/>
-                    <TextBlock Classes="fieldLabel" Text="{l:Text accountSecurity.codes.firstCode}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.codes.uri}"/>
+                    <SelectableTextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding Setup?.Uri, FallbackValue=''}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.codes.firstCode}"/>
                     <TextBox Text="{Binding SetupCode}" MaxLength="12" PlaceholderText="000000"/>
                 </StackPanel>
 
-                <TextBlock Classes="fieldError" TextWrapping="Wrap" Text="{Binding Error}"
+                <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" Text="{Binding Error}"
                            IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             </StackPanel>
         </Panel>

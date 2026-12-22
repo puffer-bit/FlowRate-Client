@@ -12,9 +12,9 @@
     <!-- The actions, and above them who read an own message as an island of its own, as on the phone -->
     <StackPanel Spacing="6" MaxWidth="320">
         <!-- Who read an own message and when; only its author sees it -->
-        <Border Classes="menu-island" IsVisible="{Binding Delivery.CanShowReaders}">
+        <Border Theme="{StaticResource MenuIsland}" IsVisible="{Binding Delivery.CanShowReaders}">
             <StackPanel Spacing="2">
-                <TextBlock Classes="menuLabel" Text="{l:Text chat.menu.readers}"/>
+                <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.menu.readers}"/>
                 <TextBlock Text="{l:Text chat.readers.loading}" Margin="8,4"
                            Foreground="{DynamicResource SecondaryTextBrush}"
                            IsVisible="{Binding Delivery.Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
@@ -48,9 +48,9 @@
         </Border>
 
         <!-- A message that did not go: why, and what can be done about it -->
-        <Border Classes="menu-island" IsVisible="{Binding IsSendFailed}">
+        <Border Theme="{StaticResource MenuIsland}" IsVisible="{Binding IsSendFailed}">
             <StackPanel Spacing="2">
-                <TextBlock Classes="menuError" Text="{Binding OutgoingStatusText}"/>
+                <TextBlock Theme="{StaticResource MenuError}" Text="{Binding OutgoingStatusText}"/>
                 <menus:MenuItemButton Icon="{StaticResource ResetIcon}" Content="{l:Text chat.outgoing.retry}"
                                       IsVisible="{Binding CanRetrySend}"
                                       Command="{Binding RetrySend}"/>
@@ -61,7 +61,7 @@
         </Border>
 
         <!-- The gestures are only shown for now; the hot keys themselves are not implemented yet -->
-        <Border Classes="menu-island">
+        <Border Theme="{StaticResource MenuIsland}">
             <StackPanel Spacing="2">
                 <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.goToMessage}"
                                       IsVisible="{Binding IsPinnedListItem}" Command="{Binding GoToMessage}"/>
@@ -127,7 +127,7 @@
                                       IsEnabled="{Binding !IsSenderDeleted}"
                                       Command="{Binding ViewProfile}"/>
 
-                <Separator IsVisible="{Binding CanDelete}"/>
+                <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanDelete}"/>
 
                 <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}" Gesture="Delete"
                                       IsVisible="{Binding CanDeleteStored}"

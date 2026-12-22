@@ -2,12 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
         xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls">
-    <!-- The look of the connection figures: captions, values, graphs, the transport tag and the legend.
+    <!-- The look of the connection figures (captions are the Caption theme): values, graphs, the transport tag and the legend.
          A phone overrides the sizes in its own view -->
-    <Style Selector="TextBlock.caption">
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-    </Style>
     <Style Selector="TextBlock.figure">
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>

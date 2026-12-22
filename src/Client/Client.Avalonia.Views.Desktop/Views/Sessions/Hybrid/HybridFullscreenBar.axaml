@@ -157,7 +157,7 @@
                                     <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
                                                           IsVisible="{Binding IsScreenShareOn}" Command="{Binding ToggleScreenShareCommand}"
                                                           menus:FlyoutMenu.CloseOnClick="True"/>
-                                    <Separator/>
+                                    <Separator Theme="{StaticResource MenuSeparator}"/>
                                 </StackPanel>
                                 <menus:MenuItemButton Icon="{StaticResource BaseUsersIcon}"
                                                       Content="{l:Text hybrid.participants.toggle}"

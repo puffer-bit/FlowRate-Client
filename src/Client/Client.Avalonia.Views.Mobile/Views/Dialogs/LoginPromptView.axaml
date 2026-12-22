@@ -37,7 +37,7 @@
                     <TextBlock TextWrapping="Wrap" Text="{Binding Text}"/>
 
                     <StackPanel Spacing="6" IsVisible="{Binding IsPasswordAsked}">
-                        <TextBlock Classes="fieldLabel" Text="{l:Text loginPrompt.password}"/>
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text loginPrompt.password}"/>
                         <TextBox Classes="password"
                                  Text="{Binding Password}"
                                  RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
@@ -45,7 +45,7 @@
                     </StackPanel>
 
                     <StackPanel Spacing="6" IsVisible="{Binding IsCodeAsked}">
-                        <TextBlock Classes="fieldLabel" Text="{l:Text loginPrompt.code}"/>
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text loginPrompt.code}"/>
                         <TextBox Text="{Binding Code}"
                                  MaxLength="12"
                                  PlaceholderText="000000"
@@ -54,7 +54,7 @@
                         <hints:HintBlock Text="{l:Text loginPrompt.code.hint}"/>
                     </StackPanel>
 
-                    <TextBlock Classes="fieldError" TextWrapping="Wrap" Text="{Binding Error}"
+                    <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" Text="{Binding Error}"
                                IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </StackPanel>
             </ScrollViewer>

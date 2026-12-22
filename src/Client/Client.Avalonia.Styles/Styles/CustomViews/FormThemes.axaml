@@ -1,0 +1,40 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- A part of a dialog form: a card with a header of an icon and a title, then the fields of the part -->
+    <ControlTheme x:Key="FormSection" TargetType="Border">
+        <Setter Property="Padding" Value="14,12"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
+    </ControlTheme>
+    <!-- The same card, drawn only while the border has the "formSection" class; without it the fields stand alone -->
+    <ControlTheme x:Key="OptionalFormSection" TargetType="Border">
+        <Style Selector="^.formSection">
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The header of a section: FormSectionIcon and FormSectionTitle in a row -->
+    <ControlTheme x:Key="FormSectionHeader" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Spacing" Value="8"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+    </ControlTheme>
+    <ControlTheme x:Key="FormSectionIcon" TargetType="Image">
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </ControlTheme>
+    <ControlTheme x:Key="FormSectionTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    </ControlTheme>
+</ResourceDictionary>

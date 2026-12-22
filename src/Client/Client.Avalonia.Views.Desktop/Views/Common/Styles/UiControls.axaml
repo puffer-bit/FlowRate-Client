@@ -63,7 +63,7 @@
                             ToolTip.Tip="{l:Text common.close}" AutomationProperties.Name="{l:Text common.close}">
                         <Image Width="16" Height="16" Source="{DynamicResource CloseIcon}"/>
                     </Button>
-                    <TextBlock Name="Subtitle" Grid.Row="1" Classes="hint"
+                    <TextBlock Name="Subtitle" Grid.Row="1" Theme="{StaticResource Hint}"
                                Text="{TemplateBinding Subtitle}" TextWrapping="Wrap"
                                IsVisible="{TemplateBinding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                     <ContentPresenter Margin="0,4,0,0" Grid.Row="2" Grid.ColumnSpan="4" Name="PART_ContentPresenter"

@@ -89,7 +89,7 @@
                                                 <menus:MenuItemButton Icon="{StaticResource HammerIcon}"
                                                                       Content="{l:Text serverSettings.users.action.unban}" menus:FlyoutMenu.CloseOnClick="True"
                                                                       IsVisible="{Binding CanUnban}" Command="{Binding Unban}"/>
-                                                <Separator IsVisible="{Binding HasDangerActions}"/>
+                                                <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasDangerActions}"/>
                                                 <menus:MenuItemButton Icon="{StaticResource MentionIcon}" Content="{l:Text chat.menu.mention}"
                                                                       menus:FlyoutMenu.CloseOnClick="True" IsEnabled="{Binding CanMention}"
                                                                       Command="{Binding Mention}"/>

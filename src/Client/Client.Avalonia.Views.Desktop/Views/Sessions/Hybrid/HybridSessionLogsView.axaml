@@ -142,7 +142,7 @@
                                         <StackPanel Spacing="2">
                                             <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text common.copy}"
                                                                   menus:FlyoutMenu.CloseOnClick="True" Click="OnCopyRow"/>
-                                            <Separator/>
+                                            <Separator Theme="{StaticResource MenuSeparator}"/>
                                             <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
                                                                   menus:FlyoutMenu.CloseOnClick="True" Click="OnDeleteRow"/>
                                         </StackPanel>

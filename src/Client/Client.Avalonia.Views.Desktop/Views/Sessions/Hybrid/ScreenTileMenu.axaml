@@ -60,7 +60,7 @@
         <!-- What our own tile sends: another source, or none -->
         <StackPanel Spacing="2" IsVisible="{Binding IsSelf}">
 
-            <Separator/>
+            <Separator Theme="{StaticResource MenuSeparator}"/>
 
             <menus:MenuItemButton Icon="{StaticResource GearIcon}"
                                   Content="{l:Text hybrid.screen.change}"
@@ -78,7 +78,7 @@
              There is nothing to adjust about ourselves -->
         <StackPanel Spacing="2" IsVisible="{Binding HasSoundControls}">
 
-            <Separator/>
+            <Separator Theme="{StaticResource MenuSeparator}"/>
 
             <sharedHybrid:VolumeControls/>
 

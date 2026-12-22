@@ -1,0 +1,44 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- A small label above a group of values, e.g. a column heading of the connection figures -->
+    <ControlTheme x:Key="Caption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </ControlTheme>
+
+    <!-- Texts of a form: the label over a field, a hint under it and what is wrong with its value -->
+    <ControlTheme x:Key="FieldLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource OverlayStrongBrush}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="Hint" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </ControlTheme>
+    <!-- A plain text that turns into a hint while it has the "hint" class, e.g. a role that can't be edited -->
+    <ControlTheme x:Key="OptionalHint" TargetType="TextBlock">
+        <Style Selector="^.hint">
+            <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="FieldError" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </ControlTheme>
+
+    <!-- The status line under a chat title; accented while someone is typing -->
+    <ControlTheme x:Key="ChatStatus" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Style Selector="^.typing">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

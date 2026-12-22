@@ -48,18 +48,18 @@
                             </WrapPanel>
                         </StackPanel>
                     </Grid>
-                    <TextBlock Classes="fieldError" Text="{Binding AvatarPicker.AvatarError}"
+                    <TextBlock Theme="{StaticResource FieldError}" Text="{Binding AvatarPicker.AvatarError}"
                                IsVisible="{Binding AvatarPicker.AvatarError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                     <!-- Name -->
                     <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="{l:Text profile.field.name}"/>
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text profile.field.name}"/>
                         <TextBox x:Name="NameInput"
                                  PlaceholderText="{l:Text profile.name.yours}"
                                  Text="{Binding Name}"
                                  Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="fieldError" Text="{Binding NameError}"
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding NameError}"
                                    IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="hint" Text="{Binding NameHint}"
+                        <TextBlock Theme="{StaticResource Hint}" Text="{Binding NameHint}"
                                    IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNull}}"/>
                     </StackPanel>
                 </StackPanel>

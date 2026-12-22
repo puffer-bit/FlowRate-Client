@@ -29,23 +29,23 @@
 
                 <!-- Name -->
                 <StackPanel Spacing="6">
-                    <TextBlock Classes="fieldLabel" Text="{l:Text profile.field.name}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text profile.field.name}"/>
                     <TextBox x:Name="NameInput"
                              PlaceholderText="{l:Text createSession.name.watermark}"
                              Text="{Binding Name}"
                              Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <TextBlock Classes="fieldError" Text="{Binding NameError}"
+                    <TextBlock Theme="{StaticResource FieldError}" Text="{Binding NameError}"
                                IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </StackPanel>
 
                 <StackPanel Spacing="6">
-                    <TextBlock Classes="fieldLabel" Text="{l:Text createSession.field.description}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text createSession.field.description}"/>
                     <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap"
                              VerticalContentAlignment="Top"
                              MinHeight="90" MaxHeight="180" MaxLength="{Binding DescriptionMaxLength}"
                              PlaceholderText="{l:Text createSession.description.watermark}"
                              Classes.invalid="{Binding DescriptionError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <TextBlock Classes="fieldError" Text="{Binding DescriptionError}"
+                    <TextBlock Theme="{StaticResource FieldError}" Text="{Binding DescriptionError}"
                                IsVisible="{Binding DescriptionError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </StackPanel>
 

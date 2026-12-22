@@ -1,54 +1,8 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Design.PreviewWith>
-        <Border Padding="20">
-            <!-- Add Controls for Previewer Here -->
-        </Border>
-    </Design.PreviewWith>
 
-    <Style Selector="TextBlock /template/ TextPresenter">
-        <Setter Property="TextWrapping" Value="Wrap"></Setter>
-    </Style>
-    
-    <!-- :disabled follows IsEffectivelyEnabled, so a text in a disabled container has it too; a ":disabled"
-         ancestor in the selector would make every TextBlock follow the classes of all its ancestors -->
-    <Style Selector="TextBlock.SettingText:disabled">
-        <Setter Property="Opacity" Value="0.4"/>
-    </Style>
-
-    <!-- A small label above a group of controls, e.g. a column heading -->
-    <Style Selector="TextBlock.caption">
-        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-    </Style>
-
-    <!-- Texts of a form: the label over a field, a hint under it and what is wrong with its value -->
-    <Style Selector="TextBlock.fieldLabel">
-        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource OverlayStrongBrush}"/>
-    </Style>
-    <Style Selector="TextBlock.hint">
-        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
-    </Style>
-    <Style Selector="TextBlock.fieldError">
-        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
-        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
-    </Style>
-
-    <Style Selector="TextBlock.chat-status">
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-    </Style>
-    <Style Selector="TextBlock.chat-status.typing">
-        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-    </Style>
-
-    <!-- Selected text is purple with white text, as in the rest of the theme -->
+    <!-- Selected text is purple with white text, as in the rest of the theme.
+         Kept as a style: a type theme would replace Fluent's whole SelectableTextBlock theme -->
     <Style Selector="SelectableTextBlock">
         <Setter Property="SelectionBrush" Value="{DynamicResource TextSelectionBrush}"/>
         <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnAccentTextBrush}"/>

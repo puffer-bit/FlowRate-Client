@@ -81,7 +81,7 @@
                                                                               menus:FlyoutMenu.CloseOnClick="True"
                                                                               IsEnabled="{Binding CanMoveDown}"
                                                                               Command="{Binding MoveDown}"/>
-                                                        <Separator/>
+                                                        <Separator Theme="{StaticResource MenuSeparator}"/>
                                                         <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
                                                                               Content="{l:Text serverSettings.roles.delete}"
                                                                               menus:FlyoutMenu.CloseOnClick="True"
@@ -144,13 +144,13 @@
                     <Border Classes="card">
                         <StackPanel Spacing="10" IsEnabled="{Binding Editor.CanEdit}">
                             <StackPanel Spacing="6" IsVisible="{Binding !Editor.IsEveryone}">
-                                <TextBlock Classes="fieldLabel" Text="{l:Text serverSettings.roles.name}"/>
+                                <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text serverSettings.roles.name}"/>
                                 <TextBox Text="{Binding Editor.Name}" MaxLength="32"
                                          Classes.invalid="{Binding Editor.NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                <TextBlock Classes="fieldError" Text="{Binding Editor.NameError}"
+                                <TextBlock Theme="{StaticResource FieldError}" Text="{Binding Editor.NameError}"
                                            IsVisible="{Binding Editor.NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-                                <TextBlock Classes="fieldLabel" Text="{l:Text serverSettings.roles.color}"/>
+                                <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text serverSettings.roles.color}"/>
                                 <ItemsControl ItemsSource="{Binding Editor.Colors}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -175,7 +175,7 @@
 
                             <hints:HintBlock Text="{l:Text serverSettings.roles.everyoneHint}" IsVisible="{Binding Editor.IsEveryone}"/>
 
-                            <TextBlock Classes="fieldLabel" Text="{l:Text serverSettings.roles.permissions}"/>
+                            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text serverSettings.roles.permissions}"/>
                             <TextBox Classes="search" Text="{Binding Editor.PermissionSearch}"
                                      PlaceholderText="{l:Text serverSettings.roles.searchPermissions}"/>
                             <TextBlock Text="{l:Text settings.search.nothingFound}" IsVisible="{Binding Editor.HasNoMatchingPermissions}"

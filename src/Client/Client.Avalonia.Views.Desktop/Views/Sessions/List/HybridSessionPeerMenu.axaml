@@ -32,7 +32,7 @@
                                   Command="{Binding ToggleScreenWatch}"
                                   IsVisible="{Binding IsWatchingScreen}"/>
 
-            <Separator/>
+            <Separator Theme="{StaticResource MenuSeparator}"/>
         </StackPanel>
 
         <!-- The camera of the user, ours as well, shown and hidden the same way -->
@@ -51,7 +51,7 @@
                                   Command="{Binding ToggleCameraWatch}"
                                   IsVisible="{Binding IsWatchingCamera}"/>
 
-            <Separator/>
+            <Separator Theme="{StaticResource MenuSeparator}"/>
         </StackPanel>
 
         <StackPanel Spacing="2" IsVisible="{Binding SelfSession, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -103,7 +103,7 @@
                     <indicators:SignalIndicator Level="{Binding SelfSession?.Stats.SignalLevel, FallbackValue=0, TargetNullValue=0}"/>
                 </menus:MenuItemButton.IconContent>
             </menus:MenuItemButton>
-            <Separator/>
+            <Separator Theme="{StaticResource MenuSeparator}"/>
         </StackPanel>
 
         <!-- Playback and moderation apply only to other participants. -->
@@ -119,7 +119,7 @@
                     </menus:MenuItemButton.Flyout>
                 </common:HoverActionMenuItem>
 
-                <Separator/>
+                <Separator Theme="{StaticResource MenuSeparator}"/>
             </StackPanel>
 
             <!-- Opened in a card of its own, like the poke -->
@@ -133,13 +133,13 @@
                     </menus:MenuItemButton.IconContent>
                 </menus:MenuItemButton>
 
-                <Separator/>
+                <Separator Theme="{StaticResource MenuSeparator}"/>
             </StackPanel>
 
             <sharedHybrid:VolumeControls/>
 
 
-            <Separator/>
+            <Separator Theme="{StaticResource MenuSeparator}"/>
 
             <!-- Hidden with its separator when the current user may do nothing to this one -->
             <StackPanel Spacing="2">
@@ -179,7 +179,7 @@
                 <menus:MenuItemButton Icon="{StaticResource WarningIcon}" Content="{l:Text peer.report}"
                                       IsVisible="False"/>
 
-                <Separator/>
+                <Separator Theme="{StaticResource MenuSeparator}"/>
             </StackPanel>
         </StackPanel>
 

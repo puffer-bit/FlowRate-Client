@@ -70,14 +70,14 @@
         <!-- Header -->
         <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource ShieldedUser}"
                              Title="{l:Text sessionPermissions.title}" Subtitle="{l:Text sessionPermissions.hint}">
-                <TextBlock Classes="hint" Text="{Binding SessionName}" TextWrapping="Wrap"/>
+                <TextBlock Theme="{StaticResource Hint}" Text="{Binding SessionName}" TextWrapping="Wrap"/>
         </dialogs:DialogHeader>
 
         <Border Grid.Row="1" Classes="dialogSeparator"/>
 
         <Grid Grid.Row="2" ColumnDefinitions="180,1,*" IsEnabled="{Binding !IsBusy}">
             <Grid Margin="12,16,12,12" RowDefinitions="Auto,*" RowSpacing="10">
-                <TextBlock Margin="8,0" Classes="hint" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+                <TextBlock Margin="8,0" Theme="{StaticResource Hint}" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                            Text="{l:Text serverSettings.roles.section.roles}"/>
                 <ListBox Grid.Row="1" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}"
                          Background="Transparent" Padding="0">
@@ -87,7 +87,7 @@
                                   ToolTip.Tip="{Binding Name}">
                                 <indicators:RoleDot RoleColor="{Binding Color}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Medium"
-                                           Classes.hint="{Binding !IsEditable}" TextTrimming="CharacterEllipsis"/>
+                                           Theme="{StaticResource OptionalHint}" Classes.hint="{Binding !IsEditable}" TextTrimming="CharacterEllipsis"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -102,7 +102,7 @@
                 <Border Grid.Row="1" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}"
                         Background="{DynamicResource SettingsCardBackgroundBrush}"
                         IsVisible="{Binding !SelectedRole?.IsEditable, TargetNullValue=False}">
-                    <TextBlock Classes="hint" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
+                    <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
                                Text="{l:Text serverSettings.roles.cannotEdit}"/>
                 </Border>
                 <common:StableScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">

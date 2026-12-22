@@ -87,7 +87,7 @@
                                                             BorderThickness="2"
                                                             IsVisible="{Binding IsLoading}"/>
                             <TextBlock Grid.Column="1"
-                                       Classes="chat-status"
+                                       Theme="{StaticResource ChatStatus}"
                                        Classes.typing="{Binding IsTyping}"
                                        Text="{Binding StatusText}"
                                        FontSize="{StaticResource CaptionFontSize}"

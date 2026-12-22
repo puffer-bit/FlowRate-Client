@@ -156,7 +156,7 @@
                                                     BorderThickness="2"
                                                     IsVisible="{Binding StatusBar.IsLoading}"/>
                     <TextBlock Grid.Column="1"
-                               Classes="chat-status"
+                               Theme="{StaticResource ChatStatus}"
                                Classes.typing="{Binding StatusBar.IsTyping}"
                                Text="{Binding StatusBar.StatusText}"
                                FontSize="{StaticResource CaptionFontSize}"
@@ -386,14 +386,14 @@
                               HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
                     <common:PopupMenus.ContextMenu>
                             <StackPanel Spacing="2">
-                                <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.defaults}"/>
+                                <TextBlock Theme="{StaticResource MenuCardLabel}" Text="{l:Text chat.attach.defaults}"/>
                                 <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.compress}" Command="{Binding Composer.ToggleDefaultCompressionCommand}" IsChecked="{Binding Composer.DefaultCompressImages}">
 
                                 </menus:MenuItemButton>
                                 <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.stripMetadata}" Command="{Binding Composer.ToggleDefaultMetadataCommand}" IsChecked="{Binding Composer.DefaultStripMetadata}">
 
                                 </menus:MenuItemButton>
-                                <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap" MaxWidth="260"
+                                <TextBlock Theme="{StaticResource MenuCardLabel}" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap" MaxWidth="260"
                                            IsVisible="{Binding Composer.IsImageCompressionForced}"/>
                             </StackPanel>
                     </common:PopupMenus.ContextMenu>
@@ -417,7 +417,7 @@
                                                                       Command="{Binding ToggleMetadataCommand}" IsChecked="{Binding IsMetadataStripped}">
 
                                                 </menus:MenuItemButton>
-                                                <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
+                                                <TextBlock Theme="{StaticResource MenuCardLabel}" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
                                                            MaxWidth="260" IsVisible="{Binding IsCompressionForced}"/>
                                                 <Separator IsVisible="{Binding IsImage}"/>
                                                 <menus:MenuItemButton Focusable="False" Classes="danger" Icon="{StaticResource TrashIcon}"
@@ -471,14 +471,14 @@
                         <!-- A long press chooses what is done to files attached from now on -->
                         <common:PopupMenus.ContextMenu>
                                 <StackPanel Spacing="2">
-                                    <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.defaults}"/>
+                                    <TextBlock Theme="{StaticResource MenuCardLabel}" Text="{l:Text chat.attach.defaults}"/>
                                     <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.compress}" Command="{Binding Composer.ToggleDefaultCompressionCommand}" IsChecked="{Binding Composer.DefaultCompressImages}">
 
                                     </menus:MenuItemButton>
                                     <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.stripMetadata}" Command="{Binding Composer.ToggleDefaultMetadataCommand}" IsChecked="{Binding Composer.DefaultStripMetadata}">
 
                                     </menus:MenuItemButton>
-                                    <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap" MaxWidth="260"
+                                    <TextBlock Theme="{StaticResource MenuCardLabel}" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap" MaxWidth="260"
                                                IsVisible="{Binding Composer.IsImageCompressionForced}"/>
                                 </StackPanel>
                         </common:PopupMenus.ContextMenu>

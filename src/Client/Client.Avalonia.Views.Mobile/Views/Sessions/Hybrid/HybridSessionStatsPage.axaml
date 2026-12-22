@@ -7,12 +7,15 @@
              x:DataType="hybridVm:HybridSessionStatusBarVM"
              Background="{DynamicResource BackgroundBrush}">
 
+    <UserControl.Resources>
+        <!-- Captions are bigger on the full page of a phone -->
+        <ControlTheme x:Key="PageCaption" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
+        </ControlTheme>
+    </UserControl.Resources>
+
     <UserControl.Styles>
         <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Hybrid/StatsStyle.axaml"/>
-        <!-- Bigger on the full page of a phone -->
-        <Style Selector="TextBlock.caption">
-            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
-        </Style>
         <Style Selector="indicators|LineChart">
             <Setter Property="Height" Value="120"/>
         </Style>
@@ -46,13 +49,13 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                     <indicators:SignalIndicator Grid.Column="0" Width="28" Height="28" Level="{Binding SignalLevel}"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                        <TextBlock Text="{l:Text hybrid.stats.title}" Classes="caption"/>
+                        <TextBlock Text="{l:Text hybrid.stats.title}" Theme="{StaticResource PageCaption}"/>
                         <TextBlock Text="{Binding QualityText}" Classes="figure" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Grid>
 
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                    <TextBlock Text="{l:Text hybrid.stats.ping}" Classes="caption" VerticalAlignment="Center"/>
+                    <TextBlock Text="{l:Text hybrid.stats.ping}" Theme="{StaticResource PageCaption}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="{Binding RoundTripText}" Classes="figure"/>
                         <Border Classes="transport" Classes.tcp="{Binding IsOverTcp, TargetNullValue={x:False}}"
@@ -60,16 +63,16 @@
                             <TextBlock Text="{Binding TransportText}"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Grid.Row="1" Text="{l:Text hybrid.stats.lossIn}" Classes="caption"/>
+                    <TextBlock Grid.Row="1" Text="{l:Text hybrid.stats.lossIn}" Theme="{StaticResource PageCaption}"/>
                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding InboundLossText}" Classes="figure"/>
-                    <TextBlock Grid.Row="2" Text="{l:Text hybrid.stats.lossOut}" Classes="caption"/>
+                    <TextBlock Grid.Row="2" Text="{l:Text hybrid.stats.lossOut}" Theme="{StaticResource PageCaption}"/>
                     <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding OutboundLossText}" Classes="figure"/>
                 </Grid>
 
                 <Separator/>
 
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{l:Text hybrid.stats.pingGraph}" Classes="caption"/>
+                    <TextBlock Text="{l:Text hybrid.stats.pingGraph}" Theme="{StaticResource PageCaption}"/>
                     <indicators:LineChart Values="{Binding RoundTripHistory}"
                                           Stroke="{DynamicResource AccentBrush}"
                                           MinimumMaximum="100" Unit="ms"/>
@@ -77,12 +80,12 @@
 
                 <StackPanel Spacing="4">
                     <StackPanel Spacing="6">
-                        <TextBlock Text="{l:Text hybrid.stats.lossGraph}" Classes="caption"/>
+                        <TextBlock Text="{l:Text hybrid.stats.lossGraph}" Theme="{StaticResource PageCaption}"/>
                         <WrapPanel Orientation="Horizontal">
                             <Ellipse Classes="legend" Margin="0,0,4,0" Fill="{DynamicResource AccentBrush}"/>
-                            <TextBlock Text="{l:Text hybrid.stats.lossIn}" Classes="caption"/>
+                            <TextBlock Text="{l:Text hybrid.stats.lossIn}" Theme="{StaticResource PageCaption}"/>
                             <Ellipse Classes="legend" Margin="6,0,0,0" Fill="{DynamicResource WarningBrush}"/>
-                            <TextBlock Text="{l:Text hybrid.stats.lossOut}" Classes="caption"/>
+                            <TextBlock Text="{l:Text hybrid.stats.lossOut}" Theme="{StaticResource PageCaption}"/>
                         </WrapPanel>
                     </StackPanel>
                     <indicators:LineChart Values="{Binding InboundLossHistory}"

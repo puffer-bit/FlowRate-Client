@@ -136,7 +136,7 @@
                             <menus:MenuItemButton Icon="{StaticResource FindIcon}"
                                                   Content="{l:Text main.menu.updater.check}"
                                                   Command="{Binding CheckCommand}"/>
-                            <Separator/>
+                            <Separator Theme="{StaticResource MenuSeparator}"/>
                             <menus:MenuItemButton Icon="{StaticResource GitHubIcon}"
                                                   Content="{l:Text main.menu.updater.github}"
                                                   Click="OnOpenRepository"

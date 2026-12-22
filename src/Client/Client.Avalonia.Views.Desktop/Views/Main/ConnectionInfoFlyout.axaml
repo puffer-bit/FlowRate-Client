@@ -20,27 +20,27 @@
                                       IsTextVisible="False"
                                       RoundTrip="{Binding RoundTrip}"/>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.server}" Classes="caption"/>
+                <TextBlock Text="{l:Text main.connection.server}" Theme="{StaticResource Caption}"/>
                 <TextBlock Text="{Binding Address}" Classes="figure" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
         </Grid>
 
         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
             <StackPanel Grid.Column="0" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.ping}" Classes="caption"/>
+                <TextBlock Text="{l:Text main.connection.ping}" Theme="{StaticResource Caption}"/>
                 <TextBlock Text="{Binding RoundTripText}" Classes="figure"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.since}" Classes="caption"/>
+                <TextBlock Text="{l:Text main.connection.since}" Theme="{StaticResource Caption}"/>
                 <TextBlock Text="{Binding ConnectedAtText}" Classes="figure"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.duration}" Classes="caption"/>
+                <TextBlock Text="{l:Text main.connection.duration}" Theme="{StaticResource Caption}"/>
                 <TextBlock Text="{Binding DurationText}" Classes="figure"/>
             </StackPanel>
         </Grid>
 
-        <Separator/>
+        <Separator Theme="{StaticResource MenuSeparator}"/>
 
         <!-- Always TLS; the shield tells whether the system or the user vouches for the server -->
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
@@ -50,10 +50,10 @@
             </Panel>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                 <TextBlock Text="{l:Text main.connection.secure}" Classes="figure"/>
-                <TextBlock Text="{l:Text main.connection.certificateVerified}" Classes="caption"
+                <TextBlock Text="{l:Text main.connection.certificateVerified}" Theme="{StaticResource Caption}"
                            TextWrapping="Wrap"
                            IsVisible="{Binding IsCertificateVerified}"/>
-                <TextBlock Text="{l:Text main.connection.certificateTrusted}" Classes="caption"
+                <TextBlock Text="{l:Text main.connection.certificateTrusted}" Theme="{StaticResource Caption}"
                            TextWrapping="Wrap"
                            IsVisible="{Binding !IsCertificateVerified}"/>
             </StackPanel>

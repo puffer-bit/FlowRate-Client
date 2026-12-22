@@ -29,7 +29,7 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Separator/>
+        <Separator Theme="{StaticResource MenuSeparator}"/>
         <menus:MenuItemButton Icon="{StaticResource AddReactionIcon}" Content="{l:Text chat.reaction.more}">
             <menus:MenuItemButton.Flyout>
                 <Flyout Placement="RightEdgeAlignedTop" Opened="OnPickerOpened">

@@ -10,7 +10,7 @@
                 <Image Width="20" Height="20" Source="{StaticResource PencilIcon}" VerticalAlignment="Center"/>
                 <TextBlock Text="{l:Text profile.avatar.editTitle}" FontSize="{DynamicResource DialogTitleFontSize}" FontWeight="Bold" VerticalAlignment="Center"/>
             </StackPanel>
-            <TextBlock Classes="hint" Text="{l:Text profile.avatar.editHint}" TextWrapping="Wrap"/>
+            <TextBlock Theme="{StaticResource Hint}" Text="{l:Text profile.avatar.editHint}" TextWrapping="Wrap"/>
         </StackPanel>
         <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -18,7 +18,7 @@
                 <Viewbox Stretch="Uniform" MaxHeight="280">
                     <local:AvatarCropCanvas x:Name="CropCanvas" Width="280" Height="280" Focusable="True"/>
                 </Viewbox>
-                <TextBlock Classes="fieldLabel" Text="{l:Text profile.avatar.zoom}"/>
+                <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text profile.avatar.zoom}"/>
                 <Slider x:Name="ZoomSlider" Minimum="1" Maximum="5" Value="1" SmallChange="0.1"/>
                 <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
                     <Button x:Name="RotateButton" Content="{l:Text profile.avatar.rotate}"/>

@@ -19,7 +19,7 @@
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
             <indicators:SignalIndicator Grid.Column="0" Width="28" Height="28" Level="{Binding SignalLevel}"/>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="{l:Text hybrid.stats.title}" Classes="caption"/>
+                <TextBlock Text="{l:Text hybrid.stats.title}" Theme="{StaticResource Caption}"/>
                 <TextBlock Text="{Binding QualityText}" Classes="figure" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <Button Grid.Column="2" Click="OnSessionLogs" menus:FlyoutMenu.CloseOnClick="True"
@@ -33,7 +33,7 @@
 
         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
             <StackPanel Grid.Column="0" Spacing="1">
-                <TextBlock Text="{l:Text hybrid.stats.ping}" Classes="caption"/>
+                <TextBlock Text="{l:Text hybrid.stats.ping}" Theme="{StaticResource Caption}"/>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="{Binding RoundTripText}" Classes="figure"/>
                     <!-- The protocol the media goes over: TCP holds packets back behind a lost one, "?" before ICE picks a pair -->
@@ -44,19 +44,19 @@
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="1">
-                <TextBlock Text="{l:Text hybrid.stats.lossIn}" Classes="caption"/>
+                <TextBlock Text="{l:Text hybrid.stats.lossIn}" Theme="{StaticResource Caption}"/>
                 <TextBlock Text="{Binding InboundLossText}" Classes="figure"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="1">
-                <TextBlock Text="{l:Text hybrid.stats.lossOut}" Classes="caption"/>
+                <TextBlock Text="{l:Text hybrid.stats.lossOut}" Theme="{StaticResource Caption}"/>
                 <TextBlock Text="{Binding OutboundLossText}" Classes="figure"/>
             </StackPanel>
         </Grid>
 
-        <Separator/>
+        <Separator Theme="{StaticResource MenuSeparator}"/>
 
         <StackPanel Spacing="4">
-            <TextBlock Text="{l:Text hybrid.stats.pingGraph}" Classes="caption"/>
+            <TextBlock Text="{l:Text hybrid.stats.pingGraph}" Theme="{StaticResource Caption}"/>
             <indicators:LineChart Values="{Binding RoundTripHistory}"
                                   Stroke="{DynamicResource AccentBrush}"
                                   MinimumMaximum="100" Unit="ms"/>
@@ -64,12 +64,12 @@
 
         <StackPanel Spacing="4">
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Text="{l:Text hybrid.stats.lossGraph}" Classes="caption"/>
+                <TextBlock Grid.Column="0" Text="{l:Text hybrid.stats.lossGraph}" Theme="{StaticResource Caption}"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
                     <Ellipse Classes="legend" Fill="{DynamicResource AccentBrush}"/>
-                    <TextBlock Text="{l:Text hybrid.stats.lossIn}" Classes="caption"/>
+                    <TextBlock Text="{l:Text hybrid.stats.lossIn}" Theme="{StaticResource Caption}"/>
                     <Ellipse Classes="legend" Margin="6,0,0,0" Fill="{DynamicResource WarningBrush}"/>
-                    <TextBlock Text="{l:Text hybrid.stats.lossOut}" Classes="caption"/>
+                    <TextBlock Text="{l:Text hybrid.stats.lossOut}" Theme="{StaticResource Caption}"/>
                 </StackPanel>
             </Grid>
             <indicators:LineChart Values="{Binding InboundLossHistory}"

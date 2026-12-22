@@ -98,26 +98,26 @@
                                                  TextAlignment="Center" Text="{Binding Username}"/>
                             <indicators:UserKindBadge Grid.Column="1" Kind="{Binding Kind}" IconSize="22" Margin="6,0,0,0"/>
                         </Grid>
-                        <TextBlock Classes="hint" TextAlignment="Center" Text="{Binding StatusText}"/>
+                        <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" Text="{Binding StatusText}"/>
                     </StackPanel>
 
                     <StackPanel Spacing="8" IsVisible="{Binding IsEditing}">
                         <Button Theme="{StaticResource GhostButton}" HorizontalAlignment="Center" Command="{Binding ResetAvatarCommand}">
                             <common:ActionLabel Icon="{StaticResource ResetIcon}" Text="{l:Text profile.avatar.reset}"/>
                         </Button>
-                        <TextBlock Classes="hint" TextAlignment="Center" Text="{l:Text profile.avatar.resetsOnSave}"
+                        <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" Text="{l:Text profile.avatar.resetsOnSave}"
                                    IsVisible="{Binding IsAvatarReset}"/>
-                        <TextBlock Classes="fieldError" TextAlignment="Center" TextWrapping="Wrap"
+                        <TextBlock Theme="{StaticResource FieldError}" TextAlignment="Center" TextWrapping="Wrap"
                                    Text="{Binding AvatarPicker.AvatarError}"
                                    IsVisible="{Binding AvatarPicker.AvatarError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-                        <TextBlock Classes="fieldLabel" Text="{l:Text profile.field.name}"/>
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text profile.field.name}"/>
                         <TextBox x:Name="NameInput" PlaceholderText="{l:Text profile.name.short}"
                                  Text="{Binding Name}"
                                  Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="fieldError" Text="{Binding NameError}"
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding NameError}"
                                    IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="hint" Text="{Binding NameHint}"
+                        <TextBlock Theme="{StaticResource Hint}" Text="{Binding NameHint}"
                                    IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNull}}"/>
                     </StackPanel>
                 </StackPanel>
@@ -247,7 +247,7 @@
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
                                             </ScrollViewer>
-                                            <TextBlock Classes="fieldError" Margin="8,4" MaxWidth="280" Text="{Binding RoleError}"
+                                            <TextBlock Theme="{StaticResource FieldError}" Margin="8,4" MaxWidth="280" Text="{Binding RoleError}"
                                                        IsVisible="{Binding RoleError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                         </StackPanel>
                                     </Flyout>
@@ -276,7 +276,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Classes="fieldError" TextWrapping="Wrap" Text="{Binding RoleError}"
+                        <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" Text="{Binding RoleError}"
                                    IsVisible="{Binding RoleError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                     </StackPanel>
                 </Border>
@@ -296,8 +296,8 @@
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  PlaceholderText="{l:Text profile.note.placeholder}"/>
                         <hints:HintBlock Text="{l:Text profile.note.hint}"/>
-                        <TextBlock Classes="hint" Text="{l:Text profile.note.saved}" IsVisible="{Binding Note.IsSaved}"/>
-                        <TextBlock Classes="fieldError" Text="{Binding Note.Error}"
+                        <TextBlock Theme="{StaticResource Hint}" Text="{l:Text profile.note.saved}" IsVisible="{Binding Note.IsSaved}"/>
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding Note.Error}"
                                    IsVisible="{Binding Note.Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                         <Button Command="{Binding Note.LoadCommand}" IsVisible="{Binding !Note.IsLoaded}"
                                 HorizontalAlignment="Left" Content="{l:Text serverSettings.users.retry}"/>
