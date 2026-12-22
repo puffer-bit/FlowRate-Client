@@ -21,7 +21,7 @@
         <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource GearIcon}"
                              Title="{l:Text sessionSettings.title}" Subtitle="{l:Text session.type.chat}"/>
 
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <!-- Form -->
         <common:StableScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -61,10 +61,10 @@
             </StackPanel>
         </common:StableScrollViewer>
 
-        <Border Grid.Row="3" Classes="dialogSeparator"/>
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
 
         <!-- Footer -->
-        <Grid Grid.Row="4" Classes="dialogFooter" ColumnDefinitions="*, Auto">
+        <Grid Grid.Row="4" Margin="{StaticResource DialogFooterMargin}" ColumnDefinitions="*, Auto">
             <SelectableTextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"
                                  Text="{Binding SessionId, StringFormat='ID: {0}'}"/>
 

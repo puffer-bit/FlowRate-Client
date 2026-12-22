@@ -81,7 +81,7 @@
             
             <!-- The lines under the server title and above the user card, on the background of the panel -->
             <Border Grid.Row="1" Background="{DynamicResource BackgroundBrush}">
-                <Border Classes="divider inset"/>
+                <Border Theme="{StaticResource Divider}" Classes="inset"/>
             </Border>
 
             <!-- Center Grid -->
@@ -101,7 +101,7 @@
             <mainViews:HybridSessionPanel Grid.Row="3"/>
             
             <Border Grid.Row="4" Background="{DynamicResource BackgroundBrush}">
-                <Border Classes="divider inset"/>
+                <Border Theme="{StaticResource Divider}" Classes="inset"/>
             </Border>
 
             <!-- Lower Grid -->

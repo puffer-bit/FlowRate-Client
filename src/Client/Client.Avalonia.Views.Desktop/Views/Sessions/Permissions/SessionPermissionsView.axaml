@@ -73,7 +73,7 @@
                 <TextBlock Theme="{StaticResource Hint}" Text="{Binding SessionName}" TextWrapping="Wrap"/>
         </dialogs:DialogHeader>
 
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <Grid Grid.Row="2" ColumnDefinitions="180,1,*" IsEnabled="{Binding !IsBusy}">
             <Grid Margin="12,16,12,12" RowDefinitions="Auto,*" RowSpacing="10">
@@ -94,7 +94,7 @@
                 </ListBox>
             </Grid>
 
-            <Border Grid.Column="1" Classes="divider vertical"/>
+            <Border Grid.Column="1" Theme="{StaticResource Divider}" Classes="vertical"/>
 
             <Grid Grid.Column="2" Margin="20,16,20,12" RowDefinitions="Auto,Auto,*" RowSpacing="12">
                 <TextBlock FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Text="{Binding SelectedRole?.Name}"

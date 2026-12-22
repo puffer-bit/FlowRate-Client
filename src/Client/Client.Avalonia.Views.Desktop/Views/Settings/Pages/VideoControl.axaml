@@ -28,7 +28,7 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <Button Theme="{StaticResource GhostButton}" Classes="codecSettings iconButton" Classes.modified="{Binding HasOverrides}" IsEnabled="{Binding CanConfigure}"
+                    <Button Theme="{StaticResource GhostIconButton}" Classes="codecSettings" Classes.modified="{Binding HasOverrides}" IsEnabled="{Binding CanConfigure}"
                             IsVisible="{x:Static pagesVm:CodecSelectionVM.HasParameters}"
                             Click="ConfigureCodec"
                             ToolTip.Tip="{l:Text settings.video.codecSettings.title}"

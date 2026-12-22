@@ -61,6 +61,7 @@
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Dividers/DividerThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
             </ResourceDictionary.MergedDictionaries>

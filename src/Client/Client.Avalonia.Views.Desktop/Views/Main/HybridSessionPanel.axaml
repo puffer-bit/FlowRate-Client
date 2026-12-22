@@ -63,7 +63,7 @@
 
         <StackPanel>
         <!-- The same line as above the user card, folded together with the panel -->
-        <Border Classes="divider inset"/>
+        <Border Theme="{StaticResource Divider}" Classes="inset"/>
 
         <Grid RowDefinitions="Auto,Auto" RowSpacing="6" Margin="8"
               x:DataType="hybridVm:ActiveHybridSessionVM"

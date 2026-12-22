@@ -1,12 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:common="clr-namespace:Client.Views.Common"
         xmlns:chat="clr-namespace:Client.Avalonia.Controls.Chat;assembly=Client.Avalonia.Controls"
-        xmlns:emoji="clr-namespace:Client.Avalonia.Controls.Emoji;assembly=Client.Avalonia.Controls"
-        xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
-        xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
-        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
-        xmlns:loading="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls">
+        xmlns:emoji="clr-namespace:Client.Avalonia.Controls.Emoji;assembly=Client.Avalonia.Controls">
     <Style Selector="chat|ChatSystemMessageView TextBlock#EventText">
         <Setter Property="LineHeight" Value="20"/>
     </Style>
@@ -26,121 +21,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
     </Style>
-    <Style Selector="Button">
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-    </Style>
-    <Style Selector="common|ActionLabel">
-        <Setter Property="Template">
-            <ControlTemplate>
-                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                    <Image Width="{StaticResource SmallIconSize}" Height="{StaticResource SmallIconSize}"
-                           VerticalAlignment="Center" Source="{TemplateBinding Icon}"
-                           IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <TextBlock Text="{TemplateBinding Text}" VerticalAlignment="Center"
-                               Foreground="{TemplateBinding Foreground}"/>
-                </StackPanel>
-            </ControlTemplate>
-        </Setter>
-    </Style>
-    <Style Selector="dialogs|DialogHeader">
-        <Setter Property="Padding" Value="{StaticResource DialogHeaderPadding}"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Grid Margin="{TemplateBinding Padding}" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
-                    <Border Name="IconTile" VerticalAlignment="Center"
-                            IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <Image Name="Icon" Source="{TemplateBinding Icon}"/>
-                    </Border>
-                    <TextBlock Name="Title" Grid.Column="1" Text="{TemplateBinding Title}"
-                               TextWrapping="Wrap" VerticalAlignment="Center"/>
-                    <ContentPresenter Grid.Column="2" Grid.RowSpan="2" VerticalAlignment="Center"
-                                      Content="{TemplateBinding InlineContent}"
-                                      IsVisible="{TemplateBinding InlineContent, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3" Grid.RowSpan="2" Classes="iconButton"
-                            VerticalAlignment="Center" Command="{TemplateBinding CloseCommand}"
-                            IsVisible="{TemplateBinding CloseCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
-                            ToolTip.Tip="{l:Text common.close}" AutomationProperties.Name="{l:Text common.close}">
-                        <Image Width="16" Height="16" Source="{DynamicResource CloseIcon}"/>
-                    </Button>
-                    <TextBlock Name="Subtitle" Grid.Row="1" Theme="{StaticResource Hint}"
-                               Text="{TemplateBinding Subtitle}" TextWrapping="Wrap"
-                               IsVisible="{TemplateBinding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                    <ContentPresenter Margin="0,4,0,0" Grid.Row="2" Grid.ColumnSpan="4" Name="PART_ContentPresenter"
-                                      Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
-                                      IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                </Grid>
-            </ControlTemplate>
-        </Setter>
-    </Style>
-    <Style Selector="dialogs|DialogHeader /template/ Image#Icon">
-        <Setter Property="Width" Value="20"/>
-        <Setter Property="Height" Value="20"/>
-    </Style>
-    <Style Selector="dialogs|DialogHeader /template/ TextBlock#Title">
-        <Setter Property="FontSize" Value="{StaticResource DialogTitleFontSize}"/>
-        <Setter Property="FontWeight" Value="Bold"/>
-    </Style>
-    <Style Selector="dialogs|DialogHeader /template/ TextBlock#Subtitle">
-        <Setter Property="Grid.ColumnSpan" Value="2"/>
-        <Setter Property="Margin" Value="0,4,0,0"/>
-    </Style>
-    <Style Selector="dialogs|DialogHeader.compact">
-        <Setter Property="Padding" Value="{StaticResource SettingsHeaderPadding}"/>
-        <Setter Property="MinHeight" Value="{StaticResource SessionHeaderHeight}"/>
-    </Style>
-    <Style Selector="dialogs|DialogHeader.compact /template/ Border#IconTile">
-        <Setter Property="Grid.RowSpan" Value="2"/>
-        <Setter Property="Width" Value="36"/>
-        <Setter Property="Height" Value="36"/>
-        <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-    </Style>
-    <Style Selector="dialogs|DialogHeader.compact /template/ Image#Icon">
-        <Setter Property="Width" Value="22"/>
-        <Setter Property="Height" Value="22"/>
-    </Style>
-    <Style Selector="dialogs|DialogHeader.compact /template/ TextBlock#Title">
-        <Setter Property="FontSize" Value="{StaticResource SectionTitleFontSize}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-    </Style>
-    <Style Selector="dialogs|DialogHeader.compact /template/ TextBlock#Subtitle">
-        <Setter Property="Grid.Column" Value="1"/>
-        <Setter Property="Grid.ColumnSpan" Value="1"/>
-        <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-    </Style>
-    <Style Selector="Button.iconButton">
-        <Setter Property="Width" Value="{StaticResource IconButtonSize}"/>
-        <Setter Property="Height" Value="{StaticResource IconButtonSize}"/>
-        <Setter Property="Padding" Value="0"/>
-        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-    </Style>
-    <!-- Keep the existing button template and its keyboard focus adorner. -->
-    <Style Selector="Button.iconButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
-    </Style>
-    <Style Selector="Button.iconButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
-    </Style>
-    <!-- The lines between the parts of the window and of dialogs: one color for all, see the Divider token -->
-    <Style Selector="Border.divider, Border.dialogSeparator">
-        <Setter Property="Background" Value="{DynamicResource DividerBrush}"/>
-        <Setter Property="Height" Value="1"/>
-    </Style>
-    <Style Selector="Border.divider.vertical">
-        <Setter Property="Height" Value="NaN"/>
-        <Setter Property="Width" Value="1"/>
-    </Style>
-    <!-- Inside a list or a panel: kept off its sides, so it reads as a break inside it, not as its edge -->
-    <Style Selector="Border.divider.inset">
-        <Setter Property="Margin" Value="8,0"/>
-    </Style>
 
-    <Style Selector="Grid.dialogFooter">
-        <Setter Property="Margin" Value="{StaticResource DialogFooterMargin}"/>
-    </Style>
     <Style Selector="ListBox.tabs ListBoxItem, ListBox#TabList ListBoxItem">
         <Setter Property="Padding" Value="12,6"/>
     </Style>
@@ -186,38 +67,4 @@
     <Style Selector="Button#CompactSearchButton"><Setter Property="IsVisible" Value="False"/></Style>
     <Style Selector="Grid.settingsFrame.collapsedNavigation TextBox#SearchBox"><Setter Property="IsVisible" Value="False"/></Style>
     <Style Selector="Grid.settingsFrame.collapsedNavigation Button#CompactSearchButton"><Setter Property="IsVisible" Value="True"/></Style>
-    <!-- The same proportions as EmptyState, so the states of a list look alike -->
-    <Style Selector="common|StatePanel">
-        <Setter Property="MaxWidth" Value="340"/>
-        <Setter Property="Margin" Value="24"/>
-        <Setter Property="HorizontalAlignment" Value="Center"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="anim:Presence.Appear" Value="Rise"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <StackPanel Spacing="6">
-                    <Image Width="72" Height="72" Margin="0,0,0,10" Source="{TemplateBinding Icon}"
-                           IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <loading:ProgressRing Width="40" Height="40" Margin="0,0,0,10" MinWidth="0" MinHeight="0" BorderThickness="4"
-                                          Foreground="{DynamicResource ProgressRingBrush}" IsIndeterminate="True"
-                                          IsVisible="{TemplateBinding IsBusy}"/>
-                    <TextBlock Text="{TemplateBinding Title}" FontSize="{DynamicResource DialogTitleFontSize}" FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"
-                               IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                    <TextBlock Text="{TemplateBinding Text}" FontSize="{DynamicResource SmallFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
-                               TextAlignment="Center" TextWrapping="Wrap"
-                               IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                    <ContentPresenter Name="PART_ContentPresenter" Margin="0,10,0,0" Content="{TemplateBinding Content}"
-                                      ContentTemplate="{TemplateBinding ContentTemplate}"
-                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                      IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                </StackPanel>
-            </ControlTemplate>
-        </Setter>
-    </Style>
-    <Style Selector="common|StatePanel TextBlock">
-        <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="TextAlignment" Value="Center"/>
-    </Style>
 </Styles>

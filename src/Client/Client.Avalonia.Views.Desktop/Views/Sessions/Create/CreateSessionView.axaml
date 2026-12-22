@@ -68,7 +68,7 @@
                 </StackPanel>
         </dialogs:DialogHeader>
 
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <!-- Form -->
         <common:StableScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -303,7 +303,7 @@
             </StackPanel>
         </common:StableScrollViewer>
 
-        <Border Grid.Row="3" Classes="dialogSeparator"/>
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
 
         <!-- Footer -->
         <StackPanel Grid.Row="4" Margin="{StaticResource DialogFooterMargin}" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">

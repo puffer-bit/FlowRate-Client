@@ -11,7 +11,7 @@
              MaxWidth="384" HorizontalAlignment="Stretch" MaxHeight="560">
     <dialogs:DialogLayout>
         <dialogs:DialogHeader Icon="{StaticResource HashIcon}" Title="{l:Text chat.info.title}" Subtitle="{l:Text session.type.chat}"/>
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
         <common:StableScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="20,16,4,16" Spacing="18">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
@@ -28,7 +28,7 @@
                 </StackPanel>
             </StackPanel>
         </common:StableScrollViewer>
-        <Border Grid.Row="3" Classes="dialogSeparator"/>
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
         <Button Grid.Row="4" Margin="{StaticResource DialogFooterMargin}" HorizontalAlignment="Right" IsCancel="True"
                 Command="{Binding CloseCommand}" AutomationProperties.Name="{l:Text common.close}">
             <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.close}"/>

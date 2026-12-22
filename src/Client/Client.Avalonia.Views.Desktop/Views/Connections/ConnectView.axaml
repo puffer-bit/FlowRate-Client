@@ -26,7 +26,7 @@
         <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource PlugIcon}"
                              Title="{l:Text connect.title}" Subtitle="{l:Text connect.subtitle}"/>
 
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <!-- Form -->
         <StackPanel Grid.Row="2" Margin="{StaticResource DialogBodyMargin}" Spacing="18" IsEnabled="{Binding !IsBusy}">
@@ -196,10 +196,10 @@
             </StackPanel>
         </Border>
 
-        <Border Grid.Row="3" Classes="dialogSeparator"/>
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
 
         <!-- Footer -->
-        <Grid Grid.Row="4" Classes="dialogFooter" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+        <Grid Grid.Row="4" Margin="{StaticResource DialogFooterMargin}" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
             <Button Grid.Column="1" Command="{Binding CloseCommand}" IsCancel="True" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.cancel}">
                 <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>
             </Button>

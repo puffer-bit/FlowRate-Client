@@ -22,7 +22,7 @@
         <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource BaseUserIcon}"
                              Title="{l:Text main.profile.title}" Subtitle="{l:Text profile.edit.hint}"/>
 
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <ScrollViewer Grid.Row="2" MaxHeight="480" HorizontalScrollBarVisibility="Disabled">
             <Border Margin="{StaticResource DialogBodyMargin}" Padding="12" CornerRadius="{StaticResource SurfaceCornerRadius}"
@@ -66,10 +66,10 @@
             </Border>
         </ScrollViewer>
 
-        <Border Grid.Row="3" Classes="dialogSeparator"/>
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
 
         <!-- Footer -->
-        <Grid Grid.Row="4" Classes="dialogFooter" ColumnDefinitions="*, Auto">
+        <Grid Grid.Row="4" Margin="{StaticResource DialogFooterMargin}" ColumnDefinitions="*, Auto">
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
                 <Button Command="{Binding CloseCommand}" IsCancel="True" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.cancel}">
                     <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>

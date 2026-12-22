@@ -125,7 +125,7 @@
             <hints:HintBlock Text="{l:Text accountSecurity.hint}"/>
         </dialogs:DialogHeader>
 
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <Panel Grid.Row="2" Margin="20,18" MinHeight="120">
 
@@ -450,7 +450,7 @@
             </StackPanel>
         </Panel>
 
-        <Border Grid.Row="3" Classes="dialogSeparator"/>
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
 
         <!-- Footer -->
         <Panel Grid.Row="4" Margin="{StaticResource DialogFooterMargin}">

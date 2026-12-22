@@ -91,8 +91,8 @@
 
                     <!-- The buttons stay on the last line while the input grows -->
                     <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto" Margin="4">
-                        <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
-                                Classes="composer-icon iconButton"
+                        <Button Theme="{StaticResource IconButton}" Grid.Column="0"
+                                Classes="composer-icon"
                                 VerticalAlignment="Bottom"
                                 Command="{Binding AttachFilesCommand}"
                                 ToolTip.Tip="{Binding AttachToolTip}"
@@ -187,9 +187,9 @@
                                    IsVisible="{Binding IsLengthCounterVisible}"
                                    Text="{Binding RemainingCharacters}"/>
 
-                        <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3"
+                        <Button Theme="{StaticResource IconButton}" Grid.Column="3"
                                 x:Name="EmojiButton"
-                                Classes="composer-icon iconButton"
+                                Classes="composer-icon"
                                   VerticalAlignment="Bottom"
                                 IsEnabled="{Binding CanWrite}"
                                 Click="OnEmojiButtonClick"

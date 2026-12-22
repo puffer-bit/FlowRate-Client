@@ -37,24 +37,24 @@
                     <TextBlock Classes="image-viewer-error" Text="{Binding Error}"
                                IsVisible="{Binding HasError}"/>
                 </StackPanel>
-                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Classes="iconButton" Command="{Binding RotateCommand}"
+                <Button Theme="{StaticResource IconButton}" Grid.Column="1" Command="{Binding RotateCommand}"
                         ToolTip.Tip="{l:Text chat.image.rotate}" AutomationProperties.Name="{l:Text chat.image.rotate}">
                     <Image Width="18" Height="18" Source="{StaticResource RotateImageIcon}"/>
                 </Button>
-                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" Classes="iconButton"
+                <Button Theme="{StaticResource IconButton}" Grid.Column="2"
                         Command="{Binding SaveCommand}"
                         ToolTip.Tip="{l:Text common.save}" AutomationProperties.Name="{l:Text common.save}">
                     <Image Width="18" Height="18" Source="{StaticResource DownloadIcon}"/>
                 </Button>
-                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3" Classes="iconButton" Command="{Binding CopyCommand}"
+                <Button Theme="{StaticResource IconButton}" Grid.Column="3" Command="{Binding CopyCommand}"
                         ToolTip.Tip="{l:Text chat.menu.copyImage}" AutomationProperties.Name="{l:Text chat.menu.copyImage}">
                     <Image Width="18" Height="18" Source="{StaticResource CopyImageIcon}"/>
                 </Button>
-                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="4" Classes="iconButton" Click="ToggleFullscreen"
+                <Button Theme="{StaticResource IconButton}" Grid.Column="4" Click="ToggleFullscreen"
                         ToolTip.Tip="{l:Text hybrid.fullscreen}" AutomationProperties.Name="{l:Text hybrid.fullscreen}">
                     <Image Width="18" Height="18" Source="{StaticResource FullscreenIcon}"/>
                 </Button>
-                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="5" Classes="iconButton"
+                <Button Theme="{StaticResource IconButton}" Grid.Column="5"
                         Command="{Binding CloseCommand}"
                         ToolTip.Tip="{l:Text common.close}"
                         AutomationProperties.Name="{l:Text common.close}">
