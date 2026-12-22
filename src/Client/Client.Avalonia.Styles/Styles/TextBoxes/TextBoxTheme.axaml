@@ -271,4 +271,15 @@
             <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
         </Style>
     </ControlTheme>
+
+    <!-- A text box on the raised surface, e.g. the search over the settings tabs: the fill stays under the pointer and in focus -->
+    <ControlTheme x:Key="RaisedTextBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+        <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+        </Style>
+        <Style Selector="^:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+        </Style>
+    </ControlTheme>
 </ResourceDictionary>

@@ -5,6 +5,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:nav="clr-namespace:Client.Avalonia.Styles.Layout;assembly=Client.Avalonia.Styles"
              xmlns:serverSettingsVm="clr-namespace:Client.ViewModels.ServerSettings;assembly=Client.Avalonia.ViewModels"
              xmlns:pages="clr-namespace:Client.Views.ServerSettings.Pages"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
@@ -59,66 +60,68 @@
         <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Height="1" Theme="{StaticResource Divider}"/>
 
         <!-- Items are in the order of the tabs of ServerSettingsVM -->
-        <ListBox Grid.Column="0" Grid.Row="2" Classes="tabs" DoubleTapped="Tabs_OnDoubleTapped"
+        <ListBox Grid.Column="0" Grid.Row="2" DoubleTapped="Tabs_OnDoubleTapped"
                  Width="196" ClipToBounds="True"
                  SelectedIndex="{Binding SelectedTabIndex}"
                  Margin="12"
                  Background="Transparent"
-                 BorderThickness="0">
+                 BorderThickness="0"
+                 ItemContainerTheme="{StaticResource NavigationItem}"
+                 ScrollViewer.VerticalScrollBarVisibility="{Binding $self.(nav:Navigation.IsCollapsed), Converter={x:Static nav:Navigation.ScrollBarWhenCollapsed}}">
             <ListBox.Transitions>
                 <Transitions>
                     <DoubleTransition Property="Width" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </ListBox.Transitions>
             <ListBoxItem IsVisible="{Binding CanViewSettings}">
-                <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.info}" AutomationProperties.Name="{l:Text serverSettings.tab.info}">
-                    <Image Source="{StaticResource ServerIcon}"/>
-                    <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.info}"/>
+                <Grid Theme="{StaticResource NavigationRow}" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.info}" AutomationProperties.Name="{l:Text serverSettings.tab.info}">
+                    <Image Theme="{StaticResource NavigationIcon}" Source="{StaticResource ServerIcon}"/>
+                    <TextBlock Theme="{StaticResource NavigationLabel}" Grid.Column="1" Text="{l:Text serverSettings.tab.info}"/>
                 </Grid>
             </ListBoxItem>
             <ListBoxItem IsVisible="{Binding CanViewSettings}">
-                <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.network}" AutomationProperties.Name="{l:Text serverSettings.tab.network}">
-                    <Image Source="{StaticResource PlugIcon}"/>
-                    <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.network}"/>
+                <Grid Theme="{StaticResource NavigationRow}" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.network}" AutomationProperties.Name="{l:Text serverSettings.tab.network}">
+                    <Image Theme="{StaticResource NavigationIcon}" Source="{StaticResource PlugIcon}"/>
+                    <TextBlock Theme="{StaticResource NavigationLabel}" Grid.Column="1" Text="{l:Text serverSettings.tab.network}"/>
                 </Grid>
             </ListBoxItem>
             <ListBoxItem IsVisible="{Binding CanViewSettings}">
-                <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.sfu}" AutomationProperties.Name="{l:Text serverSettings.tab.sfu}">
+                <Grid Theme="{StaticResource NavigationRow}" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.sfu}" AutomationProperties.Name="{l:Text serverSettings.tab.sfu}">
                     <!-- The mast of the connection statistics, with every arc lit -->
                     <indicators:SignalIndicator Level="3" VerticalAlignment="Center"
                                                 Width="{StaticResource NavigationIconSize}"
                                                 Height="{StaticResource NavigationIconSize}"/>
-                    <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.sfu}"/>
+                    <TextBlock Theme="{StaticResource NavigationLabel}" Grid.Column="1" Text="{l:Text serverSettings.tab.sfu}"/>
                 </Grid>
             </ListBoxItem>
             <ListBoxItem IsVisible="{Binding CanViewSettings}">
-                <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.users}" AutomationProperties.Name="{l:Text serverSettings.tab.users}">
-                    <Image Source="{StaticResource BaseUsersIcon}"/>
-                    <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.users}"/>
+                <Grid Theme="{StaticResource NavigationRow}" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.users}" AutomationProperties.Name="{l:Text serverSettings.tab.users}">
+                    <Image Theme="{StaticResource NavigationIcon}" Source="{StaticResource BaseUsersIcon}"/>
+                    <TextBlock Theme="{StaticResource NavigationLabel}" Grid.Column="1" Text="{l:Text serverSettings.tab.users}"/>
                 </Grid>
             </ListBoxItem>
             <ListBoxItem IsVisible="{Binding Bots.CanManage}">
-                <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.bots}" AutomationProperties.Name="{l:Text serverSettings.tab.bots}">
-                    <Image Source="{StaticResource BotIcon}"/>
-                    <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.bots}"/>
+                <Grid Theme="{StaticResource NavigationRow}" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.bots}" AutomationProperties.Name="{l:Text serverSettings.tab.bots}">
+                    <Image Theme="{StaticResource NavigationIcon}" Source="{StaticResource BotIcon}"/>
+                    <TextBlock Theme="{StaticResource NavigationLabel}" Grid.Column="1" Text="{l:Text serverSettings.tab.bots}"/>
                 </Grid>
             </ListBoxItem>
             <ListBoxItem IsVisible="{Binding CanViewSettings}">
-                <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.security}" AutomationProperties.Name="{l:Text serverSettings.tab.security}">
-                    <Image Source="{StaticResource BlueShieldIcon}"/>
-                    <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.security}"/>
+                <Grid Theme="{StaticResource NavigationRow}" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.security}" AutomationProperties.Name="{l:Text serverSettings.tab.security}">
+                    <Image Theme="{StaticResource NavigationIcon}" Source="{StaticResource BlueShieldIcon}"/>
+                    <TextBlock Theme="{StaticResource NavigationLabel}" Grid.Column="1" Text="{l:Text serverSettings.tab.security}"/>
                 </Grid>
             </ListBoxItem>
             <ListBoxItem IsVisible="{Binding CanViewSettings}">
-                <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.storage}" AutomationProperties.Name="{l:Text serverSettings.tab.storage}">
-                    <Image Source="{StaticResource BucketIcon}"/>
-                    <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.storage}"/>
+                <Grid Theme="{StaticResource NavigationRow}" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.storage}" AutomationProperties.Name="{l:Text serverSettings.tab.storage}">
+                    <Image Theme="{StaticResource NavigationIcon}" Source="{StaticResource BucketIcon}"/>
+                    <TextBlock Theme="{StaticResource NavigationLabel}" Grid.Column="1" Text="{l:Text serverSettings.tab.storage}"/>
                 </Grid>
             </ListBoxItem>
             <ListBoxItem IsVisible="{Binding CanManageRoles}">
-                <Grid Classes="navigationRow" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.roles}" AutomationProperties.Name="{l:Text serverSettings.tab.roles}">
-                    <Image Source="{StaticResource GreenShieldIcon}"/>
-                    <TextBlock Grid.Column="1" Text="{l:Text serverSettings.tab.roles}"/>
+                <Grid Theme="{StaticResource NavigationRow}" ColumnDefinitions="Auto, *" ToolTip.Tip="{l:Text serverSettings.tab.roles}" AutomationProperties.Name="{l:Text serverSettings.tab.roles}">
+                    <Image Theme="{StaticResource NavigationIcon}" Source="{StaticResource GreenShieldIcon}"/>
+                    <TextBlock Theme="{StaticResource NavigationLabel}" Grid.Column="1" Text="{l:Text serverSettings.tab.roles}"/>
                 </Grid>
             </ListBoxItem>
         </ListBox>

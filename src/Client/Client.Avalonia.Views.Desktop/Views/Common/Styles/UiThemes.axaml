@@ -4,6 +4,7 @@
                     xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
                     xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
                     xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:nav="clr-namespace:Client.Avalonia.Styles.Layout;assembly=Client.Avalonia.Styles"
                     xmlns:loading="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls">
     <!-- Themes of the desktop's own small controls. Keys of other dictionaries are taken as DynamicResource:
          a merged dictionary does not see its neighbours while it loads -->
@@ -121,5 +122,38 @@
                 </StackPanel>
             </ControlTemplate>
         </Setter>
+    </ControlTheme>
+
+    <!-- A row of a side navigation: NavigationIcon and NavigationLabel. Folded (Navigation.IsCollapsed,
+         inherited from the frame) only the icon is left. "sub" is a lower row under a tab, without an icon -->
+    <ControlTheme x:Key="NavigationRow" TargetType="Grid">
+        <Setter Property="MinHeight" Value="{DynamicResource NavigationRowHeight}"/>
+        <Style Selector="^.sub">
+            <Setter Property="MinHeight" Value="30"/>
+        </Style>
+        <Style Selector="^[(nav|Navigation.IsCollapsed)=True]">
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Width" Value="{DynamicResource NavigationIconSize}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="NavigationIcon" TargetType="Image">
+        <Setter Property="Width" Value="{DynamicResource NavigationIconSize}"/>
+        <Setter Property="Height" Value="{DynamicResource NavigationIconSize}"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+    </ControlTheme>
+    <!-- No color of its own: it takes the row's, which turns to the text on the accent on the selected tab -->
+    <ControlTheme x:Key="NavigationLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="8,0,0,0"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="MaxLines" Value="2"/>
+        <Style Selector="^.sub">
+            <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+        </Style>
+        <Style Selector="^[(nav|Navigation.IsCollapsed)=True]">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

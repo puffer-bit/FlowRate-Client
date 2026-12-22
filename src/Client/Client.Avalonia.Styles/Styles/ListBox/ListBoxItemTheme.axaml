@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:nav="clr-namespace:Client.Avalonia.Styles.Layout"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- A list entry: rounded, lit under the pointer; the selected one is filled in every state -->
@@ -47,5 +48,14 @@
         <Setter Property="Padding" Value="10,8"/>
         <Setter Property="Margin" Value="0,1"/>
         <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+    </ControlTheme>
+
+    <!-- A tab of a side navigation (the settings of the application and of a server); folded, it keeps
+         only its icon at the left -->
+    <ControlTheme x:Key="NavigationItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+        <Setter Property="Padding" Value="12,6"/>
+        <Style Selector="^[(nav|Navigation.IsCollapsed)=True]">
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
     </ControlTheme>
 </ResourceDictionary>
