@@ -5,10 +5,10 @@ using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Views.Sessions.Hybrid;
 
-public sealed partial class HybridFullscreenBar : UserControl
+public sealed partial class HybridSessionBar : UserControl
 {
     public static readonly StyledProperty<bool> IsFullscreenProperty =
-        AvaloniaProperty.Register<HybridFullscreenBar, bool>(nameof(IsFullscreen));
+        AvaloniaProperty.Register<HybridSessionBar, bool>(nameof(IsFullscreen));
 
     /// <summary>Whether the window is in full screen: the bar then offers the way out of it</summary>
     public bool IsFullscreen
@@ -18,7 +18,7 @@ public sealed partial class HybridFullscreenBar : UserControl
     }
 
     public static readonly StyledProperty<bool> IsMinimalProperty =
-        AvaloniaProperty.Register<HybridFullscreenBar, bool>(nameof(IsMinimal));
+        AvaloniaProperty.Register<HybridSessionBar, bool>(nameof(IsMinimal));
 
     /// <summary>Whether the session is too narrow for anything but the microphone, the sound, "more" and the way out</summary>
     public bool IsMinimal
@@ -28,7 +28,7 @@ public sealed partial class HybridFullscreenBar : UserControl
     }
 
     public static readonly StyledProperty<bool> IsCompactProperty =
-        AvaloniaProperty.Register<HybridFullscreenBar, bool>(nameof(IsCompact));
+        AvaloniaProperty.Register<HybridSessionBar, bool>(nameof(IsCompact));
 
     /// <summary>Whether the session is narrow: the secondary buttons then go into the "more" menu</summary>
     public bool IsCompact
@@ -37,7 +37,7 @@ public sealed partial class HybridFullscreenBar : UserControl
         set => SetValue(IsCompactProperty, value);
     }
 
-    public HybridFullscreenBar()
+    public HybridSessionBar()
     {
         InitializeComponent();
     }

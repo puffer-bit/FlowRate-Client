@@ -10,10 +10,10 @@
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="56"
              x:DataType="hybridVm:HybridSessionStatusBarVM"
-             x:Class="Client.Views.Sessions.Hybrid.HybridFullscreenBar">
+             x:Class="Client.Views.Sessions.Hybrid.HybridSessionBar">
 
-    <!-- The controls of the session, floating over its pictures: the same buttons as the panel of the
-         main window (which the full screen hides), the way into or out of the full screen, and out of the session -->
+    <!-- The control bar at the bottom of a session, floating over its pictures, in a window and in full screen
+         alike: the voice and sharing buttons, the way into or out of the full screen, and out of the session -->
     <UserControl.Resources>
         <ControlTheme x:Key="BarAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Width" Value="40"/>
@@ -98,7 +98,7 @@
                     </Panel>
                 </Button>
 
-                <Grid IsVisible="{Binding !$parent[hybrid:HybridFullscreenBar].IsMinimal}" ColumnDefinitions="40,16" ColumnSpacing="1">
+                <Grid IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsMinimal}" ColumnDefinitions="40,16" ColumnSpacing="1">
                     <Button Grid.Column="1" Theme="{StaticResource BarAction}" Width="16" MinWidth="0"
                             ToolTip.Tip="{l:Text hybrid.afk.title}" AutomationProperties.Name="{l:Text hybrid.afk.title}">
                         <Button.Flyout>
@@ -114,13 +114,13 @@
                 </Grid>
 
                 <hybrid:HybridBroadcastButton ButtonTheme="{StaticResource BarAction}"
-                                              IsVisible="{Binding !$parent[hybrid:HybridFullscreenBar].IsMinimal}"/>
+                                              IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsMinimal}"/>
 
-                <Border IsVisible="{Binding !$parent[hybrid:HybridFullscreenBar].IsMinimal}" Width="1" Height="24" Margin="4,0" VerticalAlignment="Center"
+                <Border IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsMinimal}" Width="1" Height="24" Margin="4,0" VerticalAlignment="Center"
                         Background="{DynamicResource SettingsCardBorderBrush}"/>
 
                 <!-- On a narrow session the secondary buttons go into this menu -->
-                <Button Theme="{StaticResource BarAction}" IsVisible="{Binding $parent[hybrid:HybridFullscreenBar].IsCompact}"
+                <Button Theme="{StaticResource BarAction}" IsVisible="{Binding $parent[hybrid:HybridSessionBar].IsCompact}"
                         ToolTip.Tip="{l:Text chat.more}"
                         AutomationProperties.Name="{l:Text chat.more}">
                     <Button.Flyout>
@@ -179,22 +179,22 @@
                     <Image Width="22" Height="22" Source="{StaticResource MoreIcon}"/>
                 </Button>
 
-                <ToggleButton Theme="{StaticResource BarToggle}" IsVisible="{Binding !$parent[hybrid:HybridFullscreenBar].IsCompact}"
+                <ToggleButton Theme="{StaticResource BarToggle}" IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsCompact}"
                               IsChecked="{Binding IsUserListVisible}"
                               ToolTip.Tip="{l:Text hybrid.participants.toggle}"
                               AutomationProperties.Name="{l:Text hybrid.participants.toggle}">
                     <Image Width="22" Height="22" Source="{StaticResource BaseUsersIcon}"/>
                 </ToggleButton>
-                <Panel IsVisible="{Binding !$parent[hybrid:HybridFullscreenBar].IsCompact}">
+                <Panel IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsCompact}">
                 <Button Theme="{StaticResource BarAction}"
-                        IsVisible="{Binding !$parent[hybrid:HybridFullscreenBar].IsFullscreen}"
+                        IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsFullscreen}"
                         Command="{Binding ToggleFullscreenCommand}"
                         ToolTip.Tip="{l:Text hybrid.fullscreen}"
                         AutomationProperties.Name="{l:Text hybrid.fullscreen}">
                     <Image Width="22" Height="22" Source="{StaticResource FullscreenIcon}"/>
                 </Button>
                 <Button Theme="{StaticResource BarAction}"
-                        IsVisible="{Binding $parent[hybrid:HybridFullscreenBar].IsFullscreen}"
+                        IsVisible="{Binding $parent[hybrid:HybridSessionBar].IsFullscreen}"
                         Command="{Binding ToggleFullscreenCommand}"
                         ToolTip.Tip="{l:Text hybrid.fullscreen.exit}"
                         AutomationProperties.Name="{l:Text hybrid.fullscreen.exit}">

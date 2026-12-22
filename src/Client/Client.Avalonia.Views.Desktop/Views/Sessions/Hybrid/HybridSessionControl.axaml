@@ -191,7 +191,7 @@
                      controls: centred on the height of the bar, so the two read as one band. The top
                      stays with the notifications and the bars of the tiles -->
                 <Panel ZIndex="20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="16,0,0,16"
-                       Height="{Binding #FullscreenBar.Bounds.Height}">
+                       Height="{Binding #SessionBar.Bounds.Height}">
                     <hybridViews:HybridSessionHeader x:Name="SessionHeader"
                                                      Theme="{StaticResource SessionBand}"
                                                      DataContext="{Binding StatusBar}"
@@ -200,7 +200,7 @@
 
                 <!-- The controls of the session slide in from the bottom edge while the pointer moves
                      over the session -->
-                <hybridViews:HybridFullscreenBar x:Name="FullscreenBar"
+                <hybridViews:HybridSessionBar x:Name="SessionBar"
                                                  Theme="{StaticResource SessionBand}"
                                                  DataContext="{Binding StatusBar}"
                                                  ZIndex="20"

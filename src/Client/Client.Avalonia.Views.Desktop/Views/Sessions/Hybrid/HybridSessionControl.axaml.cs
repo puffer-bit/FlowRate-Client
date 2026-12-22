@@ -38,7 +38,7 @@ internal sealed partial class HybridSessionControl : ViewControl<ActiveHybridSes
         {
             _idle.Stop();
             // Kept while in use: under the pointer, with a menu open, or while a button is held (a drag)
-            if (_openMenus > 0 || _pressed || FullscreenBar.IsPointerOver || SessionHeader.IsPointerOver)
+            if (_openMenus > 0 || _pressed || SessionBar.IsPointerOver || SessionHeader.IsPointerOver)
             {
                 Wake();
                 return;
@@ -84,7 +84,7 @@ internal sealed partial class HybridSessionControl : ViewControl<ActiveHybridSes
             MainArea.AddHandler(PointerWheelChangedEvent, OnMainAreaActivity, handledEventsToo: true);
             MainArea.PointerExited += OnMainAreaPointerExited;
 
-            if (FullscreenBar.Parent is Control band)
+            if (SessionBar.Parent is Control band)
             {
                 band.SizeChanged += OnBandSizeChanged;
                 Disposable.Create(() => band.SizeChanged -= OnBandSizeChanged).DisposeWith(disposables);
@@ -146,10 +146,10 @@ internal sealed partial class HybridSessionControl : ViewControl<ActiveHybridSes
 
         double RoomForHeader(bool compact, bool minimal)
         {
-            FullscreenBar.IsCompact = compact;
-            FullscreenBar.IsMinimal = minimal;
-            FullscreenBar.Measure(Size.Infinity);
-            return (width - FullscreenBar.DesiredSize.Width) / 2 - BandEdge - BandGap;
+            SessionBar.IsCompact = compact;
+            SessionBar.IsMinimal = minimal;
+            SessionBar.Measure(Size.Infinity);
+            return (width - SessionBar.DesiredSize.Width) / 2 - BandEdge - BandGap;
         }
 
         var room = RoomForHeader(false, false);
@@ -162,8 +162,8 @@ internal sealed partial class HybridSessionControl : ViewControl<ActiveHybridSes
 
         // The signal always stays. If the centred controls would still cover it, they move right of it
         var crowded = room < HeaderTinyWidth;
-        FullscreenBar.HorizontalAlignment = crowded ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        FullscreenBar.Margin = crowded
+        SessionBar.HorizontalAlignment = crowded ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        SessionBar.Margin = crowded
             ? new Thickness(BandEdge + HeaderTinyWidth + BandGap, 0, 0, BandEdge)
             : new Thickness(0, 0, 0, BandEdge);
 
@@ -173,12 +173,12 @@ internal sealed partial class HybridSessionControl : ViewControl<ActiveHybridSes
     }
 
     private bool IsInBars(Visual target) =>
-        target == FullscreenBar || target == SessionHeader
-        || target.GetVisualAncestors().Any(a => a == FullscreenBar || a == SessionHeader);
+        target == SessionBar || target == SessionHeader
+        || target.GetVisualAncestors().Any(a => a == SessionBar || a == SessionHeader);
 
     private void ApplyFullscreen(bool isFullscreen)
     {
-        FullscreenBar.IsFullscreen = isFullscreen;
+        SessionBar.IsFullscreen = isFullscreen;
     }
 
     private void OnMainAreaActivity(object? sender, PointerEventArgs e) => Wake();
@@ -221,7 +221,7 @@ internal sealed partial class HybridSessionControl : ViewControl<ActiveHybridSes
         if (_shown == shown)
             return;
         _shown = shown;
-        FullscreenBar.Classes.Set("shown", shown);
+        SessionBar.Classes.Set("shown", shown);
         SessionHeader.Classes.Set("shown", shown);
     }
 }
