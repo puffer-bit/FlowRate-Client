@@ -74,7 +74,7 @@
                                                                               IsEnabled="{Binding CanMoveDown}"
                                                                               Command="{Binding MoveDown}"/>
                                                         <Separator Theme="{StaticResource MenuSeparator}"/>
-                                                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                                                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                                                               Content="{l:Text serverSettings.roles.delete}"
                                                                               menus:FlyoutMenu.CloseOnClick="True"
                                                                               IsEnabled="{Binding CanDelete}"

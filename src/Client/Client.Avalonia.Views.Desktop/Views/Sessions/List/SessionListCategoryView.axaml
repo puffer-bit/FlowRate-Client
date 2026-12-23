@@ -69,7 +69,7 @@
                                 </menus:MenuItemButton.Flyout>
                             </menus:MenuItemButton>
                             <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanManage}"/>
-                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text sessions.category.delete}"
+                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text sessions.category.delete}"
                                                   menus:FlyoutMenu.CloseOnClick="True"
                                                   IsVisible="{Binding CanManage}"
                                                   Command="{Binding DeleteCommand}"/>

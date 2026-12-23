@@ -17,6 +17,13 @@
     <x:Double x:Key="InfoStackIconSpacing">16</x:Double>
     <x:Double x:Key="RowArrowSize">16</x:Double>
 
+    <!-- A round button with an icon in a header, a list or a composer, sized for a finger -->
+    <ControlTheme x:Key="RoundIconButton" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
+        <Setter Property="Width" Value="44"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+    </ControlTheme>
+
     <!-- The arrow of the back button in the headers of a chat and a session, drawn on a 22 px grid -->
     <ControlTheme x:Key="BackArrow" TargetType="Path">
         <Setter Property="Width" Value="22"/>

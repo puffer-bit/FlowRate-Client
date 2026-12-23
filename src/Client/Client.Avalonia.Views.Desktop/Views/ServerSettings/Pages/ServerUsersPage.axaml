@@ -134,7 +134,7 @@
 
                                             <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanModerate}"/>
 
-                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource HammerIcon}"
+                                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource HammerIcon}"
                                                                   Content="{l:Text serverSettings.users.action.ban}"
                                                                   IsVisible="{Binding CanBan}"
                                                                   Command="{Binding ToggleBanCommand}"
@@ -146,7 +146,7 @@
                                                                   Command="{Binding ToggleBanCommand}"
                                                                   CommandParameter="{Binding}"
                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
-                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                                                   Content="{l:Text serverSettings.users.action.delete}"
                                                                   IsVisible="{Binding CanModerate}"
                                                                   Command="{Binding DeleteCommand}"

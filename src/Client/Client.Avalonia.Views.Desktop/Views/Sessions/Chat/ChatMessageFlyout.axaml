@@ -129,10 +129,10 @@
 
                 <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanDelete}"/>
 
-                <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}" Gesture="Delete"
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}" Gesture="Delete"
                                       IsVisible="{Binding CanDeleteStored}"
                                       Command="{Binding Delete}"/>
-                <menus:MenuItemButton Classes="danger" Icon="{StaticResource CrossIcon}" Content="{l:Text chat.outgoing.cancel}" Gesture="Delete"
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource CrossIcon}" Content="{l:Text chat.outgoing.cancel}" Gesture="Delete"
                                       IsVisible="{Binding CanCancelSend}"
                                       Command="{Binding Delete}"/>
             </StackPanel>

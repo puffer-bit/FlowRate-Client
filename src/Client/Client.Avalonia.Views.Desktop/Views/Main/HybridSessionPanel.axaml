@@ -20,32 +20,10 @@
         <ControlTheme x:Key="ClippedPanel" TargetType="Border">
             <Setter Property="ClipToBounds" Value="True"/>
         </ControlTheme>
-        <ControlTheme x:Key="PanelAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <ControlTheme x:Key="PanelAction" TargetType="Button" BasedOn="{StaticResource CallButton}">
             <Setter Property="Height" Value="32"/>
-            <Setter Property="Padding" Value="0"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Style Selector="^ /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="0"/>
-            </Style>
-            <Style Selector="^:pointerover /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
-            </Style>
-            <!-- A screen that is being shared stays visible at a glance -->
-            <Style Selector="^.sharing /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
-            </Style>
-            <Style Selector="^.afk /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource AfkActiveBackgroundBrush}"/>
-            </Style>
-            <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
-            <Style Selector="^.mutedSpeech /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
-            </Style>
         </ControlTheme>
     </UserControl.Resources>
 

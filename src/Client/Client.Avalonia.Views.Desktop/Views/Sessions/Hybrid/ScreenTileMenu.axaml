@@ -67,7 +67,7 @@
                                   IsVisible="{Binding ChangeSourceCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding ChangeSourceCommand}"/>
-            <menus:MenuItemButton Classes="danger"
+            <menus:MenuItemButton IsDanger="True"
                                   Icon="{Binding KindIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                                   Content="{Binding StopSharingLabel}"
                                   menus:FlyoutMenu.CloseOnClick="True"

@@ -26,16 +26,6 @@
              Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Resources>
-        <!-- The round buttons of the header of the home screen -->
-        <ControlTheme x:Key="HomeAction" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
-            <Setter Property="Width" Value="44"/>
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="CornerRadius" Value="22"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </ControlTheme>
         <!-- The new chat button of the home screen: an accent circle with a plus -->
         <ControlTheme x:Key="NewChatButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="BorderThickness" Value="0"/>
@@ -108,7 +98,7 @@
 
                 <!-- The personal chats or the sessions of the server; the icon shows where a tap leads, the dot
                      whether something is unread there -->
-                <Button Theme="{StaticResource HomeAction}" Grid.Column="1"
+                <Button Theme="{StaticResource RoundIconButton}" Grid.Column="1"
                         Command="{Binding ServerTitle.ToggleListModeCommand}">
                     <Button.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -132,7 +122,7 @@
                 </Button>
 
                 <!-- The user and the settings -->
-                <Button Theme="{StaticResource HomeAction}" Grid.Column="2"
+                <Button Theme="{StaticResource RoundIconButton}" Grid.Column="2"
                         ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
                     <!-- The dot tells of notifications that have not been looked at -->
                     <Panel>
@@ -301,7 +291,7 @@
 
                     <Separator/>
 
-                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithRedArrowIcon}"
+                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithRedArrowIcon}"
                                           Content="{l:Text main.menu.disconnect.plain}"
                                           Click="OnDisconnectClick"/>
                 </StackPanel>
@@ -387,7 +377,7 @@
                                           Click="OnMoveChatClick"/>
 
                     <Separator IsVisible="{Binding CanManage}"/>
-                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
                                           IsVisible="{Binding CanManage}"
                                           Command="{Binding DeleteSessionCommand}" CommandParameter="{Binding Model.Id}"
                                           Click="OnChatActionClick"/>
@@ -479,7 +469,7 @@
                         <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
                                               Command="{Binding SelfSession?.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
                                               IsVisible="{Binding !SelfSession?.IsCameraOn, TargetNullValue=False}"/>
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
+                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
                                               Command="{Binding SelfSession?.ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"
                                               IsVisible="{Binding SelfSession?.IsCameraOn, TargetNullValue=False}"/>
                         <menus:MenuItemButton Icon="{StaticResource CrossedMicrophoneIcon}" Content="{l:Text call.microphoneOff}"
@@ -531,11 +521,11 @@
 
                         <menus:MenuItemButton Icon="{StaticResource DoorWithMarkIcon}" Content="{l:Text peer.approve}"
                                               IsVisible="{Binding CanApprove}" Command="{Binding Approve}" Click="OnPeerMenuClick"/>
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text peer.reject}"
+                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text peer.reject}"
                                               IsVisible="{Binding CanApprove}" Command="{Binding Reject}" Click="OnPeerMenuClick"/>
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource BootKickIcon}" Content="{l:Text peer.kick}"
+                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource BootKickIcon}" Content="{l:Text peer.kick}"
                                               IsVisible="{Binding CanKick}" Command="{Binding Kick}" Click="OnPeerMenuClick"/>
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource HammerIcon}" Content="{l:Text peer.ban}"
+                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource HammerIcon}" Content="{l:Text peer.ban}"
                                               IsVisible="{Binding CanBan}" Command="{Binding Ban}" Click="OnPeerMenuClick"/>
                     </StackPanel>
                     <menus:MenuItemButton Icon="{StaticResource SendIcon}" Content="{l:Text privateChats.write}"
@@ -634,7 +624,7 @@
                                           Click="OnMoveHybridClick"/>
 
                     <Separator IsVisible="{Binding CanManage}"/>
-                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
                                           IsVisible="{Binding CanManage}"
                                           Command="{Binding DeleteSessionCommand}" CommandParameter="{Binding Model.Id}"
                                           Click="OnHybridActionClick"/>
@@ -704,7 +694,7 @@
 
                         <Separator/>
 
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                               Content="{l:Text sessions.category.delete}"
                                               Click="OnCategoryDeleteClick"/>
                     </StackPanel>

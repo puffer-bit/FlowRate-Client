@@ -83,7 +83,7 @@
 
         <Separator Theme="{StaticResource MenuSeparator}"/>
 
-        <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithRedArrowIcon}" Content="{l:Text main.menu.disconnect.plain}"
+        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithRedArrowIcon}" Content="{l:Text main.menu.disconnect.plain}"
                               menus:FlyoutMenu.CloseOnClick="True"
                               Command="{Binding DisconnectCommand}"/>
     </StackPanel>

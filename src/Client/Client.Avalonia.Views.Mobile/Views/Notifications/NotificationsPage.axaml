@@ -61,7 +61,7 @@
                                               IsVisible="{Binding IsSoundMuted}"
                                               Command="{Binding ToggleSoundCommand}"/>
                         <Separator IsVisible="{Binding HasHistory}"/>
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                               Content="{l:Text notification.center.clear}"
                                               IsVisible="{Binding HasHistory}"
                                               Command="{Binding ClearHistoryCommand}"/>

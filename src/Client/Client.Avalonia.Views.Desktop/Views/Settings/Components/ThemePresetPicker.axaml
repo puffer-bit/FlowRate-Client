@@ -11,7 +11,7 @@
         <!-- The menu of a card of the user's own theme; the built-in ones have none -->
         <Flyout x:Key="ThemeCardMenu" Placement="Pointer">
             <StackPanel Spacing="2">
-                <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                       Content="{l:Text settings.appearance.deleteTheme.action}"
                                       menus:FlyoutMenu.CloseOnClick="True"
                                       Click="OnDeleteThemeClick"/>

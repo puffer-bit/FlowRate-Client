@@ -81,7 +81,7 @@
             <Setter Property="MinHeight" Value="44"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
         </ControlTheme>
-        <ControlTheme x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <ControlTheme x:Key="SettingsActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="MinHeight" Value="40"/>
             <Setter Property="MinWidth" Value="90"/>
         </ControlTheme>
@@ -944,7 +944,7 @@
                                                 <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource MoreIcon}"/>
                                                 <common:PopupMenus.Menu>
                                                         <StackPanel Spacing="2" x:DataType="models:SavedUserModel">
-                                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                                                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                                                                   Content="{l:Text common.delete}"
                                                                                   Click="OnDeleteIdentityClick"
                                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
@@ -1092,7 +1092,7 @@
                 <ui:SettingsRow Title="{l:Text settings.about.repository.title}"
                                 Description="{Binding RepositoryName}"
                                 ui:SettingsPage.SearchKey="about.repository">
-                    <Button Theme="{StaticResource RowButton}" Click="OnRepositoryClick">
+                    <Button Theme="{StaticResource SettingsActionButton}" Click="OnRepositoryClick">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
                             <TextBlock Text="{l:Text settings.about.repository.open}" VerticalAlignment="Center"/>
@@ -1101,7 +1101,7 @@
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="about.support">
                     <!-- Leads nowhere yet: there is no place to support the project at -->
-                    <Button Theme="{StaticResource RowButton}">
+                    <Button Theme="{StaticResource SettingsActionButton}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CoinIcon}" VerticalAlignment="Center"/>
                             <TextBlock Text="{l:Text settings.about.support.button}" VerticalAlignment="Center"/>

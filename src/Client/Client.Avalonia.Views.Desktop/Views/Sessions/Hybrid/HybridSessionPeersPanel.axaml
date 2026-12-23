@@ -96,7 +96,7 @@
                                                                           IsEnabled="{Binding !IsRinging}"
                                                                           Command="{Binding Ring}"/>
                                                     <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanRemoveFromGroup}"/>
-                                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
+                                                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
                                                                           menus:FlyoutMenu.CloseOnClick="True"
                                                                           IsVisible="{Binding CanRemoveFromGroup}"
                                                                           Command="{Binding RemoveFromGroup}"/>

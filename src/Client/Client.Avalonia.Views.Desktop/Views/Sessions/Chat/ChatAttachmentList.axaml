@@ -108,7 +108,7 @@
                                         </menus:MenuItemButton.Flyout>
                                     </menus:MenuItemButton>
                                     <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasMediaOptions}"/>
-                                    <menus:MenuItemButton Focusable="False" Classes="danger" Icon="{StaticResource TrashIcon}"
+                                    <menus:MenuItemButton Focusable="False" IsDanger="True" Icon="{StaticResource TrashIcon}"
                                                           Content="{l:Text chat.attach.detach}"
                                                           menus:FlyoutMenu.CloseOnClick="True"
                                                           Click="OnDetachClick"/>

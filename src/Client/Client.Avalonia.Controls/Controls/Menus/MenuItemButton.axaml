@@ -100,13 +100,13 @@
             <Setter Property="Opacity" Value="0.4"/>
         </Style>
         <!-- Destructive actions: red label, red tint under the pointer -->
-        <Style Selector="^.danger">
+        <Style Selector="^[IsDanger=True]">
             <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
         </Style>
-        <Style Selector="^.danger:pointerover, ^.danger:focus-visible">
+        <Style Selector="^[IsDanger=True]:pointerover, ^[IsDanger=True]:focus-visible">
             <Setter Property="Background" Value="{DynamicResource MenuItemDangerHoverBrush}"/>
         </Style>
-        <Style Selector="^.danger:pressed">
+        <Style Selector="^[IsDanger=True]:pressed">
             <Setter Property="Background" Value="{DynamicResource MenuItemDangerPressedBrush}"/>
         </Style>
     </ControlTheme>

@@ -151,7 +151,7 @@
                                                                                   Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.ExportBackupCommand}"
                                                                                   CommandParameter="{Binding}"
                                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
-                                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                                                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                                                                   Content="{l:Text common.delete}"
                                                                                   Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.DeleteIdentityCommand}"
                                                                                   CommandParameter="{Binding}"

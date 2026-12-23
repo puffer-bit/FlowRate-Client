@@ -15,30 +15,9 @@
     <!-- The control bar at the bottom of a session, floating over its pictures, in a window and in full screen
          alike: the voice and sharing buttons, the way into or out of the full screen, and out of the session -->
     <UserControl.Resources>
-        <ControlTheme x:Key="BarAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <ControlTheme x:Key="BarAction" TargetType="Button" BasedOn="{StaticResource CallButton}">
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Style Selector="^ /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="0"/>
-            </Style>
-            <Style Selector="^:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
-            </Style>
-            <Style Selector="^.sharing /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
-            </Style>
-            <Style Selector="^.afk /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource AfkActiveBackgroundBrush}"/>
-            </Style>
-            <Style Selector="^.mutedSpeech /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
-            </Style>
         </ControlTheme>
         <!-- Leaving the session, or the picture over the whole surface, stands apart, in the red of the buttons that delete or leave -->
         <!-- On the button itself: a plain template style would lose to the template's own binding of the fill -->
@@ -142,7 +121,7 @@
                                                           IsVisible="{Binding !IsCameraOn}"
                                                           ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding CameraBlockText}"
                                                           Command="{Binding ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"/>
-                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.stop}"
+                                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.stop}"
                                                           IsVisible="{Binding IsCameraOn}" Command="{Binding ToggleCameraCommand}"
                                                           menus:FlyoutMenu.CloseOnClick="True"/>
                                     <menus:MenuItemButton Icon="{StaticResource ScreenShareIcon}" Content="{l:Text broadcast.screen.start}"
@@ -153,7 +132,7 @@
                                     <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text hybrid.screen.change}"
                                                           IsVisible="{Binding IsScreenShareOn}" Command="{Binding ChangeScreenShareCommand}"
                                                           menus:FlyoutMenu.CloseOnClick="True"/>
-                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
+                                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
                                                           IsVisible="{Binding IsScreenShareOn}" Command="{Binding ToggleScreenShareCommand}"
                                                           menus:FlyoutMenu.CloseOnClick="True"/>
                                     <Separator Theme="{StaticResource MenuSeparator}"/>

@@ -84,10 +84,10 @@
                                     <menus:LazyFlyout.ContentTemplate>
                                         <DataTemplate x:DataType="chatVm:ChatViewerVM">
                                             <StackPanel Spacing="2">
-                                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}"
+                                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithCrossIcon}"
                                                                       Content="{l:Text privateChats.removeMember}" menus:FlyoutMenu.CloseOnClick="True"
                                                                       IsVisible="{Binding CanRemoveFromGroup}" Command="{Binding RemoveFromGroup}"/>
-                                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource HammerIcon}"
+                                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource HammerIcon}"
                                                                       Content="{l:Text peer.ban}" menus:FlyoutMenu.CloseOnClick="True"
                                                                       IsVisible="{Binding CanBan}" Command="{Binding Ban}"/>
                                                 <menus:MenuItemButton Icon="{StaticResource HammerIcon}"

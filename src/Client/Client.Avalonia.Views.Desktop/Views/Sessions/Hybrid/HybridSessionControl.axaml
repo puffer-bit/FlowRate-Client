@@ -101,7 +101,7 @@
                                                       ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding StatusBar.CameraBlockText}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       Command="{Binding StatusBar.ToggleCameraCommand}"/>
-                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource VideoCameraIcon}"
+                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource VideoCameraIcon}"
                                                       Content="{l:Text camera.stop}"
                                                       IsVisible="{Binding StatusBar.IsCameraOn}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
@@ -117,7 +117,7 @@
                                                       IsVisible="{Binding StatusBar.IsScreenShareOn}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       Command="{Binding StatusBar.ChangeScreenShareCommand}"/>
-                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}"
+                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource ScreenShareIcon}"
                                                       Content="{l:Text hybrid.screen.stop}"
                                                       IsVisible="{Binding StatusBar.IsScreenShareOn}"
                                                       menus:FlyoutMenu.CloseOnClick="True"

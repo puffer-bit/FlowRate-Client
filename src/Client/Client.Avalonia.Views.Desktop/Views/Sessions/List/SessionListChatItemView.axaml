@@ -158,7 +158,7 @@
                                                       Command="{Binding ToggleMuteCommand}"
                                                       CommandParameter="{Binding Model.Id, TargetNullValue=0}"/>
                                 <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanManage, TargetNullValue=False}"/>
-                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       IsVisible="{Binding CanManage, TargetNullValue=False}"
                                                       Command="{Binding DeleteSessionCommand}"

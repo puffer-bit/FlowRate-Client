@@ -40,7 +40,7 @@ internal sealed partial class TrayService
             _voiceSeparator.GetObservable(NativeMenuItem.IsVisibleProperty)));
         items.Children.Add(separator);
         var exit = CreateTrayItem(_exitItem, "DoorWithRedArrowIcon", Exit, host);
-        exit.Classes.Add("danger");
+        exit.IsDanger = true;
         items.Children.Add(exit);
 
         host.Content = new TrayMenuFlyout { Content = items }.BuildPresenter();

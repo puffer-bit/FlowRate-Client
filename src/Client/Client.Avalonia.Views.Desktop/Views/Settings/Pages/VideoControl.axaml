@@ -39,7 +39,7 @@
             </ui:SettingsRow>
         </DataTemplate>
         <!-- The codec settings button; tinted as a warning while the codec has settings of its own -->
-        <ControlTheme x:Key="CodecSettingsButton" TargetType="Button" BasedOn="{StaticResource GhostIconButton}">
+        <ControlTheme x:Key="CodecSettingsButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
             <Style Selector="^.modified">
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Background" Value="{DynamicResource WarningBannerBackgroundBrush}"/>

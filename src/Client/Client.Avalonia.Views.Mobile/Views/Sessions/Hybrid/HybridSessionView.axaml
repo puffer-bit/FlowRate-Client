@@ -39,14 +39,6 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </ControlTheme>
-        <ControlTheme x:Key="ScreenActionBorderless" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
-            <Setter Property="Width" Value="40"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="CornerRadius" Value="20"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </ControlTheme>
     </UserControl.Resources>
 
     <!-- The session we are in: the screens and cameras shown in it, who is in it, and the microphone,
@@ -56,11 +48,11 @@
             <!-- A faint card behind the signal and the name, as on the desktop -->
             <Border Grid.Column="1" Grid.ColumnSpan="2" Margin="-4,-2"
                     CornerRadius="10" Background="{DynamicResource ColorOverlaySubtle}"/>
-            <Button Theme="{StaticResource ScreenActionBorderless}" Grid.Column="0" Width="44" Height="44"
+            <Button Theme="{StaticResource RoundIconButton}" Grid.Column="0"
                     Click="OnBackClick">
                 <Path Theme="{StaticResource BackArrow}"/>
             </Button>
-            <Button Theme="{StaticResource ScreenActionBorderless}" Grid.Column="1" Width="44" Height="44"
+            <Button Theme="{StaticResource RoundIconButton}" Grid.Column="1"
                     Click="OnStatsClick" ToolTip.Tip="{l:Text hybrid.stats.open}">
                 <Panel Width="24" Height="24">
                     <loadingIndicators:ProgressRing Width="20" Height="20" MinWidth="20" MinHeight="20"
