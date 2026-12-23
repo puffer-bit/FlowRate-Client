@@ -315,7 +315,7 @@
                                 <Button Theme="{StaticResource GhostButton}" Grid.Column="1" VerticalAlignment="Center"
                                         Command="{Binding PlayCommand}"
                                         ToolTip.Tip="{l:Text settings.audio.soundEvents.listen}" AutomationProperties.Name="{l:Text settings.audio.soundEvents.listen}">
-                                    <Image Width="16" Height="16" Source="{StaticResource PlayIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PlayIcon}"/>
                                 </Button>
                                 <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsEnabled}"/>
                             </Grid>

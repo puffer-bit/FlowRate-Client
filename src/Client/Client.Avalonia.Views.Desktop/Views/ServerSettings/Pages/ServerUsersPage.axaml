@@ -67,7 +67,7 @@
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{StaticResource BaseUsersIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource BaseUsersIcon}"/>
                     <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CountText}"/>
                 </StackPanel>
             </Border>
@@ -173,9 +173,9 @@
                                                                Text="{Binding Username}"/>
                                         <indicators:UserKindBadge Kind="{Binding Kind}"/>
                                         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                            <Image Width="16" Height="16" Source="{StaticResource HammerIcon}"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource HammerIcon}"
                                                    IsVisible="{Binding IsBanned}" ToolTip.Tip="{Binding BanDetails, FallbackValue={l:Text serverSettings.users.banned}, TargetNullValue={l:Text serverSettings.users.banned}}"/>
-                                            <Image Width="16" Height="16" Source="{StaticResource SnowflakeIcon}"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SnowflakeIcon}"
                                                    IsVisible="{Binding IsFrozen}" ToolTip.Tip="{Binding FrozenDetails}"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -206,7 +206,7 @@
                                     </ItemsControl>
                                 </StackPanel>
 
-                                <Image Grid.Column="2" Width="16" Height="16" VerticalAlignment="Center"
+                                <Image Grid.Column="2" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                        Source="{StaticResource MoreIcon}"
                                        IsVisible="{Binding HasActions}"/>
                             </Grid>

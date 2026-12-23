@@ -10,9 +10,9 @@
     <Border Background="{DynamicResource BackgroundBrush}" Padding="8,8,8,6">
         <Grid RowDefinitions="Auto,*" RowSpacing="6">
             <StackPanel Spacing="4">
-                <Grid ColumnDefinitions="14,*" ColumnSpacing="6" Margin="6,0"
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="6,0"
                       ToolTip.Tip="{l:Text chat.pinned.title}">
-                    <Image Width="14" Height="14" Source="{StaticResource PinIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PinIcon}"/>
                     <TextBlock Grid.Column="1" Text="{Binding PinsCaption}" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
                 </Grid>

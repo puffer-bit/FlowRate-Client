@@ -70,7 +70,7 @@
                     <indicators:SignalIndicator Width="22" Height="22"
                                                 Level="{Binding StatusBar.Stats.SignalLevel}"
                                                 IsVisible="{Binding StatusBar.IsConnected}"/>
-                    <Image Width="20" Height="20"
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                            Source="{Binding StatusBar.IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}">
                         <Image.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -145,18 +145,18 @@
                                                         <Binding Path="IsCamera"/>
                                                     </MultiBinding>
                                                 </Button.IsVisible>
-                                                <Image Width="20" Height="20" Source="{StaticResource SwitchCameraIcon}"/>
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource SwitchCameraIcon}"/>
                                             </Button>
                                             <Panel>
                                                 <Button Theme="{StaticResource ScreenAction}" Command="{Binding WatchCommand}"
                                                         IsVisible="{Binding !IsWatched}"
                                                         ToolTip.Tip="{l:Text hybrid.screen.watch}">
-                                                    <Image Width="20" Height="20" Source="{StaticResource EyeIcon}"/>
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource EyeIcon}"/>
                                                 </Button>
                                                 <Button Theme="{StaticResource ScreenAction}" Command="{Binding StopWatchingCommand}"
                                                         IsVisible="{Binding IsWatched}"
                                                         ToolTip.Tip="{l:Text hybrid.screen.stopWatching}">
-                                                    <Image Width="20" Height="20" Source="{StaticResource CrossedEyeIcon}"/>
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CrossedEyeIcon}"/>
                                                 </Button>
                                             </Panel>
                                         </StackPanel>
@@ -172,9 +172,9 @@
                                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8" Margin="8,4">
                                             <Button Grid.Column="0" Theme="{StaticResource ScreenAction}" Command="{Binding ToggleMute}" IsVisible="{Binding HasSoundControls}">
                                                 <Panel>
-                                                    <Image Width="20" Height="20" Source="{StaticResource HighVolumeIcon}"
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource HighVolumeIcon}"
                                                            IsVisible="{Binding !IsMuted}"/>
-                                                    <Image Width="20" Height="20" Source="{StaticResource CrossedNoVolumeIcon}"
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CrossedNoVolumeIcon}"
                                                            IsVisible="{Binding IsMuted}"/>
                                                 </Panel>
                                             </Button>
@@ -185,7 +185,7 @@
                                                     IsEnabled="{Binding !IsMuted}"/>
                                             <Button Grid.Column="2" Theme="{StaticResource ScreenAction}" Click="OnFullscreenClick"
                                                     ToolTip.Tip="{l:Text hybrid.screen.expand}">
-                                                <Image Width="20" Height="20" Source="{StaticResource FullscreenIcon}"/>
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource FullscreenIcon}"/>
                                             </Button>
                                         </Grid>
                                     </StackPanel>
@@ -240,7 +240,7 @@
                                                    Text="{Binding DisplayedName}"/>
                                         <indicators:UserKindBadge Grid.Column="2" Margin="6,0,0,0" Kind="{Binding Kind}"/>
                                         <!-- The owner has a crown after the name -->
-                                        <Image Grid.Column="1" Width="16" Height="16" Margin="4,0,0,0"
+                                        <Image Grid.Column="1" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="4,0,0,0"
                                                VerticalAlignment="Center" Source="{StaticResource CrownIcon}"
                                                IsVisible="{Binding IsOwner}"/>
                                     </Grid>
@@ -252,22 +252,22 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
                                             VerticalAlignment="Center">
-                                    <Image Width="20" Height="20" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                                            Source="{StaticResource ScreenShareIcon}"
                                            IsVisible="{Binding IsSharingScreen}"/>
-                                    <Image Width="20" Height="20" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                                            Source="{StaticResource VideoCameraIcon}"
                                            IsVisible="{Binding IsCameraOn}"/>
                                     <!-- A bot receives media of the session -->
-                                    <Image Width="20" Height="20"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{StaticResource RecordingIcon}"
                                            IsVisible="{Binding ShowsListeningMark}"/>
                                     <!-- The AFK mark stands for the microphone and the sound -->
-                                    <Image Width="20" Height="20"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{StaticResource AfkIcon}"
                                            IsVisible="{Binding IsAfk}"/>
                                     <!-- With all the sound off the crossed headphones say it all -->
-                                    <Image Width="20" Height="20"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}">
                                         <Image.IsVisible>
                                             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -276,7 +276,7 @@
                                             </MultiBinding>
                                         </Image.IsVisible>
                                     </Image>
-                                    <Image Width="20" Height="20"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{StaticResource CrossedHeadphonesIcon}"
                                            IsVisible="{Binding ShowsSoundOff}"/>
                                 </StackPanel>
@@ -324,10 +324,10 @@
                                 </Grid>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
                                             VerticalAlignment="Center">
-                                    <Image Width="20" Height="20"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{StaticResource ScreenShareIcon}"
                                            IsVisible="{Binding IsSharingScreen}"/>
-                                    <Image Width="20" Height="20"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                                            IsVisible="{Binding ShowsMicrophoneOff}" anim:IconSwap.Animate="True"/>
                                 </StackPanel>
@@ -353,7 +353,7 @@
             <Button Theme="{StaticResource VoiceAction}" Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit}"
                     Command="{Binding StatusBar.ToggleMicrophoneCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleMicrophone}">
-                <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                <Image anim:IconSwap.Animate="True" Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             </Button>
 
             <!-- Starts with the camera facing the user; the card of our camera turns it around -->
@@ -361,9 +361,9 @@
                     IsVisible="{Binding StatusBar.CanUseCamera}"
                     ToolTip.Tip="{l:Text camera.start}">
                 <Panel>
-                    <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{StaticResource VideoCameraIcon}"
+                    <Image anim:IconSwap.Animate="True" Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource VideoCameraIcon}"
                            IsVisible="{Binding StatusBar.IsCameraOn}"/>
-                    <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{StaticResource CrossedVideoCameraIcon}"
+                    <Image anim:IconSwap.Animate="True" Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource CrossedVideoCameraIcon}"
                            IsVisible="{Binding !StatusBar.IsCameraOn}"/>
                 </Panel>
             </Button>
@@ -371,21 +371,21 @@
             <Button Theme="{StaticResource VoiceAction}" Command="{Binding StatusBar.ToggleSoundCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleSound}">
                 <Panel>
-                    <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{StaticResource HeadphonesIcon}"
+                    <Image anim:IconSwap.Animate="True" Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource HeadphonesIcon}"
                            IsVisible="{Binding StatusBar.IsSoundOn}"/>
-                    <Image anim:IconSwap.Animate="True" Width="24" Height="24" Source="{StaticResource CrossedHeadphonesIcon}"
+                    <Image anim:IconSwap.Animate="True" Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource CrossedHeadphonesIcon}"
                            IsVisible="{Binding !StatusBar.IsSoundOn}"/>
                 </Panel>
             </Button>
 
             <Button Theme="{StaticResource VoiceAction}" Click="OnAudioDevicesClick"
                     ToolTip.Tip="{l:Text hybrid.audio.device}">
-                <Image Width="24" Height="24" Source="{StaticResource GearIcon}"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource GearIcon}"/>
             </Button>
 
             <Button Theme="{StaticResource VoiceAction}" Command="{Binding StatusBar.CloseCommand}"
                     ToolTip.Tip="{l:Text main.voice.leave}">
-                <Image Width="24" Height="24" Source="{StaticResource DoorWithRedArrowIcon}"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DoorWithRedArrowIcon}"/>
             </Button>
         </StackPanel>
         </StackPanel>
@@ -400,7 +400,7 @@
             <Button Theme="{StaticResource ScreenAction}" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Top"
                     Opacity="0.7" Click="OnCloseFullscreenClick"
                     ToolTip.Tip="{l:Text hybrid.screen.collapse}">
-                <Image Width="20" Height="20" Source="{StaticResource CollapseIcon}"/>
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CollapseIcon}"/>
             </Button>
         </Panel>
     </Grid>

@@ -56,7 +56,7 @@
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{StaticResource ServerIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ServerIcon}"/>
                     <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding ServersPage.CountText}"/>
                 </StackPanel>
             </Border>
@@ -106,7 +106,7 @@
                                     Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.DeleteCoordinatorCommand}"
                                     CommandParameter="{Binding}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TrashIcon}"/>
                                     <TextBlock Text="{l:Text settings.accounting.forget}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -130,7 +130,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:SavedUserModel">
                                         <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
-                                            <Image Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center"
+                                            <Image Grid.Column="0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                    Source="{StaticResource UserIcon}"/>
                                             <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Username}"/>
                                             <!-- An account without a device here has to log in again -->
@@ -141,7 +141,7 @@
                                             <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3" VerticalAlignment="Center"
                                                     ToolTip.Tip="{l:Text settings.accounting.identityActions}"
                                                     AutomationProperties.Name="{l:Text settings.accounting.identityActions}">
-                                                <Image Width="16" Height="16" Source="{StaticResource MoreIcon}"/>
+                                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource MoreIcon}"/>
                                                 <Button.Flyout>
                                                     <Flyout Placement="BottomEdgeAlignedRight">
                                                         <StackPanel Spacing="2" x:DataType="models:SavedUserModel">
@@ -200,7 +200,7 @@
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{StaticResource KeyIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource KeyIcon}"/>
                     <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CertificatesPage.CountText}"/>
                 </StackPanel>
             </Border>
@@ -243,7 +243,7 @@
                                     Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.ForgetCertificateCommand}"
                                     CommandParameter="{Binding}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TrashIcon}"/>
                                     <TextBlock Text="{l:Text settings.accounting.forget}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -261,7 +261,7 @@
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.accounting.certificate.validUntil}"/>
                                 <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6">
                                     <TextBlock FontSize="{StaticResource CaptionFontSize}" Text="{Binding ValidUntil}"/>
-                                    <Image Width="14" Height="14" IsVisible="{Binding IsExpired}"
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="{Binding IsExpired}"
                                            ToolTip.Tip="{l:Text settings.accounting.certificate.expired}"
                                            Source="{StaticResource WarningIcon}"/>
                                 </StackPanel>

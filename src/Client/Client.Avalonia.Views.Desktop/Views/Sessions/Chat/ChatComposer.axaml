@@ -58,7 +58,7 @@
                          sends the message without one -->
                     <Grid ColumnDefinitions="Auto, *, Auto" Margin="10,8,6,0"
                           IsVisible="{Binding IsLinkPreviewBarVisible}">
-                        <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
+                        <Image Grid.Column="0" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="0,0,8,0"
                                VerticalAlignment="Center" Opacity="0.8"
                                Source="{StaticResource FormatLinkIcon}"/>
                         <ContentControl Grid.Column="1" Content="{Binding ComposerLinkPreview}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
@@ -84,7 +84,7 @@
                                 ToolTip.Tip="{l:Text chat.linkPreview.close}"
                                 Command="{Binding CloseLinkPreviewCommand}"
                                 AutomationProperties.Name="{l:Text chat.linkPreview.close}">
-                            <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                         </Button>
                     </Grid>
 
@@ -99,7 +99,7 @@
                                 ToolTip.Tip="{Binding AttachToolTip}"
                                 ToolTip.ShowOnDisabled="True"
                                 AutomationProperties.Name="{Binding AttachToolTip}">
-                            <Image Width="20" Height="20" Source="{StaticResource ClipIcon}"/>
+                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ClipIcon}"/>
                             <!-- What is done to images attached from now on, also before any is attached -->
                             <Button.ContextFlyout>
                                 <Flyout Placement="TopEdgeAlignedLeft">

@@ -34,7 +34,7 @@
                         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                             <SelectableTextBlock Grid.Column="0" IsHitTestVisible="{DynamicResource MessageBoxTextHitTest}" VerticalAlignment="Center"
                                                  Text="{Binding Detail}" TextWrapping="Wrap"/>
-                            <buttons:CopyButton Grid.Column="1" VerticalAlignment="Top" Width="32" Height="32" IconSize="18"
+                            <buttons:CopyButton Grid.Column="1" VerticalAlignment="Top" Width="32" Height="32" IconSize="{StaticResource IconSizeM}"
                                                 IsVisible="{Binding CanCopyDetail}" Text="{Binding CopyText}"/>
                         </Grid>
                     </Border>

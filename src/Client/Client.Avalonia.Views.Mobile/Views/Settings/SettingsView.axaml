@@ -154,7 +154,7 @@
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Click="OnBackClick">
                 <!-- The arrow of the scroll-down button, turned to point back -->
-                <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
 
             <Panel Grid.Column="1" x:Name="HeaderArea">
@@ -189,7 +189,7 @@
                         </Transitions>
                     </TextBox.Transitions>
                     <TextBox.InnerLeftContent>
-                        <Image Width="16" Height="16" Margin="10,0,0,0" VerticalAlignment="Center"
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="10,0,0,0" VerticalAlignment="Center"
                                Source="{StaticResource FindIcon}"/>
                     </TextBox.InnerLeftContent>
                 </TextBox>
@@ -206,7 +206,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Click="OnAppearanceClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource PaintRollerIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource PaintRollerIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.appearance.name}"/>
                                 <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
@@ -216,7 +216,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Click="OnBehaviorClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource LightningIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource LightningIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.behavior.name}"/>
                                 <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
@@ -226,7 +226,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Click="OnAudioClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource VoiceIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource VoiceIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.audio.name}"/>
                                 <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
@@ -236,7 +236,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Click="OnVideoClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource VideoCameraIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource VideoCameraIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.video.name}"/>
                                 <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
@@ -246,7 +246,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Click="OnStorageClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource StorageIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource StorageIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.storage.name}"/>
                                 <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
@@ -256,7 +256,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Click="OnAccountingClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource ShieldedUser}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource ShieldedUser}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.accounting.name}"/>
                                 <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
@@ -266,7 +266,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Click="OnDebugClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource DebugIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DebugIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.debug.name}"/>
                                 <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
@@ -276,7 +276,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Click="OnExperimentalClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource RadiationIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource RadiationIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.experimental.name}"/>
                                 <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
@@ -287,7 +287,7 @@
                         <Button Theme="{StaticResource CategoryButton}" IsEnabled="False">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource AndroidIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource AndroidIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.platform.name}"/>
                             </Grid>
@@ -299,7 +299,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Classes="danger" Click="OnResetClick">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource ResetIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource ResetIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.reset}"/>
                             </Grid>
@@ -311,7 +311,7 @@
                         <Button Theme="{StaticResource CategoryButton}" Click="OnAboutClick">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="22" Height="22" Source="{StaticResource IInCircleIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource IInCircleIcon}"/>
                                 </Border>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.about.name}"/>
                                 <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
@@ -355,7 +355,7 @@
                                     <!-- Tells that no speaker of the language has checked the texts -->
                                     <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
                                                 IsVisible="{Binding IsMachineTranslated}">
-                                        <Image Width="14" Height="14" Source="{StaticResource SparklesIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SparklesIcon}"/>
                                         <TextBlock Text="{l:Text settings.appearance.language.aiTranslated}"
                                                    FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
@@ -423,8 +423,8 @@
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
                                 <!-- The last server shows a clock in place of the planet -->
                                 <Panel>
-                                    <Image Width="20" Height="20" Source="{StaticResource PlanetIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                                    <Image Width="20" Height="20" Source="{StaticResource RecentEmojiIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PlanetIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource RecentEmojiIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
                                 </Panel>
                                 <Panel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
@@ -439,8 +439,8 @@
                         <DataTemplate x:DataType="models:SavedCoordinatorModel">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
                                 <Panel VerticalAlignment="Center">
-                                    <Image Width="24" Height="24" Source="{StaticResource PlanetIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                                    <Image Width="24" Height="24" Source="{StaticResource RecentEmojiIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource PlanetIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource RecentEmojiIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
                                 </Panel>
                                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                     <TextBlock FontWeight="SemiBold" Text="{Binding Name}"
@@ -468,7 +468,7 @@
                                     <avatars:UserAvatar Width="22" Height="22" UserName="{Binding Username}"
                                                         Coordinator="{Binding CoordinatorId}" AvatarUrl="{Binding AvatarUrl}"
                                                         IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                    <Image Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                            Source="{Binding EntryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                                            IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 </Panel>
@@ -488,7 +488,7 @@
                                                         IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
                                     <Border Grid.Column="0" Width="28" Height="28" VerticalAlignment="Center"
                                             IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                        <Image Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Source="{Binding EntryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                     </Border>
                                     <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
@@ -621,7 +621,7 @@
                                                TextWrapping="Wrap" Text="{Binding Title}"/>
                                     <Button Theme="{StaticResource ListenButton}" Grid.Column="1"
                                             Command="{Binding PlayCommand}">
-                                        <Image Width="18" Height="18" Source="{StaticResource PlayIcon}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PlayIcon}"/>
                                     </Button>
                                     <ToggleSwitch Theme="{StaticResource RowSwitch}" Grid.Column="2" VerticalAlignment="Center"
                                                   IsChecked="{Binding IsEnabled}"/>
@@ -867,7 +867,7 @@
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{StaticResource ServerIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ServerIcon}"/>
                     <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding ServersPage.CountText}"/>
                 </StackPanel>
             </Border>
@@ -910,7 +910,7 @@
                                 <Button Theme="{StaticResource ForgetButton}" Grid.Row="0" Grid.Column="2"
                                         Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.DeleteCoordinatorCommand}"
                                         CommandParameter="{Binding}">
-                                    <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource TrashIcon}"/>
                                 </Button>
 
                                 <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
@@ -930,7 +930,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:SavedUserModel">
                                             <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
-                                                <Image Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center"
+                                                <Image Grid.Column="0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                        Source="{StaticResource UserIcon}"/>
                                                 <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Username}"/>
                                                 <!-- An account without a device here has to log in again -->
@@ -941,7 +941,7 @@
                                             <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3" VerticalAlignment="Center"
                                                     ToolTip.Tip="{l:Text settings.accounting.identityActions}"
                                                     AutomationProperties.Name="{l:Text settings.accounting.identityActions}">
-                                                <Image Width="16" Height="16" Source="{StaticResource MoreIcon}"/>
+                                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource MoreIcon}"/>
                                                 <common:PopupMenus.Menu>
                                                         <StackPanel Spacing="2" x:DataType="models:SavedUserModel">
                                                             <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
@@ -974,7 +974,7 @@
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{StaticResource KeyIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource KeyIcon}"/>
                     <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CertificatesPage.CountText}"/>
                 </StackPanel>
             </Border>
@@ -1010,7 +1010,7 @@
                                 <Button Theme="{StaticResource ForgetButton}" Grid.Row="0" Grid.Column="2"
                                         Command="{Binding #AccountingPage.((pagesVm:AccountingControlVM)DataContext)?.ForgetCertificateCommand}"
                                         CommandParameter="{Binding}">
-                                    <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource TrashIcon}"/>
                                 </Button>
 
                                 <!-- Each fact under its name: a fingerprint does not fit beside one on a phone -->
@@ -1022,7 +1022,7 @@
                                                Text="{l:Text settings.accounting.certificate.validUntil}"/>
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <TextBlock Theme="{StaticResource Detail}" Text="{Binding ValidUntil}"/>
-                                        <Image Width="14" Height="14" IsVisible="{Binding IsExpired}"
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="{Binding IsExpired}"
                                                Source="{StaticResource WarningIcon}"/>
                                     </StackPanel>
 
@@ -1080,7 +1080,7 @@
                                 Description="{Binding PlatformDetails}"
                                 ui:SettingsPage.SearchKey="about.platform">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Image Width="20" Height="20" VerticalAlignment="Center"
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center"
                                Source="{Binding PlatformIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                         <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding PlatformName}"/>
                     </StackPanel>
@@ -1094,7 +1094,7 @@
                                 ui:SettingsPage.SearchKey="about.repository">
                     <Button Theme="{StaticResource RowButton}" Click="OnRepositoryClick">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Image Width="18" Height="18" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
+                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
                             <TextBlock Text="{l:Text settings.about.repository.open}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -1103,7 +1103,7 @@
                     <!-- Leads nowhere yet: there is no place to support the project at -->
                     <Button Theme="{StaticResource RowButton}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Image Width="18" Height="18" Source="{StaticResource CoinIcon}" VerticalAlignment="Center"/>
+                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CoinIcon}" VerticalAlignment="Center"/>
                             <TextBlock Text="{l:Text settings.about.support.button}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -1218,7 +1218,7 @@
                                                             <DataTemplate x:DataType="pagesVm:ReleaseNoteSection">
                                                                 <Border Theme="{StaticResource ReleaseChip}">
                                                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                                                        <Image Width="12" Height="12" VerticalAlignment="Center"
+                                                                        <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" VerticalAlignment="Center"
                                                                                Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                                                         <TextBlock Theme="{StaticResource ReleaseChipText}" Text="{Binding Heading}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
                                                                         <TextBlock Theme="{StaticResource ReleaseChipCount}" Text="{Binding ChangeCount}"/>
@@ -1272,7 +1272,7 @@
                                                         Padding="8,5" FontSize="{StaticResource CaptionFontSize}" Background="Transparent"
                                                         Foreground="{DynamicResource SecondaryTextBrush}">
                                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                                        <Image Source="{StaticResource GitHubIcon}" Width="16" Height="16"/>
+                                                        <Image Source="{StaticResource GitHubIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
                                                         <TextBlock Text="{l:Text settings.about.releaseNotes.open}"/>
                                                     </StackPanel>
                                                 </Button>

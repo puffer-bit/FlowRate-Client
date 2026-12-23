@@ -27,7 +27,7 @@
                                 <!-- Tells that no speaker of the language has checked the texts -->
                                 <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
                                             IsVisible="{Binding IsMachineTranslated}">
-                                    <Image Width="14" Height="14" Source="{StaticResource SparklesIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SparklesIcon}"/>
                                     <TextBlock Text="{l:Text settings.appearance.language.aiTranslated}"
                                                FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>

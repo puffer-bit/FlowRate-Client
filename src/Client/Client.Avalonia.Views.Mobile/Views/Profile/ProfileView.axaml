@@ -42,7 +42,7 @@
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Command="{Binding CloseCommand}">
                 <!-- The arrow of the scroll-down button, turned to point back -->
-                <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
             <TextBlock Grid.Column="1" FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                        Text="{l:Text main.profile.title}"/>
@@ -80,7 +80,7 @@
                         <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center">
                             <SelectableTextBlock FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
                                                  TextAlignment="Center" Text="{Binding Username}"/>
-                            <indicators:UserKindBadge Grid.Column="1" Kind="{Binding Kind}" IconSize="24" Margin="6,0,0,0"/>
+                            <indicators:UserKindBadge Grid.Column="1" Kind="{Binding Kind}" IconSize="{StaticResource IconSizeL}" Margin="6,0,0,0"/>
                         </Grid>
                         <TextBlock Theme="{StaticResource Hint}" FontSize="{StaticResource BodyFontSize}" TextAlignment="Center" Text="{Binding StatusText}"/>
                     </StackPanel>
@@ -89,7 +89,7 @@
                         <Button Theme="{StaticResource BorderlessButton}" HorizontalAlignment="Center" MinHeight="44"
                                 Command="{Binding ResetAvatarCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Image Width="16" Height="16" Source="{StaticResource ResetIcon}" VerticalAlignment="Center"/>
+                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ResetIcon}" VerticalAlignment="Center"/>
                                 <TextBlock VerticalAlignment="Center" Text="{l:Text profile.avatar.reset}"/>
                             </StackPanel>
                         </Button>
@@ -117,14 +117,14 @@
                         <Button Theme="{StaticResource ProfileAction}" Command="{Binding WriteMessageCommand}"
                                 IsVisible="{Binding CanWriteMessage}" AutomationProperties.Name="{l:Text privateChats.write}">
                             <StackPanel Spacing="6">
-                                <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource SendIcon}"/>
+                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource SendIcon}"/>
                                 <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text privateChats.write}"/>
                             </StackPanel>
                         </Button>
                         <Button Theme="{StaticResource ProfileAction}" Command="{Binding CallCommand}"
                                 IsVisible="{Binding CanCall}" AutomationProperties.Name="{l:Text calls.start}">
                             <StackPanel Spacing="6">
-                                <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource ChatCallStartedIcon}"/>
+                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource ChatCallStartedIcon}"/>
                                 <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text calls.start}"/>
                             </StackPanel>
                         </Button>
@@ -133,11 +133,11 @@
                                 IsVisible="{Binding CanMuteChat}">
                             <Panel>
                                 <StackPanel Spacing="6" IsVisible="{Binding !IsChatMuted}">
-                                    <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource BellIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource BellIcon}"/>
                                     <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text profile.action.mute}"/>
                                 </StackPanel>
                                 <StackPanel Spacing="6" IsVisible="{Binding IsChatMuted}">
-                                    <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource CrossedBellIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource CrossedBellIcon}"/>
                                     <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text profile.action.unmute}"/>
                                 </StackPanel>
                             </Panel>
@@ -145,7 +145,7 @@
                         <Button Theme="{StaticResource ProfileAction}" Command="{Binding EditCommand}"
                                 IsVisible="{Binding CanEdit}" AutomationProperties.Name="{l:Text common.edit}">
                             <StackPanel Spacing="6">
-                                <Image Width="22" Height="22" HorizontalAlignment="Center" Source="{StaticResource PencilIcon}"/>
+                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource PencilIcon}"/>
                                 <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text common.edit}"/>
                             </StackPanel>
                         </Button>
@@ -159,7 +159,7 @@
                             MinHeight="48" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                         <Panel>
                             <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !IsBusy}">
-                                <Image Width="16" Height="16" Source="{StaticResource DisketteIcon}" VerticalAlignment="Center"/>
+                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource DisketteIcon}" VerticalAlignment="Center"/>
                                 <TextBlock VerticalAlignment="Center" Text="{l:Text common.save}"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBusy}">

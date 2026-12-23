@@ -133,7 +133,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
                             IsVisible="{Binding !!Peers.Count}"
                             ToolTip.Tip="{l:Text sessions.participants}">
-                    <Image Width="12" Height="12" Opacity="0.7" Source="{StaticResource BaseUserIcon}"/>
+                    <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Opacity="0.7" Source="{StaticResource BaseUserIcon}"/>
                     <TextBlock Theme="{StaticResource SessionCounter}" Classes.shown="{Binding IsShown}" Text="{Binding Peers.Count}"/>
                     <Path Theme="{StaticResource FoldChevron}" Classes.shown="{Binding IsShown}" Classes.expanded="{Binding #PeersToggle.IsChecked}" Width="10" Height="6" Stretch="None" Margin="2,0,0,0"
                           VerticalAlignment="Center" Data="M 0.75,0.75 L 5,5 L 9.25,0.75"

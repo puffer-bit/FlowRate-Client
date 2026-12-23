@@ -24,7 +24,7 @@
                                         Width="34" Height="34" CornerRadius="{DynamicResource SurfaceCornerRadius}"
                                         VerticalAlignment="Center"
                                         IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <Image Width="18" Height="18" Source="{TemplateBinding Icon}"/>
+                                    <Image Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" Source="{TemplateBinding Icon}"/>
                                 </Border>
 
                                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">

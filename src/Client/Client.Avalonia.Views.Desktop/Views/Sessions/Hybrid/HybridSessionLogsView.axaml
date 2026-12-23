@@ -109,7 +109,7 @@
             </Border>
             <Button x:Name="Clear" Grid.Column="2" VerticalAlignment="Stretch" VerticalContentAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{DynamicResource TrashIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{DynamicResource TrashIcon}"/>
                     <TextBlock Text="{l:Text hybrid.logs.clear}"/>
                 </StackPanel>
             </Button>
@@ -174,7 +174,7 @@
             <TextBlock x:Name="Shown" Theme="{StaticResource Meta}" VerticalAlignment="Center"/>
             <Button x:Name="Copy" Grid.Column="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image x:Name="CopyImage" Width="14" Height="14" Source="{DynamicResource CopyIcon}"/>
+                    <Image x:Name="CopyImage" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{DynamicResource CopyIcon}"/>
                     <TextBlock Text="{l:Text common.copy}"/>
                 </StackPanel>
             </Button>

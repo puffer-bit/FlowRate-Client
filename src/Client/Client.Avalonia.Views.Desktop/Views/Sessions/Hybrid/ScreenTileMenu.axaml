@@ -43,7 +43,7 @@
                                       Command="{Binding PopOutCommand}"
                                       IsVisible="{Binding !IsInWindow}">
                     <menus:MenuItemButton.IconContent>
-                        <Image Width="16" Height="16" Source="{StaticResource PinIcon}" RenderTransform="rotate(45deg)"/>
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PinIcon}" RenderTransform="rotate(45deg)"/>
                     </menus:MenuItemButton.IconContent>
                 </menus:MenuItemButton>
                 <menus:MenuItemButton Icon="{StaticResource PictureInPictureIcon}" Content="{l:Text hybrid.screen.pictureInPicture}"

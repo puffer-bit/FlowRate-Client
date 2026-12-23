@@ -85,7 +85,7 @@
                         <Border.OpacityMask>
                             <VisualBrush Stretch="Uniform">
                                 <VisualBrush.Visual>
-                                    <Image Width="24" Height="24" Source="{StaticResource DevBuildIcon}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DevBuildIcon}"/>
                                 </VisualBrush.Visual>
                             </VisualBrush>
                         </Border.OpacityMask>
@@ -105,7 +105,7 @@
                     Margin="16,0,0,16"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Bottom">
-            <Image Width="20" Height="20" VerticalAlignment="Center"
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center"
                    Source="{Binding SystemIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock FontSize="{StaticResource MicroFontSize}"
@@ -125,7 +125,7 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom">
             <StackPanel Orientation="Horizontal" Spacing="6">
-                <Image Width="16" Height="16" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
                 <TextBlock Text="{l:Text main.menu.updater.github}" VerticalAlignment="Center"/>
             </StackPanel>
         </Button>

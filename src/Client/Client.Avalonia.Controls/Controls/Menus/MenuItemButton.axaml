@@ -25,15 +25,15 @@
                         Background="{TemplateBinding Background}"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Padding="{TemplateBinding Padding}">
-                    <Grid ColumnDefinitions="18,*,Auto,Auto" ColumnSpacing="10">
-                        <Image Grid.Column="0" Width="18" Height="18"
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                        <Image Grid.Column="0" Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}"
                                VerticalAlignment="Center"
                                Source="{TemplateBinding Icon}"/>
-                        <ContentPresenter Grid.Column="0" Width="18" Height="18"
+                        <ContentPresenter Grid.Column="0" Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}"
                                           VerticalAlignment="Center"
                                           Content="{TemplateBinding IconContent}"
                                           HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
-                        <Image Grid.Column="0" Width="18" Height="18" VerticalAlignment="Center"
+                        <Image Grid.Column="0" Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" VerticalAlignment="Center"
                                Source="{DynamicResource MenuCheckIcon}" IsVisible="{TemplateBinding IsChecked}"/>
                         <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1"
                                           Content="{TemplateBinding Content}"

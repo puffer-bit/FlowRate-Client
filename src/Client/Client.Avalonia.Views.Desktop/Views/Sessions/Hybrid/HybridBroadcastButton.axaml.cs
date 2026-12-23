@@ -17,7 +17,7 @@ public sealed partial class HybridBroadcastButton : UserControl
     }
 
     public static readonly StyledProperty<double> IconSizeProperty =
-        AvaloniaProperty.Register<HybridBroadcastButton, double>(nameof(IconSize), 22);
+        AvaloniaProperty.Register<HybridBroadcastButton, double>(nameof(IconSize), 24);
 
     /// <summary>The size of the broadcast icon, to match the other icons of the host</summary>
     public double IconSize

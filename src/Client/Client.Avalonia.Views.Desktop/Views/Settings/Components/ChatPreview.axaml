@@ -105,7 +105,7 @@
                             <Path Theme="{StaticResource MsgTailTheme}" Data="M0,0 C0,8 3,12 9,14 L0,14 Z"/>
                         </Panel>
                         <Panel Grid.Column="2" Theme="{StaticResource MsgListOnlyTheme}">
-                            <Image Source="{StaticResource ReceiptSentIcon}" Width="18" Height="18" Margin="8,2,0,0"
+                            <Image Source="{StaticResource ReceiptSentIcon}" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="8,2,0,0"
                                    VerticalAlignment="Top"/>
                         </Panel>
                         <Panel Grid.Column="0" Theme="{StaticResource MsgContinuationColumnTheme}"
@@ -147,7 +147,7 @@
                             <Path Theme="{StaticResource MsgTailTheme}" Data="M0,0 C0,8 3,12 9,14 L0,14 Z"/>
                         </Panel>
                         <Panel Grid.Column="2" Theme="{StaticResource MsgListOnlyTheme}">
-                            <Image Source="{StaticResource ReceiptReadIcon}" Width="18" Height="18" Margin="8,2,0,0"
+                            <Image Source="{StaticResource ReceiptReadIcon}" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="8,2,0,0"
                                    VerticalAlignment="Top"/>
                         </Panel>
                         <Panel Grid.Column="0" Theme="{StaticResource MsgContinuationColumnTheme}"
@@ -164,7 +164,7 @@
                 <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource PeerItemHoverBrush}"
                         BorderThickness="1" CornerRadius="{StaticResource LargeCornerRadius}">
                     <Grid ColumnDefinitions="Auto, *, Auto" Margin="4">
-                        <Image Grid.Column="0" Width="20" Height="20" Margin="8" VerticalAlignment="Center"
+                        <Image Grid.Column="0" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="8" VerticalAlignment="Center"
                                Source="{StaticResource ClipIcon}"/>
                         <TextBlock Grid.Column="1" Margin="6,0" FontSize="{StaticResource BodyFontSize}" VerticalAlignment="Center"
                                    Foreground="{DynamicResource SecondaryTextBrush}"

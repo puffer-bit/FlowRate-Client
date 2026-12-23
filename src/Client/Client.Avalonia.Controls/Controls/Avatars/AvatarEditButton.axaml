@@ -40,7 +40,7 @@
                         </Transitions>
                     </Panel.Transitions>
                     <Border Background="{DynamicResource DialogBackdropBrush}" CornerRadius="{DynamicResource PillCornerRadius}"/>
-                    <Image Name="EditPencil" Width="20" Height="20" Source="{StaticResource PencilOnImageIcon}"
+                    <Image Name="EditPencil" Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" Source="{StaticResource PencilOnImageIcon}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Panel>
             </Border>

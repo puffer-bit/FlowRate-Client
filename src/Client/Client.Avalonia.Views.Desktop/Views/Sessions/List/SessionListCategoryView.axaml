@@ -114,7 +114,7 @@
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         Command="{Binding CreateSessionCommand}"
                         AutomationProperties.Name="{l:Text sessions.category.createSession}">
-                    <Image Width="20" Height="20" Source="{StaticResource PlusIcon}"/>
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PlusIcon}"/>
                 </Button>
             </Panel>
         </Grid>

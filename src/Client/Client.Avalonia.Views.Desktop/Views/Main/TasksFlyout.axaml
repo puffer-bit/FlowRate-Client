@@ -89,7 +89,7 @@
                     ToolTip.Tip="{l:Text tasks.clear}"
                     Command="{Binding ClearEndedCommand}"
                     AutomationProperties.Name="{l:Text tasks.clear}">
-                <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TrashIcon}"/>
             </Button>
         </Grid>
 
@@ -167,7 +167,7 @@
                                             ToolTip.Tip="{l:Text tasks.cancel}"
                                             AutomationProperties.Name="{l:Text tasks.cancel}"
                                             Command="{Binding CancelCommand}">
-                                        <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                                     </Button>
                                     <Button Theme="{StaticResource BorderlessButton}"
                                             Width="16" Height="16"
@@ -175,7 +175,7 @@
                                             ToolTip.Tip="{l:Text tasks.dismiss}"
                                             AutomationProperties.Name="{l:Text tasks.dismiss}"
                                             Command="{Binding DismissCommand}">
-                                        <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                                     </Button>
                                 </Panel>
                             </Grid>

@@ -22,7 +22,7 @@
             <Button Grid.Column="2" Click="OnSessionLogs" menus:FlyoutMenu.CloseOnClick="True"
                     VerticalAlignment="Center" HorizontalContentAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="18" Height="18" Source="{StaticResource LogsIcon}"/>
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource LogsIcon}"/>
                     <TextBlock Text="{l:Text hybrid.logs.open}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>

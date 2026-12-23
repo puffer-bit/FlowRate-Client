@@ -68,7 +68,7 @@
                         BorderBrush="{DynamicResource ErrorBrush}"
                         IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
-                        <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
                         <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding GeneralError}"/>
                     </Grid>
                 </Border>

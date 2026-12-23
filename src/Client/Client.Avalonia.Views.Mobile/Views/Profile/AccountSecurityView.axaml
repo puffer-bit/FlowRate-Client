@@ -84,12 +84,12 @@
                 <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="0" CornerRadius="22"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         Command="{Binding CloseCommand}" IsVisible="{Binding IsOverview}">
-                    <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                 </Button>
                 <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="0" CornerRadius="22"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         Command="{Binding BackCommand}" IsVisible="{Binding IsChanging}">
-                    <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                 </Button>
             </Panel>
             <TextBlock Grid.Column="1" FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
@@ -147,9 +147,9 @@
                                             <Grid Margin="16,12" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                                 <Panel Theme="{StaticResource RowIcon}">
                                                     <Ellipse Theme="{StaticResource KindTint}" Classes.success="{Binding IsCurrent}"/>
-                                                    <Image Width="20" Height="20" Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
                                                            IsVisible="{Binding IconKey, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                                    <Image Width="20" Height="20" Source="{StaticResource PlanetIcon}"
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PlanetIcon}"
                                                            IsVisible="{Binding IconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
                                                 </Panel>
                                                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
@@ -176,7 +176,7 @@
                                 <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                     <Panel Theme="{StaticResource RowIcon}">
                                         <Ellipse Theme="{StaticResource KindTint}"/>
-                                        <Image Width="20" Height="20" Source="{StaticResource PlusIcon}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PlusIcon}"/>
                                     </Panel>
                                     <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="accent" VerticalAlignment="Center"
                                                Text="{l:Text accountSecurity.link.add}"/>
@@ -190,7 +190,7 @@
                                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                         <Panel Theme="{StaticResource RowIcon}">
                                             <Ellipse Theme="{StaticResource KindTint}" Classes="error"/>
-                                            <Image Width="20" Height="20" Source="{StaticResource DoorWithCrossIcon}"/>
+                                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DoorWithCrossIcon}"/>
                                         </Panel>
                                         <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="danger" VerticalAlignment="Center"
                                                    Text="{l:Text accountSecurity.sessions.endOthers}"/>
@@ -209,7 +209,7 @@
                                 <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                     <Panel Theme="{StaticResource RowIcon}">
                                         <Ellipse Theme="{StaticResource KindTint}" Classes.success="{Binding HasPassword}"/>
-                                        <Image Width="20" Height="20" Source="{StaticResource KeyIcon}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource KeyIcon}"/>
                                     </Panel>
                                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                         <TextBlock Theme="{StaticResource RowTitle}" Text="{l:Text accountSecurity.password}"/>
@@ -228,7 +228,7 @@
                                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                         <Panel Theme="{StaticResource RowIcon}">
                                             <Ellipse Theme="{StaticResource KindTint}" Classes="error"/>
-                                            <Image Width="20" Height="20" Source="{StaticResource TrashIcon}"/>
+                                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource TrashIcon}"/>
                                         </Panel>
                                         <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="danger" VerticalAlignment="Center"
                                                    Text="{l:Text accountSecurity.password.remove}"/>
@@ -243,7 +243,7 @@
                                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                         <Panel Theme="{StaticResource RowIcon}">
                                             <Ellipse Theme="{StaticResource KindTint}" Classes="success"/>
-                                            <Image Width="20" Height="20" Source="{StaticResource GreenShieldIcon}"/>
+                                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource GreenShieldIcon}"/>
                                         </Panel>
                                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                             <TextBlock Theme="{StaticResource RowTitle}" Text="{l:Text accountSecurity.codes}"/>
@@ -257,7 +257,7 @@
                                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                         <Panel Theme="{StaticResource RowIcon}">
                                             <Ellipse Theme="{StaticResource KindTint}" Classes="warning"/>
-                                            <Image Width="20" Height="20" Source="{StaticResource OrangeShieldIcon}"/>
+                                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource OrangeShieldIcon}"/>
                                         </Panel>
                                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                             <TextBlock Theme="{StaticResource RowTitle}" Text="{l:Text accountSecurity.codes}"/>
@@ -274,7 +274,7 @@
                             <Grid Margin="16,12" ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                 <Panel Theme="{StaticResource RowIcon}">
                                     <Ellipse Theme="{StaticResource KindTint}"/>
-                                    <Image Width="20" Height="20" Source="{StaticResource BlueShieldIcon}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource BlueShieldIcon}"/>
                                 </Panel>
                                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Theme="{StaticResource RowTitle}" Text="{l:Text accountSecurity.passkeys}"/>
@@ -294,7 +294,7 @@
                                                     AutomationProperties.Name="{l:Text common.delete}"
                                                     Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.DeletePasskeyCommand}"
                                                     CommandParameter="{Binding}">
-                                                <Image Width="20" Height="20" Source="{StaticResource TrashIcon}" Opacity="0.8"/>
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource TrashIcon}" Opacity="0.8"/>
                                             </Button>
                                         </Grid>
                                     </DataTemplate>
@@ -313,8 +313,8 @@
                                 <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                     <Panel Theme="{StaticResource RowIcon}">
                                         <Ellipse Theme="{StaticResource KindTint}"/>
-                                        <Image Width="20" Height="20" Source="{StaticResource EyeIcon}" IsVisible="{Binding !IsRecoveryPhraseShown}"/>
-                                        <Image Width="20" Height="20" Source="{StaticResource CrossedEyeIcon}" IsVisible="{Binding IsRecoveryPhraseShown}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource EyeIcon}" IsVisible="{Binding !IsRecoveryPhraseShown}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CrossedEyeIcon}" IsVisible="{Binding IsRecoveryPhraseShown}"/>
                                     </Panel>
                                     <Panel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Theme="{StaticResource RowTitle}" IsVisible="{Binding !IsRecoveryPhraseShown}" Text="{l:Text accountSecurity.phrase.show}"/>
@@ -333,7 +333,7 @@
                                         <SelectableTextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap"
                                                              FontFamily="monospace" LineHeight="22"
                                                              Text="{Binding RecoveryPhraseText}"/>
-                                        <buttons:CopyButton Grid.Column="1" VerticalAlignment="Top" Width="32" Height="32" IconSize="20"
+                                        <buttons:CopyButton Grid.Column="1" VerticalAlignment="Top" Width="32" Height="32" IconSize="{StaticResource IconSizeM}"
                                                     Text="{Binding RecoveryPhrase}"/>
                                     </Grid>
                                 </Border>
@@ -349,7 +349,7 @@
                                 <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                     <Panel Theme="{StaticResource RowIcon}">
                                         <Ellipse Theme="{StaticResource KindTint}" Classes="warning"/>
-                                        <Image Width="20" Height="20" Source="{StaticResource ResetIcon}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ResetIcon}"/>
                                     </Panel>
                                     <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" VerticalAlignment="Center"
                                                Text="{l:Text accountSecurity.phrase.reset}"/>
@@ -366,7 +366,7 @@
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                 <Panel Theme="{StaticResource RowIcon}">
                                     <Ellipse Theme="{StaticResource KindTint}" Classes="error"/>
-                                    <Image Width="20" Height="20" Source="{StaticResource DoorWithRedArrowIcon}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DoorWithRedArrowIcon}"/>
                                 </Panel>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="danger" VerticalAlignment="Center"
                                            Text="{l:Text accountSecurity.logout.title}"/>
@@ -405,7 +405,7 @@
                             <TextBox MinHeight="44" VerticalContentAlignment="Center" Text="{Binding LinkCode}" MaxLength="40" PlaceholderText="{l:Text accountSecurity.link.codePlaceholder}"/>
                             <Button Grid.Column="1" MinHeight="44" MinWidth="44" Click="OnScanLinkClick"
                                     ToolTip.Tip="{l:Text link.scan}">
-                                <Image Width="20" Height="20" Source="{StaticResource QrCodeIcon}"/>
+                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource QrCodeIcon}"/>
                             </Button>
                         </Grid>
                         <StackPanel Spacing="6" IsVisible="{Binding IsLinkInfoShown}">

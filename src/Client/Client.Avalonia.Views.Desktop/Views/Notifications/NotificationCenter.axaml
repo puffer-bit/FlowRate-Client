@@ -38,14 +38,14 @@
                         ToolTip.Tip="{l:Text notification.center.mute}"
                         Command="{Binding ToggleSoundCommand}"
                         AutomationProperties.Name="{l:Text notification.center.mute}">
-                    <Image Width="16" Height="16" Source="{StaticResource HighVolumeIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource HighVolumeIcon}"/>
                 </Button>
                 <Button Theme="{StaticResource BorderlessButton}" Width="26" Height="26"
                         IsVisible="{Binding IsSoundMuted}"
                         ToolTip.Tip="{l:Text notification.center.unmute}"
                         Command="{Binding ToggleSoundCommand}"
                         AutomationProperties.Name="{l:Text notification.center.unmute}">
-                    <Image Width="16" Height="16" Source="{StaticResource CrossedNoVolumeIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CrossedNoVolumeIcon}"/>
                 </Button>
             </Panel>
 
@@ -54,7 +54,7 @@
                     ToolTip.Tip="{l:Text notification.center.clear}"
                     Command="{Binding ClearHistoryCommand}"
                     AutomationProperties.Name="{l:Text notification.center.clear}">
-                <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TrashIcon}"/>
             </Button>
         </Grid>
 
@@ -121,7 +121,7 @@
                                             HorizontalAlignment="Right"
                                             Command="{Binding $parent[ItemsControl].((notificationVm:NotificationCenterVM)DataContext)?.RemoveCommand}"
                                             CommandParameter="{Binding}">
-                                        <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                                     </Button>
                                 </Panel>
                             </Grid>

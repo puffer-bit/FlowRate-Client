@@ -114,8 +114,8 @@
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
                                 <!-- The last server shows a clock in place of the planet -->
                                 <Panel>
-                                    <Image Width="20" Height="20" Source="{StaticResource PlanetIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                                    <Image Width="20" Height="20" Source="{StaticResource RecentEmojiIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PlanetIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource RecentEmojiIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
                                 </Panel>
                                 <Panel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
@@ -130,8 +130,8 @@
                         <DataTemplate x:DataType="models:SavedCoordinatorModel">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
                                 <Panel VerticalAlignment="Center">
-                                    <Image Width="24" Height="24" Source="{StaticResource PlanetIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                                    <Image Width="24" Height="24" Source="{StaticResource RecentEmojiIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource PlanetIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource RecentEmojiIcon}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
                                 </Panel>
                                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                     <TextBlock FontWeight="SemiBold" Text="{Binding Name}"
@@ -159,7 +159,7 @@
                                     <avatars:UserAvatar Width="22" Height="22" UserName="{Binding Username}"
                                                         Coordinator="{Binding CoordinatorId}" AvatarUrl="{Binding AvatarUrl}"
                                                         IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                    <Image Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                            Source="{Binding EntryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                                            IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 </Panel>
@@ -179,7 +179,7 @@
                                                         IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
                                     <Border Grid.Column="0" Width="28" Height="28" VerticalAlignment="Center"
                                             IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                        <Image Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Source="{Binding EntryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                     </Border>
                                     <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">

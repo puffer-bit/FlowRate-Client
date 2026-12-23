@@ -89,7 +89,7 @@
                             Click="OnFullScreenClick"
                             ToolTip.Tip="{l:Text hybrid.screen.fullScreen}"
                             AutomationProperties.Name="{l:Text hybrid.screen.fullScreen}">
-                        <Image Width="20" Height="20" Source="{StaticResource FullscreenIcon}"/>
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource FullscreenIcon}"/>
                     </Button>
                     <common:WindowCaptionButtons Margin="4,0,0,0"/>
                 </StackPanel>

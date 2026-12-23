@@ -140,7 +140,7 @@
                     BorderBrush="{DynamicResource WarningBrush}"
                     IsVisible="{Binding Form.MovesEndpoint}">
                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
-                    <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
                     <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}"
                                Text="{l:Text serverSettings.network.restartHint}"/>
                 </Grid>
@@ -164,7 +164,7 @@
                     BorderBrush="{DynamicResource WarningBrush}"
                     IsVisible="{Binding IsChangedElsewhere}">
                 <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
-                    <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource WarningIcon}"/>
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center" Source="{StaticResource WarningIcon}"/>
                     <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center"
                                Text="{l:Text serverSettings.changedElsewhere}"/>
                     <Button Grid.Column="2" Command="{Binding LoadCommand}"
@@ -175,7 +175,7 @@
                     BorderBrush="{DynamicResource ErrorBrush}"
                     IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
-                    <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
                     <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding GeneralError}"/>
                 </Grid>
             </Border>

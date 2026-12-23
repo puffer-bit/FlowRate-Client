@@ -86,7 +86,7 @@
                         <indicators:SignalIndicator Width="22" Height="22"
                                                     Level="{Binding StatusBar.Stats.SignalLevel}"
                                                     IsVisible="{Binding StatusBar.IsConnected}"/>
-                        <Image Width="20" Height="20"
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                Source="{Binding StatusBar.IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}">
                             <Image.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -103,7 +103,7 @@
                                    Text="{Binding StatusBar.SessionName}"/>
                         <!-- Being away stays visible at a glance -->
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Image Width="14" Height="14" VerticalAlignment="Center"
+                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                    Source="{StaticResource AfkIcon}"
                                    IsVisible="{Binding StatusBar.IsAfk}"/>
                             <TextBlock FontSize="{StaticResource CaptionFontSize}"
@@ -119,7 +119,7 @@
                     Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit}"
                     Command="{Binding StatusBar.ToggleMicrophoneCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleMicrophone}">
-                <Image Width="20" Height="20"
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                        Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             </Button>
 
@@ -127,9 +127,9 @@
                     Command="{Binding StatusBar.ToggleSoundCommand}"
                     ToolTip.Tip="{l:Text main.voice.toggleSound}">
                 <Panel>
-                    <Image Width="20" Height="20" Source="{StaticResource HeadphonesIcon}"
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource HeadphonesIcon}"
                            IsVisible="{Binding StatusBar.IsSoundOn}"/>
-                    <Image Width="20" Height="20" Source="{StaticResource CrossedHeadphonesIcon}"
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CrossedHeadphonesIcon}"
                            IsVisible="{Binding !StatusBar.IsSoundOn}"/>
                 </Panel>
             </Button>
@@ -137,7 +137,7 @@
             <Button Grid.Column="3" Theme="{StaticResource CallAction}"
                     Command="{Binding StatusBar.CloseCommand}"
                     ToolTip.Tip="{l:Text main.voice.leave}">
-                <Image Width="20" Height="20" Source="{StaticResource DoorWithRedArrowIcon}"/>
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DoorWithRedArrowIcon}"/>
             </Button>
         </Grid>
         </Panel>

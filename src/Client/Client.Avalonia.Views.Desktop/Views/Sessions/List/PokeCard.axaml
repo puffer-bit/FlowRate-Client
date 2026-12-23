@@ -17,7 +17,7 @@
             <Panel Width="44" Height="44" VerticalAlignment="Top">
                 <Ellipse Fill="{DynamicResource AccentBrush}" Opacity="0.18"/>
                 <Ellipse Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Opacity="0.6"/>
-                <Image Width="24" Height="24" Source="{StaticResource PokeIcon}"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource PokeIcon}"/>
             </Panel>
             <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                 <TextBlock Text="{Binding PokeTitle}"
@@ -46,7 +46,7 @@
                 menus:FlyoutMenu.CloseOnClick="True"
                 Command="{Binding Poke}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Image Width="18" Height="18" Source="{StaticResource PokeIcon}"/>
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PokeIcon}"/>
                 <TextBlock Text="{l:Text peer.poke.send}" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </StackPanel>
         </Button>

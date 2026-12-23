@@ -55,7 +55,7 @@
                             Description="{Binding PlatformDetails}"
                             ui:SettingsPage.SearchKey="about.platform">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="20" Height="20" VerticalAlignment="Center"
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center"
                            Source="{Binding PlatformIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                     <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding PlatformName}"/>
                 </StackPanel>
@@ -69,7 +69,7 @@
                             ui:SettingsPage.SearchKey="about.repository">
                 <Button Click="OnRepositoryClick" MinWidth="130">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Image Margin="0,1,0,0" Width="16" Height="16" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
+                        <Image Margin="0,1,0,0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
                         <TextBlock Text="{l:Text settings.about.repository.open}"/>
                     </StackPanel>
                 </Button>
@@ -78,7 +78,7 @@
                 <!-- Leads nowhere yet: there is no place to support the project at -->
                 <Button MinWidth="130">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Image Margin="0,1,0,0" Width="16" Height="16" Source="{StaticResource CoinIcon}" VerticalAlignment="Center"/>
+                        <Image Margin="0,1,0,0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CoinIcon}" VerticalAlignment="Center"/>
                         <TextBlock Text="{l:Text settings.about.support.button}"/>
                     </StackPanel>
                 </Button>
@@ -196,7 +196,7 @@
                                                         <DataTemplate x:DataType="pagesVm:ReleaseNoteSection">
                                                             <Border Theme="{StaticResource ReleaseChip}">
                                                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                                                    <Image Width="12" Height="12" VerticalAlignment="Center"
+                                                                    <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" VerticalAlignment="Center"
                                                                            Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                                                     <TextBlock Theme="{StaticResource ReleaseChipText}" Text="{Binding Heading}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
                                                                     <TextBlock Theme="{StaticResource ReleaseChipCount}" Text="{Binding ChangeCount}"/>
@@ -254,7 +254,7 @@
                                                             Padding="8,5" FontSize="{StaticResource CaptionFontSize}" Background="Transparent"
                                                             Foreground="{DynamicResource SecondaryTextBrush}">
                                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                                            <Image Source="{StaticResource GitHubIcon}" Width="16" Height="16"/>
+                                                            <Image Source="{StaticResource GitHubIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
                                                             <TextBlock Text="{l:Text settings.about.releaseNotes.open}"/>
                                                         </StackPanel>
                                                     </Button>

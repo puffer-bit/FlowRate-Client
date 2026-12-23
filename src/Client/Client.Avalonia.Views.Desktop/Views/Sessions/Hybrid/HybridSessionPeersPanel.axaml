@@ -45,8 +45,8 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="8,8,8,6" Spacing="6">
             <!-- The same header as over the users of a chat -->
-            <Grid ColumnDefinitions="14,*" ColumnSpacing="6" Margin="6,0">
-                <Image Width="14" Height="14" Source="{StaticResource MicrophoneIcon}"/>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="6,0">
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource MicrophoneIcon}"/>
                 <TextBlock Grid.Column="1" Text="{l:Text privateChats.members}" VerticalAlignment="Center"
                            FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                            Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
@@ -65,8 +65,8 @@
 
             <!-- Members of the chat who are not in its call -->
             <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding Call.HasMembers}">
-                <Grid ColumnDefinitions="14,*,Auto" ColumnSpacing="6" Margin="6,0">
-                    <Image Width="14" Height="14" Source="{StaticResource BaseUsersIcon}"/>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="6,0">
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource BaseUsersIcon}"/>
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{l:Text calls.notInCall}"
                                FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
@@ -74,7 +74,7 @@
                             Command="{Binding Call.RingEveryone}"
                             ToolTip.Tip="{l:Text calls.ringEveryone}"
                             AutomationProperties.Name="{l:Text calls.ringEveryone}">
-                        <Image Width="16" Height="16" Source="{StaticResource ChatCallStartedIcon}"/>
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ChatCallStartedIcon}"/>
                     </Button>
                 </Grid>
                 <!-- Only the members in view are made: the panel scrolls, and the rows below it wait -->
@@ -116,10 +116,10 @@
 
                                             <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding DisplayedName}"
                                                                    TextTrimming="CharacterEllipsis"/>
-                                            <Image Width="14" Height="14" VerticalAlignment="Center"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                    Source="{StaticResource CrownIcon}" IsVisible="{Binding IsOwner}"
                                                    ToolTip.Tip="{l:Text privateChats.owner}"/>
-                                            <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="16"/>
+                                            <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="{StaticResource IconSizeS}"/>
                                         </StackPanel>
                                         <TextBlock Text="{Binding StatusText}" FontSize="{StaticResource MicroFontSize}"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"
@@ -131,7 +131,7 @@
                                             Command="{Binding Ring}"
                                             ToolTip.Tip="{l:Text calls.ringAgain}"
                                             AutomationProperties.Name="{l:Text calls.ringAgain}">
-                                        <Image Width="16" Height="16" Source="{StaticResource ChatCallStartedIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ChatCallStartedIcon}"/>
                                     </Button>
                                 </Grid>
                             </Border>

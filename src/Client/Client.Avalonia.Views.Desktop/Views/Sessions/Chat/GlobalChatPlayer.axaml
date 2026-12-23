@@ -18,15 +18,15 @@
             <Button Theme="{StaticResource GhostButton}" x:Name="CloseButton" Grid.Column="6" Click="OnClose" Width="24" Height="24" Padding="0"
                     ToolTip.Tip="{l:Text chat.media.close}"
                     AutomationProperties.Name="{l:Text chat.media.close}">
-                <Image Source="{StaticResource CloseIcon}" Width="14" Height="14"/>
+                <Image Source="{StaticResource CloseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
             </Button>
             <Button Theme="{StaticResource GhostButton}" x:Name="PlayButton" Click="OnPlay" Width="24" Height="24" Padding="0"
                     ToolTip.Tip="{l:Text chat.audio.play}"
                     AutomationProperties.Name="{l:Text chat.audio.play}">
                 <Panel>
-                    <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="14" Height="14" IsVisible="False"/>
-                    <Image x:Name="PlayImage" Source="{StaticResource PlayIcon}" Width="14" Height="14"/>
-                    <Image x:Name="PauseImage" Source="{StaticResource AudioPauseIcon}" Width="14" Height="14" IsVisible="False"/>
+                    <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
+                    <Image x:Name="PlayImage" Source="{StaticResource PlayIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
+                    <Image x:Name="PauseImage" Source="{StaticResource AudioPauseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
                 </Panel>
             </Button>
             <Slider x:Name="SeekSlider" Grid.Column="2" Minimum="0" Maximum="1" IsEnabled="False"
@@ -34,7 +34,7 @@
                     ToolTip.Tip="{l:Text chat.audio.seek}"/>
             <Button Theme="{StaticResource GhostButton}" x:Name="VolumeButton" Grid.Column="4" Width="24" Height="24" Padding="0"
                     ToolTip.Tip="{l:Text peer.volume}">
-                <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="14" Height="14"/>
+                <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
                 <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight">
                         <StackPanel Spacing="2">
@@ -53,7 +53,7 @@
             <Button Theme="{StaticResource GhostButton}" x:Name="StopButton" Grid.Column="5" Click="OnStop" Width="24" Height="24" Padding="0"
                     ToolTip.Tip="{l:Text chat.media.stop}"
                     AutomationProperties.Name="{l:Text chat.media.stop}">
-                <Image Source="{StaticResource MediaStopIcon}" Width="14" Height="14"/>
+                <Image Source="{StaticResource MediaStopIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
             </Button>
         </Grid>
     </Border>

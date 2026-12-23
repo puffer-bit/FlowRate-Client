@@ -39,7 +39,7 @@
                 <Button Theme="{StaticResource GhostButton}" IsVisible="{Binding HasGesture}"
                         Command="{Binding ClearCommand}" ToolTip.Tip="{l:Text common.clear}"
                         AutomationProperties.Name="{l:Text common.clear}">
-                    <Image Width="14" Height="14" Source="{StaticResource CloseIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                 </Button>
             </Panel>
             <!-- The field shows the keys; a click on it records new ones, another click cancels -->
@@ -94,7 +94,7 @@
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" MaxWidth="380"
                     IsVisible="{Binding IsTypingKey}">
-            <Image Width="14" Height="14" VerticalAlignment="Top" Margin="0,1,0,0"
+            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Top" Margin="0,1,0,0"
                    Source="{StaticResource WarningIcon}"/>
             <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" MaxWidth="360"
                        Foreground="{DynamicResource WarningBrush}"

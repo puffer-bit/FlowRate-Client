@@ -36,7 +36,7 @@
             <ui:SettingsRow Title="{l:Text serverSettings.info.address}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Theme="{StaticResource Body}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Text="{Binding Address}"/>
-                    <buttons:CopyButton Width="28" Height="28" IconSize="16" VerticalAlignment="Center"
+                    <buttons:CopyButton Width="28" Height="28" IconSize="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                         Text="{Binding Address}"/>
                 </StackPanel>
             </ui:SettingsRow>

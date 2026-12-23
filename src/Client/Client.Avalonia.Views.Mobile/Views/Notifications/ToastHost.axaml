@@ -67,7 +67,7 @@
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                         Command="{Binding SecondaryCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Image Width="16" Height="16" VerticalAlignment="Center"
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                IsVisible="{Binding SecondaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                Source="{Binding SecondaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                         <TextBlock Text="{Binding SecondaryLabel}" VerticalAlignment="Center"/>
@@ -77,7 +77,7 @@
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                         Command="{Binding PrimaryCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Image Width="16" Height="16" VerticalAlignment="Center"
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                IsVisible="{Binding PrimaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                Source="{Binding PrimaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                         <TextBlock Text="{Binding PrimaryLabel}" VerticalAlignment="Center"/>

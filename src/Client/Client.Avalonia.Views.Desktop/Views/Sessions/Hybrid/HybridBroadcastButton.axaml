@@ -42,7 +42,7 @@
                     </StackPanel>
                 </Flyout>
             </Button.Flyout>
-            <Image Width="12" Height="12" Source="{StaticResource DropdownTriangleIcon}"/>
+            <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource DropdownTriangleIcon}"/>
         </Button>
     </Grid>
 </UserControl>

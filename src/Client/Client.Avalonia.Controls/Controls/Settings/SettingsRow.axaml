@@ -22,7 +22,7 @@
                             <!-- Heavier than the description under it, so the two do not read as one paragraph -->
                             <Grid ColumnDefinitions="Auto,*"
                                   IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                <Image Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center"
+                                <Image Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" Margin="0,0,10,0" VerticalAlignment="Center"
                                        Source="{TemplateBinding Icon}"
                                        IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 <TextBlock Name="title" Grid.Column="1"

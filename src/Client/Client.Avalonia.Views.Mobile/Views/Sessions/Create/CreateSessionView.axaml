@@ -47,7 +47,7 @@
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Command="{Binding CloseCommand}">
                 <!-- The arrow of the scroll-down button, turned to point back -->
-                <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
             <TextBlock Grid.Column="1" FontSize="{StaticResource DialogTitleFontSize}" FontWeight="Bold" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis"
@@ -72,7 +72,7 @@
                                     Command="{Binding SelectTypeCommand}"
                                     CommandParameter="{Binding HybridOption}">
                                 <StackPanel Spacing="6">
-                                    <Image Width="24" Height="24" HorizontalAlignment="Left"
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Left"
                                            Source="{StaticResource HybridSessionIcon}"/>
                                     <TextBlock Theme="{StaticResource CardTitle}" TextWrapping="Wrap" Text="{Binding HybridOption.Title}"/>
                                     <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding HybridOption.Description}"/>
@@ -83,7 +83,7 @@
                                     Command="{Binding SelectTypeCommand}"
                                     CommandParameter="{Binding ChatOption}">
                                 <StackPanel Spacing="6">
-                                    <Image Width="24" Height="24" HorizontalAlignment="Left"
+                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Left"
                                            Source="{StaticResource SendIcon}"/>
                                     <TextBlock Theme="{StaticResource CardTitle}" TextWrapping="Wrap" Text="{Binding ChatOption.Title}"/>
                                     <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding ChatOption.Description}"/>
@@ -103,7 +103,7 @@
                                 <Button Theme="{StaticResource TypeCard}" Grid.Column="0" Classes.selected="{Binding !IsGroup}"
                                         Command="{Binding SelectDirectCommand}">
                                     <StackPanel Spacing="6">
-                                        <Image Width="24" Height="24" HorizontalAlignment="Left" Source="{StaticResource BaseUserIcon}"/>
+                                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Left" Source="{StaticResource BaseUserIcon}"/>
                                         <TextBlock Theme="{StaticResource CardTitle}" Text="{l:Text privateChats.direct}"/>
                                         <TextBlock Theme="{StaticResource Hint}" Text="{l:Text privateChats.directDescription}"/>
                                     </StackPanel>
@@ -111,7 +111,7 @@
                                 <Button Theme="{StaticResource TypeCard}" Grid.Column="1" Classes.selected="{Binding IsGroup}"
                                         Command="{Binding SelectGroupCommand}">
                                     <StackPanel Spacing="6">
-                                        <Image Width="24" Height="24" HorizontalAlignment="Left" Source="{StaticResource BaseUsersIcon}"/>
+                                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Left" Source="{StaticResource BaseUsersIcon}"/>
                                         <TextBlock Theme="{StaticResource CardTitle}" Text="{l:Text privateChats.group}"/>
                                         <TextBlock Theme="{StaticResource Hint}" Text="{l:Text privateChats.groupDescription}"/>
                                     </StackPanel>
@@ -145,7 +145,7 @@
                             </avatars:UserAvatar>
                             <Button HorizontalAlignment="Center" Command="{Binding RemoveAvatarCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Image Width="16" Height="16" Source="{StaticResource ResetIcon}" VerticalAlignment="Center"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ResetIcon}" VerticalAlignment="Center"/>
                                     <TextBlock VerticalAlignment="Center" Text="{l:Text common.remove}"/>
                                 </StackPanel>
                             </Button>
@@ -188,8 +188,8 @@
                                                     CommandParameter="{Binding}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <TextBlock Text="{Binding Name}" MaxWidth="150" TextTrimming="CharacterEllipsis"/>
-                                                <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="14"/>
-                                                    <Image Width="12" Height="12" Source="{StaticResource CloseIcon}"/>
+                                                <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="{StaticResource IconSizeS}"/>
+                                                    <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource CloseIcon}"/>
                                                 </StackPanel>
                                             </Button>
                                         </DataTemplate>
@@ -215,7 +215,7 @@
                                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                                                 <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
                                                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="Medium"/>
-                                                                    <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" IconSize="16" Kind="{Binding Kind}"/>
+                                                                    <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" IconSize="{StaticResource IconSizeS}" Kind="{Binding Kind}"/>
                                                                 </Grid>
                                                                 <TextBlock Theme="{StaticResource Hint}" Text="{Binding Username}" IsVisible="{Binding HasUsername}"
                                                                            TextTrimming="CharacterEllipsis"/>
@@ -284,7 +284,7 @@
                         BorderBrush="{DynamicResource ErrorBrush}"
                         IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
-                        <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
                         <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding GeneralError}"/>
                     </Grid>
                 </Border>
@@ -294,7 +294,7 @@
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                     <Panel>
                         <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !IsBusy}">
-                            <Image Width="16" Height="16" Source="{StaticResource PlusIcon}" VerticalAlignment="Center"/>
+                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PlusIcon}" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding SubmitText}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBusy}">

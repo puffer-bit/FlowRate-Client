@@ -80,7 +80,7 @@
                             <Border.OpacityMask>
                                 <VisualBrush Stretch="Uniform">
                                     <VisualBrush.Visual>
-                                        <Image Width="24" Height="24" Source="{StaticResource DevBuildIcon}"/>
+                                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DevBuildIcon}"/>
                                     </VisualBrush.Visual>
                                 </VisualBrush>
                             </Border.OpacityMask>

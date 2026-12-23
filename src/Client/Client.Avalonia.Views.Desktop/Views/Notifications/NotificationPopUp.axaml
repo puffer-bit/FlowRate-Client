@@ -43,7 +43,7 @@
                     VerticalAlignment="Top"
                     Command="{Binding CloseCommand}"
                     IsVisible="{Binding !IsLoading}">
-                <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
             </Button>
         </Grid>
     </Border>

@@ -145,15 +145,15 @@
                 <Button Theme="{StaticResource ChatRoundGhost}" IsVisible="{Binding StatusBar.CanHaveCalls}"
                         Command="{Binding StatusBar.CallCommand}" ToolTip.Tip="{Binding StatusBar.CallTip}">
                     <Panel>
-                        <Image Width="24" Height="24" Source="{StaticResource ChatCallStartedIcon}"
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource ChatCallStartedIcon}"
                                IsVisible="{Binding !StatusBar.IsCallRunning}"/>
-                        <Image Width="24" Height="24" Source="{StaticResource DoorEnterIcon}"
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DoorEnterIcon}"
                                IsVisible="{Binding StatusBar.IsCallRunning}"/>
                     </Panel>
                 </Button>
                 <Button Theme="{StaticResource ChatRoundGhost}"
                         ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
-                    <Image Width="20" Height="20" Source="{StaticResource MoreIcon}"/>
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource MoreIcon}"/>
                     <common:PopupMenus.Menu>
                         <StackPanel Spacing="2">
                             <menus:MenuItemButton Icon="{StaticResource BaseUsersIcon}" Content="{l:Text chat.viewers.title}"
@@ -232,7 +232,7 @@
                 HorizontalAlignment="Right" VerticalAlignment="Top"
                 Background="{DynamicResource SurfaceBrush}"
                 IsHitTestVisible="False" Opacity="0">
-            <Image Width="20" Height="20" Source="{StaticResource ReplyIcon}"/>
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ReplyIcon}"/>
         </Border>
 
         <loadingIndicators:ChatSkeleton Grid.Row="2"
@@ -324,7 +324,7 @@
                      sends the message without one -->
                 <Grid ColumnDefinitions="Auto, *, Auto" Margin="14,8,6,0"
                       IsVisible="{Binding Composer.IsLinkPreviewBarVisible}">
-                    <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
+                    <Image Grid.Column="0" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="0,0,8,0"
                            VerticalAlignment="Center" Opacity="0.8"
                            Source="{StaticResource FormatLinkIcon}"/>
                     <ContentControl Grid.Column="1" Content="{Binding Composer.ComposerLinkPreview}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
@@ -351,7 +351,7 @@
                             Focusable="False"
                             AutomationProperties.Name="{l:Text chat.linkPreview.close}"
                             Command="{Binding Composer.CloseLinkPreviewCommand}">
-                        <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                     </Button>
                 </Grid>
 
@@ -405,7 +405,7 @@
                                             <Panel>
                                                 <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
                                                        IsVisible="{Binding IsImage}"/>
-                                                <Image Width="20" Height="20" Source="{StaticResource ClipIcon}"
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ClipIcon}"
                                                        IsVisible="{Binding IsFile}"/>
                                             </Panel>
                                         </Border>
@@ -424,7 +424,7 @@
                                                 Focusable="False"
                                                 Command="{Binding $parent[ItemsControl].((chatVm:ActiveChatSessionVM)DataContext)?.Composer.RemoveAttachmentCommand}"
                                                 CommandParameter="{Binding}">
-                                            <Image Width="14" Height="14" Source="{StaticResource CloseIcon}"/>
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                                         </Button>
                                     </Grid>
                                 </Border>
@@ -441,7 +441,7 @@
                             Focusable="False"
                             IsVisible="{Binding Composer.IsAttachmentsAllowed}"
                             Command="{Binding Composer.AttachFilesCommand}">
-                        <Image Width="20" Height="20" Source="{StaticResource ClipIcon}"/>
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ClipIcon}"/>
                         <!-- A long press chooses what is done to files attached from now on -->
                         <common:PopupMenus.ContextMenu>
                                 <StackPanel Spacing="2">
@@ -551,15 +551,15 @@
                                 </StackPanel>
                                 <Button Theme="{StaticResource ChatRound}" Grid.Column="1" Command="{Binding RotateCommand}"
                                         ToolTip.Tip="{l:Text chat.image.rotate}" AutomationProperties.Name="{l:Text chat.image.rotate}">
-                                    <Image Width="20" Height="20" Source="{StaticResource RotateImageIcon}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource RotateImageIcon}"/>
                                 </Button>
                                 <Button Theme="{StaticResource ChatRound}" Grid.Column="2" Focusable="False"
                                         Command="{Binding SaveCommand}">
-                                    <Image Width="20" Height="20" Source="{StaticResource DownloadIcon}"/>
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DownloadIcon}"/>
                                 </Button>
                                 <Button Theme="{StaticResource ChatRound}" Grid.Column="3" Focusable="False"
                                         Command="{Binding CloseCommand}">
-                                    <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                                 </Button>
                                 <ProgressBar Height="3" MinHeight="3" MinWidth="0" Minimum="0" Maximum="1" Foreground="{DynamicResource ColorAccent}" Background="{DynamicResource ColorOverlaySubtle}" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,6,6,0"
                                              Value="{Binding Progress}" IsVisible="{Binding IsLoading}"/>
@@ -606,7 +606,7 @@
                     <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Width="44" Height="44" Padding="0" CornerRadius="22"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             ToolTip.Tip="{l:Text chat.reaction.more}" AutomationProperties.Name="{l:Text chat.reaction.more}">
-                        <Image Width="22" Height="22" Source="{StaticResource AddReactionIcon}"/>
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource AddReactionIcon}"/>
                         <Button.Flyout>
                             <Flyout Placement="Bottom" Opened="OnEmojiPickerOpened">
                                 <emoji:EmojiPickerView x:Name="AllEmoji" Width="320" Height="360" RecentIcon="{StaticResource RecentEmojiIcon}"/>

@@ -40,7 +40,7 @@
                                                     IsVisible="{Binding IsLoading}"/>
                     <indicators:SignalIndicator Width="22" Height="22" Level="{Binding Stats.SignalLevel}"
                                                 IsVisible="{Binding IsConnected}"/>
-                    <Image Width="20" Height="20" Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}">
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}">
                         <Image.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="!IsLoading"/>

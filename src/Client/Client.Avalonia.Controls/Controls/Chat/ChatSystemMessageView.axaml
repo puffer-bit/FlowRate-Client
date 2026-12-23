@@ -28,7 +28,7 @@
     </UserControl.Resources>
     <Border Padding="0,3" HorizontalAlignment="Left">
         <Grid ColumnDefinitions="20,*,Auto" ColumnSpacing="8">
-            <Image x:Name="ActionIcon" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"/>
+            <Image x:Name="ActionIcon" Width="{DynamicResource IconSizeS}" Height="{DynamicResource IconSizeS}" Stretch="Uniform" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1" x:Name="EventText" TextWrapping="Wrap"
                        FontSize="{DynamicResource CaptionFontSize}" VerticalAlignment="Center"
                        Foreground="{DynamicResource PrimaryTextBrush}"/>

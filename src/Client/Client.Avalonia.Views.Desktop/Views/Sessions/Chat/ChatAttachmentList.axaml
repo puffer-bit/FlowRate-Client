@@ -120,7 +120,7 @@
                                 <Panel>
                                     <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
                                            IsVisible="{Binding IsImage}"/>
-                                    <Image Width="20" Height="20" Source="{StaticResource ClipIcon}"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ClipIcon}"
                                            IsVisible="{Binding IsFile}"/>
                                 </Panel>
                             </Border>
@@ -140,7 +140,7 @@
                                     Command="{Binding $parent[ItemsControl].((chatVm:ChatComposerVM)DataContext)?.RemoveAttachmentCommand}"
                                     CommandParameter="{Binding}"
                                     AutomationProperties.Name="{l:Text common.remove}">
-                                <Image Width="12" Height="12" Source="{StaticResource CloseIcon}"/>
+                                <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource CloseIcon}"/>
                             </Button>
                         </Grid>
                     </Border>

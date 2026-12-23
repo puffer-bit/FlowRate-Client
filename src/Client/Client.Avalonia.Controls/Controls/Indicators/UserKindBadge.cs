@@ -17,7 +17,7 @@ public sealed class UserKindBadge : Image
 
     /// <summary>The side of the icon; about the height of the name next to it.</summary>
     public static readonly StyledProperty<double> IconSizeProperty =
-        AvaloniaProperty.Register<UserKindBadge, double>(nameof(IconSize), 18);
+        AvaloniaProperty.Register<UserKindBadge, double>(nameof(IconSize), 20);
 
     private IDisposable? _iconBinding;
     private IDisposable? _tipBinding;

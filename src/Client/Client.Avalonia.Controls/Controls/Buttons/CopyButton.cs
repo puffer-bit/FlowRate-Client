@@ -20,7 +20,7 @@ public sealed class CopyButton : Button
         AvaloniaProperty.Register<CopyButton, string?>(nameof(Text));
 
     public static readonly StyledProperty<double> IconSizeProperty =
-        AvaloniaProperty.Register<CopyButton, double>(nameof(IconSize), 14);
+        AvaloniaProperty.Register<CopyButton, double>(nameof(IconSize), 16);
 
     private readonly Image _icon = new();
 

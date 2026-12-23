@@ -54,13 +54,13 @@
                     IsEnabled="{Binding IsInitialized}">
             <Button Theme="{StaticResource TopBarButton}" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="16" Height="16" Source="{StaticResource PlugIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PlugIcon}"/>
                     <AccessText FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{l:Text main.menu.connect}"/>
                 </StackPanel>
             </Button>
             <Button Theme="{StaticResource TopBarButton}" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="16" Height="16" Source="{StaticResource DoorWithRedArrowIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource DoorWithRedArrowIcon}"/>
                     <AccessText FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{l:Text main.menu.disconnect}"/>
                 </StackPanel>
             </Button>
@@ -70,7 +70,7 @@
             <Button Theme="{StaticResource TopBarButton}" IsVisible="{x:Static core:ApplicationRuntime.SupportsUpdates}" DataContext="{Binding Updater}">
                 <StackPanel x:DataType="mainVm:UpdaterVM" Orientation="Horizontal" Spacing="6">
                     <Panel>
-                        <Image Width="16" Height="16" Source="{StaticResource DownloadIcon}"/>
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource DownloadIcon}"/>
                         <Ellipse Width="6" Height="6"
                                  HorizontalAlignment="Right" VerticalAlignment="Top"
                                  Margin="0,-1,-2,0"
@@ -143,7 +143,7 @@
             <Button Theme="{StaticResource TopBarButton}" IsVisible="{x:Static core:ApplicationRuntime.IsBrowser}"
                     Click="OnDownloadApp">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="16" Height="16" Source="{StaticResource DownloadIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource DownloadIcon}"/>
                     <AccessText FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{l:Text main.menu.downloadApp}"/>
                 </StackPanel>
             </Button>

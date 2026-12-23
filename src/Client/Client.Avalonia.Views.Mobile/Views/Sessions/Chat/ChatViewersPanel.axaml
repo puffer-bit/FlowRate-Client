@@ -36,7 +36,7 @@
                 <!-- A page of its own: back, the title, and the options of the list at the right of the header -->
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                     <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="12" Click="OnBackClick">
-                        <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                     </Button>
                     <TextBlock Grid.Column="1" Text="{l:Text chat.viewers.title}" FontSize="{StaticResource DialogTitleFontSize}"
                                FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -44,7 +44,7 @@
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             ToolTip.Tip="{l:Text chat.viewers.options}"
                             AutomationProperties.Name="{l:Text chat.viewers.options}">
-                        <Image Width="20" Height="20" Source="{StaticResource MoreIcon}"/>
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource MoreIcon}"/>
                         <common:PopupMenus.Menu>
                                 <StackPanel Spacing="2">
                                     <menus:MenuItemButton Command="{Binding ToggleGroupOnlineUsers}"
@@ -108,7 +108,7 @@
                                                     AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                 <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center">
                                     <!-- The owner of the group -->
-                                    <Image Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Center"
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="0,0,4,0" VerticalAlignment="Center"
                                            Source="{StaticResource CrownIcon}" IsVisible="{Binding IsOwner}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Username}" VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
@@ -116,9 +116,9 @@
                                                Classes.role-colored="{Binding RoleColor, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
                                         <indicators:UserKindBadge Kind="{Binding Kind}"/>
-                                        <Image Width="16" Height="16" Source="{StaticResource HammerIcon}"
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource HammerIcon}"
                                                IsVisible="{Binding IsBanned}" ToolTip.Tip="{l:Text serverSettings.users.banned}"/>
-                                        <Image Width="16" Height="16" Source="{StaticResource SnowflakeIcon}"
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SnowflakeIcon}"
                                                IsVisible="{Binding IsFrozen}" ToolTip.Tip="{l:Text serverSettings.users.frozen}"/>
                                     </StackPanel>
                                 </Grid>

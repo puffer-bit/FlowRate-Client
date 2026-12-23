@@ -76,9 +76,9 @@
                                 Background="{DynamicResource SurfaceRaisedBrush}"
                                 VerticalAlignment="Center">
                             <Panel>
-                                <Image Width="22" Height="22" Source="{StaticResource ServerIcon}"
+                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource ServerIcon}"
                                        IsVisible="{Binding ServerTitle.IsReady}"/>
-                                <Image Width="22" Height="22" Source="{StaticResource DashInCircleIcon}"
+                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DashInCircleIcon}"
                                        IsVisible="{Binding !ServerTitle.IsReady}"/>
                             </Panel>
                         </Border>
@@ -117,10 +117,10 @@
                         </MultiBinding>
                     </Button.IsVisible>
                     <Panel>
-                        <Image Width="22" Height="22" Source="{StaticResource HashIcon}"
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource HashIcon}"
                                IsVisible="{Binding SessionsList.IsPrivateMode}"
                                ToolTip.Tip="{l:Text privateChats.showChannels}"/>
-                        <Image Width="22" Height="22" Source="{StaticResource SendIcon}"
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource SendIcon}"
                                IsVisible="{Binding !SessionsList.IsPrivateMode}"
                                ToolTip.Tip="{l:Text privateChats.showPrivate}"/>
                         <!-- The list it leads to has unread messages; red for mentions -->
@@ -136,7 +136,7 @@
                         ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
                     <!-- The dot tells of notifications that have not been looked at -->
                     <Panel>
-                        <Image Width="22" Height="22" Source="{StaticResource MoreIcon}"/>
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource MoreIcon}"/>
                         <indicators:UnreadDot
                                  Margin="0,-1,-3,0"
                                  IsVisible="{Binding Notifications.HasUnread}"/>
@@ -260,7 +260,7 @@
                         <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10"
                                 Background="{DynamicResource SurfaceRaisedBrush}"
                                 VerticalAlignment="Center">
-                            <Image Width="24" Height="24" Source="{StaticResource ServerIcon}"/>
+                            <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource ServerIcon}"/>
                         </Border>
 
                         <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
@@ -614,7 +614,7 @@
                                x:DataType="listVm:HybridSessionVM">
                 <StackPanel Spacing="2">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10" Margin="12,8,12,10">
-                        <Image Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                        <Image Grid.Column="0" Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" VerticalAlignment="Center"
                                Source="{StaticResource HybridSessionIcon}"/>
                         <TextBlock Grid.Column="1" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"

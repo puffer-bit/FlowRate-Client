@@ -34,11 +34,11 @@
           anim:Presence.IsLeaving="{Binding IsReplyBarLeaving}"
           IsVisible="{Binding ReplyBarPreview, Converter={x:Static ObjectConverters.IsNotNull}}"
           ColumnDefinitions="Auto, *, Auto">
-        <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
+        <Image Grid.Column="0" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="0,0,8,0"
                VerticalAlignment="Center" Opacity="0.8"
                IsVisible="{Binding !ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
                Source="{StaticResource ReplyIcon}"/>
-        <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
+        <Image Grid.Column="0" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="0,0,8,0"
                VerticalAlignment="Center" Opacity="0.8"
                IsVisible="{Binding ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
                Source="{StaticResource PencilIcon}"/>
@@ -56,7 +56,7 @@
                     <TextBlock Theme="{StaticResource MsgReplyUsernameTheme}" Foreground="{DynamicResource ColorAccentHover}"
                                Text="{Binding ReplyBarPreview?.ReplyTitle}"/>
                     <Grid ColumnDefinitions="Auto,*">
-                        <Image Width="14" Height="14" Margin="0,0,5,0"
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="0,0,5,0"
                                Source="{StaticResource ClipIcon}"
                                IsVisible="{Binding ReplyBarPreview?.HasAttachments, FallbackValue=False, TargetNullValue=False}"/>
                         <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="1" FontSize="{StaticResource SmallFontSize}"
@@ -77,7 +77,7 @@
                 ToolTip.Tip="{Binding CancelBarToolTip}"
                 Command="{Binding ResetReplyMessageCommand}"
                 AutomationProperties.Name="{Binding CancelBarToolTip}">
-            <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
         </Button>
     </Grid>
 </UserControl>

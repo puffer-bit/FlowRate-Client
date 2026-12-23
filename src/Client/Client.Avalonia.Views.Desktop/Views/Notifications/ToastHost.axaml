@@ -75,7 +75,7 @@
                                             IsVisible="{Binding HasActions}" IsEnabled="{Binding AreActionsEnabled}">
                                     <Button Command="{Binding PrimaryCommand}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Image Width="16" Height="16" VerticalAlignment="Center"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                    IsVisible="{Binding PrimaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                    Source="{Binding PrimaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                             <TextBlock Text="{Binding PrimaryLabel}" VerticalAlignment="Center"/>
@@ -83,7 +83,7 @@
                                     </Button>
                                     <Button Command="{Binding SecondaryCommand}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Image Width="16" Height="16" VerticalAlignment="Center"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                    IsVisible="{Binding SecondaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                    Source="{Binding SecondaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                             <TextBlock Text="{Binding SecondaryLabel}" VerticalAlignment="Center"/>
@@ -96,7 +96,7 @@
                                     Width="16" Height="16" Margin="8,12,10,0"
                                     VerticalAlignment="Top"
                                     Command="{Binding CloseCommand}" IsVisible="{Binding !HasActions}">
-                                <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                             </Button>
                         </Grid>
                     </Border>

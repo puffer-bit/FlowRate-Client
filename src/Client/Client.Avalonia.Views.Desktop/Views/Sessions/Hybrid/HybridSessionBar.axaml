@@ -84,7 +84,7 @@
                         hybrid:AudioSettingsMenu.Menu="{Binding MicrophoneMenu}"
                         ToolTip.Tip="{l:Text main.voice.toggleMicrophone}"
                         AutomationProperties.Name="{l:Text main.voice.toggleMicrophone}">
-                    <Image Width="22" Height="22" anim:IconSwap.Animate="True" Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" anim:IconSwap.Animate="True" Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                 </Button>
 
                 <Button Theme="{StaticResource BarAction}"
@@ -93,8 +93,8 @@
                         ToolTip.Tip="{l:Text main.voice.toggleSound}"
                         AutomationProperties.Name="{l:Text main.voice.toggleSound}">
                     <Panel>
-                        <Image Width="22" Height="22" anim:IconSwap.Animate="True" Source="{StaticResource HeadphonesIcon}" IsVisible="{Binding IsSoundOn}"/>
-                        <Image Width="22" Height="22" anim:IconSwap.Animate="True" Source="{StaticResource CrossedHeadphonesIcon}" IsVisible="{Binding !IsSoundOn}"/>
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" anim:IconSwap.Animate="True" Source="{StaticResource HeadphonesIcon}" IsVisible="{Binding IsSoundOn}"/>
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" anim:IconSwap.Animate="True" Source="{StaticResource CrossedHeadphonesIcon}" IsVisible="{Binding !IsSoundOn}"/>
                     </Panel>
                 </Button>
 
@@ -104,12 +104,12 @@
                         <Button.Flyout>
                             <Flyout Placement="TopEdgeAlignedRight"><hybrid:AfkReasonCard/></Flyout>
                         </Button.Flyout>
-                        <Image Width="12" Height="12" Source="{StaticResource DropdownTriangleIcon}"/>
+                        <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource DropdownTriangleIcon}"/>
                     </Button>
                     <Button Grid.Column="0" Theme="{StaticResource BarAction}" Classes.afk="{Binding IsAfk}"
                             Command="{Binding ToggleAfkCommand}" ToolTip.Tip="{Binding AfkHint}"
                             AutomationProperties.Name="{Binding AfkHint}">
-                        <Image Width="22" Height="22" Source="{StaticResource AfkIcon}"/>
+                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource AfkIcon}"/>
                     </Button>
                 </Grid>
 
@@ -176,14 +176,14 @@
                             </StackPanel>
                         </Flyout>
                     </Button.Flyout>
-                    <Image Width="22" Height="22" Source="{StaticResource MoreIcon}"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource MoreIcon}"/>
                 </Button>
 
                 <ToggleButton Theme="{StaticResource BarToggle}" IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsCompact}"
                               IsChecked="{Binding IsUserListVisible}"
                               ToolTip.Tip="{l:Text hybrid.participants.toggle}"
                               AutomationProperties.Name="{l:Text hybrid.participants.toggle}">
-                    <Image Width="22" Height="22" Source="{StaticResource BaseUsersIcon}"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource BaseUsersIcon}"/>
                 </ToggleButton>
                 <Panel IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsCompact}">
                 <Button Theme="{StaticResource BarAction}"
@@ -191,14 +191,14 @@
                         Command="{Binding ToggleFullscreenCommand}"
                         ToolTip.Tip="{l:Text hybrid.fullscreen}"
                         AutomationProperties.Name="{l:Text hybrid.fullscreen}">
-                    <Image Width="22" Height="22" Source="{StaticResource FullscreenIcon}"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource FullscreenIcon}"/>
                 </Button>
                 <Button Theme="{StaticResource BarAction}"
                         IsVisible="{Binding $parent[hybrid:HybridSessionBar].IsFullscreen}"
                         Command="{Binding ToggleFullscreenCommand}"
                         ToolTip.Tip="{l:Text hybrid.fullscreen.exit}"
                         AutomationProperties.Name="{l:Text hybrid.fullscreen.exit}">
-                    <Image Width="22" Height="22" Source="{StaticResource CollapseIcon}"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource CollapseIcon}"/>
                 </Button>
                 </Panel>
 
@@ -216,14 +216,14 @@
                         Command="{Binding StopWatchingExpandedCommand}"
                         ToolTip.Tip="{Binding StopWatchingExpandedLabel}"
                         AutomationProperties.Name="{Binding StopWatchingExpandedLabel}">
-                    <Image Width="22" Height="22" Source="{StaticResource CrossedEyeIcon}"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource CrossedEyeIcon}"/>
                 </Button>
                 <Button Theme="{StaticResource BarLeave}"
                         IsVisible="{Binding !HasExpandedStream}"
                         Command="{Binding CloseCommand}"
                         ToolTip.Tip="{l:Text main.voice.leave}"
                         AutomationProperties.Name="{l:Text main.voice.leave}">
-                    <Image Width="22" Height="22" Source="{StaticResource DoorWithRedArrowIcon}"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DoorWithRedArrowIcon}"/>
                 </Button>
             </Panel>
         </Border>

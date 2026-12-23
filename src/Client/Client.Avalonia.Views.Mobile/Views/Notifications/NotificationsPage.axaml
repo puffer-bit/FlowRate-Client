@@ -30,14 +30,14 @@
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Click="OnBackClick">
                 <!-- The arrow of the scroll-down button, turned to point back -->
-                <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                 <TextBlock FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold" Text="{l:Text notification.center.title}"/>
                 <!-- Whether a notification makes a sound, seen without opening the menu -->
                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsSoundMuted}">
-                    <Image Width="12" Height="12" Source="{StaticResource CrossedNoVolumeIcon}" Opacity="0.7"
+                    <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource CrossedNoVolumeIcon}" Opacity="0.7"
                            VerticalAlignment="Center"/>
                     <TextBlock FontSize="{StaticResource CaptionFontSize}" Text="{l:Text notification.page.muted}"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
@@ -48,7 +48,7 @@
                     Width="44" Height="44" Padding="0" CornerRadius="22"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
-                <Image Width="22" Height="22" Source="{StaticResource MoreIcon}"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource MoreIcon}"/>
                 <common:PopupMenus.Menu>
                     <StackPanel Spacing="2">
                         <!-- One item, shown by the state it would change -->
@@ -134,7 +134,7 @@
                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                         Command="{Binding $parent[ItemsControl].((notificationVm:NotificationCenterVM)DataContext)?.RemoveCommand}"
                                         CommandParameter="{Binding}">
-                                    <Image Width="14" Height="14" Source="{StaticResource CloseIcon}" Opacity="0.7"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}" Opacity="0.7"/>
                                 </Button>
                             </Grid>
                         </Border>

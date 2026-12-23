@@ -31,9 +31,9 @@
                 <Button Theme="{StaticResource GhostButton}" x:Name="PlayButton" Click="OnPlay" Width="28" Height="28" Padding="0"
                         ToolTip.Tip="{l:Text chat.video.play}">
                     <Panel>
-                        <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="16" Height="16" IsVisible="False"/>
-                        <Image x:Name="PlayImage" Source="{StaticResource PlayIcon}" Width="16" Height="16"/>
-                        <Image x:Name="PauseImage" Source="{StaticResource AudioPauseIcon}" Width="16" Height="16" IsVisible="False"/>
+                        <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
+                        <Image x:Name="PlayImage" Source="{StaticResource PlayIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
+                        <Image x:Name="PauseImage" Source="{StaticResource AudioPauseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
                     </Panel>
                 </Button>
                 <Slider x:Name="SeekSlider" Grid.Column="1" Minimum="0" Maximum="1" IsEnabled="False"
@@ -43,7 +43,7 @@
                            VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <Button Theme="{StaticResource GhostButton}" x:Name="VolumeButton" Grid.Column="3" Width="28" Height="28" Padding="0"
                         ToolTip.Tip="{l:Text peer.volume}">
-                    <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="16" Height="16"/>
+                    <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
                     <Button.Flyout>
                         <Flyout Placement="BottomEdgeAlignedRight">
                             <StackPanel Spacing="2">

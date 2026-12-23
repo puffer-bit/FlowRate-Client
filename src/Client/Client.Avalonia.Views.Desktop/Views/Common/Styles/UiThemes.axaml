@@ -49,7 +49,7 @@
                             VerticalAlignment="Center" Command="{TemplateBinding CloseCommand}"
                             IsVisible="{TemplateBinding CloseCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
                             ToolTip.Tip="{l:Text common.close}" AutomationProperties.Name="{l:Text common.close}">
-                        <Image Width="16" Height="16" Source="{DynamicResource CloseIcon}"/>
+                        <Image Width="{DynamicResource IconSizeS}" Height="{DynamicResource IconSizeS}" Source="{DynamicResource CloseIcon}"/>
                     </Button>
                     <TextBlock Name="Subtitle" Grid.Row="1" Theme="{DynamicResource Hint}"
                                Text="{TemplateBinding Subtitle}" TextWrapping="Wrap"
@@ -61,8 +61,8 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^ /template/ Image#Icon">
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
+            <Setter Property="Width" Value="{DynamicResource IconSizeM}"/>
+            <Setter Property="Height" Value="{DynamicResource IconSizeM}"/>
         </Style>
         <Style Selector="^ /template/ TextBlock#Title">
             <Setter Property="FontSize" Value="{DynamicResource DialogTitleFontSize}"/>
@@ -84,8 +84,8 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
         </Style>
         <Style Selector="^.compact /template/ Image#Icon">
-            <Setter Property="Width" Value="22"/>
-            <Setter Property="Height" Value="22"/>
+            <Setter Property="Width" Value="{DynamicResource IconSizeL}"/>
+            <Setter Property="Height" Value="{DynamicResource IconSizeL}"/>
         </Style>
         <Style Selector="^.compact /template/ TextBlock#Title">
             <Setter Property="FontSize" Value="{DynamicResource SectionTitleFontSize}"/>

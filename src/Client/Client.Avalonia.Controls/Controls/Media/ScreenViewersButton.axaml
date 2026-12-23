@@ -17,7 +17,7 @@
             <Flyout Placement="BottomEdgeAlignedLeft">
                 <StackPanel Spacing="2" MaxWidth="320">
                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,4,8,2">
-                        <Image Width="12" Height="12" Source="{DynamicResource EyeIcon}" VerticalAlignment="Center"/>
+                        <Image Width="{DynamicResource IconSizeXS}" Height="{DynamicResource IconSizeXS}" Source="{DynamicResource EyeIcon}" VerticalAlignment="Center"/>
                         <TextBlock Text="{l:Text hybrid.screen.viewers}" FontSize="{DynamicResource CaptionFontSize}"
                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
                     </StackPanel>
