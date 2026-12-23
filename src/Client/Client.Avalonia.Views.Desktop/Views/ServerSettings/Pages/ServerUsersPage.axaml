@@ -71,7 +71,7 @@
                     <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CountText}"/>
                 </StackPanel>
             </Border>
-            <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Classes="search"
+            <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text serverSettings.users.filter}"
                      Text="{Binding Filter}"/>
         </Grid>

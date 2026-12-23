@@ -91,7 +91,7 @@
         </Grid.RowDefinitions>
 
         <!-- Typing here swaps the list of tabs below for the settings that match -->
-        <TextBox Grid.Row="0" x:Name="SearchBox" Theme="{StaticResource RaisedTextBox}" Classes="search" Margin="12,12,12,0"
+        <TextBox Grid.Row="0" x:Name="SearchBox" Theme="{StaticResource RaisedSearchBox}" Margin="12,12,12,0"
                  IsVisible="{Binding !$self.(nav:Navigation.IsCollapsed)}"
                  PlaceholderText="{l:Text settings.search.placeholder}"
                  Text="{Binding SearchQuery}"

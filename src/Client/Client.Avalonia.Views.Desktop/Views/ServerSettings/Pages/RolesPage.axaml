@@ -168,7 +168,7 @@
                             <hints:HintBlock Text="{l:Text serverSettings.roles.everyoneHint}" IsVisible="{Binding Editor.IsEveryone}"/>
 
                             <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text serverSettings.roles.permissions}"/>
-                            <TextBox Classes="search" Text="{Binding Editor.PermissionSearch}"
+                            <TextBox Theme="{StaticResource SearchBox}" Text="{Binding Editor.PermissionSearch}"
                                      PlaceholderText="{l:Text serverSettings.roles.searchPermissions}"/>
                             <TextBlock Text="{l:Text settings.search.nothingFound}" IsVisible="{Binding Editor.HasNoMatchingPermissions}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"/>

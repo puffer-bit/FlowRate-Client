@@ -871,7 +871,7 @@
                     <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding ServersPage.CountText}"/>
                 </StackPanel>
             </Border>
-            <TextBox Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Classes="search"
+            <TextBox Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text settings.accounting.searchServers}" Text="{Binding ServersPage.Filter}"/>
         </Grid>
         <TextBlock Text="{Binding ServersPage.RangeText}" FontSize="{StaticResource CaptionFontSize}"
@@ -978,7 +978,7 @@
                     <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CertificatesPage.CountText}"/>
                 </StackPanel>
             </Border>
-            <TextBox Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Classes="search"
+            <TextBox Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text settings.accounting.searchCertificates}" Text="{Binding CertificatesPage.Filter}"/>
         </Grid>
         <TextBlock Text="{Binding CertificatesPage.RangeText}" FontSize="{StaticResource CaptionFontSize}"

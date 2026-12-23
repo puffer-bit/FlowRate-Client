@@ -32,7 +32,7 @@
 
                     <StackPanel Spacing="6" IsVisible="{Binding IsPasswordAsked}">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text loginPrompt.password}"/>
-                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Classes="password"
+                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Theme="{StaticResource PasswordBox}"
                                  Text="{Binding Password}"
                                  RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
                                  Classes.invalid="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>

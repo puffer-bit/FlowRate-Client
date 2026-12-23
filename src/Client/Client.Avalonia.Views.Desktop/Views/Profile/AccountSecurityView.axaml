@@ -373,7 +373,7 @@
                     <hints:HintBlock Text="{l:Text accountSecurity.proof.hint}"/>
                     <StackPanel Spacing="6" IsVisible="{Binding IsPasswordProofAsked}">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.proof.password}"/>
-                        <TextBox Classes="password" Text="{Binding ProofPassword}"
+                        <TextBox Theme="{StaticResource PasswordBox}" Text="{Binding ProofPassword}"
                                  RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
                     </StackPanel>
                     <StackPanel Spacing="6" IsVisible="{Binding IsCodeProofAsked}">
@@ -394,10 +394,10 @@
 
                 <StackPanel Spacing="6" IsVisible="{Binding IsNewPasswordAsked}">
                     <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.newPassword}"/>
-                    <TextBox Classes="password" Text="{Binding NewPassword}" MaxLength="{Binding PasswordMaxLength}"
+                    <TextBox Theme="{StaticResource PasswordBox}" Text="{Binding NewPassword}" MaxLength="{Binding PasswordMaxLength}"
                              RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
                     <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.repeatPassword}"/>
-                    <TextBox Classes="password" Text="{Binding RepeatPassword}" MaxLength="{Binding PasswordMaxLength}"
+                    <TextBox Theme="{StaticResource PasswordBox}" Text="{Binding RepeatPassword}" MaxLength="{Binding PasswordMaxLength}"
                              RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
                     <hints:HintBlock Text="{Binding NewPasswordHint}"/>
                 </StackPanel>

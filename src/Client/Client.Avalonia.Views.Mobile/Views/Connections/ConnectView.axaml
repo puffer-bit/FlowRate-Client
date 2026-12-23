@@ -86,7 +86,7 @@
                     <!-- Password -->
                     <StackPanel Spacing="6">
                         <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text connect.field.password}"/>
-                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Classes="password"
+                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Theme="{StaticResource PasswordBox}"
                                  PlaceholderText="{l:Text connect.password.placeholder}"
                                  Text="{Binding Password}"
                                  RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
