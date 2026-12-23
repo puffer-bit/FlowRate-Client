@@ -57,7 +57,7 @@ public sealed class EventBusTests
         var log = new List<string>();
         var bus = new EventBus([new Recorder("a", log), new Recorder("b", log), new Recorder("c", log)], NoErrors);
 
-        await bus.PublishAsync(new Joined(1));
+        await bus.PublishAsync(new Joined(1), TestContext.Current.CancellationToken);
 
         Assert.Equal(["a:joined:1", "b:joined:1", "c:joined:1"], log);
     }
@@ -68,7 +68,7 @@ public sealed class EventBusTests
         var log = new List<string>();
         var bus = new EventBus([new Recorder("a", log), new Failing()], NoErrors);
 
-        await bus.PublishAsync(new Left(2));
+        await bus.PublishAsync(new Left(2), TestContext.Current.CancellationToken);
 
         Assert.Equal(["a:left:2"], log);
     }
@@ -79,7 +79,7 @@ public sealed class EventBusTests
         var log = new List<string>();
         var bus = new EventBus([new Recorder("a", log)], NoErrors);
 
-        await bus.PublishAsync(new Kicked(3));
+        await bus.PublishAsync(new Kicked(3), TestContext.Current.CancellationToken);
 
         Assert.Equal(["a:kicked:3"], log);
     }
@@ -89,7 +89,7 @@ public sealed class EventBusTests
     {
         var bus = new EventBus([], NoErrors);
 
-        await bus.PublishAsync(new Joined(1));
+        await bus.PublishAsync(new Joined(1), TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class EventBusTests
         var bus = new EventBus([new Recorder("a", log), failing, new Recorder("b", log)],
             (exception, type, handler) => errors.Add((exception, type, handler)));
 
-        await bus.PublishAsync(new Joined(1));
+        await bus.PublishAsync(new Joined(1), TestContext.Current.CancellationToken);
 
         Assert.Equal(["a:joined:1", "b:joined:1"], log);
         var error = Assert.Single(errors);
@@ -117,7 +117,7 @@ public sealed class EventBusTests
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var bus = new EventBus([new Slow(log, gate), new Recorder("after", log)], NoErrors);
 
-        var publishing = bus.PublishAsync(new Joined(1)).AsTask();
+        var publishing = bus.PublishAsync(new Joined(1), TestContext.Current.CancellationToken).AsTask();
 
         Assert.Empty(log);
         gate.SetResult();
@@ -144,8 +144,8 @@ public sealed class EventBusTests
         var log = new List<string>();
         var bus = new EventBus([new Recorder("a", log)], NoErrors);
 
-        await bus.PublishAsync(new Joined(1));
-        await bus.PublishAsync(new Joined(2));
+        await bus.PublishAsync(new Joined(1), TestContext.Current.CancellationToken);
+        await bus.PublishAsync(new Joined(2), TestContext.Current.CancellationToken);
 
         Assert.Equal(["a:joined:1", "a:joined:2"], log);
     }
