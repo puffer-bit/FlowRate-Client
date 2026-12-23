@@ -9,4 +9,20 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
     </ControlTheme>
+
+    <!-- The circle under an icon, a faint tint of the color of its kind. The classes are for a kind that changes;
+         one that never does is a Fill on the circle -->
+    <ControlTheme x:Key="KindTint" TargetType="Ellipse">
+        <Setter Property="Opacity" Value="0.16"/>
+        <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+        <Style Selector="^.success">
+            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+        </Style>
+        <Style Selector="^.warning">
+            <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="^.error">
+            <Setter Property="Fill" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+    </ControlTheme>
 </ResourceDictionary>

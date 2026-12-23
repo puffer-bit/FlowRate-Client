@@ -189,7 +189,7 @@
                                 <Button Theme="{StaticResource RowButton}" Command="{Binding EndOtherSessionsCommand}">
                                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                         <Panel Theme="{StaticResource RowIcon}">
-                                            <Ellipse Theme="{StaticResource KindTint}" Classes="error"/>
+                                            <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource ErrorBrush}"/>
                                             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DoorWithCrossIcon}"/>
                                         </Panel>
                                         <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="danger" VerticalAlignment="Center"
@@ -227,7 +227,7 @@
                                 <Button Theme="{StaticResource RowButton}" Command="{Binding RemovePasswordCommand}">
                                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                         <Panel Theme="{StaticResource RowIcon}">
-                                            <Ellipse Theme="{StaticResource KindTint}" Classes="error"/>
+                                            <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource ErrorBrush}"/>
                                             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource TrashIcon}"/>
                                         </Panel>
                                         <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="danger" VerticalAlignment="Center"
@@ -242,7 +242,7 @@
                                 <Button Theme="{StaticResource RowButton}" Command="{Binding DisableCodesCommand}" IsVisible="{Binding IsTwoFactorEnabled}">
                                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                         <Panel Theme="{StaticResource RowIcon}">
-                                            <Ellipse Theme="{StaticResource KindTint}" Classes="success"/>
+                                            <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource SuccessBrush}"/>
                                             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource GreenShieldIcon}"/>
                                         </Panel>
                                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
@@ -256,7 +256,7 @@
                                 <Button Theme="{StaticResource RowButton}" Command="{Binding EnableCodesCommand}" IsVisible="{Binding !IsTwoFactorEnabled}">
                                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                         <Panel Theme="{StaticResource RowIcon}">
-                                            <Ellipse Theme="{StaticResource KindTint}" Classes="warning"/>
+                                            <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource WarningBrush}"/>
                                             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource OrangeShieldIcon}"/>
                                         </Panel>
                                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
@@ -348,7 +348,7 @@
                             <Button Theme="{StaticResource RowButton}" Command="{Binding ResetPhraseCommand}">
                                 <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
                                     <Panel Theme="{StaticResource RowIcon}">
-                                        <Ellipse Theme="{StaticResource KindTint}" Classes="warning"/>
+                                        <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource WarningBrush}"/>
                                         <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ResetIcon}"/>
                                     </Panel>
                                     <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" VerticalAlignment="Center"
@@ -365,7 +365,7 @@
                         <Button Theme="{StaticResource RowButton}" Command="{Binding LogoutCommand}">
                             <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
                                 <Panel Theme="{StaticResource RowIcon}">
-                                    <Ellipse Theme="{StaticResource KindTint}" Classes="error"/>
+                                    <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource ErrorBrush}"/>
                                     <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DoorWithRedArrowIcon}"/>
                                 </Panel>
                                 <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="danger" VerticalAlignment="Center"

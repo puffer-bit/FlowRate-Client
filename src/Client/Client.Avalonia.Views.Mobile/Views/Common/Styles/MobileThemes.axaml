@@ -36,21 +36,6 @@
         <Setter Property="StrokeJoin" Value="Round"/>
     </ControlTheme>
 
-    <!-- The circle under the icon of a notification, a faint tint of the color of its kind -->
-    <ControlTheme x:Key="KindTint" TargetType="Ellipse">
-        <Setter Property="Opacity" Value="0.16"/>
-        <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
-        <Style Selector="^.success">
-            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
-        </Style>
-        <Style Selector="^.warning">
-            <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="^.error">
-            <Setter Property="Fill" Value="{DynamicResource ErrorBrush}"/>
-        </Style>
-    </ControlTheme>
-
     <!-- Placeholders shown in place of a list, one at a time, in the proportions of EmptyState, so the
          states of a list look alike -->
     <ControlTheme x:Key="ListPlaceholder" TargetType="StackPanel">
