@@ -13,18 +13,18 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
             <indicators:SignalIndicator Grid.Column="0" Width="28" Height="28" Level="{Binding SignalLevel}"/>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="{l:Text hybrid.stats.peer.title}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{l:Text hybrid.stats.peer.title}" Theme="{StaticResource GroupCaption}"/>
                 <TextBlock Text="{Binding QualityText}" Theme="{StaticResource StatFigure}"/>
             </StackPanel>
         </Grid>
 
         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
             <StackPanel Grid.Column="0" Spacing="1">
-                <TextBlock Text="{l:Text hybrid.stats.peer.loss}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{l:Text hybrid.stats.peer.loss}" Theme="{StaticResource GroupCaption}"/>
                 <TextBlock Text="{Binding LossText}" Theme="{StaticResource StatFigure}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="1">
-                <TextBlock Text="{l:Text hybrid.stats.peer.jitter}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{l:Text hybrid.stats.peer.jitter}" Theme="{StaticResource GroupCaption}"/>
                 <TextBlock Text="{Binding JitterText}" Theme="{StaticResource StatFigure}"/>
             </StackPanel>
         </Grid>
@@ -32,19 +32,19 @@
         <Separator/>
 
         <StackPanel Spacing="4">
-            <TextBlock Text="{l:Text hybrid.stats.peer.lossGraph}" Theme="{StaticResource Caption}"/>
+            <TextBlock Text="{l:Text hybrid.stats.peer.lossGraph}" Theme="{StaticResource GroupCaption}"/>
             <indicators:LineChart Theme="{StaticResource StatChart}" Values="{Binding LossHistory}"
                                   Stroke="{DynamicResource WarningBrush}"
                                   MinimumMaximum="5" Unit="%"/>
         </StackPanel>
 
         <StackPanel Spacing="4">
-            <TextBlock Text="{l:Text hybrid.stats.peer.jitterGraph}" Theme="{StaticResource Caption}"/>
+            <TextBlock Text="{l:Text hybrid.stats.peer.jitterGraph}" Theme="{StaticResource GroupCaption}"/>
             <indicators:LineChart Theme="{StaticResource StatChart}" Values="{Binding JitterHistory}"
                                   Stroke="{DynamicResource AccentBrush}"
                                   MinimumMaximum="50" Unit="ms"/>
         </StackPanel>
 
-        <TextBlock Text="{l:Text hybrid.stats.peer.hint}" Theme="{StaticResource Caption}" TextWrapping="Wrap"/>
+        <TextBlock Text="{l:Text hybrid.stats.peer.hint}" Theme="{StaticResource GroupCaption}" TextWrapping="Wrap"/>
     </StackPanel>
 </UserControl>

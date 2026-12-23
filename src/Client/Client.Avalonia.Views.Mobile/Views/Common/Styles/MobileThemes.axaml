@@ -6,6 +6,16 @@
 
     <!-- Replaces the token of DesignTokens: a slider tall enough for a finger -->
     <x:Double x:Key="SliderMinHeight">44</x:Double>
+    <!-- And facts, section titles and row arrows a step larger than on a desktop -->
+    <x:Double x:Key="SectionCaptionFontSize">13</x:Double>
+    <x:Double x:Key="InfoRowFontSize">14</x:Double>
+    <x:Double x:Key="InfoRowIconSize">16</x:Double>
+    <Thickness x:Key="InfoRowIconMargin">0,0,6,0</Thickness>
+    <x:Double x:Key="InfoStackValueFontSize">15</x:Double>
+    <x:Double x:Key="InfoStackLabelFontSize">13</x:Double>
+    <x:Double x:Key="InfoStackIconSize">22</x:Double>
+    <x:Double x:Key="InfoStackIconSpacing">16</x:Double>
+    <x:Double x:Key="RowArrowSize">16</x:Double>
 
     <!-- The arrow of the back button in the headers of a chat and a session, drawn on a 22 px grid -->
     <ControlTheme x:Key="BackArrow" TargetType="Path">

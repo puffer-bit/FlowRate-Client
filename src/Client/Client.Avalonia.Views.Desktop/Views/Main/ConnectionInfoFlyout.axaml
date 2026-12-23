@@ -17,22 +17,22 @@
                                       IsTextVisible="False"
                                       RoundTrip="{Binding RoundTrip}"/>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.server}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{l:Text main.connection.server}" Theme="{StaticResource GroupCaption}"/>
                 <TextBlock Text="{Binding Address}" Theme="{StaticResource StatFigure}" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
         </Grid>
 
         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
             <StackPanel Grid.Column="0" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.ping}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{l:Text main.connection.ping}" Theme="{StaticResource GroupCaption}"/>
                 <TextBlock Text="{Binding RoundTripText}" Theme="{StaticResource StatFigure}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.since}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{l:Text main.connection.since}" Theme="{StaticResource GroupCaption}"/>
                 <TextBlock Text="{Binding ConnectedAtText}" Theme="{StaticResource StatFigure}"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.duration}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{l:Text main.connection.duration}" Theme="{StaticResource GroupCaption}"/>
                 <TextBlock Text="{Binding DurationText}" Theme="{StaticResource StatFigure}"/>
             </StackPanel>
         </Grid>
@@ -47,10 +47,10 @@
             </Panel>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                 <TextBlock Text="{l:Text main.connection.secure}" Theme="{StaticResource StatFigure}"/>
-                <TextBlock Text="{l:Text main.connection.certificateVerified}" Theme="{StaticResource Caption}"
+                <TextBlock Text="{l:Text main.connection.certificateVerified}" Theme="{StaticResource GroupCaption}"
                            TextWrapping="Wrap"
                            IsVisible="{Binding IsCertificateVerified}"/>
-                <TextBlock Text="{l:Text main.connection.certificateTrusted}" Theme="{StaticResource Caption}"
+                <TextBlock Text="{l:Text main.connection.certificateTrusted}" Theme="{StaticResource GroupCaption}"
                            TextWrapping="Wrap"
                            IsVisible="{Binding !IsCertificateVerified}"/>
             </StackPanel>

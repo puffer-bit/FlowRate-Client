@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:rows="clr-namespace:Client.Avalonia.Controls.Rows;assembly=Client.Avalonia.Controls"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
@@ -25,27 +26,6 @@
             <Setter Property="Padding" Value="14,12"/>
             <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
             <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-        </ControlTheme>
-        <ControlTheme x:Key="ProfileSectionTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </ControlTheme>
-        <!-- A line of the info: an icon, the value and what it is under it -->
-        <ControlTheme x:Key="InfoIcon" TargetType="Image">
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
-            <Setter Property="Margin" Value="0,2,0,0"/>
-            <Setter Property="VerticalAlignment" Value="Top"/>
-            <Setter Property="Opacity" Value="0.75"/>
-        </ControlTheme>
-        <ControlTheme x:Key="InfoValue" TargetType="SelectableTextBlock">
-            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-        </ControlTheme>
-        <ControlTheme x:Key="InfoCaption" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </ControlTheme>
         <!-- The buttons under the name, an icon over a word, sharing the width -->
         <ControlTheme x:Key="ProfileAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -164,43 +144,18 @@
                 <!-- The info: each line an icon, the value and what it is -->
                 <Border Theme="{StaticResource ProfileSection}">
                     <StackPanel Spacing="14">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                            <Image Theme="{StaticResource InfoIcon}" Source="{StaticResource HashIcon}"/>
-                            <StackPanel Grid.Column="1" Spacing="1">
-                                <SelectableTextBlock Theme="{StaticResource InfoValue}" Text="{Binding UserId}"/>
-                                <TextBlock Theme="{StaticResource InfoCaption}" Text="{l:Text profile.field.id}"/>
-                            </StackPanel>
-                        </Grid>
+                        <rows:InfoRow IsStacked="True" Icon="{StaticResource HashIcon}"
+                                      Value="{Binding UserId}" Label="{l:Text profile.field.id}"/>
 
                         <!-- The device the user is online from: a phone first, otherwise the one connected last -->
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" IsVisible="{Binding HasDevice}">
-                            <Panel VerticalAlignment="Top">
-                                <Image Theme="{StaticResource InfoIcon}"
-                                       Source="{Binding DeviceIconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
-                                       IsVisible="{Binding DeviceIconKey, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                <Image Theme="{StaticResource InfoIcon}" Source="{StaticResource StatusMobileIcon}"
-                                       IsVisible="{Binding DeviceIconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
-                            </Panel>
-                            <StackPanel Grid.Column="1" Spacing="1">
-                                <SelectableTextBlock Theme="{StaticResource InfoValue}" Text="{Binding DeviceSystem}"/>
-                                <TextBlock Theme="{StaticResource InfoCaption}" Text="{l:Text profile.field.device}"/>
-                            </StackPanel>
-                        </Grid>
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" IsVisible="{Binding HasDevice}">
-                            <Image Theme="{StaticResource InfoIcon}" Source="{StaticResource IInCircleIcon}"/>
-                            <StackPanel Grid.Column="1" Spacing="1">
-                                <SelectableTextBlock Theme="{StaticResource InfoValue}" Text="{Binding DeviceAppVersion}"/>
-                                <TextBlock Theme="{StaticResource InfoCaption}" Text="{l:Text profile.field.appVersion}"/>
-                            </StackPanel>
-                        </Grid>
+                        <rows:InfoRow IsStacked="True" IsVisible="{Binding HasDevice}"
+                                      Icon="{Binding DeviceIconKey, Converter={x:Static converters:IconKeyConverter.Instance}, TargetNullValue={StaticResource StatusMobileIcon}, FallbackValue={StaticResource StatusMobileIcon}}"
+                                      Value="{Binding DeviceSystem}" Label="{l:Text profile.field.device}"/>
+                        <rows:InfoRow IsStacked="True" IsVisible="{Binding HasDevice}" Icon="{StaticResource IInCircleIcon}"
+                                      Value="{Binding DeviceAppVersion}" Label="{l:Text profile.field.appVersion}"/>
 
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                            <Image Theme="{StaticResource InfoIcon}" Source="{StaticResource RecentEmojiIcon}"/>
-                            <StackPanel Grid.Column="1" Spacing="1">
-                                <SelectableTextBlock Theme="{StaticResource InfoValue}" Text="{Binding LastConnected}"/>
-                                <TextBlock Theme="{StaticResource InfoCaption}" Text="{l:Text profile.field.lastConnected}"/>
-                            </StackPanel>
-                        </Grid>
+                        <rows:InfoRow IsStacked="True" Icon="{StaticResource RecentEmojiIcon}"
+                                      Value="{Binding LastConnected}" Label="{l:Text profile.field.lastConnected}"/>
                     </StackPanel>
                 </Border>
 
@@ -208,7 +163,7 @@
                 <Border Theme="{StaticResource ProfileSection}" IsVisible="{Binding HasRoles}" IsEnabled="{Binding !IsBusy}">
                     <StackPanel Spacing="10">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <TextBlock Theme="{StaticResource ProfileSectionTitle}" VerticalAlignment="Center" Text="{l:Text profile.field.roles}"/>
+                            <TextBlock Theme="{StaticResource SectionCaption}" VerticalAlignment="Center" Text="{l:Text profile.field.roles}"/>
                             <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Margin="0,-6,-8,-6" IsVisible="{Binding CanManageRoles}"
                                     IsEnabled="{Binding !IsChangingRole}" ToolTip.Tip="{l:Text roles.permission.manageRoles}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -283,7 +238,7 @@
                 <Border Theme="{StaticResource ProfileSection}">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <TextBlock Theme="{StaticResource ProfileSectionTitle}" VerticalAlignment="Center" Text="{l:Text profile.note.title}"/>
+                            <TextBlock Theme="{StaticResource SectionCaption}" VerticalAlignment="Center" Text="{l:Text profile.note.title}"/>
                             <loadingIndicators:ProgressRing Grid.Column="1" Width="16" Height="16" MinWidth="0" MinHeight="0"
                                                             IsIndeterminate="True" BorderThickness="2" IsVisible="{Binding Note.IsBusy}"/>
                         </Grid>

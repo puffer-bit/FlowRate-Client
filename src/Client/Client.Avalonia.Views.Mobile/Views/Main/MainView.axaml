@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:rows="clr-namespace:Client.Avalonia.Controls.Rows;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
@@ -54,19 +55,6 @@
             <Setter Property="Stroke" Value="{DynamicResource OnAccentTextBrush}"/>
             <Setter Property="StrokeThickness" Value="2"/>
             <Setter Property="StrokeLineCap" Value="Round"/>
-        </ControlTheme>
-        <!-- A fact about the server: what it is on the left, the value on the right -->
-        <ControlTheme x:Key="InfoLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </ControlTheme>
-        <ControlTheme x:Key="InfoValue" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         </ControlTheme>
     </UserControl.Resources>
 
@@ -289,19 +277,11 @@
                     <!-- A few facts about the server -->
                     <Border Margin="4,0,4,6" Padding="12,10" CornerRadius="{StaticResource SurfaceCornerRadius}"
                             Background="{DynamicResource MenuItemHoverBrush}">
-                        <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ColumnSpacing="12" RowSpacing="8">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.platform}"/>
-                            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-                                <Image Width="16" Height="16" VerticalAlignment="Center" Source="{StaticResource LinuxIcon}"/>
-                                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding ServerTitle.Platform}"/>
-                            </StackPanel>
-
-                            <TextBlock Grid.Row="1" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.version}"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Theme="{StaticResource InfoValue}" Text="{Binding ServerTitle.Version}"/>
-
-                            <TextBlock Grid.Row="2" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.online}"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Theme="{StaticResource InfoValue}" Text="{Binding ServerTitle.OnlineText}"/>
-                        </Grid>
+                        <StackPanel Spacing="8">
+                            <rows:InfoRow Label="{l:Text main.server.info.platform}" Icon="{StaticResource LinuxIcon}" Value="{Binding ServerTitle.Platform}"/>
+                            <rows:InfoRow Label="{l:Text main.server.info.version}" Value="{Binding ServerTitle.Version}"/>
+                            <rows:InfoRow Label="{l:Text main.server.info.online}" Value="{Binding ServerTitle.OnlineText}"/>
+                        </StackPanel>
                     </Border>
 
                     <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text main.createSession}"

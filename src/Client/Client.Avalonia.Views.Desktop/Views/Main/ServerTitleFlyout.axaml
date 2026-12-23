@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:rows="clr-namespace:Client.Avalonia.Controls.Rows;assembly=Client.Avalonia.Controls"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
@@ -8,21 +9,6 @@
              x:DataType="mainVm:ServerTitleVM"
              x:Class="Client.Views.Main.ServerTitleFlyout"
              Width="256">
-
-    <UserControl.Resources>
-        <!-- A fact about the server: what it is on the left, the value on the right -->
-        <ControlTheme x:Key="InfoLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </ControlTheme>
-        <ControlTheme x:Key="InfoValue" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </ControlTheme>
-    </UserControl.Resources>
 
     <StackPanel Spacing="2">
 
@@ -42,7 +28,8 @@
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Ellipse Width="7" Height="7" VerticalAlignment="Center"
                              Fill="{DynamicResource SuccessBrush}"/>
-                    <TextBlock Theme="{StaticResource InfoLabel}" Text="{l:Text main.status.connected}"/>
+                    <TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"
+                               Text="{l:Text main.status.connected}"/>
                 </StackPanel>
             </StackPanel>
         </Grid>
@@ -50,21 +37,11 @@
         <!-- A few facts about the server -->
         <Border Margin="4,0,4,4" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}"
                 Background="{DynamicResource MenuItemHoverBrush}">
-            <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ColumnSpacing="12" RowSpacing="6">
-                <TextBlock Grid.Row="0" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.platform}"/>
-                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
-                    <Image Width="14" Height="14" VerticalAlignment="Center" Source="{StaticResource LinuxIcon}"/>
-                    <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding Platform}"/>
-                </StackPanel>
-
-                <TextBlock Grid.Row="1" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.version}"/>
-                <TextBlock Grid.Row="1" Grid.Column="1" Theme="{StaticResource InfoValue}" HorizontalAlignment="Right"
-                           Text="{Binding Version}"/>
-
-                <TextBlock Grid.Row="2" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.online}"/>
-                <TextBlock Grid.Row="2" Grid.Column="1" Theme="{StaticResource InfoValue}" HorizontalAlignment="Right"
-                           Text="{Binding OnlineText}"/>
-            </Grid>
+            <StackPanel Spacing="6">
+                <rows:InfoRow Label="{l:Text main.server.info.platform}" Icon="{StaticResource LinuxIcon}" Value="{Binding Platform}"/>
+                <rows:InfoRow Label="{l:Text main.server.info.version}" Value="{Binding Version}"/>
+                <rows:InfoRow Label="{l:Text main.server.info.online}" Value="{Binding OnlineText}"/>
+            </StackPanel>
         </Border>
 
         <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text main.createSession}"
@@ -97,7 +74,7 @@
                               Command="{Binding ToggleServerLinkCommand}"/>
         <StackPanel IsVisible="{Binding IsServerLinkShown}" Spacing="6" Margin="8,2,8,4">
             <images:QrCode Width="200" Height="200" HorizontalAlignment="Center" Text="{Binding ServerLink}"/>
-            <TextBlock Theme="{StaticResource InfoLabel}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"
+            <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" HorizontalAlignment="Center"
                        Text="{l:Text main.server.shareLink.hint}"/>
             <menus:MenuItemButton Icon="{StaticResource FormatLinkIcon}" Content="{l:Text main.server.copyLink}"
                                   menus:FlyoutMenu.CloseOnClick="True"

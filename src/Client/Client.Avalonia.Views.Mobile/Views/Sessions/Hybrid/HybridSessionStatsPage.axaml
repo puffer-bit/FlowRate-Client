@@ -9,7 +9,7 @@
 
     <UserControl.Resources>
         <!-- Captions are bigger on the full page of a phone -->
-        <ControlTheme x:Key="PageCaption" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+        <ControlTheme x:Key="PageCaption" TargetType="TextBlock" BasedOn="{StaticResource GroupCaption}">
             <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
         </ControlTheme>
     </UserControl.Resources>

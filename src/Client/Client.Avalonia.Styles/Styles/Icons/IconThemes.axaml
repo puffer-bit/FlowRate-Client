@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- The arrow at the right end of a row that opens something; its source is DownArrowIcon, turned to the right -->
+    <ControlTheme x:Key="RowArrow" TargetType="Image">
+        <Setter Property="Width" Value="{DynamicResource RowArrowSize}"/>
+        <Setter Property="Height" Value="{DynamicResource RowArrowSize}"/>
+        <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
+    </ControlTheme>
+</ResourceDictionary>

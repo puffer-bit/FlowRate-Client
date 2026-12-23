@@ -12,13 +12,6 @@
              Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Resources>
-        <!-- The title over a card -->
-        <ControlTheme x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="Margin" Value="16,0"/>
-            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </ControlTheme>
         <!-- A card of rows, the rows split by a line that starts after the icons -->
         <ControlTheme x:Key="Card" TargetType="Border">
             <Setter Property="CornerRadius" Value="14"/>
@@ -73,13 +66,6 @@
             <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
-        </ControlTheme>
-        <ControlTheme x:Key="Chevron" TargetType="Image">
-            <Setter Property="Width" Value="16"/>
-            <Setter Property="Height" Value="16"/>
-            <Setter Property="Opacity" Value="0.5"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
         </ControlTheme>
     </UserControl.Resources>
 
@@ -150,7 +136,7 @@
                     <hints:HintBlock Margin="4,0,4,8" Text="{l:Text accountSecurity.hint}"/>
 
                     <!-- Devices: each with the icon of its system, and a way out for the others -->
-                    <TextBlock Theme="{StaticResource SectionTitle}" Text="{l:Text accountSecurity.sessions}"/>
+                    <TextBlock Theme="{StaticResource SectionCaption}" Margin="16,0" Text="{l:Text accountSecurity.sessions}"/>
                     <Border Theme="{StaticResource Card}">
                         <StackPanel>
                             <ItemsControl Classes="sessions" ItemsSource="{Binding Sessions}">
@@ -194,7 +180,7 @@
                                     </Panel>
                                     <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="accent" VerticalAlignment="Center"
                                                Text="{l:Text accountSecurity.link.add}"/>
-                                    <Image Grid.Column="2" Theme="{StaticResource Chevron}" Source="{StaticResource DownArrowIcon}"/>
+                                    <Image Grid.Column="2" Theme="{StaticResource RowArrow}" Source="{StaticResource DownArrowIcon}"/>
                                 </Grid>
                             </Button>
 
@@ -216,7 +202,7 @@
                     <hints:HintBlock Margin="12,2,12,0" Text="{l:Text accountSecurity.sessions.hint}"/>
 
                     <!-- Logging in by username: password, one-time codes, passkeys -->
-                    <TextBlock Theme="{StaticResource SectionTitle}" Margin="16,16,16,0" Text="{l:Text accountSecurity.signIn}"/>
+                    <TextBlock Theme="{StaticResource SectionCaption}" Margin="16,16,16,0" Text="{l:Text accountSecurity.signIn}"/>
                     <Border Theme="{StaticResource Card}">
                         <StackPanel>
                             <Button Theme="{StaticResource RowButton}" Command="{Binding SetPasswordCommand}">
@@ -319,7 +305,7 @@
                     <hints:HintBlock Margin="12,2,12,0" Text="{l:Text accountSecurity.signIn.hint}"/>
 
                     <!-- Recovery phrase -->
-                    <TextBlock Theme="{StaticResource SectionTitle}" Margin="16,16,16,0" Text="{l:Text accountSecurity.phrase}"/>
+                    <TextBlock Theme="{StaticResource SectionCaption}" Margin="16,16,16,0" Text="{l:Text accountSecurity.phrase}"/>
                     <Border Theme="{StaticResource Card}">
                         <StackPanel>
                             <!-- One row shows the kept phrase and hides it again -->
@@ -334,7 +320,7 @@
                                         <TextBlock Theme="{StaticResource RowTitle}" IsVisible="{Binding !IsRecoveryPhraseShown}" Text="{l:Text accountSecurity.phrase.show}"/>
                                         <TextBlock Theme="{StaticResource RowTitle}" IsVisible="{Binding IsRecoveryPhraseShown}" Text="{l:Text common.hide}"/>
                                     </Panel>
-                                    <Image Grid.Column="2" Theme="{StaticResource Chevron}" Source="{StaticResource DownArrowIcon}"
+                                    <Image Grid.Column="2" Theme="{StaticResource RowArrow}" Source="{StaticResource DownArrowIcon}"
                                            IsVisible="{Binding !IsRecoveryPhraseShown}"/>
                                 </Grid>
                             </Button>
@@ -367,7 +353,7 @@
                                     </Panel>
                                     <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" VerticalAlignment="Center"
                                                Text="{l:Text accountSecurity.phrase.reset}"/>
-                                    <Image Grid.Column="2" Theme="{StaticResource Chevron}" Source="{StaticResource DownArrowIcon}"/>
+                                    <Image Grid.Column="2" Theme="{StaticResource RowArrow}" Source="{StaticResource DownArrowIcon}"/>
                                 </Grid>
                             </Button>
                         </StackPanel>

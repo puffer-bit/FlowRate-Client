@@ -21,6 +21,9 @@
     <!-- One per screen at most, e.g. the server name on the connect screen -->
     <x:Double x:Key="DisplayFontSize">28</x:Double>
 
+    <!-- The quiet title over a card or at the top of one -->
+    <x:Double x:Key="SectionCaptionFontSize">12</x:Double>
+
     <!-- Corner radii, smallest first -->
     <!-- Badges, tags, menu items, scroll thumbs -->
     <CornerRadius x:Key="SmallCornerRadius">4</CornerRadius>
@@ -33,7 +36,31 @@
     <!-- Fully rounded: circles, pills and chips of any size -->
     <CornerRadius x:Key="PillCornerRadius">9999</CornerRadius>
 
-    <!-- Spacing. Gaps and paddings are steps of 4: 4, 8, 12, 16, 20, 24 -->
+    <!-- Sizes of icons, smallest first -->
+    <x:Double x:Key="IconSizeXS">12</x:Double>
+    <x:Double x:Key="IconSizeS">16</x:Double>
+    <x:Double x:Key="IconSizeM">20</x:Double>
+    <x:Double x:Key="IconSizeL">24</x:Double>
+    <x:Double x:Key="IconSizeXL">32</x:Double>
+    <x:Double x:Key="IconSizeHero">48</x:Double>
+
+    <!-- How far a part steps back, the least first -->
+    <x:Double x:Key="SubtleOpacity">0.8</x:Double>
+    <x:Double x:Key="DimOpacity">0.6</x:Double>
+    <x:Double x:Key="DisabledOpacity">0.5</x:Double>
+    <x:Double x:Key="FaintOpacity">0.18</x:Double>
+
+    <!-- The steps of spacing, smallest first; SM is the gap between an icon and its text -->
+    <x:Double x:Key="SpaceXXS">2</x:Double>
+    <x:Double x:Key="SpaceXS">4</x:Double>
+    <x:Double x:Key="SpaceSM">6</x:Double>
+    <x:Double x:Key="SpaceS">8</x:Double>
+    <x:Double x:Key="SpaceM">12</x:Double>
+    <x:Double x:Key="SpaceL">16</x:Double>
+    <x:Double x:Key="SpaceXL">24</x:Double>
+    <x:Double x:Key="SpaceXXL">32</x:Double>
+
+    <!-- Spacing by its place. Gaps and paddings are steps of 4: 4, 8, 12, 16, 20, 24 -->
     <!-- Between items in a list or a stack of cards -->
     <x:Double x:Key="ItemSpacing">8</x:Double>
     <!-- Between the parts of a page: a header and its card, a card and a hint -->
@@ -54,6 +81,16 @@
     <x:Boolean x:Key="MenuItemShowGesture">True</x:Boolean>
     <!-- The size Fluent gives the text of a flyout -->
     <x:Double x:Key="MenuItemFontSize">14</x:Double>
+    <!-- A fact (InfoRow): the label and the value in a line, or stacked beside an icon; a phone has its own -->
+    <x:Double x:Key="InfoRowFontSize">12</x:Double>
+    <x:Double x:Key="InfoRowIconSize">14</x:Double>
+    <Thickness x:Key="InfoRowIconMargin">0,0,5,0</Thickness>
+    <x:Double x:Key="InfoStackValueFontSize">14</x:Double>
+    <x:Double x:Key="InfoStackLabelFontSize">12</x:Double>
+    <x:Double x:Key="InfoStackIconSize">20</x:Double>
+    <x:Double x:Key="InfoStackIconSpacing">14</x:Double>
+    <!-- The arrow of a row that opens something (RowArrow); a phone has its own -->
+    <x:Double x:Key="RowArrowSize">14</x:Double>
     <!-- A slider of a desktop is as tall as its track; a phone has its own (Mobile MobileThemes) -->
     <x:Double x:Key="SliderMinHeight">0</x:Double>
 </ResourceDictionary>
