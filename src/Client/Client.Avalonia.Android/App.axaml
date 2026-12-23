@@ -50,6 +50,7 @@
                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/ExpandableSection.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Hints/HintBlock.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Rows/InfoRow.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Rows/ActionRow.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/EmptyStates/EmptyState.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>

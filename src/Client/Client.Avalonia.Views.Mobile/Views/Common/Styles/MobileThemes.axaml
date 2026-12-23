@@ -16,6 +16,13 @@
     <x:Double x:Key="InfoStackIconSize">22</x:Double>
     <x:Double x:Key="InfoStackIconSpacing">16</x:Double>
     <x:Double x:Key="RowArrowSize">16</x:Double>
+    <Thickness x:Key="ActionRowPadding">16,12</Thickness>
+    <x:Double x:Key="ActionRowMinHeight">60</x:Double>
+    <x:Boolean x:Key="ActionRowShowHover">False</x:Boolean>
+    <x:Double x:Key="ActionRowIconSize">36</x:Double>
+    <x:Double x:Key="ActionRowTitleFontSize">15</x:Double>
+    <x:Double x:Key="ActionRowHintFontSize">13</x:Double>
+    <x:Double x:Key="ActionRowActionFontSize">14</x:Double>
 
     <!-- A round button with an icon in a header, a list or a composer, sized for a finger -->
     <ControlTheme x:Key="RoundIconButton" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">

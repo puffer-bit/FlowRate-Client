@@ -4,6 +4,7 @@
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:common="clr-namespace:Client.Views.Common"
              xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
+             xmlns:rows="clr-namespace:Client.Avalonia.Controls.Rows;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -30,25 +31,6 @@
             <Setter Property="Margin" Value="60,0,0,0"/>
             <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
         </ControlTheme>
-        <!-- A row that is a button: the whole width, lit under the pointer -->
-        <ControlTheme x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="0"/>
-            <Setter Property="Padding" Value="14,10"/>
-            <Setter Property="MinHeight" Value="52"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Style Selector="^:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
-                <Setter Property="BorderThickness" Value="0"/>
-            </Style>
-            <Style Selector="^:pressed /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
-                <Setter Property="BorderThickness" Value="0"/>
-            </Style>
-        </ControlTheme>
         <!-- The icon of a row on a faint circle of its color -->
         <ControlTheme x:Key="RowIcon" TargetType="Panel">
             <Setter Property="Width" Value="32"/>
@@ -58,19 +40,11 @@
         <ControlTheme x:Key="RowTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Style Selector="^.accent"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Style>
-            <Style Selector="^.danger"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/></Style>
         </ControlTheme>
         <ControlTheme x:Key="RowHint" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </ControlTheme>
-        <!-- What a click on the row does, on its right -->
-        <ControlTheme x:Key="RowAction" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         </ControlTheme>
     </UserControl.Resources>
 
@@ -163,30 +137,14 @@
                             </ItemsControl>
 
                             <Border Theme="{StaticResource RowSeparator}"/>
-                            <Button Theme="{StaticResource RowButton}" Command="{Binding LinkDeviceCommand}">
-                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
-                                    <Panel Theme="{StaticResource RowIcon}">
-                                        <Ellipse Theme="{StaticResource KindTint}"/>
-                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PlusIcon}"/>
-                                    </Panel>
-                                    <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="accent" VerticalAlignment="Center"
-                                               Text="{l:Text accountSecurity.link.add}"/>
-                                    <Image Grid.Column="2" Theme="{StaticResource RowArrow}" Source="{StaticResource DownArrowIcon}"/>
-                                </Grid>
-                            </Button>
+                            <rows:ActionRow Icon="{StaticResource PlusIcon}" Title="{l:Text accountSecurity.link.add}"
+                                            Foreground="{DynamicResource AccentBrush}" ShowArrow="True"
+                                            Command="{Binding LinkDeviceCommand}"/>
 
                             <StackPanel IsVisible="{Binding HasOtherSessions}">
                                 <Border Theme="{StaticResource RowSeparator}"/>
-                                <Button Theme="{StaticResource RowButton}" Command="{Binding EndOtherSessionsCommand}">
-                                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
-                                        <Panel Theme="{StaticResource RowIcon}">
-                                            <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource ErrorBrush}"/>
-                                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DoorWithCrossIcon}"/>
-                                        </Panel>
-                                        <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="danger" VerticalAlignment="Center"
-                                                   Text="{l:Text accountSecurity.sessions.endOthers}"/>
-                                    </Grid>
-                                </Button>
+                                <rows:ActionRow Icon="{StaticResource DoorWithCrossIcon}" Title="{l:Text accountSecurity.sessions.endOthers}"
+                                                IsDanger="True" Command="{Binding EndOtherSessionsCommand}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -196,68 +154,27 @@
                     <TextBlock Theme="{StaticResource SectionCaption}" Margin="16,16,16,0" Text="{l:Text accountSecurity.signIn}"/>
                     <Border Theme="{StaticResource Card}">
                         <StackPanel>
-                            <Button Theme="{StaticResource RowButton}" Command="{Binding SetPasswordCommand}">
-                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
-                                    <Panel Theme="{StaticResource RowIcon}">
-                                        <Ellipse Theme="{StaticResource KindTint}" Classes.success="{Binding HasPassword}"/>
-                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource KeyIcon}"/>
-                                    </Panel>
-                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Theme="{StaticResource RowTitle}" Text="{l:Text accountSecurity.password}"/>
-                                        <TextBlock Theme="{StaticResource RowHint}" Text="{Binding PasswordState}"/>
-                                    </StackPanel>
-                                    <Panel Grid.Column="2" VerticalAlignment="Center">
-                                        <TextBlock Theme="{StaticResource RowAction}" Text="{l:Text accountSecurity.password.change}" IsVisible="{Binding HasPassword}"/>
-                                        <TextBlock Theme="{StaticResource RowAction}" Text="{l:Text accountSecurity.password.add}" IsVisible="{Binding !HasPassword}"/>
-                                    </Panel>
-                                </Grid>
-                            </Button>
+                            <rows:ActionRow Icon="{StaticResource KeyIcon}" Classes.success="{Binding HasPassword}"
+                                            Title="{l:Text accountSecurity.password}" Hint="{Binding PasswordState}"
+                                            Action="{Binding PasswordAction}" Command="{Binding SetPasswordCommand}"/>
 
                             <StackPanel IsVisible="{Binding HasPassword}">
                                 <Border Theme="{StaticResource RowSeparator}"/>
-                                <Button Theme="{StaticResource RowButton}" Command="{Binding RemovePasswordCommand}">
-                                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
-                                        <Panel Theme="{StaticResource RowIcon}">
-                                            <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource ErrorBrush}"/>
-                                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource TrashIcon}"/>
-                                        </Panel>
-                                        <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" Classes="danger" VerticalAlignment="Center"
-                                                   Text="{l:Text accountSecurity.password.remove}"/>
-                                    </Grid>
-                                </Button>
+                                <rows:ActionRow Icon="{StaticResource TrashIcon}" Title="{l:Text accountSecurity.password.remove}"
+                                                IsDanger="True" Command="{Binding RemovePasswordCommand}"/>
                             </StackPanel>
 
                             <Border Theme="{StaticResource RowSeparator}"/>
                             <!-- One row, doing what the state of the codes allows -->
                             <Panel>
-                                <Button Theme="{StaticResource RowButton}" Command="{Binding DisableCodesCommand}" IsVisible="{Binding IsTwoFactorEnabled}">
-                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
-                                        <Panel Theme="{StaticResource RowIcon}">
-                                            <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource SuccessBrush}"/>
-                                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource GreenShieldIcon}"/>
-                                        </Panel>
-                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Theme="{StaticResource RowTitle}" Text="{l:Text accountSecurity.codes}"/>
-                                            <TextBlock Theme="{StaticResource RowHint}" Text="{Binding CodesState}"/>
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="2" Theme="{StaticResource RowAction}" VerticalAlignment="Center"
-                                                   Text="{l:Text accountSecurity.codes.disable}"/>
-                                    </Grid>
-                                </Button>
-                                <Button Theme="{StaticResource RowButton}" Command="{Binding EnableCodesCommand}" IsVisible="{Binding !IsTwoFactorEnabled}">
-                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
-                                        <Panel Theme="{StaticResource RowIcon}">
-                                            <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource WarningBrush}"/>
-                                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource OrangeShieldIcon}"/>
-                                        </Panel>
-                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Theme="{StaticResource RowTitle}" Text="{l:Text accountSecurity.codes}"/>
-                                            <TextBlock Theme="{StaticResource RowHint}" Text="{Binding CodesState}"/>
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="2" Theme="{StaticResource RowAction}" VerticalAlignment="Center"
-                                                   Text="{l:Text accountSecurity.codes.enable}"/>
-                                    </Grid>
-                                </Button>
+                                <rows:ActionRow Icon="{StaticResource GreenShieldIcon}" Tint="{DynamicResource SuccessBrush}"
+                                                Title="{l:Text accountSecurity.codes}" Hint="{Binding CodesState}"
+                                                Action="{l:Text accountSecurity.codes.disable}" Command="{Binding DisableCodesCommand}"
+                                                IsVisible="{Binding IsTwoFactorEnabled}"/>
+                                <rows:ActionRow Icon="{StaticResource OrangeShieldIcon}" Tint="{DynamicResource WarningBrush}"
+                                                Title="{l:Text accountSecurity.codes}" Hint="{Binding CodesState}"
+                                                Action="{l:Text accountSecurity.codes.enable}" Command="{Binding EnableCodesCommand}"
+                                                IsVisible="{Binding !IsTwoFactorEnabled}"/>
                             </Panel>
 
                             <Border Theme="{StaticResource RowSeparator}"/>
@@ -300,21 +217,9 @@
                     <Border Theme="{StaticResource Card}">
                         <StackPanel>
                             <!-- One row shows the kept phrase and hides it again -->
-                            <Button Theme="{StaticResource RowButton}" Command="{Binding ShowPhraseCommand}">
-                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
-                                    <Panel Theme="{StaticResource RowIcon}">
-                                        <Ellipse Theme="{StaticResource KindTint}"/>
-                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource EyeIcon}" IsVisible="{Binding !IsRecoveryPhraseShown}"/>
-                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CrossedEyeIcon}" IsVisible="{Binding IsRecoveryPhraseShown}"/>
-                                    </Panel>
-                                    <Panel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Theme="{StaticResource RowTitle}" IsVisible="{Binding !IsRecoveryPhraseShown}" Text="{l:Text accountSecurity.phrase.show}"/>
-                                        <TextBlock Theme="{StaticResource RowTitle}" IsVisible="{Binding IsRecoveryPhraseShown}" Text="{l:Text common.hide}"/>
-                                    </Panel>
-                                    <Image Grid.Column="2" Theme="{StaticResource RowArrow}" Source="{StaticResource DownArrowIcon}"
-                                           IsVisible="{Binding !IsRecoveryPhraseShown}"/>
-                                </Grid>
-                            </Button>
+                            <rows:ActionRow Icon="{Binding PhraseIconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
+                                            Title="{Binding PhraseAction}" ShowArrow="{Binding !IsRecoveryPhraseShown}"
+                                            Command="{Binding ShowPhraseCommand}"/>
 
                             <!-- A new phrase, or the one kept here: shown as the dialog of a new phrase shows it -->
                             <StackPanel Spacing="10" Margin="14,2,14,12" IsVisible="{Binding IsRecoveryPhraseShown}">
@@ -336,17 +241,9 @@
                             </StackPanel>
 
                             <Border Theme="{StaticResource RowSeparator}"/>
-                            <Button Theme="{StaticResource RowButton}" Command="{Binding ResetPhraseCommand}">
-                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
-                                    <Panel Theme="{StaticResource RowIcon}">
-                                        <Ellipse Theme="{StaticResource KindTint}" Fill="{DynamicResource WarningBrush}"/>
-                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ResetIcon}"/>
-                                    </Panel>
-                                    <TextBlock Grid.Column="1" Theme="{StaticResource RowTitle}" VerticalAlignment="Center"
-                                               Text="{l:Text accountSecurity.phrase.reset}"/>
-                                    <Image Grid.Column="2" Theme="{StaticResource RowArrow}" Source="{StaticResource DownArrowIcon}"/>
-                                </Grid>
-                            </Button>
+                            <rows:ActionRow Icon="{StaticResource ResetIcon}" Tint="{DynamicResource WarningBrush}"
+                                            Title="{l:Text accountSecurity.phrase.reset}" ShowArrow="True"
+                                            Command="{Binding ResetPhraseCommand}"/>
                         </StackPanel>
                     </Border>
                     <hints:HintBlock Margin="12,2,12,0" Text="{l:Text accountSecurity.phrase.hint}"/>
