@@ -71,13 +71,17 @@ public class AutoConnectTests
             NullLogger.Instance);
     }
 
+    // The status line fades on the UI thread
+    private static Task<AutoConnectResult> ConnectAsync(AutoConnectVM vm, SavedUserModel user) =>
+        TestUiThread.PumpAsync(() => vm.ConnectAsync(Server, user, TestContext.Current.CancellationToken));
+
     [Fact]
     public async Task AccountWithoutDeviceNeedsLogin()
     {
         var fake = new FakeSession { States = new() };
         var vm = Create(fake, []);
 
-        var result = await vm.ConnectAsync(Server, new SavedUserModel { CoordinatorId = "c1", Id = 5, Username = "anna" }, TestContext.Current.CancellationToken);
+        var result = await ConnectAsync(vm, new SavedUserModel { CoordinatorId = "c1", Id = 5, Username = "anna" });
 
         Assert.Equal(AutoConnectOutcome.NeedsLogin, result.Outcome);
         Assert.Equal(0, fake.Connects);
@@ -90,7 +94,7 @@ public class AutoConnectTests
         var saved = new List<string>();
         var vm = Create(fake, saved);
 
-        var result = await vm.ConnectAsync(Server, DeviceUser, TestContext.Current.CancellationToken);
+        var result = await ConnectAsync(vm, DeviceUser);
 
         Assert.Equal(AutoConnectOutcome.Connected, result.Outcome);
         Assert.NotNull(result.Session);
@@ -107,7 +111,7 @@ public class AutoConnectTests
         var saved = new List<string>();
         var vm = Create(fake, saved);
 
-        var result = await vm.ConnectAsync(Server, DeviceUser, TestContext.Current.CancellationToken);
+        var result = await ConnectAsync(vm, DeviceUser);
 
         Assert.Equal(AutoConnectOutcome.NeedsLogin, result.Outcome);
         Assert.True(fake.IsDisposed);
@@ -121,7 +125,7 @@ public class AutoConnectTests
         var saved = new List<string>();
         var vm = Create(fake, saved, isReplaced: () => true);
 
-        var result = await vm.ConnectAsync(Server, DeviceUser, TestContext.Current.CancellationToken);
+        var result = await ConnectAsync(vm, DeviceUser);
 
         Assert.Equal(AutoConnectOutcome.GaveUp, result.Outcome);
         Assert.Null(result.Session);
