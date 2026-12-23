@@ -12,18 +12,6 @@
              IsHitTestVisible="{Binding !IsStartupScreenLeaving}">
 
     <UserControl.Resources>
-        <!-- Keeps its room while hidden, so the logo does not move when the connection starts or ends -->
-        <ControlTheme x:Key="SkipButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
-                </Transitions>
-            </Setter>
-            <Style Selector="^.hidden">
-                <Setter Property="Opacity" Value="0"/>
-                <Setter Property="IsHitTestVisible" Value="False"/>
-            </Style>
-        </ControlTheme>
         <ControlTheme x:Key="DevelopmentWarning" TargetType="StackPanel">
             <Setter Property="Transitions">
                 <Transitions>

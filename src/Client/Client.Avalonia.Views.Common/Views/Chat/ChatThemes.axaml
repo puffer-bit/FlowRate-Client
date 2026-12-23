@@ -953,4 +953,10 @@
         </Style>
     </ControlTheme>
 
+    <!-- An emoji to react with in the menu of a message; a reaction of our own is lit -->
+    <ControlTheme x:Key="ReactionChoice" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Style Selector="^.selected">
+            <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+        </Style>
+    </ControlTheme>
 </ResourceDictionary>

@@ -22,12 +22,6 @@
              Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Resources>
-        <!-- A reaction already put on the message stands out in the row of the message menu -->
-        <ControlTheme x:Key="QuickReaction" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-            <Style Selector="^.selected">
-                <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
-            </Style>
-        </ControlTheme>
         <!-- RoundIconButton that lights up under the pointer -->
         <ControlTheme x:Key="ChatRoundGhost" TargetType="Button" BasedOn="{StaticResource GhostButton}">
             <Setter Property="Width" Value="44"/>
@@ -583,7 +577,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="chatVm:ChatReactionVM">
-                                    <Button Theme="{StaticResource QuickReaction}" Classes.selected="{Binding IsMine}"
+                                    <Button Theme="{StaticResource ReactionChoice}" Classes.selected="{Binding IsMine}"
                                             Width="44" Height="44" Padding="0" CornerRadius="22"
                                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                             Command="{Binding Choose}" AutomationProperties.Name="{Binding Emoji}">
