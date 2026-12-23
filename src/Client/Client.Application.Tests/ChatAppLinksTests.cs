@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatAppLinksTests
+public sealed class ChatAppLinksTests
 {
     private const string Connect = "flowrate://connect?host=example.org&port=4433";
 

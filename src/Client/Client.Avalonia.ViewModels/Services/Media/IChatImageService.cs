@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Client.Application.Coordinator;
-using Client.Application.Ports;
 using Client.Core.Chat;
 
 namespace Client.Services;

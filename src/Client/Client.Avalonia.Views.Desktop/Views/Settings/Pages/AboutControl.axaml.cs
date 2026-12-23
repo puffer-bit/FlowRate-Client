@@ -7,7 +7,7 @@ using Client.Views.Common;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class AboutControl : ViewControl<AboutControlVM>
+public sealed partial class AboutControl : ViewControl<AboutControlVM>
 {
     public AboutControl()
     {

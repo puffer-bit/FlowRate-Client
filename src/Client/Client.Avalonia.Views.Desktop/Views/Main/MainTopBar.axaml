@@ -15,8 +15,9 @@
             BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
             IsVisible="{Binding !IsContentFullScreen}"
             common:WindowDragArea.IsEnabled="True">
-        <Border.Styles>
-            <Style Selector="Button.topBar">
+        <Border.Resources>
+            <!-- The flat buttons of the bar: an icon of 16 and a small caption -->
+            <ControlTheme x:Key="TopBarButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                 <Setter Property="Height" Value="28"/>
                 <Setter Property="Padding" Value="8,0,10,0"/>
                 <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
@@ -25,59 +26,51 @@
                 <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                 <Setter Property="VerticalAlignment" Value="Center"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
-            </Style>
-            <Style Selector="Button.topBar /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="0"/>
-            </Style>
-            <Style Selector="Button.topBar:pointerover /template/ ContentPresenter, Button.topBar:flyout-open /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
-                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-            </Style>
-            <Style Selector="Button.topBar:pressed /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
-                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-            </Style>
-            <Style Selector="Button.topBar:disabled">
-                <Setter Property="Opacity" Value="0.4"/>
-            </Style>
-            <Style Selector="Button.topBar:disabled /template/ ContentPresenter">
-                <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-            </Style>
-            <Style Selector="Button.topBar Image">
-                <Setter Property="Width" Value="16"/>
-                <Setter Property="Height" Value="16"/>
-            </Style>
-            <Style Selector="Button.topBar AccessText">
-                <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
-                <Setter Property="VerticalAlignment" Value="Center"/>
-            </Style>
-        </Border.Styles>
+                <Style Selector="^ /template/ ContentPresenter">
+                    <Setter Property="BorderThickness" Value="0"/>
+                </Style>
+                <Style Selector="^:pointerover /template/ ContentPresenter, ^:flyout-open /template/ ContentPresenter">
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+                </Style>
+                <Style Selector="^:pressed /template/ ContentPresenter">
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.4"/>
+                </Style>
+                <Style Selector="^:disabled /template/ ContentPresenter">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+                </Style>
+            </ControlTheme>
+        </Border.Resources>
 
         <Grid ColumnDefinitions="Auto, *, Auto, Auto">
         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2"
                     IsEnabled="{Binding IsInitialized}">
-            <Button Classes="topBar" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
+            <Button Theme="{StaticResource TopBarButton}" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Source="{StaticResource PlugIcon}"/>
-                    <AccessText Text="{l:Text main.menu.connect}"/>
+                    <Image Width="16" Height="16" Source="{StaticResource PlugIcon}"/>
+                    <AccessText FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{l:Text main.menu.connect}"/>
                 </StackPanel>
             </Button>
-            <Button Classes="topBar" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}">
+            <Button Theme="{StaticResource TopBarButton}" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Source="{StaticResource DoorWithRedArrowIcon}"/>
-                    <AccessText Text="{l:Text main.menu.disconnect}"/>
+                    <Image Width="16" Height="16" Source="{StaticResource DoorWithRedArrowIcon}"/>
+                    <AccessText FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{l:Text main.menu.disconnect}"/>
                 </StackPanel>
             </Button>
 
             <!-- The dot tells that a newer release is there, the warning sign that it only works with updated servers;
                  the first line of the menu says what the updater knows -->
-            <Button Classes="topBar" IsVisible="{x:Static core:ApplicationRuntime.SupportsUpdates}" DataContext="{Binding Updater}">
+            <Button Theme="{StaticResource TopBarButton}" IsVisible="{x:Static core:ApplicationRuntime.SupportsUpdates}" DataContext="{Binding Updater}">
                 <StackPanel x:DataType="mainVm:UpdaterVM" Orientation="Horizontal" Spacing="6">
                     <Panel>
-                        <Image Source="{StaticResource DownloadIcon}"/>
+                        <Image Width="16" Height="16" Source="{StaticResource DownloadIcon}"/>
                         <Ellipse Width="6" Height="6"
                                  HorizontalAlignment="Right" VerticalAlignment="Top"
                                  Margin="0,-1,-2,0"
@@ -101,7 +94,7 @@
                             </Image.IsVisible>
                         </Image>
                     </Panel>
-                    <AccessText Text="{l:Text main.menu.updater}"/>
+                    <AccessText FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{l:Text main.menu.updater}"/>
                 </StackPanel>
                 <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedLeft">
@@ -136,7 +129,7 @@
                             <menus:MenuItemButton Icon="{StaticResource FindIcon}"
                                                   Content="{l:Text main.menu.updater.check}"
                                                   Command="{Binding CheckCommand}"/>
-                            <Separator/>
+                            <Separator Theme="{StaticResource MenuSeparator}"/>
                             <menus:MenuItemButton Icon="{StaticResource GitHubIcon}"
                                                   Content="{l:Text main.menu.updater.github}"
                                                   Click="OnOpenRepository"
@@ -147,11 +140,11 @@
             </Button>
 
             <!-- The browser version updates with its page: in the place of the updater, the full application -->
-            <Button Classes="topBar" IsVisible="{x:Static core:ApplicationRuntime.IsBrowser}"
+            <Button Theme="{StaticResource TopBarButton}" IsVisible="{x:Static core:ApplicationRuntime.IsBrowser}"
                     Click="OnDownloadApp">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Source="{StaticResource DownloadIcon}"/>
-                    <AccessText Text="{l:Text main.menu.downloadApp}"/>
+                    <Image Width="16" Height="16" Source="{StaticResource DownloadIcon}"/>
+                    <AccessText FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{l:Text main.menu.downloadApp}"/>
                 </StackPanel>
             </Button>
         </StackPanel>

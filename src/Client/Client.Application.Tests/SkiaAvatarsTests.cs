@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class SkiaAvatarsTests
+public sealed class SkiaAvatarsTests
 {
     private static Func<Task<Stream>> Open(byte[] content) => () => Task.FromResult<Stream>(new MemoryStream(content));
 

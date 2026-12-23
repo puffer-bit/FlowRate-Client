@@ -9,22 +9,26 @@
              x:Class="Client.Views.Sessions.Chat.ChatViewersPanel"
              x:DataType="chatVm:ChatViewersVM">
     <!-- Here and not in each row: a list of many users would make the same styles once for every one -->
-    <UserControl.Styles>
-        <Style Selector="Grid.viewerRow">
+    <UserControl.Resources>
+        <!-- A banned viewer stays in the list, faded -->
+        <ControlTheme x:Key="ViewerRow" TargetType="Grid">
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="Grid.viewerRow.banned">
-            <Setter Property="Opacity" Value="0.35"/>
-        </Style>
-        <Style Selector="TextBlock.role-colored" x:DataType="chatVm:ChatViewerVM">
-            <Setter Property="Foreground"
-                    Value="{Binding RoleColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.banned">
+                <Setter Property="Opacity" Value="0.35"/>
+            </Style>
+        </ControlTheme>
+        <!-- The name in the color of the viewer's role, when the role has one -->
+        <ControlTheme x:Key="ViewerName" TargetType="TextBlock">
+            <Style Selector="^.role-colored" x:DataType="chatVm:ChatViewerVM">
+                <Setter Property="Foreground"
+                        Value="{Binding RoleColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
     <Border Background="{DynamicResource BackgroundBrush}" Padding="8,8,8,6">
         <Grid RowDefinitions="Auto,*" RowSpacing="6">
             <StackPanel Spacing="4">
@@ -33,7 +37,7 @@
                     <Image Width="14" Height="14" Source="{StaticResource BaseUsersIcon}"/>
                     <TextBlock Grid.Column="1" Text="{Binding Caption}" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
-                    <Button Grid.Column="2" Classes="borderless" Padding="4" Width="24" Height="24"
+                    <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" Padding="4" Width="24" Height="24"
                             ToolTip.Tip="{l:Text chat.viewers.options}"
                             AutomationProperties.Name="{l:Text chat.viewers.options}">
                         <Image Width="16" Height="16" Source="{StaticResource MoreIcon}"/>
@@ -72,7 +76,7 @@
                                        Margin="6,8,6,4" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                             <TextBlock Text="{l:Text profile.status.offline}" IsVisible="{Binding ShowOfflineHeader}"
                                        Margin="6,8,6,4" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
-                        <Button Classes="borderless" Command="{Binding ViewProfile}"
+                        <Button Theme="{StaticResource BorderlessButton}" Command="{Binding ViewProfile}"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4">
                             <Button.ContextFlyout>
                                 <Flyout Placement="BottomEdgeAlignedRight">
@@ -89,7 +93,7 @@
                                                 <menus:MenuItemButton Icon="{StaticResource HammerIcon}"
                                                                       Content="{l:Text serverSettings.users.action.unban}" menus:FlyoutMenu.CloseOnClick="True"
                                                                       IsVisible="{Binding CanUnban}" Command="{Binding Unban}"/>
-                                                <Separator IsVisible="{Binding HasDangerActions}"/>
+                                                <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasDangerActions}"/>
                                                 <menus:MenuItemButton Icon="{StaticResource MentionIcon}" Content="{l:Text chat.menu.mention}"
                                                                       menus:FlyoutMenu.CloseOnClick="True" IsEnabled="{Binding CanMention}"
                                                                       Command="{Binding Mention}"/>
@@ -104,7 +108,7 @@
                                     </menus:LazyFlyout.ContentTemplate>
                                 </Flyout>
                             </Button.ContextFlyout>
-                            <Grid ColumnDefinitions="28,*" ColumnSpacing="8" Classes="viewerRow" Classes.banned="{Binding IsBanned}">
+                            <Grid ColumnDefinitions="28,*" ColumnSpacing="8" Theme="{StaticResource ViewerRow}" Classes.banned="{Binding IsBanned}">
                                 <avatars:UserAvatar Width="28" Height="28" UserName="{Binding Username}"
                                                     AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                 <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto" HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -114,6 +118,7 @@
                                            IsVisible="{Binding IsOwner}" ToolTip.Tip="{l:Text privateChats.owner}"/>
                                     <TextBlock Grid.Column="0" Text="{Binding Username}" VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
+                                               Theme="{StaticResource ViewerName}"
                                                Classes.role-colored="{Binding RoleColor, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
                                         <indicators:UserKindBadge Kind="{Binding Kind}"/>

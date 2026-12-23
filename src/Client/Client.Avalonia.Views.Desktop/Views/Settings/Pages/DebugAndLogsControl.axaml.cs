@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -10,7 +9,7 @@ using ReactiveUI;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class DebugAndLogsControl : ViewControl<DebugAndLogsControlVM>
+public sealed partial class DebugAndLogsControl : ViewControl<DebugAndLogsControlVM>
 {
     public DebugAndLogsControl()
     {

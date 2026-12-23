@@ -1,10 +1,9 @@
 using System;
-using Client.Services;
 using System.Runtime.InteropServices;
-using Client.Core.Media;
-using Microsoft.Extensions.Logging;
 using System.Threading;
 using System.Threading.Tasks;
+using Client.Core.Media;
+using Microsoft.Extensions.Logging;
 using Avalonia.Threading;
 using Client.GStreamer.Video;
 using Client.Application.Attenuation;
@@ -253,7 +252,7 @@ public sealed class ChatVideoSession : IDisposable, IChatVideoSession
             _timer.Start();
             Refresh();
         }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { /* Cancelled on purpose: nothing is left to do */ }
         catch (Exception exception)
         {
             if (ReferenceEquals(_loading, cancellation))

@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -16,7 +13,7 @@ namespace Client.Avalonia.Controls.Images;
 /// <remarks>
 /// Only the picture takes the pointer, so a click beside it reaches what lies under the control.
 /// </remarks>
-public class ZoomableImage : Control, ICustomHitTest
+public sealed class ZoomableImage : Control, ICustomHitTest
 {
     // How much one notch of the wheel zooms
     private const double WheelStep = 1.2;

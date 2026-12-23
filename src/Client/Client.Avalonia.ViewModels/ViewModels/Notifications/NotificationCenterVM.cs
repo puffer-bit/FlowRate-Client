@@ -9,7 +9,7 @@ namespace Client.ViewModels.Notifications;
 /// What the views of <see cref="INotificationService"/> are bound to: the notifications in the
 /// corner of the window and the notification center with everything shown before.
 /// </summary>
-public class NotificationCenterVM : ReactiveObject
+public sealed class NotificationCenterVM : ReactiveObject
 {
     private readonly INotificationService _notifications;
 

@@ -5,7 +5,7 @@ namespace Client.ViewModels.ServerSettings;
 /// <summary>
 /// The limits of the files users send.
 /// </summary>
-public class ServerStorageTabVM : ReactiveObject
+public sealed class ServerStorageTabVM : ReactiveObject
 {
     public CoordinatorSettingsFormVM Form { get; }
 

@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 
@@ -11,7 +9,7 @@ namespace Client.Avalonia.Controls.Panels;
 /// a message, as the pictures of a bubble go above its text, without a second copy of it. Hidden children take
 /// no room and no spacing, as in a <see cref="StackPanel"/>.
 /// </summary>
-public class OrderedStackPanel : Panel
+public sealed class OrderedStackPanel : Panel
 {
     public static readonly StyledProperty<double> SpacingProperty =
         StackPanel.SpacingProperty.AddOwner<OrderedStackPanel>();

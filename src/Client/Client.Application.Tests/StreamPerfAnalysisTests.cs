@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class StreamPerfAnalysisTests
+public sealed class StreamPerfAnalysisTests
 {
     private const int UserId = 7;
     private static readonly LatencyStats Latency = new(4, 8, 12, 60);

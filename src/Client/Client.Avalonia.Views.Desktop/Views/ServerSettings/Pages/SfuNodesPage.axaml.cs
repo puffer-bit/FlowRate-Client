@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace Client.Views.ServerSettings.Pages;
 
-public partial class SfuNodesPage : UserControl
+public sealed partial class SfuNodesPage : UserControl
 {
     public SfuNodesPage()
     {

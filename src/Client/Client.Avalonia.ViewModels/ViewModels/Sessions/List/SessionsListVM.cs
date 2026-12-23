@@ -26,7 +26,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.List;
 
-public partial class SessionsListVM : ReactiveObject
+public sealed partial class SessionsListVM : ReactiveObject
 {
     public Interaction<MessageBoxVM, Result> ShowMessageBox { get; }
 

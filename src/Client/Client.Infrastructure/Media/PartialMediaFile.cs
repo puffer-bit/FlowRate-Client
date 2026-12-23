@@ -228,6 +228,7 @@ internal sealed class PartialMediaFile
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            // The access time only orders trimming; an untouched file still works
         }
     }
 
@@ -239,6 +240,7 @@ internal sealed class PartialMediaFile
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            // A file that cannot be deleted now is left for a later cleanup
         }
     }
 

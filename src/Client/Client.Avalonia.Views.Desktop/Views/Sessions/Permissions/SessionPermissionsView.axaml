@@ -4,10 +4,10 @@
         xmlns:common="clr-namespace:Client.Views.Common"
         xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:permissionsVm="clr-namespace:Client.ViewModels.Sessions.Permissions;assembly=Client.Avalonia.ViewModels"
-        xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
         xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
         mc:Ignorable="d" d:DesignWidth="780" d:DesignHeight="560"
         x:Class="Client.Views.Sessions.Permissions.SessionPermissionsView"
@@ -16,11 +16,9 @@
         MaxWidth="780" HorizontalAlignment="Stretch"
         MaxHeight="560">
 
-    <UserControl.Styles>
-        <Style Selector="ListBoxItem">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        </Style>
-        <Style Selector="RadioButton.permissionState">
+    <UserControl.Resources>
+        <!-- One of the three states of a permission: deny, inherit or allow, as a segment of a switch -->
+        <ControlTheme x:Key="PermissionState" TargetType="RadioButton">
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
@@ -36,77 +34,73 @@
                     </Border>
                 </ControlTemplate>
             </Setter>
-        </Style>
-        <Style Selector="RadioButton.permissionState:pointerover">
-            <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-        <Style Selector="RadioButton.permissionState:checked">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
-        </Style>
-        <Style Selector="RadioButton.permissionState.deny:checked">
-            <Setter Property="Background" Value="{DynamicResource MenuItemDangerHoverBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
-        </Style>
-        <Style Selector="RadioButton.permissionState.allow:checked">
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
-        </Style>
-        <Style Selector="RadioButton.permissionState:pressed">
-            <Setter Property="Opacity" Value="0.75"/>
-        </Style>
-        <Style Selector="RadioButton.permissionState:focus-visible /template/ Border#StateBorder">
-            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-        <Style Selector="Grid.permissionRow:disabled">
-            <Setter Property="Opacity" Value="0.5"/>
-        </Style>
-        <Style Selector="Ellipse.roleDot">
-            <Setter Property="Width" Value="10"/>
-            <Setter Property="Height" Value="10"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Fill" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            </Style>
+            <Style Selector="^:checked">
+                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
+            </Style>
+            <Style Selector="^.deny:checked">
+                <Setter Property="Background" Value="{DynamicResource MenuItemDangerHoverBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+            </Style>
+            <Style Selector="^.allow:checked">
+                <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="Opacity" Value="0.75"/>
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#StateBorder">
+                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryTextBrush}"/>
+            </Style>
+        </ControlTheme>
+        <!-- A permission that cannot be changed here is dimmed -->
+        <ControlTheme x:Key="PermissionRow" TargetType="Grid">
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.5"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <dialogs:DialogLayout>
         <!-- Header -->
         <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource ShieldedUser}"
                              Title="{l:Text sessionPermissions.title}" Subtitle="{l:Text sessionPermissions.hint}">
-                <TextBlock Classes="hint" Text="{Binding SessionName}" TextWrapping="Wrap"/>
+                <TextBlock Theme="{StaticResource Hint}" Text="{Binding SessionName}" TextWrapping="Wrap"/>
         </dialogs:DialogHeader>
 
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <Grid Grid.Row="2" ColumnDefinitions="180,1,*" IsEnabled="{Binding !IsBusy}">
             <Grid Margin="12,16,12,12" RowDefinitions="Auto,*" RowSpacing="10">
-                <TextBlock Margin="8,0" Classes="hint" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+                <TextBlock Margin="8,0" Theme="{StaticResource Hint}" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
                            Text="{l:Text serverSettings.roles.section.roles}"/>
                 <ListBox Grid.Row="1" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}"
                          Background="Transparent" Padding="0">
+                    <ListBox.ItemContainerTheme>
+                        <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        </ControlTheme>
+                    </ListBox.ItemContainerTheme>
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="permissionsVm:SessionRoleOverrideVM">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="4,7"
                                   ToolTip.Tip="{Binding Name}">
-                                <Panel VerticalAlignment="Center">
-                                    <Ellipse Classes="roleDot"
-                                             IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                    <Ellipse Classes="roleDot"
-                                             Fill="{Binding Color, Converter={x:Static converters:RoleColorConverter.Instance}}"
-                                             IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                </Panel>
+                                <indicators:RoleDot RoleColor="{Binding Color}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Medium"
-                                           Classes.hint="{Binding !IsEditable}" TextTrimming="CharacterEllipsis"/>
+                                           Theme="{StaticResource OptionalHint}" Classes.hint="{Binding !IsEditable}" TextTrimming="CharacterEllipsis"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
             </Grid>
 
-            <Border Grid.Column="1" Classes="divider vertical"/>
+            <Border Grid.Column="1" Theme="{StaticResource Divider}" Classes="vertical"/>
 
             <Grid Grid.Column="2" Margin="20,16,20,12" RowDefinitions="Auto,Auto,*" RowSpacing="12">
                 <TextBlock FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Text="{Binding SelectedRole?.Name}"
@@ -114,7 +108,7 @@
                 <Border Grid.Row="1" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}"
                         Background="{DynamicResource SettingsCardBackgroundBrush}"
                         IsVisible="{Binding !SelectedRole?.IsEditable, TargetNullValue=False}">
-                    <TextBlock Classes="hint" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
+                    <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
                                Text="{l:Text serverSettings.roles.cannotEdit}"/>
                 </Border>
                 <common:StableScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -124,15 +118,15 @@
                                 <Border Margin="0,0,0,8" Padding="12" CornerRadius="{StaticResource SurfaceCornerRadius}" BorderThickness="1"
                                         Background="{DynamicResource SettingsCardBackgroundBrush}"
                                         BorderBrush="{DynamicResource SettingsCardBorderBrush}">
-                                    <Grid Classes="permissionRow" RowDefinitions="Auto,Auto" RowSpacing="9"
+                                    <Grid Theme="{StaticResource PermissionRow}" RowDefinitions="Auto,Auto" RowSpacing="9"
                                           IsEnabled="{Binding IsEditable}">
                                         <TextBlock FontWeight="Medium" TextWrapping="Wrap" Text="{Binding Title}"/>
                                         <Border Grid.Row="1" Padding="3" CornerRadius="{StaticResource SurfaceCornerRadius}" HorizontalAlignment="Left"
                                                 Background="{DynamicResource BackgroundBrush}">
                                             <StackPanel Orientation="Horizontal" Spacing="3">
-                                                <RadioButton Classes="permissionState deny" Content="{l:Text sessionPermissions.deny}" IsChecked="{Binding IsDenied}"/>
-                                                <RadioButton Classes="permissionState" Content="{l:Text sessionPermissions.inherit}" IsChecked="{Binding IsInherited}"/>
-                                                <RadioButton Classes="permissionState allow" Content="{l:Text sessionPermissions.allow}" IsChecked="{Binding IsAllowed}"/>
+                                                <RadioButton Theme="{StaticResource PermissionState}" Classes="deny" Content="{l:Text sessionPermissions.deny}" IsChecked="{Binding IsDenied}"/>
+                                                <RadioButton Theme="{StaticResource PermissionState}" Content="{l:Text sessionPermissions.inherit}" IsChecked="{Binding IsInherited}"/>
+                                                <RadioButton Theme="{StaticResource PermissionState}" Classes="allow" Content="{l:Text sessionPermissions.allow}" IsChecked="{Binding IsAllowed}"/>
                                             </StackPanel>
                                         </Border>
                                     </Grid>
@@ -157,7 +151,7 @@
                     <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>
                 </Button>
 
-                <Button Classes="primary" Command="{Binding SaveCommand}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.save}">
+                <Button Theme="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.save}">
                     <Grid>
                         <common:ActionLabel HorizontalAlignment="Center" IsVisible="{Binding !IsBusy}" Icon="{StaticResource DesktopSaveIcon}" Text="{l:Text common.save}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left"

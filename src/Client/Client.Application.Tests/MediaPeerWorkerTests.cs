@@ -2,12 +2,11 @@ using System.Collections.Concurrent;
 using Client.Application.Ports;
 using Client.Core.Settings;
 using Client.LibWebRTC.Transport;
-using Shared.Enums.WebRTC;
 using Xunit;
 
 namespace Client.Application.Tests;
 
-public class MediaPeerWorkerTests
+public sealed class MediaPeerWorkerTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 

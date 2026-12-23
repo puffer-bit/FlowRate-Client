@@ -1,7 +1,12 @@
-<Styles xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Scoped to settings navigation by its StyleInclude. -->
-    <Style Selector="Image.agitated:shown">
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The icon of a settings tab (NavigationIcon's sizes); an "agitated" one, e.g. an experimental feature
+         that is on, shakes while it is on screen. Included by SettingsNavigation -->
+    <ControlTheme x:Key="SettingsNavIcon" TargetType="Image">
+        <Setter Property="Width" Value="{DynamicResource NavigationIconSize}"/>
+        <Setter Property="Height" Value="{DynamicResource NavigationIconSize}"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+    <Style Selector="^.agitated:shown">
                     <Style.Animations>
                         <Animation Duration="0:0:5.5" IterationCount="INFINITE">
                                 <KeyFrame Cue="0%">
@@ -177,4 +182,5 @@
                         </Animation>
                     </Style.Animations>
                 </Style>
-</Styles>
+    </ControlTheme>
+</ResourceDictionary>

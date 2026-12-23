@@ -103,8 +103,8 @@ public sealed partial class GstVideoPreparer(ILogger<GstVideoPreparer> logger) :
     private static void TryDelete(string path)
     {
         try { File.Delete(path); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        catch (IOException) { /* A file that cannot be deleted now is left for a later cleanup */ }
+        catch (UnauthorizedAccessException) { /* A file that cannot be deleted now is left for a later cleanup */ }
     }
 
     [LoggerMessage(Level = LogLevel.Information,

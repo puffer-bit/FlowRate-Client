@@ -1,19 +1,9 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
-        xmlns:controls="clr-namespace:Client.Avalonia.Controls">
-    <Design.PreviewWith>
-        <StackPanel Width="400" Spacing="10" Margin="20">
-            <controls:ExpandableSection Title="Folded section" Description="What lies inside">
-                <TextBlock Text="Content"/>
-            </controls:ExpandableSection>
-            <controls:ExpandableSection Title="Open section" Description="What lies inside" IsExpanded="True">
-                <TextBlock Text="Content"/>
-            </controls:ExpandableSection>
-        </StackPanel>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:controls="clr-namespace:Client.Avalonia.Controls">
 
-    <Style Selector="controls|ExpandableSection">
+    <ControlTheme x:Key="{x:Type controls:ExpandableSection}" TargetType="controls:ExpandableSection">
         <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -72,58 +62,55 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-    </Style>
+        <Style Selector="^ /template/ Border#PART_Header">
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ Border#PART_Header:pointerover">
+            <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+        </Style>
+        <Style Selector="^ /template/ Border#PART_Header:focus-visible">
+            <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+        </Style>
+        <Style Selector="^ /template/ Border#iconTile">
+            <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+        </Style>
+        <Style Selector="^ /template/ Border#chevronTile">
+            <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
+                    <BrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ Border#PART_Header:pointerover Border#chevronTile">
+            <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+        </Style>
+        <Style Selector="^ /template/ Border#PART_Header:pointerover Path#chevron">
+            <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+        <Style Selector="^:expanded /template/ Border#chevronTile">
+            <Setter Property="RenderTransform" Value="rotate(180deg)"/>
+        </Style>
+        <!-- The content fades in as it unfolds and out as it folds -->
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:expanded /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+    </ControlTheme>
 
-    <Style Selector="controls|ExpandableSection /template/ Border#PART_Header">
-        <Setter Property="Padding" Value="14,12"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
-            </Transitions>
-        </Setter>
-    </Style>
-    <Style Selector="controls|ExpandableSection /template/ Border#PART_Header:pointerover">
-        <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
-    </Style>
-    <Style Selector="controls|ExpandableSection /template/ Border#PART_Header:focus-visible">
-        <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
-    </Style>
-
-    <Style Selector="controls|ExpandableSection /template/ Border#iconTile">
-        <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
-    </Style>
-
-    <Style Selector="controls|ExpandableSection /template/ Border#chevronTile">
-        <Setter Property="RenderTransform" Value="rotate(0deg)"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
-                <BrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
-            </Transitions>
-        </Setter>
-    </Style>
-    <Style Selector="controls|ExpandableSection /template/ Border#PART_Header:pointerover Border#chevronTile">
-        <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
-    </Style>
-    <Style Selector="controls|ExpandableSection /template/ Border#PART_Header:pointerover Path#chevron">
-        <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
-    </Style>
-    <Style Selector="controls|ExpandableSection:expanded /template/ Border#chevronTile">
-        <Setter Property="RenderTransform" Value="rotate(180deg)"/>
-    </Style>
-
-    <!-- The content fades in as it unfolds and out as it folds -->
-    <Style Selector="controls|ExpandableSection /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Opacity" Value="0"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
-            </Transitions>
-        </Setter>
-    </Style>
-    <Style Selector="controls|ExpandableSection:expanded /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Opacity" Value="1"/>
-    </Style>
-</Styles>
+</ResourceDictionary>

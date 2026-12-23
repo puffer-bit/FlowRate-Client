@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
-using Client.Application.Coordinator;
 using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using Client.Core.Sessions;
@@ -17,7 +16,6 @@ using Client.ViewModels.Sessions.Create;
 using ReactiveUI;
 using Shared.Enums;
 using Shared.Models.DataTransferObjects;
-using Shared.Validation;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
@@ -26,7 +24,7 @@ namespace Client.ViewModels.Sessions.List;
 /// <summary>
 /// The chats of the list: adding and updating them, the title of a direct chat, muting, groups and unread counts.
 /// </summary>
-public partial class SessionsListVM
+public sealed partial class SessionsListVM
 {
     // A chat created just now is not muted
     private void AddNewChatSession(ChatSessionModel chatSessionModel) => Dispatcher.UIThread.Post(() =>

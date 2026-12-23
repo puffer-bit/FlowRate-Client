@@ -1,5 +1,7 @@
 using System.Reflection;
 using System.Windows.Input;
+using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Application.Coordinator;
 using Client.Application.Settings;
@@ -8,8 +10,6 @@ using Client.Core.Users;
 using Client.ViewModels.Sessions.Chat;
 using ReactiveUI;
 using ReactiveUI.Primitives.Concurrency;
-using System.Reactive.Linq;
-using System.Reactive.Threading.Tasks;
 using Shared.Enums;
 using Shared.Enums.User;
 using Xunit;
@@ -47,7 +47,7 @@ public sealed class ChatViewersTests
         Assert.Equal(2, settings.Writes);
     });
 
-    public class GroupingSettings : IAppearanceService
+    public sealed class GroupingSettings : IAppearanceService
     {
         public bool Enabled
         {

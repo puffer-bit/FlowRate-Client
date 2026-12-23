@@ -14,11 +14,46 @@
              x:DataType="mainVm:MainWindowVM"
              x:Class="Client.Views.Main.HybridSessionPanel"
              ClipToBounds="False">
+    <UserControl.Resources>
+        <!-- The part that has not unfolded yet is cut off. A theme and not a value of the element:
+             the end of a fold clears the value the element has -->
+        <ControlTheme x:Key="ClippedPanel" TargetType="Border">
+            <Setter Property="ClipToBounds" Value="True"/>
+        </ControlTheme>
+        <ControlTheme x:Key="PanelAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+            </Style>
+            <!-- A screen that is being shared stays visible at a glance -->
+            <Style Selector="^.sharing /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
+            </Style>
+            <Style Selector="^.afk /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource AfkActiveBackgroundBrush}"/>
+            </Style>
+            <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
+            <Style Selector="^.mutedSpeech /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
     <!-- Not clipped: the panel is moved aside while it unfolds -->
 
     <!-- Each level takes its view model as its data context: a binding through a view model that is
          not there yet (no server, no session) warns, one with no data context does not -->
-    <Border Classes="hybridPanel"
+    <Border Theme="{StaticResource ClippedPanel}"
             x:DataType="sessionsVm:OpenedSessions"
             DataContext="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.OpenedSessions}"
             Background="{DynamicResource BackgroundBrush}"
@@ -26,44 +61,10 @@
             anim:Presence.Leave="Fold"
             anim:Presence.IsLeaving="{Binding IsHybridPanelLeaving, FallbackValue=False}"
             IsVisible="{Binding HybridPanelSession, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-        <Border.Styles>
-            <!-- The part that has not unfolded yet is cut off. A style and not a value of the
-                 element: the end of a fold clears the value the element has -->
-            <Style Selector="Border.hybridPanel">
-                <Setter Property="ClipToBounds" Value="True"/>
-            </Style>
-            <Style Selector="Button.hybridAction">
-                <Setter Property="Height" Value="32"/>
-                <Setter Property="Padding" Value="0"/>
-                <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                <Setter Property="HorizontalContentAlignment" Value="Center"/>
-                <Setter Property="VerticalContentAlignment" Value="Center"/>
-                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-                <Setter Property="BorderThickness" Value="0"/>
-            </Style>
-            <Style Selector="Button.hybridAction /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="0"/>
-            </Style>
-            <Style Selector="Button.hybridAction:pointerover /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
-            </Style>
-            <!-- A screen that is being shared stays visible at a glance -->
-            <Style Selector="Button.hybridAction.sharing /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
-            </Style>
-            <Style Selector="Button.hybridAction.afk /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource AfkActiveBackgroundBrush}"/>
-            </Style>
-            <!-- We talk and nobody hears it: the microphone blinks, switched at once and not faded -->
-            <Style Selector="Button.hybridAction.mutedSpeech /template/ ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
-            </Style>
-        </Border.Styles>
 
         <StackPanel>
         <!-- The same line as above the user card, folded together with the panel -->
-        <Border Classes="divider inset"/>
+        <Border Theme="{StaticResource Divider}" Classes="inset"/>
 
         <Grid RowDefinitions="Auto,Auto" RowSpacing="6" Margin="8"
               x:DataType="hybridVm:ActiveHybridSessionVM"
@@ -71,12 +72,12 @@
 
             <!-- Connection statistics, the session name and status, and the way out of the session. -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
-            <Button Grid.Column="0" Classes="ghost" Padding="6,2"
+            <Button Theme="{StaticResource GhostButton}" Grid.Column="0" Padding="6,2"
                     ToolTip.Tip="{l:Text hybrid.stats.open}"
                     AutomationProperties.Name="{l:Text hybrid.stats.open}">
                 <Button.Flyout>
                     <Flyout Placement="TopEdgeAlignedLeft">
-                        <hybrid:HybridSessionStatsFlyout DataContext="{Binding StatusBar, FallbackValue={x:Null}}"
+                        <hybrid:HybridSessionStatsCard DataContext="{Binding StatusBar, FallbackValue={x:Null}}"
                                                           SessionLogsRequested="OnSessionLogs"/>
                     </Flyout>
                 </Button.Flyout>
@@ -102,7 +103,7 @@
                 </Panel>
             </Button>
 
-            <Button Grid.Column="1" Classes="ghost" Padding="8,2,6,2"
+            <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Padding="8,2,6,2"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Command="{Binding $parent[UserControl].((mainVm:MainWindowVM)DataContext)?.ShowHybridSessionCommand}"
                     ToolTip.Tip="{l:Text sessions.return}"
@@ -118,7 +119,7 @@
                 </StackPanel>
             </Button>
 
-            <Button Grid.Column="2" Classes="hybridAction"
+            <Button Grid.Column="2" Theme="{StaticResource PanelAction}"
                     Width="32" Margin="6,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center"
                     Command="{Binding StatusBar.CloseCommand, FallbackValue={x:Null}}"
                     ToolTip.Tip="{l:Text main.voice.leave}"
@@ -128,7 +129,7 @@
             </Grid>
 
             <UniformGrid Grid.Row="1" Rows="1" Columns="4" ColumnSpacing="6">
-                <Button Classes="hybridAction"
+                <Button Theme="{StaticResource PanelAction}"
                         Classes.mutedSpeech="{Binding StatusBar.IsMicrophoneWarningLit, FallbackValue=False}"
                         Command="{Binding StatusBar.ToggleMicrophoneCommand, FallbackValue={x:Null}}"
                         hybrid:AudioSettingsMenu.Menu="{Binding StatusBar.MicrophoneMenu, FallbackValue={x:Null}}"
@@ -137,7 +138,7 @@
                     <Image anim:IconSwap.Animate="True" Width="20" Height="20" Source="{Binding StatusBar.MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                 </Button>
 
-                <Button Classes="hybridAction"
+                <Button Theme="{StaticResource PanelAction}"
                         Command="{Binding StatusBar.ToggleSoundCommand, FallbackValue={x:Null}}"
                         hybrid:AudioSettingsMenu.Menu="{Binding StatusBar.OutputMenu, FallbackValue={x:Null}}"
                         ToolTip.Tip="{l:Text main.voice.toggleSound}"
@@ -151,21 +152,21 @@
                 </Button>
 
                 <Grid ColumnDefinitions="*,16" ColumnSpacing="1">
-                    <Button Grid.Column="1" Classes="hybridAction" Width="16" MinWidth="0"
+                    <Button Grid.Column="1" Theme="{StaticResource PanelAction}" Width="16" MinWidth="0"
                             ToolTip.Tip="{l:Text hybrid.afk.title}" AutomationProperties.Name="{l:Text hybrid.afk.title}">
                         <Button.Flyout><Flyout Placement="TopEdgeAlignedRight">
                             <hybrid:AfkReasonCard DataContext="{Binding StatusBar}"/>
                         </Flyout></Button.Flyout>
                         <Image Width="12" Height="12" Source="{StaticResource DropdownTriangleIcon}"/>
                     </Button>
-                    <Button Grid.Column="0" Classes="hybridAction" Classes.afk="{Binding StatusBar.IsAfk}"
+                    <Button Grid.Column="0" Theme="{StaticResource PanelAction}" Classes.afk="{Binding StatusBar.IsAfk}"
                             Command="{Binding StatusBar.ToggleAfkCommand}" ToolTip.Tip="{Binding StatusBar.AfkHint}"
                             AutomationProperties.Name="{Binding StatusBar.AfkHint}">
                         <Image Width="20" Height="20" Source="{StaticResource AfkIcon}"/>
                     </Button>
                 </Grid>
 
-                <hybrid:HybridBroadcastButton Classes="panel" HorizontalAlignment="Stretch"
+                <hybrid:HybridBroadcastButton ButtonTheme="{StaticResource PanelAction}" IconSize="20" HorizontalAlignment="Stretch"
                                               HorizontalContentAlignment="Stretch" DataContext="{Binding StatusBar}"/>
 
             </UniformGrid>

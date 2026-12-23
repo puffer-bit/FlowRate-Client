@@ -3,7 +3,7 @@ using Client.Avalonia.Controls.Menus;
 
 namespace Client.Views.Common;
 
-public class HoverActionMenuItem : MenuItemButton
+public sealed class HoverActionMenuItem : MenuItemButton
 {
     protected override void OnClick()
     {

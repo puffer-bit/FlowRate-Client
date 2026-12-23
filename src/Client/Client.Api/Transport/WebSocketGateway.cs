@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Api.Transport;
 
-internal partial class WebSocketGateway : IWebSocketGateway
+internal sealed partial class WebSocketGateway : IWebSocketGateway
 {
     public event Action<BaseMessage>? MessageReceived;
     public event Action<string>? ConnectionLost;
@@ -91,7 +91,7 @@ internal partial class WebSocketGateway : IWebSocketGateway
                 if (connection.HandshakeResponseHeaders?.TryGetValue("FlowRate-Ban-Reason", out var values) == true)
                 {
                     try { banReason = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(values.First())); }
-                    catch (FormatException) { }
+                    catch (FormatException) { /* A reason that is not Base64 leaves the generic one */ }
                 }
             }
             await connection.DisposeAsync();

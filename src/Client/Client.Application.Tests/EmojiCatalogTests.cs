@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class EmojiCatalogTests
+public sealed class EmojiCatalogTests
 {
     [Fact]
     public void CatalogHasUniqueWholeSequencesInAllCategories()

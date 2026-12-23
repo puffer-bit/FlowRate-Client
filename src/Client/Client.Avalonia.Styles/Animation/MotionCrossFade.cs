@@ -7,7 +7,7 @@ namespace Client.Avalonia.Styles.Animation;
 /// A cross-fade between pages whose length is one of <see cref="Motion"/>. The duration of the stock
 /// <see cref="CrossFade"/> is not a property that can be bound, so it is set before every run.
 /// </summary>
-public class MotionCrossFade : IPageTransition
+public sealed class MotionCrossFade : IPageTransition
 {
     private readonly CrossFade _fade = new()
     {

@@ -1,6 +1,6 @@
-using Shared.Models.DataTransferObjects.ChatSession.Messages.Links;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Shared.Models.DataTransferObjects.ChatSession.Messages.Links;
 using Markdig;
 using Markdig.Extensions.EmphasisExtras;
 using Markdig.Parsers;

@@ -23,11 +23,11 @@
         <controls:SettingsHeader services:SettingText.Section="behavior.playback"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="behavior.keepScreenOn">
-                <CheckBox IsChecked="{Binding KeepScreenOnWhileWatching}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding KeepScreenOnWhileWatching}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="behavior.keepScreenOnSharing"
                             IsVisible="{Binding SupportsScreenSharing}">
-                <CheckBox IsChecked="{Binding KeepScreenOnWhileSharing}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding KeepScreenOnWhileSharing}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="behavior.hiddenStreamDecodeStop"
                             IsVisible="{Binding SupportsStreamWindows}">
@@ -41,13 +41,13 @@
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="behavior.autoPictureInPicture"
                             IsVisible="{Binding SupportsStreamWindows}">
-                <CheckBox IsChecked="{Binding IsAutoPictureInPictureEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsAutoPictureInPictureEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
         <controls:SettingsHeader services:SettingText.Section="behavior.status"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="behavior.autoIdle">
-                <CheckBox IsChecked="{Binding IsAutoIdleEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsAutoIdleEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="behavior.idleAfter"
                             IsExpanded="{Binding IsAutoIdleEnabled}">
@@ -84,23 +84,23 @@
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="behavior.keepActiveInCalls"
                             IsExpanded="{Binding IsAutoIdleEnabled}">
-                <CheckBox IsChecked="{Binding KeepActiveDuringCalls}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding KeepActiveDuringCalls}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
         <!-- The microphone button blinks when we talk and nobody hears it -->
         <controls:SettingsHeader services:SettingText.Section="behavior.warnings"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="behavior.mutedMicrophoneWarning">
-                <CheckBox IsChecked="{Binding IsMutedMicrophoneWarningEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsMutedMicrophoneWarningEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="behavior.pushToTalkWarning">
-                <CheckBox IsChecked="{Binding IsPushToTalkWarningEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsPushToTalkWarningEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
         <controls:SettingsHeader services:SettingText.Section="behavior.autoConnection"/>
         <ui:SettingsCard IsEnabled="{x:Static services:LaunchSettings.CanAutoConnect}">
             <ui:SettingsRow services:SettingText.Key="behavior.autoConnect">
-                <CheckBox IsChecked="{Binding IsAutoConnectedEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsAutoConnectedEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="behavior.server"
                             IsExpanded="{Binding IsAutoConnectedEnabled}"
@@ -136,8 +136,8 @@
                                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                     <TextBlock FontWeight="SemiBold" Text="{Binding Name}"
                                                IsVisible="{Binding Name, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                                    <TextBlock Classes="hint" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><Run Text="{Binding Address}"/><Run Text=":"/><Run Text="{Binding Port}"/></TextBlock>
-                                    <TextBlock Classes="hint" Text="{Binding CoordinatorId}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                    <TextBlock Theme="{StaticResource Hint}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><Run Text="{Binding Address}"/><Run Text=":"/><Run Text="{Binding Port}"/></TextBlock>
+                                    <TextBlock Theme="{StaticResource Hint}" Text="{Binding CoordinatorId}" IsVisible="{Binding CoordinatorId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                                 </StackPanel>
                             </Grid>
                         </DataTemplate>
@@ -186,7 +186,7 @@
                                         <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                                    Text="{Binding SelectionLabel}"/>
                                         <!-- A saved account without a device here has to log in again -->
-                                        <TextBlock Classes="hint" TextWrapping="NoWrap" Text="{l:Text connect.identity.needsLogin}">
+                                        <TextBlock Theme="{StaticResource Hint}" TextWrapping="NoWrap" Text="{l:Text connect.identity.needsLogin}">
                                             <TextBlock.IsVisible>
                                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                                                     <Binding Path="CoordinatorId" Converter="{x:Static StringConverters.IsNotNullOrEmpty}"/>
@@ -205,16 +205,16 @@
         <controls:SettingsHeader services:SettingText.Section="behavior.manualConnection" IsEnabled="False"/>
         <ui:SettingsCard IsEnabled="False">
             <ui:SettingsRow services:SettingText.Key="behavior.fallbackServers">
-                <CheckBox IsChecked="{Binding IsAutoConnectedToFallbackServersEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsAutoConnectedToFallbackServersEnabled}"/>
             </ui:SettingsRow>
             <!-- The warnings only matter while fallback servers are allowed, and are folded away otherwise -->
             <ui:SettingsRow services:SettingText.Key="behavior.fallbackWarning"
                             IsExpanded="{Binding IsAutoConnectedToFallbackServersEnabled}">
-                <CheckBox IsChecked="{Binding IsFallbackConnectionWarningEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsFallbackConnectionWarningEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="behavior.propagatedWarning"
                             IsExpanded="{Binding IsAutoConnectedToFallbackServersEnabled}">
-                <CheckBox IsChecked="{Binding IsPropagatedConnectionWarningEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsPropagatedConnectionWarningEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 
@@ -234,7 +234,7 @@
         <controls:SettingsHeader services:SettingText.Section="behavior.updates" IsVisible="{Binding SupportsUpdates}"/>
         <ui:SettingsCard IsVisible="{Binding SupportsUpdates}">
             <ui:SettingsRow services:SettingText.Key="behavior.updateCheck" IsEnabled="{x:Static services:LaunchSettings.CanUpdate}">
-                <CheckBox IsChecked="{Binding IsUpdateCheckOnStartupEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsUpdateCheckOnStartupEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="behavior.updateChannel" IsEnabled="{x:Static services:LaunchSettings.CanUpdate}">
                 <!-- Items are in the order of UpdateChannel -->

@@ -3,7 +3,7 @@ using Client.Core.Coordinator;
 
 namespace Client.Application.Coordinator;
 
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     // Replaced whole, read from any thread
     private IReadOnlyList<RoleModel> _roles = [];

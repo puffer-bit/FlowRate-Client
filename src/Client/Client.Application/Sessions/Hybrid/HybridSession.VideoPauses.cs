@@ -5,7 +5,7 @@ using Shared.Models.Media;
 
 namespace Client.Application.Sessions.Hybrid;
 
-public partial class HybridSession
+public sealed partial class HybridSession
 {
     // The videos of others nobody sees; made in the constructor, as it reaches the transport
     private readonly HiddenVideoPauses _videoPauses;

@@ -11,7 +11,7 @@ namespace Client.ViewModels.Notifications;
 /// <summary>
 /// One notification of <see cref="INotificationService"/> in the corner of the main window.
 /// </summary>
-public class ToastVM : ReactiveObject
+public sealed class ToastVM : ReactiveObject
 {
     private readonly Action<ToastVM> _remove;
     private DispatcherTimer? _lifetimeTimer;

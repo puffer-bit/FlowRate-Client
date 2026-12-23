@@ -275,6 +275,7 @@ public sealed class StreamingDownload : IDisposable
         // Disposed in the middle of a request
         catch (Exception) when (_stopped.IsCancellationRequested)
         {
+            // Stopped on purpose: nothing is left to report
         }
         catch (Exception exception)
         {

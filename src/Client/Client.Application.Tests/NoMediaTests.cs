@@ -19,10 +19,10 @@ using Xunit;
 namespace Client.Application.Tests;
 
 [CollectionDefinition("Media mode", DisableParallelization = true)]
-public class MediaModeCollection;
+public sealed class MediaModeCollection;
 
 [Collection("Media mode")]
-public class NoMediaTests : IDisposable
+public sealed class NoMediaTests : IDisposable
 {
     public NoMediaTests() => MediaRuntime.Configure(["--no-media"]);
 

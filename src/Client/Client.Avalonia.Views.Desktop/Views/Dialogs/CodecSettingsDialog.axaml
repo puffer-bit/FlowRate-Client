@@ -32,7 +32,7 @@
                                 <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
                                     <TextBlock Text="{Binding DefaultText}" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     <TextBlock Text="{Binding RangeText}" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <TextBlock Text="{l:Text settings.video.codecSettings.invalidValue}" Classes="fieldError"
+                                    <TextBlock Text="{l:Text settings.video.codecSettings.invalidValue}" Theme="{StaticResource FieldError}"
                                                IsVisible="{Binding HasError}"/>
                                 </StackPanel>
                             </Grid>
@@ -42,13 +42,13 @@
             </ItemsControl>
         </ScrollViewer>
         <StackPanel Grid.Row="2" Spacing="10" Margin="0,16,0,0">
-            <TextBlock Text="{Binding Error}" Classes="fieldError" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Error}" Theme="{StaticResource FieldError}" TextWrapping="Wrap"/>
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                <Button Grid.Column="0" HorizontalAlignment="Left" Classes="danger" Click="Reset" AutomationProperties.Name="{l:Text settings.video.codecSettings.reset}">
+                <Button Theme="{StaticResource DangerButton}" Grid.Column="0" HorizontalAlignment="Left" Click="Reset" AutomationProperties.Name="{l:Text settings.video.codecSettings.reset}">
                     <common:ActionLabel Icon="{StaticResource ResetIcon}" Text="{l:Text settings.video.codecSettings.reset}"/>
                 </Button>
                 <Button Grid.Column="1" Content="{l:Text settings.video.codecSettings.cancel}" Click="Cancel" IsCancel="True"/>
-                <Button Grid.Column="2" Content="{l:Text settings.video.codecSettings.save}" Click="Save" Classes="primary" IsDefault="True"/>
+                <Button Theme="{StaticResource PrimaryButton}" Grid.Column="2" Content="{l:Text settings.video.codecSettings.save}" Click="Save" IsDefault="True"/>
             </Grid>
         </StackPanel>
     </Grid>

@@ -7,7 +7,7 @@ namespace Client.Avalonia.Localization;
 /// Markup extension: <c>Text="{l:Text settings.audio.section.microphone}"</c> binds the property to
 /// the text of the key, so it follows the language while the view is open.
 /// </summary>
-public class TextExtension
+public sealed class TextExtension
 {
     public TextExtension()
     {

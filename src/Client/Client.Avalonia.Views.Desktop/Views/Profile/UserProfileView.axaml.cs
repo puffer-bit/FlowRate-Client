@@ -8,7 +8,7 @@ using Client.ViewModels.Profile;
 
 namespace Client.Views.Profile;
 
-internal partial class UserProfileView : ViewControl<UserProfileWindowVM>
+internal sealed partial class UserProfileView : ViewControl<UserProfileWindowVM>
 {
     public UserProfileView()
     {

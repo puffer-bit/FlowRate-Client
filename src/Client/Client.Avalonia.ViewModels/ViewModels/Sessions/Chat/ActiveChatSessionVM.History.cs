@@ -7,7 +7,7 @@ using ReactiveUI;
 
 namespace Client.ViewModels.Sessions.Chat;
 
-public partial class ActiveChatSessionVM
+public sealed partial class ActiveChatSessionVM
 {
     private IEnumerable<ChatMessageModel> CurrentPage(IEnumerable<ChatMessageModel> messages)
     {

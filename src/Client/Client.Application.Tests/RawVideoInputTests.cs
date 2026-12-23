@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class RawVideoInputTests
+public sealed class RawVideoInputTests
 {
     [Fact]
     public void SizeOfAPicture_FollowsTheFormat()

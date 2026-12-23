@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class TestUiThreadTests
+public sealed class TestUiThreadTests
 {
     [Fact]
     public Task ApplicationAndDispatcherAreReadyOnTheSharedThread() => TestUiThread.RunAsync(() =>

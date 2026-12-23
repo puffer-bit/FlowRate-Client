@@ -17,7 +17,7 @@ namespace Client.Views.Main;
 /// What the main window shows over everything while the application starts: the theme-aware logo,
 /// a ring and the current startup stage. Fades out once the application is loaded.
 /// </summary>
-internal partial class StartupScreen : UserControl
+internal sealed partial class StartupScreen : UserControl
 {
     public StartupScreen()
     {

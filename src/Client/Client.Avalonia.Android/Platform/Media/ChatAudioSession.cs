@@ -1,7 +1,7 @@
 using System;
-using Client.Services;
 using System.Threading;
 using System.Threading.Tasks;
+using Client.Services;
 using Avalonia.Threading;
 using Client.Application.Attenuation;
 using Client.Application.Ports.Repositories;
@@ -140,7 +140,7 @@ public sealed class ChatAudioSession : IDisposable, IChatAudioSession
             _timer.Start();
             Refresh();
         }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { /* Cancelled on purpose: nothing is left to do */ }
         catch (Exception exception)
         {
             if (ReferenceEquals(_loading, cancellation))

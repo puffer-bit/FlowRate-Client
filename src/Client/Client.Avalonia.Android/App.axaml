@@ -7,54 +7,23 @@
 
     <Application.Styles>
         <FluentTheme />
-        <Style Selector="Slider">
-            <Setter Property="MinHeight" Value="44"/>
-        </Style>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Button.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/SecondaryButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/BorderlessButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/GhostButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/PrimaryButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ChoiceCardStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormSectionStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemStyles.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/SessionsListBoxStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBoxes/TextBoxStyle.axaml"/>
         <Style Selector=":is(TextBox)">
             <Setter Property="platform:NativeTextMenu.Enabled" Value="True"/>
             <Setter Property="ContextFlyout" Value="{x:Null}"/>
         </Style>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextBlockStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ImageViewerStyle.axaml"/>
-        <!-- The styles of chat messages are included by the chat views (ChatMessageViewStyle) -->
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Hints/HintBlock.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/EmptyStates/EmptyState.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Avatars/UserAvatar.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Menus/MenuItemButton.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutStyle.axaml"/>
-        <Style Selector="menus|MenuItemButton">
-            <Setter Property="ShowGesture" Value="False"/>
-            <Setter Property="MinHeight" Value="48"/>
-            <Setter Property="Padding" Value="12,4"/>
-            <Setter Property="FontSize" Value="15"/>
-        </Style>
+        <!-- The message rows are drawn by their themes (ChatThemes, in the resources); the runs of their texts are
+             styled by the chat views (ChatMessageTextStyle) -->
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/LoadingIndicators/ProgressRing.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Indicators/PingIndicator.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Indicators/SignalIndicator.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/PopupMenu.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/Notifications.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/Dialogs.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/ExpandableSection.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsCard.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
         <!-- Last, as the styles the message row carried itself -->
     </Application.Styles>
 
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Sessions/SessionListThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/DesignTokens.axaml"/>
                 <!-- The colors of the theme; replaced as a whole by the theme service once the settings are read -->
                 <theming:ThemeResources/>
@@ -64,6 +33,32 @@
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ScrollBars/ScrollViewerTheme.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBoxes/TextBoxTheme.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ComboBoxes/ComboBoxTheme.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Dividers/DividerThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ReleaseNotesThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/DialogThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Hybrid/StatsThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatComposerThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ImageViewerThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Avatars/UserAvatar.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Indicators/PingIndicator.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Indicators/SignalIndicator.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Menus/MenuItemButton.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/ExpandableSection.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Hints/HintBlock.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/EmptyStates/EmptyState.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsCard.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
+                <!-- Last: its menu tokens replace those of DesignTokens -->
+                <ResourceInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/PopupMenuThemes.axaml"/>
+                <!-- After DesignTokens: its slider token replaces the desktop one -->
+                <ResourceInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/MobileThemes.axaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

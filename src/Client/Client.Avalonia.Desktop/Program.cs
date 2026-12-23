@@ -1,5 +1,5 @@
-using Avalonia;
 using System;
+using Avalonia;
 using Client.Core.Media;
 using Client.Avalonia.Icons;
 using Client.GStreamer;

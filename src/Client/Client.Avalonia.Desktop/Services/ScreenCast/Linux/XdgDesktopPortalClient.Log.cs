@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Services.ScreenCast.Linux;
 
-public partial class XdgDesktopPortalClient
+public sealed partial class XdgDesktopPortalClient
 {
     [LoggerMessage(LogLevel.Debug, "Portal session created: {SessionPath}")]
     private partial void LogSessionCreated(string sessionPath);

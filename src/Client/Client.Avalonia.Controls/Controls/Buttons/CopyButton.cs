@@ -1,10 +1,9 @@
-using System;
-using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Markup.Xaml.MarkupExtensions;
+using Avalonia.Styling;
 using Client.Avalonia.Localization;
 
 namespace Client.Avalonia.Controls.Buttons;
@@ -13,7 +12,7 @@ namespace Client.Avalonia.Controls.Buttons;
 /// A small button that puts <see cref="Text"/> on the clipboard of its window and shows a check mark for a moment
 /// after it, then the copy icon again. A new text brings the copy icon back at once.
 /// </summary>
-public class CopyButton : Button
+public sealed class CopyButton : Button
 {
     private static readonly TimeSpan FeedbackDuration = TimeSpan.FromSeconds(1.5);
 
@@ -37,7 +36,7 @@ public class CopyButton : Button
         MinHeight = 0;
         Width = Height = 24;
         CornerRadius = new CornerRadius(4);
-        Classes.Add("ghost");
+        Theme = global::Avalonia.Application.Current?.FindResource("GhostButton") as ControlTheme;
         _icon.Width = _icon.Height = IconSize;
         Content = _icon;
         ShowCopyIcon();

@@ -1,9 +1,8 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Style Selector=":is(TextBlock).msg-body.has-code-block">
-        <Setter Property="Padding" Value="10,4,42,4"/>
-    </Style>
+    <!-- The runs of a message text (class msg-body). A run is not a control and takes no theme, so these stay
+         styles; the text block itself has its theme (MsgBodyTheme in ChatThemes) -->
 
     <!-- Code inherits live theme resources, including when existing messages change theme. -->
     <Style Selector=":is(TextBlock).msg-body Run.code">

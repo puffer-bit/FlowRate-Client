@@ -2,7 +2,7 @@ using Shared.Models.DataTransferObjects.ChatSession.Messages;
 
 namespace Client.Core.Chat;
 
-public class ChatMessageModel
+public sealed class ChatMessageModel
 {
     public required int Id { get; init; }
     public required int ChatId { get; init; }

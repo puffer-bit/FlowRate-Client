@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Client.Application.Coordinator;
 
-public class CoordinatorFactory : ICoordinatorFactory
+public sealed class CoordinatorFactory : ICoordinatorFactory
 {
     private readonly IServiceProvider _provider;
     private readonly RememberedUsersRecorder _rememberedUsersRecorder;

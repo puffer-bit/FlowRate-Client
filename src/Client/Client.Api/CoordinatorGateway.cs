@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Api;
 
-internal partial class CoordinatorGateway : ICoordinatorGateway
+internal sealed partial class CoordinatorGateway : ICoordinatorGateway
 {
     public event Action<CoordinatorEvent>? EventReceived;
     public event Action<string>? ConnectionLost;

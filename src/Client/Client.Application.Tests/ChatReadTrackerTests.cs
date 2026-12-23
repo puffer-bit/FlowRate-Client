@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatReadTrackerTests
+public sealed class ChatReadTrackerTests
 {
     private const int ChatId = 7;
 

@@ -11,7 +11,7 @@ using Client.ViewModels.Sessions.List;
 
 namespace Client.Mobile.Views.Sessions.Hybrid;
 
-public partial class HybridSessionView : UserControl
+public sealed partial class HybridSessionView : UserControl
 {
     // The screen shown over the whole display, or null
     private ScreenStreamVM? _fullscreen;

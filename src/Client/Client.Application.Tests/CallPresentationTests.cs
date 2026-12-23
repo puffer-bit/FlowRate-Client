@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CallPresentationTests
+public sealed class CallPresentationTests
 {
     private static ICoordinatorSession Coordinator(int currentUserId, Func<int, UserModel?> users) =>
         ChatHistoryWindowTests.Proxy<ICoordinatorSession>((method, args) => method switch

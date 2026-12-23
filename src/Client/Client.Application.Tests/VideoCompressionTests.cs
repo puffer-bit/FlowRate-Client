@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class VideoCompressionTests
+public sealed class VideoCompressionTests
 {
     private static readonly VideoCompressionPreset Medium = VideoCompressionPreset.Medium;
 

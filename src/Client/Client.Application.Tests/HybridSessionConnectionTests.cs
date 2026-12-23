@@ -16,7 +16,7 @@ using Stub = Client.Application.Tests.HybridSessionNodeWaitingTests.Stub;
 
 namespace Client.Application.Tests;
 
-public class HybridSessionConnectionTests
+public sealed class HybridSessionConnectionTests
 {
     private const int Self = 1;
     private static readonly TimeSpan Soon = TimeSpan.FromSeconds(5);

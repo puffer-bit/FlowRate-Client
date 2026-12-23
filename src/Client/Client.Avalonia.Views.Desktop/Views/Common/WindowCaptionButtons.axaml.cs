@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Client.Views.Main;
 
 namespace Client.Views.Common;
 
@@ -9,7 +8,7 @@ namespace Client.Views.Common;
 /// The minimize, maximize and close buttons of the window the control is in, for a window that draws
 /// its own title bar. Hidden where the system still draws the title bar, and in fullscreen.
 /// </summary>
-internal partial class WindowCaptionButtons : UserControl
+internal sealed partial class WindowCaptionButtons : UserControl
 {
     private Window? _window;
 

@@ -1,6 +1,3 @@
-using Client.Avalonia.Styles.Animation;
-using Client.Avalonia.Localization;
-using Client.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,16 +8,20 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Client.Avalonia.Localization;
+using Client.Avalonia.Styles.Animation;
+using Client.Services;
+using Client.ViewModels.Sessions.Chat;
 using Client.Views.Common;
 using Client.Views.Dialogs;
+using Client.Views.Shared;
+using Client.Views.Shared.Chat;
 using ReactiveUI;
 using ReactiveUI.Primitives;
-using Client.ViewModels.Sessions.Chat;
-using Client.Views.Shared.Chat;
 
 namespace Client.Views.Sessions.Chat;
 
-public partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
+public sealed partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
 {
     private readonly ChatScrollController _scroll;
     private IDisposable? _dropOverlayHide;
@@ -30,7 +31,7 @@ public partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
     public ChatSessionControl()
     {
         InitializeComponent();
-        _scroll = new ChatScrollController(this, MessagesList);
+        _scroll = new ChatScrollController(MessagesList, () => ViewModel);
         Selection = new ChatSelectionController(MessagesList);
 
         // Files dropped anywhere on the chat are attached to the message being typed
@@ -220,7 +221,9 @@ public partial class ChatSessionControl : ViewControl<ActiveChatSessionVM>
         }
     }
 
-    private async void OnDrop(object? sender, DragEventArgs e)
+    private void OnDrop(object? sender, DragEventArgs e) => UiTask.Run(() => DropAsync(e));
+
+    private async Task DropAsync(DragEventArgs e)
     {
         ShowDropOverlay(false);
         if (ViewModel is not { } vm || e.DataTransfer.TryGetFiles() is not { } files)

@@ -13,6 +13,7 @@
              xmlns:main="clr-namespace:Client.Mobile.Views.Main"
              xmlns:media="clr-namespace:Client.Mobile.Views.Common.Media"
              xmlns:hybrid="clr-namespace:Client.Mobile.Views.Sessions.Hybrid"
+             xmlns:sharedHybrid="clr-namespace:Client.Views.Shared.Hybrid;assembly=Client.Avalonia.Views.Common"
              xmlns:notifications="clr-namespace:Client.Mobile.Views.Notifications"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
              xmlns:user="clr-namespace:Shared.Enums.User;assembly=Shared.Core"
@@ -23,29 +24,9 @@
              FontFamily="{DynamicResource ContentControlThemeFontFamily}"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
-        <!-- The volume of a peer, in the color of overdrive once it is louder than the original -->
-        <Style Selector="TextBlock.volumePercent">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.volumePercent.amplified">
-            <Setter Property="Foreground" Value="{DynamicResource OverdriveBrush}"/>
-        </Style>
-
-        <!-- The arrow of the back button in the headers of a chat and a session, drawn on a 22 px grid -->
-        <Style Selector="Path.back-arrow">
-            <Setter Property="Width" Value="22"/>
-            <Setter Property="Height" Value="22"/>
-            <Setter Property="Stretch" Value="None"/>
-            <Setter Property="Data" Value="M19,11 H4 M10,5 L4,11 L10,17"/>
-            <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
-            <Setter Property="StrokeThickness" Value="1.75"/>
-            <Setter Property="StrokeLineCap" Value="Round"/>
-            <Setter Property="StrokeJoin" Value="Round"/>
-        </Style>
-
+    <UserControl.Resources>
         <!-- The round buttons of the header of the home screen -->
-        <Style Selector="Button.home-action">
+        <ControlTheme x:Key="HomeAction" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="0"/>
@@ -53,20 +34,19 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
+        </ControlTheme>
         <!-- The new chat button of the home screen: an accent circle with a plus -->
-        <Style Selector="Button.new-chat-button">
+        <ControlTheme x:Key="NewChatButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.new-chat-button /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.new-chat-button:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
-        </Style>
-        <Style Selector="Path.new-chat-plus">
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="NewChatPlus" TargetType="Path">
             <Setter Property="Width" Value="22"/>
             <Setter Property="Height" Value="22"/>
             <Setter Property="Stretch" Value="None"/>
@@ -74,22 +54,21 @@
             <Setter Property="Stroke" Value="{DynamicResource OnAccentTextBrush}"/>
             <Setter Property="StrokeThickness" Value="2"/>
             <Setter Property="StrokeLineCap" Value="Round"/>
-        </Style>
-
+        </ControlTheme>
         <!-- A fact about the server: what it is on the left, the value on the right -->
-        <Style Selector="TextBlock.infoLabel">
-            <Setter Property="FontSize" Value="14"/>
+        <ControlTheme x:Key="InfoLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.infoValue">
-            <Setter Property="FontSize" Value="14"/>
+        </ControlTheme>
+        <ControlTheme x:Key="InfoValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <!-- The padding of the view itself belongs to the system: it keeps the content out of the status
          bar and the gesture area. Room for the keyboard is made by the margin of this panel -->
@@ -100,8 +79,7 @@
         <Grid Grid.Row="0" x:Name="Home" RowDefinitions="Auto, 1, Auto, *, Auto">
             <Grid Grid.Row="0" Margin="4" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="2">
                 <!-- The server we are connected to. A tap opens its menu, or the connect form while there is no server -->
-                <Button Grid.Column="0"
-                        Classes="borderless"
+                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
                         Padding="8,6"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                         Click="OnServerTitleClick">
@@ -118,10 +96,10 @@
                         </Border>
 
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock FontSize="16" FontWeight="SemiBold"
+                            <TextBlock FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                        Text="{Binding ServerTitle.DisplayName}"/>
-                            <TextBlock FontSize="12"
+                            <TextBlock FontSize="{StaticResource CaptionFontSize}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                        Text="{Binding ServerTitle.DisplayAddress}"/>
@@ -142,7 +120,7 @@
 
                 <!-- The personal chats or the sessions of the server; the icon shows where a tap leads, the dot
                      whether something is unread there -->
-                <Button Grid.Column="1" Classes="borderless home-action"
+                <Button Theme="{StaticResource HomeAction}" Grid.Column="1"
                         Command="{Binding ServerTitle.ToggleListModeCommand}">
                     <Button.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -158,27 +136,27 @@
                                IsVisible="{Binding !SessionsList.IsPrivateMode}"
                                ToolTip.Tip="{l:Text privateChats.showPrivate}"/>
                         <!-- The list it leads to has unread messages; red for mentions -->
-                        <Ellipse Classes="unread-dot" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        <indicators:UnreadDot
                                  Margin="0,-1,-3,0"
-                                 Classes.mention="{Binding SessionsList.SwitchTargetHasMentions}"
+                                 IsMention="{Binding SessionsList.SwitchTargetHasMentions}"
                                  IsVisible="{Binding SessionsList.SwitchTargetHasUnread}"/>
                     </Panel>
                 </Button>
 
                 <!-- The user and the settings -->
-                <Button Grid.Column="2" Classes="borderless home-action"
+                <Button Theme="{StaticResource HomeAction}" Grid.Column="2"
                         ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
                     <!-- The dot tells of notifications that have not been looked at -->
                     <Panel>
                         <Image Width="22" Height="22" Source="{StaticResource MoreIcon}"/>
-                        <Ellipse Classes="unread-dot" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        <indicators:UnreadDot
                                  Margin="0,-1,-3,0"
                                  IsVisible="{Binding Notifications.HasUnread}"/>
                     </Panel>
                     <common:PopupMenus.Menu>
                         <StackPanel Spacing="2">
                             <!-- The signed-in user: a tap opens the profile -->
-                            <Button Classes="borderless" Padding="10,8" Margin="0,0,0,4"
+                            <Button Theme="{StaticResource BorderlessButton}" Padding="10,8" Margin="0,0,0,4"
                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                     menus:FlyoutMenu.CloseOnClick="True"
                                     IsVisible="{Binding IsConnected}"
@@ -194,7 +172,7 @@
                                         <TextBlock FontSize="15" FontWeight="SemiBold"
                                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                                    Text="{Binding UserCard.Username}"/>
-                                        <TextBlock FontSize="12"
+                                        <TextBlock FontSize="{StaticResource CaptionFontSize}"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                                    Text="{Binding UserCard.StatusText}"/>
@@ -209,7 +187,7 @@
                             <menus:MenuItemButton Icon="{StaticResource BellIcon}" Click="OnNotificationsClick">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock Text="{l:Text notification.center.title}" VerticalAlignment="Center"/>
-                                    <Ellipse Classes="unread-dot" VerticalAlignment="Center"
+                                    <indicators:UnreadDot VerticalAlignment="Center"
                                              IsVisible="{Binding Notifications.HasUnread}"/>
                                 </StackPanel>
                             </menus:MenuItemButton>
@@ -244,21 +222,21 @@
                     </MultiBinding>
                 </Border.IsVisible>
                 <Panel>
-                    <Button Classes="new-chat-button" Width="56" Height="56" Padding="0" CornerRadius="28"
+                    <Button Theme="{StaticResource NewChatButton}" Width="56" Height="56" Padding="0" CornerRadius="28"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             IsVisible="{Binding SessionsList.IsPrivateMode}"
                             Command="{Binding CreatePrivateChatCommand}"
                             ToolTip.Tip="{l:Text privateChats.newChat}"
                             AutomationProperties.Name="{l:Text privateChats.newChat}">
-                        <Path Classes="new-chat-plus"/>
+                        <Path Theme="{StaticResource NewChatPlus}"/>
                     </Button>
-                    <Button Classes="new-chat-button" Width="56" Height="56" Padding="0" CornerRadius="28"
+                    <Button Theme="{StaticResource NewChatButton}" Width="56" Height="56" Padding="0" CornerRadius="28"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             IsVisible="{Binding !SessionsList.IsPrivateMode}"
                             Command="{Binding ServerTitle.CreateSessionCommand}"
                             ToolTip.Tip="{l:Text main.createSession}"
                             AutomationProperties.Name="{l:Text main.createSession}">
-                        <Path Classes="new-chat-plus"/>
+                        <Path Theme="{StaticResource NewChatPlus}"/>
                     </Button>
                 </Panel>
             </Border>
@@ -298,10 +276,10 @@
                         </Border>
 
                         <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                            <TextBlock FontSize="16" FontWeight="SemiBold"
+                            <TextBlock FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                        Text="{Binding ServerTitle.DisplayName}"/>
-                            <TextBlock FontSize="12"
+                            <TextBlock FontSize="{StaticResource CaptionFontSize}"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                        Text="{Binding ServerTitle.DisplayAddress}"/>
@@ -309,20 +287,20 @@
                     </Grid>
 
                     <!-- A few facts about the server -->
-                    <Border Margin="4,0,4,6" Padding="12,10" CornerRadius="8"
+                    <Border Margin="4,0,4,6" Padding="12,10" CornerRadius="{StaticResource SurfaceCornerRadius}"
                             Background="{DynamicResource MenuItemHoverBrush}">
                         <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ColumnSpacing="12" RowSpacing="8">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.platform}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.platform}"/>
                             <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
                                 <Image Width="16" Height="16" VerticalAlignment="Center" Source="{StaticResource LinuxIcon}"/>
-                                <TextBlock Classes="infoValue" Text="{Binding ServerTitle.Platform}"/>
+                                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding ServerTitle.Platform}"/>
                             </StackPanel>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.version}"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="infoValue" Text="{Binding ServerTitle.Version}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.version}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Theme="{StaticResource InfoValue}" Text="{Binding ServerTitle.Version}"/>
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Classes="infoLabel" Text="{l:Text main.server.info.online}"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Classes="infoValue" Text="{Binding ServerTitle.OnlineText}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Theme="{StaticResource InfoLabel}" Text="{l:Text main.server.info.online}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Theme="{StaticResource InfoValue}" Text="{Binding ServerTitle.OnlineText}"/>
                         </Grid>
                     </Border>
 
@@ -352,7 +330,7 @@
             <!-- The status of the user, opened from the menu of the home screen -->
             <common:PopupMenu x:Name="StatusMenu">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                Text="{l:Text profile.status.title}"/>
                     <menus:MenuItemButton Icon="{StaticResource StatusOnlineIcon}"
                                           Content="{l:Text profile.status.online}"
@@ -389,7 +367,7 @@
                             <Image Source="{StaticResource HashIcon}" IsVisible="{Binding !IsPrivate}"/>
                             <avatars:UserAvatar UserName="{Binding DisplayName}" AvatarUrl="{Binding AvatarUrl}" IsVisible="{Binding IsPrivate}"/>
                         </Panel>
-                        <TextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="1" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                    Text="{Binding DisplayName}"/>
                     </Grid>
@@ -446,7 +424,7 @@
                         <avatars:UserAvatar Grid.Column="0" Width="32" Height="32"
                                             UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
                                             AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"/>
-                        <TextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="1" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                    Text="{Binding DisplayedName}"/>
                     </Grid>
@@ -464,7 +442,7 @@
                         </menus:MenuItemButton.IsVisible>
                     </menus:MenuItemButton>
                     <!-- Why this device cannot show it -->
-                    <TextBlock Margin="16,0,16,8" FontSize="13" TextWrapping="Wrap"
+                    <TextBlock Margin="16,0,16,8" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
                                Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding ScreenBlockText}">
                         <TextBlock.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -497,7 +475,7 @@
                         </menus:MenuItemButton.IsVisible>
                     </menus:MenuItemButton>
                     <!-- Why this device cannot show it -->
-                    <TextBlock Margin="16,0,16,8" FontSize="13" TextWrapping="Wrap"
+                    <TextBlock Margin="16,0,16,8" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
                                Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding CameraBlockText}">
                         <TextBlock.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -568,26 +546,7 @@
                                 <indicators:SignalIndicator Level="{Binding ConnectionStats?.SignalLevel, FallbackValue=0, TargetNullValue=0}"/>
                             </menus:MenuItemButton.IconContent>
                         </menus:MenuItemButton>
-                        <Grid ColumnDefinitions="*, Auto" Margin="12,6,12,0">
-                            <TextBlock Grid.Column="0" Text="{l:Text peer.volume}"/>
-                            <TextBlock Grid.Column="1"
-                                       Classes="volumePercent"
-                                       Classes.amplified="{Binding IsAmplified}"
-                                       Text="{Binding VolumePercentText}"/>
-                        </Grid>
-
-                        <Slider Margin="12,0"
-                                Minimum="0"
-                                Maximum="{Binding MaxVolume}"
-                                Value="{Binding Volume}"
-                                IsEnabled="{Binding !IsMuted}"/>
-
-                        <menus:MenuItemButton Icon="{StaticResource CrossedNoVolumeIcon}" Content="{l:Text peer.muteSound}"
-                                              Command="{Binding ToggleMute}"
-                                              IsVisible="{Binding !IsMuted}"/>
-                        <menus:MenuItemButton Icon="{StaticResource HighVolumeIcon}" Content="{l:Text peer.unmuteSound}"
-                                              Command="{Binding ToggleMute}"
-                                              IsVisible="{Binding IsMuted}"/>
+                        <sharedHybrid:VolumeControls IsTouch="True"/>
 
 
                         <menus:MenuItemButton Icon="{StaticResource DoorWithMarkIcon}" Content="{l:Text peer.approve}"
@@ -611,7 +570,7 @@
 
             <common:PopupMenu x:Name="PokeMenu" Classes="wide" DataContext="{x:Null}" x:DataType="listVm:PeerVM">
                 <StackPanel Margin="12,8" Spacing="12">
-                    <TextBlock Text="{Binding PokeTitle}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding PokeTitle}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <TextBlock Text="{l:Text peer.poke.subtitle}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
                     <TextBox Text="{Binding PokeMessage}" PlaceholderText="{l:Text peer.poke.message.placeholder}"
                              MaxLength="{x:Static validation:Limits.PokeMessageMaxLength}"/>
@@ -623,7 +582,7 @@
 
             <common:PopupMenu x:Name="AfkMenu" Classes="wide" DataContext="{x:Null}" x:DataType="hybridVm:HybridSessionStatusBarVM">
                 <StackPanel Margin="12,8" Spacing="12">
-                    <TextBlock Text="{l:Text hybrid.afk.title}" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock Text="{l:Text hybrid.afk.title}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"/>
                     <TextBlock Text="{l:Text hybrid.afk.subtitle}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
                     <ItemsControl ItemsSource="{Binding AfkPresets}">
                         <ItemsControl.ItemTemplate>
@@ -643,7 +602,7 @@
             </common:PopupMenu>
 
             <common:PopupMenu x:Name="PeerStatsMenu" Classes="wide" DataContext="{x:Null}">
-                <hybrid:PeerStatsView/>
+                <sharedHybrid:PeerStatsCard Margin="12,8"/>
             </common:PopupMenu>
 
             <!-- Where a session goes: a step up or down, or into a category. The data context is the session -->
@@ -652,7 +611,7 @@
                                DataContext="{x:Null}"
                                x:DataType="listVm:ChatSessionVM">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                Text="{l:Text sessions.muteNotifications}"/>
                     <menus:MenuItemButton Content="{l:Text sessions.mute.for15Minutes}" Command="{Binding MuteForCommand}" CommandParameter="15"
@@ -677,7 +636,7 @@
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10" Margin="12,8,12,10">
                         <Image Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
                                Source="{StaticResource HybridSessionIcon}"/>
-                        <TextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="1" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                    Text="{Binding Model.Name}"/>
                     </Grid>
@@ -706,7 +665,7 @@
                                DataContext="{x:Null}"
                                x:DataType="listVm:ISessionVM">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                Text="{Binding Model.Name}"/>
 
@@ -715,7 +674,7 @@
 
                     <Separator/>
 
-                    <TextBlock Margin="12,6,12,4" FontSize="12"
+                    <TextBlock Margin="12,6,12,4" FontSize="{StaticResource CaptionFontSize}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                Text="{l:Text sessions.moveTo}"/>
                     <ItemsControl ItemsSource="{Binding MoveTargets}">
@@ -746,7 +705,7 @@
                                DataContext="{x:Null}"
                                x:DataType="listVm:SessionCategoryVM">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                Text="{Binding Name}"/>
 
@@ -777,7 +736,7 @@
                                DataContext="{x:Null}"
                                x:DataType="listVm:SessionCategoryVM">
                 <StackPanel Spacing="2">
-                    <TextBlock Margin="12,8,12,10" FontSize="16" FontWeight="SemiBold"
+                    <TextBlock Margin="12,8,12,10" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                Text="{l:Text sessions.category.color}"/>
                     <ItemsControl ItemsSource="{Binding ColorChoices}">
@@ -786,7 +745,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="listVm:CategoryColorChoiceVM">
-                                <Button Classes="ghost" Width="48" Height="44" Padding="0"
+                                <Button Theme="{StaticResource GhostButton}" Width="48" Height="44" Padding="0"
                                         HorizontalAlignment="Center"
                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                         CornerRadius="{DynamicResource SurfaceCornerRadius}"

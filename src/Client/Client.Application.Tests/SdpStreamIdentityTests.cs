@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class SdpStreamIdentityTests
+public sealed class SdpStreamIdentityTests
 {
     private static readonly TransportParameters Transport = new("127.0.0.1", 9,
         new DtlsParameters("auto", [new DtlsFingerprint("sha-256", "00:01")]),

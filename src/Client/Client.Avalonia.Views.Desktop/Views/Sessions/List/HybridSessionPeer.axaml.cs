@@ -6,7 +6,7 @@ using Avalonia.VisualTree;
 
 namespace Client.Views.Sessions.List;
 
-public partial class HybridSessionPeer : UserControl
+public sealed partial class HybridSessionPeer : UserControl
 {
     public HybridSessionPeer()
     {

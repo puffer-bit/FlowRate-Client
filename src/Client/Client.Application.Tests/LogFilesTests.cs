@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class LogFilesTests : IDisposable
+public sealed class LogFilesTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("flowrate-logs-").FullName;
 

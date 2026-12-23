@@ -9,8 +9,8 @@
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
              xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
-             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns:mainViews="clr-namespace:Client.Views.Main"
+             xmlns:shared="clr-namespace:Client.Views.Shared.Common;assembly=Client.Avalonia.Views.Common"
              xmlns:notificationViews="clr-namespace:Client.Views.Notifications"
              xmlns:chatViews="clr-namespace:Client.Views.Sessions.Chat"
              xmlns:hybridViews="clr-namespace:Client.Views.Sessions.Hybrid"
@@ -45,7 +45,6 @@
 
     <UserControl.Resources>
         <!-- A session shown fullscreen takes the place of the side panel too. FalseLength is MainView.SidePanelWidth -->
-        <converters:BoolToGridLengthConverter x:Key="SidePanelWidthConverter" TrueLength="0" FalseLength="260"/>
     </UserControl.Resources>
     
     <Grid>
@@ -58,12 +57,16 @@
         <!-- Laid out from the start under the startup screen, which leaves once the application is loaded -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition MinWidth="240" MaxWidth="380" Width="{Binding IsContentFullScreen, Converter={StaticResource SidePanelWidthConverter}}" />
-                <ColumnDefinition Width="1"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             
-        <Grid Grid.Column="0" RowDefinitions="Auto,1,*,Auto,1,56" IsVisible="{Binding MenuVisibility}">
+        <!-- The side panel; the grip on its right edge resizes it, a double click gives it its width back.
+             It hides at once while the content is full screen -->
+        <shared:ResizablePane Grid.Column="0" PanelKey="sessions" GripEdge="Right" AnimatesOpening="False"
+                              MinPaneWidth="240" MaxPaneWidth="380" DefaultPaneWidth="260"
+                              IsOpen="{Binding MenuVisibility}">
+        <Grid RowDefinitions="Auto,1,*,Auto,1,56">
 
             <!-- Higher Grid -->
             <!-- The same height as the chat header next to it -->
@@ -78,7 +81,7 @@
             
             <!-- The lines under the server title and above the user card, on the background of the panel -->
             <Border Grid.Row="1" Background="{DynamicResource BackgroundBrush}">
-                <Border Classes="divider inset"/>
+                <Border Theme="{StaticResource Divider}" Classes="inset"/>
             </Border>
 
             <!-- Center Grid -->
@@ -98,29 +101,21 @@
             <mainViews:HybridSessionPanel Grid.Row="3"/>
             
             <Border Grid.Row="4" Background="{DynamicResource BackgroundBrush}">
-                <Border Classes="divider inset"/>
+                <Border Theme="{StaticResource Divider}" Classes="inset"/>
             </Border>
 
             <!-- Lower Grid -->
             <!-- The same 8px side gutter as the hybrid session panel above, so the avatar lines up with its icon -->
             <Grid Grid.Row="5" Background="{DynamicResource BackgroundBrush}"
                   ColumnDefinitions="*,Auto" ColumnSpacing="4" IsVisible="{Binding MenuVisibility}">
-                <Grid.Styles>
-                    <Style Selector="Button.sidePanelIcon">
-                        <Setter Property="Width" Value="40"/>
-                        <Setter Property="Height" Value="40"/>
-                        <Setter Property="Padding" Value="0"/>
-                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-                        <Setter Property="VerticalContentAlignment" Value="Center"/>
-                    </Style>
-                </Grid.Styles>
 
                 <ContentControl Grid.Column="0" Margin="8,0,0,0"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Center"
                                 Content="{Binding UserCard}"/>
                 
-                <Button Grid.Column="1" Classes="ghost sidePanelIcon" Margin="0,0,8,0"
+                <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Margin="0,0,8,0"
+                        Width="40" Height="40" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         VerticalAlignment="Center"
                         Command="{Binding OpenSettingsCommand}"
                         ToolTip.Tip="{l:Text settings.title}"
@@ -129,14 +124,11 @@
                 </Button>
             </Grid>
         </Grid>
-        
-            <!-- Double-click gives the side panel its width back -->
-            <GridSplitter Grid.Column="1" Classes="paneSplitter" IsVisible="{Binding MenuVisibility}"
-                          DoubleTapped="OnSidePanelSplitterDoubleTapped"/>
+        </shared:ResizablePane>
             
             <!-- Shown while no session is open. It has no background of its own and lies under the
                  content, which fades in and out over it. It rises in each time it comes back -->
-            <emptyStates:EmptyState Grid.Column="2"
+            <emptyStates:EmptyState Grid.Column="1"
                                     anim:Presence.Appear="Rise"
                                     IsVisible="{Binding CurrentContent, Converter={x:Static ObjectConverters.IsNull}}"
                                     Icon="{StaticResource SelectSessionIcon}"
@@ -145,14 +137,14 @@
 
             <!-- The content other than a chat; filled from the code, see MainView.ShowContent -->
             <ContentControl x:Name="MainContentControl"
-                            Grid.Column="2"
+                            Grid.Column="1"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"/>
 
             <!-- The chat shown. Its view is only hidden while something else is shown: built anew it
                  would cost the styles and templates of the whole chat each time one is opened -->
             <ContentControl x:Name="ChatContentControl"
-                            Grid.Column="2"
+                            Grid.Column="1"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
                             IsVisible="False"/>

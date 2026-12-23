@@ -32,8 +32,8 @@ public sealed class PreparedVideo(VideoFacts facts, VideoPreparationKind kind, s
         if (Path == null)
             return;
         try { File.Delete(Path); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        catch (IOException) { /* A file that cannot be deleted now is left for a later cleanup */ }
+        catch (UnauthorizedAccessException) { /* A file that cannot be deleted now is left for a later cleanup */ }
     }
 }
 

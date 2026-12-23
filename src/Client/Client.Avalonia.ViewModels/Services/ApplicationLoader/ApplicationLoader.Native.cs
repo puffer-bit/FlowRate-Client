@@ -2,7 +2,7 @@ using System;
 
 namespace Client.Services;
 
-public partial class ApplicationLoader
+public sealed partial class ApplicationLoader
 {
     private bool LoadOpenAL()
     {

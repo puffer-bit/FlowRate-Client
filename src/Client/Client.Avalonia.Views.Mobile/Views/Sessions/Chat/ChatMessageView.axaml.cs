@@ -1,12 +1,12 @@
 using System;
 using System.Reactive.Disposables;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using System.Linq;
 using Client.Avalonia.Styles.Animation;
 using Client.ViewModels.Sessions.Chat;
 using ReactiveUI.Primitives;
@@ -14,7 +14,7 @@ using Client.Views.Shared.Chat;
 
 namespace Client.Mobile.Views.Sessions.Chat;
 
-public partial class ChatMessageView : UserControl
+public sealed partial class ChatMessageView : UserControl
 {
     private readonly SerialDisposable _copySubscription = new();
 
@@ -29,7 +29,7 @@ public partial class ChatMessageView : UserControl
     private void FollowClipboard()
     {
         _copySubscription.Disposable = this.IsAttachedToVisualTree() && DataContext is ChatMessageVM message
-            ? message.CopyMessageInteraction.RegisterHandler(async interaction =>
+            ? message.Menu.CopyTextInteraction.RegisterHandler(async interaction =>
             {
                 if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
                     await clipboard.SetTextAsync(interaction.Input);
@@ -58,9 +58,9 @@ public partial class ChatMessageView : UserControl
         if (ChatUserMenu.TryOpenContext(vm, SenderAvatar, NameTextBlock, MessageTextBlock, e, ChatMessageText.TouchReach))
             return;
 
-        vm.CopyImageTarget = (e.Source as global::Avalonia.Visual)?.GetSelfAndVisualAncestors()
+        vm.Menu.CopyImageTarget = (e.Source as global::Avalonia.Visual)?.GetSelfAndVisualAncestors()
             .OfType<Control>().Select(control => control.DataContext).OfType<ChatImageVM>().FirstOrDefault();
-        vm.CopyLinkText = e.TryGetPosition(MessageTextBlock, out var position)
+        vm.Menu.CopyLinkText = e.TryGetPosition(MessageTextBlock, out var position)
             ? ChatMessageText.GetLinkAt(MessageTextBlock, position, ChatMessageText.TouchReach)
             : null;
     }

@@ -15,7 +15,7 @@ namespace Client.Views.Sessions.Hybrid;
 /// of its own. It draws while it is active and in a window, and tells the stream whether it can be seen, so
 /// that a stream nobody sees is paused. A stream is drawn by one view at a time.
 /// </summary>
-public partial class StreamPictureView : UserControl
+public sealed partial class StreamPictureView : UserControl
 {
     public static readonly StyledProperty<ScreenStreamVM?> StreamProperty =
         AvaloniaProperty.Register<StreamPictureView, ScreenStreamVM?>(nameof(Stream));

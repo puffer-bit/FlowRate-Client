@@ -23,7 +23,7 @@
                 <TextBlock TextWrapping="Wrap" Text="{Binding Text}"/>
 
                 <StackPanel Spacing="6" IsVisible="{Binding IsPasswordAsked}">
-                    <TextBlock Classes="fieldLabel" Text="{l:Text loginPrompt.password}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text loginPrompt.password}"/>
                     <TextBox x:Name="PasswordInput"
                              Classes="password"
                              Text="{Binding Password}"
@@ -32,7 +32,7 @@
                 </StackPanel>
 
                 <StackPanel Spacing="6" IsVisible="{Binding IsCodeAsked}">
-                    <TextBlock Classes="fieldLabel" Text="{l:Text loginPrompt.code}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text loginPrompt.code}"/>
                     <TextBox x:Name="CodeInput"
                              Text="{Binding Code}"
                              MaxLength="12"
@@ -41,14 +41,14 @@
                     <hints:HintBlock Text="{l:Text loginPrompt.code.hint}"/>
                 </StackPanel>
 
-                <TextBlock Classes="fieldError" TextWrapping="Wrap" Text="{Binding Error}"
+                <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" Text="{Binding Error}"
                            IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             </StackPanel>
         </Grid>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="20,16,20,16">
             <Button Content="{l:Text common.cancel}" Command="{Binding CancelCommand}" IsCancel="True"/>
-            <Button Classes="primary" Content="{l:Text loginPrompt.confirm}" Command="{Binding ConfirmCommand}"
+            <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text loginPrompt.confirm}" Command="{Binding ConfirmCommand}"
                     IsDefault="True" MinWidth="110"/>
         </StackPanel>
     </Grid>

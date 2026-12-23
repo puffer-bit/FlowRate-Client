@@ -14,7 +14,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Settings.Pages;
 
-public class ExperimentalControlVM : ReactiveObject, ISettingVM, IDisposable
+public sealed class ExperimentalControlVM : ReactiveObject, ISettingVM, IDisposable
 {
     public string Name => Strings.Get("settings.experimental.name");
     public SettingTabType Type => SettingTabType.Experimental;

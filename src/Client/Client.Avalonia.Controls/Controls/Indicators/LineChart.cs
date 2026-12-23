@@ -9,7 +9,7 @@ namespace Client.Avalonia.Controls.Indicators;
 /// A small graph of the last readings of one or two figures, the newest on the right. A null
 /// reading breaks the line. The scale starts at zero and grows with the highest reading shown.
 /// </summary>
-public class LineChart : Control
+public sealed class LineChart : Control
 {
     // Room on the left for the labels of the scale
     private const double LabelWidth = 40;

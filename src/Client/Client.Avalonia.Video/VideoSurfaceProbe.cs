@@ -1,10 +1,8 @@
 using System;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.OpenGL;
-using Avalonia.Platform;
 using Avalonia.Rendering.Composition;
 using Client.Core.Media;
 using Microsoft.Extensions.Logging;

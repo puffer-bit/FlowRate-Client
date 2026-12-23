@@ -10,7 +10,7 @@ namespace Client.Avalonia.Styles.Animation;
 /// Transparent (#00FFFFFF, a transparent white) to any color passes through a whitish flash.
 /// Here a transparent end contributes no color at all, and the blend goes straight from one color to the other.
 /// </summary>
-public class SmoothBrushTransition : InterpolatingTransitionBase<IBrush?>
+public sealed class SmoothBrushTransition : InterpolatingTransitionBase<IBrush?>
 {
     protected override IBrush? Interpolate(double progress, IBrush? from, IBrush? to)
     {

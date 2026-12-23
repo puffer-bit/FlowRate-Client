@@ -1,5 +1,5 @@
-using Avalonia;
 using System.Linq;
+using Avalonia;
 using Client.Views.Common;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -11,7 +11,7 @@ using Client.ViewModels.Sessions.List;
 
 namespace Client.Views.Sessions.List;
 
-public partial class SessionListItemHybridView : ViewControl<HybridSessionVM>
+public sealed partial class SessionListItemHybridView : ViewControl<HybridSessionVM>
 {
     public SessionListItemHybridView()
     {

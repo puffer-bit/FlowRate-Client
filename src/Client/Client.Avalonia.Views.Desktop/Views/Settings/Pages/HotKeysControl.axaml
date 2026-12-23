@@ -14,40 +14,6 @@
              x:Class="Client.Views.Settings.Pages.HotKeysControl"
              x:Name="Page"
              x:DataType="pagesVm:HotKeysControlVM">
-    <UserControl.Styles>
-        <Style Selector="Button.hotKeyField">
-            <Setter Property="MinWidth" Value="180"/>
-            <Setter Property="MinHeight" Value="30"/>
-            <Setter Property="Padding" Value="10,2"/>
-            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource HotKeyFieldBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource HotKeyFieldBorderBrush}"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Button.hotKeyField:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HotKeyFieldBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource HotKeyFieldRecordingBrush}"/>
-        </Style>
-        <Style Selector="Button.hotKeyField.recording">
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource HotKeyFieldRecordingBrush}"/>
-        </Style>
-        <Style Selector="Button.hotKeyField.recording /template/ ContentPresenter">
-            <Setter Property="BorderBrush" Value="{DynamicResource HotKeyFieldRecordingBrush}"/>
-        </Style>
-        <!-- Asks for a click, so an empty field does not read as a disabled one -->
-        <Style Selector="TextBlock.placeholder">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource HotKeyFieldRecordingBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.placeholder.recording">
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
 
     <ui:SettingsPage>
         <banners:WarningBanner IsVisible="{Binding IsBrowserMode}" Margin="0,0,0,8"
@@ -64,11 +30,11 @@
         <controls:SettingsHeader services:SettingText.Section="hotKeys.general"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="hotKeys.enabled">
-                <CheckBox IsChecked="{Binding AreHotKeysEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding AreHotKeysEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow IsEnabled="{x:Static services:LaunchSettings.CanUseGlobalHotKeys}" services:SettingText.Key="hotKeys.global"
                             IsExpanded="{Binding AreHotKeysEnabled}">
-                <CheckBox IsChecked="{Binding IsGlobalEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsGlobalEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 

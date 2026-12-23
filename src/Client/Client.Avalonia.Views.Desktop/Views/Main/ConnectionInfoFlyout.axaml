@@ -7,15 +7,6 @@
              x:DataType="mainVm:ConnectionInfoVM"
              Width="300">
 
-    <UserControl.Styles>
-        <Style Selector="TextBlock.caption">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-        </Style>
-        <Style Selector="TextBlock.figure">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-    </UserControl.Styles>
 
     <StackPanel Spacing="10" Margin="4">
 
@@ -26,27 +17,27 @@
                                       IsTextVisible="False"
                                       RoundTrip="{Binding RoundTrip}"/>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.server}" Classes="caption"/>
-                <TextBlock Text="{Binding Address}" Classes="figure" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{l:Text main.connection.server}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{Binding Address}" Theme="{StaticResource StatFigure}" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
         </Grid>
 
         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
             <StackPanel Grid.Column="0" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.ping}" Classes="caption"/>
-                <TextBlock Text="{Binding RoundTripText}" Classes="figure"/>
+                <TextBlock Text="{l:Text main.connection.ping}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{Binding RoundTripText}" Theme="{StaticResource StatFigure}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.since}" Classes="caption"/>
-                <TextBlock Text="{Binding ConnectedAtText}" Classes="figure"/>
+                <TextBlock Text="{l:Text main.connection.since}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{Binding ConnectedAtText}" Theme="{StaticResource StatFigure}"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.duration}" Classes="caption"/>
-                <TextBlock Text="{Binding DurationText}" Classes="figure"/>
+                <TextBlock Text="{l:Text main.connection.duration}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{Binding DurationText}" Theme="{StaticResource StatFigure}"/>
             </StackPanel>
         </Grid>
 
-        <Separator/>
+        <Separator Theme="{StaticResource MenuSeparator}"/>
 
         <!-- Always TLS; the shield tells whether the system or the user vouches for the server -->
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
@@ -55,11 +46,11 @@
                 <Image Source="{StaticResource OrangeShieldIcon}" IsVisible="{Binding !IsCertificateVerified}"/>
             </Panel>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="{l:Text main.connection.secure}" Classes="figure"/>
-                <TextBlock Text="{l:Text main.connection.certificateVerified}" Classes="caption"
+                <TextBlock Text="{l:Text main.connection.secure}" Theme="{StaticResource StatFigure}"/>
+                <TextBlock Text="{l:Text main.connection.certificateVerified}" Theme="{StaticResource Caption}"
                            TextWrapping="Wrap"
                            IsVisible="{Binding IsCertificateVerified}"/>
-                <TextBlock Text="{l:Text main.connection.certificateTrusted}" Classes="caption"
+                <TextBlock Text="{l:Text main.connection.certificateTrusted}" Theme="{StaticResource Caption}"
                            TextWrapping="Wrap"
                            IsVisible="{Binding !IsCertificateVerified}"/>
             </StackPanel>

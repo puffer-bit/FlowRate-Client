@@ -6,7 +6,7 @@ namespace Client.Avalonia.Styles.Animation;
 /// Markup extension: <c>Easing="{anim:Ease Enter}"</c> gives a transition or an animation one of
 /// the curves of <see cref="Motion"/> instead of a curve of its own.
 /// </summary>
-public class EaseExtension
+public sealed class EaseExtension
 {
     public EaseExtension()
     {

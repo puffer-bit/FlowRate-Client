@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Styling;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Client.ViewModels.Main;
@@ -11,7 +12,7 @@ namespace Client.Views.Main;
 /// The strip under the content of the main window: the special notices on the left, the tasks in progress, the
 /// ping and the notification center on the right.
 /// </summary>
-internal partial class MainStatusBar : UserControl
+internal sealed partial class MainStatusBar : UserControl
 {
     private MainWindowVM? _notices;
 
@@ -47,7 +48,7 @@ internal partial class MainStatusBar : UserControl
         foreach (var notice in vm.StatusNotices)
         {
             var button = new Button();
-            button.Classes.AddRange(["segment", "notice"]);
+            button.Theme = (ControlTheme)Resources["NoticeButton"]!;
             button.Classes.Set("special", notice.IsSpecial);
             button.Classes.Set("release", notice.IsRelease);
             // A passive notice only shows its icon and title: no hover, no tooltip, no click, no focus

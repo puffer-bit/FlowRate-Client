@@ -1,13 +1,12 @@
 using Xunit;
 using Client.Application.Ports;
-using Client.Database.Sqlite;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class DatabaseInitializerTests
+public sealed class DatabaseInitializerTests
 {
     [Fact]
     public async Task ExistingBehaviorSettingsGainScreenAwakeWithoutChangingPreferences()

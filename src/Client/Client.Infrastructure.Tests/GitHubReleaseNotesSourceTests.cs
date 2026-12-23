@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Infrastructure.Tests;
 
-public class GitHubReleaseNotesSourceTests
+public sealed class GitHubReleaseNotesSourceTests
 {
     private static object Release(int day, bool dev = false, bool draft = false) => new
     {

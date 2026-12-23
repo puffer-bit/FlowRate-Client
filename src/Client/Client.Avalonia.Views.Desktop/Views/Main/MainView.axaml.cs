@@ -2,7 +2,6 @@ using System;
 using System.Threading.Tasks;
 using Client.Services;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Threading;
 using ReactiveUI;
 using ReactiveUI.Primitives;
@@ -31,7 +30,7 @@ namespace Client.Views.Main;
 /// Everything the application shows, with the dialogs its view model asks for. It knows nothing of
 /// the window around it, so that it can be the whole page where there are no windows.
 /// </summary>
-public partial class MainView : ViewControl<MainWindowVM>
+public sealed partial class MainView : ViewControl<MainWindowVM>
 {
     /// <summary>
     /// Plays the sound of a message that came to a chat. Without it the messages come silently.
@@ -158,24 +157,12 @@ public partial class MainView : ViewControl<MainWindowVM>
         })
     };
 
-    // The width of the side panel before it is dragged; the same as FalseLength of SidePanelWidthConverter
-    private const double SidePanelWidth = 260;
-
-    private void OnSidePanelSplitterDoubleTapped(object? sender, TappedEventArgs e)
-    {
-        if (sender is not GridSplitter { Parent: Grid grid } || ViewModel is { IsContentFullScreen: true })
-            return;
-
-        grid.ColumnDefinitions[0].Width = new GridLength(SidePanelWidth);
-        e.Handled = true;
-    }
-
     private void ApplyContentFullScreen(bool isFullScreen)
     {
         foreach (var host in new[] { MainContentControl, ChatContentControl })
         {
-            Grid.SetColumn(host, isFullScreen ? 0 : 2);
-            Grid.SetColumnSpan(host, isFullScreen ? 3 : 1);
+            Grid.SetColumn(host, isFullScreen ? 0 : 1);
+            Grid.SetColumnSpan(host, isFullScreen ? 2 : 1);
         }
     }
 

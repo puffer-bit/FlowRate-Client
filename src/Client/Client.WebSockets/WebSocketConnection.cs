@@ -256,6 +256,7 @@ public sealed class WebSocketConnection : IAsyncDisposable
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (Exception ex)
         {
@@ -296,6 +297,7 @@ public sealed class WebSocketConnection : IAsyncDisposable
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (Exception ex)
         {
@@ -370,6 +372,7 @@ public sealed class WebSocketConnection : IAsyncDisposable
         }
         catch (Exception ex) when (ex is OperationCanceledException or WebSocketException or ObjectDisposedException)
         {
+            // The socket is closing or gone already: nothing is left to close
         }
     }
 

@@ -9,7 +9,7 @@ using Client.Views.Common;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class HotKeysControl : ViewControl<HotKeysControlVM>
+public sealed partial class HotKeysControl : ViewControl<HotKeysControlVM>
 {
     private TopLevel? _topLevel;
 

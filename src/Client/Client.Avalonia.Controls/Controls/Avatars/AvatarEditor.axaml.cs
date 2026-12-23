@@ -6,7 +6,7 @@ using Avalonia.Media;
 namespace Client.Avalonia.Controls.Avatars;
 
 /// <summary>Shared desktop and touch photo editor; image decoding stays with the caller.</summary>
-public partial class AvatarEditor : UserControl
+public sealed partial class AvatarEditor : UserControl
 {
     public event Action? Accepted;
     public event Action? Cancelled;

@@ -6,7 +6,7 @@ using ReactiveUI.Primitives;
 
 namespace Client.Views.Sessions.Chat;
 
-internal partial class ChatInfoView : ViewControl<ChatInfoWindowVM>
+internal sealed partial class ChatInfoView : ViewControl<ChatInfoWindowVM>
 {
     public ChatInfoView()
     {

@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class AudioCapabilitiesTests
+public sealed class AudioCapabilitiesTests
 {
     // The browser: its own suppressor, on or off
     private static readonly AudioCapabilities Browser =

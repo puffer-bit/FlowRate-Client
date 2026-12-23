@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class StreamHealthAnalyzerTests
+public sealed class StreamHealthAnalyzerTests
 {
     private const int UserId = 7;
     private static readonly TimeSpan Reading = TimeSpan.FromSeconds(2);

@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class TasksVMTests
+public sealed class TasksVMTests
 {
     private DateTimeOffset _now = DateTimeOffset.Now;
 

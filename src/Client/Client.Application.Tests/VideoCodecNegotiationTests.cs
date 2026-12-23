@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class VideoCodecNegotiationTests
+public sealed class VideoCodecNegotiationTests
 {
     [Theory]
     [InlineData(true)]

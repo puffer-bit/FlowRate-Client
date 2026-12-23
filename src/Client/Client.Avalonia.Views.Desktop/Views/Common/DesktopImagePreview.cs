@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -8,11 +9,11 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Client.Avalonia.Controls.Avatars;
-using Client.Avalonia.Controls.Images;
 using Client.ViewModels.Sessions.Chat;
-using Client.Views.Shared.Chat;
 using Client.Views.Profile;
 using Client.Views.Sessions.Chat;
+using Client.Views.Shared;
+using Client.Views.Shared.Chat;
 
 namespace Client.Views.Common;
 
@@ -36,7 +37,9 @@ internal static class DesktopImagePreview
         }, RoutingStrategies.Bubble);
     }
 
-    private static async void OpenAvatar(UserAvatar avatar)
+    private static void OpenAvatar(UserAvatar avatar) => UiTask.Run(() => OpenAvatarAsync(avatar));
+
+    private static async Task OpenAvatarAsync(UserAvatar avatar)
     {
         // AvatarService shares cached images; holding a reference keeps the picture alive.
         try

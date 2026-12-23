@@ -12,7 +12,6 @@ using Client.Avalonia.Controls.Images;
 using Client.Core.Chat;
 using Client.Images;
 using Microsoft.Extensions.Logging;
-using SkiaSharp;
 
 namespace Client.Services;
 

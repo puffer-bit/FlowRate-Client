@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Client.Core.Media;
 using Client.Core.Settings;
 using Client.Application.Ports;
@@ -9,7 +6,7 @@ using Client.Application.Sounds;
 
 namespace Client.Application.Settings;
 
-public class AudioService : IAudioService
+public sealed class AudioService : IAudioService
 {
     private readonly IAudioSettingsRepository _audioSettingsRepository;
     private readonly IAudioDeviceProvider _audioDeviceProvider;

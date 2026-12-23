@@ -250,6 +250,7 @@ public sealed partial class FlowRateClient : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (Exception exception)
         {

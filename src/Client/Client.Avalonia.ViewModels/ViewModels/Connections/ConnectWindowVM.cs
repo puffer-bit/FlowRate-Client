@@ -24,7 +24,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Connections;
 
-public class ConnectWindowVM : ReactiveObject
+public sealed class ConnectWindowVM : ReactiveObject
 {
     // Matches the coordinator port in the server defaults
     public const int DefaultPort = 26666;

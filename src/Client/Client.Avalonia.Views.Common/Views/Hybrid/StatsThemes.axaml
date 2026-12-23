@@ -1,0 +1,41 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+                    xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls">
+    <!-- The look of the connection figures (captions are the Caption theme): values, graphs, the transport tag and
+         the legend. A phone sets its own sizes on the elements. Keys of other dictionaries are taken as
+         DynamicResource: a dictionary of the application doesn't see its neighbours while it loads -->
+    <ControlTheme x:Key="StatFigure" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+    <ControlTheme x:Key="StatChart" TargetType="indicators:LineChart">
+        <Setter Property="Height" Value="72"/>
+        <Setter Property="Capacity" Value="{x:Static hybridVm:HybridSessionStatsVM.HistoryLength}"/>
+        <Setter Property="GridBrush" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </ControlTheme>
+    <!-- The protocol the media goes over; TCP stands out -->
+    <ControlTheme x:Key="TransportTag" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SmallCornerRadius}"/>
+        <Setter Property="Padding" Value="4,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style Selector="^.tcp">
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="TransportText" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Style Selector="^.tcp">
+            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="LegendDot" TargetType="Ellipse">
+        <Setter Property="Width" Value="8"/>
+        <Setter Property="Height" Value="8"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </ControlTheme>
+</ResourceDictionary>

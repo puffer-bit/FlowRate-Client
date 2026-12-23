@@ -31,7 +31,7 @@ using Client.Application.Ports;
 
 namespace Client.Api;
 
-internal partial class CoordinatorGateway
+internal sealed partial class CoordinatorGateway
 {
     public async Task<(string Nonce, string CoordinatorId)> GetLoginChallengeAsync()
     {

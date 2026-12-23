@@ -6,13 +6,12 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Client.Avalonia.Controls.Text;
 using Client.Core.Chat;
-using Client.ViewModels.Sessions.Chat;
 using Xunit;
 using Client.Views.Shared.Chat;
 
 namespace Client.Application.Tests;
 
-public class ChatMarkdownTests
+public sealed class ChatMarkdownTests
 {
     private static ChatMarkdownDocument Parse(string text) => ChatMarkdown.Parse(new(text, []));
 
@@ -180,6 +179,12 @@ public class ChatMarkdownTests
         {
             Source = new Uri("avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageTextStyle.axaml")
         });
+        // The room for the copy button of a code block comes from the message body theme
+        scope.Resources.MergedDictionaries.Add(new ResourceInclude(new Uri("avares://Client.Avalonia.Views.Common/"))
+        {
+            Source = new Uri("avares://Client.Avalonia.Views.Common/Views/Chat/ChatThemes.axaml")
+        });
+        block.Theme = (ControlTheme)scope.FindResource("MsgBodyTheme")!;
         ChatMessageText.SetBody(block, new("`code` [site](https://example.com)", []));
         block.ApplyStyling();
         var code = block.Inlines!.OfType<Run>().Single(run => run.Classes.Contains("code"));

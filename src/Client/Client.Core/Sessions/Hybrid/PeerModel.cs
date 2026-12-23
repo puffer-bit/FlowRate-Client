@@ -2,7 +2,7 @@ using Shared.Enums;
 
 namespace Client.Core.Sessions.Hybrid;
 
-public class PeerModel
+public sealed class PeerModel
 {
     public required int UserId { get; init; }
     public bool IsConnected { get; init; }

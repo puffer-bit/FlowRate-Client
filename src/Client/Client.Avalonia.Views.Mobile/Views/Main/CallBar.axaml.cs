@@ -10,7 +10,7 @@ namespace Client.Mobile.Views.Main;
 /// <summary>
 /// The voice session we are in, as a bar at the bottom of the home screen.
 /// </summary>
-public partial class CallBar : UserControl
+public sealed partial class CallBar : UserControl
 {
     public CallBar()
     {

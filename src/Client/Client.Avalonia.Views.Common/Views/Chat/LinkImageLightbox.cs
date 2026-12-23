@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Client.Avalonia.Controls.Icons;
 using Client.Avalonia.Controls.Images;
 using Client.Avalonia.Localization;
@@ -88,7 +89,8 @@ internal static class LinkImageLightbox
     {
         var button = new Button
         {
-            Width = 36, Height = 36, Padding = new Thickness(8), Classes = { "ghost" },
+            Width = 36, Height = 36, Padding = new Thickness(8),
+            Theme = global::Avalonia.Application.Current?.FindResource("GhostButton") as ControlTheme,
             Content = new Image { Source = IconResources.Get(icon) }
         };
         button.Bind(ToolTip.TipProperty, Strings.Observe(label));

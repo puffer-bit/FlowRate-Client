@@ -208,7 +208,7 @@ public sealed partial class DesktopUserIdleProvider : IUserIdleProvider, IDispos
                     .WaitAsync(TimeSpan.FromSeconds(4), cancellation);
                 _last = TimeSpan.FromMilliseconds(idle);
             }
-            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { /* Cancelled on purpose: nothing is left to do */ }
             catch (Exception exception)
             {
                 // Not GNOME, or a GNOME without the monitor: asked no more

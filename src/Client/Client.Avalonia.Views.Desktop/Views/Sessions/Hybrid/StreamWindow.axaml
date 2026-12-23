@@ -14,25 +14,41 @@
         Background="Black"
         MinWidth="200" MinHeight="112">
 
-    <Window.Styles>
+    <Window.Resources>
         <!-- The bar comes while the pointer is over the window, as on a tile -->
-        <Style Selector="hybridViews|StreamBar.streamBar">
+        <ControlTheme x:Key="WindowStreamBar" TargetType="hybridViews:StreamBar">
+            <!-- Its own plain template: there is no UserControl theme to base on -->
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </ControlTemplate>
+            </Setter>
+
             <Setter Property="Opacity" Value="0"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="Panel#Root:pointerover hybridViews|StreamBar.streamBar, hybridViews|StreamBar.streamBar.audienceOpen">
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
-    </Window.Styles>
+            <Style Selector="^.shown, ^.audienceOpen">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+        </ControlTheme>
+    </Window.Resources>
 
     <!-- The same menu as on the tile: watching and the sound of the one who shows it -->
     <Window.ContextFlyout>
         <Flyout Placement="Pointer">
-            <hybridViews:HybridSessionBitmapFlyout/>
+            <hybridViews:ScreenTileMenu/>
         </Flyout>
     </Window.ContextFlyout>
 
@@ -53,7 +69,7 @@
                        HorizontalAlignment="Center"
                        Foreground="White"
                        TextTrimming="CharacterEllipsis"/>
-            <Button Classes="primary"
+            <Button Theme="{StaticResource PrimaryButton}"
                     HorizontalAlignment="Center"
                     Command="{Binding WatchCommand}"
                     Content="{l:Text hybrid.screen.watch}"/>
@@ -63,13 +79,13 @@
              click maximizes a window and brings it back. Where the application draws its own title bars, a
              window has the buttons of one at the end of the bar -->
         <hybridViews:StreamBar x:Name="Bar"
-                               Classes="streamBar"
+                               Theme="{StaticResource WindowStreamBar}"
+                               Classes.shown="{Binding #Root.IsPointerOver}"
                                VerticalAlignment="Top"
                                PointerPressed="OnBarPointerPressed">
             <hybridViews:StreamBar.Actions>
                 <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Button x:Name="FullScreenButton"
-                            Classes="streamBarAction"
+                    <Button x:Name="FullScreenButton" Theme="{StaticResource StreamBarAction}"
                             Click="OnFullScreenClick"
                             ToolTip.Tip="{l:Text hybrid.screen.fullScreen}"
                             AutomationProperties.Name="{l:Text hybrid.screen.fullScreen}">
@@ -83,19 +99,14 @@
         <!-- Picture in picture has no frame: its edges and corners resize it. The corners come last,
              over the ends of the edges -->
         <Panel x:Name="ResizeGrips" PointerPressed="OnResizeGripPressed">
-            <Panel.Styles>
-                <Style Selector="Border">
-                    <Setter Property="Background" Value="Transparent"/>
-                </Style>
-            </Panel.Styles>
-            <Border Height="5" VerticalAlignment="Top" Cursor="TopSide" Tag="{x:Static WindowEdge.North}"/>
-            <Border Height="5" VerticalAlignment="Bottom" Cursor="BottomSide" Tag="{x:Static WindowEdge.South}"/>
-            <Border Width="5" HorizontalAlignment="Left" Cursor="LeftSide" Tag="{x:Static WindowEdge.West}"/>
-            <Border Width="5" HorizontalAlignment="Right" Cursor="RightSide" Tag="{x:Static WindowEdge.East}"/>
-            <Border Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="TopLeftCorner" Tag="{x:Static WindowEdge.NorthWest}"/>
-            <Border Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="TopRightCorner" Tag="{x:Static WindowEdge.NorthEast}"/>
-            <Border Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="BottomLeftCorner" Tag="{x:Static WindowEdge.SouthWest}"/>
-            <Border Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="BottomRightCorner" Tag="{x:Static WindowEdge.SouthEast}"/>
+            <Border Background="Transparent" Height="5" VerticalAlignment="Top" Cursor="TopSide" Tag="{x:Static WindowEdge.North}"/>
+            <Border Background="Transparent" Height="5" VerticalAlignment="Bottom" Cursor="BottomSide" Tag="{x:Static WindowEdge.South}"/>
+            <Border Background="Transparent" Width="5" HorizontalAlignment="Left" Cursor="LeftSide" Tag="{x:Static WindowEdge.West}"/>
+            <Border Background="Transparent" Width="5" HorizontalAlignment="Right" Cursor="RightSide" Tag="{x:Static WindowEdge.East}"/>
+            <Border Background="Transparent" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="TopLeftCorner" Tag="{x:Static WindowEdge.NorthWest}"/>
+            <Border Background="Transparent" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="TopRightCorner" Tag="{x:Static WindowEdge.NorthEast}"/>
+            <Border Background="Transparent" Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="BottomLeftCorner" Tag="{x:Static WindowEdge.SouthWest}"/>
+            <Border Background="Transparent" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="BottomRightCorner" Tag="{x:Static WindowEdge.SouthEast}"/>
         </Panel>
     </Panel>
 </Window>

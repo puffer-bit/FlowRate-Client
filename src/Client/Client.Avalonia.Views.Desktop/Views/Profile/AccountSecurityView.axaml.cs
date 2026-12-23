@@ -6,7 +6,7 @@ using Client.ViewModels.Profile;
 
 namespace Client.Views.Profile;
 
-internal partial class AccountSecurityView : ViewControl<AccountSecurityVM>
+internal sealed partial class AccountSecurityView : ViewControl<AccountSecurityVM>
 {
     public AccountSecurityView()
     {

@@ -1,5 +1,5 @@
-using Shared.Models.Media;
 using System.Collections.Concurrent;
+using Shared.Models.Media;
 using Client.Application.Ports;
 using Client.Core.Coordinator;
 using Client.Core.Media;
@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Application.Sessions.Hybrid;
 
-public partial class HybridSession
+public sealed partial class HybridSession
 {
     private OutboundTrack? _cameraOutbound;
     private readonly SemaphoreSlim _cameraChange = new(1, 1);

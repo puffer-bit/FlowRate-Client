@@ -7,7 +7,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Settings.Pages;
 
-public class PlatformSpecificControlVM : ReactiveObject, ISettingVM
+public sealed class PlatformSpecificControlVM : ReactiveObject, ISettingVM
 {
     public string Name => Strings.Get("settings.platform.name");
     public SettingTabType Type { get; } = SettingTabType.PlatformSpecific;

@@ -42,7 +42,7 @@
                 </menus:MenuItemButton.Flyout>
             </menus:MenuItemButton>
         </Panel>
-        <Separator IsVisible="{Binding CanChooseDevice}"/>
+        <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanChooseDevice}"/>
         <menus:MenuItemButton Icon="{StaticResource GearIcon}"
                               Content="{l:Text main.voice.microphoneSettings}"
                               IsVisible="{Binding !IsOutput}"

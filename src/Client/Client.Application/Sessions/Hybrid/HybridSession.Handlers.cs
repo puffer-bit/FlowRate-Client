@@ -7,7 +7,7 @@ using Shared.Enums;
 
 namespace Client.Application.Sessions.Hybrid;
 
-public partial class HybridSession
+public sealed partial class HybridSession
 {
     private readonly Lock _peerEventsLock = new();
     private Task _peerEvents = Task.CompletedTask;

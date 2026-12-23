@@ -15,7 +15,7 @@ namespace Client.ViewModels.Sessions.List;
 /// <summary>
 /// Chat calls: the media session of a running call is kept under its chat, the one we are in is <see cref="CallSession"/>.
 /// </summary>
-public partial class SessionsListVM
+public sealed partial class SessionsListVM
 {
     /// <summary>Brings the call session we are in on screen.</summary>
     public Action? ShowCallSession { get; set; }

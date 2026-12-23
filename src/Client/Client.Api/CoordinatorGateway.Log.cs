@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Api;
 
-internal partial class CoordinatorGateway
+internal sealed partial class CoordinatorGateway
 {
     [LoggerMessage(LogLevel.Warning, "Connection lost: {Reason}")]
     private partial void LogConnectionLost(string reason);

@@ -14,9 +14,12 @@
              x:DataType="chatVm:ChatComposerVM"
              x:Class="Client.Views.Sessions.Chat.ChatComposer">
 
-    <UserControl.Styles>
-        <StyleInclude Source="/Views/Sessions/Chat/Styles/ChatComposer.axaml"/>
-    </UserControl.Styles>
+
+    <UserControl.Resources>
+        <ControlTheme x:Key="EmojiPopup" TargetType="FlyoutPresenter" BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
+            <Setter Property="MinWidth" Value="0"/>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Border Background="Transparent"
             Padding="9,7,9,8">
@@ -33,13 +36,13 @@
             </Popup>
 
             <Border x:Name="ComposerBox"
-                    Classes="composer-box"
+                    Theme="{StaticResource ComposerBox}"
                     Classes.warning="{Binding IsComposerWarning}"
                     Classes.error="{Binding IsComposerError}">
                 <StackPanel>
                     <!-- The reply bar unfolds when a reply is attached and folds back when it is
                          detached; the part that is folded is cut off, not drawn over the input -->
-                    <chatViews:ChatReplyBar/>
+                    <sharedChat:ChatReplyBar/>
 
                     <!-- The card of the flowrate:// link being typed, as the message will show it -->
                     <ContentControl Margin="10,8,6,0" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
@@ -66,16 +69,15 @@
                                 </DataTemplate>
                             </ContentControl.ContentTemplate>
                         </ContentControl>
-                        <Border Grid.Column="1" Classes="msg-link" HorizontalAlignment="Left"
+                        <Border Grid.Column="1" Theme="{StaticResource MsgLinkTheme}" HorizontalAlignment="Left"
                                 IsVisible="{Binding IsLinkPreviewLoading}">
                             <StackPanel Spacing="1">
-                                <TextBlock Classes="msg-link-site" Text="{Binding LinkPreviewLoadingHost}"/>
-                                <TextBlock Classes="msg-link-description" Text="{l:Text chat.linkPreview.loading}"
+                                <TextBlock Theme="{StaticResource MsgLinkSiteTheme}" Text="{Binding LinkPreviewLoadingHost}"/>
+                                <TextBlock Theme="{StaticResource MsgLinkDescriptionTheme}" Text="{l:Text chat.linkPreview.loading}"
                                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                             </StackPanel>
                         </Border>
-                        <Button Grid.Column="2"
-                                Classes="borderless composer-icon"
+                        <Button Theme="{StaticResource ComposerIcon}" Grid.Column="2"
                                 Width="28" Height="28"
                                 Margin="6,0,0,0"
                                 VerticalAlignment="Center"
@@ -90,8 +92,8 @@
 
                     <!-- The buttons stay on the last line while the input grows -->
                     <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto" Margin="4">
-                        <Button Grid.Column="0"
-                                Classes="borderless composer-icon iconButton"
+                        <Button Theme="{StaticResource ComposerIcon}" Grid.Column="0"
+                                Width="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}"
                                 VerticalAlignment="Bottom"
                                 Command="{Binding AttachFilesCommand}"
                                 ToolTip.Tip="{Binding AttachToolTip}"
@@ -102,7 +104,7 @@
                             <Button.ContextFlyout>
                                 <Flyout Placement="TopEdgeAlignedLeft">
                                     <StackPanel Spacing="2">
-                                        <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.defaults}"/>
+                                        <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.defaults}"/>
                                         <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.compress}"
                                                               ToolTip.Tip="{l:Text chat.attach.compress.tooltip}"
                                                               Command="{Binding ToggleDefaultCompressionCommand}" IsChecked="{Binding DefaultCompressImages}">
@@ -113,10 +115,10 @@
                                                               Command="{Binding ToggleDefaultMetadataCommand}" IsChecked="{Binding DefaultStripMetadata}">
 
                                         </menus:MenuItemButton>
-                                        <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
+                                        <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
                                                    MaxWidth="260" IsVisible="{Binding IsImageCompressionForced}"/>
                                         <StackPanel Spacing="2" IsVisible="{Binding CanChooseVideoDefaults}">
-                                            <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.video.defaults}"/>
+                                            <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.video.defaults}"/>
                                             <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.video.compress}"
                                                                   ToolTip.Tip="{l:Text chat.attach.video.compress.tooltip}"
                                                                   Command="{Binding ToggleDefaultVideoCompressionCommand}" IsChecked="{Binding DefaultCompressVideos}">
@@ -133,7 +135,7 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                            <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.video.compressForced}" TextWrapping="Wrap" MaxWidth="260"
+                                            <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.video.compressForced}" TextWrapping="Wrap" MaxWidth="260"
                                                        IsVisible="{Binding IsVideoCompressionForced}"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -144,12 +146,17 @@
                         <TextBox Grid.Column="1"
                                  x:Name="MessageInput"
                                  text:ChatInputFormatting.Enabled="True"
-                                 Classes="composer-input"
+                                 Theme="{StaticResource ComposerInput}"
                                  PlaceholderText="{Binding InputWatermark}"
                                  Text="{Binding InputtedText}"
                                  MaxLength="{Binding MaxMessageLength}"
                                  IsReadOnly="{Binding IsMessageSending}"
                                  IsEnabled="{Binding CanWrite}">
+                            <TextBox.Resources>
+                                <!-- The box draws the frame and the fill: the input stays clear under the pointer and in focus -->
+                                <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent"/>
+                                <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent"/>
+                            </TextBox.Resources>
                             <!-- The app's own menu instead of the theme's MenuFlyout. The items are not focusable,
                                  so a click keeps the focus and the selection in the input -->
                             <TextBox.ContextFlyout>
@@ -167,7 +174,7 @@
                                                               Focusable="False" menus:FlyoutMenu.CloseOnClick="True"
                                                               IsEnabled="{Binding $parent[TextBox].CanPaste}"
                                                               Command="{Binding $parent[TextBox].Paste}"/>
-                                        <Separator/>
+                                        <Separator Theme="{StaticResource MenuSeparator}"/>
                                         <menus:MenuItemButton Icon="{StaticResource SelectAllIcon}" Content="{l:Text chat.input.selectAll}" Gesture="Ctrl+A"
                                                               Focusable="False" menus:FlyoutMenu.CloseOnClick="True"
                                                               Command="{Binding $parent[TextBox].SelectAll}"/>
@@ -186,9 +193,9 @@
                                    IsVisible="{Binding IsLengthCounterVisible}"
                                    Text="{Binding RemainingCharacters}"/>
 
-                        <Button Grid.Column="3"
+                        <Button Theme="{StaticResource ComposerIcon}" Grid.Column="3"
                                 x:Name="EmojiButton"
-                                Classes="borderless composer-icon iconButton"
+                                Width="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}"
                                   VerticalAlignment="Bottom"
                                 IsEnabled="{Binding CanWrite}"
                                 Click="OnEmojiButtonClick"
@@ -200,12 +207,13 @@
                                   Data="M 10,1 A 9,9 0 1 1 10,19 A 9,9 0 1 1 10,1 M 6,11.5 Q 10,16 14,11.5 M 6.5,6.7 L 6.5,7.5 M 13.5,6.7 L 13.5,7.5"/>
                             <FlyoutBase.AttachedFlyout>
                                 <Flyout Placement="TopEdgeAlignedRight"
-                                        FlyoutPresenterClasses="emoji-popup"/>
+                                        FlyoutPresenterTheme="{StaticResource EmojiPopup}"/>
                             </FlyoutBase.AttachedFlyout>
                         </Button>
 
                         <Button Grid.Column="4"
-                                Classes="composer-send"
+                                x:Name="SendButton"
+                                Theme="{StaticResource ComposerSend}"
                                 Classes.sending="{Binding IsMessageSending}"
                                 VerticalAlignment="Bottom"
                                 Margin="2"
@@ -218,7 +226,8 @@
                                                                 Foreground="{DynamicResource OnAccentTextBrush}"
                                                                 IsVisible="{Binding IsMessageSending}"/>
                                 <!-- Paper plane pointing right, drawn on an 18 px grid -->
-                                <Path Classes="composer-send-plane"
+                                <Path Theme="{StaticResource ComposerSendPlane}"
+                                      Classes.off="{Binding !#SendButton.IsEnabled}"
                                       IsVisible="{Binding !IsMessageSending}"
                                       Width="18" Height="18"
                                       Data="M3,3 L16.5,9 L3,15 L5.25,9 Z M5.25,9 H10.5"/>
@@ -229,17 +238,17 @@
             </Border>
 
             <!-- What keeps the message from going out, in the color of the frame above -->
-            <Grid Classes="composer-notice"
-                  Classes.warning="{Binding IsComposerWarning}"
-                  Classes.error="{Binding IsComposerError}"
-                  IsVisible="{Binding HasComposerNotice}"
+            <Grid                   IsVisible="{Binding HasComposerNotice}"
                   ColumnDefinitions="Auto, *" ColumnSpacing="6"
                   Margin="4,0">
                 <Panel Grid.Column="0" Width="14" Height="14" VerticalAlignment="Top" Margin="0,1,0,0">
                     <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding IsComposerWarning}"/>
                     <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding IsComposerError}"/>
                 </Panel>
-                <TextBlock Grid.Column="1" Text="{Binding ComposerNotice}"/>
+                <TextBlock Grid.Column="1" Theme="{StaticResource ComposerNotice}"
+                           Classes.warning="{Binding IsComposerWarning}"
+                           Classes.error="{Binding IsComposerError}"
+                           Text="{Binding ComposerNotice}"/>
             </Grid>
         </StackPanel>
     </Border>

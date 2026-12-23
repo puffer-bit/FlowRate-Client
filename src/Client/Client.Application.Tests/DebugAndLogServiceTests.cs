@@ -1,6 +1,5 @@
 using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
-using Client.Application.Settings;
 using Client.Core.Settings;
 using Client.Services.Logging;
 using Client.Tools.Logging;
@@ -11,7 +10,7 @@ namespace Client.Application.Tests;
 
 // The journal is one for the process; the tests of it must not run beside each other
 [Collection(nameof(JournalCollection))]
-public class DebugAndLogServiceTests : IDisposable
+public sealed class DebugAndLogServiceTests : IDisposable
 {
     private readonly MemorySettings _settings = new();
     private readonly RecordingNativeLog _gstreamer = new(NativeLogSource.GStreamer);

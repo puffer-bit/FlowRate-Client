@@ -1,10 +1,11 @@
-using Client.Core.Coordinator;
-using Client.Services;
 using System;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Client.Core.Coordinator;
+using Client.Services;
 using ReactiveUI;
+
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Profile;

@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class PcmAudioInputTests
+public sealed class PcmAudioInputTests
 {
     private static readonly TimeSpan Soon = TimeSpan.FromSeconds(5);
 

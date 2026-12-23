@@ -1,9 +1,9 @@
+using System.Collections.Concurrent;
 using Client.Core.Settings;
 using Shared.Protocol;
 using Shared.Enums;
 using Shared.Enums.WebRTC;
 using Shared.Models.Media;
-using System.Collections.Concurrent;
 using Client.Core.Media;
 using Client.Core.Coordinator;
 using Client.Core.Sessions.Hybrid;
@@ -15,7 +15,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Application.Sessions.Hybrid;
 
-public partial class HybridSession : IHybridSession
+public sealed partial class HybridSession : IHybridSession
 {
     public HybridSessionModel Model { get; private set; }
 
@@ -381,6 +381,7 @@ public partial class HybridSession : IHybridSession
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (Exception exception)
         {

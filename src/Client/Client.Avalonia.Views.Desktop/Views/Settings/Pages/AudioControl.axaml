@@ -13,23 +13,6 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Client.Views.Settings.Pages.AudioControl"
              x:DataType="pagesVm:AudioControlVM">
-    <UserControl.Styles>
-        <!-- Saved device that is not connected right now -->
-        <Style Selector="TextBlock.unavailable">
-            <Setter Property="Opacity" Value="0.5"/>
-        </Style>
-        <Style Selector="indicators|VoiceGateMeter">
-            <Setter Property="LevelBrush" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <!-- The voice gate would send what the microphone hears -->
-        <Style Selector="indicators|VoiceGateMeter.voiceDetected">
-            <Setter Property="LevelBrush" Value="{DynamicResource SuccessBrush}"/>
-        </Style>
-        <!-- A row with no title needs no room under one -->
-        <Style Selector="ui|SettingsRow.untitled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Margin" Value="0"/>
-        </Style>
-    </UserControl.Styles>
     <UserControl.Resources>
         <DataTemplate x:Key="AttenuationGroupTemplate" x:DataType="pagesVm:AttenuationGroupVM">
             <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
@@ -49,6 +32,25 @@
                            Text="{Binding WhenISpeakPercent, StringFormat={}{0:0}%}"/>
             </Grid>
         </DataTemplate>
+        <!-- A saved device that is not connected right now -->
+        <ControlTheme x:Key="DeviceName" TargetType="TextBlock">
+            <Style Selector="^.unavailable">
+                <Setter Property="Opacity" Value="0.5"/>
+            </Style>
+        </ControlTheme>
+        <!-- Green while the voice gate would send what the microphone hears -->
+        <ControlTheme x:Key="GateMeter" TargetType="indicators:VoiceGateMeter">
+            <Setter Property="LevelBrush" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Style Selector="^.voiceDetected">
+                <Setter Property="LevelBrush" Value="{DynamicResource SuccessBrush}"/>
+            </Style>
+        </ControlTheme>
+        <!-- A row with no title needs no room under one -->
+        <ControlTheme x:Key="UntitledSettingsRow" TargetType="ui:SettingsRow" BasedOn="{StaticResource {x:Type ui:SettingsRow}}">
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Margin" Value="0"/>
+            </Style>
+        </ControlTheme>
     </UserControl.Resources>
 
     <ui:SettingsPage>
@@ -66,12 +68,12 @@
                 </StackPanel>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.inputDevice">
-                <ComboBox Classes="settingsDevice"
+                <ComboBox Theme="{StaticResource SettingsDeviceComboBox}"
                           ItemsSource="{Binding InputDevices}"
                           SelectedItem="{Binding SelectedInputDevice}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="pagesVm:AudioInputDeviceItem">
-                            <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                            <text:MarqueeTextBlock Theme="{StaticResource DeviceName}" Pause="0:0:0" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
                                        Classes.unavailable="{Binding !IsAvailable}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -79,7 +81,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.inputVolume">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="300">
-                    <Slider Classes="settingsVolume" VerticalAlignment="Center"
+                    <Slider Theme="{StaticResource SettingsVolumeSlider}" VerticalAlignment="Center"
                             Minimum="{Binding MinInputVolumePercent}"
                             Maximum="{Binding MaxInputVolumePercent}"
                             Value="{Binding InputVolumePercent}"
@@ -100,13 +102,13 @@
                 </ComboBox>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.echoCancellation">
-                <CheckBox IsChecked="{Binding IsEchoCancellationEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsEchoCancellationEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.autoGainControl">
-                <CheckBox IsChecked="{Binding IsAutoGainControlEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsAutoGainControlEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.voiceGate">
-                <CheckBox IsChecked="{Binding IsVoiceGateEnabled}"
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsVoiceGateEnabled}"
                           AutomationProperties.Name="{l:Text settings.audio.voiceGate.title}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.testMicrophone">
@@ -148,7 +150,7 @@
                                           IsChecked="{Binding IsLoopbackEnabled}"
                                           AutomationProperties.Name="{l:Text settings.audio.hearMyself.title}"/>
                             </Grid>
-                            <indicators:VoiceGateMeter Height="32" Level="{Binding InputLevel}"
+                            <indicators:VoiceGateMeter Theme="{StaticResource GateMeter}" Height="32" Level="{Binding InputLevel}"
                                                       ThresholdDb="{Binding VoiceGateThresholdDb}"
                                                       ShowThreshold="{Binding IsVoiceGateEnabled}"
                                                       Classes.voiceDetected="{Binding IsVoiceDetected}"
@@ -204,22 +206,22 @@
             <!-- These options refine the gate and apply while it is enabled. -->
             <ui:SettingsRow services:SettingText.Key="audio.voiceDetection" IsEnabled="{Binding IsVoiceGateEnabled}"
                             IsVisible="{Binding IsVoiceDetectionAvailable}">
-                <CheckBox IsChecked="{Binding IsVoiceDetectionEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsVoiceDetectionEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.adaptiveThreshold" IsEnabled="{Binding IsVoiceGateEnabled}">
-                <CheckBox IsChecked="{Binding IsAdaptiveThresholdEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsAdaptiveThresholdEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 
         <controls:SettingsHeader services:SettingText.Section="audio.output"/>
         <ui:SettingsCard IsEnabled="{Binding IsVoiceEnabled}">
             <ui:SettingsRow services:SettingText.Key="audio.outputDevice" IsVisible="{Binding CanChooseOutputDevice}">
-                <ComboBox Classes="settingsDevice"
+                <ComboBox Theme="{StaticResource SettingsDeviceComboBox}"
                           ItemsSource="{Binding OutputDevices}"
                           SelectedItem="{Binding SelectedOutputDevice}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="pagesVm:AudioInputDeviceItem">
-                            <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                            <text:MarqueeTextBlock Theme="{StaticResource DeviceName}" Pause="0:0:0" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
                                        Classes.unavailable="{Binding !IsAvailable}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -229,7 +231,7 @@
             <ui:SettingsRow services:SettingText.Key="audio.systemOutput" IsVisible="{Binding !CanChooseOutputDevice}"/>
             <ui:SettingsRow services:SettingText.Key="audio.outputVolume">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="300">
-                    <Slider Classes="settingsVolume" VerticalAlignment="Center"
+                    <Slider Theme="{StaticResource SettingsVolumeSlider}" VerticalAlignment="Center"
                             Minimum="{Binding MinOutputVolumePercent}"
                             Maximum="{Binding MaxOutputVolumePercent}"
                             Value="{Binding OutputVolumePercent}"
@@ -245,13 +247,13 @@
                                  IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}" IsEnabled="{Binding IsVoiceEnabled}">
             <ui:SettingsRow services:SettingText.Key="audio.fec">
-                <CheckBox IsChecked="{Binding Transfer.IsFecEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Transfer.IsFecEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.voiceDtx">
-                <CheckBox IsChecked="{Binding Transfer.IsVoiceDtxEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Transfer.IsVoiceDtxEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.audioNack">
-                <CheckBox IsChecked="{Binding Transfer.IsAudioNackEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Transfer.IsAudioNackEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.voiceBuffer">
                 <ComboBox MinWidth="120" ItemsSource="{Binding Transfer.VoiceBufferChoices}"
@@ -262,11 +264,11 @@
         <controls:SettingsHeader services:SettingText.Section="audio.sounds"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="audio.soundsEnabled">
-                <CheckBox IsChecked="{Binding AreSoundsEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding AreSoundsEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.soundsVolume" IsExpanded="{Binding AreSoundsEnabled}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="300">
-                    <Slider Classes="settingsVolume" VerticalAlignment="Center"
+                    <Slider Theme="{StaticResource SettingsVolumeSlider}" VerticalAlignment="Center"
                             Minimum="{Binding MinSoundsVolumePercent}"
                             Maximum="{Binding MaxSoundsVolumePercent}"
                             Value="{Binding SoundsVolumePercent}"
@@ -292,12 +294,12 @@
                 </StackPanel>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="audio.soundEvents" IsExpanded="{Binding AreSoundsEnabled}">
-                <ToggleButton Name="SoundListToggle" Classes="expander"
+                <ToggleButton Name="SoundListToggle" Theme="{StaticResource SettingsRowExpander}"
                               IsCheckedChanged="OnSoundListToggled"/>
             </ui:SettingsRow>
             <!-- Folded and unfolded by the arrow of the row above, which the page remembers, and folded
                  with the rows above while the sounds are off -->
-            <ui:SettingsRow Classes="untitled" ContentPlacement="Below">
+            <ui:SettingsRow Theme="{StaticResource UntitledSettingsRow}" ContentPlacement="Below">
                 <ui:SettingsRow.IsExpanded>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="AreSoundsEnabled"/>
@@ -310,7 +312,7 @@
                             <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="36">
                                 <TextBlock Grid.Column="0" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis" Text="{Binding Title}"/>
-                                <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Center"
+                                <Button Theme="{StaticResource GhostButton}" Grid.Column="1" VerticalAlignment="Center"
                                         Command="{Binding PlayCommand}"
                                         ToolTip.Tip="{l:Text settings.audio.soundEvents.listen}" AutomationProperties.Name="{l:Text settings.audio.soundEvents.listen}">
                                     <Image Width="16" Height="16" Source="{StaticResource PlayIcon}"/>

@@ -19,38 +19,36 @@
              MaxWidth="460"
              HorizontalAlignment="Stretch">
 
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- The sections of the profile: the info, the roles, the note, and later what the chats with the user hold -->
-        <Style Selector="Border.section">
+        <ControlTheme x:Key="ProfileSection" TargetType="Border">
             <Setter Property="Padding" Value="14,12"/>
             <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
             <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.sectionTitle">
+        </ControlTheme>
+        <ControlTheme x:Key="ProfileSectionTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-
+        </ControlTheme>
         <!-- A line of the info: an icon, the value and what it is under it -->
-        <Style Selector="Image.infoIcon">
+        <ControlTheme x:Key="InfoIcon" TargetType="Image">
             <Setter Property="Width" Value="20"/>
             <Setter Property="Height" Value="20"/>
             <Setter Property="Margin" Value="0,2,0,0"/>
             <Setter Property="VerticalAlignment" Value="Top"/>
             <Setter Property="Opacity" Value="0.75"/>
-        </Style>
-        <Style Selector="SelectableTextBlock.infoValue">
+        </ControlTheme>
+        <ControlTheme x:Key="InfoValue" TargetType="SelectableTextBlock">
             <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-        </Style>
-        <Style Selector="TextBlock.infoCaption">
+        </ControlTheme>
+        <ControlTheme x:Key="InfoCaption" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-
+        </ControlTheme>
         <!-- The buttons under the name, an icon over a word, sharing the width -->
-        <Style Selector="Button.profileAction">
+        <ControlTheme x:Key="ProfileAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Margin" Value="4,0"/>
             <Setter Property="Padding" Value="8,10"/>
             <Setter Property="MinHeight" Value="60"/>
@@ -58,14 +56,14 @@
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <dialogs:DialogLayout>
         <!-- Header follows the create-session dialog and stays visible while the profile scrolls. -->
         <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource BaseUserIcon}"
                              Title="{l:Text main.profile.title}"/>
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <ScrollViewer x:Name="ContentScroll" Grid.Row="2" MaxHeight="600" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="{StaticResource DialogBodyMargin}" Spacing="12">
@@ -98,26 +96,26 @@
                                                  TextAlignment="Center" Text="{Binding Username}"/>
                             <indicators:UserKindBadge Grid.Column="1" Kind="{Binding Kind}" IconSize="22" Margin="6,0,0,0"/>
                         </Grid>
-                        <TextBlock Classes="hint" TextAlignment="Center" Text="{Binding StatusText}"/>
+                        <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" Text="{Binding StatusText}"/>
                     </StackPanel>
 
                     <StackPanel Spacing="8" IsVisible="{Binding IsEditing}">
-                        <Button Classes="ghost" HorizontalAlignment="Center" Command="{Binding ResetAvatarCommand}">
+                        <Button Theme="{StaticResource GhostButton}" HorizontalAlignment="Center" Command="{Binding ResetAvatarCommand}">
                             <common:ActionLabel Icon="{StaticResource ResetIcon}" Text="{l:Text profile.avatar.reset}"/>
                         </Button>
-                        <TextBlock Classes="hint" TextAlignment="Center" Text="{l:Text profile.avatar.resetsOnSave}"
+                        <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" Text="{l:Text profile.avatar.resetsOnSave}"
                                    IsVisible="{Binding IsAvatarReset}"/>
-                        <TextBlock Classes="fieldError" TextAlignment="Center" TextWrapping="Wrap"
+                        <TextBlock Theme="{StaticResource FieldError}" TextAlignment="Center" TextWrapping="Wrap"
                                    Text="{Binding AvatarPicker.AvatarError}"
                                    IsVisible="{Binding AvatarPicker.AvatarError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-                        <TextBlock Classes="fieldLabel" Text="{l:Text profile.field.name}"/>
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text profile.field.name}"/>
                         <TextBox x:Name="NameInput" PlaceholderText="{l:Text profile.name.short}"
                                  Text="{Binding Name}"
                                  Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="fieldError" Text="{Binding NameError}"
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding NameError}"
                                    IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="hint" Text="{Binding NameHint}"
+                        <TextBlock Theme="{StaticResource Hint}" Text="{Binding NameHint}"
                                    IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNull}}"/>
                     </StackPanel>
                 </StackPanel>
@@ -125,14 +123,14 @@
                 <!-- What can be done with the user; a hidden button gives its width to the others -->
                 <Panel IsVisible="{Binding HasActions}">
                     <UniformGrid Rows="1" Margin="-4,0" IsVisible="{Binding !IsEditing}">
-                        <Button Classes="profileAction" Command="{Binding WriteMessageCommand}"
+                        <Button Theme="{StaticResource ProfileAction}" Command="{Binding WriteMessageCommand}"
                                 IsVisible="{Binding CanWriteMessage}" AutomationProperties.Name="{l:Text privateChats.write}">
                             <StackPanel Spacing="6">
                                 <Image Width="20" Height="20" HorizontalAlignment="Center" Source="{StaticResource SendIcon}"/>
                                 <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Center" Text="{l:Text privateChats.write}"/>
                             </StackPanel>
                         </Button>
-                        <Button Classes="profileAction" Command="{Binding CallCommand}"
+                        <Button Theme="{StaticResource ProfileAction}" Command="{Binding CallCommand}"
                                 IsVisible="{Binding CanCall}" AutomationProperties.Name="{l:Text calls.start}">
                             <StackPanel Spacing="6">
                                 <Image Width="20" Height="20" HorizontalAlignment="Center" Source="{StaticResource ChatCallStartedIcon}"/>
@@ -140,7 +138,7 @@
                             </StackPanel>
                         </Button>
                         <!-- The sound of the direct chat with the user, shown by what a click changes it to -->
-                        <Button Classes="profileAction" Command="{Binding ToggleChatMuteCommand}"
+                        <Button Theme="{StaticResource ProfileAction}" Command="{Binding ToggleChatMuteCommand}"
                                 IsVisible="{Binding CanMuteChat}">
                             <Panel>
                                 <StackPanel Spacing="6" IsVisible="{Binding !IsChatMuted}">
@@ -153,7 +151,7 @@
                                 </StackPanel>
                             </Panel>
                         </Button>
-                        <Button Classes="profileAction" Command="{Binding EditCommand}"
+                        <Button Theme="{StaticResource ProfileAction}" Command="{Binding EditCommand}"
                                 IsVisible="{Binding CanEdit}" AutomationProperties.Name="{l:Text common.edit}">
                             <StackPanel Spacing="6">
                                 <Image Width="20" Height="20" HorizontalAlignment="Center" Source="{StaticResource PencilIcon}"/>
@@ -164,54 +162,54 @@
                 </Panel>
 
                 <!-- The info: each line an icon, the value and what it is -->
-                <Border Classes="section">
+                <Border Theme="{StaticResource ProfileSection}">
                     <StackPanel Spacing="14">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                            <Image Classes="infoIcon" Source="{StaticResource HashIcon}"/>
+                            <Image Theme="{StaticResource InfoIcon}" Source="{StaticResource HashIcon}"/>
                             <StackPanel Grid.Column="1" Spacing="1">
-                                <SelectableTextBlock Classes="infoValue" Text="{Binding UserId}"/>
-                                <TextBlock Classes="infoCaption" Text="{l:Text profile.field.id}"/>
+                                <SelectableTextBlock Theme="{StaticResource InfoValue}" Text="{Binding UserId}"/>
+                                <TextBlock Theme="{StaticResource InfoCaption}" Text="{l:Text profile.field.id}"/>
                             </StackPanel>
                         </Grid>
 
                         <!-- The device the user is online from: a phone first, otherwise the one connected last -->
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" IsVisible="{Binding HasDevice}">
                             <Panel VerticalAlignment="Top">
-                                <Image Classes="infoIcon"
+                                <Image Theme="{StaticResource InfoIcon}"
                                        Source="{Binding DeviceIconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
                                        IsVisible="{Binding DeviceIconKey, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                <Image Classes="infoIcon" Source="{StaticResource StatusMobileIcon}"
+                                <Image Theme="{StaticResource InfoIcon}" Source="{StaticResource StatusMobileIcon}"
                                        IsVisible="{Binding DeviceIconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
                             </Panel>
                             <StackPanel Grid.Column="1" Spacing="1">
-                                <SelectableTextBlock Classes="infoValue" Text="{Binding DeviceSystem}"/>
-                                <TextBlock Classes="infoCaption" Text="{l:Text profile.field.device}"/>
+                                <SelectableTextBlock Theme="{StaticResource InfoValue}" Text="{Binding DeviceSystem}"/>
+                                <TextBlock Theme="{StaticResource InfoCaption}" Text="{l:Text profile.field.device}"/>
                             </StackPanel>
                         </Grid>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" IsVisible="{Binding HasDevice}">
-                            <Image Classes="infoIcon" Source="{StaticResource IInCircleIcon}"/>
+                            <Image Theme="{StaticResource InfoIcon}" Source="{StaticResource IInCircleIcon}"/>
                             <StackPanel Grid.Column="1" Spacing="1">
-                                <SelectableTextBlock Classes="infoValue" Text="{Binding DeviceAppVersion}"/>
-                                <TextBlock Classes="infoCaption" Text="{l:Text profile.field.appVersion}"/>
+                                <SelectableTextBlock Theme="{StaticResource InfoValue}" Text="{Binding DeviceAppVersion}"/>
+                                <TextBlock Theme="{StaticResource InfoCaption}" Text="{l:Text profile.field.appVersion}"/>
                             </StackPanel>
                         </Grid>
 
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                            <Image Classes="infoIcon" Source="{StaticResource RecentEmojiIcon}"/>
+                            <Image Theme="{StaticResource InfoIcon}" Source="{StaticResource RecentEmojiIcon}"/>
                             <StackPanel Grid.Column="1" Spacing="1">
-                                <SelectableTextBlock Classes="infoValue" Text="{Binding LastConnected}"/>
-                                <TextBlock Classes="infoCaption" Text="{l:Text profile.field.lastConnected}"/>
+                                <SelectableTextBlock Theme="{StaticResource InfoValue}" Text="{Binding LastConnected}"/>
+                                <TextBlock Theme="{StaticResource InfoCaption}" Text="{l:Text profile.field.lastConnected}"/>
                             </StackPanel>
                         </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- Roles: changes are applied immediately, independently of profile editing -->
-                <Border Classes="section" IsVisible="{Binding HasRoles}" IsEnabled="{Binding !IsBusy}">
+                <Border Theme="{StaticResource ProfileSection}" IsVisible="{Binding HasRoles}" IsEnabled="{Binding !IsBusy}">
                     <StackPanel Spacing="10">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="{l:Text profile.field.roles}"/>
-                            <Button Grid.Column="1" Classes="ghost" Margin="0,-6,-8,-6" IsVisible="{Binding CanManageRoles}"
+                            <TextBlock Theme="{StaticResource ProfileSectionTitle}" VerticalAlignment="Center" Text="{l:Text profile.field.roles}"/>
+                            <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Margin="0,-6,-8,-6" IsVisible="{Binding CanManageRoles}"
                                     IsEnabled="{Binding !IsChangingRole}" ToolTip.Tip="{l:Text roles.permission.manageRoles}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Image Width="16" Height="16" Source="{StaticResource PencilIcon}"/>
@@ -247,7 +245,7 @@
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
                                             </ScrollViewer>
-                                            <TextBlock Classes="fieldError" Margin="8,4" MaxWidth="280" Text="{Binding RoleError}"
+                                            <TextBlock Theme="{StaticResource FieldError}" Margin="8,4" MaxWidth="280" Text="{Binding RoleError}"
                                                        IsVisible="{Binding RoleError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                         </StackPanel>
                                     </Flyout>
@@ -276,16 +274,16 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Classes="fieldError" TextWrapping="Wrap" Text="{Binding RoleError}"
+                        <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" Text="{Binding RoleError}"
                                    IsVisible="{Binding RoleError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- The private note, kept on this device only -->
-                <Border Classes="section">
+                <Border Theme="{StaticResource ProfileSection}">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="{l:Text profile.note.title}"/>
+                            <TextBlock Theme="{StaticResource ProfileSectionTitle}" VerticalAlignment="Center" Text="{l:Text profile.note.title}"/>
                             <loadingIndicators:ProgressRing Grid.Column="1" Width="16" Height="16" MinWidth="0" MinHeight="0"
                                                             IsIndeterminate="True" BorderThickness="2" IsVisible="{Binding Note.IsBusy}"/>
                         </Grid>
@@ -296,8 +294,8 @@
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  PlaceholderText="{l:Text profile.note.placeholder}"/>
                         <hints:HintBlock Text="{l:Text profile.note.hint}"/>
-                        <TextBlock Classes="hint" Text="{l:Text profile.note.saved}" IsVisible="{Binding Note.IsSaved}"/>
-                        <TextBlock Classes="fieldError" Text="{Binding Note.Error}"
+                        <TextBlock Theme="{StaticResource Hint}" Text="{l:Text profile.note.saved}" IsVisible="{Binding Note.IsSaved}"/>
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding Note.Error}"
                                    IsVisible="{Binding Note.Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                         <Button Command="{Binding Note.LoadCommand}" IsVisible="{Binding !Note.IsLoaded}"
                                 HorizontalAlignment="Left" Content="{l:Text serverSettings.users.retry}"/>
@@ -308,10 +306,10 @@
                      section of its own with a tab for each kind -->
             </StackPanel>
         </ScrollViewer>
-        <Border Grid.Row="3" Classes="dialogSeparator"/>
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
 
         <!-- Footer: closing while viewing, the edit is saved or dropped here -->
-        <Grid Grid.Row="4" Classes="dialogFooter" ColumnDefinitions="*">
+        <Grid Grid.Row="4" Margin="{StaticResource DialogFooterMargin}" ColumnDefinitions="*">
             <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsEditing}">
                 <Button Command="{Binding CloseCommand}" IsCancel="{Binding !IsEditing}" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.close}">
                     <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.close}"/>
@@ -323,7 +321,7 @@
                     <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>
                 </Button>
 
-                <Button Classes="primary" Command="{Binding SaveCommand}" IsDefault="{Binding IsEditing}" MinWidth="110" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.save}">
+                <Button Theme="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsDefault="{Binding IsEditing}" MinWidth="110" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.save}">
                     <Grid>
                         <common:ActionLabel HorizontalAlignment="Center" IsVisible="{Binding !IsBusy}" Icon="{StaticResource DesktopSaveIcon}" Text="{l:Text common.save}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left"

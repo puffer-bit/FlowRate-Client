@@ -8,30 +8,20 @@
              x:Class="Client.Views.Notifications.NotificationCenter"
              Width="340">
 
-    <UserControl.Styles>
-        <Style Selector="Border.entry">
+    <UserControl.Resources>
+        <!-- An entry of the list, lit under the pointer -->
+        <ControlTheme x:Key="NotificationEntry" TargetType="Border">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="Border.entry:pointerover">
-            <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
-        </Style>
-
-        <!-- Under the pointer the time gives its place to the cross that removes the entry -->
-        <Style Selector="Border.entry Button.remove">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
-        <Style Selector="Border.entry:pointerover Button.remove">
-            <Setter Property="IsVisible" Value="True"/>
-        </Style>
-        <Style Selector="Border.entry:pointerover TextBlock.time">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto, Auto">
 
@@ -43,14 +33,14 @@
                        VerticalAlignment="Center"/>
             <!-- The sound of notifications; one button, shown by the state it would change -->
             <Panel Grid.Column="1">
-                <Button Classes="borderless" Width="26" Height="26"
+                <Button Theme="{StaticResource BorderlessButton}" Width="26" Height="26"
                         IsVisible="{Binding !IsSoundMuted}"
                         ToolTip.Tip="{l:Text notification.center.mute}"
                         Command="{Binding ToggleSoundCommand}"
                         AutomationProperties.Name="{l:Text notification.center.mute}">
                     <Image Width="16" Height="16" Source="{StaticResource HighVolumeIcon}"/>
                 </Button>
-                <Button Classes="borderless" Width="26" Height="26"
+                <Button Theme="{StaticResource BorderlessButton}" Width="26" Height="26"
                         IsVisible="{Binding IsSoundMuted}"
                         ToolTip.Tip="{l:Text notification.center.unmute}"
                         Command="{Binding ToggleSoundCommand}"
@@ -59,7 +49,7 @@
                 </Button>
             </Panel>
 
-            <Button Grid.Column="2" Classes="borderless" Width="26" Height="26"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" Width="26" Height="26"
                     IsVisible="{Binding HasHistory}"
                     ToolTip.Tip="{l:Text notification.center.clear}"
                     Command="{Binding ClearHistoryCommand}"
@@ -93,9 +83,9 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="notificationVm:ToastVM">
-                        <Border Classes="entry" CornerRadius="{StaticResource SmallCornerRadius}" ClipToBounds="True" Margin="0,0,0,2">
+                        <Border x:Name="Entry" Theme="{StaticResource NotificationEntry}" CornerRadius="{StaticResource SmallCornerRadius}" ClipToBounds="True" Margin="0,0,0,2">
                             <Grid ColumnDefinitions="3, Auto, *, Auto">
-                                <Border Grid.Column="0" Classes="stripe"
+                                <Border Grid.Column="0" Theme="{StaticResource NotificationStripe}"
                                         Classes.success="{Binding IsSuccess}"
                                         Classes.warning="{Binding IsWarning}"
                                         Classes.error="{Binding IsError}"/>
@@ -120,12 +110,13 @@
                                 </StackPanel>
 
                                 <Panel Grid.Column="3" Margin="8,9,8,0" MinWidth="32" VerticalAlignment="Top">
-                                    <TextBlock Classes="time"
+                                    <!-- Under the pointer the time gives its place to the cross that removes the entry -->
+                                    <TextBlock IsVisible="{Binding !#Entry.IsPointerOver}"
                                                Text="{Binding TimeText}"
                                                FontSize="{StaticResource MicroFontSize}"
                                                HorizontalAlignment="Right"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <Button Classes="borderless remove"
+                                    <Button Theme="{StaticResource BorderlessButton}" IsVisible="{Binding #Entry.IsPointerOver}"
                                             Width="16" Height="16"
                                             HorizontalAlignment="Right"
                                             Command="{Binding $parent[ItemsControl].((notificationVm:NotificationCenterVM)DataContext)?.RemoveCommand}"

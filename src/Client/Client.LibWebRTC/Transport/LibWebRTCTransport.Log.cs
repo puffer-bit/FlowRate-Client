@@ -2,7 +2,6 @@ using Client.Application.Ports;
 using Client.Core.Media;
 using Microsoft.Extensions.Logging;
 using Shared.Models.Media;
-using Shared.Enums.WebRTC;
 
 namespace Client.LibWebRTC.Transport;
 

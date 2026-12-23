@@ -3,7 +3,7 @@ using ReactiveUI;
 
 namespace Client.ViewModels.Dialogs;
 
-public class ButtonVM : ReactiveObject
+public sealed class ButtonVM : ReactiveObject
 {
     public string Text { get; set; }
     public ReactiveCommand<Unit, Result> Command { get; set; }

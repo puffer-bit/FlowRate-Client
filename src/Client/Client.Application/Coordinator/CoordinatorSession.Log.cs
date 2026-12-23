@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Application.Coordinator;
 
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     // Every message starts with the coordinator name: a client may hold several coordinators at once
     private string LogName => GetCoordinatorName();

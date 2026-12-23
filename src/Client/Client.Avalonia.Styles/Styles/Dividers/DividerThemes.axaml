@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- The lines between the parts of the window and of dialogs: one color for all, see the Divider token -->
+    <ControlTheme x:Key="Divider" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource DividerBrush}"/>
+        <Setter Property="Height" Value="1"/>
+        <Style Selector="^.vertical">
+            <Setter Property="Height" Value="NaN"/>
+            <Setter Property="Width" Value="1"/>
+        </Style>
+        <!-- Inside a list or a panel: kept off its sides, so it reads as a break inside it, not as its edge -->
+        <Style Selector="^.inset">
+            <Setter Property="Margin" Value="8,0"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

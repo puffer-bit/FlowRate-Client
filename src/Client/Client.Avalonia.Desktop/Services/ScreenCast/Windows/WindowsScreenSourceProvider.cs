@@ -6,7 +6,7 @@ using Client.Application.Ports;
 
 namespace Client.Services.ScreenCast.Windows;
 
-public class WindowsScreenSourceProvider : IScreenSourceProvider
+public sealed class WindowsScreenSourceProvider : IScreenSourceProvider
 {
     public IReadOnlyList<ScreenSource> GetWindows() =>
         NativeWindowHelper.GetOpenWindows().Select(w => new ScreenSource(w.Title, w.Handle, w.ProcessId)).ToList();

@@ -9,7 +9,7 @@ namespace Client.Avalonia.Controls.Indicators;
 /// mean a worse connection; the levels are the :good, :fair and :poor pseudo-classes, and with
 /// none of them every arc stays unlit.
 /// </summary>
-public class SignalIndicator : TemplatedControl
+public sealed class SignalIndicator : TemplatedControl
 {
     /// <summary>
     /// 3 for a good connection, 2 for a fair one, 1 for a poor one, 0 while it is unknown.

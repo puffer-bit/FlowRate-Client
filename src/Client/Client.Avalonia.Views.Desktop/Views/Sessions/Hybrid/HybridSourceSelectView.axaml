@@ -17,32 +17,20 @@
         MaxWidth="520" HorizontalAlignment="Stretch"
         MaxHeight="760">
 
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- The two kinds of sources, one of which is chosen from at a time -->
-        <Style Selector="Button.kind">
+        <ControlTheme x:Key="KindButton" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Padding" Value="10,8"/>
-        </Style>
-        <Style Selector="Button.kind StackPanel">
-            <Setter Property="Orientation" Value="Horizontal"/>
-            <Setter Property="Spacing" Value="8"/>
-        </Style>
-        <Style Selector="Button.kind Image">
-            <Setter Property="Width" Value="18"/>
-            <Setter Property="Height" Value="18"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Button.kind TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
+        </ControlTheme>
         <!-- The windows or the monitors, under the switch between them -->
-        <Style Selector="Border.sources">
+        <ControlTheme x:Key="SourcesBox" TargetType="Border">
             <Setter Property="Height" Value="176"/>
             <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
             <Setter Property="ClipToBounds" Value="True"/>
             <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <dialogs:DialogLayout>
 
@@ -52,17 +40,17 @@
         <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource VideoCameraIcon}" IsVisible="{Binding IsCameraMode}"
                              Title="{l:Text camera.source.title}" Subtitle="{l:Text camera.source.hint}"/>
 
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <ScrollViewer x:Name="SettingsScroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="16,12" Spacing="10">
 
                 <!-- The camera, in camera mode -->
-                <Border Classes="formSection" IsVisible="{Binding IsCameraMode}">
+                <Border Theme="{StaticResource FormSection}" IsVisible="{Binding IsCameraMode}">
                     <StackPanel Spacing="10">
-                        <StackPanel Classes="formSectionHeader">
-                            <Image Source="{StaticResource VideoCameraIcon}"/>
-                            <TextBlock Text="{l:Text camera.source.title}"/>
+                        <StackPanel Theme="{StaticResource FormSectionHeader}">
+                            <Image Theme="{StaticResource FormSectionIcon}" Source="{StaticResource VideoCameraIcon}"/>
+                            <TextBlock Theme="{StaticResource FormSectionTitle}" Text="{l:Text camera.source.title}"/>
                         </StackPanel>
                         <Panel>
                             <ComboBox x:Name="CameraSourceBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Cameras}" SelectedItem="{Binding SelectedCamera}"
@@ -76,39 +64,39 @@
                                 <TextBlock VerticalAlignment="Center" Text="{l:Text camera.source.none}"/>
                             </StackPanel>
                         </Panel>
-                        <TextBlock Classes="hint" IsVisible="{Binding !Cameras.Count}" Text="{l:Text camera.source.empty}"/>
+                        <TextBlock Theme="{StaticResource Hint}" IsVisible="{Binding !Cameras.Count}" Text="{l:Text camera.source.empty}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- The source: listed by the application, or picked in the dialog of the system -->
-                <Border Classes="formSection" IsVisible="{Binding !IsCameraMode}">
+                <Border Theme="{StaticResource FormSection}" IsVisible="{Binding !IsCameraMode}">
                     <StackPanel Spacing="10">
-                        <StackPanel Classes="formSectionHeader">
-                            <Image Source="{StaticResource ScreenShareIcon}"/>
-                            <TextBlock Text="{l:Text source.section.source}"/>
+                        <StackPanel Theme="{StaticResource FormSectionHeader}">
+                            <Image Theme="{StaticResource FormSectionIcon}" Source="{StaticResource ScreenShareIcon}"/>
+                            <TextBlock Theme="{StaticResource FormSectionTitle}" Text="{l:Text source.section.source}"/>
                         </StackPanel>
                         <StackPanel Spacing="10" IsVisible="{Binding ListsScreens}">
                             <Grid ColumnDefinitions="*, *" ColumnSpacing="6">
-                                <Button x:Name="WindowsSourceButton" Grid.Column="0" Classes="choiceCard kind"
-                                        Classes.selected="{Binding IsWindowsMode}"
-                                        Command="{Binding SelectWindowsCommand}">
-                                    <StackPanel>
-                                        <Image Source="{StaticResource BrowserIcon}"/>
-                                        <TextBlock Text="{l:Text source.applications}"/>
+                                <Button Theme="{StaticResource KindButton}" x:Name="WindowsSourceButton" Grid.Column="0"
+                                        Classes.selected="{Binding Sources.IsWindowsMode}"
+                                        Command="{Binding Sources.SelectWindowsCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource BrowserIcon}"/>
+                                        <TextBlock VerticalAlignment="Center" Text="{l:Text source.applications}"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Grid.Column="1" Classes="choiceCard kind"
-                                        Classes.selected="{Binding IsMonitorsMode}"
-                                        Command="{Binding SelectMonitorsCommand}">
-                                    <StackPanel>
-                                        <Image Source="{StaticResource ScreenShareIcon}"/>
-                                        <TextBlock Text="{l:Text source.monitors}"/>
+                                <Button Theme="{StaticResource KindButton}" Grid.Column="1"
+                                        Classes.selected="{Binding Sources.IsMonitorsMode}"
+                                        Command="{Binding Sources.SelectMonitorsCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource ScreenShareIcon}"/>
+                                        <TextBlock VerticalAlignment="Center" Text="{l:Text source.monitors}"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
-                            <Border Classes="sources" IsVisible="{Binding IsWindowsMode}">
+                            <Border Theme="{StaticResource SourcesBox}" IsVisible="{Binding Sources.IsWindowsMode}">
                                 <Panel>
-                                    <ListBox Classes="sourceList" ItemsSource="{Binding Windows}" SelectedItem="{Binding SelectedWindow}">
+                                    <ListBox Background="Transparent" Padding="4" ItemContainerTheme="{StaticResource SourceListItem}" ItemsSource="{Binding Sources.Windows}" SelectedItem="{Binding Sources.SelectedWindow}">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate x:DataType="hybridVm:ScreenSourceItemVM">
                                                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
@@ -125,15 +113,15 @@
                                         </ListBox.ItemTemplate>
                                     </ListBox>
                                     <StackPanel Spacing="8" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                IsVisible="{Binding !Windows.Count}">
+                                                IsVisible="{Binding !Sources.Windows.Count}">
                                         <Image Width="32" Height="32" Opacity="0.6" Source="{StaticResource BrowserIcon}"/>
-                                        <TextBlock Classes="hint" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Text source.applications.empty}"/>
+                                        <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Text source.applications.empty}"/>
                                     </StackPanel>
                                 </Panel>
                             </Border>
-                            <Border Classes="sources" IsVisible="{Binding IsMonitorsMode}">
+                            <Border Theme="{StaticResource SourcesBox}" IsVisible="{Binding Sources.IsMonitorsMode}">
                                 <Panel>
-                                    <ListBox Classes="sourceList" ItemsSource="{Binding Monitors}" SelectedItem="{Binding SelectedMonitor}">
+                                    <ListBox Background="Transparent" Padding="4" ItemContainerTheme="{StaticResource SourceListItem}" ItemsSource="{Binding Sources.Monitors}" SelectedItem="{Binding Sources.SelectedMonitor}">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate x:DataType="hybridVm:ScreenSourceItemVM">
                                                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
@@ -145,9 +133,9 @@
                                         </ListBox.ItemTemplate>
                                     </ListBox>
                                     <StackPanel Spacing="8" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                IsVisible="{Binding !Monitors.Count}">
+                                                IsVisible="{Binding !Sources.Monitors.Count}">
                                         <Image Width="32" Height="32" Opacity="0.6" Source="{StaticResource ScreenShareIcon}"/>
-                                        <TextBlock Classes="hint" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Text source.monitors.empty}"/>
+                                        <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Text source.monitors.empty}"/>
                                     </StackPanel>
                                 </Panel>
                             </Border>
@@ -173,7 +161,7 @@
                                         <hints:HintBlock
                                                    IsVisible="{Binding !HasSystemInput}"
                                                    Text="{l:Text source.system.hint}"/>
-                                        <TextBlock Classes="hint"
+                                        <TextBlock Theme="{StaticResource Hint}"
                                                    IsVisible="{Binding SystemInputSize, Converter={x:Static ObjectConverters.IsNotNull}}"
                                                    Text="{Binding SystemInputSize}"/>
                                     </StackPanel>
@@ -199,45 +187,45 @@
                 </Border>
 
                 <!-- The sound: from what is shown, or from an application chosen apart -->
-                <Border Classes="formSection">
+                <Border Theme="{StaticResource FormSection}">
                     <Border.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                            <Binding Path="HasAudioToggle"/>
-                            <Binding Path="HasAudioApps"/>
-                            <Binding Path="HasPickedAudio"/>
+                            <Binding Path="Audio.HasAudioToggle"/>
+                            <Binding Path="Audio.HasAudioApps"/>
+                            <Binding Path="Audio.HasPickedAudio"/>
                         </MultiBinding>
                     </Border.IsVisible>
                     <StackPanel Spacing="10">
-                        <StackPanel Classes="formSectionHeader">
-                            <Image Source="{StaticResource HighVolumeIcon}"/>
-                            <TextBlock Text="{l:Text source.section.audio}"/>
+                        <StackPanel Theme="{StaticResource FormSectionHeader}">
+                            <Image Theme="{StaticResource FormSectionIcon}" Source="{StaticResource HighVolumeIcon}"/>
+                            <TextBlock Theme="{StaticResource FormSectionTitle}" Text="{l:Text source.section.audio}"/>
                         </StackPanel>
-                        <StackPanel Spacing="6" IsVisible="{Binding HasAudioToggle}">
+                        <StackPanel Spacing="6" IsVisible="{Binding Audio.HasAudioToggle}">
                             <Grid ColumnDefinitions="*, *" ColumnSpacing="6">
-                                <Button Grid.Column="0" Classes="choiceCard kind"
-                                        Classes.selected="{Binding IsAudioDisabled}"
-                                        Command="{Binding DisableAudioCommand}">
-                                    <StackPanel>
-                                        <Image Source="{StaticResource CrossedNoVolumeIcon}"/>
-                                        <TextBlock Text="{l:Text source.audio.off}"/>
+                                <Button Theme="{StaticResource KindButton}" Grid.Column="0"
+                                        Classes.selected="{Binding Audio.IsAudioDisabled}"
+                                        Command="{Binding Audio.DisableAudioCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource CrossedNoVolumeIcon}"/>
+                                        <TextBlock VerticalAlignment="Center" Text="{l:Text source.audio.off}"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Grid.Column="1" Classes="choiceCard kind"
-                                        Classes.selected="{Binding IsAudioEnabled}"
-                                        Command="{Binding EnableAudioCommand}">
-                                    <StackPanel>
-                                        <Image Source="{StaticResource HighVolumeIcon}"/>
-                                        <TextBlock Text="{l:Text source.audio.on}"/>
+                                <Button Theme="{StaticResource KindButton}" Grid.Column="1"
+                                        Classes.selected="{Binding Audio.IsAudioEnabled}"
+                                        Command="{Binding Audio.EnableAudioCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource HighVolumeIcon}"/>
+                                        <TextBlock VerticalAlignment="Center" Text="{l:Text source.audio.on}"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
-                            <TextBlock Classes="hint" TextWrapping="Wrap"
-                                       IsVisible="{Binding AudioHint, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                       Text="{Binding AudioHint}"/>
+                            <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap"
+                                       IsVisible="{Binding Audio.AudioHint, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                       Text="{Binding Audio.AudioHint}"/>
                         </StackPanel>
-                        <StackPanel Spacing="6" IsVisible="{Binding HasAudioApps}">
-                            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding AudioApps}"
-                                      SelectedItem="{Binding SelectedAudioApp}">
+                        <StackPanel Spacing="6" IsVisible="{Binding Audio.HasAudioApps}">
+                            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Audio.AudioApps}"
+                                      SelectedItem="{Binding Audio.SelectedAudioApp}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="hybridVm:AudioAppOptionVM">
                                         <Grid ColumnDefinitions="Auto, *">
@@ -250,25 +238,25 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                             <hints:HintBlock Text="{l:Text source.audio.app.hint}"/>
-                            <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding HasNoAudioApps}"
+                            <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" IsVisible="{Binding Audio.HasNoAudioApps}"
                                        Text="{l:Text source.audio.app.empty}"/>
                         </StackPanel>
                         <!-- The browser offers the sound in its own dialog, with the picture -->
-                        <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding HasPickedAudio}"
-                                   Text="{Binding AudioHint}"/>
+                        <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" IsVisible="{Binding Audio.HasPickedAudio}"
+                                   Text="{Binding Audio.AudioHint}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Quality controls share a compact label/value layout -->
-                <Border Classes="formSection">
+                <Border Theme="{StaticResource FormSection}">
                     <StackPanel Spacing="10">
-                        <StackPanel Classes="formSectionHeader">
-                            <Image Source="{StaticResource LightningIcon}"/>
-                            <TextBlock Text="{l:Text source.section.quality}"/>
+                        <StackPanel Theme="{StaticResource FormSectionHeader}">
+                            <Image Theme="{StaticResource FormSectionIcon}" Source="{StaticResource LightningIcon}"/>
+                            <TextBlock Theme="{StaticResource FormSectionTitle}" Text="{l:Text source.section.quality}"/>
                         </StackPanel>
                         <Grid ColumnDefinitions="126, *" RowDefinitions="Auto, Auto"
                               ColumnSpacing="12" RowSpacing="10">
-                            <TextBlock Classes="fieldLabel" VerticalAlignment="Center"
+                            <TextBlock Theme="{StaticResource FieldLabel}" VerticalAlignment="Center"
                                        Text="{l:Text source.field.resolution}"/>
                             <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
                                       ItemsSource="{Binding Resolutions}" SelectedItem="{Binding SelectedResolution}"
@@ -280,7 +268,7 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
 
-                            <TextBlock Grid.Row="1" Classes="fieldLabel" VerticalAlignment="Center"
+                            <TextBlock Grid.Row="1" Theme="{StaticResource FieldLabel}" VerticalAlignment="Center"
                                        Text="{l:Text source.field.framerate}"/>
                             <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
                                       ItemsSource="{Binding Framerates}" SelectedItem="{Binding SelectedFramerate}">
@@ -300,13 +288,13 @@
 
                 <!-- How the picture is encoded and sent. The codec and the resending are ours to choose only where
                      the server takes them from us, the bitrate always is -->
-                <Border Classes="formSection">
+                <Border Theme="{StaticResource FormSection}">
                     <StackPanel Spacing="10">
-                        <StackPanel Classes="formSectionHeader">
-                            <Image Source="{StaticResource GearIcon}"/>
-                            <TextBlock Text="{l:Text source.section.codec}"/>
+                        <StackPanel Theme="{StaticResource FormSectionHeader}">
+                            <Image Theme="{StaticResource FormSectionIcon}" Source="{StaticResource GearIcon}"/>
+                            <TextBlock Theme="{StaticResource FormSectionTitle}" Text="{l:Text source.section.codec}"/>
                         </StackPanel>
-                        <ItemsControl ItemsSource="{Binding Codecs}" IsVisible="{Binding CanChooseCodec}">
+                        <ItemsControl ItemsSource="{Binding Codec.Codecs}" IsVisible="{Binding Codec.CanChooseCodec}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <StackPanel Spacing="6"/>
@@ -314,7 +302,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="hybridVm:VideoCodecOptionVM">
-                                    <Button Classes="choiceCard" Classes.selected="{Binding IsSelected}"
+                                    <Button Theme="{StaticResource ChoiceCardButton}" Classes.selected="{Binding IsSelected}"
                                             HorizontalContentAlignment="Stretch" Padding="10,8"
                                             IsEnabled="{Binding IsAvailable}" Command="{Binding SelectCommand}"
                                             AutomationProperties.Name="{Binding Label}">
@@ -328,7 +316,7 @@
                                                                Text="{l:Text source.codec.recommended}"/>
                                                 </Border>
                                             </Grid>
-                                            <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Details}"
+                                            <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding Details}"
                                                        IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                         </StackPanel>
                                     </Button>
@@ -336,51 +324,51 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <!-- The codec is of no use here: the start waits for another one -->
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" Text="{Binding CodecBlockText}"
-                                   IsVisible="{Binding CodecBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding AudienceNote}"
-                                   IsVisible="{Binding AudienceNote, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <banners:WarningBanner IsVisible="{Binding IsEncodedInSoftware}"
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" Text="{Binding Codec.CodecBlockText}"
+                                   IsVisible="{Binding Codec.CodecBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding Codec.AudienceNote}"
+                                   IsVisible="{Binding Codec.AudienceNote, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <banners:WarningBanner IsVisible="{Binding Codec.IsEncodedInSoftware}"
                                                Header="{l:Text source.softwareEncoding.title}"
                                                Message="{l:Text source.softwareEncoding.message}"/>
 
-                        <Border Classes="dialogSeparator" IsVisible="{Binding CanChooseCodec}"/>
+                        <Border Theme="{StaticResource Divider}" IsVisible="{Binding Codec.CanChooseCodec}"/>
 
-                        <StackPanel Spacing="6" IsEnabled="{Binding !IsBitrateOverridden}">
-                            <TextBlock Classes="fieldLabel" Text="{l:Text source.field.bitrate}"/>
+                        <StackPanel Spacing="6" IsEnabled="{Binding !Codec.IsBitrateOverridden}">
+                            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text source.field.bitrate}"/>
                             <Grid ColumnDefinitions="*, *" ColumnSpacing="6">
-                                <Button Classes="choiceCard kind" Classes.selected="{Binding IsAutoBitrate}"
+                                <Button Theme="{StaticResource KindButton}" Classes.selected="{Binding IsAutoBitrate}"
                                         Command="{Binding SelectAutoBitrateCommand}">
-                                    <TextBlock Text="{Binding AutoBitrateLabel}" TextTrimming="CharacterEllipsis"
+                                    <TextBlock VerticalAlignment="Center" Text="{Binding AutoBitrateLabel}" TextTrimming="CharacterEllipsis"
                                                ToolTip.Tip="{Binding AutoBitrateLabel}"/>
                                 </Button>
-                                <Button Grid.Column="1" Classes="choiceCard kind" Classes.selected="{Binding IsCustomBitrate}"
+                                <Button Theme="{StaticResource KindButton}" Grid.Column="1" Classes.selected="{Binding IsCustomBitrate}"
                                         Command="{Binding SelectCustomBitrateCommand}">
-                                    <TextBlock Text="{l:Text source.bitrate.custom}"/>
+                                    <TextBlock VerticalAlignment="Center" Text="{l:Text source.bitrate.custom}"/>
                                 </Button>
                             </Grid>
                             <TextBox Text="{Binding CustomBitrate}" MaxLength="6" IsVisible="{Binding IsCustomBitrate}"
                                      AutomationProperties.Name="{l:Text source.field.bitrate}">
                                 <TextBox.InnerRightContent>
-                                    <TextBlock Classes="hint" Margin="0,0,10,0" VerticalAlignment="Center"
+                                    <TextBlock Theme="{StaticResource Hint}" Margin="0,0,10,0" VerticalAlignment="Center"
                                                Text="{l:Text source.bitrate.unit}"/>
                                 </TextBox.InnerRightContent>
                             </TextBox>
                         </StackPanel>
-                        <banners:WarningBanner IsVisible="{Binding IsBitrateOverridden}"
+                        <banners:WarningBanner IsVisible="{Binding Codec.IsBitrateOverridden}"
                                                Header="{l:Text source.bitrate.encoderOverride.title}"
-                                               Message="{Binding EncoderBitrateWarning}"/>
+                                               Message="{Binding Codec.EncoderBitrateWarning}"/>
 
-                        <Border Classes="dialogSeparator" IsVisible="{Binding CanChooseCodec}"/>
+                        <Border Theme="{StaticResource Divider}" IsVisible="{Binding Codec.CanChooseCodec}"/>
 
-                        <CheckBox IsChecked="{Binding IsRtxEnabled}" Content="{l:Text source.resending}"
-                                  IsVisible="{Binding CanChooseCodec}" ToolTip.Tip="{l:Text source.resending.hint}"/>
-                        <TextBlock Classes="hint" TextWrapping="Wrap" Text="{l:Text source.codec.restart}"
-                                   IsVisible="{Binding IsRestartingShare}"/>
+                        <CheckBox IsChecked="{Binding Codec.IsRtxEnabled}" Content="{l:Text source.resending}"
+                                  IsVisible="{Binding Codec.CanChooseCodec}" ToolTip.Tip="{l:Text source.resending.hint}"/>
+                        <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{l:Text source.codec.restart}"
+                                   IsVisible="{Binding Codec.IsRestartingShare}"/>
                     </StackPanel>
                 </Border>
 
-                <banners:WarningBanner IsVisible="{Binding IsScreenAccessDenied}"
+                <banners:WarningBanner IsVisible="{Binding Sources.IsScreenAccessDenied, FallbackValue=False}"
                                        Header="{l:Text source.access.title}"
                                        Message="{l:Text source.access.macOS}"/>
 
@@ -399,7 +387,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Border Grid.Row="3" Classes="dialogSeparator"/>
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
 
         <!-- Footer -->
         <StackPanel Grid.Row="4" Margin="16,10" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
@@ -407,7 +395,7 @@
                 <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>
             </Button>
 
-            <Button Classes="save" Command="{Binding GoLive}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center">
+            <Button Theme="{StaticResource SaveButton}" Command="{Binding GoLive}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <Image Margin="0,1,0,0" Width="16" Height="16" Source="{StaticResource PlayIcon}" VerticalAlignment="Center"/>
                     <TextBlock Text="{l:Text source.start}" IsVisible="{Binding !IsChangingShare}"/>

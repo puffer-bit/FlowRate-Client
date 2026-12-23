@@ -10,7 +10,7 @@ using Xunit;
 namespace Client.Application.Tests;
 
 [Collection("Media mode")]
-public class AudioOutputDeviceTests
+public sealed class AudioOutputDeviceTests
 {
     [Theory]
     [InlineData(null, null, null, true)]

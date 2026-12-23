@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Application.Coordinator;
-using Client.Application.Ports;
 using Client.Application.Tasks;
 using Client.Avalonia.Localization;
 using Client.Core.Coordinator;
@@ -19,11 +18,10 @@ using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.ViewModels.Sessions.List;
 using Microsoft.Extensions.Logging;
-using Shared.Enums;
 
 namespace Client.ViewModels.Main;
 
-public partial class MainWindowVM
+public sealed partial class MainWindowVM
 {
     private ICoordinatorSession? _coordinatorSession;
     private CancellationTokenSource _connectionCancellationSource = new();
@@ -38,11 +36,6 @@ public partial class MainWindowVM
     // Lost inside a hybrid session: the reconnect joins it again, and its join sound tells of both
     private bool _isRejoinExpected;
     private bool _isConnectedSoundDeferred;
-
-    // Rejections come in bursts, e.g. every request of a rate limited action; one message covers a burst
-    private static readonly TimeSpan RejectionMessagePause = TimeSpan.FromSeconds(5);
-    private bool _isRejectionMessageShown;
-    private DateTimeOffset _nextRejectionMessageTime;
 
     private Task SetStatus(string key, bool isActive) => StatusLine.SetAsync(() => Strings.Get(key), isActive);
 
@@ -83,165 +76,18 @@ public partial class MainWindowVM
     private async Task AutoConnectToCoordinator(SavedCoordinatorModel coordinator, SavedUserModel user,
         CancellationToken skipped = default)
     {
-        string Connecting() => Strings.Format("main.status.connecting", ("host", coordinator.Address),
-            ("port", coordinator.Port), ("user", user.Username));
-
-        // An account without a device here logs in again: the connect window opens on it, and tells why
-        if (LoginPlan.For(user) is not { } plan)
+        var result = await _autoConnect.ConnectAsync(coordinator, user, skipped);
+        switch (result.Outcome)
         {
-            await RevealStartupAsync();
-            await ConnectToCoordinator((coordinator.CoordinatorId, user.Id));
-            return;
-        }
-
-        StartupServerName = coordinator.Name is { Length: > 0 } name ? name : coordinator.Address;
-        StartupStage = Strings.Format("main.startup.stage.connecting", ("host", StartupServerName));
-        await StatusLine.SetAsync(Connecting, true);
-        var session = _coordinatorFactory.CreateCoordinatorSession();
-        LoginPromptVM.Attach(session, AskLogin);
-        if (!await ConnectWithRetriesAsync(session, coordinator, user, plan, skipped))
-            return;
-
-        if (session.ConnectionStatus == CoordinatorState.CertificateNotTrusted)
-        {
-            if (!await CertificateTrustMessages.ConfirmTrustAsync(session, ShowMessageBox) || skipped.IsCancellationRequested)
-            {
-                await SetStatus("main.status.offline", false);
-                session.Dispose();
-                return;
-            }
-
-            await StatusLine.SetAsync(Connecting, true);
-            if (!await ConnectWithRetriesAsync(session, coordinator, user, plan, skipped))
-                return;
-        }
-
-        // The device ended while the app was closed: the user logs in again, told why in the connect window
-        if (session.ConnectionStatus == CoordinatorState.DeviceEnded)
-        {
-            session.Dispose();
-            // The saved account is marked before the connect window lists it
-            await _accounting.ForgetDeviceAsync(coordinator.CoordinatorId, user.Id, LoginLostReason.NotFound);
-            await SetStatus("main.status.offline", false);
-            await RevealStartupAsync();
-            await ConnectToCoordinator((coordinator.CoordinatorId, user.Id));
-            return;
-        }
-
-        if (session.ConnectionStatus != CoordinatorState.Connected)
-        {
-            await SetStatus("main.status.connectionFailed", false);
-            // Given up by the user: there is nothing to tell them
-            if (session.ConnectionStatus != CoordinatorState.AuthenticationNeeded)
-                await ShowMessageBox.Handle(session.ConnectionStatus == CoordinatorState.CoordinatorMismatch
-                    ? CertificateTrustMessages.CreateMismatchMessage(session.CoordinatorMismatch)
-                    : new MessageBoxVM(Icon.Error, Buttons.Ok,
-                        Strings.Get(session.ConnectionStatus == CoordinatorState.PasskeyRequired
-                            ? "connect.failed.passkeyRequired"
-                            : "main.autoConnect.failed"), Strings.Get("main.autoConnect.failedTitle")));
-            session.Dispose();
-            return;
-        }
-
-        // Skipped while the login was finishing: the interface is offline already
-        if (skipped.IsCancellationRequested || _coordinatorSession != null)
-        {
-            await session.Disconnect();
-            session.Dispose();
-            return;
-        }
-
-        try
-        {
-            // An account of the earlier protocol has just moved over: it has a device and a new recovery phrase now
-            var credentials = session.GetCurrentUserCredentials();
-            var newPhrase = session.TakeNewRecoveryPhrase();
-            await _accounting.SaveCoordinatorInstanceAsync(coordinator, new SavedUserModel
-            {
-                CoordinatorId = coordinator.CoordinatorId,
-                Id = credentials.Id,
-                Username = credentials.Username,
-                Password = user.Password,
-                DeviceId = credentials.DeviceId,
-                DeviceKey = credentials.DeviceKey,
-                RecoveryPhrase = newPhrase,
-                IsRecoveryPhraseSaved = newPhrase == null && user.IsRecoveryPhraseSaved
-            });
-            await _behaviorService.RecordConnectionAsync(coordinator.CoordinatorId, credentials.Id);
-        }
-        catch (Exception exception)
-        {
-            LogSuccessfulConnectionSaveFailed(exception, coordinator.CoordinatorId);
-        }
-
-        _coordinatorSession = session;
-        await FinalizeCoordinatorConnection();
-    }
-
-    // The network of a phone that has just woken up or moved to another one is often not there yet when
-    // the application starts, and a desktop may start before its network too: a failure the network can
-    // explain is tried again a few times before it is told
-    private static readonly TimeSpan[] AutoConnectRetryDelays =
-    [
-        TimeSpan.FromSeconds(1),
-        TimeSpan.FromSeconds(2),
-        TimeSpan.FromSeconds(4),
-        TimeSpan.FromSeconds(8)
-    ];
-
-    private static bool CanRetryAutoConnect(CoordinatorState state) => state is CoordinatorState.Failed
-        or CoordinatorState.TimedOut or CoordinatorState.Disconnected or CoordinatorState.InternalServerError
-        or CoordinatorState.HeartbeatTimedOut or CoordinatorState.HeartbeatServerShutdown;
-
-    /// <returns>
-    /// False when another connection took the place of this one meanwhile, made by the user from the
-    /// connect window, or when the user skipped it at start: the session is disposed and there is nothing to tell.
-    /// </returns>
-    private async Task<bool> ConnectWithRetriesAsync(ICoordinatorSession session, SavedCoordinatorModel coordinator,
-        SavedUserModel user, LoginPlan plan, CancellationToken skipped)
-    {
-        for (var attempt = 1; ; attempt++)
-        {
-            try
-            {
-                await session.Connect(coordinator.Address, coordinator.Port, user.Password, plan,
-                    coordinator.CoordinatorId);
-            }
-            catch (Exception exception)
-            {
-                // The state of the session is Failed then, which is retried or told below
-                LogAutoConnectAttemptFailed(exception, coordinator.CoordinatorId, attempt);
-            }
-
-            if (_coordinatorSession != null || skipped.IsCancellationRequested)
-            {
-                session.Dispose();
-                return false;
-            }
-
-            if (!CanRetryAutoConnect(session.ConnectionStatus) || attempt > AutoConnectRetryDelays.Length)
-                return true;
-
-            var delay = AutoConnectRetryDelays[attempt - 1];
-            LogAutoConnectRetry(coordinator.CoordinatorId, attempt, session.ConnectionStatus, delay);
-            var next = attempt + 1;
-            StartupStage = Strings.Format("main.startup.stage.connectingAttempt", ("attempt", next));
-            await StatusLine.SetAsync(() => Strings.Format("main.status.autoConnectAttempt",
-                ("host", coordinator.Address), ("port", coordinator.Port), ("attempt", next)), true);
-            try
-            {
-                await Task.Delay(delay, skipped);
-            }
-            catch (OperationCanceledException)
-            {
-                // Told by the skip itself
-            }
-
-            if (_coordinatorSession != null || skipped.IsCancellationRequested)
-            {
-                session.Dispose();
-                return false;
-            }
+            // An account without a device here, or whose device ended, logs in again: the connect window opens on it
+            case AutoConnectOutcome.NeedsLogin:
+                await RevealStartupAsync();
+                await ConnectToCoordinator((coordinator.CoordinatorId, user.Id));
+                break;
+            case AutoConnectOutcome.Connected:
+                _coordinatorSession = result.Session;
+                await FinalizeCoordinatorConnection();
+                break;
         }
     }
 
@@ -351,12 +197,7 @@ public partial class MainWindowVM
                 () => { session.ChatCallChanged -= OnChatCallChanged; DismissCallToast(); })
             .Add(() => session.StateChanged += OnConnectionStateChanged, () => session.StateChanged -= OnConnectionStateChanged)
             .Add(() => session.ReconnectScheduled += OnReconnectScheduled, () => session.ReconnectScheduled -= OnReconnectScheduled)
-            .Add(() => session.RequestRejected += OnRequestRejected, () => session.RequestRejected -= OnRequestRejected)
             .Add(() => session.DeviceEnded += OnDeviceEnded, () => session.DeviceEnded -= OnDeviceEnded)
-            .Add(() => session.DeviceAdded += OnDeviceAdded, () => session.DeviceAdded -= OnDeviceAdded)
-            .Add(() => session.ServerRestart += OnServerRestart, () => session.ServerRestart -= OnServerRestart)
-            .Add(() => session.ServerRestartCancelled += OnServerRestartCancelled,
-                () => session.ServerRestartCancelled -= OnServerRestartCancelled)
             .Add(() => session.PermissionsChanged += OnPermissionsChanged, () => session.PermissionsChanged -= OnPermissionsChanged)
             .Add(() => session.CurrentUserChanged += OnCurrentUserChanged, () => session.CurrentUserChanged -= OnCurrentUserChanged)
             .Add(() => session.ServerRoundTripChanged += OnServerRoundTripChanged,
@@ -365,6 +206,7 @@ public partial class MainWindowVM
                 () => session.TextMessageAdded -= _pushReporter.OnTextMessageAdded)
             .Add(() => _avatars.Attach(session), () => _avatars.Attach(null))
             .Add(() => ServerRoundTrip = session.ServerRoundTrip, () => ServerRoundTrip = null);
+        _serverNotices.Attach(_coordinatorSubscriptions, session);
 
         // A connect the user asked for starts from nothing, whatever an earlier run has left
         _lastSession.Forget(session.CoordinatorModel?.Id);
@@ -580,112 +422,13 @@ public partial class MainWindowVM
     private void OnPermissionsChanged(CoordinatorPermissions permissions) =>
         Dispatcher.UIThread.Post(() => Access.Update(permissions));
 
-    // The session disconnects on its own; the user is told why it does not come back
-    // A warning stays until its time; going down now is told once, the status line shows the reconnect
-    private void OnServerRestart(ServerRestartEvent restart)
-    {
-        var kind = restart.Reason switch
-        {
-            ServerRestartReason.Update => "update",
-            ServerRestartReason.Shutdown => "shutdown",
-            _ => "restart"
-        };
-        if (restart.At is { } at)
-        {
-            var left = at - DateTimeOffset.UtcNow;
-            _notifications.Show(NotificationType.Warning,
-                Strings.Format($"server.restart.warning.{kind}",
-                    ("time", at.ToLocalTime().ToString("t", System.Globalization.CultureInfo.CurrentCulture))),
-                restart.Message, left > TimeSpan.FromSeconds(10) ? left : TimeSpan.FromSeconds(10));
-            return;
-        }
-
-        _notifications.Show(restart.Reason == ServerRestartReason.Shutdown ? NotificationType.Error : NotificationType.Warning,
-            Strings.Get($"server.restart.now.{kind}"), restart.Message);
-    }
-
-    private void OnServerRestartCancelled() =>
-        _notifications.Show(NotificationType.Info, Strings.Get("server.restart.cancelled"));
-
-    // The version a coordinator had when last seen in this run: a reconnect to a newer one says so
-    private (string Id, string Version)? _knownServerVersion;
-
-    private void NotifyServerUpdate(ICoordinatorSession session)
-    {
-        if (session.CoordinatorModel is not { Id: { } id, ServerVersion: { Length: > 0 } version })
-            return;
-        if (_knownServerVersion is { } known && known.Id == id && known.Version != version)
-            _notifications.Show(NotificationType.Info, Strings.Format("server.updated", ("version", version)));
-        _knownServerVersion = (id, version);
-    }
-
     // Raised on any thread; the session dropped the key, and the saved account needs a login
     private volatile bool _deviceEnded;
 
     private void OnDeviceEnded(Shared.Enums.Auth.DeviceEndReason? reason)
     {
         _deviceEnded = true;
-        Dispatcher.UIThread.Post(async () =>
-        {
-            await SetStatus("main.status.offline", false);
-            await ShowMessageBox.Handle(new MessageBoxVM(Icon.Warning, Buttons.Ok,
-                Strings.Get(reason == null ? "main.deviceEnded.notFound" : "main.deviceEnded.revoked"),
-                Strings.Get("main.deviceEnded.title")));
-        });
-    }
-
-    /// <summary>
-    /// A device was added to the account, maybe not by the user: they are asked, and "not me" removes it and offers a
-    /// new recovery phrase, which the one who added it may know.
-    /// </summary>
-    private void OnDeviceAdded(AccountDevice device)
-    {
-        Dispatcher.UIThread.Post(async () =>
-        {
-            if (_coordinatorSession is not { } session)
-                return;
-
-            var method = Strings.Get("devices.addedBy." + device.AddedBy);
-            var answer = await ShowMessageBox.Handle(new MessageBoxVM(Icon.Warning, Buttons.YesNo,
-                Strings.Format("main.deviceAdded.question", ("device", device.DeviceName), ("platform", device.Platform),
-                    ("method", method), ("address", device.LastAddress ?? "?")),
-                Strings.Get("main.deviceAdded.title")));
-            if (answer != Result.No)
-                return;
-
-            var revoked = await session.RevokeAccountDevice(device.Id);
-            await ShowMessageBox.Handle(new MessageBoxVM(revoked.IsSuccess ? Icon.Info : Icon.Error, Buttons.Ok,
-                Strings.Get(revoked.IsSuccess ? "main.deviceAdded.removed" : "main.deviceAdded.removeFailed"),
-                Strings.Get("main.deviceAdded.title")));
-            // A new recovery phrase is made there: the one who added the device may know the old one
-            await _users.ManageSecurityCommand.Execute();
-        });
-    }
-
-    private void OnRequestRejected(RequestFailedException exception)
-    {
-        Dispatcher.UIThread.Post(async () =>
-        {
-            // The reconnect attempts are already shown in the status line
-            if (_coordinatorSession?.ConnectionStatus == CoordinatorState.Reconnecting)
-                return;
-
-            if (_isRejectionMessageShown || DateTimeOffset.UtcNow < _nextRejectionMessageTime)
-                return;
-
-            _isRejectionMessageShown = true;
-
-            try
-            {
-                await ShowMessageBox.Handle(new MessageBoxVM(Icon.Warning, Buttons.Ok,
-                    RequestRejectionMessages.Get(exception.Code), RequestRejectionMessages.Title));
-            }
-            finally
-            {
-                _isRejectionMessageShown = false;
-                _nextRejectionMessageTime = DateTimeOffset.UtcNow + RejectionMessagePause;
-            }
-        });
+        _serverNotices.TellDeviceEnded(reason);
     }
 
     /// <summary>
@@ -777,7 +520,7 @@ public partial class MainWindowVM
             _ = _chatServices.Receipts?.AttachAsync(session);
 
             await ServerTitle.AttachCoordinator(session);
-            NotifyServerUpdate(session);
+            _serverNotices.NotifyServerUpdate(session);
             AttachOpenedSessions(session);
             if (session.CurrentCall == null)
                 await RestoreLastSessionAsync();

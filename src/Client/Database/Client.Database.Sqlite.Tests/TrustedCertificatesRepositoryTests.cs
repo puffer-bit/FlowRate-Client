@@ -5,7 +5,7 @@ using Client.Database.Sqlite.Repositories;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class TrustedCertificatesRepositoryTests
+public sealed class TrustedCertificatesRepositoryTests
 {
     private static readonly DateTimeOffset NotAfter = new(2027, 1, 2, 3, 4, 5, TimeSpan.Zero);
 

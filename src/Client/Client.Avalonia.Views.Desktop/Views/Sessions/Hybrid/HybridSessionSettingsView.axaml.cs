@@ -6,7 +6,7 @@ using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Views.Sessions.Hybrid;
 
-internal partial class HybridSessionSettingsView : ViewControl<HybridSessionSettingsWindowVM>
+internal sealed partial class HybridSessionSettingsView : ViewControl<HybridSessionSettingsWindowVM>
 {
     public HybridSessionSettingsView()
     {

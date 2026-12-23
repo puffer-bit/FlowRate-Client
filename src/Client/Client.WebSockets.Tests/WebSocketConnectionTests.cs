@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Client.WebSockets.Tests;
 
-public class WebSocketConnectionTests
+public sealed class WebSocketConnectionTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 

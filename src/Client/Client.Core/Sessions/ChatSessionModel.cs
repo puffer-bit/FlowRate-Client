@@ -1,6 +1,6 @@
 namespace Client.Core.Sessions;
 
-public class ChatSessionModel : SessionModel
+public sealed class ChatSessionModel : SessionModel
 {
     public Shared.Enums.ChatKind Kind { get; init; }
     public int[] MemberIds { get; init; } = [];

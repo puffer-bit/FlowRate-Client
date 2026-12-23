@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Client.Application;
 using Client.Application.Ports;
 using Microsoft.Extensions.Logging;
 using Client.GStreamer.Audio;
@@ -8,7 +7,7 @@ using Client.GStreamer.Video.Transcoding;
 
 namespace Client.GStreamer.Loader;
 
-public class GstRuntimeLoader : IMediaRuntimeLoader
+public sealed class GstRuntimeLoader : IMediaRuntimeLoader
 {
     private readonly ILogger<GstLoader> _logger;
 

@@ -5,30 +5,18 @@
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:vm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+             xmlns:hybrid="clr-namespace:Client.Views.Sessions.Hybrid"
              x:Class="Client.Views.Sessions.Hybrid.HybridBroadcastButton"
              x:DataType="vm:HybridSessionStatusBarVM">
-    <UserControl.Styles>
-        <!-- Both hosts supply the same action styles used by their neighboring buttons. -->
-        <Style Selector="Button.broadcast.arrow">
-            <Setter Property="Width" Value="16"/>
-            <Setter Property="MinWidth" Value="0"/>
-        </Style>
-        <Style Selector="Image.broadcastIcon">
-            <Setter Property="Width" Value="22"/>
-            <Setter Property="Height" Value="22"/>
-        </Style>
-        <Style Selector=":is(UserControl).panel Image.broadcastIcon">
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
-        </Style>
-    </UserControl.Styles>
+    <!-- Its host hands it the theme of the buttons beside it, and the size of their icons -->
     <Grid ColumnDefinitions="*,16" ColumnSpacing="1" IsEnabled="{Binding !IsBroadcastBusy}">
-        <Button Grid.Column="0" Classes="broadcast hybridAction barAction" Classes.sharing="{Binding IsBroadcastOn}"
-                Command="{Binding ToggleBroadcastCommand}"
+        <Button Grid.Column="0" Theme="{Binding $parent[hybrid:HybridBroadcastButton].ButtonTheme}" Classes.sharing="{Binding IsBroadcastOn}"
+                Command="{Binding BroadcastCommand}"
                 ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding BroadcastHint}" AutomationProperties.Name="{l:Text broadcast.toggle}">
-            <Image Classes="broadcastIcon" anim:IconSwap.Animate="True" Source="{Binding BroadcastIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+            <Image Width="{Binding $parent[hybrid:HybridBroadcastButton].IconSize}" Height="{Binding $parent[hybrid:HybridBroadcastButton].IconSize}" anim:IconSwap.Animate="True" Source="{Binding BroadcastIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
         </Button>
-        <Button Grid.Column="1" Classes="broadcast arrow hybridAction barAction" ToolTip.Tip="{l:Text broadcast.choose}"
+        <Button Grid.Column="1" Theme="{Binding $parent[hybrid:HybridBroadcastButton].ButtonTheme}" Width="16" MinWidth="0"
+                ToolTip.Tip="{l:Text broadcast.choose}"
                 AutomationProperties.Name="{l:Text broadcast.choose}">
             <Button.Flyout>
                 <Flyout Placement="TopEdgeAlignedRight">

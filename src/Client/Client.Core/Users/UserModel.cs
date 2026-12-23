@@ -2,7 +2,7 @@ using Shared.Enums.User;
 
 namespace Client.Core.Users;
 
-public class UserModel
+public sealed class UserModel
 {
     public required int Id { get; init; }
     public required string CoordinatorInstanceId { get; init; }

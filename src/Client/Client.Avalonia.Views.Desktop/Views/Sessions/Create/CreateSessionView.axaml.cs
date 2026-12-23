@@ -7,7 +7,7 @@ using Client.ViewModels.Sessions.Create;
 
 namespace Client.Views.Sessions.Create;
 
-internal partial class CreateSessionView : ViewControl<CreateSessionWindowVM>
+internal sealed partial class CreateSessionView : ViewControl<CreateSessionWindowVM>
 {
     public CreateSessionView()
     {

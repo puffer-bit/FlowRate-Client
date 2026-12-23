@@ -8,12 +8,12 @@
              x:Class="Client.Views.ServerSettings.Pages.ServerInfoPage"
              x:DataType="serverSettingsVm:ServerInfoTabVM">
 
-    <UserControl.Styles>
-        <Style Selector="TextBlock.value">
+    <UserControl.Resources>
+        <ControlTheme x:Key="InfoValue" TargetType="TextBlock">
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <ui:SettingsPage>
         <controls:SettingsHeader Text="{l:Text serverSettings.info.section.general}"/>
@@ -25,7 +25,7 @@
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.motd}"
                             Description="{l:Text serverSettings.info.motd.description}">
-                <CheckBox IsChecked="{Binding Form.IsMotdEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Form.IsMotdEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.motd.text}"
                             IndentLevel="1"
@@ -42,26 +42,26 @@
         <ui:SettingsCard>
             <ui:SettingsRow Title="{l:Text serverSettings.info.address}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock Classes="value" Text="{Binding Address}"/>
+                    <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding Address}"/>
                     <buttons:CopyButton Width="28" Height="28" IconSize="16" VerticalAlignment="Center"
                                         Text="{Binding Address}"/>
                 </StackPanel>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.database}"
                             IsVisible="{Binding DatabaseProvider, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <TextBlock Classes="value" Text="{Binding DatabaseProvider}"/>
+                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding DatabaseProvider}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text main.server.info.version}">
-                <TextBlock Classes="value" Text="{Binding Version}"/>
+                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding Version}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text main.server.info.online}">
-                <TextBlock Classes="value" Text="{Binding OnlineText}"/>
+                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding OnlineText}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.firstStarted}">
-                <TextBlock Classes="value" Text="{Binding FirstStartedText}"/>
+                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding FirstStartedText}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.lastStarted}">
-                <TextBlock Classes="value" Text="{Binding LastStartedText}"/>
+                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding LastStartedText}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
     </ui:SettingsPage>

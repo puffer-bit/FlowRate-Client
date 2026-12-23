@@ -2,7 +2,6 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
-using Avalonia.Media;
 using Client.Avalonia.Styles.Animation;
 
 namespace Client.Mobile.Views.Dialogs;

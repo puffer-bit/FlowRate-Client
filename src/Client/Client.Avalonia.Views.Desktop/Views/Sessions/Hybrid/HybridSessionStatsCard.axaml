@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
+             x:Class="Client.Views.Sessions.Hybrid.HybridSessionStatsCard"
+             x:DataType="hybridVm:HybridSessionStatusBarVM"
+             Width="320">
+
+
+    <StackPanel Spacing="10" Margin="4" x:DataType="hybridVm:HybridSessionStatsVM"
+                DataContext="{Binding $parent[UserControl].((hybridVm:HybridSessionStatusBarVM)DataContext)?.Stats}">
+
+        <!-- The verdict, then the figures it comes from -->
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <indicators:SignalIndicator Grid.Column="0" Width="28" Height="28" Level="{Binding SignalLevel}"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="{l:Text hybrid.stats.title}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{Binding QualityText}" Theme="{StaticResource StatFigure}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Button Grid.Column="2" Click="OnSessionLogs" menus:FlyoutMenu.CloseOnClick="True"
+                    VerticalAlignment="Center" HorizontalContentAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Image Width="18" Height="18" Source="{StaticResource LogsIcon}"/>
+                    <TextBlock Text="{l:Text hybrid.logs.open}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <StackPanel Grid.Column="0" Spacing="1">
+                <TextBlock Text="{l:Text hybrid.stats.ping}" Theme="{StaticResource Caption}"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding RoundTripText}" Theme="{StaticResource StatFigure}"/>
+                    <!-- The protocol the media goes over: TCP holds packets back behind a lost one, "?" before ICE picks a pair -->
+                    <Border Theme="{StaticResource TransportTag}" Classes.tcp="{Binding IsOverTcp, TargetNullValue={x:False}}"
+                            ToolTip.Tip="{Binding TransportTip}">
+                        <TextBlock Theme="{StaticResource TransportText}" Classes.tcp="{Binding IsOverTcp, TargetNullValue={x:False}}" Text="{Binding TransportText}"/>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="1">
+                <TextBlock Text="{l:Text hybrid.stats.lossIn}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{Binding InboundLossText}" Theme="{StaticResource StatFigure}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="1">
+                <TextBlock Text="{l:Text hybrid.stats.lossOut}" Theme="{StaticResource Caption}"/>
+                <TextBlock Text="{Binding OutboundLossText}" Theme="{StaticResource StatFigure}"/>
+            </StackPanel>
+        </Grid>
+
+        <Separator Theme="{StaticResource MenuSeparator}"/>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="{l:Text hybrid.stats.pingGraph}" Theme="{StaticResource Caption}"/>
+            <indicators:LineChart Theme="{StaticResource StatChart}" Values="{Binding RoundTripHistory}"
+                                  Stroke="{DynamicResource AccentBrush}"
+                                  MinimumMaximum="100" Unit="ms"/>
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="{l:Text hybrid.stats.lossGraph}" Theme="{StaticResource Caption}"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                    <Ellipse Theme="{StaticResource LegendDot}" Fill="{DynamicResource AccentBrush}"/>
+                    <TextBlock Text="{l:Text hybrid.stats.lossIn}" Theme="{StaticResource Caption}"/>
+                    <Ellipse Theme="{StaticResource LegendDot}" Margin="6,0,0,0" Fill="{DynamicResource WarningBrush}"/>
+                    <TextBlock Text="{l:Text hybrid.stats.lossOut}" Theme="{StaticResource Caption}"/>
+                </StackPanel>
+            </Grid>
+            <indicators:LineChart Theme="{StaticResource StatChart}" Values="{Binding InboundLossHistory}"
+                                  Stroke="{DynamicResource AccentBrush}"
+                                  SecondaryValues="{Binding OutboundLossHistory}"
+                                  SecondaryStroke="{DynamicResource WarningBrush}"
+                                  MinimumMaximum="5" Unit="%"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

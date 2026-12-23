@@ -1,12 +1,11 @@
 using Client.Core.Chat;
-using Client.Database.Sqlite;
 using Client.Database.Sqlite.Repositories;
 using Xunit;
 
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class ChatReadStateRepositoryTests
+public sealed class ChatReadStateRepositoryTests
 {
     [Fact]
     public async Task UpgradeAddsLocalReadsWithoutChangingExistingData()

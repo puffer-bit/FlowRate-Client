@@ -1,7 +1,6 @@
 using Client.OpenAL.Services.AudioPlayerService;
 using Client.OpenAL.Services.SoundPlayer;
 using Microsoft.Extensions.DependencyInjection;
-using Client.Application;
 using Client.Application.Ports;
 
 namespace Client.OpenAL;

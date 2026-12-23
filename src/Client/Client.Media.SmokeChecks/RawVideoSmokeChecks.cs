@@ -120,6 +120,7 @@ internal static class RawVideoSmokeChecks
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 

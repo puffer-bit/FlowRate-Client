@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class DecoderTroubleTests
+public sealed class DecoderTroubleTests
 {
     [Theory]
     // The delay is longer than the interval between two pictures, and every one comes out

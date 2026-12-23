@@ -2,6 +2,7 @@
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
@@ -11,7 +12,8 @@
              x:DataType="listVm:SessionCategoryVM"
              x:Name="Root">
 
-    <Border Classes="categoryHeader"
+    <!-- The class "categoryHeader" only marks the header for SessionListDrag -->
+    <Border x:Name="Header" Theme="{StaticResource CategoryHeader}" Classes="categoryHeader"
             Classes.collapsed="{Binding IsCollapsed}"
             Classes.unread="{Binding HasUnread}"
             Classes.dropTarget="{Binding IsDropTarget}"
@@ -41,7 +43,7 @@
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="listVm:CategoryColorChoiceVM">
-                                                        <Button Classes="ghost" Width="48" Height="44" Padding="0"
+                                                        <Button Theme="{StaticResource GhostButton}" Width="48" Height="44" Padding="0"
                                                                 HorizontalAlignment="Center"
                                                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                                 CornerRadius="{DynamicResource SurfaceCornerRadius}"
@@ -57,7 +59,7 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                            <Separator IsVisible="{Binding HasColor}"/>
+                                            <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasColor}"/>
                                             <menus:MenuItemButton Icon="{StaticResource CrossIcon}" Content="{l:Text sessions.category.color.none}"
                                                                   menus:FlyoutMenu.CloseOnClick="True"
                                                                   IsVisible="{Binding HasColor}"
@@ -66,7 +68,7 @@
                                     </Flyout>
                                 </menus:MenuItemButton.Flyout>
                             </menus:MenuItemButton>
-                            <Separator IsVisible="{Binding CanManage}"/>
+                            <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanManage}"/>
                             <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text sessions.category.delete}"
                                                   menus:FlyoutMenu.CloseOnClick="True"
                                                   IsVisible="{Binding CanManage}"
@@ -78,9 +80,11 @@
         </Border.ContextFlyout>
 
         <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="4">
-            <Path Grid.Column="0" Classes="categoryChevron" Data="M0,0 L4,4 L8,0"/>
+            <Path Grid.Column="0" Theme="{StaticResource CategoryChevron}" Data="M0,0 L4,4 L8,0"
+                  Classes.collapsed="{Binding IsCollapsed}"
+                  Stroke="{Binding #Header.(TextElement.Foreground)}"/>
 
-            <TextBlock Grid.Column="1" Classes="categoryName"
+            <TextBlock Grid.Column="1" Theme="{StaticResource CategoryName}"
                        Text="{Binding Name}"
                        ToolTip.Tip="{Binding Name}"
                        IsVisible="{Binding !IsEditing}"/>
@@ -96,17 +100,15 @@
 
             <!-- A collapsed category counts what its chats hide; mentions take the place of the plain counter -->
             <Panel Grid.Column="2" VerticalAlignment="Center">
-                <Border Classes="unreadBadge" IsVisible="{Binding ShowsUnreadCount}">
-                    <TextBlock Text="{Binding UnreadCountText}"/>
-                </Border>
-                <Border Classes="unreadBadge mention" IsVisible="{Binding ShowsMentionCount}">
-                    <TextBlock Text="{Binding MentionCountText}"/>
-                </Border>
+                <indicators:UnreadBadge UnreadCount="{Binding UnreadCount}" MentionCount="{Binding MentionCount}"
+                                        ShowsUnread="{Binding ShowsUnreadCount}" ShowsMentions="{Binding ShowsMentionCount}"/>
             </Panel>
 
-            <!-- The button shows on hover by its style, so the roles hide its place instead -->
+            <!-- The button shows only while the header is under the pointer, so the headers stay quiet;
+                 the roles hide its place instead -->
             <Panel Grid.Column="3" IsVisible="{Binding CanCreateSessions}">
-                <Button Classes="categoryAdd borderless"
+                <Button Theme="{StaticResource BorderlessButton}"
+                        IsVisible="{Binding #Header.IsPointerOver}"
                         ToolTip.Tip="{l:Text sessions.category.createSession}"
                         Width="24" Height="24" Padding="0"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"

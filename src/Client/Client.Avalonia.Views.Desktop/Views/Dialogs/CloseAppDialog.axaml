@@ -28,8 +28,8 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="20,16,20,16">
             <Button Content="{l:Text common.cancel}" IsCancel="True" Click="OnCancelClick"/>
-            <Button Content="{l:Text tray.exit}" Classes="danger" Click="OnExitClick"/>
-            <Button Classes="primary" Content="{l:Text closeApp.minimize}" IsDefault="True" Click="OnMinimizeToTrayClick"/>
+            <Button Theme="{StaticResource DangerButton}" Content="{l:Text tray.exit}" Click="OnExitClick"/>
+            <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text closeApp.minimize}" IsDefault="True" Click="OnMinimizeToTrayClick"/>
         </StackPanel>
     </Grid>
 </UserControl>

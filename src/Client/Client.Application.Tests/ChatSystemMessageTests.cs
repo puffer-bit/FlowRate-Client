@@ -57,7 +57,7 @@ public sealed class ChatSystemMessageTests
         Assert.Equal(kind, view.SystemEventKind);
         Assert.False(view.CanEdit);
         Assert.False(view.CanDelete);
-        Assert.False(view.CanReact);
+        Assert.False(view.Reactions.CanReact);
         var text = ChatSystemMessageText.Format(model, id => id == 1 ? "Alex" : "Maria");
         Assert.DoesNotContain("Fallback", text);
         if (kind != ChatSystemEventKind.CallEnded) Assert.Contains("Alex", text);

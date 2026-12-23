@@ -10,7 +10,7 @@ namespace Client.Api.Protocol;
 /// Matches responses to the requests waiting for them. Requests are sent from any thread and
 /// responses arrive on the socket thread.
 /// </summary>
-internal partial class ResponseAwaiter
+internal sealed partial class ResponseAwaiter
 {
     private static readonly TimeSpan ResponseTimeout = TimeSpan.FromSeconds(40);
 

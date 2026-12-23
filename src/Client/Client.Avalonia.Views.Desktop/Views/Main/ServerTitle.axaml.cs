@@ -3,7 +3,7 @@ using Client.Views.Common;
 
 namespace Client.Views.Main;
 
-public partial class ServerTitle : ViewControl<ServerTitleVM>
+public sealed partial class ServerTitle : ViewControl<ServerTitleVM>
 {
     public ServerTitle()
     {

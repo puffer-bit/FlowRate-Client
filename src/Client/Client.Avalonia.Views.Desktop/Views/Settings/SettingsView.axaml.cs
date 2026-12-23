@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Disposables;
@@ -17,7 +16,7 @@ using Client.Services;
 
 namespace Client.Views.Settings;
 
-internal partial class SettingsView : ViewControl<SettingsWindowVM>
+internal sealed partial class SettingsView : ViewControl<SettingsWindowVM>
 {
     public SettingsView()
     {
@@ -94,8 +93,11 @@ internal partial class SettingsView : ViewControl<SettingsWindowVM>
 
     // While the experimental features are on, the dialog of the settings is framed in orange; the overlay
     // fades the frame in and out
-    private void ShowExperimentalFrame() =>
-        this.FindAncestorOfType<DialogOverlay>()?.Classes.Set("experimental", ExperimentalFeatures.IsEnabled);
+    private void ShowExperimentalFrame()
+    {
+        if (this.FindAncestorOfType<DialogOverlay>() is { } overlay)
+            overlay.IsExperimental = ExperimentalFeatures.IsEnabled;
+    }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {

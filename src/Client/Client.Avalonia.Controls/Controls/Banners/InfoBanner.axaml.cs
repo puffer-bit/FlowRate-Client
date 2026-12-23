@@ -6,7 +6,7 @@ namespace Client.Avalonia.Controls.Banners;
 /// <summary>
 /// A blue plate with an "i" in front of a header and a message: something worth knowing, not a warning.
 /// </summary>
-public class InfoBanner : TemplatedControl
+public sealed class InfoBanner : TemplatedControl
 {
     public static readonly StyledProperty<string> HeaderProperty =
         AvaloniaProperty.Register<InfoBanner, string>(nameof(Header));

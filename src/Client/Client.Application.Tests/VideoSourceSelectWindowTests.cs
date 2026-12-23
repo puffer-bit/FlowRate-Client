@@ -1,8 +1,8 @@
+using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using Client.Application.Ports.Repositories;
 using Client.Application.Ports;
 using Client.Core.Settings;
-using System.Reactive.Linq;
-using System.Reactive.Threading.Tasks;
 using Client.Core.Media;
 using Client.ViewModels.Sessions.Hybrid;
 using Xunit;
@@ -10,18 +10,17 @@ using Xunit;
 namespace Client.Application.Tests;
 
 [Collection("Media mode")]
-public class VideoSourceSelectWindowTests
+public sealed class VideoSourceSelectWindowTests
 {
     [Fact]
     public async Task CameraSelectionReturnsCameraInputWithoutAudioAndRequiresADevice()
     {
-        var vm = new VideoSourceSelectWindowVM(null, null, null, false, new ScreenShareSettings(),
-            new DismissedPrompts(), cameras: [new("first", "First camera"), new("second", "Second camera")],
-            selectedCameraId: "second");
+        var vm = new VideoSourceSelectWindowVM(VideoSourceSelectOptions.ForCamera(new ScreenShareSettings(),
+            new DismissedPrompts(), [new("first", "First camera"), new("second", "Second camera")], "second"));
         Assert.True(vm.IsCameraMode);
         Assert.False(vm.ListsScreens);
-        Assert.False(vm.HasAudioToggle);
-        Assert.False(vm.HasAudioApps);
+        Assert.False(vm.Audio.HasAudioToggle);
+        Assert.False(vm.Audio.HasAudioApps);
         Assert.Equal("second", vm.SelectedCamera!.Id);
         ScreenShareRequest? request = null;
         using var handler = vm.CloseWindow.RegisterHandler(context =>
@@ -57,8 +56,8 @@ public class VideoSourceSelectWindowTests
     public void ScreensOfferLargeAndNativeHeightsWhileCamerasStopAt1080()
     {
         var screen = Create(new ScreenShareSettings { MaxHeight = ScreenShareSettings.NativeHeight });
-        var camera = new VideoSourceSelectWindowVM(null, null, null, false,
-            new ScreenShareSettings { MaxHeight = 2160 }, new DismissedPrompts(), cameras: [new("first", "First camera")]);
+        var camera = new VideoSourceSelectWindowVM(VideoSourceSelectOptions.ForCamera(
+            new ScreenShareSettings { MaxHeight = 2160 }, new DismissedPrompts(), [new("first", "First camera")], null));
 
         Assert.Equal([480, 720, 1080, 1440, 2160, ScreenShareSettings.NativeHeight],
             screen.Resolutions.Select(option => option.Value));
@@ -140,10 +139,10 @@ public class VideoSourceSelectWindowTests
                 Av1Encoder = "vaav1enc", CodecOverrides = [new("vaav1enc", "bitrate", "25000")]
             });
             var settings = new ScreenShareSettings { BitrateKbps = 1000 };
-            var vm = new VideoSourceSelectWindowVM(null, null, null, false, settings,
-                new DismissedPrompts(), mediaCapabilities: new Capabilities(), codec: VideoCodec.AV1);
-            Assert.True(vm.IsBitrateOverridden);
-            Assert.Contains("vaav1enc", vm.EncoderBitrateWarning);
+            var vm = new VideoSourceSelectWindowVM(VideoSourceSelectOptions.ForScreen(settings, new DismissedPrompts()) with
+                { MediaCapabilities = new Capabilities(), SessionCodec = VideoCodec.AV1 });
+            Assert.True(vm.Codec.IsBitrateOverridden);
+            Assert.Contains("vaav1enc", vm.Codec.EncoderBitrateWarning);
             Assert.False(await vm.SelectAutoBitrateCommand.CanExecute.FirstAsync().ToTask());
             Assert.False(await vm.SelectCustomBitrateCommand.CanExecute.FirstAsync().ToTask());
             vm.SelectedResolution = vm.Resolutions.Single(option => option.Value == 720);
@@ -151,10 +150,10 @@ public class VideoSourceSelectWindowTests
             Assert.Equal(1000, vm.Settings.BitrateKbps);
 
             VideoSettings.Apply(new VideoSettings());
-            vm = new VideoSourceSelectWindowVM(null, null, null, false, settings,
-                new DismissedPrompts(), mediaCapabilities: new Capabilities(), codec: VideoCodec.AV1);
-            Assert.False(vm.IsBitrateOverridden);
-            Assert.Null(vm.EncoderBitrateWarning);
+            vm = new VideoSourceSelectWindowVM(VideoSourceSelectOptions.ForScreen(settings, new DismissedPrompts()) with
+                { MediaCapabilities = new Capabilities(), SessionCodec = VideoCodec.AV1 });
+            Assert.False(vm.Codec.IsBitrateOverridden);
+            Assert.Null(vm.Codec.EncoderBitrateWarning);
             Assert.True(await vm.SelectAutoBitrateCommand.CanExecute.FirstAsync().ToTask());
             Assert.True(await vm.SelectCustomBitrateCommand.CanExecute.FirstAsync().ToTask());
             Assert.Equal(1000, vm.Settings.BitrateKbps);
@@ -164,15 +163,19 @@ public class VideoSourceSelectWindowTests
 
     private static VideoSourceSelectWindowVM CreateWithCodecs(ScreenShareSettings settings, VideoInput? shared = null,
         Func<VideoCodec, int>? cannotDecode = null) =>
-        new(null, null, null, false, settings, new DismissedPrompts(), shared, new Capabilities(), VideoCodec.H264,
-            canChooseCodec: true, countCannotDecode: cannotDecode);
+        new(VideoSourceSelectOptions.ForScreen(settings, new DismissedPrompts()) with
+        {
+            SharedInput = shared, MediaCapabilities = new Capabilities(), CanChooseCodec = true, CountCannotDecode = cannotDecode
+        });
 
     private static void Pick(VideoSourceSelectWindowVM vm, VideoCodec codec) =>
-        vm.Codecs.Single(option => option.Codec == codec).SelectCommand.Execute().Subscribe();
+        vm.Codec.Codecs.Single(option => option.Codec == codec).SelectCommand.Execute().Subscribe();
 
     private static VideoSourceSelectWindowVM CreateWithHardware(ScreenShareSettings settings, params EncoderRun[] runs) =>
-        new(null, null, null, false, settings, new DismissedPrompts(), null, new Capabilities { H264Encoder = "vah264enc" },
-            VideoCodec.H264, canChooseCodec: true, encoderRuns: runs);
+        new(VideoSourceSelectOptions.ForScreen(settings, new DismissedPrompts()) with
+        {
+            MediaCapabilities = new Capabilities { H264Encoder = "vah264enc" }, CanChooseCodec = true, EncoderRuns = runs
+        });
 
     [Fact]
     public void ThePickedCodecIsSent_AndTellsWhoCannotPlayIt()
@@ -180,20 +183,20 @@ public class VideoSourceSelectWindowTests
         var vm = CreateWithCodecs(new ScreenShareSettings { Codec = VideoCodec.H264 },
             cannotDecode: codec => codec == VideoCodec.AV1 ? 2 : 0);
 
-        Assert.Equal([VideoCodec.H264, VideoCodec.AV1], vm.Codecs.Select(option => option.Codec));
+        Assert.Equal([VideoCodec.H264, VideoCodec.AV1], vm.Codec.Codecs.Select(option => option.Codec));
         Assert.Equal(VideoCodec.H264, vm.Settings.Codec);
         Assert.True(vm.Settings.IsRtxEnabled);
-        Assert.Null(vm.AudienceNote);
+        Assert.Null(vm.Codec.AudienceNote);
 
         Pick(vm, VideoCodec.AV1);
-        vm.IsRtxEnabled = false;
+        vm.Codec.IsRtxEnabled = false;
 
         Assert.Equal(VideoCodec.AV1, vm.Settings.Codec);
-        Assert.Equal(VideoCodec.AV1, vm.Codecs.Single(option => option.IsSelected).Codec);
+        Assert.Equal(VideoCodec.AV1, vm.Codec.Codecs.Single(option => option.IsSelected).Codec);
         Assert.False(vm.Settings.IsRtxEnabled);
-        Assert.Contains("2", vm.AudienceNote);
+        Assert.Contains("2", vm.Codec.AudienceNote);
         // Nothing runs, so nothing starts again
-        Assert.False(vm.IsRestartingShare);
+        Assert.False(vm.Codec.IsRestartingShare);
     }
 
     [Fact]
@@ -203,13 +206,13 @@ public class VideoSourceSelectWindowTests
         Assert.Equal(VideoCodec.H264, vm.Settings.Codec);
 
         vm.SelectedFramerate = vm.Framerates.Single(option => option.Value == 120);
-        Assert.Equal(VideoCodec.AV1, vm.Codecs.Single(option => option.IsRecommended).Codec);
+        Assert.Equal(VideoCodec.AV1, vm.Codec.Codecs.Single(option => option.IsRecommended).Codec);
         Assert.Equal(VideoCodec.AV1, vm.Settings.Codec);
 
         Pick(vm, VideoCodec.H264);
         vm.SelectedFramerate = vm.Framerates.Single(option => option.Value == 60);
         vm.SelectedFramerate = vm.Framerates.Single(option => option.Value == 120);
-        Assert.Equal(VideoCodec.AV1, vm.Codecs.Single(option => option.IsRecommended).Codec);
+        Assert.Equal(VideoCodec.AV1, vm.Codec.Codecs.Single(option => option.IsRecommended).Codec);
         Assert.Equal(VideoCodec.H264, vm.Settings.Codec);
 
         // Nor is one saved before replaced
@@ -236,15 +239,15 @@ public class VideoSourceSelectWindowTests
         var vm = CreateWithHardware(new ScreenShareSettings { MaxHeight = 1440, Framerate = 120 },
             new EncoderRun("vaav1enc", 1440, 120, 0.23));
 
-        Assert.Equal(VideoCodec.H264, vm.Codecs.Single(option => option.IsRecommended).Codec);
-        Assert.Contains("23", vm.Codecs.Single(option => option.Codec == VideoCodec.AV1).Details);
+        Assert.Equal(VideoCodec.H264, vm.Codec.Codecs.Single(option => option.IsRecommended).Codec);
+        Assert.Contains("23", vm.Codec.Codecs.Single(option => option.Codec == VideoCodec.AV1).Details);
     }
 
     [Fact]
     public void AServerWithoutTheChoiceLeavesTheSavedCodec()
     {
-        var vm = new VideoSourceSelectWindowVM(null, null, null, false, new ScreenShareSettings { Framerate = 120 },
-            new DismissedPrompts(), mediaCapabilities: new Capabilities());
+        var vm = new VideoSourceSelectWindowVM(VideoSourceSelectOptions.ForScreen(new ScreenShareSettings { Framerate = 120 },
+            new DismissedPrompts()) with { MediaCapabilities = new Capabilities() });
         Assert.Null(vm.Settings.Codec);
     }
 
@@ -252,16 +255,16 @@ public class VideoSourceSelectWindowTests
     public void OnlyAnotherCodecOrResendingRestartsTheRunningShare()
     {
         var vm = CreateWithCodecs(new ScreenShareSettings(), new MonitorVideoInput(1));
-        Assert.False(vm.IsRestartingShare);
+        Assert.False(vm.Codec.IsRestartingShare);
 
         // What automatic comes to already
         Pick(vm, VideoCodec.H264);
-        Assert.False(vm.IsRestartingShare);
-        vm.IsRtxEnabled = false;
-        Assert.True(vm.IsRestartingShare);
-        vm.IsRtxEnabled = true;
+        Assert.False(vm.Codec.IsRestartingShare);
+        vm.Codec.IsRtxEnabled = false;
+        Assert.True(vm.Codec.IsRestartingShare);
+        vm.Codec.IsRtxEnabled = true;
         Pick(vm, VideoCodec.AV1);
-        Assert.True(vm.IsRestartingShare);
+        Assert.True(vm.Codec.IsRestartingShare);
     }
 
     [Fact]
@@ -271,18 +274,112 @@ public class VideoSourceSelectWindowTests
         try
         {
             VideoSettings.Apply(new VideoSettings { Camera = new VideoSettings { Encoder = VideoSettings.Off } });
-            var vm = new VideoSourceSelectWindowVM(null, null, null, false, new ScreenShareSettings { Codec = VideoCodec.H264 },
-                new DismissedPrompts(), mediaCapabilities: new Capabilities(), codec: VideoCodec.H264,
-                cameras: [new("first", "First camera")], canChooseCodec: true);
+            var vm = new VideoSourceSelectWindowVM(VideoSourceSelectOptions.ForCamera(
+                new ScreenShareSettings { Codec = VideoCodec.H264 }, new DismissedPrompts(), [new("first", "First camera")], null) with
+            {
+                MediaCapabilities = new Capabilities(), CanChooseCodec = true
+            });
 
-            Assert.NotNull(vm.CodecBlockText);
+            Assert.NotNull(vm.Codec.CodecBlockText);
             Assert.False(await vm.GoLive.CanExecute.FirstAsync());
 
             Pick(vm, VideoCodec.VP8);
-            Assert.Null(vm.CodecBlockText);
+            Assert.Null(vm.Codec.CodecBlockText);
             Assert.True(await vm.GoLive.CanExecute.FirstAsync());
         }
         finally { VideoSettings.Apply(previous); }
+    }
+
+    [Fact]
+    public void TheFirstCustomBitrateComesFromTheRecommendedCodec()
+    {
+        var vm = CreateWithHardware(new ScreenShareSettings { Framerate = 120 });
+
+        Assert.Equal(VideoCodec.AV1, vm.Settings.Codec);
+        Assert.Equal(vm.Settings.RecommendedBitrateKbps.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            vm.CustomBitrate);
+    }
+
+    [Fact]
+    public void ARunningShareKeepsItsCodecWhateverIsRecommended()
+    {
+        var codec = new CodecChoiceVM(VideoSourceSelectOptions.ForScreen(new ScreenShareSettings(), new DismissedPrompts()) with
+        {
+            MediaCapabilities = new Capabilities { H264Encoder = "vah264enc" }, CanChooseCodec = true
+        }, new ScreenShareSettings(), isChangingShare: true);
+
+        codec.UpdateAdvice(1080, 120);
+
+        Assert.Equal(VideoCodec.AV1, codec.Codecs.Single(option => option.IsRecommended).Codec);
+        Assert.Equal(VideoCodec.H264, codec.SentCodec);
+    }
+
+    [Fact]
+    public async Task RefreshedSourcesKeepTheirRowsAndTheChoice()
+    {
+        var provider = new ScreenSources { Windows = [new("One", 1), new("Two", 2)] };
+        var sources = new ScreenSourcesVM(provider, null);
+        sources.Load();
+        var two = sources.Windows[1];
+        sources.SelectedWindow = two;
+
+        provider.Windows = [new("New", 3), new("Two renamed", 2)];
+        await sources.RefreshAsync();
+
+        Assert.Equal(["New", "Two renamed"], sources.Windows.Select(item => item.Title));
+        Assert.Same(two, sources.Windows[1]);
+        Assert.Same(two, sources.SelectedWindow);
+        Assert.Equal(new WindowVideoInput(2), sources.SelectedInput);
+
+        provider.Windows = [new("New", 3)];
+        await sources.RefreshAsync();
+
+        Assert.Null(sources.SelectedWindow);
+        Assert.Null(sources.SelectedInput);
+    }
+
+    [Fact]
+    public void TheRunningShareIsOfferedAgain()
+    {
+        var provider = new ScreenSources { Windows = [new("One", 1)], Monitors = [new("Left", 10), new("Right", 11)] };
+        var sources = new ScreenSourcesVM(provider, new MonitorVideoInput(11));
+
+        sources.Load();
+
+        Assert.True(sources.IsMonitorsMode);
+        Assert.Equal(new MonitorVideoInput(11), sources.SelectedInput);
+    }
+
+    [Fact]
+    public void AMonitorSharesAllButOurOwnSound_AndOurOwnWindowNone()
+    {
+        var audio = new AudioChoiceVM(new ScreenShareSettings { IsAudioEnabled = true }, canShareAudio: true,
+            isCameraMode: false, listsScreens: true, screenCastClient: null, audioApps: null);
+        var ownProcessId = (uint)Environment.ProcessId;
+
+        Assert.True(audio.HasAudioToggle);
+        Assert.False(audio.HasAudioApps);
+
+        audio.IsMonitorsMode = true;
+        Assert.Equal(new ProcessLoopbackAudioInput(ownProcessId, IsExcluded: true), audio.CreateInput(null));
+        var monitorHint = audio.AudioHint;
+
+        audio.IsMonitorsMode = false;
+        Assert.NotEqual(monitorHint, audio.AudioHint);
+        Assert.Null(audio.CreateInput(new ScreenSource("Us", 1, ownProcessId)));
+        Assert.Equal(new ProcessLoopbackAudioInput(42, IsExcluded: false), audio.CreateInput(new ScreenSource("Game", 2, 42)));
+
+        audio.IsAudioEnabled = false;
+        Assert.Null(audio.AudioHint);
+        Assert.Null(audio.CreateInput(new ScreenSource("Game", 2, 42)));
+    }
+
+    private sealed class ScreenSources : IScreenSourceProvider
+    {
+        public IReadOnlyList<ScreenSource> Windows { get; set; } = [];
+        public IReadOnlyList<ScreenSource> Monitors { get; set; } = [];
+        public IReadOnlyList<ScreenSource> GetWindows() => Windows;
+        public IReadOnlyList<ScreenSource> GetMonitors() => Monitors;
     }
 
     private sealed class Capabilities : IMediaCapabilities
@@ -308,7 +405,7 @@ public class VideoSourceSelectWindowTests
     }
 
     private static VideoSourceSelectWindowVM Create(ScreenShareSettings settings) =>
-        new(null, null, null, false, settings, new DismissedPrompts());
+        new(VideoSourceSelectOptions.ForScreen(settings, new DismissedPrompts()));
 
     private sealed class DismissedPrompts : IDismissedPromptsRepository
     {

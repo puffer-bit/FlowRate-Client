@@ -13,7 +13,7 @@ namespace Client.Avalonia.Video;
 /// Shows frames in memory by copying them into a bitmap that the renderer uploads. It works
 /// everywhere, also without a GPU, and is what is left when nothing faster is.
 /// </summary>
-public class BitmapVideoPresenter : Control, IVideoPresenter
+public sealed class BitmapVideoPresenter : Control, IVideoPresenter
 {
     private readonly VideoFrameQueue _queue = new();
 

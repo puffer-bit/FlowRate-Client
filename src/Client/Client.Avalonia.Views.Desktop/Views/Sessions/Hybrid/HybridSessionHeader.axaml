@@ -15,15 +15,20 @@
 
     <!-- The session and the state of its connection, floating at the left end of the band of the controls of the
          session, straight on the picture -->
-    <Border Background="Transparent" Padding="6,4,12,4" MaxWidth="360">
-        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="6">
+
+    <!-- A faint card behind the name, so it reads on any picture without standing out like the controls -->
+    <Panel MaxWidth="360">
+        <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="10" Opacity="0.5"/>
+        <!-- Narrow (IsTiny): only the signal stays, the name goes -->
+        <Border Padding="{Binding $parent[hybrid:HybridSessionHeader].CardPadding}">
+        <Grid ColumnSpacing="{Binding $parent[hybrid:HybridSessionHeader].RowSpacing}" ColumnDefinitions="Auto, *">
             <!-- Opens the statistics of the connection -->
-            <Button Grid.Column="0" Classes="ghost" Padding="4" VerticalAlignment="Center"
+            <Button Theme="{StaticResource GhostButton}" Grid.Column="0" Padding="4" VerticalAlignment="Center"
                     ToolTip.Tip="{l:Text hybrid.stats.open}"
                     AutomationProperties.Name="{l:Text hybrid.stats.open}">
                 <Button.Flyout>
                     <Flyout Placement="TopEdgeAlignedLeft">
-                        <hybrid:HybridSessionStatsFlyout DataContext="{Binding}"
+                        <hybrid:HybridSessionStatsCard DataContext="{Binding}"
                                                           SessionLogsRequested="OnSessionLogs"/>
                     </Flyout>
                 </Button.Flyout>
@@ -46,7 +51,7 @@
                 </Panel>
             </Button>
 
-            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" IsVisible="{Binding !$parent[hybrid:HybridSessionHeader].IsTiny}" Spacing="2" VerticalAlignment="Center">
                 <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding SessionName}"
                                        FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis"/>
@@ -56,5 +61,6 @@
                                        TextTrimming="CharacterEllipsis"/>
             </StackPanel>
         </Grid>
-    </Border>
+        </Border>
+    </Panel>
 </UserControl>

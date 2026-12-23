@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class FramePacerTests
+public sealed class FramePacerTests
 {
     private const long Frame144 = 1_000_000_000 / 144;
 

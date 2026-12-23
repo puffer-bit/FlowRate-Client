@@ -1,6 +1,5 @@
 using Client.Application.Ports;
 using Client.GStreamer.Interop;
-using Gst;
 using Microsoft.Extensions.Logging;
 
 namespace Client.GStreamer.Video;

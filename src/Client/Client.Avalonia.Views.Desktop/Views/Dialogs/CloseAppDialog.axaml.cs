@@ -11,7 +11,7 @@ internal sealed record CloseAppDialogResult(CloseButtonAction Action, bool Remem
 /// Asks what the close button of the main window does. Shown with <see cref="InWindowDialog"/>,
 /// it returns a <see cref="CloseAppDialogResult"/>, or null when cancelled.
 /// </summary>
-internal partial class CloseAppDialog : UserControl
+internal sealed partial class CloseAppDialog : UserControl
 {
     public CloseAppDialog()
     {

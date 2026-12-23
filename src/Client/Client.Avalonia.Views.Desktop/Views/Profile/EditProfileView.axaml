@@ -22,7 +22,7 @@
         <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource BaseUserIcon}"
                              Title="{l:Text main.profile.title}" Subtitle="{l:Text profile.edit.hint}"/>
 
-        <Border Grid.Row="1" Classes="dialogSeparator"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
         <ScrollViewer Grid.Row="2" MaxHeight="480" HorizontalScrollBarVisibility="Disabled">
             <Border Margin="{StaticResource DialogBodyMargin}" Padding="12" CornerRadius="{StaticResource SurfaceCornerRadius}"
@@ -43,39 +43,39 @@
                                                  Text="{Binding UserId, StringFormat='ID: {0}'}"
                                                  IsVisible="{Binding UserId, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                             <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                <Button Classes="ghost" Command="{Binding RemoveAvatarCommand}"
+                                <Button Theme="{StaticResource GhostButton}" Command="{Binding RemoveAvatarCommand}"
                                         Content="{l:Text common.remove}"/>
                             </WrapPanel>
                         </StackPanel>
                     </Grid>
-                    <TextBlock Classes="fieldError" Text="{Binding AvatarPicker.AvatarError}"
+                    <TextBlock Theme="{StaticResource FieldError}" Text="{Binding AvatarPicker.AvatarError}"
                                IsVisible="{Binding AvatarPicker.AvatarError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                     <!-- Name -->
                     <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="{l:Text profile.field.name}"/>
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text profile.field.name}"/>
                         <TextBox x:Name="NameInput"
                                  PlaceholderText="{l:Text profile.name.yours}"
                                  Text="{Binding Name}"
                                  Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="fieldError" Text="{Binding NameError}"
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding NameError}"
                                    IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="hint" Text="{Binding NameHint}"
+                        <TextBlock Theme="{StaticResource Hint}" Text="{Binding NameHint}"
                                    IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNull}}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
         </ScrollViewer>
 
-        <Border Grid.Row="3" Classes="dialogSeparator"/>
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
 
         <!-- Footer -->
-        <Grid Grid.Row="4" Classes="dialogFooter" ColumnDefinitions="*, Auto">
+        <Grid Grid.Row="4" Margin="{StaticResource DialogFooterMargin}" ColumnDefinitions="*, Auto">
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
                 <Button Command="{Binding CloseCommand}" IsCancel="True" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.cancel}">
                     <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>
                 </Button>
 
-                <Button Classes="primary" Command="{Binding SaveCommand}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.save}">
+                <Button Theme="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.save}">
                     <Grid>
                         <common:ActionLabel HorizontalAlignment="Center" IsVisible="{Binding !IsBusy}" Icon="{StaticResource DesktopSaveIcon}" Text="{l:Text common.save}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left"

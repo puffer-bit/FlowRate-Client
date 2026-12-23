@@ -16,15 +16,17 @@
         </Flyout>
     </UserControl.ContextFlyout>
 
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- Offline the card only dims; Fluent's grey disabled fill would make it look like a pressed button -->
-        <Style Selector="Button.userCard:disabled /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
-    </UserControl.Styles>
+        <ControlTheme x:Key="UserCardButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Style Selector="^:disabled /template/ ContentPresenter">
+                <Setter Property="Background" Value="Transparent"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <!-- The same ghost button as the hybrid session header above, so the avatar and its icon line up -->
-    <Button Classes="ghost userCard"
+    <Button Theme="{StaticResource UserCardButton}"
             HorizontalAlignment="Stretch"
             HorizontalContentAlignment="Stretch"
             VerticalAlignment="Center"

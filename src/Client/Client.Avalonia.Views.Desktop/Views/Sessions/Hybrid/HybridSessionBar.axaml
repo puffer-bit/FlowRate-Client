@@ -1,0 +1,231 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:hybrid="clr-namespace:Client.Views.Sessions.Hybrid"
+             xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="56"
+             x:DataType="hybridVm:HybridSessionStatusBarVM"
+             x:Class="Client.Views.Sessions.Hybrid.HybridSessionBar">
+
+    <!-- The control bar at the bottom of a session, floating over its pictures, in a window and in full screen
+         alike: the voice and sharing buttons, the way into or out of the full screen, and out of the session -->
+    <UserControl.Resources>
+        <ControlTheme x:Key="BarAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+            </Style>
+            <Style Selector="^.sharing /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
+            </Style>
+            <Style Selector="^.afk /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource AfkActiveBackgroundBrush}"/>
+            </Style>
+            <Style Selector="^.mutedSpeech /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
+            </Style>
+        </ControlTheme>
+        <!-- Leaving the session, or the picture over the whole surface, stands apart, in the red of the buttons that delete or leave -->
+        <!-- On the button itself: a plain template style would lose to the template's own binding of the fill -->
+        <ControlTheme x:Key="BarLeave" TargetType="Button" BasedOn="{StaticResource BarAction}">
+            <Setter Property="Background" Value="{DynamicResource ColorDanger}"/>
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ColorDangerHover}"/>
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ColorDangerPressed}"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="BarToggle" TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+            </Style>
+            <Style Selector="^:checked /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource PeerItemSelectedBrush}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <!-- Two cards: the controls of the session, and apart from them the way out -->
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <Border Background="{DynamicResource BackgroundBrush}"
+                CornerRadius="10"
+                Padding="8">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+
+                <Button Theme="{StaticResource BarAction}" Classes.mutedSpeech="{Binding IsMicrophoneWarningLit}"
+                        Command="{Binding ToggleMicrophoneCommand}"
+                        hybrid:AudioSettingsMenu.Menu="{Binding MicrophoneMenu}"
+                        ToolTip.Tip="{l:Text main.voice.toggleMicrophone}"
+                        AutomationProperties.Name="{l:Text main.voice.toggleMicrophone}">
+                    <Image Width="22" Height="22" anim:IconSwap.Animate="True" Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                </Button>
+
+                <Button Theme="{StaticResource BarAction}"
+                        Command="{Binding ToggleSoundCommand}"
+                        hybrid:AudioSettingsMenu.Menu="{Binding OutputMenu}"
+                        ToolTip.Tip="{l:Text main.voice.toggleSound}"
+                        AutomationProperties.Name="{l:Text main.voice.toggleSound}">
+                    <Panel>
+                        <Image Width="22" Height="22" anim:IconSwap.Animate="True" Source="{StaticResource HeadphonesIcon}" IsVisible="{Binding IsSoundOn}"/>
+                        <Image Width="22" Height="22" anim:IconSwap.Animate="True" Source="{StaticResource CrossedHeadphonesIcon}" IsVisible="{Binding !IsSoundOn}"/>
+                    </Panel>
+                </Button>
+
+                <Grid IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsMinimal}" ColumnDefinitions="40,16" ColumnSpacing="1">
+                    <Button Grid.Column="1" Theme="{StaticResource BarAction}" Width="16" MinWidth="0"
+                            ToolTip.Tip="{l:Text hybrid.afk.title}" AutomationProperties.Name="{l:Text hybrid.afk.title}">
+                        <Button.Flyout>
+                            <Flyout Placement="TopEdgeAlignedRight"><hybrid:AfkReasonCard/></Flyout>
+                        </Button.Flyout>
+                        <Image Width="12" Height="12" Source="{StaticResource DropdownTriangleIcon}"/>
+                    </Button>
+                    <Button Grid.Column="0" Theme="{StaticResource BarAction}" Classes.afk="{Binding IsAfk}"
+                            Command="{Binding ToggleAfkCommand}" ToolTip.Tip="{Binding AfkHint}"
+                            AutomationProperties.Name="{Binding AfkHint}">
+                        <Image Width="22" Height="22" Source="{StaticResource AfkIcon}"/>
+                    </Button>
+                </Grid>
+
+                <hybrid:HybridBroadcastButton ButtonTheme="{StaticResource BarAction}"
+                                              IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsMinimal}"/>
+
+                <Border IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsMinimal}" Width="1" Height="24" Margin="4,0" VerticalAlignment="Center"
+                        Background="{DynamicResource SettingsCardBorderBrush}"/>
+
+                <!-- On a narrow session the secondary buttons go into this menu -->
+                <Button Theme="{StaticResource BarAction}" IsVisible="{Binding $parent[hybrid:HybridSessionBar].IsCompact}"
+                        ToolTip.Tip="{l:Text chat.more}"
+                        AutomationProperties.Name="{l:Text chat.more}">
+                    <Button.Flyout>
+                        <Flyout Placement="TopEdgeAlignedRight">
+                            <StackPanel Spacing="2">
+                                <!-- AFK and the broadcast, when the bar has no room for their own buttons -->
+                                <StackPanel x:Name="MinorItems" Spacing="2" IsVisible="False">
+                                    <menus:MenuItemButton Icon="{StaticResource AfkIcon}"
+                                                          Content="{l:Text hybrid.afk.go}"
+                                                          IsVisible="{Binding !IsAfk}"
+                                                          Command="{Binding ToggleAfkCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Icon="{StaticResource AfkIcon}"
+                                                          Content="{Binding AfkHint}"
+                                                          IsVisible="{Binding IsAfk}"
+                                                          Command="{Binding ToggleAfkCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.start}"
+                                                          IsVisible="{Binding !IsCameraOn}"
+                                                          ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding CameraBlockText}"
+                                                          Command="{Binding ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.stop}"
+                                                          IsVisible="{Binding IsCameraOn}" Command="{Binding ToggleCameraCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Icon="{StaticResource ScreenShareIcon}" Content="{l:Text broadcast.screen.start}"
+                                                          IsVisible="{Binding !IsScreenShareOn}"
+                                                          ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ScreenBlockText}"
+                                                          Command="{Binding ToggleScreenShareCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text hybrid.screen.change}"
+                                                          IsVisible="{Binding IsScreenShareOn}" Command="{Binding ChangeScreenShareCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
+                                                          IsVisible="{Binding IsScreenShareOn}" Command="{Binding ToggleScreenShareCommand}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <Separator Theme="{StaticResource MenuSeparator}"/>
+                                </StackPanel>
+                                <menus:MenuItemButton Icon="{StaticResource BaseUsersIcon}"
+                                                      Content="{l:Text hybrid.participants.toggle}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"
+                                                      Click="OnParticipantsClick"/>
+                                <menus:MenuItemButton x:Name="MenuFullscreen"
+                                                      Icon="{StaticResource FullscreenIcon}"
+                                                      Content="{l:Text hybrid.fullscreen}"
+                                                      Command="{Binding ToggleFullscreenCommand}"
+                                                      menus:FlyoutMenu.CloseOnClick="True"/>
+                                <menus:MenuItemButton x:Name="MenuExitFullscreen"
+                                                      Icon="{StaticResource CollapseIcon}"
+                                                      Content="{l:Text hybrid.fullscreen.exit}"
+                                                      Command="{Binding ToggleFullscreenCommand}"
+                                                      IsVisible="False"
+                                                      menus:FlyoutMenu.CloseOnClick="True"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                    <Image Width="22" Height="22" Source="{StaticResource MoreIcon}"/>
+                </Button>
+
+                <ToggleButton Theme="{StaticResource BarToggle}" IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsCompact}"
+                              IsChecked="{Binding IsUserListVisible}"
+                              ToolTip.Tip="{l:Text hybrid.participants.toggle}"
+                              AutomationProperties.Name="{l:Text hybrid.participants.toggle}">
+                    <Image Width="22" Height="22" Source="{StaticResource BaseUsersIcon}"/>
+                </ToggleButton>
+                <Panel IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsCompact}">
+                <Button Theme="{StaticResource BarAction}"
+                        IsVisible="{Binding !$parent[hybrid:HybridSessionBar].IsFullscreen}"
+                        Command="{Binding ToggleFullscreenCommand}"
+                        ToolTip.Tip="{l:Text hybrid.fullscreen}"
+                        AutomationProperties.Name="{l:Text hybrid.fullscreen}">
+                    <Image Width="22" Height="22" Source="{StaticResource FullscreenIcon}"/>
+                </Button>
+                <Button Theme="{StaticResource BarAction}"
+                        IsVisible="{Binding $parent[hybrid:HybridSessionBar].IsFullscreen}"
+                        Command="{Binding ToggleFullscreenCommand}"
+                        ToolTip.Tip="{l:Text hybrid.fullscreen.exit}"
+                        AutomationProperties.Name="{l:Text hybrid.fullscreen.exit}">
+                    <Image Width="22" Height="22" Source="{StaticResource CollapseIcon}"/>
+                </Button>
+                </Panel>
+
+            </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource BackgroundBrush}"
+                CornerRadius="10"
+                Padding="8">
+            <Panel>
+                <!-- While a picture takes the whole surface, the way out of it stands where leaving the
+                     session usually is -->
+                <Button Theme="{StaticResource BarLeave}"
+                        IsVisible="{Binding HasExpandedStream}"
+                        Command="{Binding StopWatchingExpandedCommand}"
+                        ToolTip.Tip="{Binding StopWatchingExpandedLabel}"
+                        AutomationProperties.Name="{Binding StopWatchingExpandedLabel}">
+                    <Image Width="22" Height="22" Source="{StaticResource CrossedEyeIcon}"/>
+                </Button>
+                <Button Theme="{StaticResource BarLeave}"
+                        IsVisible="{Binding !HasExpandedStream}"
+                        Command="{Binding CloseCommand}"
+                        ToolTip.Tip="{l:Text main.voice.leave}"
+                        AutomationProperties.Name="{l:Text main.voice.leave}">
+                    <Image Width="22" Height="22" Source="{StaticResource DoorWithRedArrowIcon}"/>
+                </Button>
+            </Panel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -6,7 +6,7 @@ namespace Client.Views.Main;
 /// The list behind the task segment of the status bar: what uploads, downloads and compresses, how far
 /// it got, and a cancel for what can be stopped.
 /// </summary>
-public partial class TasksFlyout : UserControl
+public sealed partial class TasksFlyout : UserControl
 {
     public TasksFlyout()
     {

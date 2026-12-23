@@ -7,6 +7,6 @@ namespace Client.Avalonia.Controls.Settings;
 /// <see cref="SettingsRow"/>s, which draw the separators between themselves; any other control
 /// can be placed in it as well.
 /// </summary>
-public class SettingsCard : ItemsControl
+public sealed class SettingsCard : ItemsControl
 {
 }

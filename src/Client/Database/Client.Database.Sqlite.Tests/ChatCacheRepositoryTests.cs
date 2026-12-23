@@ -8,7 +8,7 @@ using Client.Database.Sqlite.Repositories;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class ChatCacheRepositoryTests
+public sealed class ChatCacheRepositoryTests
 {
     private static readonly ChatCacheKey Chat = new("instance", 7);
     private static readonly DateTimeOffset SentTime = new(2026, 10, 13, 8, 0, 0, TimeSpan.Zero);

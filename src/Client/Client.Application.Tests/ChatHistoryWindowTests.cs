@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatHistoryWindowTests
+public sealed class ChatHistoryWindowTests
 {
     private static ChatMessageModel Message(int id) => new()
     {

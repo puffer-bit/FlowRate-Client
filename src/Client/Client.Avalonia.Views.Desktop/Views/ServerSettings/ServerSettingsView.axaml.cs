@@ -8,7 +8,7 @@ using Client.ViewModels.ServerSettings;
 
 namespace Client.Views.ServerSettings;
 
-internal partial class ServerSettingsView : ViewControl<ServerSettingsVM>
+internal sealed partial class ServerSettingsView : ViewControl<ServerSettingsVM>
 {
     private void Tabs_OnDoubleTapped(object? sender, TappedEventArgs e)
     {

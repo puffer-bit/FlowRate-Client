@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             x:DataType="chatVm:ChatComposerVM"
+             xmlns:local="clr-namespace:Client.Views.Shared.Chat"
+             x:Class="Client.Views.Shared.Chat.ChatReplyBar">
+    <UserControl.Resources>
+        <!-- ClipToBounds in the theme and not a value of the element: the end of a fold clears the value
+             the element has -->
+        <ControlTheme x:Key="ReplyBarGrid" TargetType="Grid">
+            <Setter Property="Margin" Value="10,8,6,0"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Style Selector="^.touch">
+                <Setter Property="Margin" Value="14,8,6,0"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ReplyBarClose" TargetType="Button" BasedOn="{StaticResource ComposerIcon}">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Style Selector="^.touch">
+                <Setter Property="Width" Value="36"/>
+                <Setter Property="Height" Value="36"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+    <!-- On a phone (IsTouch) the bar takes its sizes, and its buttons don't take the focus, so the keyboard
+         stays up -->
+    <Grid Theme="{StaticResource ReplyBarGrid}" Classes.touch="{Binding $parent[local:ChatReplyBar].IsTouch}"
+          anim:Presence.Appear="Unfold"
+          anim:Presence.Leave="Fold"
+          anim:Presence.IsLeaving="{Binding IsReplyBarLeaving}"
+          IsVisible="{Binding ReplyBarPreview, Converter={x:Static ObjectConverters.IsNotNull}}"
+          ColumnDefinitions="Auto, *, Auto">
+        <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
+               VerticalAlignment="Center" Opacity="0.8"
+               IsVisible="{Binding !ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
+               Source="{StaticResource ReplyIcon}"/>
+        <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
+               VerticalAlignment="Center" Opacity="0.8"
+               IsVisible="{Binding ReplyBarPreview?.IsEdit, FallbackValue=False, TargetNullValue=False}"
+               Source="{StaticResource PencilIcon}"/>
+
+        <Button Grid.Column="1"
+                Theme="{StaticResource MsgReplyTheme}"
+                Focusable="{Binding !$parent[local:ChatReplyBar].IsTouch}"
+                Margin="0"
+                MaxWidth="Infinity"
+                HorizontalAlignment="Stretch"
+                Command="{Binding JumpToReplyTargetCommand}"
+                ToolTip.Tip="{l:Text chat.goToMessage}">
+            <Border Theme="{StaticResource MsgReplyBodyTheme}">
+                <StackPanel>
+                    <TextBlock Theme="{StaticResource MsgReplyUsernameTheme}" Foreground="{DynamicResource ColorAccentHover}"
+                               Text="{Binding ReplyBarPreview?.ReplyTitle}"/>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Image Width="14" Height="14" Margin="0,0,5,0"
+                               Source="{StaticResource ClipIcon}"
+                               IsVisible="{Binding ReplyBarPreview?.HasAttachments, FallbackValue=False, TargetNullValue=False}"/>
+                        <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="1" FontSize="{StaticResource SmallFontSize}"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                           Text="{Binding ReplyBarPreview?.Text}"
+                                           MaxLines="1"
+                                           TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Button>
+
+        <Button Theme="{StaticResource ReplyBarClose}" Grid.Column="2"
+                Classes.touch="{Binding $parent[local:ChatReplyBar].IsTouch}"
+                Focusable="{Binding !$parent[local:ChatReplyBar].IsTouch}"
+                Margin="6,0,0,0"
+                VerticalAlignment="Center"
+                ToolTip.Tip="{Binding CancelBarToolTip}"
+                Command="{Binding ResetReplyMessageCommand}"
+                AutomationProperties.Name="{Binding CancelBarToolTip}">
+            <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+        </Button>
+    </Grid>
+</UserControl>

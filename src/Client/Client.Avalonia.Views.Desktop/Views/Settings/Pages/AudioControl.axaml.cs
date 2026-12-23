@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Specialized;
 using System.IO;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -8,10 +9,11 @@ using Avalonia.Platform.Storage;
 using Client.Avalonia.Controls.Settings;
 using Client.ViewModels.Settings.Pages;
 using Client.Views.Common;
+using Client.Views.Shared;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class AudioControl : ViewControl<AudioControlVM>
+public sealed partial class AudioControl : ViewControl<AudioControlVM>
 {
     // Remembered with the collapsed sections of the settings, where a key that is listed is folded
     private const string SoundListKey = "audio.soundEvents";
@@ -77,7 +79,9 @@ public partial class AudioControl : ViewControl<AudioControlVM>
         (DataContext as AudioControlVM)?.RefreshSoundPacks();
     }
 
-    private async void OnOpenSoundPacksFolder(object? sender, RoutedEventArgs e)
+    private void OnOpenSoundPacksFolder(object? sender, RoutedEventArgs e) => UiTask.Run(OpenSoundPacksFolderAsync);
+
+    private async Task OpenSoundPacksFolderAsync()
     {
         if (DataContext is not AudioControlVM viewModel || TopLevel.GetTopLevel(this) is not { } topLevel)
             return;

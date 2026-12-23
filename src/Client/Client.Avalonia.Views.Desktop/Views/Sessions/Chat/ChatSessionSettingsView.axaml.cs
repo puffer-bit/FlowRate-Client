@@ -6,7 +6,7 @@ using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Views.Sessions.Chat;
 
-internal partial class ChatSessionSettingsView : ViewControl<ChatSessionSettingsWindowVM>
+internal sealed partial class ChatSessionSettingsView : ViewControl<ChatSessionSettingsWindowVM>
 {
     public ChatSessionSettingsView()
     {

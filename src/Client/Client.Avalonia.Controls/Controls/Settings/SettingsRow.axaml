@@ -1,25 +1,11 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:text="clr-namespace:Client.Avalonia.Controls.Text"
-        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
-        xmlns:settings="clr-namespace:Client.Avalonia.Controls.Settings">
-    <Design.PreviewWith>
-        <Border Padding="20" Width="460">
-            <settings:SettingsCard>
-                <settings:SettingsRow Title="Setting" Description="What the setting does">
-                    <CheckBox/>
-                </settings:SettingsRow>
-                <settings:SettingsRow Title="Wide setting" ContentPlacement="Below">
-                    <ProgressBar Value="40"/>
-                </settings:SettingsRow>
-                <settings:SettingsRow Title="Unavailable setting" IsEnabled="False">
-                    <CheckBox/>
-                </settings:SettingsRow>
-            </settings:SettingsCard>
-        </Border>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:layout="clr-namespace:Client.Avalonia.Styles.Layout;assembly=Client.Avalonia.Styles"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:text="clr-namespace:Client.Avalonia.Controls.Text"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:settings="clr-namespace:Client.Avalonia.Controls.Settings">
 
-    <Style Selector="settings|SettingsRow">
+    <ControlTheme x:Key="{x:Type settings:SettingsRow}" TargetType="settings:SettingsRow">
         <Setter Property="Padding" Value="{DynamicResource SettingsRowPadding}"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         <Setter Property="Template">
@@ -60,57 +46,68 @@
                 </Panel>
             </ControlTemplate>
         </Setter>
-    </Style>
 
-    <Style Selector="settings|SettingsRow:transitions-ready">
-        <Setter Property="Transitions">
-            <Transitions>
-                <anim:SmoothBrushTransition Property="Foreground" Duration="{anim:Motion Medium}"/>
-            </Transitions>
-        </Setter>
-    </Style>
+        <Style Selector="^:transitions-ready">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <anim:SmoothBrushTransition Property="Foreground" Duration="{anim:Motion Medium}"/>
+                </Transitions>
+            </Setter>
+        </Style>
 
-    <!-- Shown for a moment when the settings search brings the row into view -->
-    <Style Selector="settings|SettingsRow /template/ Border#highlight">
-        <Setter Property="Opacity" Value="0"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <DoubleTransition Property="Opacity" Duration="{anim:Motion ExtraLong}" Easing="{anim:Ease Standard}"/>
-            </Transitions>
-        </Setter>
-    </Style>
-    <Style Selector="settings|SettingsRow:highlighted /template/ Border#highlight">
-        <Setter Property="Opacity" Value="1"/>
-    </Style>
+        <!-- Shown for a moment when the settings search brings the row into view -->
+        <Style Selector="^ /template/ Border#highlight">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion ExtraLong}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:highlighted /template/ Border#highlight">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
 
-    <!-- The first row of a card has nothing above it to be separated from -->
-    <Style Selector="settings|SettingsRow:nth-child(1) /template/ Border#separator">
-        <Setter Property="IsVisible" Value="False"/>
-    </Style>
+        <!-- The first row of a card has nothing above it to be separated from -->
+        <Style Selector="^:nth-child(1) /template/ Border#separator">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
 
-    <Style Selector="settings|SettingsRow /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Grid.Row" Value="0"/>
-        <Setter Property="Grid.Column" Value="1"/>
-        <Setter Property="Margin" Value="16,0,0,0"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-    </Style>
-    <Style Selector="settings|SettingsRow[ContentPlacement=Below] /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Grid.Row" Value="1"/>
-        <Setter Property="Grid.Column" Value="0"/>
-        <Setter Property="Grid.ColumnSpan" Value="2"/>
-        <Setter Property="Margin" Value="0,10,0,2"/>
-    </Style>
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Grid.Row" Value="0"/>
+            <Setter Property="Grid.Column" Value="1"/>
+            <Setter Property="Margin" Value="16,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="^[ContentPlacement=Below] /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Grid.Row" Value="1"/>
+            <Setter Property="Grid.Column" Value="0"/>
+            <Setter Property="Grid.ColumnSpan" Value="2"/>
+            <Setter Property="Margin" Value="0,10,0,2"/>
+        </Style>
 
-    <!-- A setting that cannot be changed reads as secondary text -->
-    <Style Selector="settings|SettingsRow:disabled">
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-    </Style>
-    <Style Selector="settings|SettingsRow:disabled /template/ TextBlock#description">
-        <Setter Property="Foreground" Value="{DynamicResource SettingsRowDisabledDescriptionBrush}"/>
-    </Style>
+        <!-- A setting that cannot be changed reads as secondary text -->
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+        <Style Selector="^:disabled /template/ TextBlock#description">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsRowDisabledDescriptionBrush}"/>
+        </Style>
+
+        <!-- Too narrow for the editor on the right (SettingsLayout.IsStacked, set by the platform's layout):
+             it goes under the title, as wide as the row -->
+        <Style Selector="^[(layout|SettingsLayout.IsStacked)=True] /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Grid.Row" Value="1"/>
+            <Setter Property="Grid.Column" Value="0"/>
+            <Setter Property="Grid.ColumnSpan" Value="2"/>
+            <Setter Property="Margin" Value="0,10,0,2"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+    </ControlTheme>
 
     <!-- Unfolds the rows nested under its own: the same arrow as on a section header, down while they are shown -->
-    <Style Selector="settings|SettingsRow > ToggleButton.expander">
+    <ControlTheme x:Key="SettingsRowExpander" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <ControlTemplate>
@@ -127,25 +124,19 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-    </Style>
-    <Style Selector="settings|SettingsRow > ToggleButton.expander /template/ Path#chevron">
-        <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
-            </Transitions>
-        </Setter>
-    </Style>
-    <Style Selector="settings|SettingsRow > ToggleButton.expander:checked /template/ Path#chevron">
-        <Setter Property="RenderTransform" Value="rotate(0deg)"/>
-    </Style>
-    <Style Selector="settings|SettingsRow > ToggleButton.expander:pointerover /template/ Path#chevron">
-        <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
-    </Style>
-
-    <!-- A check box in a row has no label of its own: the row title is the label -->
-    <Style Selector="settings|SettingsRow > CheckBox">
-        <Setter Property="MinWidth" Value="0"/>
-        <Setter Property="Padding" Value="0"/>
-    </Style>
-</Styles>
+        <Style Selector="^ /template/ Path#chevron">
+            <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:checked /template/ Path#chevron">
+            <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+        </Style>
+        <Style Selector="^:pointerover /template/ Path#chevron">
+            <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

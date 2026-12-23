@@ -13,8 +13,9 @@
              anim:Presence.Leave="Fade"
              anim:Presence.Duration="Short">
 
-    <UserControl.Styles>
-        <Style Selector="Border#Outline">
+    <UserControl.Resources>
+        <!-- The outline of the card; orange while the experimental features are on -->
+        <ControlTheme x:Key="CardOutline" TargetType="Border">
             <Setter Property="BorderBrush" Value="{DynamicResource DialogBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Transitions">
@@ -23,24 +24,23 @@
                     <ThicknessTransition Property="BorderThickness" Duration="{anim:Motion ExtraLong}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="Border#ExperimentalGlow">
+            <Style Selector="^.experimental">
+                <Setter Property="BorderBrush" Value="{DynamicResource ExperimentalFrameBrush}"/>
+                <Setter Property="BorderThickness" Value="2"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ExperimentalGlow" TargetType="Border">
             <Setter Property="Opacity" Value="0"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="{anim:Motion ExtraLong}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <!-- Set by the settings while the experimental features are on: the frame of an own stream, in orange -->
-        <Style Selector="dialogs|DialogOverlay.experimental Border#Outline">
-            <Setter Property="BorderBrush" Value="{DynamicResource ExperimentalFrameBrush}"/>
-            <Setter Property="BorderThickness" Value="2"/>
-        </Style>
-        <Style Selector="dialogs|DialogOverlay.experimental Border#ExperimentalGlow">
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.experimental">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto, *, Auto">
     <!-- The backdrop covers the title bar of the window too, so the dialog brings its own: the strip
@@ -64,7 +64,8 @@
 
         <!-- The orange glow of the settings while the experimental features are on; hidden behind the card,
              only its shadow shows. It fades in and out together with the color of the outline -->
-        <Border x:Name="ExperimentalGlow"
+        <Border x:Name="ExperimentalGlow" Theme="{StaticResource ExperimentalGlow}"
+                Classes.experimental="{Binding $parent[dialogs:DialogOverlay].IsExperimental}"
                 Background="{DynamicResource BackgroundBrush}"
                 CornerRadius="{StaticResource SurfaceCornerRadius}"
                 BoxShadow="{DynamicResource ExperimentalGlowShadow}"
@@ -79,7 +80,8 @@
         </Border>
 
         <!-- Drawn above the content: the square corners of the content would otherwise cover the rounded outline -->
-        <Border x:Name="Outline"
+        <Border x:Name="Outline" Theme="{StaticResource CardOutline}"
+                Classes.experimental="{Binding $parent[dialogs:DialogOverlay].IsExperimental}"
                 CornerRadius="{StaticResource SurfaceCornerRadius}"
                 IsHitTestVisible="False"/>
     </Panel>

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class EncoderTroubleTests
+public sealed class EncoderTroubleTests
 {
     [Theory]
     // The encoder holds a picture longer than the interval and still takes every one

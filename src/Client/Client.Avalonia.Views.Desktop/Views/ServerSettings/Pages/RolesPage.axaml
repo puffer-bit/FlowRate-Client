@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:common="clr-namespace:Client.Views.Common"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:serverSettingsVm="clr-namespace:Client.ViewModels.ServerSettings;assembly=Client.Avalonia.ViewModels"
              xmlns:controls="clr-namespace:Client.Avalonia.Controls;assembly=Client.Avalonia.Controls"
@@ -11,26 +12,15 @@
              x:Class="Client.Views.ServerSettings.Pages.RolesPage"
              x:DataType="serverSettingsVm:RolesTabVM"
              x:Name="Root">
-    <UserControl.Styles>
-        <Style Selector="Border.card">
+    <UserControl.Resources>
+        <ControlTheme x:Key="RolesCard" TargetType="Border">
             <Setter Property="Padding" Value="14,10"/>
             <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </Style>
-        <!-- A role without a color shows a plain dot -->
-        <Style Selector="Ellipse.roleDot">
-            <Setter Property="Width" Value="12"/>
-            <Setter Property="Height" Value="12"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Fill" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-        <Style Selector="Ellipse.roleDot.headerDot">
-            <Setter Property="Width" Value="16"/>
-            <Setter Property="Height" Value="16"/>
-        </Style>
-        <Style Selector="Button.swatch">
+        </ControlTheme>
+        <ControlTheme x:Key="Swatch" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Width" Value="26"/>
             <Setter Property="Height" Value="26"/>
             <Setter Property="Padding" Value="2"/>
@@ -38,25 +28,17 @@
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="Background" Value="Transparent"/>
-            <!-- The ellipses have no size of their own: centered, as every Button is, they shrink to nothing -->
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
-        </Style>
-        <Style Selector="Button.swatch.selected">
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.permissionDescription">
-            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.selected">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <ui:SettingsPage>
         <Grid x:Name="RolesLayout" ColumnDefinitions="230,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="16">
             <StackPanel x:Name="RoleList" Spacing="10">
                 <Grid ColumnDefinitions="*, Auto">
-                    <controls:SettingsHeader Text="{l:Text serverSettings.roles.section.roles}"/>
+                    <controls:SettingsHeader Margin="0" Text="{l:Text serverSettings.roles.section.roles}"/>
                     <Button Grid.Column="1" VerticalAlignment="Center" Command="{Binding CreateCommand}"
                             IsVisible="{Binding CanCreate}" AutomationProperties.Name="{l:Text serverSettings.roles.create}">
                         <common:ActionLabel Icon="{StaticResource PlusIcon}" Text="{l:Text serverSettings.roles.create}"/>
@@ -66,7 +48,7 @@
                 <TextBlock Text="{l:Text serverSettings.roles.hierarchyHint}" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <!-- Highest first: a role manages only the roles below it -->
-                <Border Classes="card" Padding="4">
+                <Border Theme="{StaticResource RolesCard}" Padding="4">
                     <ListBox MaxHeight="420" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" Background="Transparent">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="serverSettingsVm:RoleRowVM">
@@ -91,7 +73,7 @@
                                                                               menus:FlyoutMenu.CloseOnClick="True"
                                                                               IsEnabled="{Binding CanMoveDown}"
                                                                               Command="{Binding MoveDown}"/>
-                                                        <Separator/>
+                                                        <Separator Theme="{StaticResource MenuSeparator}"/>
                                                         <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
                                                                               Content="{l:Text serverSettings.roles.delete}"
                                                                               menus:FlyoutMenu.CloseOnClick="True"
@@ -102,13 +84,7 @@
                                             </menus:LazyFlyout.ContentTemplate>
                                         </Flyout>
                                     </Grid.ContextFlyout>
-                                    <Panel VerticalAlignment="Center">
-                                        <Ellipse Classes="roleDot"
-                                                 IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                        <Ellipse Classes="roleDot"
-                                                 Fill="{Binding Color, Converter={x:Static converters:RoleColorConverter.Instance}}"
-                                                 IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                    </Panel>
+                                    <indicators:RoleDot RoleColor="{Binding Color}" Width="12" Height="12"/>
                                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}"
                                                TextTrimming="CharacterEllipsis"/>
                                 </Grid>
@@ -131,22 +107,16 @@
                         <StackPanel Spacing="4">
                             <!-- The dot follows the color being chosen, as the name follows the name being typed -->
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                                <Panel VerticalAlignment="Center">
-                                    <Ellipse Classes="roleDot headerDot"
-                                             IsVisible="{Binding Editor.SelectedColor, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                    <Ellipse Classes="roleDot headerDot"
-                                             Fill="{Binding Editor.SelectedColor, Converter={x:Static converters:RoleColorConverter.Instance}}"
-                                             IsVisible="{Binding Editor.SelectedColor, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                </Panel>
+                                <indicators:RoleDot RoleColor="{Binding Editor.SelectedColor}" Width="16" Height="16"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Editor.Name}" FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis"/>
                             </Grid>
                             <TextBlock Text="{l:Text serverSettings.roles.unsaved}" IsVisible="{Binding Editor.IsDirty}"
                                        Foreground="{DynamicResource WarningBrush}" FontSize="{StaticResource CaptionFontSize}"/>
                         </StackPanel>
-                        <Button Grid.Column="1" Classes="ghost" Command="{Binding ReloadCommand}"
+                        <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Command="{Binding ReloadCommand}"
                                 IsVisible="{Binding Editor.IsDirty}" Content="{l:Text common.cancel}"/>
-                        <Button Grid.Column="2" Classes="save" Command="{Binding SaveCommand}"
+                        <Button Theme="{StaticResource SaveButton}" Grid.Column="2" Command="{Binding SaveCommand}"
                                 IsVisible="{Binding Editor.CanEdit}" Content="{l:Text serverSettings.roles.save}"/>
                     </Grid>
 
@@ -163,16 +133,16 @@
 
                     <hints:HintBlock Text="{l:Text serverSettings.roles.cannotEdit}" IsVisible="{Binding !Editor.CanEdit}"/>
 
-                    <Border Classes="card">
+                    <Border Theme="{StaticResource RolesCard}">
                         <StackPanel Spacing="10" IsEnabled="{Binding Editor.CanEdit}">
                             <StackPanel Spacing="6" IsVisible="{Binding !Editor.IsEveryone}">
-                                <TextBlock Classes="fieldLabel" Text="{l:Text serverSettings.roles.name}"/>
+                                <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text serverSettings.roles.name}"/>
                                 <TextBox Text="{Binding Editor.Name}" MaxLength="32"
                                          Classes.invalid="{Binding Editor.NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                <TextBlock Classes="fieldError" Text="{Binding Editor.NameError}"
+                                <TextBlock Theme="{StaticResource FieldError}" Text="{Binding Editor.NameError}"
                                            IsVisible="{Binding Editor.NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-                                <TextBlock Classes="fieldLabel" Text="{l:Text serverSettings.roles.color}"/>
+                                <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text serverSettings.roles.color}"/>
                                 <ItemsControl ItemsSource="{Binding Editor.Colors}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -181,12 +151,12 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="serverSettingsVm:RoleColorVM">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsSelected}"
+                                            <Button Theme="{StaticResource Swatch}" Classes.selected="{Binding IsSelected}"
                                                     Command="{Binding Select}">
                                                 <Panel>
-                                                    <Ellipse Stroke="{DynamicResource ColorSwatchBorderBrush}" StrokeThickness="1"
+                                                    <Ellipse Width="18" Height="18" Stroke="{DynamicResource ColorSwatchBorderBrush}" StrokeThickness="1"
                                                              IsVisible="{Binding IsNone}"/>
-                                                    <Ellipse Fill="{Binding Color, Converter={x:Static converters:RoleColorConverter.Instance}}"
+                                                    <Ellipse Width="18" Height="18" Fill="{Binding Color, Converter={x:Static converters:RoleColorConverter.Instance}}"
                                                              IsVisible="{Binding !IsNone}"/>
                                                 </Panel>
                                             </Button>
@@ -197,7 +167,7 @@
 
                             <hints:HintBlock Text="{l:Text serverSettings.roles.everyoneHint}" IsVisible="{Binding Editor.IsEveryone}"/>
 
-                            <TextBlock Classes="fieldLabel" Text="{l:Text serverSettings.roles.permissions}"/>
+                            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text serverSettings.roles.permissions}"/>
                             <TextBox Classes="search" Text="{Binding Editor.PermissionSearch}"
                                      PlaceholderText="{l:Text serverSettings.roles.searchPermissions}"/>
                             <TextBlock Text="{l:Text settings.search.nothingFound}" IsVisible="{Binding Editor.HasNoMatchingPermissions}"
@@ -211,7 +181,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="serverSettingsVm:PermissionOptionVM">
                                         <ui:SettingsRow Title="{Binding Title}" Description="{Binding Description}" IsEnabled="{Binding IsEnabled}">
-                                            <CheckBox IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Title}"/>
+                                            <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Title}"/>
                                         </ui:SettingsRow>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

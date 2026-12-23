@@ -14,16 +14,16 @@
             <StackPanel Spacing="4">
                 <!-- A page of its own, as the list of users: back and the title -->
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                    <Button Classes="borderless" Width="44" Height="44" Padding="12" Click="OnBackClick">
+                    <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="12" Click="OnBackClick">
                         <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                     </Button>
-                    <TextBlock Grid.Column="1" Text="{l:Text chat.pinned.title}" FontSize="18"
+                    <TextBlock Grid.Column="1" Text="{l:Text chat.pinned.title}" FontSize="{StaticResource DialogTitleFontSize}"
                                FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </Grid>
                 <TextBlock Text="{l:Text chat.pinned.loading}" IsVisible="{Binding IsLoadingPinnedMessages}"
-                           Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           Margin="6,0" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <TextBlock Text="{l:Text chat.pinned.error}" IsVisible="{Binding HasPinnedMessagesError}"
-                           Margin="6,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           Margin="6,0" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <!-- Drawn as in the chat: bubbles when the chat shows bubbles -->

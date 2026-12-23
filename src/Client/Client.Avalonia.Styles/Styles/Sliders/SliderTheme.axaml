@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:layout="clr-namespace:Client.Avalonia.Styles.Layout"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
 
@@ -60,6 +61,8 @@
          Background the rest of the track, so a single slider can be recolored by setting Foreground.
          Tick marks are not drawn; TickFrequency still snaps the value -->
     <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+        <!-- From the tokens of the host: a phone makes it tall enough for a finger -->
+        <Setter Property="MinHeight" Value="{DynamicResource SliderMinHeight}"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Background" Value="{DynamicResource SliderTrackBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -129,6 +132,15 @@
         <Style Selector="^:disabled">
             <Setter Property="Foreground" Value="{DynamicResource SliderDisabledBrush}"/>
             <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- A volume in a settings row: a fixed width, the whole row when the row stacks it under its title -->
+    <ControlTheme x:Key="SettingsVolumeSlider" TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
+        <Setter Property="Width" Value="240"/>
+        <Style Selector="^[(layout|SettingsLayout.IsStacked)=True]">
+            <Setter Property="Width" Value="NaN"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
         </Style>
     </ControlTheme>
 </ResourceDictionary>

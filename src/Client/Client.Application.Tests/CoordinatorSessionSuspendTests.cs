@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CoordinatorSessionSuspendTests
+public sealed class CoordinatorSessionSuspendTests
 {
     private static readonly TimeSpan Soon = TimeSpan.FromSeconds(5);
 

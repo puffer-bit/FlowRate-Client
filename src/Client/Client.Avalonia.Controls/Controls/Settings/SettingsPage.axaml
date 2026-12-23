@@ -1,27 +1,8 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="clr-namespace:Client.Avalonia.Controls"
-        xmlns:settings="clr-namespace:Client.Avalonia.Controls.Settings">
-    <Design.PreviewWith>
-        <Border Padding="20" Width="460">
-            <settings:SettingsPage>
-                <controls:SettingsHeader Text="Section"/>
-                <settings:SettingsCard>
-                    <settings:SettingsRow Title="Setting">
-                        <CheckBox/>
-                    </settings:SettingsRow>
-                </settings:SettingsCard>
-                <controls:SettingsHeader Text="Another section"/>
-                <settings:SettingsCard>
-                    <settings:SettingsRow Title="Setting">
-                        <CheckBox/>
-                    </settings:SettingsRow>
-                </settings:SettingsCard>
-            </settings:SettingsPage>
-        </Border>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:settings="clr-namespace:Client.Avalonia.Controls.Settings">
 
-    <Style Selector="settings|SettingsPage">
+    <ControlTheme x:Key="{x:Type settings:SettingsPage}" TargetType="settings:SettingsPage">
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
                 <StackPanel Spacing="{DynamicResource BlockSpacing}"/>
@@ -36,13 +17,5 @@
                 </ScrollViewer>
             </ControlTemplate>
         </Setter>
-    </Style>
-
-    <!-- A section that follows another one stands a little further from it -->
-    <Style Selector="settings|SettingsPage > controls|SettingsHeader">
-        <Setter Property="Margin" Value="{DynamicResource SectionMargin}"/>
-    </Style>
-    <Style Selector="settings|SettingsPage > controls|SettingsHeader:nth-child(1)">
-        <Setter Property="Margin" Value="0"/>
-    </Style>
-</Styles>
+    </ControlTheme>
+</ResourceDictionary>

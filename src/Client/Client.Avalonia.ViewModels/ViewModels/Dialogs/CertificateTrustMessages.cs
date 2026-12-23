@@ -1,7 +1,7 @@
-using Client.Avalonia.Localization;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Client.Avalonia.Localization;
 using Client.Application.Coordinator;
 using ReactiveUI;
 

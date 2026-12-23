@@ -28,7 +28,6 @@ public sealed class TasksVM : ReactiveObject
     // The rows change no more often than this, whatever the rate of the reports
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMilliseconds(100);
 
-    private readonly ITaskTracker _tracker;
     private readonly Func<DateTimeOffset> _now;
     private readonly TimeSpan _leave;
     private readonly DispatcherTimer? _timer;
@@ -116,7 +115,6 @@ public sealed class TasksVM : ReactiveObject
     /// <param name="now">The clock; tests pass their own and call <see cref="Tick"/> instead of the timer.</param>
     public TasksVM(ITaskTracker tracker, Func<DateTimeOffset>? now = null)
     {
-        _tracker = tracker;
         _now = now ?? (() => DateTimeOffset.Now);
         // Tests see a row gone at once
         _leave = now == null ? LeaveDuration : TimeSpan.Zero;

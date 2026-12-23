@@ -10,7 +10,7 @@ namespace Client.Avalonia.Controls.Avatars;
 /// Draws a short text centered by the outline of its glyphs rather than by its line box. A line box
 /// keeps room for descenders, so a capital centered by it sits visibly above the middle of a circle.
 /// </summary>
-public class AvatarInitial : Control
+public sealed class AvatarInitial : Control
 {
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<AvatarInitial, string?>(nameof(Text));

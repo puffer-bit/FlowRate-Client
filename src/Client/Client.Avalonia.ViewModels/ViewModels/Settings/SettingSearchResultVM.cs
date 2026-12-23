@@ -5,7 +5,7 @@ namespace Client.ViewModels.Settings;
 /// <summary>
 /// A setting found by the settings search, with the tab it is on.
 /// </summary>
-public class SettingSearchResultVM(ISettingVM tab, SettingSearchEntry entry)
+public sealed class SettingSearchResultVM(ISettingVM tab, SettingSearchEntry entry)
 {
     public ISettingVM Tab { get; } = tab;
     public SettingSearchEntry Entry { get; } = entry;

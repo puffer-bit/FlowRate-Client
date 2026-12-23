@@ -1,19 +1,22 @@
 using System;
-using System.Linq;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input.Platform;
-using Client.Views.Common;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using ReactiveUI.Primitives;
-using Client.ViewModels.Sessions.Chat;
 using Client.Avalonia.Controls.Emoji;
+using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using Client.Tools.AppInfo;
-using Client.Avalonia.Localization;
+using Client.ViewModels.Sessions.Chat;
+using Client.Views.Common;
+using Client.Views.Shared;
 using Client.Views.Shared.Chat;
+using ReactiveUI.Primitives;
 
 namespace Client.Views.Sessions.Chat;
 
@@ -21,7 +24,7 @@ namespace Client.Views.Sessions.Chat;
 /// The box a message is written in: the reply bar, the attached files, the input with its buttons and the
 /// notice of what keeps the message from going out.
 /// </summary>
-internal partial class ChatComposer : ViewControl<ChatComposerVM>
+internal sealed partial class ChatComposer : ViewControl<ChatComposerVM>
 {
     private static readonly Lazy<RecentEmoji> Recent = new(LoadRecentEmoji);
     private Flyout EmojiFlyout => (Flyout)FlyoutBase.GetAttachedFlyout(EmojiButton)!;
@@ -43,6 +46,7 @@ internal partial class ChatComposer : ViewControl<ChatComposerVM>
         // The picker is unused while reading or typing. Defer its control tree and
         // bindings until the user opens it instead of building it during navigation.
         _emojiPicker = new EmojiPickerView { Width = 360, Height = 380 };
+        _emojiPicker.Bind(EmojiPickerView.RecentIconProperty, this.GetResourceObservable("RecentEmojiIcon"));
         _emojiPicker.CloseRequested += (_, _) =>
         {
             EmojiFlyout.Hide();
@@ -188,7 +192,7 @@ internal partial class ChatComposer : ViewControl<ChatComposerVM>
             File.WriteAllLines(RecentPath, Recent.Value.Entries.Select(entry => entry.Text));
         }
         catch (IOException) { /* Picking still works when the profile cannot be written. */ }
-        catch (UnauthorizedAccessException) { }
+        catch (UnauthorizedAccessException) { /* The same: picking still works */ }
     }
 
     /// <summary>
@@ -210,7 +214,9 @@ internal partial class ChatComposer : ViewControl<ChatComposerVM>
     /// Pasting attaches what the clipboard holds as files or as a picture; anything else is pasted
     /// into the input as usual.
     /// </summary>
-    private async void OnInputPreviewKeyDown(object? sender, KeyEventArgs e)
+    private void OnInputPreviewKeyDown(object? sender, KeyEventArgs e) => UiTask.Run(() => PasteAsync(e));
+
+    private async Task PasteAsync(KeyEventArgs e)
     {
         var topLevel = TopLevel.GetTopLevel(this);
         if (ViewModel is not { } vm || topLevel?.Clipboard is not { } clipboard

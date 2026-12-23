@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class SettingsListPageTests
+public sealed class SettingsListPageTests
 {
     private static SettingsListPageVM<string> Page(ObservableCollection<string> source) =>
         new(source, (item, filter) => item.Contains(filter, StringComparison.OrdinalIgnoreCase));

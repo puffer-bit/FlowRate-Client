@@ -1,5 +1,3 @@
-using System;
-
 namespace Client.Application.Ports;
 
 /// <summary>

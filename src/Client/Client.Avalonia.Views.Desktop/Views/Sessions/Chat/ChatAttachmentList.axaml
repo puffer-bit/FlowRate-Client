@@ -10,7 +10,7 @@
         <StackPanel.ContextFlyout>
             <Flyout Placement="TopEdgeAlignedLeft">
                 <StackPanel Spacing="2" x:DataType="chatVm:ChatComposerVM">
-                    <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.defaults}"/>
+                    <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.defaults}"/>
                     <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.compress}"
                                           ToolTip.Tip="{l:Text chat.attach.compress.tooltip}"
                                           Command="{Binding ToggleDefaultCompressionCommand}" IsChecked="{Binding DefaultCompressImages}">
@@ -21,10 +21,10 @@
                                           Command="{Binding ToggleDefaultMetadataCommand}" IsChecked="{Binding DefaultStripMetadata}">
 
                     </menus:MenuItemButton>
-                    <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap" MaxWidth="260"
+                    <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap" MaxWidth="260"
                                IsVisible="{Binding IsImageCompressionForced}"/>
                     <StackPanel Spacing="2" IsVisible="{Binding CanChooseVideoDefaults}">
-                        <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.video.defaults}"/>
+                        <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.video.defaults}"/>
                         <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.video.compress}"
                                               ToolTip.Tip="{l:Text chat.attach.video.compress.tooltip}"
                                               Command="{Binding ToggleDefaultVideoCompressionCommand}" IsChecked="{Binding DefaultCompressVideos}">
@@ -41,7 +41,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.video.compressForced}" TextWrapping="Wrap" MaxWidth="260"
+                        <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.video.compressForced}" TextWrapping="Wrap" MaxWidth="260"
                                    IsVisible="{Binding IsVideoCompressionForced}"/>
                     </StackPanel>
                 </StackPanel>
@@ -57,7 +57,7 @@
                 <DataTemplate DataType="chatVm:ChatAttachmentVM">
                     <!-- The card shows how far the file got, and why it did not go -->
                     <!-- A click or a right click opens what is done to this file -->
-                    <Border Classes="chat-attachment" Classes.error="{Binding HasError}"
+                    <Border Theme="{StaticResource ChatAttachment}" Classes.error="{Binding HasError}"
                             ToolTip.Tip="{Binding Key}" Tapped="OnAttachmentTapped">
                         <Border.ContextFlyout>
                             <Flyout Placement="TopEdgeAlignedLeft">
@@ -74,9 +74,9 @@
                                                           Command="{Binding ToggleMetadataCommand}" IsChecked="{Binding IsMetadataStripped}">
 
                                     </menus:MenuItemButton>
-                                    <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
+                                    <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
                                                MaxWidth="260" IsVisible="{Binding IsImageCompressionForced}"/>
-                                    <TextBlock Classes="menuLabel" Text="{l:Text chat.attach.video.compressForced}" TextWrapping="Wrap"
+                                    <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.video.compressForced}" TextWrapping="Wrap"
                                                MaxWidth="260" IsVisible="{Binding IsVideoCompressionForced}"/>
                                     <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.video.compress}"
                                                           ToolTip.Tip="{l:Text chat.attach.video.compress.tooltip}"
@@ -107,7 +107,7 @@
                                             </Flyout>
                                         </menus:MenuItemButton.Flyout>
                                     </menus:MenuItemButton>
-                                    <Separator IsVisible="{Binding HasMediaOptions}"/>
+                                    <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasMediaOptions}"/>
                                     <menus:MenuItemButton Focusable="False" Classes="danger" Icon="{StaticResource TrashIcon}"
                                                           Content="{l:Text chat.attach.detach}"
                                                           menus:FlyoutMenu.CloseOnClick="True"
@@ -116,25 +116,24 @@
                             </Flyout>
                         </Border.ContextFlyout>
                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
-                            <Border Grid.Column="0" Classes="chat-attachment-thumbnail">
+                            <Border Grid.Column="0" Theme="{StaticResource ChatAttachmentThumbnail}">
                                 <Panel>
                                     <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
                                            IsVisible="{Binding IsImage}"/>
-                                    <Image Classes="chat-attachment-file" Source="{StaticResource ClipIcon}"
+                                    <Image Width="20" Height="20" Source="{StaticResource ClipIcon}"
                                            IsVisible="{Binding IsFile}"/>
                                 </Panel>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Classes="chat-attachment-name" Text="{Binding FileName}"/>
-                                <TextBlock Classes="chat-attachment-size" Text="{Binding SizeText}"
+                                <TextBlock Theme="{StaticResource ChatAttachmentName}" Text="{Binding FileName}"/>
+                                <TextBlock Theme="{StaticResource ChatAttachmentSize}" Text="{Binding SizeText}"
                                            IsVisible="{Binding !HasError}"/>
-                                <TextBlock Classes="chat-attachment-error" Text="{Binding Error}"
+                                <TextBlock Theme="{StaticResource ChatAttachmentError}" Text="{Binding Error}"
                                            ToolTip.Tip="{Binding Error}"
                                            IsVisible="{Binding HasError}"/>
-                                <ProgressBar Value="{Binding Progress}" IsVisible="{Binding IsUploading}"/>
+                                <ProgressBar Height="3" MinHeight="3" MinWidth="0" Minimum="0" Maximum="1" Foreground="{DynamicResource ColorAccent}" Background="{DynamicResource ColorOverlaySubtle}" Value="{Binding Progress}" IsVisible="{Binding IsUploading}"/>
                             </StackPanel>
-                            <Button Grid.Column="2"
-                                    Classes="borderless composer-icon"
+                            <Button Theme="{StaticResource ComposerIcon}" Grid.Column="2"
                                     Width="20" Height="20"
                                     VerticalAlignment="Top"
                                     ToolTip.Tip="{l:Text common.remove}"

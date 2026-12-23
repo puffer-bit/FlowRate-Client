@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Client.Avalonia.Styles.Theming;
@@ -10,7 +9,7 @@ using Xunit;
 namespace Client.Application.Tests;
 
 [Collection("Application theme")]
-public class ThemeServiceTests
+public sealed class ThemeServiceTests
 {
     [Fact]
     public Task ThemeOfTheUserReplacesTheResourcesAndFixesTheVariant() => TestUiThread.RunAsync(() =>
@@ -68,4 +67,4 @@ public class ThemeServiceTests
 }
 
 [CollectionDefinition("Application theme", DisableParallelization = true)]
-public class ApplicationThemeCollection;
+public sealed class ApplicationThemeCollection;

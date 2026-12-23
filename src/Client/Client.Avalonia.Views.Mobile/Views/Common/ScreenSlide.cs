@@ -12,7 +12,7 @@ namespace Client.Mobile.Views.Common;
 /// going deeper and from the left when going back. It takes one of the durations of
 /// <see cref="Motion"/>, so it follows the animation settings as everything else that moves.
 /// </summary>
-public class ScreenSlide : IPageTransition
+public sealed class ScreenSlide : IPageTransition
 {
     public MotionDuration Duration { get; set; } = MotionDuration.Long;
 

@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Client.Core.Media;
 using Client.Core.Settings;
 using Client.Application.Ports;

@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class LocalOfferTests
+public sealed class LocalOfferTests
 {
     // The shape of an offer of libwebrtc: a section we receive in, a video one we add and an audio one we add
     private const string Offer =

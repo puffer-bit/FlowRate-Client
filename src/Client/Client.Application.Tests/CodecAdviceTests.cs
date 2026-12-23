@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CodecAdviceTests
+public sealed class CodecAdviceTests
 {
     private static readonly CodecCandidate H264 = new(VideoCodec.H264, "vah264enc");
     private static readonly CodecCandidate SoftwareH264 = new(VideoCodec.H264, "openh264enc");

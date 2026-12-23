@@ -1,5 +1,4 @@
 using Client.Core.Settings;
-using Shared.Enums.WebRTC;
 using Shared.Models.Media;
 using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class AttenuationSettingsRepositoryTests
+public sealed class AttenuationSettingsRepositoryTests
 {
     [Fact]
     public async Task NewDatabaseHasOnlyMediaForOthersOn()

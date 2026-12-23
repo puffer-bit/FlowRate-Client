@@ -7,11 +7,10 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CoordinatorSessionLoginTests
+public sealed class CoordinatorSessionLoginTests
 {
     private static readonly LoginChallenge Password = new(true, false, false);
     private static readonly LoginChallenge Code = new(false, true, false);
-    private static readonly LoginChallenge PasswordAndCode = new(true, true, false);
 
     /// <summary>Answers the questions of the session one by one, and remembers them.</summary>
     private sealed class User(params LoginAnswer?[] answers)

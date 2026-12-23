@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class AttenuationVMTests
+public sealed class AttenuationVMTests
 {
     private sealed class Service : IAttenuationService
     {

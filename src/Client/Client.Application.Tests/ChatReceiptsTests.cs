@@ -126,8 +126,8 @@ public sealed class ChatReceiptsTests
 
         Assert.Equal([ChatDeliveryStatus.Read, ChatDeliveryStatus.None, ChatDeliveryStatus.Read, ChatDeliveryStatus.Sent],
             Statuses(chat));
-        Assert.True(Find(chat, 3).CanShowReaders);
-        Assert.False(Find(chat, 2).CanShowReaders);
+        Assert.True(Find(chat, 3).Delivery.CanShowReaders);
+        Assert.False(Find(chat, 2).Delivery.CanShowReaders);
     });
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class ChatReceiptsTests
         using var chat = Open(ChatKind.ServerChannel, server, receipts, [Message(1, 1), Message(2, 2)]);
 
         Assert.All(Statuses(chat), status => Assert.Equal(ChatDeliveryStatus.None, status));
-        Assert.False(Find(chat, 1).CanShowReaders);
+        Assert.False(Find(chat, 1).Delivery.CanShowReaders);
     });
 
     [Fact]
@@ -151,7 +151,7 @@ public sealed class ChatReceiptsTests
         using var chat = Open(ChatKind.Direct, server, receipts, [Message(1, 1)]);
         var message = Find(chat, 1);
 
-        var readers = message.Readers!;
+        var readers = message.Delivery.Readers!;
         Pump(() => !readers.IsLoading);
         Assert.Equal([2], readers.Items.Select(item => item.UserId));
 
@@ -160,7 +160,7 @@ public sealed class ChatReceiptsTests
 
         Assert.Equal([2, 3], readers.Items.Select(item => item.UserId));
         Assert.Equal(Noon, readers.FirstReadAt);
-        Assert.Contains(ChatReceiptTime.Format(Noon), message.DeliveryTooltip);
+        Assert.Contains(ChatReceiptTime.Format(Noon), message.Delivery.Tooltip);
     });
 
     private static ChatMessageModel Message(int id, int senderId) => new()
@@ -236,5 +236,5 @@ public sealed class ChatReceiptsTests
 
     private static List<ChatDeliveryStatus> Statuses(ActiveChatSessionVM chat) =>
         chat.Messages.OfType<ChatMessageVM>().OrderBy(message => message.Message.Id)
-            .Select(message => message.DeliveryStatus).ToList();
+            .Select(message => message.Delivery.Status).ToList();
 }

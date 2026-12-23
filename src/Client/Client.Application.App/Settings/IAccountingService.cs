@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Client.Core.Coordinator;
 using Client.Core.Settings;
 

@@ -10,7 +10,7 @@ namespace Client.Avalonia.Video;
 /// Shows frames with OpenGL on the render thread of the compositor, see <see cref="GlVideoRenderer"/>:
 /// the UI thread only places the visual, so whatever it is busy with does not hold a frame back.
 /// </summary>
-public class GlVideoPresenter : Control, IVideoPresenter
+public sealed class GlVideoPresenter : Control, IVideoPresenter
 {
     private readonly VideoFrameQueue _queue = new();
     private CompositionCustomVisual? _visual;
