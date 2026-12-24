@@ -32,6 +32,8 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ThemeCardThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Sessions/MemberThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatViewerThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Main/StartupThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Dialogs/MessageBoxThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/DialogThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Hybrid/StatsThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatComposerThemes.axaml"/>

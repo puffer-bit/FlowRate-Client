@@ -97,6 +97,20 @@
     <x:Double x:Key="RowButtonTitleFontSize">14</x:Double>
     <x:Double x:Key="RowButtonHintFontSize">12</x:Double>
     <x:Double x:Key="RowButtonActionFontSize">13</x:Double>
+    <!-- In such a card: where the lines between the rows start, past the icons; what a row opens under itself; a button
+         inside a row and its icon -->
+    <Thickness x:Key="RowInsetMargin">60,0,0,0</Thickness>
+    <Thickness x:Key="RowContentMargin">14,2,14,12</Thickness>
+    <x:Double x:Key="RowActionSize">32</x:Double>
+    <x:Double x:Key="RowActionIconSize">16</x:Double>
+    <!-- The parts of a form both platforms share; a phone has its own, tall enough for a finger -->
+    <x:Double x:Key="FieldMinHeight">32</x:Double>
+    <x:Double x:Key="FormButtonMinHeight">0</x:Double>
+    <x:Double x:Key="TextAreaHeight">80</x:Double>
+    <!-- A field for a number is as wide as it needs; on a phone it fills the width -->
+    <x:Double x:Key="NumberFieldWidth">140</x:Double>
+    <x:Double x:Key="FormAvatarSize">64</x:Double>
+    <x:Double x:Key="QrCodeSize">200</x:Double>
     <!-- The surface a group of rows lies on (Card); a phone has its own -->
     <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
     <Thickness x:Key="CardBorderThickness">0</Thickness>
@@ -114,6 +128,25 @@
     <x:Double x:Key="TileButtonFontSize">12</x:Double>
     <!-- The arrow of a row that opens something (RowArrow); a phone has its own -->
     <x:Double x:Key="RowArrowSize">14</x:Double>
+    <!-- The message box (MessageBoxView); a phone has its own -->
+    <x:Double x:Key="MessageBoxTitleFontSize">16</x:Double>
+    <x:Double x:Key="MessageBoxIconSize">32</x:Double>
+    <Thickness x:Key="MessageBoxBodyMargin">20,0,0,0</Thickness>
+    <x:Boolean x:Key="MessageBoxTextHitTest">True</x:Boolean>
+    <!-- The button in the header of a list of a chat (ChatSidePanel); a phone has its own, sized for a finger -->
+    <x:Double x:Key="SidePanelButtonSize">24</x:Double>
+    <x:Double x:Key="SidePanelButtonIconSize">16</x:Double>
+    <Thickness x:Key="SidePanelButtonMargin">0,0,6,0</Thickness>
+    <!-- A user in the list of a chat (ChatViewersPanel); a phone has its own -->
+    <x:Double x:Key="ViewerAvatarSize">28</x:Double>
+    <Thickness x:Key="ViewerRowPadding">6,4</Thickness>
+    <x:Double x:Key="ViewerRowMinHeight">0</x:Double>
+    <!-- The players of a chat (ChatVideoPlayer, GlobalChatPlayer); a phone has its own, in two lines -->
+    <x:Double x:Key="PlayerButtonSize">24</x:Double>
+    <x:Double x:Key="GlobalPlayerNameWidth">120</x:Double>
+    <Thickness x:Key="GlobalPlayerPadding">4,0</Thickness>
+    <!-- A line of text in the miniature of a theme card (MiniatureBar); a phone has its own -->
+    <x:Double x:Key="MiniatureBarHeight">5</x:Double>
     <!-- A slider of a desktop is as tall as its track; a phone has its own (Mobile MobileThemes) -->
     <x:Double x:Key="SliderMinHeight">0</x:Double>
 </ResourceDictionary>

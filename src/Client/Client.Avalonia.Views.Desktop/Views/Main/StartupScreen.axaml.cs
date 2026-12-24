@@ -22,6 +22,7 @@ internal sealed partial class StartupScreen : UserControl
     public StartupScreen()
     {
         InitializeComponent();
+        Status.ExitRequested += OnExitRequested;
     }
 
     public async Task FadeOutAsync(Control mainInterface)
@@ -105,19 +106,7 @@ internal sealed partial class StartupScreen : UserControl
         Rain.Toggle();
     }
 
-    private void OnContinueClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is Client.ViewModels.Main.MainWindowVM vm)
-            vm.ContinueStartup();
-    }
-
-    private void OnSkipConnectionClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is Client.ViewModels.Main.MainWindowVM vm)
-            vm.SkipStartupConnection();
-    }
-
-    private void OnExitClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
+    private static void OnExitRequested()
     {
         if (global::Avalonia.Application.Current?.ApplicationLifetime is
             global::Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)

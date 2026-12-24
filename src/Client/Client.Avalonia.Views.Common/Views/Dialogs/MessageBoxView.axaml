@@ -12,8 +12,8 @@
              x:CompileBindings="True" x:DataType="dialogVm:MessageBoxVM"
              Theme="{DynamicResource MessageBox}">
 
-    <!-- The same box on every platform. What differs is in the dialog themes of the platform (DialogThemes):
-         the sizes (a finger needs larger targets than a pointer) and how the buttons are laid out -->
+    <!-- The same box on every platform (MessageBoxThemes). What differs is the sizes, which are tokens (a finger needs
+         larger targets than a pointer), and how the buttons are laid out, which is in DialogThemes of the platform -->
     <Grid RowDefinitions="Auto, *, Auto">
         <!-- The title bar of a window is not there when shown inside another window -->
         <TextBlock Grid.Row="0" Theme="{DynamicResource MessageBoxTitle}" Text="{Binding Title}" TextWrapping="Wrap"

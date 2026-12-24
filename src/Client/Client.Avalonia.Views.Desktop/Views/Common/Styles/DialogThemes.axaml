@@ -1,40 +1,12 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- The shared message box (Client.Avalonia.Views.Common, MessageBoxView) sized for a pointer. The card around it is drawn by DialogOverlay. Every platform has these
-         keys; the box takes them as DynamicResource. Keys of other dictionaries are taken as DynamicResource
-         too: a dictionary of the application doesn't see its neighbours while it loads -->
+    <!-- The buttons of the shared message box (Client.Avalonia.Views.Common, MessageBoxView) laid out for a pointer. Every
+         platform has these keys; the box takes them as DynamicResource. The rest of the box is in MessageBoxThemes.
+         Keys of other dictionaries are taken as DynamicResource too: a dictionary of the application doesn't see
+         its neighbours while it loads -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
     </ResourceDictionary.MergedDictionaries>
-
-    <ControlTheme x:Key="MessageBox" TargetType="UserControl">
-        <!-- Its own plain template: there is no UserControl theme to base on -->
-        <Setter Property="Template">
-            <ControlTemplate>
-                <ContentPresenter Name="PART_ContentPresenter"
-                                  Background="{TemplateBinding Background}"
-                                  BorderBrush="{TemplateBinding BorderBrush}"
-                                  BorderThickness="{TemplateBinding BorderThickness}"
-                                  CornerRadius="{TemplateBinding CornerRadius}"
-                                  Padding="{TemplateBinding Padding}"
-                                  Content="{TemplateBinding Content}"
-                                  ContentTemplate="{TemplateBinding ContentTemplate}"
-                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
-            </ControlTemplate>
-        </Setter>
-
-        <Setter Property="MinWidth" Value="240"/>
-        <Setter Property="MaxWidth" Value="640"/>
-        <Setter Property="HorizontalAlignment" Value="Center"/>
-    </ControlTheme>
-    <ControlTheme x:Key="MessageBoxTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{DynamicResource SectionTitleFontSize}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-    </ControlTheme>
-    <x:Double x:Key="MessageBoxIconSize">32</x:Double>
-    <Thickness x:Key="MessageBoxBodyMargin">20,0,0,0</Thickness>
-    <x:Boolean x:Key="MessageBoxTextHitTest">True</x:Boolean>
 
     <!-- The buttons in a row at the right, as desktop dialogs have them -->
     <ControlTheme x:Key="MessageBoxButtons" TargetType="ItemsControl">

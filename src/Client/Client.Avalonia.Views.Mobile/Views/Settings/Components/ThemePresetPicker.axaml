@@ -14,12 +14,7 @@
                 <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
             </Style>
         </ControlTheme>
-        <!-- Lines of text in the miniature of a theme card, and the thinner ones of its menu button and status -->
-        <ControlTheme x:Key="MiniatureBar" TargetType="Border">
-            <Setter Property="Height" Value="4"/>
-            <Setter Property="CornerRadius" Value="2"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-        </ControlTheme>
+        <!-- The thin lines of the menu button and the status in the miniature of a theme card -->
         <ControlTheme x:Key="MiniatureLine" TargetType="Border">
             <Setter Property="Width" Value="10"/>
             <Setter Property="Height" Value="1.5"/>

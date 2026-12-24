@@ -2,11 +2,9 @@ using System;
 using System.Threading.Tasks;
 using Avalonia.Animation;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Client.Avalonia.Styles.Animation;
 using Client.Mobile.Platform;
-using Client.ViewModels.Main;
 
 namespace Client.Mobile.Views.Main;
 
@@ -15,6 +13,7 @@ internal sealed partial class StartupScreen : UserControl
     public StartupScreen()
     {
         InitializeComponent();
+        Status.ExitRequested += () => MobilePlatform.Current?.Exit(removeFromRecents: true);
     }
 
     public async Task FadeOutAsync()
@@ -35,18 +34,4 @@ internal sealed partial class StartupScreen : UserControl
             }
         }.RunAsync(this);
     }
-
-    private void OnContinueClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is MainWindowVM viewModel)
-            viewModel.ContinueStartup();
-    }
-
-    private void OnSkipConnectionClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is MainWindowVM viewModel)
-            viewModel.SkipStartupConnection();
-    }
-
-    private void OnExitClick(object? sender, RoutedEventArgs e) => MobilePlatform.Current?.Exit(removeFromRecents: true);
 }

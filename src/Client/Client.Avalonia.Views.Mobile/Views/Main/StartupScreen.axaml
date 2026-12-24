@@ -1,28 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
-             xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
-             xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
+             xmlns:shared="clr-namespace:Client.Views.Shared.Main;assembly=Client.Avalonia.Views.Common"
              x:DataType="mainVm:MainWindowVM"
              x:Class="Client.Mobile.Views.Main.StartupScreen"
              Background="{DynamicResource BackgroundBrush}"
              IsVisible="{Binding IsStartupScreenShown}"
              IsHitTestVisible="{Binding !IsStartupScreenLeaving}">
-
-    <UserControl.Resources>
-        <ControlTheme x:Key="DevelopmentWarning" TargetType="StackPanel">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Exit}"/>
-                </Transitions>
-            </Setter>
-            <Style Selector="^.leaving">
-                <Setter Property="Opacity" Value="0"/>
-            </Style>
-        </ControlTheme>
-    </UserControl.Resources>
 
     <Grid>
         <ScrollViewer Margin="24,32,24,48" HorizontalScrollBarVisibility="Disabled"
@@ -38,52 +23,7 @@
                        HorizontalAlignment="Stretch"
                        AutomationProperties.Name="FlowRate"/>
 
-                <!-- Turned on the render thread: the end of the start holds the UI thread for a while -->
-                <loadingIndicators:ProgressRing IsVisible="{Binding !IsDevelopmentWarningShown}" Width="32" Height="32"
-                                                HorizontalAlignment="Center"
-                                                IsIndeterminate="True"
-                                                BorderThickness="3"
-                                                Foreground="{DynamicResource ProgressRingBrush}"/>
-
-                <!-- The stage the start is at; a line of its own height even before the first one is told -->
-                <text:EmphasisTextBlock IsVisible="{Binding !IsDevelopmentWarningShown}" Source="{Binding StartupStage}"
-                                        Emphasis="{Binding StartupServerName}"
-                                        MinHeight="18"
-                                        FontSize="{StaticResource SmallFontSize}"
-                                        HorizontalAlignment="Stretch" TextAlignment="Center" TextWrapping="Wrap"
-                                        Foreground="{DynamicResource SecondaryTextBrush}"/>
-                <!-- Stops waiting for the saved server: the interface opens offline -->
-                <Button Content="{l:Text main.startup.skipConnection}" Theme="{StaticResource SkipButton}" HorizontalAlignment="Center" MinWidth="110"
-                        IsVisible="{Binding !IsDevelopmentWarningShown}"
-                        Classes.hidden="{Binding !IsStartupConnecting}"
-                        Click="OnSkipConnectionClick">
-                </Button>
-                <StackPanel IsVisible="{Binding IsDevelopmentWarningShown}" MaxWidth="460" Spacing="16"
-                            Theme="{StaticResource DevelopmentWarning}" Classes.leaving="{Binding IsDevelopmentWarningLeaving}"
-                            IsHitTestVisible="{Binding !IsDevelopmentWarningLeaving}">
-                    <!-- The mark of the dev build from the status bar -->
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" HorizontalAlignment="Center">
-                        <!-- The icon is white for a coloured badge; masked here so it takes the colour of the text -->
-                        <Border Width="34" Height="34" VerticalAlignment="Center" Background="{DynamicResource PrimaryTextBrush}">
-                            <Border.OpacityMask>
-                                <VisualBrush Stretch="Uniform">
-                                    <VisualBrush.Visual>
-                                        <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DevBuildIcon}"/>
-                                    </VisualBrush.Visual>
-                                </VisualBrush>
-                            </Border.OpacityMask>
-                        </Border>
-                        <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                    </Grid>
-                    <TextBlock Text="{l:Text main.startup.development.message}" TextWrapping="Wrap" TextAlignment="Center"/>
-                    <CheckBox IsChecked="{Binding DoNotShowDevelopmentWarning, Mode=TwoWay}" HorizontalAlignment="Center">
-                        <TextBlock Text="{l:Text main.startup.development.hide}" TextWrapping="Wrap"/>
-                    </CheckBox>
-                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" ItemSpacing="12" LineSpacing="8">
-                        <Button Content="{l:Text tray.exit}" Click="OnExitClick" MinWidth="110"/>
-                        <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text main.startup.development.continue}" Click="OnContinueClick" MinWidth="110"/>
-                    </WrapPanel>
-                </StackPanel>
+                <shared:StartupStatus x:Name="Status"/>
             </StackPanel>
         </ScrollViewer>
 
