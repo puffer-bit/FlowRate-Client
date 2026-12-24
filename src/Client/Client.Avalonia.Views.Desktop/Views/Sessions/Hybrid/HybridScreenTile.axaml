@@ -103,34 +103,26 @@
                            HorizontalAlignment="Center"
                            TextTrimming="CharacterEllipsis"/>
                 <!-- Our own screen is told apart from the screens of the others -->
-                <TextBlock Text="{Binding SharingLabel}"
+                <TextBlock Theme="{StaticResource Caption}" Text="{Binding SharingLabel}"
                            IsVisible="{Binding !IsSelf}"
                            HorizontalAlignment="Center"
-                           FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
-                <TextBlock Text="{Binding OwnLabel}"
+                <TextBlock Theme="{StaticResource Caption}" Text="{Binding OwnLabel}"
                            IsVisible="{Binding IsSelf}"
                            HorizontalAlignment="Center"
-                           FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <!-- Why this device does not show the picture: a decoder turned off, or H.264 High it cannot take -->
-                <TextBlock Text="{Binding WatchBlockText}"
+                <TextBlock Theme="{StaticResource Hint}" Text="{Binding WatchBlockText}"
                            IsVisible="{Binding IsWatchBlocked}"
                            HorizontalAlignment="Center"
                            TextAlignment="Center"
-                           TextWrapping="Wrap"
-                           MaxWidth="260"
-                           FontSize="{StaticResource CaptionFontSize}"
-                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           MaxWidth="260"/>
                 <!-- Our own picture: who of the participants cannot play its codec -->
-                <TextBlock Text="{Binding AudienceNote}"
+                <TextBlock Theme="{StaticResource Hint}" Text="{Binding AudienceNote}"
                            IsVisible="{Binding AudienceNote, Converter={x:Static ObjectConverters.IsNotNull}}"
                            HorizontalAlignment="Center"
                            TextAlignment="Center"
-                           TextWrapping="Wrap"
-                           MaxWidth="260"
-                           FontSize="{StaticResource CaptionFontSize}"
-                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           MaxWidth="260"/>
                 <Button Theme="{StaticResource PrimaryButton}"
                         HorizontalAlignment="Center"
                         Margin="0,4,0,0"

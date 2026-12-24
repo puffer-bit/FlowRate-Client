@@ -24,7 +24,7 @@
             </Button>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                 <TextBlock FontSize="{StaticResource DialogTitleFontSize}" FontWeight="Bold" Text="{l:Text hybrid.stats.title}"/>
-                <TextBlock FontSize="{StaticResource SmallFontSize}" Text="{Binding SessionName}" TextTrimming="CharacterEllipsis"
+                <TextBlock Theme="{StaticResource Small}" Text="{Binding SessionName}" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
         </Grid>

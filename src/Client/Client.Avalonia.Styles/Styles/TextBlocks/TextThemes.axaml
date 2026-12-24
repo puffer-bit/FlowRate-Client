@@ -26,6 +26,14 @@
         <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </ControlTheme>
+    <!-- Dense primary text: list rows, titles of toasts and compact cards -->
+    <ControlTheme x:Key="Small" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="SmallStrong" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
     <ControlTheme x:Key="Caption" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
     </ControlTheme>

@@ -21,13 +21,10 @@
                                Source="{DynamicResource WarningIcon}" />
 
                         <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="{TemplateBinding Header}"
+                            <TextBlock Theme="{DynamicResource BodyStrong}" Text="{TemplateBinding Header}"
                                        IsVisible="{TemplateBinding Header, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                       FontWeight="SemiBold"
-                                       FontSize="{DynamicResource BodyFontSize}"
                                        Foreground="{DynamicResource WarningBrush}" />
-                            <TextBlock Text="{TemplateBinding Message}"
-                                       FontSize="{DynamicResource SmallFontSize}"
+                            <TextBlock Theme="{DynamicResource Small}" Text="{TemplateBinding Message}"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource PrimaryTextBrush}" />
                         </StackPanel>

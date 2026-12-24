@@ -24,8 +24,7 @@
                                   IsVisible="{Binding !IsWatchingScreen}"
                                   IsEnabled="{Binding ScreenBlockText, Converter={x:Static ObjectConverters.IsNull}}"/>
             <!-- Why this device cannot show it -->
-            <TextBlock Margin="12,4" MaxWidth="240" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
-                       Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding ScreenBlockText}"
+            <TextBlock Theme="{StaticResource Hint}" Margin="12,4" MaxWidth="240" Text="{Binding ScreenBlockText}"
                        IsVisible="{Binding ScreenBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text hybrid.screen.stopWatching}"
                                   menus:FlyoutMenu.CloseOnClick="True"
@@ -43,8 +42,7 @@
                                   IsVisible="{Binding !IsWatchingCamera}"
                                   IsEnabled="{Binding CameraBlockText, Converter={x:Static ObjectConverters.IsNull}}"/>
             <!-- Why this device cannot show it -->
-            <TextBlock Margin="12,4" MaxWidth="240" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
-                       Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding CameraBlockText}"
+            <TextBlock Theme="{StaticResource Hint}" Margin="12,4" MaxWidth="240" Text="{Binding CameraBlockText}"
                        IsVisible="{Binding CameraBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text camera.stopWatching}"
                                   menus:FlyoutMenu.CloseOnClick="True"

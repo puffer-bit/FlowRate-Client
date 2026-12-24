@@ -57,13 +57,13 @@
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ServerIcon}"/>
-                    <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding ServersPage.CountText}"/>
+                    <TextBlock Theme="{StaticResource CaptionStrong}" Text="{Binding ServersPage.CountText}"/>
                 </StackPanel>
             </Border>
             <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text settings.accounting.searchServers}" Text="{Binding ServersPage.Filter}"/>
         </Grid>
-        <TextBlock Text="{Binding ServersPage.RangeText}" FontSize="{StaticResource CaptionFontSize}"
+        <TextBlock Theme="{StaticResource Caption}" Text="{Binding ServersPage.RangeText}"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding ServersPage.HasItems}"/>
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding ServersPage.HasNoMatches}"/>
@@ -111,8 +111,7 @@
                                 </StackPanel>
                             </Button>
                             
-                            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
-                                       FontSize="{StaticResource CaptionFontSize}" FontStyle="Italic"
+                            <TextBlock Theme="{StaticResource Caption}" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0" FontStyle="Italic"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        IsVisible="{Binding !Users.Count}"
                                        Text="{l:Text settings.accounting.noAccounts}"/>
@@ -134,7 +133,7 @@
                                                    Source="{StaticResource UserIcon}"/>
                                             <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Username}"/>
                                             <!-- An account without a device here has to log in again -->
-                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="{StaticResource MicroFontSize}"
+                                            <TextBlock Theme="{StaticResource Micro}" Grid.Column="2" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                                        TextTrimming="CharacterEllipsis"
                                                        Text="{l:Text connect.identity.needsLogin}" IsVisible="{Binding !CanLogIn}"/>
@@ -206,13 +205,13 @@
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource KeyIcon}"/>
-                    <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CertificatesPage.CountText}"/>
+                    <TextBlock Theme="{StaticResource CaptionStrong}" Text="{Binding CertificatesPage.CountText}"/>
                 </StackPanel>
             </Border>
             <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text settings.accounting.searchCertificates}" Text="{Binding CertificatesPage.Filter}"/>
         </Grid>
-        <TextBlock Text="{Binding CertificatesPage.RangeText}" FontSize="{StaticResource CaptionFontSize}"
+        <TextBlock Theme="{StaticResource Caption}" Text="{Binding CertificatesPage.RangeText}"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding CertificatesPage.HasItems}"/>
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding CertificatesPage.HasNoMatches}"/>
@@ -239,7 +238,7 @@
                             
                             <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                 <SelectableTextBlock FontWeight="SemiBold" Text="{Binding Address}"/>
-                                <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
+                                <TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextTrimming="CharacterEllipsis" Text="{Binding Subject}"/>
                             </StackPanel>
                             
@@ -256,22 +255,22 @@
                             <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
                                   ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto"
                                   ColumnSpacing="12" RowSpacing="4">
-                                <TextBlock Grid.Row="0" Grid.Column="0" FontSize="{StaticResource CaptionFontSize}"
+                                <TextBlock Theme="{StaticResource Caption}" Grid.Row="0" Grid.Column="0"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.accounting.certificate.fingerprint}"/>
                                 <SelectableTextBlock Grid.Row="0" Grid.Column="1" FontSize="{StaticResource CaptionFontSize}"
                                                      FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"
                                                      Text="{Binding Fingerprint}"/>
                                 
-                                <TextBlock Grid.Row="1" Grid.Column="0" FontSize="{StaticResource CaptionFontSize}"
+                                <TextBlock Theme="{StaticResource Caption}" Grid.Row="1" Grid.Column="0"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.accounting.certificate.validUntil}"/>
                                 <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" Text="{Binding ValidUntil}"/>
+                                    <TextBlock Theme="{StaticResource Caption}" Text="{Binding ValidUntil}"/>
                                     <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="{Binding IsExpired}"
                                            ToolTip.Tip="{l:Text settings.accounting.certificate.expired}"
                                            Source="{StaticResource WarningIcon}"/>
                                 </StackPanel>
                                 
-                                <TextBlock Grid.Row="2" Grid.Column="0" FontSize="{StaticResource CaptionFontSize}"
+                                <TextBlock Theme="{StaticResource Caption}" Grid.Row="2" Grid.Column="0"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.accounting.certificate.coordinator}"/>
                                 <SelectableTextBlock Grid.Row="2" Grid.Column="1" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
                                                      Text="{Binding Coordinator}"/>

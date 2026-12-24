@@ -164,8 +164,7 @@
                            RadiusX="12" RadiusY="12"/>
                 <StackPanel Spacing="8" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Image Width="{StaticResource IconSizeHero}" Height="{StaticResource IconSizeHero}" Source="{StaticResource ClipIcon}"/>
-                    <TextBlock Text="{l:Text chat.drop.title}" TextAlignment="Center" TextWrapping="Wrap"
-                               FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold"/>
+                    <TextBlock Theme="{StaticResource Title}" Text="{l:Text chat.drop.title}" TextAlignment="Center" TextWrapping="Wrap"/>
                     <TextBlock Text="{l:Text chat.drop.text}" TextAlignment="Center" TextWrapping="Wrap"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                 </StackPanel>

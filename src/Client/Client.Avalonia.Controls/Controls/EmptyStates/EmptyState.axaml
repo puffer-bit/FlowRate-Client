@@ -17,9 +17,7 @@
                     <loadingIndicators:ProgressRing Width="40" Height="40" Margin="0,0,0,10" MinWidth="0" MinHeight="0" BorderThickness="4"
                                                     Foreground="{DynamicResource ProgressRingBrush}" IsIndeterminate="True"
                                                     IsVisible="{TemplateBinding IsBusy}"/>
-                    <TextBlock Text="{TemplateBinding Title}"
-                               FontSize="{DynamicResource DialogTitleFontSize}"
-                               FontWeight="SemiBold"
+                    <TextBlock Theme="{DynamicResource Title}" Text="{TemplateBinding Title}"
                                TextAlignment="Center"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource PrimaryTextBrush}"

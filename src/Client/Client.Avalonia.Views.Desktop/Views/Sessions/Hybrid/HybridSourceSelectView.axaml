@@ -311,7 +311,7 @@
                                                 <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Label}"/>
                                                 <Border Grid.Column="1" Padding="6,1" CornerRadius="{StaticResource ControlCornerRadius}"
                                                         Background="{DynamicResource AccentBrush}" IsVisible="{Binding IsRecommended}">
-                                                    <TextBlock FontSize="{StaticResource SmallFontSize}"
+                                                    <TextBlock Theme="{StaticResource Small}"
                                                                Foreground="{DynamicResource OnAccentTextBrush}"
                                                                Text="{l:Text source.codec.recommended}"/>
                                                 </Border>
@@ -381,7 +381,7 @@
                         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
                         <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
-                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding Error}"/>
+                        <TextBlock Theme="{StaticResource Small}" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Error}"/>
                     </Grid>
                 </Border>
             </StackPanel>

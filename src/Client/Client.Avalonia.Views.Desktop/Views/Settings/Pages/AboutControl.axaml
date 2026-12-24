@@ -157,7 +157,7 @@
                                             <StackPanel Spacing="6" Margin="2,0">
                                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                                     <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
-                                                        <TextBlock Text="{Binding Title}" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"
+                                                        <TextBlock Theme="{StaticResource BodyStrong}" Text="{Binding Title}"
                                                                    VerticalAlignment="Center" TextWrapping="Wrap"/>
                                                         <Border Background="{DynamicResource AccentBrush}" CornerRadius="{StaticResource SmallCornerRadius}" Padding="6,1"
                                                                 IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
@@ -165,7 +165,7 @@
                                                                        FontWeight="SemiBold" Foreground="{DynamicResource OnAccentTextBrush}"/>
                                                         </Border>
                                                     </WrapPanel>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                                    <TextBlock Theme="{StaticResource Caption}" Grid.Column="1" Text="{Binding Date}" VerticalAlignment="Center"
                                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                                 </Grid>
                                                 <!-- What the release is about, while its notes are closed -->
@@ -205,7 +205,7 @@
                                                                     <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasHeading}">
                                                                         <Image Width="15" Height="15" VerticalAlignment="Center"
                                                                                Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                                                                        <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="{StaticResource SmallFontSize}"
+                                                                        <TextBlock Theme="{StaticResource SmallStrong}" Text="{Binding Heading}"
                                                                                    VerticalAlignment="Center" TextWrapping="Wrap"
                                                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
                                                                         <Border Theme="{StaticResource ReleaseChip}" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
@@ -219,8 +219,8 @@
                                                                         <ItemsControl.ItemTemplate>
                                                                             <DataTemplate x:DataType="pagesVm:ReleaseNoteBlock">
                                                                                 <Grid ColumnDefinitions="Auto,*">
-                                                                                    <TextBlock Text="{Binding Marker}" IsVisible="{Binding IsListItem}"
-                                                                                               Width="16" FontSize="{StaticResource SmallFontSize}" LineHeight="18"
+                                                                                    <TextBlock Theme="{StaticResource Small}" Text="{Binding Marker}" IsVisible="{Binding IsListItem}"
+                                                                                               Width="16" LineHeight="18"
                                                                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                                                                     <releaseText:ReleaseNoteText Grid.Column="1" Markdown="{Binding Markdown}"
                                                                                          TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" LineHeight="18"

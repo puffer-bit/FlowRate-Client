@@ -67,7 +67,7 @@
                         </Button>
                         <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
                                 Padding="7,2,7,3" CornerRadius="{StaticResource PillCornerRadius}" Background="{DynamicResource MediaButtonBrush}">
-                            <TextBlock Text="{Binding OutgoingStatusText}" FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource MediaTextBrush}"/>
+                            <TextBlock Theme="{StaticResource Micro}" Text="{Binding OutgoingStatusText}" Foreground="{DynamicResource MediaTextBrush}"/>
                         </Border>
                         <Image Source="{StaticResource WarningIcon}" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="8"
                                HorizontalAlignment="Right" VerticalAlignment="Top"

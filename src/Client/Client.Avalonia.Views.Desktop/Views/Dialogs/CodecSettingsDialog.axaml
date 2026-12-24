@@ -8,7 +8,7 @@
              Width="640" MaxWidth="760" MaxHeight="680">
     <Grid RowDefinitions="Auto,*,Auto" Margin="{StaticResource DialogBodyMargin}" IsEnabled="{Binding !IsBusy}">
         <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,16">
-            <TextBlock Text="{l:Text settings.video.codecSettings.title}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"/>
+            <TextBlock Theme="{StaticResource Subtitle}" Text="{l:Text settings.video.codecSettings.title}"/>
             <TextBlock Text="{Binding Factory}"/>
             <TextBlock Text="{l:Text settings.video.codecSettings.hint}" TextWrapping="Wrap"
                        Foreground="{DynamicResource SecondaryTextBrush}"/>
@@ -30,8 +30,8 @@
                                 <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Description}"
                                            TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
-                                    <TextBlock Text="{Binding DefaultText}" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <TextBlock Text="{Binding RangeText}" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <TextBlock Theme="{StaticResource Caption}" Text="{Binding DefaultText}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <TextBlock Theme="{StaticResource Caption}" Text="{Binding RangeText}" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     <TextBlock Text="{l:Text settings.video.codecSettings.invalidValue}" Theme="{StaticResource FieldError}"
                                                IsVisible="{Binding HasError}"/>
                                 </StackPanel>

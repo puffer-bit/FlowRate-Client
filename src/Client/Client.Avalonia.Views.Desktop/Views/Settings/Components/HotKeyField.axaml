@@ -62,13 +62,13 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="menus:GestureKey">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="+" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                    <TextBlock Theme="{StaticResource Caption}" Text="+" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                IsVisible="{Binding !IsFirst}"/>
                                     <Border MinWidth="26" Padding="6,1" CornerRadius="{StaticResource SmallCornerRadius}" BorderThickness="1,1,1,2"
                                             BorderBrush="{DynamicResource KeycapBorderBrush}"
                                             Background="{DynamicResource KeycapBackgroundBrush}">
-                                        <TextBlock Text="{Binding Label}" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+                                        <TextBlock Theme="{StaticResource CaptionStrong}" Text="{Binding Label}"
                                                    HorizontalAlignment="Center"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
                                     </Border>
@@ -96,7 +96,7 @@
                     IsVisible="{Binding IsTypingKey}">
             <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Top" Margin="0,1,0,0"
                    Source="{StaticResource WarningIcon}"/>
-            <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" MaxWidth="360"
+            <TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="360"
                        Foreground="{DynamicResource WarningBrush}"
                        Text="{l:Text settings.hotKeys.typingWarning}"/>
         </StackPanel>

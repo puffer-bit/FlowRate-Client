@@ -24,7 +24,7 @@
                 <!-- The arrow of the scroll-down button, turned to point back -->
                 <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
-            <TextBlock Grid.Column="1" FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
+            <TextBlock Theme="{StaticResource Title}" Grid.Column="1" VerticalAlignment="Center"
                        Text="{l:Text main.profile.title}"/>
         </Grid>
 

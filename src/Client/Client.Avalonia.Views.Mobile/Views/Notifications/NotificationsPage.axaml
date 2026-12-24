@@ -24,12 +24,12 @@
             </Button>
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                <TextBlock FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold" Text="{l:Text notification.center.title}"/>
+                <TextBlock Theme="{StaticResource Title}" Text="{l:Text notification.center.title}"/>
                 <!-- Whether a notification makes a sound, seen without opening the menu -->
                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsSoundMuted}">
                     <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource CrossedNoVolumeIcon}" Opacity="0.7"
                            VerticalAlignment="Center"/>
-                    <TextBlock FontSize="{StaticResource CaptionFontSize}" Text="{l:Text notification.page.muted}"
+                    <TextBlock Theme="{StaticResource Caption}" Text="{l:Text notification.page.muted}"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                 </StackPanel>
             </StackPanel>
@@ -94,22 +94,18 @@
 
                                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                                     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                                        <TextBlock Grid.Column="0"
+                                        <TextBlock Theme="{StaticResource BodyStrong}" Grid.Column="0"
                                                    Text="{Binding Title}"
-                                                   FontSize="{StaticResource BodyFontSize}"
-                                                   FontWeight="SemiBold"
                                                    TextWrapping="Wrap"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                        <TextBlock Grid.Column="1"
+                                        <TextBlock Theme="{StaticResource Caption}" Grid.Column="1"
                                                    Text="{Binding TimeText}"
-                                                   FontSize="{StaticResource CaptionFontSize}"
                                                    VerticalAlignment="Top"
                                                    Margin="0,1,0,0"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     </Grid>
-                                    <TextBlock Text="{Binding Message}"
+                                    <TextBlock Theme="{StaticResource Small}" Text="{Binding Message}"
                                                IsVisible="{Binding HasMessage}"
-                                               FontSize="{StaticResource SmallFontSize}"
                                                TextWrapping="Wrap"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 </StackPanel>

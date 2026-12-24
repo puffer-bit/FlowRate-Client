@@ -79,10 +79,8 @@
     <Grid RowDefinitions="Auto, Auto">
 
         <Grid Grid.Row="0" ColumnDefinitions="*, Auto" ColumnSpacing="4" Margin="8,6,6,6">
-            <TextBlock Grid.Column="0"
+            <TextBlock Theme="{StaticResource BodyStrong}" Grid.Column="0"
                        Text="{l:Text tasks.title}"
-                       FontSize="{StaticResource BodyFontSize}"
-                       FontWeight="SemiBold"
                        VerticalAlignment="Center"/>
             <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Width="26" Height="26"
                     IsVisible="{Binding HasEnded}"
@@ -140,8 +138,7 @@
                                 </Panel>
 
                                 <StackPanel Grid.Column="1" Spacing="3" Margin="0,8" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Title}"
-                                               FontSize="{StaticResource SmallFontSize}"
+                                    <TextBlock Theme="{StaticResource Small}" Text="{Binding Title}"
                                                TextTrimming="CharacterEllipsis"
                                                ToolTip.Tip="{Binding Title}"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>

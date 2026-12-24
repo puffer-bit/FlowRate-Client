@@ -48,8 +48,7 @@
             <!-- The same header as over the users of a chat -->
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="6,0">
                 <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource MicrophoneIcon}"/>
-                <TextBlock Grid.Column="1" Text="{l:Text privateChats.members}" VerticalAlignment="Center"
-                           FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+                <TextBlock Theme="{StaticResource CaptionStrong}" Grid.Column="1" Text="{l:Text privateChats.members}" VerticalAlignment="Center"
                            Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
             </Grid>
             <ListBox Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single"
@@ -68,8 +67,7 @@
             <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding Call.HasMembers}">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="6,0">
                     <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource BaseUsersIcon}"/>
-                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{l:Text calls.notInCall}"
-                               FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+                    <TextBlock Theme="{StaticResource CaptionStrong}" Grid.Column="1" VerticalAlignment="Center" Text="{l:Text calls.notInCall}"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
                     <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" Padding="4" Width="24" Height="24"
                             Command="{Binding Call.RingEveryone}"

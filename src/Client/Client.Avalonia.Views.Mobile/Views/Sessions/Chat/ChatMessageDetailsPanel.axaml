@@ -16,20 +16,18 @@
                         <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                     </Button>
                     <Panel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="ReadersTitle" Text="{l:Text chat.menu.readers}" FontSize="{StaticResource DialogTitleFontSize}"
-                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock x:Name="ReactionsTitle" Text="{l:Text chat.reaction.who}" FontSize="{StaticResource DialogTitleFontSize}"
-                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Theme="{StaticResource Title}" x:Name="ReadersTitle" Text="{l:Text chat.menu.readers}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Theme="{StaticResource Title}" x:Name="ReactionsTitle" Text="{l:Text chat.reaction.who}" TextTrimming="CharacterEllipsis"/>
                     </Panel>
                 </Grid>
                 <StackPanel x:Name="ReadersState" Margin="6,0" Spacing="2">
-                    <TextBlock Text="{l:Text chat.readers.loading}" FontSize="{StaticResource SmallFontSize}"
+                    <TextBlock Theme="{StaticResource Small}" Text="{l:Text chat.readers.loading}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                IsVisible="{Binding Delivery.Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
-                    <TextBlock Text="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
+                    <TextBlock Theme="{StaticResource Small}" Text="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}" TextWrapping="Wrap"
                                Foreground="{DynamicResource ErrorBrush}"
                                IsVisible="{Binding Delivery.Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
-                    <TextBlock Text="{l:Text chat.readers.empty}" FontSize="{StaticResource SmallFontSize}"
+                    <TextBlock Theme="{StaticResource Small}" Text="{l:Text chat.readers.empty}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                IsVisible="{Binding Delivery.Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
                 </StackPanel>
@@ -48,8 +46,7 @@
                                                             AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                   FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                        <TextBlock Theme="{StaticResource Caption}" Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -66,8 +63,7 @@
                                                             AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                   FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                        <TextBlock Theme="{StaticResource Caption}" Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                         <TextBlock Grid.Column="3" Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}"
                                                    FontSize="22" VerticalAlignment="Center"/>
                                     </Grid>

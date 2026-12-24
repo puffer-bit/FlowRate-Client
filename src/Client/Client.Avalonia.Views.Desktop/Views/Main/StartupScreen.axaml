@@ -39,14 +39,13 @@
             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center"
                    Source="{Binding SystemIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock FontSize="{StaticResource MicroFontSize}"
+                <TextBlock Theme="{StaticResource Micro}"
                            Foreground="{DynamicResource SecondaryTextBrush}">
                     <Run Text="{Binding SystemName}"/>
                     <Run Text="·"/>
                     <Run Text="{Binding SystemArchitecture}"/>
                 </TextBlock>
-                <TextBlock Text="{Binding BuildVersion}"
-                           FontSize="{StaticResource MicroFontSize}"
+                <TextBlock Theme="{StaticResource Micro}" Text="{Binding BuildVersion}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
         </StackPanel>

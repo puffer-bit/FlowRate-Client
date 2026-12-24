@@ -8,7 +8,7 @@
              x:Class="Client.Mobile.Views.Sessions.List.PrivateChatsView"
              x:DataType="listVm:SessionsListVM">
     <Grid RowDefinitions="Auto,*">
-        <TextBlock Text="{l:Text privateChats.showPrivate}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Margin="20,16,20,4"/>
+        <TextBlock Theme="{StaticResource Subtitle}" Text="{l:Text privateChats.showPrivate}" Margin="20,16,20,4"/>
         <Grid Grid.Row="1">
             <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsOffline}" Icon="{StaticResource PlugIcon}"
                                     Title="{l:Text sessions.notConnected.title}" Text="{l:Text sessions.notConnected.text}">

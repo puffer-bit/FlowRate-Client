@@ -99,15 +99,12 @@
                 <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedLeft">
                         <StackPanel x:DataType="mainVm:UpdaterVM" Spacing="2" MinWidth="240">
-                            <TextBlock Margin="10,6,10,4" MaxWidth="320" HorizontalAlignment="Left" TextWrapping="Wrap"
-                                       FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
+                            <TextBlock Theme="{StaticResource Hint}" Margin="10,6,10,4" MaxWidth="320" HorizontalAlignment="Left"
                                        Text="{Binding StatusText}"/>
-                            <TextBlock Margin="10,0,10,6" MaxWidth="320" HorizontalAlignment="Left" TextWrapping="Wrap"
-                                       FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource WarningBrush}"
+                            <TextBlock Theme="{StaticResource Caption}" Margin="10,0,10,6" MaxWidth="320" HorizontalAlignment="Left" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"
                                        Text="{Binding BreakingText}"
                                        IsVisible="{Binding IsBreaking}"/>
-                            <TextBlock Margin="10,0,10,6" MaxWidth="320" HorizontalAlignment="Left" TextWrapping="Wrap"
-                                       FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource ErrorBrush}"
+                            <TextBlock Theme="{StaticResource FieldError}" Margin="10,0,10,6" MaxWidth="320" HorizontalAlignment="Left"
                                        Text="{Binding IncompatibleText}"
                                        IsVisible="{Binding IsIncompatible}"/>
                             <ProgressBar Margin="10,0,10,6" Minimum="0" Maximum="100" Value="{Binding Progress}"

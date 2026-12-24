@@ -54,13 +54,13 @@
                                 <!-- Set here and not by a /template/ style: the items are not part of this template -->
                                 <DataTemplate x:DataType="menus:GestureKey">
                                     <StackPanel Orientation="Horizontal" Spacing="3">
-                                        <TextBlock Text="+" FontSize="{DynamicResource MicroFontSize}" VerticalAlignment="Center"
+                                        <TextBlock Theme="{DynamicResource Micro}" Text="+" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource KeycapForegroundBrush}"
                                                    IsVisible="{Binding !IsFirst}"/>
                                         <Border MinWidth="20" Padding="5,1" CornerRadius="{DynamicResource SmallCornerRadius}" BorderThickness="1"
                                                 BorderBrush="{DynamicResource KeycapBorderBrush}"
                                                 Background="{DynamicResource KeycapBackgroundBrush}">
-                                            <TextBlock Text="{Binding Label}" FontSize="{DynamicResource MicroFontSize}" HorizontalAlignment="Center"
+                                            <TextBlock Theme="{DynamicResource Micro}" Text="{Binding Label}" HorizontalAlignment="Center"
                                                        Foreground="{DynamicResource KeycapForegroundBrush}"/>
                                         </Border>
                                     </StackPanel>

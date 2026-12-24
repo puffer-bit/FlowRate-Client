@@ -39,11 +39,8 @@
                 <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource AfkIcon}"/>
             </Panel>
             <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Text="{l:Text hybrid.afk.title}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"/>
-                <TextBlock Text="{l:Text hybrid.afk.subtitle}"
-                           TextWrapping="Wrap"
-                           FontSize="{StaticResource CaptionFontSize}"
-                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <TextBlock Theme="{StaticResource Subtitle}" Text="{l:Text hybrid.afk.title}"/>
+                <TextBlock Theme="{StaticResource Hint}" Text="{l:Text hybrid.afk.subtitle}"/>
             </StackPanel>
         </Grid>
 

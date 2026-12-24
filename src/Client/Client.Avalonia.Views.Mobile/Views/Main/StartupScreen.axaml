@@ -27,9 +27,8 @@
             </StackPanel>
         </ScrollViewer>
 
-        <TextBlock Text="{Binding Version}"
+        <TextBlock Theme="{StaticResource Micro}" Text="{Binding Version}"
                    Margin="0,0,0,16"
-                   FontSize="{StaticResource MicroFontSize}"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Bottom"
                    Foreground="{DynamicResource SecondaryTextBrush}"/>

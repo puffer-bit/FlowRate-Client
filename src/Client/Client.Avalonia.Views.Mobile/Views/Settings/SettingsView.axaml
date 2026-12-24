@@ -142,8 +142,7 @@
 
             <Panel Grid.Column="1" x:Name="HeaderArea">
                 <!-- "Settings", or the name of the page that is open. It fades away under the search as that widens -->
-                <TextBlock x:Name="TitleText"
-                           FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold"
+                <TextBlock Theme="{StaticResource Title}" x:Name="TitleText"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
                     <TextBlock.Transitions>
@@ -264,8 +263,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
                                                 IsVisible="{Binding IsMachineTranslated}">
                                         <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SparklesIcon}"/>
-                                        <TextBlock Text="{l:Text settings.appearance.language.aiTranslated}"
-                                                   FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                        <TextBlock Theme="{StaticResource Caption}" Text="{l:Text settings.appearance.language.aiTranslated}" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -581,15 +579,14 @@
                                 <DataTemplate x:DataType="hybridVm:VideoCodecOptionVM">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <TextBlock VerticalAlignment="Center" Text="{Binding Label}"/>
-                                        <TextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}"
+                                        <TextBlock Theme="{StaticResource Caption}" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                                    IsVisible="{Binding IsRecommended}" Text="{l:Text source.codec.recommended}"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <TextBlock MaxWidth="200" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" TextAlignment="Right"
-                                   Foreground="{DynamicResource ErrorBrush}"
+                        <TextBlock Theme="{StaticResource FieldError}" MaxWidth="200" TextAlignment="Right"
                                    IsVisible="{Binding IsBlocked}" Text="{Binding BlockText}"/>
                     </StackPanel>
                 </ui:SettingsRow>
@@ -630,7 +627,7 @@
                     <StackPanel Spacing="4" HorizontalAlignment="Right">
                         <Button HorizontalAlignment="Right"
                                 Command="{Binding ClearChatCacheCommand}" Content="{l:Text common.clear}"/>
-                        <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Right"
+                        <TextBlock Theme="{StaticResource Caption}" HorizontalAlignment="Right"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Text="{Binding ChatCacheUsageText}"/>
                     </StackPanel>
@@ -647,7 +644,7 @@
                     <StackPanel Spacing="4" HorizontalAlignment="Right">
                         <Button HorizontalAlignment="Right"
                                 Command="{Binding ClearMediaCacheCommand}" Content="{l:Text common.clear}"/>
-                        <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Right"
+                        <TextBlock Theme="{StaticResource Caption}" HorizontalAlignment="Right"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Text="{Binding MediaCacheUsageText}"/>
                     </StackPanel>
@@ -660,7 +657,7 @@
                     <StackPanel Spacing="4" HorizontalAlignment="Right">
                         <Button HorizontalAlignment="Right"
                                 Command="{Binding ClearLogFilesCommand}" Content="{l:Text common.clear}"/>
-                        <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Right"
+                        <TextBlock Theme="{StaticResource Caption}" HorizontalAlignment="Right"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Text="{Binding LogFilesText}"/>
                     </StackPanel>
@@ -723,8 +720,7 @@
                     <StackPanel Spacing="4" HorizontalAlignment="Right">
                         <Button HorizontalAlignment="Right"
                                 Command="{Binding SaveArchiveCommand}" Content="{l:Text settings.debug.archive.save}"/>
-                        <TextBlock FontSize="{StaticResource CaptionFontSize}" HorizontalAlignment="Right" TextWrapping="Wrap" MaxWidth="200"
-                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                        <TextBlock Theme="{StaticResource Hint}" HorizontalAlignment="Right" MaxWidth="200"
                                    Text="{Binding ArchiveText}"/>
                     </StackPanel>
                 </ui:SettingsRow>
@@ -776,13 +772,13 @@
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ServerIcon}"/>
-                    <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding ServersPage.CountText}"/>
+                    <TextBlock Theme="{StaticResource CaptionStrong}" Text="{Binding ServersPage.CountText}"/>
                 </StackPanel>
             </Border>
             <TextBox Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text settings.accounting.searchServers}" Text="{Binding ServersPage.Filter}"/>
         </Grid>
-        <TextBlock Text="{Binding ServersPage.RangeText}" FontSize="{StaticResource CaptionFontSize}"
+        <TextBlock Theme="{StaticResource Caption}" Text="{Binding ServersPage.RangeText}"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding ServersPage.HasItems}"/>
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding ServersPage.HasNoMatches}"/>
@@ -842,7 +838,7 @@
                                                        Source="{StaticResource UserIcon}"/>
                                                 <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Username}"/>
                                                 <!-- An account without a device here has to log in again -->
-                                                <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="{StaticResource MicroFontSize}"
+                                                <TextBlock Theme="{StaticResource Micro}" Grid.Column="2" VerticalAlignment="Center"
                                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                                            TextTrimming="CharacterEllipsis"
                                                            Text="{l:Text connect.identity.needsLogin}" IsVisible="{Binding !CanLogIn}"/>
@@ -883,13 +879,13 @@
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource KeyIcon}"/>
-                    <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CertificatesPage.CountText}"/>
+                    <TextBlock Theme="{StaticResource CaptionStrong}" Text="{Binding CertificatesPage.CountText}"/>
                 </StackPanel>
             </Border>
             <TextBox Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text settings.accounting.searchCertificates}" Text="{Binding CertificatesPage.Filter}"/>
         </Grid>
-        <TextBlock Text="{Binding CertificatesPage.RangeText}" FontSize="{StaticResource CaptionFontSize}"
+        <TextBlock Theme="{StaticResource Caption}" Text="{Binding CertificatesPage.RangeText}"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding CertificatesPage.HasItems}"/>
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding CertificatesPage.HasNoMatches}"/>
@@ -1106,13 +1102,13 @@
                                                 <StackPanel Spacing="6" Margin="2,0">
                                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                                         <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
-                                                            <TextBlock Text="{Binding Title}" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"
+                                                            <TextBlock Theme="{StaticResource BodyStrong}" Text="{Binding Title}"
                                                                        VerticalAlignment="Center" TextWrapping="Wrap"/>
                                                             <Border Background="{DynamicResource AccentBrush}" CornerRadius="5" Padding="6,1" IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
                                                                 <TextBlock FontSize="{StaticResource MicroFontSize}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentTextBrush}" Text="{l:Text settings.about.releaseNotes.latest}"/>
                                                             </Border>
                                                         </WrapPanel>
-                                                        <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                                        <TextBlock Theme="{StaticResource Caption}" Grid.Column="1" Text="{Binding Date}" VerticalAlignment="Center"
                                                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
                                                     </Grid>
                                                     <!-- What the release is about, while its notes are closed -->
@@ -1148,7 +1144,7 @@
                                                                 <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasHeading}">
                                                                     <Image Width="15" Height="15" VerticalAlignment="Center"
                                                                            Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                                                                    <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="{StaticResource SmallFontSize}"
+                                                                    <TextBlock Theme="{StaticResource SmallStrong}" Text="{Binding Heading}"
                                                                                VerticalAlignment="Center" TextWrapping="Wrap"
                                                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
                                                                     <Border Theme="{StaticResource ReleaseChip}" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
@@ -1162,8 +1158,8 @@
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate x:DataType="pagesVm:ReleaseNoteBlock">
                                                                             <Grid ColumnDefinitions="Auto,*">
-                                                                                <TextBlock Text="{Binding Marker}" IsVisible="{Binding IsListItem}"
-                                                                                           Width="16" FontSize="{StaticResource SmallFontSize}" LineHeight="18"
+                                                                                <TextBlock Theme="{StaticResource Small}" Text="{Binding Marker}" IsVisible="{Binding IsListItem}"
+                                                                                           Width="16" LineHeight="18"
                                                                                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                                                                                 <releaseText:ReleaseNoteText Grid.Column="1" Markdown="{Binding Markdown}"
                                                                                      TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" LineHeight="18"

@@ -28,10 +28,8 @@
                                 </Border>
 
                                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{TemplateBinding Title}" FontSize="{DynamicResource SectionTitleFontSize}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{TemplateBinding Description}"
-                                               FontSize="{DynamicResource CaptionFontSize}" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock Theme="{DynamicResource Subtitle}" Text="{TemplateBinding Title}"/>
+                                    <TextBlock Theme="{DynamicResource Hint}" Text="{TemplateBinding Description}"
                                                IsVisible="{TemplateBinding Description, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 </StackPanel>
 

@@ -40,15 +40,14 @@
                                         ToolTip.Tip="{l:Text serverSettings.sfu.ping.tooltip}">
                                 <indicators:SignalIndicator Width="28" Height="28" Level="{Binding SignalLevel}"
                                                             HorizontalAlignment="Center"/>
-                                <TextBlock Text="{Binding RoundTripText}" HorizontalAlignment="Center"
-                                           FontSize="{StaticResource CaptionFontSize}"
+                                <TextBlock Theme="{StaticResource Caption}" Text="{Binding RoundTripText}" HorizontalAlignment="Center"
                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                            IsVisible="{Binding HasConnection}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding Address}" FontSize="{StaticResource CaptionFontSize}"
+                                <TextBlock Theme="{StaticResource Caption}" Text="{Binding Address}"
                                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 <TextBlock Theme="{StaticResource NodeConnection}" Text="{Binding ConnectionText}" FontSize="{StaticResource CaptionFontSize}"
                                            Classes.problem="{Binding IsConnectionProblem}"
@@ -56,7 +55,7 @@
                                            ToolTip.Tip="{Binding ConnectionError}"/>
                             </StackPanel>
 
-                            <TextBlock Grid.Column="2" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                            <TextBlock Theme="{StaticResource Caption}" Grid.Column="2" VerticalAlignment="Center"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        Text="{l:Text serverSettings.sfu.disabled}"
                                        IsVisible="{Binding IsDisabled}"/>

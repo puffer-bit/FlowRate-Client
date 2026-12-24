@@ -38,8 +38,7 @@
                     </Button>
                 </Grid>
 
-                <TextBlock Text="{l:Text serverSettings.roles.hierarchyHint}" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
-                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <TextBlock Theme="{StaticResource Hint}" Text="{l:Text serverSettings.roles.hierarchyHint}"/>
                 <!-- Highest first: a role manages only the roles below it -->
                 <Border Theme="{StaticResource FormSection}" Padding="4">
                     <ListBox MaxHeight="420" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" Background="Transparent">
@@ -91,7 +90,7 @@
                 <Border Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                         BorderBrush="{DynamicResource ErrorBrush}"
                         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding Error}"/>
+                    <TextBlock Theme="{StaticResource Small}" TextWrapping="Wrap" Text="{Binding Error}"/>
                 </Border>
 
                 <!-- The chosen role; each change is saved on its own, apart from the settings of the other tabs -->
@@ -101,11 +100,11 @@
                             <!-- The dot follows the color being chosen, as the name follows the name being typed -->
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                 <indicators:RoleDot RoleColor="{Binding Editor.SelectedColor}" Width="16" Height="16"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Editor.Name}" FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold"
+                                <TextBlock Theme="{StaticResource Headline}" Grid.Column="1" Text="{Binding Editor.Name}"
                                            TextTrimming="CharacterEllipsis"/>
                             </Grid>
-                            <TextBlock Text="{l:Text serverSettings.roles.unsaved}" IsVisible="{Binding Editor.IsDirty}"
-                                       Foreground="{DynamicResource WarningBrush}" FontSize="{StaticResource CaptionFontSize}"/>
+                            <TextBlock Theme="{StaticResource Caption}" Text="{l:Text serverSettings.roles.unsaved}" IsVisible="{Binding Editor.IsDirty}"
+                                       Foreground="{DynamicResource WarningBrush}"/>
                         </StackPanel>
                         <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Command="{Binding ReloadCommand}"
                                 IsVisible="{Binding Editor.IsDirty}" Content="{l:Text common.cancel}"/>
@@ -117,7 +116,7 @@
                             BorderBrush="{DynamicResource WarningBrush}"
                             IsVisible="{Binding Editor.IsChangedElsewhere}">
                         <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                            <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center"
+                            <TextBlock Theme="{StaticResource Small}" TextWrapping="Wrap" VerticalAlignment="Center"
                                        Text="{l:Text serverSettings.roles.changedElsewhere}"/>
                             <Button Grid.Column="1" Command="{Binding ReloadCommand}"
                                     Content="{l:Text serverSettings.changedElsewhere.load}"/>

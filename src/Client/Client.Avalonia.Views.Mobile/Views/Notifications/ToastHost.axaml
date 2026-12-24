@@ -41,16 +41,13 @@
                         </Panel>
 
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Title}"
-                                       FontSize="{StaticResource BodyFontSize}"
-                                       FontWeight="SemiBold"
+                            <TextBlock Theme="{StaticResource BodyStrong}" Text="{Binding Title}"
                                        TextWrapping="Wrap"
                                        MaxLines="2"
                                        TextTrimming="CharacterEllipsis"
                                        Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Text="{Binding Message}"
+                            <TextBlock Theme="{StaticResource Small}" Text="{Binding Message}"
                                        IsVisible="{Binding HasMessage}"
-                                       FontSize="{StaticResource SmallFontSize}"
                                        TextWrapping="Wrap"
                                        MaxLines="3"
                                        TextTrimming="CharacterEllipsis"

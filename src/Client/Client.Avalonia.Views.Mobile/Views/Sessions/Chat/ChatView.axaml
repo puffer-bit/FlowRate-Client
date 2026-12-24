@@ -98,9 +98,7 @@
 
             <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2" Tapped="OnChatTitleTapped">
                 <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
-                    <TextBlock Text="{Binding StatusBar.Name}"
-                               FontSize="{StaticResource SectionTitleFontSize}"
-                               FontWeight="SemiBold"
+                    <TextBlock Theme="{StaticResource Subtitle}" Text="{Binding StatusBar.Name}"
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="NoWrap"/>
                     <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding StatusBar.PeerKind}"/>
@@ -461,10 +459,9 @@
                     </TextBox>
 
                     <!-- Characters left; appears only near the limit -->
-                    <TextBlock Grid.Column="2"
+                    <TextBlock Theme="{StaticResource Micro}" Grid.Column="2"
                                VerticalAlignment="Bottom"
                                Margin="6,0,6,10"
-                               FontSize="{StaticResource MicroFontSize}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                IsVisible="{Binding Composer.IsLengthCounterVisible}"
                                Text="{Binding Composer.RemainingCharacters}"/>
@@ -617,7 +614,7 @@
                 <!-- A message that did not go: why, and what can be done about it -->
                 <Border DockPanel.Dock="Top" Margin="0,0,0,8" Theme="{StaticResource MenuCard}" IsVisible="{Binding IsSendFailed}">
                     <StackPanel Spacing="2">
-                        <TextBlock Text="{Binding OutgoingStatusText}" Margin="12,6" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
+                        <TextBlock Theme="{StaticResource Small}" Text="{Binding OutgoingStatusText}" Margin="12,6" TextWrapping="Wrap"
                                    Foreground="{DynamicResource ErrorBrush}"/>
                         <menus:MenuItemButton Icon="{StaticResource ResetIcon}" Content="{l:Text chat.outgoing.retry}"
                                               IsVisible="{Binding CanRetrySend}"
@@ -633,19 +630,19 @@
                         <Button Theme="{StaticResource BorderlessButton}" Padding="0,4" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Stretch" Click="OnReadersExpandClick">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="{l:Text chat.menu.readers}" FontSize="{StaticResource SmallFontSize}" FontWeight="SemiBold"/>
+                                <TextBlock Theme="{StaticResource SmallStrong}" Text="{l:Text chat.menu.readers}"/>
                                 <Path Grid.Column="1" Width="6" Height="10" Stretch="None" VerticalAlignment="Center"
                                       Data="M0.75,0.75 L5,5 L0.75,9.25" Stroke="{DynamicResource SecondaryTextBrush}"
                                       StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
                             </Grid>
                         </Button>
-                        <TextBlock Text="{l:Text chat.readers.loading}" FontSize="{StaticResource SmallFontSize}"
+                        <TextBlock Theme="{StaticResource Small}" Text="{l:Text chat.readers.loading}"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    IsVisible="{Binding Delivery.Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
-                        <TextBlock Text="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
+                        <TextBlock Theme="{StaticResource Small}" Text="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}" TextWrapping="Wrap"
                                    Foreground="{DynamicResource ErrorBrush}"
                                    IsVisible="{Binding Delivery.Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
-                        <TextBlock Text="{l:Text chat.readers.empty}" FontSize="{StaticResource SmallFontSize}"
+                        <TextBlock Theme="{StaticResource Small}" Text="{l:Text chat.readers.empty}"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    IsVisible="{Binding Delivery.Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
                         <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
@@ -660,8 +657,7 @@
                                                                     AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                            TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                           FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                <TextBlock Theme="{StaticResource Caption}" Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -677,7 +673,7 @@
                         <Button Theme="{StaticResource BorderlessButton}" Padding="0,4" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Stretch" Click="OnReactionsExpandClick">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="{l:Text chat.reaction.who}" FontSize="{StaticResource SmallFontSize}" FontWeight="SemiBold"/>
+                                <TextBlock Theme="{StaticResource SmallStrong}" Text="{l:Text chat.reaction.who}"/>
                                 <Path Grid.Column="1" Width="6" Height="10" Stretch="None" VerticalAlignment="Center"
                                       Data="M0.75,0.75 L5,5 L0.75,9.25" Stroke="{DynamicResource SecondaryTextBrush}"
                                       StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
@@ -695,8 +691,7 @@
                                                                     AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                            TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                           FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                <TextBlock Theme="{StaticResource Caption}" Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                                 <TextBlock Grid.Column="3" Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}"
                                                            FontSize="{StaticResource SectionTitleFontSize}" VerticalAlignment="Center"/>
                                             </Grid>

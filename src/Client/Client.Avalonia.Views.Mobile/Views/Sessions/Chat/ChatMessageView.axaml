@@ -146,12 +146,11 @@
                                         <Image Source="{StaticResource CoinIcon}" IsVisible="{Binding CommandResult?.IsFlip, TargetNullValue=False}"/>
                                         <Image Source="{StaticResource DiceIcon}" IsVisible="{Binding CommandResult?.IsRoll, TargetNullValue=False}"/>
                                     </Panel>
-                                    <TextBlock Text="{Binding CommandResult?.Caption}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                    <TextBlock Theme="{StaticResource Caption}" Text="{Binding CommandResult?.Caption}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <TextBlock Text="→" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                    <TextBlock Theme="{StaticResource Caption}" Text="→" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <TextBlock Text="{Binding CommandResult?.DisplayValue}" FontSize="{StaticResource BodyFontSize}" MinWidth="32"
-                                               FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Theme="{StaticResource BodyStrong}" Text="{Binding CommandResult?.DisplayValue}" MinWidth="32" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
@@ -342,12 +341,10 @@
                         </DataTemplate>
                     </events:MessagePart.ContentTemplate>
                 </events:MessagePart>
-                <TextBlock Text="{Binding PinError}" IsVisible="{Binding HasPinError}"
-                           FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+                <TextBlock Theme="{StaticResource Micro}" Text="{Binding PinError}" IsVisible="{Binding HasPinError}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
                 <Image Source="{StaticResource PinIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"
                        HorizontalAlignment="Left" IsVisible="{Binding IsPinned}" ToolTip.Tip="{l:Text chat.pinned.title}"/>
-                <TextBlock Text="{Binding Reactions.Error}" IsVisible="{Binding Reactions.HasError}"
-                           Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"/>
+                <TextBlock Theme="{StaticResource FieldError}" Text="{Binding Reactions.Error}" IsVisible="{Binding Reactions.HasError}"/>
 
                 <!-- A bubble without text ends with its time and mark on a line of their own -->
                 <events:ChatMessageMeta Theme="{StaticResource MsgMetaRowTheme}"

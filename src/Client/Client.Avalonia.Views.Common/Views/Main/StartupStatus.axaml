@@ -42,7 +42,7 @@
                         </VisualBrush>
                     </Border.OpacityMask>
                 </Border>
-                <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <TextBlock Theme="{StaticResource Headline}" Grid.Column="1" Text="{l:Text main.startup.development.title}" VerticalAlignment="Center" TextWrapping="Wrap"/>
             </Grid>
             <TextBlock Text="{l:Text main.startup.development.message}" TextWrapping="Wrap" TextAlignment="Center"/>
             <CheckBox IsChecked="{Binding DoNotShowDevelopmentWarning, Mode=TwoWay}" HorizontalAlignment="Center">
