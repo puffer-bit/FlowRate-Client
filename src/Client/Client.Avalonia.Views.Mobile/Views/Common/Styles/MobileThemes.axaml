@@ -19,6 +19,7 @@
     <CornerRadius x:Key="CardCornerRadius">14</CornerRadius>
     <Thickness x:Key="CardBorderThickness">1</Thickness>
     <Thickness x:Key="CardContentPadding">16,14</Thickness>
+    <x:Double x:Key="ChoiceCardTitleFontSize">15</x:Double>
     <Thickness x:Key="TileButtonMargin">5,0</Thickness>
     <Thickness x:Key="TileButtonPadding">8,12</Thickness>
     <x:Double x:Key="TileButtonMinHeight">68</x:Double>

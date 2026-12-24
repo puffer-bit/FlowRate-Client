@@ -59,6 +59,7 @@
                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Buttons/TileButton.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Buttons/ChoiceCard.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
                 <!-- Last: its menu tokens replace those of DesignTokens -->
                 <ResourceInclude Source="avares://Client.Avalonia.Views.Mobile/Views/Common/Styles/PopupMenuThemes.axaml"/>

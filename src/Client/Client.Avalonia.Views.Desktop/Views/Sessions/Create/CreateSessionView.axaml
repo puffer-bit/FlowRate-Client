@@ -7,6 +7,7 @@
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:buttons="clr-namespace:Client.Avalonia.Controls.Buttons;assembly=Client.Avalonia.Controls"
         xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
         xmlns:createVm="clr-namespace:Client.ViewModels.Sessions.Create;assembly=Client.Avalonia.ViewModels"
         xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
@@ -19,20 +20,6 @@
         MaxHeight="760">
 
     <UserControl.Resources>
-        <!-- Session type cards: a selectable tile with an icon, a title and a short description -->
-        <ControlTheme x:Key="TypeCard" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="VerticalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="VerticalContentAlignment" Value="Top"/>
-            <Setter Property="Padding" Value="12"/>
-        </ControlTheme>
-        <ControlTheme x:Key="CardTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-        </ControlTheme>
         <!-- A member row stays still when pressed or picked: only its border tells the choice -->
         <ControlTheme x:Key="MemberRow" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -79,28 +66,14 @@
                 <StackPanel Spacing="8" IsVisible="{Binding ShowServerOptions}">
                     <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text createSession.field.type}"/>
                     <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
-                        <Button Theme="{StaticResource TypeCard}" Grid.Column="0"
-                                Classes.selected="{Binding HybridOption.IsSelected}"
-                                Command="{Binding SelectTypeCommand}"
-                                CommandParameter="{Binding HybridOption}">
-                            <StackPanel Spacing="6">
-                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Left"
-                                       Source="{StaticResource HybridSessionIcon}"/>
-                                <TextBlock Theme="{StaticResource CardTitle}" Text="{Binding HybridOption.Title}"/>
-                                <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding HybridOption.Description}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Theme="{StaticResource TypeCard}" Grid.Column="1"
-                                Classes.selected="{Binding ChatOption.IsSelected}"
-                                Command="{Binding SelectTypeCommand}"
-                                CommandParameter="{Binding ChatOption}">
-                            <StackPanel Spacing="6">
-                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Left"
-                                       Source="{StaticResource SendIcon}"/>
-                                <TextBlock Theme="{StaticResource CardTitle}" Text="{Binding ChatOption.Title}"/>
-                                <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding ChatOption.Description}"/>
-                            </StackPanel>
-                        </Button>
+                        <buttons:ChoiceCard Grid.Column="0" Icon="{StaticResource HybridSessionIcon}"
+                                            Title="{Binding HybridOption.Title}" Description="{Binding HybridOption.Description}"
+                                            IsSelected="{Binding HybridOption.IsSelected}" Command="{Binding SelectTypeCommand}"
+                                            CommandParameter="{Binding HybridOption}"/>
+                        <buttons:ChoiceCard Grid.Column="1" Icon="{StaticResource SendIcon}"
+                                            Title="{Binding ChatOption.Title}" Description="{Binding ChatOption.Description}"
+                                            IsSelected="{Binding ChatOption.IsSelected}" Command="{Binding SelectTypeCommand}"
+                                            CommandParameter="{Binding ChatOption}"/>
                     </Grid>
                 </StackPanel>
 
@@ -112,22 +85,12 @@
                             <TextBlock Theme="{StaticResource FormSectionTitle}" Text="{l:Text privateChats.section.kind}"/>
                         </StackPanel>
                         <Grid ColumnDefinitions="*, *" ColumnSpacing="10" IsEnabled="{Binding !IsEditingGroup}">
-                            <Button Theme="{StaticResource TypeCard}" Grid.Column="0" Classes.selected="{Binding !IsGroup}"
-                                    Command="{Binding SelectDirectCommand}">
-                                <StackPanel Spacing="6">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Left" Source="{StaticResource BaseUserIcon}"/>
-                                    <TextBlock Theme="{StaticResource CardTitle}" Text="{l:Text privateChats.direct}"/>
-                                    <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{l:Text privateChats.directDescription}"/>
-                                </StackPanel>
-                            </Button>
-                            <Button Theme="{StaticResource TypeCard}" Grid.Column="1" Classes.selected="{Binding IsGroup}"
-                                    Command="{Binding SelectGroupCommand}">
-                                <StackPanel Spacing="6">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Left" Source="{StaticResource BaseUsersIcon}"/>
-                                    <TextBlock Theme="{StaticResource CardTitle}" Text="{l:Text privateChats.group}"/>
-                                    <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{l:Text privateChats.groupDescription}"/>
-                                </StackPanel>
-                            </Button>
+                            <buttons:ChoiceCard Grid.Column="0" Icon="{StaticResource BaseUserIcon}"
+                                                Title="{l:Text privateChats.direct}" Description="{l:Text privateChats.directDescription}"
+                                                IsSelected="{Binding !IsGroup}" Command="{Binding SelectDirectCommand}"/>
+                            <buttons:ChoiceCard Grid.Column="1" Icon="{StaticResource BaseUsersIcon}"
+                                                Title="{l:Text privateChats.group}" Description="{l:Text privateChats.groupDescription}"
+                                                IsSelected="{Binding IsGroup}" Command="{Binding SelectGroupCommand}"/>
                         </Grid>
                     </StackPanel>
                 </Border>

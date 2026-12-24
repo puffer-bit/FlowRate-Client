@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:buttons="clr-namespace:Client.Avalonia.Controls.Buttons">
+
+    <!-- ChoiceCardButton with its content filled in -->
+    <ControlTheme x:Key="{x:Type buttons:ChoiceCard}" TargetType="buttons:ChoiceCard" BasedOn="{StaticResource ChoiceCardButton}">
+        <Setter Property="Padding" Value="12"/>
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Top"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Content">
+            <Template>
+                <StackPanel Spacing="6">
+                    <Image Width="{DynamicResource IconSizeL}" Height="{DynamicResource IconSizeL}" HorizontalAlignment="Left"
+                           Source="{Binding $parent[buttons:ChoiceCard].Icon}"/>
+                    <TextBlock FontSize="{DynamicResource ChoiceCardTitleFontSize}" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               Text="{Binding $parent[buttons:ChoiceCard].Title}"/>
+                    <TextBlock Theme="{DynamicResource Hint}" Text="{Binding $parent[buttons:ChoiceCard].Description}"/>
+                </StackPanel>
+            </Template>
+        </Setter>
+        <Style Selector="^[IsSelected=True] /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
