@@ -13,13 +13,6 @@
              x:DataType="serverSettingsVm:RolesTabVM"
              x:Name="Root">
     <UserControl.Resources>
-        <ControlTheme x:Key="RolesCard" TargetType="Border">
-            <Setter Property="Padding" Value="14,10"/>
-            <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </ControlTheme>
         <ControlTheme x:Key="Swatch" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Width" Value="26"/>
             <Setter Property="Height" Value="26"/>
@@ -48,7 +41,7 @@
                 <TextBlock Text="{l:Text serverSettings.roles.hierarchyHint}" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <!-- Highest first: a role manages only the roles below it -->
-                <Border Theme="{StaticResource RolesCard}" Padding="4">
+                <Border Theme="{StaticResource FormSection}" Padding="4">
                     <ListBox MaxHeight="420" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" Background="Transparent">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="serverSettingsVm:RoleRowVM">
@@ -133,7 +126,7 @@
 
                     <hints:HintBlock Text="{l:Text serverSettings.roles.cannotEdit}" IsVisible="{Binding !Editor.CanEdit}"/>
 
-                    <Border Theme="{StaticResource RolesCard}">
+                    <Border Theme="{StaticResource FormSection}">
                         <StackPanel Spacing="10" IsEnabled="{Binding Editor.CanEdit}">
                             <StackPanel Spacing="6" IsVisible="{Binding !Editor.IsEveryone}">
                                 <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text serverSettings.roles.name}"/>
