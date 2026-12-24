@@ -21,15 +21,6 @@
              MaxWidth="460"
              HorizontalAlignment="Stretch">
 
-    <UserControl.Resources>
-        <!-- The sections of the profile: the info, the roles, the note, and later what the chats with the user hold -->
-        <ControlTheme x:Key="ProfileSection" TargetType="Border">
-            <Setter Property="Padding" Value="14,12"/>
-            <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-        </ControlTheme>
-    </UserControl.Resources>
-
     <dialogs:DialogLayout>
         <!-- Header follows the create-session dialog and stays visible while the profile scrolls. -->
         <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource BaseUserIcon}"
@@ -108,7 +99,7 @@
                 </Panel>
 
                 <!-- The info: each line an icon, the value and what it is -->
-                <Border Theme="{StaticResource ProfileSection}">
+                <Border Theme="{StaticResource Card}" Padding="{StaticResource CardContentPadding}">
                     <StackPanel Spacing="14">
                         <rows:InfoRow IsStacked="True" Icon="{StaticResource HashIcon}"
                                       Value="{Binding UserId}" Label="{l:Text profile.field.id}"/>
@@ -126,7 +117,7 @@
                 </Border>
 
                 <!-- Roles: changes are applied immediately, independently of profile editing -->
-                <Border Theme="{StaticResource ProfileSection}" IsVisible="{Binding HasRoles}" IsEnabled="{Binding !IsBusy}">
+                <Border Theme="{StaticResource Card}" Padding="{StaticResource CardContentPadding}" IsVisible="{Binding HasRoles}" IsEnabled="{Binding !IsBusy}">
                     <StackPanel Spacing="10">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <TextBlock Theme="{StaticResource SectionCaption}" VerticalAlignment="Center" Text="{l:Text profile.field.roles}"/>
@@ -201,7 +192,7 @@
                 </Border>
 
                 <!-- The private note, kept on this device only -->
-                <Border Theme="{StaticResource ProfileSection}">
+                <Border Theme="{StaticResource Card}" Padding="{StaticResource CardContentPadding}">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <TextBlock Theme="{StaticResource SectionCaption}" VerticalAlignment="Center" Text="{l:Text profile.note.title}"/>

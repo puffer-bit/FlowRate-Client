@@ -25,6 +25,7 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ComboBoxes/ComboBoxTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Windows/WindowTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Cards/CardThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Icons/IconThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutThemes.axaml"/>

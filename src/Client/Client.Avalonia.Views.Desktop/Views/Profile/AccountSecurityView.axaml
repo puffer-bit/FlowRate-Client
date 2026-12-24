@@ -20,12 +20,7 @@
              HorizontalAlignment="Stretch">
 
     <UserControl.Resources>
-        <!-- A card of rows, the rows split by a line that starts after the icons -->
-        <ControlTheme x:Key="Card" TargetType="Border">
-            <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
-            <Setter Property="ClipToBounds" Value="True"/>
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-        </ControlTheme>
+        <!-- The line between the rows of a card, starting after their icons -->
         <ControlTheme x:Key="RowSeparator" TargetType="Border">
             <Setter Property="Height" Value="1"/>
             <Setter Property="Margin" Value="60,0,0,0"/>
