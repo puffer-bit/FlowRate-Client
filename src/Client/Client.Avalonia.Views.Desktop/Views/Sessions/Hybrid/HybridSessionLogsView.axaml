@@ -126,13 +126,18 @@
                             <Panel Background="Transparent">
                                 <Panel.ContextFlyout>
                                     <Flyout Placement="Pointer">
-                                        <StackPanel Spacing="2">
-                                            <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text common.copy}"
-                                                                  menus:FlyoutMenu.CloseOnClick="True" Click="OnCopyRow"/>
-                                            <Separator Theme="{StaticResource MenuSeparator}"/>
-                                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
-                                                                  menus:FlyoutMenu.CloseOnClick="True" Click="OnDeleteRow"/>
-                                        </StackPanel>
+                                        <!-- Built when the menu first opens, not with every row -->
+                                        <menus:LazyFlyout.ContentTemplate>
+                                            <DataTemplate x:DataType="hybrid:LogRow">
+                                                <StackPanel Spacing="2">
+                                                    <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text common.copy}"
+                                                                          menus:FlyoutMenu.CloseOnClick="True" Click="OnCopyRow"/>
+                                                    <Separator Theme="{StaticResource MenuSeparator}"/>
+                                                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                                                                          menus:FlyoutMenu.CloseOnClick="True" Click="OnDeleteRow"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </menus:LazyFlyout.ContentTemplate>
                                     </Flyout>
                                 </Panel.ContextFlyout>
                                 <Border Theme="{StaticResource RowMark}" Opacity="0.08" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}"/>

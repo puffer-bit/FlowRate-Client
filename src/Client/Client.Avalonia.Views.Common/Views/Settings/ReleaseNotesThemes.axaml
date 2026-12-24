@@ -90,4 +90,20 @@
             <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/>
         </Style>
     </ControlTheme>
+
+    <!-- A count of changes on a chip, beside the section it belongs to -->
+    <ControlTheme x:Key="ReleaseChip" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="Padding" Value="7,2"/>
+    </ControlTheme>
+    <ControlTheme x:Key="ReleaseChipText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="ReleaseChipCount" TargetType="TextBlock" BasedOn="{StaticResource ReleaseChipText}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </ControlTheme>
 </ResourceDictionary>

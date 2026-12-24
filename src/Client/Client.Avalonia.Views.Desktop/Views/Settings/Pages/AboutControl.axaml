@@ -14,23 +14,6 @@
              xmlns:ui="clr-namespace:Client.Avalonia.Controls.Settings;assembly=Client.Avalonia.Controls"
              x:Class="Client.Views.Settings.Pages.AboutControl"
              x:DataType="pagesVm:AboutControlVM">
-    <UserControl.Resources>
-        <!-- A count of changes on a chip, beside the section it belongs to -->
-        <ControlTheme x:Key="ReleaseChip" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
-            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
-            <Setter Property="Padding" Value="7,2"/>
-        </ControlTheme>
-        <ControlTheme x:Key="ReleaseChipText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </ControlTheme>
-        <ControlTheme x:Key="ReleaseChipCount" TargetType="TextBlock" BasedOn="{StaticResource ReleaseChipText}">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </ControlTheme>
-    </UserControl.Resources>
 
     <UserControl.Styles>
         <!-- Each library is alone in the container of its item, so its row cannot tell that rows stand above it.

@@ -8,12 +8,13 @@ using Avalonia.Media;
 namespace Client.Avalonia.Controls.EmptyStates;
 
 /// <summary>
-/// What a place shows while it has no content of its own: a large icon, a title and a line of text
-/// under it, centered in the room it is given. The first "+" of the text is drawn as <see cref="TextIcon"/>
+/// What a place shows while it has no content of its own: a large icon, or a ring while it is on its way
+/// (<see cref="IsBusy"/>), a title and a line of text under it, centered in the room it is given. The content
+/// is what can be done about it, a button under the text. The first "+" of the text is drawn as <see cref="TextIcon"/>
 /// when one is given: the button that fills the place is shown where the sentence names it, in any language.
 /// </summary>
 [TemplatePart("PART_Text", typeof(TextBlock))]
-public sealed class EmptyState : TemplatedControl
+public sealed class EmptyState : ContentControl
 {
     private const char IconPlace = '+';
     private const double TextIconSize = 18;
@@ -32,6 +33,9 @@ public sealed class EmptyState : TemplatedControl
     public static readonly StyledProperty<IImage?> TextIconProperty =
         AvaloniaProperty.Register<EmptyState, IImage?>(nameof(TextIcon));
 
+    public static readonly StyledProperty<bool> IsBusyProperty =
+        AvaloniaProperty.Register<EmptyState, bool>(nameof(IsBusy));
+
     public IImage? Icon
     {
         get => GetValue(IconProperty);
@@ -48,6 +52,13 @@ public sealed class EmptyState : TemplatedControl
     {
         get => GetValue(TextProperty);
         set => SetValue(TextProperty, value);
+    }
+
+    /// <summary>Shows a ring: the content is being loaded or the connection restored.</summary>
+    public bool IsBusy
+    {
+        get => GetValue(IsBusyProperty);
+        set => SetValue(IsBusyProperty, value);
     }
 
     /// <summary>Takes the place of the first "+" of <see cref="Text"/>.</summary>

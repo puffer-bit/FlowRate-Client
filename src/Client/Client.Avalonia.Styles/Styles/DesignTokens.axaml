@@ -103,6 +103,8 @@
     <Thickness x:Key="CardContentPadding">14,12</Thickness>
     <!-- The title of an option picked by its card (ChoiceCard); a phone has its own -->
     <x:Double x:Key="ChoiceCardTitleFontSize">14</x:Double>
+    <!-- A picked member of a new chat (MemberChip) -->
+    <x:Double x:Key="MemberChipMinHeight">32</x:Double>
     <!-- A button with an icon over a word (TileButton); a phone has its own -->
     <Thickness x:Key="TileButtonMargin">4,0</Thickness>
     <Thickness x:Key="TileButtonPadding">8,10</Thickness>

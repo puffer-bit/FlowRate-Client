@@ -144,19 +144,24 @@
                                                 <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource MoreIcon}"/>
                                                 <Button.Flyout>
                                                     <Flyout Placement="BottomEdgeAlignedRight">
-                                                        <StackPanel Spacing="2" x:DataType="models:SavedUserModel">
-                                                            <menus:MenuItemButton Icon="{StaticResource KeyIcon}"
-                                                                                  Content="{l:Text settings.backup.export}"
-                                                                                  IsVisible="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.AreBackupsAvailable, TargetNullValue=False}"
-                                                                                  Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.ExportBackupCommand}"
-                                                                                  CommandParameter="{Binding}"
-                                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
-                                                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
-                                                                                  Content="{l:Text common.delete}"
-                                                                                  Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.DeleteIdentityCommand}"
-                                                                                  CommandParameter="{Binding}"
-                                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
-                                                        </StackPanel>
+                                                        <!-- Built when the menu first opens, not with every row -->
+                                                        <menus:LazyFlyout.ContentTemplate>
+                                                            <DataTemplate x:DataType="models:SavedUserModel">
+                                                                <StackPanel Spacing="2">
+                                                                    <menus:MenuItemButton Icon="{StaticResource KeyIcon}"
+                                                                                          Content="{l:Text settings.backup.export}"
+                                                                                          IsVisible="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.AreBackupsAvailable, TargetNullValue=False}"
+                                                                                          Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.ExportBackupCommand}"
+                                                                                          CommandParameter="{Binding}"
+                                                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                                                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
+                                                                                          Content="{l:Text common.delete}"
+                                                                                          Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.DeleteIdentityCommand}"
+                                                                                          CommandParameter="{Binding}"
+                                                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </menus:LazyFlyout.ContentTemplate>
                                                     </Flyout>
                                                 </Button.Flyout>
                                             </Button>

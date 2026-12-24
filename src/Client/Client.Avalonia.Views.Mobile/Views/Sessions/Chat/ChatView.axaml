@@ -380,7 +380,7 @@
                                                 </menus:MenuItemButton>
                                                 <TextBlock Theme="{StaticResource MenuCardLabel}" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
                                                            MaxWidth="260" IsVisible="{Binding IsCompressionForced}"/>
-                                                <Separator IsVisible="{Binding IsImage}"/>
+                                                <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding IsImage}"/>
                                                 <menus:MenuItemButton Focusable="False" IsDanger="True" Icon="{StaticResource TrashIcon}"
                                                                       Content="{l:Text chat.attach.detach}"
                                                                       menus:FlyoutMenu.CloseOnClick="True" Click="OnDetachClick"/>
@@ -752,7 +752,7 @@
                                                   IsEnabled="{Binding !IsSenderDeleted}"
                                                   Command="{Binding ViewProfile}"/>
 
-                            <Separator IsVisible="{Binding CanDelete}"/>
+                            <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanDelete}"/>
 
                             <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
                                                   IsVisible="{Binding CanDeleteStored}"

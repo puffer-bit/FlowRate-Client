@@ -19,32 +19,6 @@
         HorizontalAlignment="Stretch"
         MaxHeight="760">
 
-    <UserControl.Resources>
-        <!-- A member row stays still when pressed or picked: only its border tells the choice -->
-        <ControlTheme x:Key="MemberRow" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="MinHeight" Value="52"/>
-            <Setter Property="RenderTransform" Value="none"/>
-            <Setter Property="Opacity" Value="1"/>
-            <Style Selector="^:pressed, ^.selected">
-                <Setter Property="RenderTransform" Value="none"/>
-                <Setter Property="Opacity" Value="1"/>
-            </Style>
-            <Style Selector="^ /template/ ContentPresenter, ^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="2"/>
-                <Setter Property="Opacity" Value="1"/>
-                <Setter Property="RenderTransform" Value="none"/>
-            </Style>
-        </ControlTheme>
-        <ControlTheme x:Key="MemberChip" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Padding" Value="8,5"/>
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="MinHeight" Value="32"/>
-        </ControlTheme>
-    </UserControl.Resources>
-
     <dialogs:DialogLayout>
 
         <!-- Header -->

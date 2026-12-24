@@ -11,21 +11,6 @@
              x:DataType="createVm:CreateSessionWindowVM"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Resources>
-        <!-- Rows and chips tall enough for a finger -->
-        <ControlTheme x:Key="MemberRow" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="MinHeight" Value="52"/>
-        </ControlTheme>
-        <ControlTheme x:Key="MemberChip" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Padding" Value="8,5"/>
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="MinHeight" Value="44"/>
-        </ControlTheme>
-    </UserControl.Resources>
-
     <Grid RowDefinitions="Auto, 1, *">
 
         <!-- Header: back to where the form was opened from -->

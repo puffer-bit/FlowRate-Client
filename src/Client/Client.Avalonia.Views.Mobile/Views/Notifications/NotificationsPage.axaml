@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
@@ -9,17 +10,6 @@
              x:DataType="notificationVm:NotificationCenterVM"
              x:Class="Client.Mobile.Views.Notifications.NotificationsPage"
              Background="{DynamicResource BackgroundBrush}">
-
-    <UserControl.Resources>
-        <!-- A notification in the list: a card of its own -->
-        <ControlTheme x:Key="NotificationEntry" TargetType="Border">
-            <Setter Property="CornerRadius" Value="14"/>
-            <Setter Property="Padding" Value="12"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </ControlTheme>
-    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto, 1, *">
 
@@ -60,7 +50,7 @@
                                               Content="{l:Text notification.center.unmute}"
                                               IsVisible="{Binding IsSoundMuted}"
                                               Command="{Binding ToggleSoundCommand}"/>
-                        <Separator IsVisible="{Binding HasHistory}"/>
+                        <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasHistory}"/>
                         <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                               Content="{l:Text notification.center.clear}"
                                               IsVisible="{Binding HasHistory}"
@@ -90,7 +80,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="notificationVm:ToastVM">
-                        <Border Theme="{StaticResource NotificationEntry}">
+                        <Border Theme="{StaticResource Card}" Padding="12">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <!-- The kind of the notification: its icon on a circle of its color -->
                                 <Panel Grid.Column="0" Width="36" Height="36" VerticalAlignment="Top">
@@ -98,12 +88,8 @@
                                              Classes.success="{Binding IsSuccess}"
                                              Classes.warning="{Binding IsWarning}"
                                              Classes.error="{Binding IsError}"/>
-                                    <Panel Width="20" Height="20">
-                                        <Image Source="{StaticResource IInCircleIcon}" IsVisible="{Binding IsInfo}"/>
-                                        <Image Source="{StaticResource MarkInCircleIcon}" IsVisible="{Binding IsSuccess}"/>
-                                        <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding IsWarning}"/>
-                                        <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding IsError}"/>
-                                    </Panel>
+                                    <Image Width="20" Height="20"
+                                           Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                 </Panel>
 
                                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">

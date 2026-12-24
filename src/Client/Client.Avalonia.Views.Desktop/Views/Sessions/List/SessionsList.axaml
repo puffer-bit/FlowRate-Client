@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
-             xmlns:common="clr-namespace:Client.Views.Common"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -35,14 +34,14 @@
 
     <DockPanel LastChildFill="True">
     <Grid x:Name="ListArea" Background="{DynamicResource BackgroundBrush}">
-        <common:StatePanel IsVisible="{Binding IsOffline}" Icon="{StaticResource PlugIcon}"
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsOffline}" Icon="{StaticResource PlugIcon}"
                            Title="{l:Text sessions.notConnected.title}" Text="{l:Text sessions.notConnected.text}">
             <Button Theme="{StaticResource PrimaryButton}" Command="{Binding ConnectCommand}" HorizontalAlignment="Center"
                     MinWidth="110" Content="{l:Text connect.button}"/>
-        </common:StatePanel>
-        <common:StatePanel IsVisible="{Binding IsReconnecting}" IsBusy="True" Title="{l:Text sessions.connectionLost.title}" Text="{l:Text sessions.connectionLost.text}"/>
-        <common:StatePanel IsVisible="{Binding IsLoading}" IsBusy="True" Text="{l:Text sessions.retrieving}"/>
-        <common:StatePanel IsVisible="{Binding IsFailed}" Icon="{StaticResource DashInCircleIcon}" Text="{Binding ErrorMessage}"/>
+        </emptyStates:EmptyState>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsReconnecting}" IsBusy="True" Title="{l:Text sessions.connectionLost.title}" Text="{l:Text sessions.connectionLost.text}"/>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsLoading}" IsBusy="True" Text="{l:Text sessions.retrieving}"/>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsFailed}" Icon="{StaticResource DashInCircleIcon}" Text="{Binding ErrorMessage}"/>
         <!-- Shown while the server has no sessions, the same as an empty list everywhere -->
         <emptyStates:EmptyState Icon="{StaticResource HybridSessionIcon}" TextIcon="{StaticResource PlusIcon}"
                                 Title="{l:Text sessions.empty.title}"

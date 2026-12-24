@@ -159,7 +159,7 @@
                             </Button>
                             <menus:MenuItemButton Icon="{StaticResource StatusOnlineIcon}" Content="{l:Text profile.status.title}"
                                                   IsVisible="{Binding IsConnected}" Click="OnStatusMenuClick"/>
-                            <Separator IsVisible="{Binding IsConnected}"/>
+                            <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding IsConnected}"/>
 
                             <!-- Everything shown at the top of the screen before, on a page of its own -->
                             <menus:MenuItemButton Icon="{StaticResource BellIcon}" Click="OnNotificationsClick">
@@ -169,7 +169,7 @@
                                              IsVisible="{Binding Notifications.HasUnread}"/>
                                 </StackPanel>
                             </menus:MenuItemButton>
-                            <Separator/>
+                            <Separator Theme="{StaticResource MenuSeparator}"/>
 
                             <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text settings.title}"
                                                   Click="OnSettingsClick"/>
@@ -279,7 +279,7 @@
                     <menus:MenuItemButton Icon="{StaticResource FolderPlusIcon}" Content="{l:Text main.createCategory}"
                                           IsVisible="{Binding SessionsList.CanCreateCategory}" Click="OnCreateCategoryClick"/>
 
-                    <Separator/>
+                    <Separator Theme="{StaticResource MenuSeparator}"/>
 
                     <menus:MenuItemButton Icon="{StaticResource KeyIcon}" Content="{l:Text accountSecurity.open}"
                                           Click="OnManageSecurityClick"/>
@@ -289,7 +289,7 @@
                                           IsVisible="{Binding ServerTitle.HasServerLink}"
                                           Click="OnShareServerLinkClick"/>
 
-                    <Separator/>
+                    <Separator Theme="{StaticResource MenuSeparator}"/>
 
                     <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithRedArrowIcon}"
                                           Content="{l:Text main.menu.disconnect.plain}"
@@ -376,7 +376,7 @@
                                           IsVisible="{Binding CanArrange}"
                                           Click="OnMoveChatClick"/>
 
-                    <Separator IsVisible="{Binding CanManage}"/>
+                    <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanManage}"/>
                     <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
                                           IsVisible="{Binding CanManage}"
                                           Command="{Binding DeleteSessionCommand}" CommandParameter="{Binding Model.Id}"
@@ -623,7 +623,7 @@
                                           IsVisible="{Binding CanArrange}"
                                           Click="OnMoveHybridClick"/>
 
-                    <Separator IsVisible="{Binding CanManage}"/>
+                    <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanManage}"/>
                     <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
                                           IsVisible="{Binding CanManage}"
                                           Command="{Binding DeleteSessionCommand}" CommandParameter="{Binding Model.Id}"
@@ -642,7 +642,7 @@
                     <menus:MenuItemButton Icon="{StaticResource UpArrowIcon}" Content="{l:Text sessions.moveUp}" Click="OnMoveSessionUpClick"/>
                     <menus:MenuItemButton Icon="{StaticResource DownArrowIcon}" Content="{l:Text sessions.moveDown}" Click="OnMoveSessionDownClick"/>
 
-                    <Separator/>
+                    <Separator Theme="{StaticResource MenuSeparator}"/>
 
                     <TextBlock Margin="12,6,12,4" FontSize="{StaticResource CaptionFontSize}"
                                Foreground="{DynamicResource SecondaryTextBrush}"
@@ -692,7 +692,7 @@
                         <menus:MenuItemButton Icon="{StaticResource UpArrowIcon}" Content="{l:Text sessions.moveUp}" Click="OnCategoryUpClick"/>
                         <menus:MenuItemButton Icon="{StaticResource DownArrowIcon}" Content="{l:Text sessions.moveDown}" Click="OnCategoryDownClick"/>
 
-                        <Separator/>
+                        <Separator Theme="{StaticResource MenuSeparator}"/>
 
                         <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                               Content="{l:Text sessions.category.delete}"
@@ -731,7 +731,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <Separator IsVisible="{Binding HasColor}"/>
+                    <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasColor}"/>
                     <menus:MenuItemButton Icon="{StaticResource CrossIcon}" Content="{l:Text sessions.category.color.none}"
                                           IsVisible="{Binding HasColor}"
                                           Command="{Binding ResetColorCommand}"

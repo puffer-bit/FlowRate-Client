@@ -1,6 +1,5 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Small parts several screens of a phone share. Keys of other dictionaries are taken as DynamicResource:
          a dictionary of the application doesn't see its neighbours while it loads -->
 
@@ -20,6 +19,7 @@
     <Thickness x:Key="CardBorderThickness">1</Thickness>
     <Thickness x:Key="CardContentPadding">16,14</Thickness>
     <x:Double x:Key="ChoiceCardTitleFontSize">15</x:Double>
+    <x:Double x:Key="MemberChipMinHeight">44</x:Double>
     <Thickness x:Key="TileButtonMargin">5,0</Thickness>
     <Thickness x:Key="TileButtonPadding">8,12</Thickness>
     <x:Double x:Key="TileButtonMinHeight">68</x:Double>
@@ -51,33 +51,5 @@
         <Setter Property="StrokeThickness" Value="1.75"/>
         <Setter Property="StrokeLineCap" Value="Round"/>
         <Setter Property="StrokeJoin" Value="Round"/>
-    </ControlTheme>
-
-    <!-- Placeholders shown in place of a list, one at a time, in the proportions of EmptyState, so the
-         states of a list look alike -->
-    <ControlTheme x:Key="ListPlaceholder" TargetType="StackPanel">
-        <Setter Property="Orientation" Value="Vertical"/>
-        <Setter Property="Spacing" Value="6"/>
-        <Setter Property="Margin" Value="24"/>
-        <Setter Property="MaxWidth" Value="340"/>
-        <Setter Property="HorizontalAlignment" Value="Center"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="anim:Presence.Appear" Value="Rise"/>
-    </ControlTheme>
-    <ControlTheme x:Key="PlaceholderImage" TargetType="Image">
-        <Setter Property="Width" Value="72"/>
-        <Setter Property="Height" Value="72"/>
-        <Setter Property="Margin" Value="0,0,0,10"/>
-    </ControlTheme>
-    <ControlTheme x:Key="PlaceholderText" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        <Setter Property="TextWrapping" Value="WrapWithOverflow"/>
-        <Setter Property="TextAlignment" Value="Center"/>
-    </ControlTheme>
-    <ControlTheme x:Key="PlaceholderTitle" TargetType="TextBlock" BasedOn="{StaticResource PlaceholderText}">
-        <Setter Property="FontSize" Value="{DynamicResource DialogTitleFontSize}"/>
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
     </ControlTheme>
 </ResourceDictionary>

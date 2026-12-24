@@ -65,7 +65,7 @@
                     <menus:MenuItemButton Icon="{StaticResource AfkIcon}" Content="{l:Text hybrid.afk.back}"
                                           IsVisible="{Binding StatusBar.IsAfk}"
                                           Command="{Binding StatusBar.ToggleAfkCommand}"/>
-                    <Separator/>
+                    <Separator Theme="{StaticResource MenuSeparator}"/>
                     <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithRedArrowIcon}"
                                           Content="{l:Text main.voice.leave}"
                                           Command="{Binding StatusBar.CloseCommand}"/>

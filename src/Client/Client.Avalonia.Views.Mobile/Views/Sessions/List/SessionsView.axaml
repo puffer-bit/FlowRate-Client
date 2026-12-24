@@ -18,33 +18,16 @@
     <!-- The sessions of the server: the placeholders, or the list with its categories and who is in
          each voice session -->
     <Grid DataContext="{Binding SessionsList}">
-        <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsOffline}">
-            <Image Theme="{StaticResource PlaceholderImage}" Source="{StaticResource PlugIcon}"/>
-            <TextBlock Theme="{StaticResource PlaceholderTitle}" Text="{l:Text sessions.notConnected.title}"/>
-            <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text sessions.notConnected.text}"/>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsOffline}" Icon="{StaticResource PlugIcon}"
+                                Title="{l:Text sessions.notConnected.title}" Text="{l:Text sessions.notConnected.text}">
             <Button Theme="{StaticResource PrimaryButton}" Command="{Binding ConnectCommand}"
-                    HorizontalAlignment="Center" MinWidth="140" MinHeight="44" Margin="0,10,0,0"
-                    HorizontalContentAlignment="Center">
-                <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text connect.button}" Foreground="{DynamicResource OnAccentTextBrush}"/>
-            </Button>
-        </StackPanel>
-        <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsReconnecting}">
-            <loadingIndicators:ProgressRing Margin="0,0,0,10" Width="40" Height="40" MinWidth="0" MinHeight="0"
-                                            IsIndeterminate="True" BorderThickness="4"
-                                            Foreground="{DynamicResource ProgressRingBrush}"/>
-            <TextBlock Theme="{StaticResource PlaceholderTitle}" Text="{l:Text sessions.connectionLost.title}"/>
-            <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text sessions.connectionLost.text}"/>
-        </StackPanel>
-        <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsLoading}">
-            <loadingIndicators:ProgressRing Margin="0,0,0,10" Width="40" Height="40" MinWidth="0" MinHeight="0"
-                                            IsIndeterminate="True" BorderThickness="4"
-                                            Foreground="{DynamicResource ProgressRingBrush}"/>
-            <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text sessions.retrieving}"/>
-        </StackPanel>
-        <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsFailed}">
-            <Image Theme="{StaticResource PlaceholderImage}" Source="{StaticResource DashInCircleIcon}"/>
-            <TextBlock Theme="{StaticResource PlaceholderText}" Text="{Binding ErrorMessage}"/>
-        </StackPanel>
+                    HorizontalAlignment="Center" MinWidth="140" MinHeight="44" HorizontalContentAlignment="Center"
+                    Content="{l:Text connect.button}"/>
+        </emptyStates:EmptyState>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsReconnecting}" IsBusy="True"
+                                Title="{l:Text sessions.connectionLost.title}" Text="{l:Text sessions.connectionLost.text}"/>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsLoading}" IsBusy="True" Text="{l:Text sessions.retrieving}"/>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsFailed}" Icon="{StaticResource DashInCircleIcon}" Text="{Binding ErrorMessage}"/>
         <!-- Shown while the server has no sessions, the same as an empty list everywhere -->
         <emptyStates:EmptyState IsVisible="{Binding IsEmpty}"
                                 Icon="{StaticResource HybridSessionIcon}" TextIcon="{StaticResource PlusIcon}"

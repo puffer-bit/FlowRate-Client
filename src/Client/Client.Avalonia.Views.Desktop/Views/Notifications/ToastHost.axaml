@@ -51,12 +51,8 @@
                                     Classes.warning="{Binding IsWarning}"
                                     Classes.error="{Binding IsError}"/>
 
-                            <Panel Grid.Column="1" Width="20" Height="20" Margin="12,12,10,12" VerticalAlignment="Top">
-                                <Image Source="{StaticResource IInCircleIcon}" IsVisible="{Binding IsInfo}"/>
-                                <Image Source="{StaticResource MarkInCircleIcon}" IsVisible="{Binding IsSuccess}"/>
-                                <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding IsWarning}"/>
-                                <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding IsError}"/>
-                            </Panel>
+                            <Image Grid.Column="1" Width="20" Height="20" Margin="12,12,10,12" VerticalAlignment="Top"
+                                   Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
 
                             <StackPanel Grid.Column="2" Spacing="3" Margin="0,11" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Title}"
