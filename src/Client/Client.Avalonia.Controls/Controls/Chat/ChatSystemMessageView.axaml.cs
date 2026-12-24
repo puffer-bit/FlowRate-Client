@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
 using Avalonia.Controls.Documents;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Client.Core.Chat;
 using Shared.Models.DataTransferObjects.ChatSession.Messages;
 
@@ -94,7 +95,8 @@ public sealed partial class ChatSystemMessageView : UserControl
             else if (CenterInlineUsers)
                 EventText.Inlines.Add(new InlineUIContainer(new TextBlock
                 {
-                    Text = part.Text, FontSize = 12, LineHeight = 20,
+                    Text = part.Text, LineHeight = 20,
+                    [!TextBlock.FontSizeProperty] = new DynamicResourceExtension("CaptionFontSize"),
                     TextWrapping = global::Avalonia.Media.TextWrapping.Wrap
                 }) { BaselineAlignment = global::Avalonia.Media.BaselineAlignment.Center });
             else EventText.Inlines.Add(new Run(part.Text));
