@@ -97,6 +97,13 @@
     <x:Double x:Key="ActionRowTitleFontSize">14</x:Double>
     <x:Double x:Key="ActionRowHintFontSize">12</x:Double>
     <x:Double x:Key="ActionRowActionFontSize">13</x:Double>
+    <!-- A button with an icon over a word (TileButton); a phone has its own -->
+    <Thickness x:Key="TileButtonMargin">4,0</Thickness>
+    <Thickness x:Key="TileButtonPadding">8,10</Thickness>
+    <x:Double x:Key="TileButtonMinHeight">60</x:Double>
+    <CornerRadius x:Key="TileButtonCornerRadius">12</CornerRadius>
+    <x:Double x:Key="TileButtonIconSize">20</x:Double>
+    <x:Double x:Key="TileButtonFontSize">12</x:Double>
     <!-- The arrow of a row that opens something (RowArrow); a phone has its own -->
     <x:Double x:Key="RowArrowSize">14</x:Double>
     <!-- A slider of a desktop is as tall as its track; a phone has its own (Mobile MobileThemes) -->

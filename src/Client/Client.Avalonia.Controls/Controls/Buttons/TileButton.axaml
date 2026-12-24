@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:buttons="clr-namespace:Client.Avalonia.Controls.Buttons">
+
+    <!-- The plain button with its content filled in. The sizes are tokens: a phone has its own (Mobile MobileThemes) -->
+    <ControlTheme x:Key="{x:Type buttons:TileButton}" TargetType="buttons:TileButton" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Margin" Value="{DynamicResource TileButtonMargin}"/>
+        <Setter Property="Padding" Value="{DynamicResource TileButtonPadding}"/>
+        <Setter Property="MinHeight" Value="{DynamicResource TileButtonMinHeight}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource TileButtonCornerRadius}"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Content">
+            <Template>
+                <StackPanel Spacing="6">
+                    <Image Width="{DynamicResource TileButtonIconSize}" Height="{DynamicResource TileButtonIconSize}"
+                           HorizontalAlignment="Center" Source="{Binding $parent[buttons:TileButton].Icon}"/>
+                    <TextBlock FontSize="{DynamicResource TileButtonFontSize}" HorizontalAlignment="Center"
+                               Text="{Binding $parent[buttons:TileButton].Text}"/>
+                </StackPanel>
+            </Template>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

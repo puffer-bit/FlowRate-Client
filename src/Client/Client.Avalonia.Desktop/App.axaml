@@ -52,6 +52,7 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/UiThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Buttons/TileButton.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Notifications/NotificationThemes.axaml"/>
              </ResourceDictionary.MergedDictionaries>

@@ -8,6 +8,7 @@
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
              xmlns:profileVm="clr-namespace:Client.ViewModels.Profile;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Mobile.Views.Profile.ProfileView"
+             xmlns:buttons="clr-namespace:Client.Avalonia.Controls.Buttons;assembly=Client.Avalonia.Controls"
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              x:DataType="profileVm:UserProfileWindowVM"
              Background="{DynamicResource BackgroundBrush}">
@@ -20,16 +21,6 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </ControlTheme>
-        <!-- The buttons under the name, an icon over a word, sharing the width -->
-        <ControlTheme x:Key="ProfileAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Margin" Value="5,0"/>
-            <Setter Property="Padding" Value="8,12"/>
-            <Setter Property="MinHeight" Value="68"/>
-            <Setter Property="CornerRadius" Value="14"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
         </ControlTheme>
     </UserControl.Resources>
 
@@ -114,41 +105,16 @@
                 <!-- What can be done with the user; a hidden button gives its width to the others -->
                 <Panel IsVisible="{Binding HasActions}">
                     <UniformGrid Rows="1" Margin="-5,0" IsVisible="{Binding !IsEditing}">
-                        <Button Theme="{StaticResource ProfileAction}" Command="{Binding WriteMessageCommand}"
-                                IsVisible="{Binding CanWriteMessage}" AutomationProperties.Name="{l:Text privateChats.write}">
-                            <StackPanel Spacing="6">
-                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource SendIcon}"/>
-                                <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text privateChats.write}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Theme="{StaticResource ProfileAction}" Command="{Binding CallCommand}"
-                                IsVisible="{Binding CanCall}" AutomationProperties.Name="{l:Text calls.start}">
-                            <StackPanel Spacing="6">
-                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource ChatCallStartedIcon}"/>
-                                <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text calls.start}"/>
-                            </StackPanel>
-                        </Button>
+                        <buttons:TileButton Icon="{StaticResource SendIcon}" Text="{l:Text privateChats.write}"
+                                            Command="{Binding WriteMessageCommand}" IsVisible="{Binding CanWriteMessage}"/>
+                        <buttons:TileButton Icon="{StaticResource ChatCallStartedIcon}" Text="{l:Text calls.start}"
+                                            Command="{Binding CallCommand}" IsVisible="{Binding CanCall}"/>
                         <!-- The sound of the direct chat with the user, shown by what a click changes it to -->
-                        <Button Theme="{StaticResource ProfileAction}" Command="{Binding ToggleChatMuteCommand}"
-                                IsVisible="{Binding CanMuteChat}">
-                            <Panel>
-                                <StackPanel Spacing="6" IsVisible="{Binding !IsChatMuted}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource BellIcon}"/>
-                                    <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text profile.action.mute}"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6" IsVisible="{Binding IsChatMuted}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource CrossedBellIcon}"/>
-                                    <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text profile.action.unmute}"/>
-                                </StackPanel>
-                            </Panel>
-                        </Button>
-                        <Button Theme="{StaticResource ProfileAction}" Command="{Binding EditCommand}"
-                                IsVisible="{Binding CanEdit}" AutomationProperties.Name="{l:Text common.edit}">
-                            <StackPanel Spacing="6">
-                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" HorizontalAlignment="Center" Source="{StaticResource PencilIcon}"/>
-                                <TextBlock FontSize="{StaticResource SmallFontSize}" HorizontalAlignment="Center" Text="{l:Text common.edit}"/>
-                            </StackPanel>
-                        </Button>
+                        <buttons:TileButton Icon="{Binding ChatMuteIconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
+                                            Text="{Binding ChatMuteAction}"
+                                            Command="{Binding ToggleChatMuteCommand}" IsVisible="{Binding CanMuteChat}"/>
+                        <buttons:TileButton Icon="{StaticResource PencilIcon}" Text="{l:Text common.edit}"
+                                            Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}"/>
                     </UniformGrid>
                 </Panel>
 
