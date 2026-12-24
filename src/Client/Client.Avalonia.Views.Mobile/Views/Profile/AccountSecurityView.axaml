@@ -1,47 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:buttons="clr-namespace:Client.Avalonia.Controls.Buttons;assembly=Client.Avalonia.Controls"
-             xmlns:rows="clr-namespace:Client.Avalonia.Controls.Rows;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
-             xmlns:images="clr-namespace:Client.Avalonia.Controls.Images;assembly=Client.Avalonia.Controls"
-             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+             xmlns:profile="clr-namespace:Client.Views.Shared.Profile;assembly=Client.Avalonia.Views.Common"
              xmlns:profileVm="clr-namespace:Client.ViewModels.Profile;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Mobile.Views.Profile.AccountSecurityView"
              x:DataType="profileVm:AccountSecurityVM"
              Background="{DynamicResource BackgroundBrush}">
-
-    <UserControl.Resources>
-        <!-- The line between the rows of a card, starting after their icons -->
-        <ControlTheme x:Key="RowSeparator" TargetType="Border">
-            <Setter Property="Height" Value="1"/>
-            <Setter Property="Margin" Value="66,0,0,0"/>
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </ControlTheme>
-        <!-- The icon of a row on a circle of its color -->
-        <ControlTheme x:Key="RowIcon" TargetType="Panel">
-            <Setter Property="Width" Value="36"/>
-            <Setter Property="Height" Value="36"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </ControlTheme>
-        <ControlTheme x:Key="RowTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-        </ControlTheme>
-        <ControlTheme x:Key="RowHint" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </ControlTheme>
-    </UserControl.Resources>
-
-    <UserControl.Styles>
-        <!-- The first device has no line over it. Kept as a style: an item cannot tell its place in the list -->
-        <Style Selector="ItemsControl.sessions ContentPresenter:nth-child(1) Border#Separator">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
-    </UserControl.Styles>
 
     <Grid RowDefinitions="Auto, 1, *">
 
@@ -59,7 +24,7 @@
                     <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
                 </Button>
             </Panel>
-            <TextBlock Grid.Column="1" FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold" VerticalAlignment="Center"
+            <TextBlock Grid.Column="1" Theme="{StaticResource Title}" VerticalAlignment="Center"
                        Text="{l:Text accountSecurity.title}"/>
         </Grid>
 
@@ -92,239 +57,18 @@
                 </StackPanel>
 
                 <!-- What the user has: cards of rows, a tap on a row does what it says -->
-                <StackPanel Spacing="8">
-                    <StackPanel.IsVisible>
+                <profile:AccountSecurityOverview IsTouch="True">
+                    <profile:AccountSecurityOverview.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                             <Binding Path="IsOverview"/>
                             <Binding Path="Security" Converter="{x:Static ObjectConverters.IsNotNull}"/>
                         </MultiBinding>
-                    </StackPanel.IsVisible>
-
-                    <hints:HintBlock Margin="4,0,4,8" Text="{l:Text accountSecurity.hint}"/>
-
-                    <!-- Devices: each with the icon of its system, and a way out for the others -->
-                    <TextBlock Theme="{StaticResource SectionCaption}" Margin="16,0" Text="{l:Text accountSecurity.sessions}"/>
-                    <Border Theme="{StaticResource Card}">
-                        <StackPanel>
-                            <ItemsControl Classes="sessions" ItemsSource="{Binding Sessions}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="profileVm:AccountSessionVM">
-                                        <StackPanel>
-                                            <Border Name="Separator" Theme="{StaticResource RowSeparator}"/>
-                                            <Grid Margin="16,12" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
-                                                <Panel Theme="{StaticResource RowIcon}">
-                                                    <Ellipse Theme="{StaticResource KindTint}" Classes.success="{Binding IsCurrent}"/>
-                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
-                                                           IsVisible="{Binding IconKey, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PlanetIcon}"
-                                                           IsVisible="{Binding IconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                                </Panel>
-                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                                    <TextBlock Theme="{StaticResource RowTitle}" TextTrimming="CharacterEllipsis" Text="{Binding Name}"/>
-                                                    <TextBlock Theme="{StaticResource RowHint}" Text="{Binding Details}"/>
-                                                    <TextBlock Theme="{StaticResource RowHint}" Text="{Binding AddedBy}"/>
-                                                </StackPanel>
-                                                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" VerticalAlignment="Center"
-                                                        MinHeight="40" Padding="10,0" Margin="0,0,-8,0"
-                                                        IsVisible="{Binding IsOther}"
-                                                        Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.EndSessionCommand}"
-                                                        CommandParameter="{Binding}">
-                                                    <TextBlock Foreground="{DynamicResource ErrorBrush}" FontWeight="SemiBold"
-                                                               Text="{l:Text accountSecurity.sessions.endConfirm}"/>
-                                                </Button>
-                                            </Grid>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-
-                            <Border Theme="{StaticResource RowSeparator}"/>
-                            <rows:RowButton Icon="{StaticResource PlusIcon}" Title="{l:Text accountSecurity.link.add}"
-                                            Foreground="{DynamicResource AccentBrush}" ShowArrow="True"
-                                            Command="{Binding LinkDeviceCommand}"/>
-
-                            <StackPanel IsVisible="{Binding HasOtherSessions}">
-                                <Border Theme="{StaticResource RowSeparator}"/>
-                                <rows:RowButton Icon="{StaticResource DoorWithCrossIcon}" Title="{l:Text accountSecurity.sessions.endOthers}"
-                                                IsDanger="True" Command="{Binding EndOtherSessionsCommand}"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                    <hints:HintBlock Margin="12,2,12,0" Text="{l:Text accountSecurity.sessions.hint}"/>
-
-                    <!-- Logging in by username: password, one-time codes, passkeys -->
-                    <TextBlock Theme="{StaticResource SectionCaption}" Margin="16,16,16,0" Text="{l:Text accountSecurity.signIn}"/>
-                    <Border Theme="{StaticResource Card}">
-                        <StackPanel>
-                            <rows:RowButton Icon="{StaticResource KeyIcon}" Classes.success="{Binding HasPassword}"
-                                            Title="{l:Text accountSecurity.password}" Hint="{Binding PasswordState}"
-                                            Action="{Binding PasswordAction}" Command="{Binding SetPasswordCommand}"/>
-
-                            <StackPanel IsVisible="{Binding HasPassword}">
-                                <Border Theme="{StaticResource RowSeparator}"/>
-                                <rows:RowButton Icon="{StaticResource TrashIcon}" Title="{l:Text accountSecurity.password.remove}"
-                                                IsDanger="True" Command="{Binding RemovePasswordCommand}"/>
-                            </StackPanel>
-
-                            <Border Theme="{StaticResource RowSeparator}"/>
-                            <!-- One row, doing what the state of the codes allows -->
-                            <Panel>
-                                <rows:RowButton Icon="{StaticResource GreenShieldIcon}" Tint="{DynamicResource SuccessBrush}"
-                                                Title="{l:Text accountSecurity.codes}" Hint="{Binding CodesState}"
-                                                Action="{l:Text accountSecurity.codes.disable}" Command="{Binding DisableCodesCommand}"
-                                                IsVisible="{Binding IsTwoFactorEnabled}"/>
-                                <rows:RowButton Icon="{StaticResource OrangeShieldIcon}" Tint="{DynamicResource WarningBrush}"
-                                                Title="{l:Text accountSecurity.codes}" Hint="{Binding CodesState}"
-                                                Action="{l:Text accountSecurity.codes.enable}" Command="{Binding EnableCodesCommand}"
-                                                IsVisible="{Binding !IsTwoFactorEnabled}"/>
-                            </Panel>
-
-                            <Border Theme="{StaticResource RowSeparator}"/>
-                            <!-- Passkeys are added on the server's dashboard; here they are only seen and deleted -->
-                            <Grid Margin="16,12" ColumnDefinitions="Auto, *" ColumnSpacing="14">
-                                <Panel Theme="{StaticResource RowIcon}">
-                                    <Ellipse Theme="{StaticResource KindTint}"/>
-                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource BlueShieldIcon}"/>
-                                </Panel>
-                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Theme="{StaticResource RowTitle}" Text="{l:Text accountSecurity.passkeys}"/>
-                                    <TextBlock Theme="{StaticResource RowHint}" Text="{Binding PasskeysState}"/>
-                                </StackPanel>
-                            </Grid>
-                            <ItemsControl ItemsSource="{Binding Passkeys}" IsVisible="{Binding HasPasskeys}" Margin="0,0,0,6">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="profileVm:AccountPasskeyVM">
-                                        <Grid Margin="66,4,8,4" ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                                                <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Label}"/>
-                                                <TextBlock Theme="{StaticResource RowHint}" Text="{Binding Details}"/>
-                                            </StackPanel>
-                                            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Width="44" Height="44" CornerRadius="22"
-                                                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                    AutomationProperties.Name="{l:Text common.delete}"
-                                                    Command="{Binding $parent[ItemsControl].((profileVm:AccountSecurityVM)DataContext)?.DeletePasskeyCommand}"
-                                                    CommandParameter="{Binding}">
-                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource TrashIcon}" Opacity="0.8"/>
-                                            </Button>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-                    <hints:HintBlock Margin="12,2,12,0" Text="{l:Text accountSecurity.signIn.hint}"/>
-
-                    <!-- Recovery phrase -->
-                    <TextBlock Theme="{StaticResource SectionCaption}" Margin="16,16,16,0" Text="{l:Text accountSecurity.phrase}"/>
-                    <Border Theme="{StaticResource Card}">
-                        <StackPanel>
-                            <!-- One row shows the kept phrase and hides it again -->
-                            <rows:RowButton Icon="{Binding PhraseIconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
-                                            Title="{Binding PhraseAction}" ShowArrow="{Binding !IsRecoveryPhraseShown}"
-                                            Command="{Binding ShowPhraseCommand}"/>
-
-                            <!-- A new phrase, or the one kept here: shown as the dialog of a new phrase shows it -->
-                            <StackPanel Spacing="10" Margin="16,4,16,14" IsVisible="{Binding IsRecoveryPhraseShown}">
-                                <TextBlock Theme="{StaticResource RowHint}" Text="{l:Text accountSecurity.phrase.saveHint}"/>
-                                <Border Padding="12,10" CornerRadius="10" Background="{DynamicResource MessageBoxDetailBrush}">
-                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                                        <SelectableTextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap"
-                                                             FontFamily="monospace" LineHeight="22"
-                                                             Text="{Binding RecoveryPhraseText}"/>
-                                        <buttons:CopyButton Grid.Column="1" VerticalAlignment="Top" Width="32" Height="32" IconSize="{StaticResource IconSizeM}"
-                                                    Text="{Binding RecoveryPhrase}"/>
-                                    </Grid>
-                                </Border>
-                                <CheckBox IsChecked="{Binding KeepPhraseOnDevice}" Content="{l:Text recoveryPhrase.keepOnDevice}"/>
-                                <Button Theme="{StaticResource PrimaryButton}" MinHeight="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                        Command="{Binding ConfirmPhraseSavedCommand}">
-                                    <TextBlock Text="{l:Text accountSecurity.phrase.saved}"/>
-                                </Button>
-                            </StackPanel>
-
-                            <Border Theme="{StaticResource RowSeparator}"/>
-                            <rows:RowButton Icon="{StaticResource ResetIcon}" Tint="{DynamicResource WarningBrush}"
-                                            Title="{l:Text accountSecurity.phrase.reset}" ShowArrow="True"
-                                            Command="{Binding ResetPhraseCommand}"/>
-                        </StackPanel>
-                    </Border>
-                    <hints:HintBlock Margin="12,2,12,0" Text="{l:Text accountSecurity.phrase.hint}"/>
-
-                    <!-- Logging out of this device, apart from the rest -->
-                    <Border Theme="{StaticResource Card}" Margin="0,16,0,0">
-                        <rows:RowButton Icon="{StaticResource DoorWithRedArrowIcon}" Title="{l:Text accountSecurity.logout.title}"
-                                        IsDanger="True" Command="{Binding LogoutCommand}"/>
-                    </Border>
-
-                    <TextBlock Theme="{StaticResource FieldError}" Margin="4,8,4,0" TextWrapping="Wrap" Text="{Binding Error}"
-                               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                </StackPanel>
+                    </profile:AccountSecurityOverview.IsVisible>
+                </profile:AccountSecurityOverview>
 
                 <!-- A change -->
                 <StackPanel Spacing="14" IsVisible="{Binding IsChanging}">
-                    <TextBlock FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding ChangeTitle}"/>
-                    <hints:HintBlock Text="{Binding ChangeHint}"
-                                     IsVisible="{Binding ChangeHint, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-
-                    <StackPanel Spacing="6" IsVisible="{Binding IsProofAsked}" IsEnabled="{Binding !IsBusy}">
-                        <hints:HintBlock Text="{l:Text accountSecurity.proof.hint}"/>
-                        <StackPanel Spacing="6" IsVisible="{Binding IsPasswordProofAsked}">
-                            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.proof.password}"/>
-                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Theme="{StaticResource PasswordBox}" Text="{Binding ProofPassword}"
-                                     RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
-                        </StackPanel>
-                        <StackPanel Spacing="6" IsVisible="{Binding IsCodeProofAsked}">
-                            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.proof.code}"/>
-                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Text="{Binding ProofCode}" MaxLength="12" PlaceholderText="000000"
-                                     TextInputOptions.ContentType="Digits"/>
-                        </StackPanel>
-                    </StackPanel>
-
-                    <StackPanel Spacing="6" IsVisible="{Binding IsLinkCodeAsked}" IsEnabled="{Binding !IsBusy}">
-                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.link.code}"/>
-                        <!-- The QR code the new device shows is scanned instead of typing its code -->
-                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Text="{Binding LinkCode}" MaxLength="40" PlaceholderText="{l:Text accountSecurity.link.codePlaceholder}"/>
-                            <Button Grid.Column="1" MinHeight="44" MinWidth="44" Click="OnScanLinkClick"
-                                    ToolTip.Tip="{l:Text link.scan}">
-                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource QrCodeIcon}"/>
-                            </Button>
-                        </Grid>
-                        <StackPanel Spacing="6" IsVisible="{Binding IsLinkInfoShown}">
-                            <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding LinkInfoText}"/>
-                            <Button MinHeight="44" Command="{Binding DeclineLinkCommand}">
-                                <TextBlock Text="{l:Text accountSecurity.link.decline}"/>
-                            </Button>
-                        </StackPanel>
-                    </StackPanel>
-
-                    <StackPanel Spacing="6" IsVisible="{Binding IsNewPasswordAsked}" IsEnabled="{Binding !IsBusy}">
-                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.newPassword}"/>
-                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Theme="{StaticResource PasswordBox}" Text="{Binding NewPassword}" MaxLength="{Binding PasswordMaxLength}"
-                                 RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
-                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.repeatPassword}"/>
-                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Theme="{StaticResource PasswordBox}" Text="{Binding RepeatPassword}" MaxLength="{Binding PasswordMaxLength}"
-                                 RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
-                        <hints:HintBlock Text="{Binding NewPasswordHint}"/>
-                    </StackPanel>
-
-                    <StackPanel Spacing="6" IsVisible="{Binding IsSetupShown}" IsEnabled="{Binding !IsBusy}">
-                        <TextBlock TextWrapping="Wrap" Text="{l:Text accountSecurity.codes.setup}"/>
-                        <!-- Scanned by the authenticator app; the key below is for typing it in by hand -->
-                        <images:QrCode Width="240" Height="240" Margin="0,6" HorizontalAlignment="Center"
-                                       Text="{Binding Setup?.Uri, FallbackValue={x:Null}}"/>
-                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.codes.secret}"/>
-                        <SelectableTextBlock FontFamily="monospace" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" TextWrapping="Wrap"
-                                             Text="{Binding Setup?.Secret, FallbackValue=''}"/>
-                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.codes.uri}"/>
-                        <SelectableTextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding Setup?.Uri, FallbackValue=''}"/>
-                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.codes.firstCode}"/>
-                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Text="{Binding SetupCode}" MaxLength="12" PlaceholderText="000000"
-                                 TextInputOptions.ContentType="Digits"/>
-                    </StackPanel>
-
-                    <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" Text="{Binding Error}"
-                               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <profile:AccountSecurityChange x:Name="Change" IsTouch="True"/>
 
                     <StackPanel Spacing="10" Margin="0,4,0,0">
                         <Button MinHeight="48" HorizontalAlignment="Stretch" Theme="{StaticResource PrimaryButton}" Command="{Binding ConfirmCommand}">
