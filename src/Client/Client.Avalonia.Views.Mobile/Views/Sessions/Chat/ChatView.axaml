@@ -766,7 +766,7 @@
             </DockPanel>
         </common:MessageMenu>
         <Border Grid.RowSpan="4" IsVisible="{Binding StatusBar.Viewers?.IsOpen, FallbackValue=False, TargetNullValue=False}">
-            <views:ChatViewersPanel x:Name="ViewersPanel" DataContext="{Binding StatusBar.Viewers}"/>
+            <sharedChat:ChatViewersPanel IsTouch="True" DataContext="{Binding StatusBar.Viewers}"/>
         </Border>
         <!-- Who read a message or reacted to it, opened to the whole chat from the message menu -->
         <Border Grid.RowSpan="4" x:Name="MessageDetailsPage" IsVisible="False">
@@ -774,7 +774,26 @@
         </Border>
         <!-- The pinned messages take the whole chat, as a page like the list of users -->
         <Border Grid.RowSpan="4" IsVisible="{Binding StatusBar.IsPinsOpen}">
-            <views:ChatPinnedMessagesPanel x:Name="PinnedPanel"/>
+            <sharedChat:ChatPinnedMessagesPanel IsTouch="True">
+                <sharedChat:ChatPinnedMessagesPanel.MessageTemplate>
+                    <DataTemplate x:DataType="chatVm:ChatPinnedMessageVM">
+                        <Border Background="Transparent">
+                            <common:PopupMenus.ContextMenu>
+                                <StackPanel Spacing="2">
+                                    <menus:MenuItemButton Icon="{StaticResource UnpinIcon}" Content="{l:Text chat.menu.unpin}"
+                                                          IsEnabled="{Binding Content.CanPin}" Command="{Binding Unpin}"
+                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                    <!-- The page covers the chat, so it goes away to show the message -->
+                                    <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.goToMessage}"
+                                                          Command="{Binding Open}" menus:FlyoutMenu.CloseOnClick="True"
+                                                          Click="OnGoToPinnedMessageClick"/>
+                                </StackPanel>
+                            </common:PopupMenus.ContextMenu>
+                            <views:ChatMessageView DataContext="{Binding Content}"/>
+                        </Border>
+                    </DataTemplate>
+                </sharedChat:ChatPinnedMessagesPanel.MessageTemplate>
+            </sharedChat:ChatPinnedMessagesPanel>
         </Border>
     </Grid>
 </UserControl>

@@ -127,9 +127,15 @@
                               IsOpen="{Binding StatusBar.IsSidePanelOpen}">
             <Grid>
                 <Panel IsVisible="{Binding StatusBar.Viewers?.IsOpen, TargetNullValue=False}">
-                    <chatViews:ChatViewersPanel DataContext="{Binding StatusBar.Viewers}"/>
+                    <sharedChat:ChatViewersPanel DataContext="{Binding StatusBar.Viewers}"/>
                 </Panel>
-                <chatViews:ChatPinnedMessagesPanel IsVisible="{Binding StatusBar.IsPinsOpen}"/>
+                <sharedChat:ChatPinnedMessagesPanel IsVisible="{Binding StatusBar.IsPinsOpen}">
+                    <sharedChat:ChatPinnedMessagesPanel.MessageTemplate>
+                        <DataTemplate x:DataType="chatVm:ChatPinnedMessageVM">
+                            <chatViews:ChatMessageControl DataContext="{Binding Content}"/>
+                        </DataTemplate>
+                    </sharedChat:ChatPinnedMessagesPanel.MessageTemplate>
+                </sharedChat:ChatPinnedMessagesPanel>
             </Grid>
         </shared:ResizablePane>
 

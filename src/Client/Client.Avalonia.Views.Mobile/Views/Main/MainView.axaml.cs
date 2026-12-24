@@ -12,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Client.Application.Settings;
 using Client.Avalonia.Controls.Chat;
+using Client.Avalonia.Controls.Menus;
 using Client.Avalonia.Localization;
 using Client.Mobile.Platform;
 using Client.Services;
@@ -91,6 +92,7 @@ public sealed partial class MainView : UserControl
         AudioDevicesMenu.Dismissed += () => TryClose(AudioDevicesMenu);
         SharedMenu.Dismissed += () => TryClose(SharedMenu);
         PopupMenus.Host = SharedMenu;
+        AppMenu.Presenter = PopupMenus.Presenter;
         // Menus open where they were asked for
         PopupMenu.TrackPresses(this);
 

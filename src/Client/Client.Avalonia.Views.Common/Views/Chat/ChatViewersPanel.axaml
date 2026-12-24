@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             xmlns:local="clr-namespace:Client.Views.Shared.Chat"
+             x:Class="Client.Views.Shared.Chat.ChatViewersPanel"
+             x:CompileBindings="True" x:DataType="chatVm:ChatViewersVM">
+    <!-- The sizes of a row and of the button are tokens: a phone has its own (Mobile MobileThemes) -->
+    <local:ChatSidePanel x:Name="SidePanel"
+                         IsTouch="{Binding $parent[local:ChatViewersPanel].IsTouch}"
+                         Icon="{StaticResource BaseUsersIcon}"
+                         Title="{l:Text chat.viewers.title}" Caption="{Binding Caption}"
+                         LoadingText="{l:Text chat.viewers.loading}" IsLoading="{Binding IsLoading}"
+                         ErrorText="{l:Text chat.viewers.error}" HasError="{Binding HasError}">
+        <local:ChatSidePanel.HeaderAction>
+            <Button Theme="{StaticResource BorderlessButton}" Margin="{StaticResource SidePanelButtonMargin}"
+                    Width="{StaticResource SidePanelButtonSize}" Height="{StaticResource SidePanelButtonSize}"
+                    ToolTip.Tip="{l:Text chat.viewers.options}"
+                    AutomationProperties.Name="{l:Text chat.viewers.options}">
+                <menus:AppMenu.ClickTemplate>
+                    <DataTemplate x:DataType="chatVm:ChatViewersVM">
+                        <StackPanel Spacing="2">
+                            <menus:MenuItemButton Command="{Binding ToggleGroupOnlineUsers}"
+                                                  Content="{l:Text chat.viewers.groupOnline}"
+                                                  IsChecked="{Binding GroupOnlineUsers}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </menus:AppMenu.ClickTemplate>
+                <Image Width="{StaticResource SidePanelButtonIconSize}" Height="{StaticResource SidePanelButtonIconSize}"
+                       Source="{StaticResource MoreIcon}"/>
+            </Button>
+        </local:ChatSidePanel.HeaderAction>
+
+        <!-- Only the rows in view are made, so a chat of many users opens at once -->
+        <ItemsControl ItemsSource="{Binding Users}">
+            <ItemsControl.Template>
+                <ControlTemplate>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                    </ScrollViewer>
+                </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="chatVm:ChatViewerVM">
+                    <StackPanel Margin="0,0,0,2">
+                        <TextBlock Theme="{StaticResource Hint}" Text="{l:Text profile.status.online}"
+                                   IsVisible="{Binding ShowOnlineHeader}" Margin="6,8,6,4"/>
+                        <TextBlock Theme="{StaticResource Hint}" Text="{l:Text profile.status.offline}"
+                                   IsVisible="{Binding ShowOfflineHeader}" Margin="6,8,6,4"/>
+                        <Button Theme="{StaticResource BorderlessButton}" Command="{Binding ViewProfile}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Padding="{StaticResource ViewerRowPadding}" MinHeight="{StaticResource ViewerRowMinHeight}">
+                            <menus:AppMenu.ContextTemplate>
+                                <DataTemplate x:DataType="chatVm:ChatViewerVM">
+                                    <local:ChatViewerMenu/>
+                                </DataTemplate>
+                            </menus:AppMenu.ContextTemplate>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Theme="{StaticResource ViewerRow}" Classes.banned="{Binding IsBanned}">
+                                <avatars:UserAvatar Width="{StaticResource ViewerAvatarSize}" Height="{StaticResource ViewerAvatarSize}"
+                                                    UserName="{Binding Username}" AvatarUrl="{Binding AvatarUrl}"
+                                                    Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
+                                <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <TextBlock Theme="{StaticResource ViewerName}" Text="{Binding Username}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Classes.role-colored="{Binding RoleColor, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                    <!-- The owner of the group -->
+                                    <Image Grid.Column="1" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"
+                                           Margin="4,0,0,0" VerticalAlignment="Center" Source="{StaticResource CrownIcon}"
+                                           IsVisible="{Binding IsOwner}" ToolTip.Tip="{l:Text privateChats.owner}"/>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
+                                        <indicators:UserKindBadge Kind="{Binding Kind}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource HammerIcon}"
+                                               IsVisible="{Binding IsBanned}" ToolTip.Tip="{l:Text serverSettings.users.banned}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SnowflakeIcon}"
+                                               IsVisible="{Binding IsFrozen}" ToolTip.Tip="{l:Text serverSettings.users.frozen}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </local:ChatSidePanel>
+</UserControl>

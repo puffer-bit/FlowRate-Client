@@ -67,7 +67,6 @@ public sealed partial class ChatView : UserControl
         _menu = new ChatMessageMenuController(this);
         _emojiPicker = new ChatEmojiPickerController(this, () => _menu.Message);
         _scroll = new ChatScrollController(MessagesList, () => Chat);
-        ViewersPanel.CloseRequested += () => TryCloseViewers();
 
         // The mention list follows the word at the caret
         MessageInput.PropertyChanged += (_, e) =>
@@ -274,6 +273,8 @@ public sealed partial class ChatView : UserControl
         Chat.StatusBar.IsPinsOpen = false;
         return true;
     }
+
+    private void OnGoToPinnedMessageClick(object? sender, RoutedEventArgs e) => TryClosePinnedMessages();
 
     /// <summary>Closes the image opened over the chat, if one is.</summary>
     public bool TryCloseImageViewer()
