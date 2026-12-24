@@ -139,13 +139,13 @@
                             </ItemsControl>
 
                             <Border Theme="{StaticResource RowSeparator}"/>
-                            <rows:ActionRow Icon="{StaticResource PlusIcon}" Title="{l:Text accountSecurity.link.add}"
+                            <rows:RowButton Icon="{StaticResource PlusIcon}" Title="{l:Text accountSecurity.link.add}"
                                             Foreground="{DynamicResource AccentBrush}" ShowArrow="True"
                                             Command="{Binding LinkDeviceCommand}"/>
 
                             <StackPanel IsVisible="{Binding HasOtherSessions}">
                                 <Border Theme="{StaticResource RowSeparator}"/>
-                                <rows:ActionRow Icon="{StaticResource DoorWithCrossIcon}" Title="{l:Text accountSecurity.sessions.endOthers}"
+                                <rows:RowButton Icon="{StaticResource DoorWithCrossIcon}" Title="{l:Text accountSecurity.sessions.endOthers}"
                                                 IsDanger="True" Command="{Binding EndOtherSessionsCommand}"/>
                             </StackPanel>
                         </StackPanel>
@@ -156,24 +156,24 @@
                     <TextBlock Theme="{StaticResource SectionCaption}" Margin="16,16,16,0" Text="{l:Text accountSecurity.signIn}"/>
                     <Border Theme="{StaticResource Card}">
                         <StackPanel>
-                            <rows:ActionRow Icon="{StaticResource KeyIcon}" Classes.success="{Binding HasPassword}"
+                            <rows:RowButton Icon="{StaticResource KeyIcon}" Classes.success="{Binding HasPassword}"
                                             Title="{l:Text accountSecurity.password}" Hint="{Binding PasswordState}"
                                             Action="{Binding PasswordAction}" Command="{Binding SetPasswordCommand}"/>
 
                             <StackPanel IsVisible="{Binding HasPassword}">
                                 <Border Theme="{StaticResource RowSeparator}"/>
-                                <rows:ActionRow Icon="{StaticResource TrashIcon}" Title="{l:Text accountSecurity.password.remove}"
+                                <rows:RowButton Icon="{StaticResource TrashIcon}" Title="{l:Text accountSecurity.password.remove}"
                                                 IsDanger="True" Command="{Binding RemovePasswordCommand}"/>
                             </StackPanel>
 
                             <Border Theme="{StaticResource RowSeparator}"/>
                             <!-- One row, doing what the state of the codes allows -->
                             <Panel>
-                                <rows:ActionRow Icon="{StaticResource GreenShieldIcon}" Tint="{DynamicResource SuccessBrush}"
+                                <rows:RowButton Icon="{StaticResource GreenShieldIcon}" Tint="{DynamicResource SuccessBrush}"
                                                 Title="{l:Text accountSecurity.codes}" Hint="{Binding CodesState}"
                                                 Action="{l:Text accountSecurity.codes.disable}" Command="{Binding DisableCodesCommand}"
                                                 IsVisible="{Binding IsTwoFactorEnabled}"/>
-                                <rows:ActionRow Icon="{StaticResource OrangeShieldIcon}" Tint="{DynamicResource WarningBrush}"
+                                <rows:RowButton Icon="{StaticResource OrangeShieldIcon}" Tint="{DynamicResource WarningBrush}"
                                                 Title="{l:Text accountSecurity.codes}" Hint="{Binding CodesState}"
                                                 Action="{l:Text accountSecurity.codes.enable}" Command="{Binding EnableCodesCommand}"
                                                 IsVisible="{Binding !IsTwoFactorEnabled}"/>
@@ -219,7 +219,7 @@
                     <Border Theme="{StaticResource Card}">
                         <StackPanel>
                             <!-- One row shows the kept phrase and hides it again -->
-                            <rows:ActionRow Icon="{Binding PhraseIconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
+                            <rows:RowButton Icon="{Binding PhraseIconKey, Converter={x:Static converters:IconKeyConverter.Instance}, FallbackValue={x:Null}}"
                                             Title="{Binding PhraseAction}" ShowArrow="{Binding !IsRecoveryPhraseShown}"
                                             Command="{Binding ShowPhraseCommand}"/>
 
@@ -243,7 +243,7 @@
                             </StackPanel>
 
                             <Border Theme="{StaticResource RowSeparator}"/>
-                            <rows:ActionRow Icon="{StaticResource ResetIcon}" Tint="{DynamicResource WarningBrush}"
+                            <rows:RowButton Icon="{StaticResource ResetIcon}" Tint="{DynamicResource WarningBrush}"
                                             Title="{l:Text accountSecurity.phrase.reset}" ShowArrow="True"
                                             Command="{Binding ResetPhraseCommand}"/>
                         </StackPanel>
@@ -252,7 +252,7 @@
 
                     <!-- Logging out of this device, apart from the rest -->
                     <Border Theme="{StaticResource Card}" Margin="0,16,0,0">
-                        <rows:ActionRow Icon="{StaticResource DoorWithRedArrowIcon}" Title="{l:Text accountSecurity.logout.title}"
+                        <rows:RowButton Icon="{StaticResource DoorWithRedArrowIcon}" Title="{l:Text accountSecurity.logout.title}"
                                         IsDanger="True" Command="{Binding LogoutCommand}"/>
                     </Border>
 

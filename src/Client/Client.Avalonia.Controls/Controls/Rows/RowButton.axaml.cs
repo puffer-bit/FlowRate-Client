@@ -8,31 +8,31 @@ namespace Client.Avalonia.Controls.Rows;
 /// A row of a card that does something when it is clicked: an icon on a tinted circle, what the row is, and on
 /// the right what a click does or an arrow. The title has the color of <see cref="Avalonia.Controls.Primitives.TemplatedControl.Foreground"/>.
 /// </summary>
-public sealed class ActionRow : Button
+public sealed class RowButton : Button
 {
     public static readonly StyledProperty<IImage?> IconProperty =
-        AvaloniaProperty.Register<ActionRow, IImage?>(nameof(Icon));
+        AvaloniaProperty.Register<RowButton, IImage?>(nameof(Icon));
 
     public static readonly StyledProperty<IBrush?> TintProperty =
-        AvaloniaProperty.Register<ActionRow, IBrush?>(nameof(Tint));
+        AvaloniaProperty.Register<RowButton, IBrush?>(nameof(Tint));
 
     public static readonly StyledProperty<string?> TitleProperty =
-        AvaloniaProperty.Register<ActionRow, string?>(nameof(Title));
+        AvaloniaProperty.Register<RowButton, string?>(nameof(Title));
 
     public static readonly StyledProperty<string?> HintProperty =
-        AvaloniaProperty.Register<ActionRow, string?>(nameof(Hint));
+        AvaloniaProperty.Register<RowButton, string?>(nameof(Hint));
 
     public static readonly StyledProperty<string?> ActionProperty =
-        AvaloniaProperty.Register<ActionRow, string?>(nameof(Action));
+        AvaloniaProperty.Register<RowButton, string?>(nameof(Action));
 
     public static readonly StyledProperty<bool> ShowArrowProperty =
-        AvaloniaProperty.Register<ActionRow, bool>(nameof(ShowArrow));
+        AvaloniaProperty.Register<RowButton, bool>(nameof(ShowArrow));
 
     public static readonly StyledProperty<bool> IsDangerProperty =
-        AvaloniaProperty.Register<ActionRow, bool>(nameof(IsDanger));
+        AvaloniaProperty.Register<RowButton, bool>(nameof(IsDanger));
 
     public static readonly StyledProperty<bool> ShowHoverProperty =
-        AvaloniaProperty.Register<ActionRow, bool>(nameof(ShowHover), true);
+        AvaloniaProperty.Register<RowButton, bool>(nameof(ShowHover), true);
 
     public IImage? Icon { get => GetValue(IconProperty); set => SetValue(IconProperty, value); }
 

@@ -89,14 +89,14 @@
     <x:Double x:Key="InfoStackLabelFontSize">12</x:Double>
     <x:Double x:Key="InfoStackIconSize">20</x:Double>
     <x:Double x:Key="InfoStackIconSpacing">14</x:Double>
-    <!-- A row of a card that does something (ActionRow); a phone has its own, tall enough for a finger -->
-    <Thickness x:Key="ActionRowPadding">14,10</Thickness>
-    <x:Double x:Key="ActionRowMinHeight">52</x:Double>
-    <x:Boolean x:Key="ActionRowShowHover">True</x:Boolean>
-    <x:Double x:Key="ActionRowIconSize">32</x:Double>
-    <x:Double x:Key="ActionRowTitleFontSize">14</x:Double>
-    <x:Double x:Key="ActionRowHintFontSize">12</x:Double>
-    <x:Double x:Key="ActionRowActionFontSize">13</x:Double>
+    <!-- A row of a card that does something (RowButton); a phone has its own, tall enough for a finger -->
+    <Thickness x:Key="RowButtonPadding">14,10</Thickness>
+    <x:Double x:Key="RowButtonMinHeight">52</x:Double>
+    <x:Boolean x:Key="RowButtonShowHover">True</x:Boolean>
+    <x:Double x:Key="RowButtonIconSize">32</x:Double>
+    <x:Double x:Key="RowButtonTitleFontSize">14</x:Double>
+    <x:Double x:Key="RowButtonHintFontSize">12</x:Double>
+    <x:Double x:Key="RowButtonActionFontSize">13</x:Double>
     <!-- The surface a group of rows lies on (Card); a phone has its own -->
     <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
     <Thickness x:Key="CardBorderThickness">0</Thickness>

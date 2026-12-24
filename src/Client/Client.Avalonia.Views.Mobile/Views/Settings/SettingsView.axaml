@@ -17,6 +17,7 @@
              xmlns:controls="clr-namespace:Client.Avalonia.Controls;assembly=Client.Avalonia.Controls"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
              xmlns:ui="clr-namespace:Client.Avalonia.Controls.Settings;assembly=Client.Avalonia.Controls"
+             xmlns:rows="clr-namespace:Client.Avalonia.Controls.Rows;assembly=Client.Avalonia.Controls"
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns:views="clr-namespace:Client.Mobile.Views.Settings.Components"
              xmlns:media="clr-namespace:Client.Mobile.Views.Common.Media"
@@ -25,43 +26,41 @@
 
     <UserControl.Resources>
         <converters:MaskedIdentityConverter x:Key="MaskedIdentityConverter"/>
-        <!-- A category of the list: its icon, its name and an arrow into it; tall enough for a finger.
-             One that cannot be opened reads as secondary text, without the grey fill of Fluent -->
-        <ControlTheme x:Key="CategoryButton" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
+        <!-- A category of the list: its icon on a square, its name and an arrow into it. A tap only shrinks it;
+             one that cannot be opened reads as secondary text, without the grey fill of the other rows -->
+        <ControlTheme x:Key="CategoryRow" TargetType="rows:RowButton" BasedOn="{StaticResource {x:Type rows:RowButton}}">
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="PART_Row" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                            <Border Width="40" Height="40" Margin="0,0,12,0" CornerRadius="10" VerticalAlignment="Center"
+                                    Background="{DynamicResource SurfaceRaisedBrush}">
+                                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{TemplateBinding Icon}"/>
+                            </Border>
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" Text="{TemplateBinding Title}"/>
+                            <Path Grid.Column="2" Width="6" Height="10" Margin="12,0,0,0" Stretch="Uniform" VerticalAlignment="Center"
+                                  Data="M0,0 L5,5 L0,10" Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.5"
+                                  StrokeLineCap="Round" StrokeJoin="Round" IsVisible="{TemplateBinding ShowArrow}"/>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:disabled /template/ Border#PART_Row">
+                <Setter Property="Opacity" Value="0.6"/>
+            </Style>
+        </ControlTheme>
+        <!-- What the search has found: the name of a setting over the way to it -->
+        <ControlTheme x:Key="SearchResultButton" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
             <Setter Property="MinHeight" Value="60"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Style Selector="^:disabled /template/ ContentPresenter">
-                <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            </Style>
-            <Style Selector="^.danger /template/ ContentPresenter">
-                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-            </Style>
         </ControlTheme>
-        <ControlTheme x:Key="CategoryLabel" TargetType="TextBlock">
+        <ControlTheme x:Key="SearchResultLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-        </ControlTheme>
-        <ControlTheme x:Key="CategoryIcon" TargetType="Border">
-            <Setter Property="Width" Value="40"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </ControlTheme>
-        <ControlTheme x:Key="CategoryArrow" TargetType="Path">
-            <Setter Property="Width" Value="6"/>
-            <Setter Property="Height" Value="10"/>
-            <Setter Property="Stretch" Value="Uniform"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Data" Value="M0,0 L5,5 L0,10"/>
-            <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="StrokeThickness" Value="1.5"/>
-            <Setter Property="StrokeLineCap" Value="Round"/>
-            <Setter Property="StrokeJoin" Value="Round"/>
         </ControlTheme>
 
         <!-- A page of settings, with the room the list of categories has; its sections fold at a tap on their header -->
@@ -203,120 +202,45 @@
             <StackPanel Margin="12,16,12,24" Spacing="12">
                 <StackPanel x:Name="CategoryList" Spacing="12">
                     <ui:SettingsCard>
-                        <Button Theme="{StaticResource CategoryButton}" Click="OnAppearanceClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource PaintRollerIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.appearance.name}"/>
-                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource PaintRollerIcon}"
+                                        Title="{l:Text settings.appearance.name}" ShowArrow="True" Click="OnAppearanceClick"/>
 
-                        <Button Theme="{StaticResource CategoryButton}" Click="OnBehaviorClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource LightningIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.behavior.name}"/>
-                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource LightningIcon}"
+                                        Title="{l:Text settings.behavior.name}" ShowArrow="True" Click="OnBehaviorClick"/>
 
-                        <Button Theme="{StaticResource CategoryButton}" Click="OnAudioClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource VoiceIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.audio.name}"/>
-                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource VoiceIcon}"
+                                        Title="{l:Text settings.audio.name}" ShowArrow="True" Click="OnAudioClick"/>
 
-                        <Button Theme="{StaticResource CategoryButton}" Click="OnVideoClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource VideoCameraIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.video.name}"/>
-                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource VideoCameraIcon}"
+                                        Title="{l:Text settings.video.name}" ShowArrow="True" Click="OnVideoClick"/>
 
-                        <Button Theme="{StaticResource CategoryButton}" Click="OnStorageClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource StorageIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.storage.name}"/>
-                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource StorageIcon}"
+                                        Title="{l:Text settings.storage.name}" ShowArrow="True" Click="OnStorageClick"/>
 
-                        <Button Theme="{StaticResource CategoryButton}" Click="OnAccountingClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource ShieldedUser}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.accounting.name}"/>
-                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource ShieldedUser}"
+                                        Title="{l:Text settings.accounting.name}" ShowArrow="True" Click="OnAccountingClick"/>
 
-                        <Button Theme="{StaticResource CategoryButton}" Click="OnDebugClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DebugIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.debug.name}"/>
-                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource DebugIcon}"
+                                        Title="{l:Text settings.debug.name}" ShowArrow="True" Click="OnDebugClick"/>
 
-                        <Button Theme="{StaticResource CategoryButton}" Click="OnExperimentalClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource RadiationIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.experimental.name}"/>
-                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource RadiationIcon}"
+                                        Title="{l:Text settings.experimental.name}" ShowArrow="True" Click="OnExperimentalClick"/>
 
                         <!-- Has no settings yet, as on the desktop: listed, but cannot be opened -->
-                        <Button Theme="{StaticResource CategoryButton}" IsEnabled="False">
-                            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource AndroidIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.platform.name}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource AndroidIcon}"
+                                        Title="{l:Text settings.platform.name}" IsEnabled="False"/>
                     </ui:SettingsCard>
 
                     <!-- Red: it cannot be undone -->
                     <ui:SettingsCard>
-                        <Button Theme="{StaticResource CategoryButton}" Classes="danger" Click="OnResetClick">
-                            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource ResetIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.reset}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource ResetIcon}"
+                                        Title="{l:Text settings.reset}" IsDanger="True" Click="OnResetClick"/>
                     </ui:SettingsCard>
 
                     <!-- Not settings, so it stands apart and closes the list -->
                     <ui:SettingsCard>
-                        <Button Theme="{StaticResource CategoryButton}" Click="OnAboutClick">
-                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" Theme="{StaticResource CategoryIcon}">
-                                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource IInCircleIcon}"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Theme="{StaticResource CategoryLabel}" Text="{l:Text settings.about.name}"/>
-                                <Path Grid.Column="2" Theme="{StaticResource CategoryArrow}"/>
-                            </Grid>
-                        </Button>
+                        <rows:RowButton Theme="{StaticResource CategoryRow}" Icon="{StaticResource IInCircleIcon}"
+                                        Title="{l:Text settings.about.name}" ShowArrow="True" Click="OnAboutClick"/>
                     </ui:SettingsCard>
                 </StackPanel>
 
@@ -324,10 +248,10 @@
                 <ItemsControl x:Name="SearchResults" IsVisible="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="settingsVm:SettingSearchResultVM">
-                            <Button Theme="{StaticResource CategoryButton}" Click="OnSearchResultClick">
+                            <Button Theme="{StaticResource SearchResultButton}" Click="OnSearchResultClick">
                                 <StackPanel Spacing="2">
-                                    <TextBlock Theme="{StaticResource CategoryLabel}" FontWeight="Medium" Text="{Binding Title}"/>
-                                    <TextBlock Theme="{StaticResource CategoryLabel}" FontSize="{StaticResource CaptionFontSize}"
+                                    <TextBlock Theme="{StaticResource SearchResultLabel}" FontWeight="Medium" Text="{Binding Title}"/>
+                                    <TextBlock Theme="{StaticResource SearchResultLabel}" FontSize="{StaticResource CaptionFontSize}"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                Text="{Binding Path}"/>
                                 </StackPanel>
