@@ -39,7 +39,7 @@
                 <Setter Property="Width" Value="2"/>
                 <Setter Property="HorizontalAlignment" Value="Center"/>
                 <Setter Property="Background" Value="{DynamicResource SecondaryTextBrush}"/>
-                <Setter Property="Opacity" Value="0.6"/>
+                <Setter Property="Opacity" Value="{StaticResource DimOpacity}"/>
                 <Style Selector="^.selected">
                     <Setter Property="Background" Value="{DynamicResource OnAccentTextBrush}"/>
                     <Setter Property="Width" Value="4"/>
@@ -101,7 +101,7 @@
                 IsVisible="{Binding $self.(nav:Navigation.IsCollapsed)}" Padding="0" Height="32" HorizontalAlignment="Stretch"
                 Background="{DynamicResource SurfaceRaisedBrush}" GotFocus="SearchBox_OnGotFocus"
                 ToolTip.Tip="{l:Text settings.search.placeholder}" AutomationProperties.Name="{l:Text settings.search.placeholder}">
-            <Path Width="16" Height="16" Stretch="None" Data="M 2,6.5 A 4.5,4.5 0 1 0 11,6.5 A 4.5,4.5 0 1 0 2,6.5 Z M 9.9,9.9 L 14,14"
+            <Path Width="16" Height="16" Stretch="None" Data="{StaticResource SearchShape}"
                   Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.4" StrokeLineCap="Round"/>
         </Button>
 
@@ -176,7 +176,7 @@
                                   Width="10" Height="6" Stretch="None"
                                   Margin="4,0,4,0"
                                   VerticalAlignment="Center"
-                                  Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
+                                  Data="{StaticResource ChevronDownShape}"
                                   StrokeThickness="1.5"
                                   StrokeLineCap="Round"
                                   StrokeJoin="Round"/>

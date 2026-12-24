@@ -17,7 +17,7 @@
 
     <Grid RowDefinitions="Auto,1,*">
         <Grid Margin="4,8,12,8" ColumnDefinitions="Auto,*" ColumnSpacing="8">
-            <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="0" CornerRadius="22"
+            <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Click="OnBackClick">
                 <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>

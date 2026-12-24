@@ -118,7 +118,7 @@
         <Setter Property="Stretch" Value="None"/>
         <Style Selector="^.off">
             <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
     </ControlTheme>
 

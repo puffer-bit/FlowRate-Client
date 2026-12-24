@@ -14,7 +14,7 @@
         <!-- Header: back to where the form was opened from -->
         <Grid Grid.Row="0" Margin="4,8,12,8" ColumnDefinitions="Auto, *" ColumnSpacing="8">
             <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
-                    Width="44" Height="44" Padding="0" CornerRadius="22"
+                    Width="44" Height="44" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Command="{Binding CloseCommand}">
                 <!-- The arrow of the scroll-down button, turned to point back -->

@@ -55,7 +55,7 @@
                                     </text:TrailingMarkPanel>
                                 </StackPanel>
                             </chat:MessageBubble>
-                            <Path Theme="{StaticResource MsgTailTheme}" Data="M0,0 C0,8 3,12 9,14 L0,14 Z"/>
+                            <Path Theme="{StaticResource MsgTailTheme}" Data="{StaticResource BubbleTailShape}"/>
                         </Panel>
                         <Panel Grid.Column="0" Theme="{StaticResource MsgContinuationColumnTheme}"
                                HorizontalAlignment="Left" VerticalAlignment="Top">
@@ -102,7 +102,7 @@
                                     </text:TrailingMarkPanel>
                                 </StackPanel>
                             </chat:MessageBubble>
-                            <Path Theme="{StaticResource MsgTailTheme}" Data="M0,0 C0,8 3,12 9,14 L0,14 Z"/>
+                            <Path Theme="{StaticResource MsgTailTheme}" Data="{StaticResource BubbleTailShape}"/>
                         </Panel>
                         <Panel Grid.Column="2" Theme="{StaticResource MsgListOnlyTheme}">
                             <Image Source="{StaticResource ReceiptSentIcon}" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="8,2,0,0"
@@ -144,7 +144,7 @@
                                     </text:TrailingMarkPanel>
                                 </StackPanel>
                             </chat:MessageBubble>
-                            <Path Theme="{StaticResource MsgTailTheme}" Data="M0,0 C0,8 3,12 9,14 L0,14 Z"/>
+                            <Path Theme="{StaticResource MsgTailTheme}" Data="{StaticResource BubbleTailShape}"/>
                         </Panel>
                         <Panel Grid.Column="2" Theme="{StaticResource MsgListOnlyTheme}">
                             <Image Source="{StaticResource ReceiptReadIcon}" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="8,2,0,0"
@@ -170,12 +170,12 @@
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Text="{l:Text settings.appearance.preview.chat.input}"/>
                         <Border Grid.Column="2" Background="{DynamicResource AccentBrush}" Width="32" Height="32"
-                                CornerRadius="16" Margin="2" VerticalAlignment="Center">
+                                CornerRadius="{StaticResource PillCornerRadius}" Margin="2" VerticalAlignment="Center">
                             <!-- Paper plane pointing right, drawn on an 18 px grid -->
                             <Path Width="18" Height="18" Stretch="None"
                                   Stroke="{DynamicResource OnAccentTextBrush}" StrokeThickness="1.75"
                                   StrokeLineCap="Round" StrokeJoin="Round"
-                                  Data="M3,3 L16.5,9 L3,15 L5.25,9 Z M5.25,9 H10.5"/>
+                                  Data="{StaticResource SendShape}"/>
                         </Border>
                     </Grid>
                 </Border>

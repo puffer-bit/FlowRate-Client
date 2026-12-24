@@ -25,7 +25,7 @@
                 <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
             </Style>
             <Style Selector="^.ended">
-                <Setter Property="Opacity" Value="0.6"/>
+                <Setter Property="Opacity" Value="{StaticResource DimOpacity}"/>
             </Style>
             <Style Selector="^.failed">
                 <Setter Property="Opacity" Value="1"/>

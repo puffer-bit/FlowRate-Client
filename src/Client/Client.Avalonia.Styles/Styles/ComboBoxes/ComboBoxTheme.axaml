@@ -63,7 +63,7 @@
             <Setter Property="Background" Value="{DynamicResource ComboBoxItemBackgroundPressed}"/>
         </Style>
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
     </ControlTheme>
 
@@ -135,7 +135,7 @@
                               Width="10" Height="6" Stretch="None"
                               HorizontalAlignment="Center" VerticalAlignment="Center"
                               IsHitTestVisible="False"
-                              Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
+                              Data="{DynamicResource ChevronDownShape}"
                               Stroke="{DynamicResource SecondaryTextBrush}"
                               StrokeThickness="1.5"
                               StrokeLineCap="Round"
@@ -216,7 +216,7 @@
         </Style>
 
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
             <Setter Property="Cursor" Value="Arrow"/>
         </Style>
 

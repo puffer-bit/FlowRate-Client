@@ -196,7 +196,7 @@
                                 <TextBlock Theme="{StaticResource SessionCounter}" Classes.shown="{Binding IsShown}" Text="{Binding CallPeers?.Peers.Count, FallbackValue=0, TargetNullValue=0}"/>
                                 <Path Theme="{StaticResource FoldChevronAnimated}" Classes.shown="{Binding IsShown}" Classes.expanded="{Binding IsCallExpanded}" Width="10" Height="6" Stretch="None" Margin="2,0,0,0"
                                       VerticalAlignment="Center"
-                                      Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
+                                      Data="{StaticResource ChevronDownShape}"
                                       StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
                             </StackPanel>
                         </Button>

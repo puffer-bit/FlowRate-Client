@@ -27,7 +27,7 @@
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </ControlTheme>
@@ -58,7 +58,7 @@
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -214,7 +214,7 @@
         <!-- What a message swiped to the left asks for: a reply. It shows in the room the message leaves,
              and grows as the swipe nears where letting go replies -->
         <Border Grid.Row="2" x:Name="ReplySwipeIcon"
-                Width="36" Height="36" CornerRadius="18" Margin="0,0,12,0"
+                Width="36" Height="36" CornerRadius="{StaticResource PillCornerRadius}" Margin="0,0,12,0"
                 HorizontalAlignment="Right" VerticalAlignment="Top"
                 Background="{DynamicResource SurfaceBrush}"
                 IsHitTestVisible="False" Opacity="0">
@@ -311,7 +311,7 @@
                 <Grid ColumnDefinitions="Auto, *, Auto" Margin="14,8,6,0"
                       IsVisible="{Binding Composer.IsLinkPreviewBarVisible}">
                     <Image Grid.Column="0" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="0,0,8,0"
-                           VerticalAlignment="Center" Opacity="0.8"
+                           VerticalAlignment="Center" Opacity="{StaticResource SubtleOpacity}"
                            Source="{StaticResource FormatLinkIcon}"/>
                     <ContentControl Grid.Column="1" Content="{Binding Composer.ComposerLinkPreview}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
                                     IsVisible="{Binding Composer.ComposerLinkPreview, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -489,7 +489,7 @@
                                   IsVisible="{Binding !Composer.IsMessageSending}"
                                   Width="20" Height="20"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Data="M3,3 L16.5,9 L3,15 L5.25,9 Z M5.25,9 H10.5"/>
+                                  Data="{StaticResource SendShape}"/>
                         </Panel>
                     </Button>
                 </Grid>
@@ -578,7 +578,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="chatVm:ChatReactionVM">
                                     <Button Theme="{StaticResource ReactionChoice}" Classes.selected="{Binding IsMine}"
-                                            Width="44" Height="44" Padding="0" CornerRadius="22"
+                                            Width="44" Height="44" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                             Command="{Binding Choose}" AutomationProperties.Name="{Binding Emoji}">
                                         <TextBlock Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}"
@@ -589,7 +589,7 @@
                         </ItemsControl>
                     </ScrollViewer>
                     <!-- Any other emoji -->
-                    <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Width="44" Height="44" Padding="0" CornerRadius="22"
+                    <Button Theme="{StaticResource GhostButton}" Grid.Column="1" Width="44" Height="44" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             ToolTip.Tip="{l:Text chat.reaction.more}" AutomationProperties.Name="{l:Text chat.reaction.more}">
                         <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource AddReactionIcon}"/>

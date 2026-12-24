@@ -20,7 +20,7 @@
         <Setter Property="RenderTransform" Value="none"/>
         <Setter Property="Transitions">
             <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:.075"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Press}"/>
             </Transitions>
         </Setter>
         <Setter Property="Template">
@@ -63,7 +63,7 @@
             <Setter Property="Background" Value="{DynamicResource ButtonBackgroundDisabled}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrushDisabled}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
         </Style>
     </ControlTheme>
 
@@ -259,7 +259,7 @@
         <Setter Property="RenderTransform" Value="none"/>
         <Setter Property="Transitions">
             <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:.075"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Press}"/>
             </Transitions>
         </Setter>
         <Setter Property="Template">
@@ -307,7 +307,7 @@
             <Setter Property="Foreground" Value="{DynamicResource ToggleButtonForegroundDisabled}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ColorBorder}"/>
-            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
         </Style>
         <!-- A checked toggle stays filled when it is disabled -->
         <Style Selector="^:checked:disabled /template/ ContentPresenter#PART_ContentPresenter">

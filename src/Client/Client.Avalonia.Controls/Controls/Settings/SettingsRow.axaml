@@ -116,7 +116,7 @@
                     <Path Name="chevron"
                           Width="10" Height="6" Stretch="None"
                           VerticalAlignment="Center"
-                          Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
+                          Data="{DynamicResource ChevronDownShape}"
                           Stroke="{DynamicResource SecondaryTextBrush}"
                           StrokeThickness="1.5"
                           StrokeLineCap="Round"

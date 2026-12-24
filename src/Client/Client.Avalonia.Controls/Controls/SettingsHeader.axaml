@@ -42,7 +42,7 @@
                           Margin="10,0,2,0"
                           VerticalAlignment="Center"
                           IsVisible="False"
-                          Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
+                          Data="{DynamicResource ChevronDownShape}"
                           Stroke="{DynamicResource SecondaryTextBrush}"
                           StrokeThickness="1.5"
                           StrokeLineCap="Round"

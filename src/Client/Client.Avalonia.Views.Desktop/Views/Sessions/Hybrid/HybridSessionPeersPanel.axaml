@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -22,21 +23,21 @@
         <ControlTheme x:Key="NotRungAvatar" TargetType="avatars:UserAvatar" BasedOn="{StaticResource {x:Type avatars:UserAvatar}}">
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}"/>
                 </Transitions>
             </Setter>
             <Style Selector="^.dim">
-                <Setter Property="Opacity" Value="0.35"/>
+                <Setter Property="Opacity" Value="{StaticResource AwayOpacity}"/>
             </Style>
         </ControlTheme>
         <ControlTheme x:Key="NotRungText" TargetType="StackPanel">
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}"/>
                 </Transitions>
             </Setter>
             <Style Selector="^.dim">
-                <Setter Property="Opacity" Value="0.35"/>
+                <Setter Property="Opacity" Value="{StaticResource AwayOpacity}"/>
             </Style>
         </ControlTheme>
     </UserControl.Resources>

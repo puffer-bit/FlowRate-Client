@@ -59,7 +59,7 @@
                     <Grid ColumnDefinitions="Auto, *, Auto" Margin="10,8,6,0"
                           IsVisible="{Binding IsLinkPreviewBarVisible}">
                         <Image Grid.Column="0" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="0,0,8,0"
-                               VerticalAlignment="Center" Opacity="0.8"
+                               VerticalAlignment="Center" Opacity="{StaticResource SubtleOpacity}"
                                Source="{StaticResource FormatLinkIcon}"/>
                         <ContentControl Grid.Column="1" Content="{Binding ComposerLinkPreview}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
                                         IsVisible="{Binding ComposerLinkPreview, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -230,7 +230,7 @@
                                       Classes.off="{Binding !#SendButton.IsEnabled}"
                                       IsVisible="{Binding !IsMessageSending}"
                                       Width="18" Height="18"
-                                      Data="M3,3 L16.5,9 L3,15 L5.25,9 Z M5.25,9 H10.5"/>
+                                      Data="{StaticResource SendShape}"/>
                             </Panel>
                         </Button>
                     </Grid>

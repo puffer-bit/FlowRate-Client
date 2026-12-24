@@ -47,7 +47,7 @@
                 </ControlTemplate>
             </Setter>
             <Style Selector="^:disabled /template/ Border#PART_Row">
-                <Setter Property="Opacity" Value="0.6"/>
+                <Setter Property="Opacity" Value="{StaticResource DimOpacity}"/>
             </Style>
         </ControlTheme>
         <!-- What the search has found: the name of a setting over the way to it -->
@@ -90,7 +90,7 @@
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </ControlTheme>
         <!-- Forgets a saved server or a trusted certificate -->
@@ -133,7 +133,7 @@
         <!-- Header: back to the list of categories, or out of the settings from the list itself -->
         <Grid Grid.Row="0" Margin="4,8,12,8" ColumnDefinitions="Auto, *" ColumnSpacing="8">
             <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0" x:Name="BackButton"
-                    Width="44" Height="44" Padding="0" CornerRadius="22"
+                    Width="44" Height="44" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Click="OnBackClick">
                 <!-- The arrow of the scroll-down button, turned to point back -->

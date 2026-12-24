@@ -200,7 +200,7 @@
                     </MultiBinding>
                 </Border.IsVisible>
                 <Panel>
-                    <Button Theme="{StaticResource NewChatButton}" Width="56" Height="56" Padding="0" CornerRadius="28"
+                    <Button Theme="{StaticResource NewChatButton}" Width="56" Height="56" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             IsVisible="{Binding SessionsList.IsPrivateMode}"
                             Command="{Binding CreatePrivateChatCommand}"
@@ -208,7 +208,7 @@
                             AutomationProperties.Name="{l:Text privateChats.newChat}">
                         <Path Theme="{StaticResource NewChatPlus}"/>
                     </Button>
-                    <Button Theme="{StaticResource NewChatButton}" Width="56" Height="56" Padding="0" CornerRadius="28"
+                    <Button Theme="{StaticResource NewChatButton}" Width="56" Height="56" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             IsVisible="{Binding !SessionsList.IsPrivateMode}"
                             Command="{Binding ServerTitle.CreateSessionCommand}"

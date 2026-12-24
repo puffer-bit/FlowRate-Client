@@ -269,7 +269,7 @@
             <Template>
                 <Path Width="16" Height="16" Stretch="None"
                       Margin="10,0,0,0" VerticalAlignment="Center"
-                      Data="M 2,6.5 A 4.5,4.5 0 1 0 11,6.5 A 4.5,4.5 0 1 0 2,6.5 Z M 9.9,9.9 L 14,14"
+                      Data="{DynamicResource SearchShape}"
                       Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.4"
                       StrokeLineCap="Round"/>
             </Template>

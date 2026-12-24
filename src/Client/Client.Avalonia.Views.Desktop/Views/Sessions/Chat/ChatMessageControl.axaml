@@ -361,7 +361,7 @@
             </panels:OrderedStackPanel>
             </events:MessageBubble>
             <!-- The tail of the last bubble of a run -->
-            <Path Theme="{StaticResource MsgTailTheme}" Data="M0,0 C0,8 3,12 9,14 L0,14 Z"/>
+            <Path Theme="{StaticResource MsgTailTheme}" Data="{StaticResource BubbleTailShape}"/>
             </Panel>
             
             <!-- A continuation of a sequence shows its time at the start, on hover only. The hidden text

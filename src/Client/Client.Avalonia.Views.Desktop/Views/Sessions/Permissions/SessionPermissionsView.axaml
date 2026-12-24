@@ -62,7 +62,7 @@
         <!-- A permission that cannot be changed here is dimmed -->
         <ControlTheme x:Key="PermissionRow" TargetType="Grid">
             <Style Selector="^:disabled">
-                <Setter Property="Opacity" Value="0.5"/>
+                <Setter Property="Opacity" Value="{StaticResource DisabledOpacity}"/>
             </Style>
         </ControlTheme>
     </UserControl.Resources>

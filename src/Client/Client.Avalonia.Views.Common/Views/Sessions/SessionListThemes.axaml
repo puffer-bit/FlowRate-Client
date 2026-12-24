@@ -61,11 +61,11 @@
         </Style>
         <!-- The list from before a lost connection stays, but takes no input until it is loaded again -->
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
         <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
     </ControlTheme>
 
@@ -133,7 +133,7 @@
         </Style>
         <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
     </ControlTheme>
 
@@ -170,7 +170,7 @@
         </Style>
         <!-- Greyed while the application has no voice to enter it with -->
         <Style Selector="^.noVoice">
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
         <!-- A peer dragged over a hybrid session would be moved into it -->
         <Style Selector="^.dropTarget">
@@ -256,7 +256,7 @@
         <Setter Property="BorderThickness" Value="2,0,0,0"/>
         <Setter Property="BorderBrush" Value="{DynamicResource PeerItemSelectedBrush}"/>
         <Style Selector="^.noVoice">
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
     </ControlTheme>
 
@@ -265,11 +265,11 @@
     <ControlTheme x:Key="AfkDim" TargetType="Control">
         <Setter Property="Transitions">
             <Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}"/>
             </Transitions>
         </Setter>
         <Style Selector="^.afk">
-            <Setter Property="Opacity" Value="0.35"/>
+            <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
         </Style>
     </ControlTheme>
 
@@ -280,15 +280,15 @@
         <Setter Property="TextWrapping" Value="NoWrap"/>
         <Setter Property="Transitions">
             <Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}"/>
             </Transitions>
         </Setter>
         <Style Selector="^.connecting">
             <Setter Property="FontStyle" Value="Italic"/>
-            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
         </Style>
         <Style Selector="^.afk">
-            <Setter Property="Opacity" Value="0.35"/>
+            <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
         </Style>
     </ControlTheme>
 

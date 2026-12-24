@@ -15,8 +15,8 @@
         <!-- Who is poked -->
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Panel Width="44" Height="44" VerticalAlignment="Top">
-                <Ellipse Fill="{DynamicResource AccentBrush}" Opacity="0.18"/>
-                <Ellipse Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Opacity="0.6"/>
+                <Ellipse Fill="{DynamicResource AccentBrush}" Opacity="{StaticResource FaintOpacity}"/>
+                <Ellipse Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Opacity="{StaticResource DimOpacity}"/>
                 <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource PokeIcon}"/>
             </Panel>
             <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">

@@ -35,7 +35,7 @@
         <!-- A saved device that is not connected right now -->
         <ControlTheme x:Key="DeviceName" TargetType="TextBlock">
             <Style Selector="^.unavailable">
-                <Setter Property="Opacity" Value="0.5"/>
+                <Setter Property="Opacity" Value="{StaticResource DisabledOpacity}"/>
             </Style>
         </ControlTheme>
         <!-- Green while the voice gate would send what the microphone hears -->

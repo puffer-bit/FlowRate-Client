@@ -8,7 +8,10 @@ namespace Client.Avalonia.Styles.Animation;
 /// </summary>
 public enum MotionDuration
 {
-    /// <summary>Feedback to the pointer: hover and press.</summary>
+    /// <summary>A button gives way under the pointer.</summary>
+    Press,
+
+    /// <summary>Feedback to the pointer: the colors of hover and press.</summary>
     Brief,
 
     /// <summary>A control changes its state; a popup, a dialog or a page comes and goes.</summary>
@@ -91,6 +94,7 @@ public static class Motion
 
         var milliseconds = duration switch
         {
+            MotionDuration.Press => 75,
             MotionDuration.Brief => 120,
             MotionDuration.Short => 150,
             MotionDuration.Medium => 200,

@@ -17,6 +17,13 @@
 
 
     <UserControl.Resources>
+        <!-- The marks of a dev and of a release build keep their colors in every theme -->
+        <SolidColorBrush x:Key="DevBuildBrush" Color="#68217A"/>
+        <SolidColorBrush x:Key="DevBuildHoverBrush" Color="#7D2F91"/>
+        <SolidColorBrush x:Key="DevBuildPressedBrush" Color="#561B66"/>
+        <SolidColorBrush x:Key="ReleaseBuildBrush" Color="#1E6B34"/>
+        <SolidColorBrush x:Key="ReleaseBuildHoverBrush" Color="#26823F"/>
+        <SolidColorBrush x:Key="ReleaseBuildPressedBrush" Color="#17542A"/>
         <!-- Segments: small rounded buttons with room around them, lit by the theme on hover -->
         <ControlTheme x:Key="SegmentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="Transparent"/>
@@ -44,32 +51,32 @@
             </Style>
             <!-- A special notice, such as the mark of a dev build: coloured whatever the theme -->
             <Style Selector="^.special">
-                <Setter Property="Background" Value="#68217A"/>
+                <Setter Property="Background" Value="{StaticResource DevBuildBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
             </Style>
             <Style Selector="^.special /template/ ContentPresenter">
-                <Setter Property="Background" Value="#68217A"/>
+                <Setter Property="Background" Value="{StaticResource DevBuildBrush}"/>
             </Style>
             <Style Selector="^.special:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="#7D2F91"/>
+                <Setter Property="Background" Value="{StaticResource DevBuildHoverBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
             </Style>
             <Style Selector="^.special:pressed /template/ ContentPresenter">
-                <Setter Property="Background" Value="#561B66"/>
+                <Setter Property="Background" Value="{StaticResource DevBuildPressedBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
             </Style>
             <!-- The mark of a release build is the same one in green -->
             <Style Selector="^.special.release">
-                <Setter Property="Background" Value="#1E6B34"/>
+                <Setter Property="Background" Value="{StaticResource ReleaseBuildBrush}"/>
             </Style>
             <Style Selector="^.special.release /template/ ContentPresenter">
-                <Setter Property="Background" Value="#1E6B34"/>
+                <Setter Property="Background" Value="{StaticResource ReleaseBuildBrush}"/>
             </Style>
             <Style Selector="^.special.release:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="#26823F"/>
+                <Setter Property="Background" Value="{StaticResource ReleaseBuildHoverBrush}"/>
             </Style>
             <Style Selector="^.special.release:pressed /template/ ContentPresenter">
-                <Setter Property="Background" Value="#17542A"/>
+                <Setter Property="Background" Value="{StaticResource ReleaseBuildPressedBrush}"/>
             </Style>
         </ControlTheme>
         <!-- A hint, such as a detached stream, is in the main text color of the theme -->

@@ -1,6 +1,16 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <!-- Shapes that several controls draw with a stroke or a fill of their own; whole icons are in IconImages -->
+    <!-- The arrow of what unfolds, 10 x 6 -->
+    <StreamGeometry x:Key="ChevronDownShape">M 0.75,0.75 L 5,5 L 9.25,0.75</StreamGeometry>
+    <!-- The paper plane of a send button, on a grid of 18 -->
+    <StreamGeometry x:Key="SendShape">M3,3 L16.5,9 L3,15 L5.25,9 Z M5.25,9 H10.5</StreamGeometry>
+    <!-- The tail of a message bubble -->
+    <StreamGeometry x:Key="BubbleTailShape">M0,0 C0,8 3,12 9,14 L0,14 Z</StreamGeometry>
+    <!-- The magnifier of a search field, on a grid of 16 -->
+    <StreamGeometry x:Key="SearchShape">M 2,6.5 A 4.5,4.5 0 1 0 11,6.5 A 4.5,4.5 0 1 0 2,6.5 Z M 9.9,9.9 L 14,14</StreamGeometry>
+
     <!-- The arrow at the right end of a row that opens something; its source is DownArrowIcon, turned to the right -->
     <ControlTheme x:Key="RowArrow" TargetType="Image">
         <Setter Property="Width" Value="{DynamicResource RowArrowSize}"/>

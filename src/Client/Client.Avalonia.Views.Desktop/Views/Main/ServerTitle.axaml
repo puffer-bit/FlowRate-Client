@@ -24,7 +24,7 @@
                 <Setter Property="Background" Value="Transparent"/>
             </Style>
             <Style Selector="^:disabled">
-                <Setter Property="Opacity" Value="0.6"/>
+                <Setter Property="Opacity" Value="{StaticResource DimOpacity}"/>
             </Style>
         </ControlTheme>
         <!-- The chevron turns up while the menu is open -->
