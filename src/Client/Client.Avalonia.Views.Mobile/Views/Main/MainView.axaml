@@ -9,7 +9,7 @@
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
              xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
              xmlns:views="clr-namespace:Client.Mobile.Views.Sessions.List"
-             xmlns:chat="clr-namespace:Client.Mobile.Views.Sessions.Chat"
+             xmlns:chat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
              xmlns:common="clr-namespace:Client.Mobile.Views.Common"
              xmlns:main="clr-namespace:Client.Mobile.Views.Main"
              xmlns:media="clr-namespace:Client.Mobile.Views.Common.Media"
@@ -181,7 +181,7 @@
             <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
             <!-- What plays from a chat goes on while the chats are browsed -->
-            <chat:GlobalChatPlayer Grid.Row="2"/>
+            <chat:GlobalChatPlayer Grid.Row="2" IsTouch="True" Margin="4"/>
 
             <Panel Grid.Row="3" IsVisible="{Binding SessionsList.IsPrivateMode}">
                 <views:PrivateChatsView x:Name="HomeChats" DataContext="{Binding SessionsList}"/>

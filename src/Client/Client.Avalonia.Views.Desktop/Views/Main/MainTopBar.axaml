@@ -5,7 +5,7 @@
              xmlns:core="clr-namespace:Client.Core;assembly=Client.Core"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:common="clr-namespace:Client.Views.Common"
-             xmlns:chat="clr-namespace:Client.Views.Sessions.Chat"
+             xmlns:chat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
              x:DataType="mainVm:MainWindowVM"
              x:Class="Client.Views.Main.MainTopBar">
 
@@ -150,7 +150,7 @@
         </StackPanel>
 
         <Panel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
-            <chat:GlobalChatPlayer/>
+            <chat:GlobalChatPlayer Width="440"/>
         </Panel>
         <common:WindowCaptionButtons x:Name="CaptionButtons" Grid.Column="3" Margin="6,0,0,0"/>
         </Grid>

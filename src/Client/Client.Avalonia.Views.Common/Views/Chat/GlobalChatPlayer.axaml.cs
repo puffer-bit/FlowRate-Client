@@ -8,14 +8,26 @@ using Client.Avalonia.Localization;
 using Client.Avalonia.Styles.Animation;
 using Client.Services;
 using Client.ViewModels.Sessions.Chat;
-using Client.Views.Shared;
-using Client.Views.Shared.Chat;
 using Client.Views.Shared.Common;
 
-namespace Client.Mobile.Views.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
+/// <summary>
+/// What plays from a chat, wherever the user has gone since: one line in the top bar of a desktop,
+/// two over the chats of a phone. Hides itself when nothing plays.
+/// </summary>
 public sealed partial class GlobalChatPlayer : UserControl
 {
+    /// <summary>The controls stand in two lines, sized for a finger.</summary>
+    public static readonly StyledProperty<bool> IsTouchProperty =
+        AvaloniaProperty.Register<GlobalChatPlayer, bool>(nameof(IsTouch));
+
+    public bool IsTouch
+    {
+        get => GetValue(IsTouchProperty);
+        set => SetValue(IsTouchProperty, value);
+    }
+
     private readonly ChatMediaPlayback? _global;
     private IChatMediaSession? _session => _global?.Current;
     private readonly ChatPlayerControls _controls;
@@ -33,8 +45,37 @@ public sealed partial class GlobalChatPlayer : UserControl
             canSeek: () => _session != null && _global?.File != null,
             seek: position => { if (_global?.File is ChatFileVM file) _session?.Seek(file, position); },
             setVolume: volume => _session?.SetVolumeAsync(volume) ?? Task.CompletedTask);
+        // On a desktop it stands in the title bar, which a press would drag
+        AddHandler(PointerPressedEvent, (_, args) => args.Handled |= !IsTouch, RoutingStrategies.Bubble, handledEventsToo: true);
         _ready = true;
         Refresh();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsTouchProperty && IsTouch)
+            ArrangeInTwoLines();
+    }
+
+    // The name, the time and the way out over the controls. The columns are those of the single line:
+    // the slider takes the ones under the name and the time
+    private void ArrangeInTwoLines()
+    {
+        Place(FileNameText, row: 0, column: 0, columnSpan: 3);
+        Place(TimeText, row: 0, column: 3, columnSpan: 3);
+        Place(CloseButton, row: 0, column: 6);
+        Place(PlayButton, row: 1, column: 0);
+        Place(SeekSlider, row: 1, column: 1, columnSpan: 4);
+        Place(VolumeButton, row: 1, column: 5);
+        Place(StopButton, row: 1, column: 6);
+    }
+
+    private static void Place(Control control, int row, int column, int columnSpan = 1)
+    {
+        Grid.SetRow(control, row);
+        Grid.SetColumn(control, column);
+        Grid.SetColumnSpan(control, columnSpan);
     }
 
     private void OnPlay(object? sender, RoutedEventArgs e)
@@ -68,14 +109,15 @@ public sealed partial class GlobalChatPlayer : UserControl
             _file = _global?.File;
         }
         FileNameText.Text = _global?.File?.FileName ?? string.Empty;
+        ToolTip.SetTip(FileNameText, _session?.HasError == true ? Strings.Get("chat.media.failed") : FileNameText.Text);
         _controls.Show(_session!.Duration, _session.Position, _session.Volume);
         var playing = current && _session!.IsPlaying;
         var loading = current && _session!.IsLoading;
         CancelImage.IsVisible = loading;
         PlayImage.IsVisible = !playing && !loading;
         PauseImage.IsVisible = playing;
-        PlaybackError.IsVisible = current && _session!.HasError;
-        ToolTip.SetTip(PlayButton, Strings.Get(loading ? "chat.file.cancel"
+        PlaybackError.IsVisible = IsTouch && _session!.HasError;
+        ToolTip.SetTip(PlayButton, Strings.Get(current && _session!.HasError ? "chat.media.failed" : loading ? "chat.file.cancel"
             : playing ? "chat.audio.pause" : "chat.audio.play"));
     }
 
