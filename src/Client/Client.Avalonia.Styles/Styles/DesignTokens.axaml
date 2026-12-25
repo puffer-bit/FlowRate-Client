@@ -48,8 +48,10 @@
     <x:Double x:Key="SubtleOpacity">0.8</x:Double>
     <x:Double x:Key="DimOpacity">0.6</x:Double>
     <x:Double x:Key="DisabledOpacity">0.5</x:Double>
-    <!-- Someone who is not here: away, banned, has not answered the call -->
+    <!-- Who or what is not here: away, banned, has not answered the call, a row being dragged -->
     <x:Double x:Key="AwayOpacity">0.35</x:Double>
+    <!-- The bars and arcs of an indicator that are not lit -->
+    <x:Double x:Key="UnlitOpacity">0.3</x:Double>
     <x:Double x:Key="FaintOpacity">0.18</x:Double>
 
     <!-- The steps of spacing, smallest first; SM is the gap between an icon and its text -->

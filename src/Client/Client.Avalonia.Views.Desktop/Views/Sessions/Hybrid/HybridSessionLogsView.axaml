@@ -70,7 +70,7 @@
         </ControlTheme>
         <ControlTheme x:Key="LevelCount" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Opacity" Value="0.7"/>
+            <Setter Property="Opacity" Value="{StaticResource SubtleOpacity}"/>
         </ControlTheme>
     </UserControl.Resources>
 

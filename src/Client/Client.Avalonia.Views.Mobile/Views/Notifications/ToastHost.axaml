@@ -19,7 +19,7 @@
                 <Border Classes="toast"
                         MaxWidth="480"
                         Padding="12"
-                        CornerRadius="16"
+                        CornerRadius="{StaticResource CardCornerRadius}"
                         BorderThickness="1"
                         BorderBrush="{DynamicResource FlyoutBorderBrush}"
                         Background="{DynamicResource FlyoutBackgroundBrush}"

@@ -136,7 +136,7 @@
                 <Border Name="PART_Background" Background="{TemplateBinding Background}"
                         CornerRadius="{TemplateBinding CornerRadius}">
                     <ContentPresenter Name="PART_ContentPresenter"
-                                      Opacity="0.7"
+                                      Opacity="{DynamicResource SubtleOpacity}"
                                       Padding="{TemplateBinding Padding}"
                                       Content="{TemplateBinding Content}"
                                       ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -155,7 +155,7 @@
             <Setter Property="Opacity" Value="1"/>
         </Style>
         <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Opacity" Value="0.3"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
     </ControlTheme>
 

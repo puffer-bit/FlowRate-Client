@@ -23,7 +23,7 @@
                 <Setter Property="Opacity" Value="1"/>
             </Style>
             <Style Selector="^:pressed /template/ Image#EditPencil">
-                <Setter Property="Opacity" Value="0.7"/>
+                <Setter Property="Opacity" Value="{DynamicResource SubtleOpacity}"/>
             </Style>
             <Style Selector="^:disabled /template/ Panel#EditHint">
                 <Setter Property="Opacity" Value="0"/>

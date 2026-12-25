@@ -97,7 +97,7 @@
             <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
         </Style>
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.4"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
         <!-- Destructive actions: red label, red tint under the pointer -->
         <Style Selector="^[IsDanger=True]">

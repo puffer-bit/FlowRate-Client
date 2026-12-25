@@ -27,7 +27,7 @@
                 <TextBlock Theme="{StaticResource Title}" Text="{l:Text notification.center.title}"/>
                 <!-- Whether a notification makes a sound, seen without opening the menu -->
                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsSoundMuted}">
-                    <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource CrossedNoVolumeIcon}" Opacity="0.7"
+                    <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource CrossedNoVolumeIcon}" Opacity="{StaticResource SubtleOpacity}"
                            VerticalAlignment="Center"/>
                     <TextBlock Theme="{StaticResource Caption}" Text="{l:Text notification.page.muted}"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
@@ -116,7 +116,7 @@
                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                         Command="{Binding $parent[ItemsControl].((notificationVm:NotificationCenterVM)DataContext)?.RemoveCommand}"
                                         CommandParameter="{Binding}">
-                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}" Opacity="0.7"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}" Opacity="{StaticResource SubtleOpacity}"/>
                                 </Button>
                             </Grid>
                         </Border>

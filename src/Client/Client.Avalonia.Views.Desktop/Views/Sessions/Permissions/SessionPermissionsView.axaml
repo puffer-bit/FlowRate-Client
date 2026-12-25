@@ -53,7 +53,7 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
             </Style>
             <Style Selector="^:pressed">
-                <Setter Property="Opacity" Value="0.75"/>
+                <Setter Property="Opacity" Value="{StaticResource SubtleOpacity}"/>
             </Style>
             <Style Selector="^:focus-visible /template/ Border#StateBorder">
                 <Setter Property="BorderBrush" Value="{DynamicResource PrimaryTextBrush}"/>

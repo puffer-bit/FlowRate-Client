@@ -565,7 +565,7 @@
 
             <!-- The palette at hand: one tap puts or takes back a reaction and closes the menu -->
             <Border common:MessageMenu.Part="Reactions" Theme="{StaticResource MessageMenuCardPart}" Classes.open="{Binding #MessageMenu.IsOpen}"
-                    CornerRadius="26" Padding="4" IsVisible="{Binding Reactions.CanReact}">
+                    CornerRadius="{StaticResource PillCornerRadius}" Padding="4" IsVisible="{Binding Reactions.CanReact}">
                 <Grid ColumnDefinitions="*, Auto">
                     <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding Reactions.Choices}">
@@ -602,7 +602,7 @@
             <!-- The message itself, only to show what the menu is about: a tap on it closes the menu. It is not
                  in the list, so it is drawn as a bubble or not on its own, set when the menu opens -->
             <Border x:Name="MenuMessage" common:MessageMenu.Part="Message" Theme="{StaticResource MessageMenuPart}" Classes.open="{Binding #MessageMenu.IsOpen}"
-                    Background="{DynamicResource BackgroundBrush}" CornerRadius="14" Padding="4,6"
+                    Background="{DynamicResource BackgroundBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="4,6"
                     ClipToBounds="True" IsHitTestVisible="False">
                 <views:ChatMessageView/>
             </Border>

@@ -18,7 +18,7 @@
 
     <!-- A faint card behind the name, so it reads on any picture without standing out like the controls -->
     <Panel MaxWidth="360">
-        <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="10" Opacity="0.5"/>
+        <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="{StaticResource LargeCornerRadius}" Opacity="0.5"/>
         <!-- Narrow (IsTiny): only the signal stays, the name goes -->
         <Border Padding="{Binding $parent[hybrid:HybridSessionHeader].CardPadding}">
         <Grid ColumnSpacing="{Binding $parent[hybrid:HybridSessionHeader].RowSpacing}" ColumnDefinitions="Auto, *">

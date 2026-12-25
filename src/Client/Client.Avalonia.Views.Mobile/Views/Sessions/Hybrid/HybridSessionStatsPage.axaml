@@ -46,7 +46,7 @@
                     <TextBlock Text="{l:Text hybrid.stats.ping}" Theme="{StaticResource PageCaption}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="{Binding RoundTripText}" Theme="{StaticResource StatFigure}"/>
-                        <Border Theme="{StaticResource TransportTag}" Classes.tcp="{Binding IsOverTcp, TargetNullValue={x:False}}" CornerRadius="4"
+                        <Border Theme="{StaticResource TransportTag}" Classes.tcp="{Binding IsOverTcp, TargetNullValue={x:False}}"
                                 ToolTip.Tip="{Binding TransportTip}">
                             <TextBlock Theme="{StaticResource TransportText}" Classes.tcp="{Binding IsOverTcp, TargetNullValue={x:False}}" FontSize="10" Text="{Binding TransportText}"/>
                         </Border>

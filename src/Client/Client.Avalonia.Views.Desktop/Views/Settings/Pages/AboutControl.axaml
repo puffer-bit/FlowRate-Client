@@ -76,7 +76,7 @@
             <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
                 <Border Background="{DynamicResource SettingsCardBackgroundBrush}"
                         BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1"
-                        CornerRadius="9" Padding="4" MaxWidth="300" HorizontalAlignment="Left"
+                        CornerRadius="{StaticResource SurfaceCornerRadius}" Padding="4" MaxWidth="300" HorizontalAlignment="Left"
                         IsVisible="{x:Static core:ApplicationRuntime.SupportsUpdates}">
                     <ListBox SelectedIndex="{Binding ChannelIndex}" Background="Transparent" Padding="0"
                              BorderThickness="0" MinWidth="190" SelectionMode="Single"

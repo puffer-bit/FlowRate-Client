@@ -34,7 +34,7 @@
                 <ControlTemplate>
                     <Border Name="PART_Row" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
                         <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
-                            <Border Width="40" Height="40" Margin="0,0,12,0" CornerRadius="10" VerticalAlignment="Center"
+                            <Border Width="40" Height="40" Margin="0,0,12,0" CornerRadius="{StaticResource SurfaceCornerRadius}" VerticalAlignment="Center"
                                     Background="{DynamicResource SurfaceRaisedBrush}">
                                 <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{TemplateBinding Icon}"/>
                             </Border>
@@ -1022,7 +1022,7 @@
                 <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
                     <Border Background="{DynamicResource SettingsCardBackgroundBrush}"
                             BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1"
-                            CornerRadius="9" Padding="4" MaxWidth="300" HorizontalAlignment="Left">
+                            CornerRadius="{StaticResource SurfaceCornerRadius}" Padding="4" MaxWidth="300" HorizontalAlignment="Left">
                         <ListBox SelectedIndex="{Binding ChannelIndex}" Background="Transparent" Padding="0"
                                  BorderThickness="0" MinWidth="190" SelectionMode="Single"
                                  AutomationProperties.Name="{l:Text settings.about.releaseNotes.channel}">
@@ -1090,11 +1090,11 @@
                                              Width="12" Height="12" Margin="0,18,0,0"
                                              HorizontalAlignment="Center" VerticalAlignment="Top"/>
                                     <Border Grid.Column="1" Theme="{StaticResource ReleaseCard}" Classes.expanded="{Binding #ReleaseExpander.IsExpanded}"
-                                            Classes.latest="{Binding IsLatest}" CornerRadius="10" BorderThickness="1">
+                                            Classes.latest="{Binding IsLatest}" CornerRadius="{StaticResource LargeCornerRadius}" BorderThickness="1">
                                         <Expander Name="ReleaseExpander" Theme="{StaticResource ReleaseNoteExpander}"
                                                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                                   IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
-                                                  BorderThickness="0" Background="Transparent" CornerRadius="10" Padding="0">
+                                                  BorderThickness="0" Background="Transparent" CornerRadius="{StaticResource LargeCornerRadius}" Padding="0">
                                             <Expander.ContentTransition>
                                                 <anim:MotionCrossFade Duration="Medium"/>
                                             </Expander.ContentTransition>
@@ -1104,7 +1104,7 @@
                                                         <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
                                                             <TextBlock Theme="{StaticResource BodyStrong}" Text="{Binding Title}"
                                                                        VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                                            <Border Background="{DynamicResource AccentBrush}" CornerRadius="5" Padding="6,1" IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
+                                                            <Border Background="{DynamicResource AccentBrush}" CornerRadius="{StaticResource SmallCornerRadius}" Padding="6,1" IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
                                                                 <TextBlock FontSize="{StaticResource MicroFontSize}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentTextBrush}" Text="{l:Text settings.about.releaseNotes.latest}"/>
                                                             </Border>
                                                         </WrapPanel>

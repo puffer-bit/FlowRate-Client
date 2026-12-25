@@ -17,7 +17,7 @@
         <Setter Property="Background" Value="{DynamicResource FlyoutBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource FlyoutBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource CardCornerRadius}"/>
         <Setter Property="Padding" Value="6"/>
         <Setter Property="BoxShadow" Value="{DynamicResource DialogShadow}"/>
     </ControlTheme>

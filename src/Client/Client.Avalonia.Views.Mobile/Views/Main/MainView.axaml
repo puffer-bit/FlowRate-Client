@@ -62,7 +62,7 @@
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                         Click="OnServerTitleClick">
                     <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10"
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="{StaticResource SurfaceCornerRadius}"
                                 Background="{DynamicResource SurfaceRaisedBrush}"
                                 VerticalAlignment="Center">
                             <Panel>
@@ -192,7 +192,7 @@
             <!-- A new chat, or a new session in the list of the server, where the thumb is -->
             <Border Grid.Row="3" Classes="new-chat"
                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,16"
-                    CornerRadius="28" BoxShadow="{DynamicResource FloatingButtonShadow}">
+                    CornerRadius="{StaticResource PillCornerRadius}" BoxShadow="{DynamicResource FloatingButtonShadow}">
                 <Border.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="ServerTitle.IsReady"/>
@@ -247,7 +247,7 @@
 
                     <!-- Who we are connected to -->
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12" Margin="12,8,12,10">
-                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10"
+                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="{StaticResource SurfaceCornerRadius}"
                                 Background="{DynamicResource SurfaceRaisedBrush}"
                                 VerticalAlignment="Center">
                             <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource ServerIcon}"/>

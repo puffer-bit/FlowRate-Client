@@ -181,7 +181,7 @@
         <!-- The row being dragged stays in place as an empty slot until it is dropped -->
         <Style Selector="^.dragged">
             <Setter Property="Background" Value="{DynamicResource SessionDragSourceBrush}"/>
-            <Setter Property="Opacity" Value="0.45"/>
+            <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
             <Setter Property="TextElement.Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
     </ControlTheme>
@@ -326,7 +326,7 @@
         </Style>
         <Style Selector="^.dragged">
             <Setter Property="Background" Value="{DynamicResource SessionDragSourceBrush}"/>
-            <Setter Property="Opacity" Value="0.45"/>
+            <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
             <Setter Property="TextElement.Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
     </ControlTheme>

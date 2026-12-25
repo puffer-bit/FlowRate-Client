@@ -31,7 +31,7 @@
                 <ControlTemplate>
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource InfoStackIconSpacing}">
                         <Image Width="{DynamicResource InfoStackIconSize}" Height="{DynamicResource InfoStackIconSize}"
-                               Margin="0,2,0,0" VerticalAlignment="Top" Opacity="0.75"
+                               Margin="0,2,0,0" VerticalAlignment="Top" Opacity="{DynamicResource SubtleOpacity}"
                                Source="{TemplateBinding Icon}"/>
                         <StackPanel Grid.Column="1" Spacing="1">
                             <SelectableTextBlock FontSize="{DynamicResource InfoStackValueFontSize}"

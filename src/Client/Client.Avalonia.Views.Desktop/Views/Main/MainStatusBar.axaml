@@ -97,7 +97,7 @@
                         <StackPanel Spacing="2" MaxWidth="320" x:DataType="mainVm:StatusNoticeVM">
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                             <TextBlock text:CodeText.Source="{Binding Text}" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" Opacity="0.7"/>
+                            <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" Opacity="{StaticResource SubtleOpacity}"/>
                         </StackPanel>
                     </Template>
                 </Setter>

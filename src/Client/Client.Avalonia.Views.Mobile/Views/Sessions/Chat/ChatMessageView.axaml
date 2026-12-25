@@ -134,7 +134,7 @@
                     <events:MessagePart.ContentTemplate>
                         <DataTemplate DataType="chatVm:ChatMessageVM">
                             <Border Background="{DynamicResource MsgReplyBrush}"
-                                    Padding="6,3" CornerRadius="5" HorizontalAlignment="Left">
+                                    Padding="6,3" CornerRadius="{StaticResource SmallCornerRadius}" HorizontalAlignment="Left">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Panel Width="18" Height="18" VerticalAlignment="Center" RenderTransformOrigin="50%,50%">
                                         <Panel.RenderTransform>

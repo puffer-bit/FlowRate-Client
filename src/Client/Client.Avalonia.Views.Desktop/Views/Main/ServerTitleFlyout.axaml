@@ -14,7 +14,7 @@
 
         <!-- Who we are connected to -->
         <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10" Margin="8,8,8,6">
-            <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10"
+            <Border Grid.Column="0" Width="40" Height="40" CornerRadius="{StaticResource SurfaceCornerRadius}"
                     Background="{DynamicResource SurfaceRaisedBrush}"
                     VerticalAlignment="Center">
                 <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource ServerIcon}"/>

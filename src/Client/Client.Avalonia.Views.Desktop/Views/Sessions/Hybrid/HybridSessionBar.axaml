@@ -54,7 +54,7 @@
     <!-- Two cards: the controls of the session, and apart from them the way out -->
     <StackPanel Orientation="Horizontal" Spacing="8">
         <Border Background="{DynamicResource BackgroundBrush}"
-                CornerRadius="10"
+                CornerRadius="{StaticResource LargeCornerRadius}"
                 Padding="8">
             <StackPanel Orientation="Horizontal" Spacing="4">
 
@@ -185,7 +185,7 @@
         </Border>
 
         <Border Background="{DynamicResource BackgroundBrush}"
-                CornerRadius="10"
+                CornerRadius="{StaticResource LargeCornerRadius}"
                 Padding="8">
             <Panel>
                 <!-- While a picture takes the whole surface, the way out of it stands where leaving the
