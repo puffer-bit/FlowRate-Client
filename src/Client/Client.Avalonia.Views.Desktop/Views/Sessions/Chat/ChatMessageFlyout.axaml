@@ -36,8 +36,7 @@
                                                             AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                   FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                        <TextBlock Theme="{StaticResource Caption}" Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -129,10 +128,10 @@
 
                 <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanDelete}"/>
 
-                <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}" Gesture="Delete"
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}" Gesture="Delete"
                                       IsVisible="{Binding CanDeleteStored}"
                                       Command="{Binding Delete}"/>
-                <menus:MenuItemButton Classes="danger" Icon="{StaticResource CrossIcon}" Content="{l:Text chat.outgoing.cancel}" Gesture="Delete"
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource CrossIcon}" Content="{l:Text chat.outgoing.cancel}" Gesture="Delete"
                                       IsVisible="{Binding CanCancelSend}"
                                       Command="{Binding Delete}"/>
             </StackPanel>

@@ -34,16 +34,13 @@
         <!-- What happens -->
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Panel Width="44" Height="44" VerticalAlignment="Top">
-                <Ellipse Fill="{DynamicResource WarningBrush}" Opacity="0.18"/>
-                <Ellipse Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.5" Opacity="0.6"/>
-                <Image Width="24" Height="24" Source="{StaticResource AfkIcon}"/>
+                <Ellipse Fill="{DynamicResource WarningBrush}" Opacity="{StaticResource FaintOpacity}"/>
+                <Ellipse Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.5" Opacity="{StaticResource DimOpacity}"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource AfkIcon}"/>
             </Panel>
             <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Text="{l:Text hybrid.afk.title}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"/>
-                <TextBlock Text="{l:Text hybrid.afk.subtitle}"
-                           TextWrapping="Wrap"
-                           FontSize="{StaticResource CaptionFontSize}"
-                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <TextBlock Theme="{StaticResource Subtitle}" Text="{l:Text hybrid.afk.title}"/>
+                <TextBlock Theme="{StaticResource Hint}" Text="{l:Text hybrid.afk.subtitle}"/>
             </StackPanel>
         </Grid>
 
@@ -84,7 +81,7 @@
                 menus:FlyoutMenu.CloseOnClick="True"
                 Command="{Binding ToggleAfkCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Image Width="18" Height="18" Source="{StaticResource AfkIcon}"/>
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource AfkIcon}"/>
                 <TextBlock Text="{l:Text hybrid.afk.confirm}" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </StackPanel>
         </Button>

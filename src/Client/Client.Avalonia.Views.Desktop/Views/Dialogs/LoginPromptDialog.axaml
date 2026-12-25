@@ -13,10 +13,10 @@
 
     <Grid RowDefinitions="Auto, Auto, Auto">
         <!-- Shown inside the main window, so the title is part of the content -->
-        <TextBlock Grid.Row="0" Text="{l:Text loginPrompt.title}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Margin="20,16,20,0"/>
+        <TextBlock Theme="{StaticResource Subtitle}" Grid.Row="0" Text="{l:Text loginPrompt.title}" Margin="20,16,20,0"/>
 
         <Grid Grid.Row="1" ColumnDefinitions="Auto, *" Margin="20,12,20,0">
-            <Image Grid.Column="0" Width="48" Height="48" VerticalAlignment="Top"
+            <Image Grid.Column="0" Width="{StaticResource IconSizeHero}" Height="{StaticResource IconSizeHero}" VerticalAlignment="Top"
                    Source="{StaticResource KeyQuestionIcon}"/>
 
             <StackPanel Grid.Column="1" Margin="20,0,0,0" Spacing="12">
@@ -25,7 +25,7 @@
                 <StackPanel Spacing="6" IsVisible="{Binding IsPasswordAsked}">
                     <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text loginPrompt.password}"/>
                     <TextBox x:Name="PasswordInput"
-                             Classes="password"
+                             Theme="{StaticResource PasswordBox}"
                              Text="{Binding Password}"
                              RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
                              Classes.invalid="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>

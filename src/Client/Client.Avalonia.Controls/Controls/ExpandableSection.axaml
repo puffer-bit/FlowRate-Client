@@ -24,14 +24,12 @@
                                         Width="34" Height="34" CornerRadius="{DynamicResource SurfaceCornerRadius}"
                                         VerticalAlignment="Center"
                                         IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <Image Width="18" Height="18" Source="{TemplateBinding Icon}"/>
+                                    <Image Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" Source="{TemplateBinding Icon}"/>
                                 </Border>
 
                                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{TemplateBinding Title}" FontSize="{DynamicResource SectionTitleFontSize}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{TemplateBinding Description}"
-                                               FontSize="{DynamicResource CaptionFontSize}" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock Theme="{DynamicResource Subtitle}" Text="{TemplateBinding Title}"/>
+                                    <TextBlock Theme="{DynamicResource Hint}" Text="{TemplateBinding Description}"
                                                IsVisible="{TemplateBinding Description, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 </StackPanel>
 
@@ -42,7 +40,7 @@
                                     <Path Name="chevron"
                                           Width="10" Height="6" Stretch="None"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                          Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
+                                          Data="{DynamicResource ChevronDownShape}"
                                           Stroke="{DynamicResource SecondaryTextBrush}"
                                           StrokeThickness="1.5"
                                           StrokeLineCap="Round"

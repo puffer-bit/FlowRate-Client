@@ -28,10 +28,9 @@
                                                 Foreground="{DynamicResource ProgressRingBrush}"/>
             </Panel>
 
-            <TextBlock Grid.Column="1"
+            <TextBlock Theme="{StaticResource Small}" Grid.Column="1"
                        Margin="0,11"
                        VerticalAlignment="Center"
-                       FontSize="{StaticResource SmallFontSize}"
                        TextWrapping="Wrap"
                        MaxLines="4"
                        TextTrimming="CharacterEllipsis"
@@ -43,7 +42,7 @@
                     VerticalAlignment="Top"
                     Command="{Binding CloseCommand}"
                     IsVisible="{Binding !IsLoading}">
-                <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
             </Button>
         </Grid>
     </Border>

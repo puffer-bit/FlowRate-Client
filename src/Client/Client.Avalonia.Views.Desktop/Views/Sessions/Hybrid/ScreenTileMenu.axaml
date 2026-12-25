@@ -43,7 +43,7 @@
                                       Command="{Binding PopOutCommand}"
                                       IsVisible="{Binding !IsInWindow}">
                     <menus:MenuItemButton.IconContent>
-                        <Image Width="16" Height="16" Source="{StaticResource PinIcon}" RenderTransform="rotate(45deg)"/>
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PinIcon}" RenderTransform="rotate(45deg)"/>
                     </menus:MenuItemButton.IconContent>
                 </menus:MenuItemButton>
                 <menus:MenuItemButton Icon="{StaticResource PictureInPictureIcon}" Content="{l:Text hybrid.screen.pictureInPicture}"
@@ -67,7 +67,7 @@
                                   IsVisible="{Binding ChangeSourceCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding ChangeSourceCommand}"/>
-            <menus:MenuItemButton Classes="danger"
+            <menus:MenuItemButton IsDanger="True"
                                   Icon="{Binding KindIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                                   Content="{Binding StopSharingLabel}"
                                   menus:FlyoutMenu.CloseOnClick="True"

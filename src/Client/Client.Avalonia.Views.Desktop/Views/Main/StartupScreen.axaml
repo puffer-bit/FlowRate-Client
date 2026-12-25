@@ -4,39 +4,13 @@
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:main="clr-namespace:Client.Views.Main"
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
-             xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
-             xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+             xmlns:shared="clr-namespace:Client.Views.Shared.Main;assembly=Client.Avalonia.Views.Common"
              x:DataType="mainVm:MainWindowVM"
              x:Class="Client.Views.Main.StartupScreen"
              Background="{DynamicResource BackgroundBrush}"
              IsVisible="{Binding IsStartupScreenShown}"
              IsHitTestVisible="{Binding !IsStartupScreenLeaving}">
-
-    <UserControl.Resources>
-        <!-- Keeps its room while hidden, so the logo does not move when the connection starts or ends -->
-        <ControlTheme x:Key="SkipButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
-                </Transitions>
-            </Setter>
-            <Style Selector="^.hidden">
-                <Setter Property="Opacity" Value="0"/>
-                <Setter Property="IsHitTestVisible" Value="False"/>
-            </Style>
-        </ControlTheme>
-        <ControlTheme x:Key="DevelopmentWarning" TargetType="StackPanel">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Exit}"/>
-                </Transitions>
-            </Setter>
-            <Style Selector="^.leaving">
-                <Setter Property="Opacity" Value="0"/>
-            </Style>
-        </ControlTheme>
-    </UserControl.Resources>
 
     <Grid>
         <!-- Under everything; started by a click on the logo -->
@@ -55,67 +29,23 @@
                    AutomationProperties.Name="FlowRate"
                    PointerPressed="OnLogoPressed"/>
 
-            <!-- Turned on the render thread: the end of the start holds the UI thread for a while -->
-            <loadingIndicators:ProgressRing IsVisible="{Binding !IsDevelopmentWarningShown}" Width="32" Height="32"
-                                            HorizontalAlignment="Center"
-                                            IsIndeterminate="True"
-                                            BorderThickness="3"
-                                            Foreground="{DynamicResource ProgressRingBrush}"/>
-
-            <!-- The stage the start is at; a line of its own height even before the first one is told -->
-            <text:EmphasisTextBlock IsVisible="{Binding !IsDevelopmentWarningShown}" Source="{Binding StartupStage}"
-                                    Emphasis="{Binding StartupServerName}"
-                                    MinHeight="18"
-                                    FontSize="{StaticResource SmallFontSize}"
-                                    HorizontalAlignment="Center"
-                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
-            <!-- Stops waiting for the saved server: the interface opens offline -->
-            <Button Content="{l:Text main.startup.skipConnection}" Theme="{StaticResource SkipButton}" HorizontalAlignment="Center" MinWidth="110"
-                    IsVisible="{Binding !IsDevelopmentWarningShown}"
-                    Classes.hidden="{Binding !IsStartupConnecting}"
-                    Click="OnSkipConnectionClick">
-            </Button>
-            <StackPanel IsVisible="{Binding IsDevelopmentWarningShown}" MaxWidth="460" Margin="24,0" Spacing="16"
-                        Theme="{StaticResource DevelopmentWarning}" Classes.leaving="{Binding IsDevelopmentWarningLeaving}"
-                        IsHitTestVisible="{Binding !IsDevelopmentWarningLeaving}">
-                <!-- The mark of the dev build from the status bar -->
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" HorizontalAlignment="Center">
-                    <!-- The icon is white for a coloured badge; masked here so it takes the colour of the text -->
-                    <Border Width="34" Height="34" VerticalAlignment="Center" Background="{DynamicResource PrimaryTextBrush}">
-                        <Border.OpacityMask>
-                            <VisualBrush Stretch="Uniform">
-                                <VisualBrush.Visual>
-                                    <Image Width="24" Height="24" Source="{StaticResource DevBuildIcon}"/>
-                                </VisualBrush.Visual>
-                            </VisualBrush>
-                        </Border.OpacityMask>
-                    </Border>
-                    <TextBlock Grid.Column="1" Text="{l:Text main.startup.development.title}" FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                </Grid>
-                <TextBlock Text="{l:Text main.startup.development.message}" TextWrapping="Wrap" TextAlignment="Center"/>
-                <CheckBox Content="{l:Text main.startup.development.hide}" IsChecked="{Binding DoNotShowDevelopmentWarning, Mode=TwoWay}" HorizontalAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
-                    <Button Content="{l:Text tray.exit}" Click="OnExitClick" MinWidth="110"/>
-                    <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text main.startup.development.continue}" Click="OnContinueClick" MinWidth="110"/>
-                </StackPanel>
-            </StackPanel>
+            <shared:StartupStatus x:Name="Status" Margin="24,0"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="8"
                     Margin="16,0,0,16"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Bottom">
-            <Image Width="20" Height="20" VerticalAlignment="Center"
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center"
                    Source="{Binding SystemIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock FontSize="{StaticResource MicroFontSize}"
+                <TextBlock Theme="{StaticResource Micro}"
                            Foreground="{DynamicResource SecondaryTextBrush}">
                     <Run Text="{Binding SystemName}"/>
                     <Run Text="·"/>
                     <Run Text="{Binding SystemArchitecture}"/>
                 </TextBlock>
-                <TextBlock Text="{Binding BuildVersion}"
-                           FontSize="{StaticResource MicroFontSize}"
+                <TextBlock Theme="{StaticResource Micro}" Text="{Binding BuildVersion}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
         </StackPanel>
@@ -125,7 +55,7 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom">
             <StackPanel Orientation="Horizontal" Spacing="6">
-                <Image Width="16" Height="16" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
                 <TextBlock Text="{l:Text main.menu.updater.github}" VerticalAlignment="Center"/>
             </StackPanel>
         </Button>

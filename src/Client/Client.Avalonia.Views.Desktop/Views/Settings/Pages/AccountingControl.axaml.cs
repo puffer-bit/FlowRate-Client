@@ -78,7 +78,7 @@ public sealed partial class AccountingControl : ViewControl<AccountingControlVM>
 
         var input = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 80 };
         var ok = new Button { Content = Strings.Get("common.ok"), IsDefault = true,
-            Theme = global::Avalonia.Application.Current?.FindResource("PrimaryButton") as ControlTheme };
+            Theme = FindTheme("PrimaryButton") };
         var cancel = new Button { Content = Strings.Get("common.cancel"), IsCancel = true };
         var form = new StackPanel
         {
@@ -89,7 +89,7 @@ public sealed partial class AccountingControl : ViewControl<AccountingControlVM>
             {
                 new TextBlock
                 {
-                    Text = Strings.Get("settings.backup.phraseTitle"), FontSize = 16, FontWeight = FontWeight.SemiBold
+                    Text = Strings.Get("settings.backup.phraseTitle"), Theme = FindTheme("Subtitle")
                 },
                 new TextBlock { Text = Strings.Get("settings.backup.phraseHint"), TextWrapping = TextWrapping.Wrap },
                 input,
@@ -105,4 +105,7 @@ public sealed partial class AccountingControl : ViewControl<AccountingControlVM>
         input.AttachedToVisualTree += (_, _) => input.Focus();
         return await InWindowDialog.ShowAsync<string?>(form, this, null);
     }
+
+    private static ControlTheme? FindTheme(string key) =>
+        global::Avalonia.Application.Current?.FindResource(key) as ControlTheme;
 }

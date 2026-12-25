@@ -11,9 +11,9 @@
     <Border Theme="{StaticResource MsgPlayerCardTheme}" Width="300" Margin="0,0,0,4" CornerRadius="{StaticResource ControlCornerRadius}">
         <StackPanel Spacing="2">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                <TextBlock Text="{Binding FileName}" FontSize="{StaticResource MicroFontSize}" TextTrimming="CharacterEllipsis" MaxLines="1"
+                <TextBlock Theme="{StaticResource Micro}" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" MaxLines="1"
                            ToolTip.Tip="{Binding FileName}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="{StaticResource MicroFontSize}" VerticalAlignment="Center"
+                <TextBlock Theme="{StaticResource Micro}" Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
             </Grid>
             <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
@@ -22,9 +22,9 @@
                     <Button Theme="{StaticResource GhostButton}" x:Name="PlayButton" Click="OnPlay" Width="24" Height="24" Padding="0"
                             ToolTip.Tip="{l:Text chat.audio.play}">
                         <Panel>
-                            <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="14" Height="14" IsVisible="False"/>
-                            <Image x:Name="PlayImage" Source="{StaticResource PlayIcon}" Width="14" Height="14"/>
-                            <Image x:Name="PauseImage" Source="{StaticResource AudioPauseIcon}" Width="14" Height="14" IsVisible="False"/>
+                            <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
+                            <Image x:Name="PlayImage" Source="{StaticResource PlayIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
+                            <Image x:Name="PauseImage" Source="{StaticResource AudioPauseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
                         </Panel>
                     </Button>
                     <loadingIndicators:ProgressRing Theme="{StaticResource MsgFileRingTheme}" Width="24" Height="24"
@@ -35,11 +35,11 @@
                 <Slider x:Name="SeekSlider" Grid.Column="1" Minimum="0" Maximum="1" IsEnabled="False"
                         Height="24" VerticalAlignment="Center"
                         ValueChanged="OnSeek" ToolTip.Tip="{l:Text chat.audio.seek}"/>
-                <TextBlock x:Name="TimeText" Grid.Column="2" Text="0:00 / 0:00" FontSize="{StaticResource MicroFontSize}"
+                <TextBlock Theme="{StaticResource Micro}" x:Name="TimeText" Grid.Column="2" Text="0:00 / 0:00"
                            VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <Button Theme="{StaticResource GhostButton}" x:Name="VolumeButton" Grid.Column="3" Width="24" Height="24" Padding="0"
                         ToolTip.Tip="{l:Text peer.volume}">
-                    <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="14" Height="14"/>
+                    <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
                     <Button.Flyout>
                         <Flyout Placement="BottomEdgeAlignedRight">
                             <StackPanel Spacing="2">
@@ -47,8 +47,8 @@
                                 <Grid Margin="8,0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                     <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="100"
                                             ValueChanged="OnVolumeChanged" ToolTip.Tip="{l:Text peer.volume}"/>
-                                    <TextBlock x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
-                                               TextAlignment="Right" VerticalAlignment="Center" FontSize="{StaticResource MicroFontSize}"
+                                    <TextBlock Theme="{StaticResource Micro}" x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
+                                               TextAlignment="Right" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 </Grid>
                             </StackPanel>
@@ -56,12 +56,12 @@
                     </Button.Flyout>
                 </Button>
             </Grid>
-            <TextBlock Text="{l:Text chat.file.saved}" IsVisible="{Binding IsSaved}" FontSize="{StaticResource MicroFontSize}"
+            <TextBlock Theme="{StaticResource Micro}" Text="{l:Text chat.file.saved}" IsVisible="{Binding IsSaved}"
                        Foreground="{DynamicResource SecondaryTextBrush}"/>
-            <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="{StaticResource MicroFontSize}"
+            <TextBlock Theme="{StaticResource Micro}" Text="{Binding Error}" IsVisible="{Binding HasError}"
                        Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
-            <TextBlock x:Name="PlaybackError" Text="{l:Text chat.audio.failed}" IsVisible="False"
-                       Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource MicroFontSize}" TextWrapping="Wrap"/>
+            <TextBlock Theme="{StaticResource Micro}" x:Name="PlaybackError" Text="{l:Text chat.audio.failed}" IsVisible="False"
+                       Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
         </StackPanel>
     </Border>
 </UserControl>

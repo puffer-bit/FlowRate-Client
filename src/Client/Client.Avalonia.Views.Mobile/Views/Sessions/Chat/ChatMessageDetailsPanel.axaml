@@ -3,41 +3,23 @@
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
              xmlns:icons="clr-namespace:Client.Avalonia.Icons;assembly=Client.Avalonia.Assets"
+             xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              x:Class="Client.Mobile.Views.Sessions.Chat.ChatMessageDetailsPanel"
              x:DataType="chatVm:ChatMessageVM">
     <!-- Who read a message, or who reacted to it, on a page of its own, as the islands of the message menu open
          to the whole screen. The data context is the message -->
-    <Border Background="{DynamicResource BackgroundBrush}" Padding="8,8,8,6">
-        <Grid RowDefinitions="Auto,*" RowSpacing="6">
-            <StackPanel Spacing="4">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                    <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="12" Click="OnBackClick">
-                        <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
-                    </Button>
-                    <Panel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="ReadersTitle" Text="{l:Text chat.menu.readers}" FontSize="{StaticResource DialogTitleFontSize}"
-                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock x:Name="ReactionsTitle" Text="{l:Text chat.reaction.who}" FontSize="{StaticResource DialogTitleFontSize}"
-                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                    </Panel>
-                </Grid>
-                <StackPanel x:Name="ReadersState" Margin="6,0" Spacing="2">
-                    <TextBlock Text="{l:Text chat.readers.loading}" FontSize="{StaticResource SmallFontSize}"
-                               Foreground="{DynamicResource SecondaryTextBrush}"
-                               IsVisible="{Binding Delivery.Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"/>
-                    <TextBlock Text="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}" FontSize="{StaticResource SmallFontSize}" TextWrapping="Wrap"
-                               Foreground="{DynamicResource ErrorBrush}"
-                               IsVisible="{Binding Delivery.Readers?.HasError, FallbackValue=False, TargetNullValue=False}"/>
-                    <TextBlock Text="{l:Text chat.readers.empty}" FontSize="{StaticResource SmallFontSize}"
-                               Foreground="{DynamicResource SecondaryTextBrush}"
-                               IsVisible="{Binding Delivery.Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
-                </StackPanel>
-            </StackPanel>
-
-            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <Panel>
-                    <ItemsControl x:Name="ReadersList" ItemsSource="{Binding Delivery.Readers?.Items, FallbackValue={x:Null}}">
+    <Panel>
+        <sharedChat:ChatSidePanel x:Name="ReadersPanel" IsTouch="True" Title="{l:Text chat.menu.readers}"
+                                  LoadingText="{l:Text chat.readers.loading}"
+                                  IsLoading="{Binding Delivery.Readers?.IsLoading, FallbackValue=False, TargetNullValue=False}"
+                                  ErrorText="{Binding Delivery.Readers?.Error, FallbackValue={x:Null}}"
+                                  HasError="{Binding Delivery.Readers?.HasError, FallbackValue=False, TargetNullValue=False}">
+            <Panel>
+                <TextBlock Theme="{StaticResource Hint}" Margin="6,0" VerticalAlignment="Top" Text="{l:Text chat.readers.empty}"
+                           IsVisible="{Binding Delivery.Readers?.IsEmpty, FallbackValue=False, TargetNullValue=False}"/>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Delivery.Readers?.Items, FallbackValue={x:Null}}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="chatVm:ChatMessageReaderVM">
                                 <!-- Any press on a user opens the same menu as an author in the chat -->
@@ -48,35 +30,37 @@
                                                             AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                   FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                        <TextBlock Theme="{StaticResource Caption}" Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                </ScrollViewer>
+            </Panel>
+        </sharedChat:ChatSidePanel>
 
-                    <ItemsControl x:Name="ReactionsList" ItemsSource="{Binding Reactions.Details}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="chatVm:ChatReactionDetailVM">
-                                <Border Background="Transparent" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,6" MinHeight="56"
-                                        PointerReleased="OnUserPointerReleased">
-                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
-                                        <avatars:UserAvatar Width="40" Height="40" UserName="{Binding Name}"
-                                                            AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center"
-                                                   FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                        <TextBlock Grid.Column="3" Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}"
-                                                   FontSize="22" VerticalAlignment="Center"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Panel>
+        <sharedChat:ChatSidePanel x:Name="ReactionsPanel" IsTouch="True" Title="{l:Text chat.reaction.who}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Reactions.Details}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="chatVm:ChatReactionDetailVM">
+                            <Border Background="Transparent" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,6" MinHeight="56"
+                                    PointerReleased="OnUserPointerReleased">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                                    <avatars:UserAvatar Width="40" Height="40" UserName="{Binding Name}"
+                                                        AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}" IsMobile="{Binding IsMobile}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Theme="{StaticResource Caption}" Grid.Column="2" Text="{Binding TimeText}" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Emoji}" FontFamily="{x:Static icons:EmojiFont.Family}"
+                                               FontSize="22" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </ScrollViewer>
-        </Grid>
-    </Border>
+        </sharedChat:ChatSidePanel>
+    </Panel>
 </UserControl>

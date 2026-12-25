@@ -185,12 +185,19 @@ public sealed class UserProfileWindowVM : ReactiveObject, IDisposable
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(CanMuteChat));
             this.RaisePropertyChanged(nameof(IsChatMuted));
+            this.RaisePropertyChanged(nameof(ChatMuteAction));
+            this.RaisePropertyChanged(nameof(ChatMuteIconKey));
             this.RaisePropertyChanged(nameof(HasActions));
         }
     }
 
     public bool CanMuteChat => DirectChat != null && !IsCurrentUser;
     public bool IsChatMuted => DirectChat?.IsMuted == true;
+
+    /// <summary>What a click changes the sound of the chat to</summary>
+    public string ChatMuteAction => Strings.Get(IsChatMuted ? "profile.action.unmute" : "profile.action.mute");
+    public string ChatMuteIconKey => IsChatMuted ? "CrossedBellIcon" : "BellIcon";
+
     public ReactiveCommand<RxVoid, RxVoid> ToggleChatMuteCommand { get; }
 
     /// <summary>The row of buttons under the name has something to show.</summary>
@@ -219,6 +226,8 @@ public sealed class UserProfileWindowVM : ReactiveObject, IDisposable
             if (DirectChat is not { } chat) return;
             await chat.ToggleMuteCommand.Execute(chat.Model.Id);
             this.RaisePropertyChanged(nameof(IsChatMuted));
+            this.RaisePropertyChanged(nameof(ChatMuteAction));
+            this.RaisePropertyChanged(nameof(ChatMuteIconKey));
         });
         Note = new UserNoteVM(userNotes, coordinatorInstanceId, user.Id);
         _changeUsernameCommand = changeUsernameCommand;

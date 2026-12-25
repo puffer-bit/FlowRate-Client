@@ -22,10 +22,10 @@ internal sealed partial class CreateSessionView : ViewControl<CreateSessionWindo
             // The dialog opens straight into typing the name
             if (ViewModel.IsPrivateMode)
             {
-                MemberSearchInput.FocusWhenLoaded();
+                Form.MemberSearchField.FocusWhenLoaded();
                 _ = ViewModel.InitializeMembersAsync();
             }
-            else NameInput.FocusWhenLoaded();
+            else Form.NameField.FocusWhenLoaded();
         });
     }
 }

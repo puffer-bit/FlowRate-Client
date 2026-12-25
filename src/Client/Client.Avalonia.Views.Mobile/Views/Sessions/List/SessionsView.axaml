@@ -18,33 +18,16 @@
     <!-- The sessions of the server: the placeholders, or the list with its categories and who is in
          each voice session -->
     <Grid DataContext="{Binding SessionsList}">
-        <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsOffline}">
-            <Image Theme="{StaticResource PlaceholderImage}" Source="{StaticResource PlugIcon}"/>
-            <TextBlock Theme="{StaticResource PlaceholderTitle}" Text="{l:Text sessions.notConnected.title}"/>
-            <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text sessions.notConnected.text}"/>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsOffline}" Icon="{StaticResource PlugIcon}"
+                                Title="{l:Text sessions.notConnected.title}" Text="{l:Text sessions.notConnected.text}">
             <Button Theme="{StaticResource PrimaryButton}" Command="{Binding ConnectCommand}"
-                    HorizontalAlignment="Center" MinWidth="140" MinHeight="44" Margin="0,10,0,0"
-                    HorizontalContentAlignment="Center">
-                <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text connect.button}" Foreground="{DynamicResource OnAccentTextBrush}"/>
-            </Button>
-        </StackPanel>
-        <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsReconnecting}">
-            <loadingIndicators:ProgressRing Margin="0,0,0,10" Width="40" Height="40" MinWidth="0" MinHeight="0"
-                                            IsIndeterminate="True" BorderThickness="4"
-                                            Foreground="{DynamicResource ProgressRingBrush}"/>
-            <TextBlock Theme="{StaticResource PlaceholderTitle}" Text="{l:Text sessions.connectionLost.title}"/>
-            <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text sessions.connectionLost.text}"/>
-        </StackPanel>
-        <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsLoading}">
-            <loadingIndicators:ProgressRing Margin="0,0,0,10" Width="40" Height="40" MinWidth="0" MinHeight="0"
-                                            IsIndeterminate="True" BorderThickness="4"
-                                            Foreground="{DynamicResource ProgressRingBrush}"/>
-            <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text sessions.retrieving}"/>
-        </StackPanel>
-        <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsFailed}">
-            <Image Theme="{StaticResource PlaceholderImage}" Source="{StaticResource DashInCircleIcon}"/>
-            <TextBlock Theme="{StaticResource PlaceholderText}" Text="{Binding ErrorMessage}"/>
-        </StackPanel>
+                    HorizontalAlignment="Center" MinWidth="140" MinHeight="44" HorizontalContentAlignment="Center"
+                    Content="{l:Text connect.button}"/>
+        </emptyStates:EmptyState>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsReconnecting}" IsBusy="True"
+                                Title="{l:Text sessions.connectionLost.title}" Text="{l:Text sessions.connectionLost.text}"/>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsLoading}" IsBusy="True" Text="{l:Text sessions.retrieving}"/>
+        <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsFailed}" Icon="{StaticResource DashInCircleIcon}" Text="{Binding ErrorMessage}"/>
         <!-- Shown while the server has no sessions, the same as an empty list everywhere -->
         <emptyStates:EmptyState IsVisible="{Binding IsEmpty}"
                                 Icon="{StaticResource HybridSessionIcon}" TextIcon="{StaticResource PlusIcon}"
@@ -95,10 +78,10 @@
                                               IsVisible="{Binding !!Peers.Count}"
                                               AutomationProperties.Name="{l:Text sessions.participants}">
                                     <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                        <Image Width="14" Height="14" Source="{StaticResource BaseUserIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource BaseUserIcon}"/>
                                         <TextBlock Theme="{StaticResource SessionCounter}" Classes.shown="{Binding IsShown}" FontSize="{StaticResource BodyFontSize}" Text="{Binding Peers.Count}"/>
                                         <Path Theme="{StaticResource FoldChevron}" Classes.shown="{Binding IsShown}" Classes.expanded="{Binding #PeersToggle.IsChecked}" Width="10" Height="6" Stretch="None" Margin="2,0,0,0"
-                                              VerticalAlignment="Center" Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
+                                              VerticalAlignment="Center" Data="{StaticResource ChevronDownShape}"
                                               StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
                                     </StackPanel>
                                 </ToggleButton>
@@ -166,14 +149,13 @@
                                                                Classes.connecting="{Binding !IsConnected}"
                                                                TextTrimming="CharacterEllipsis"
                                                                Text="{Binding DisplayedName}"/>
-                                                    <Image Grid.Column="1" Width="14" Height="14" Margin="4,0,0,0"
+                                                    <Image Grid.Column="1" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="4,0,0,0"
                                                            VerticalAlignment="Center" Source="{StaticResource CrownIcon}"
                                                            IsVisible="{Binding IsOwner}"/>
                                                     <indicators:UserKindBadge Grid.Column="2" Margin="6,0,0,0" Kind="{Binding Kind}"/>
                                                 </Grid>
-                                                <TextBlock Text="{Binding AfkReason}"
+                                                <TextBlock Theme="{StaticResource Micro}" Text="{Binding AfkReason}"
                                                            IsVisible="{Binding AfkReason, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                                           FontSize="{StaticResource MicroFontSize}"
                                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                                            TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
@@ -181,26 +163,26 @@
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
                                                         VerticalAlignment="Center">
                                                 <!-- The user shows a screen -->
-                                                <Image Width="20" Height="20" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                                                        Source="{StaticResource ScreenShareIcon}"
                                                        IsVisible="{Binding IsSharingScreen}"/>
                                                 <!-- The user has the camera on -->
-                                                <Image Width="20" Height="20" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                                                        Source="{StaticResource VideoCameraIcon}"
                                                        IsVisible="{Binding IsCameraOn}" anim:IconSwap.Animate="True"/>
                                                 <!-- A bot receives media of the session -->
-                                                <Image Width="20" Height="20"
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                                        Source="{StaticResource RecordingIcon}"
                                                        IsVisible="{Binding ShowsListeningMark}" anim:IconSwap.Animate="True"/>
 
                                                 <!-- The user stepped away from the keyboard: the mark stands for their microphone and sound -->
-                                                <Image Width="20" Height="20"
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                                        Source="{StaticResource AfkIcon}"
                                                        IsVisible="{Binding IsAfk}"
                                                        ToolTip.Tip="{Binding AfkHint}" anim:IconSwap.Animate="True"/>
 
                                                 <!-- The user turned their own microphone off -->
-                                                <Image Width="20" Height="20"
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                                        Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}" anim:IconSwap.Animate="True">
                                                     <!-- With all the sound off the crossed headphones say it all -->
                                                     <Image.IsVisible>
@@ -212,7 +194,7 @@
                                                 </Image>
 
                                                 <!-- The user turned the sound of the session off -->
-                                                <Image Width="20" Height="20"
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                                        Source="{StaticResource CrossedHeadphonesIcon}"
                                                        IsVisible="{Binding ShowsSoundOff}" anim:IconSwap.Animate="True"/>
 

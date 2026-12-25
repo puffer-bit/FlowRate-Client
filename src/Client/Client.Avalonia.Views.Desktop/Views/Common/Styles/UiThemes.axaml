@@ -3,9 +3,7 @@
                     xmlns:common="clr-namespace:Client.Views.Common"
                     xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
                     xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
-                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
-                    xmlns:nav="clr-namespace:Client.Avalonia.Styles.Layout;assembly=Client.Avalonia.Styles"
-                    xmlns:loading="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls">
+                    xmlns:nav="clr-namespace:Client.Avalonia.Styles.Layout;assembly=Client.Avalonia.Styles">
     <!-- Themes of the desktop's own small controls. Keys of other dictionaries are taken as DynamicResource:
          a merged dictionary does not see its neighbours while it loads -->
 
@@ -49,7 +47,7 @@
                             VerticalAlignment="Center" Command="{TemplateBinding CloseCommand}"
                             IsVisible="{TemplateBinding CloseCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
                             ToolTip.Tip="{l:Text common.close}" AutomationProperties.Name="{l:Text common.close}">
-                        <Image Width="16" Height="16" Source="{DynamicResource CloseIcon}"/>
+                        <Image Width="{DynamicResource IconSizeS}" Height="{DynamicResource IconSizeS}" Source="{DynamicResource CloseIcon}"/>
                     </Button>
                     <TextBlock Name="Subtitle" Grid.Row="1" Theme="{DynamicResource Hint}"
                                Text="{TemplateBinding Subtitle}" TextWrapping="Wrap"
@@ -61,8 +59,8 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^ /template/ Image#Icon">
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
+            <Setter Property="Width" Value="{DynamicResource IconSizeM}"/>
+            <Setter Property="Height" Value="{DynamicResource IconSizeM}"/>
         </Style>
         <Style Selector="^ /template/ TextBlock#Title">
             <Setter Property="FontSize" Value="{DynamicResource DialogTitleFontSize}"/>
@@ -84,8 +82,8 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
         </Style>
         <Style Selector="^.compact /template/ Image#Icon">
-            <Setter Property="Width" Value="22"/>
-            <Setter Property="Height" Value="22"/>
+            <Setter Property="Width" Value="{DynamicResource IconSizeL}"/>
+            <Setter Property="Height" Value="{DynamicResource IconSizeL}"/>
         </Style>
         <Style Selector="^.compact /template/ TextBlock#Title">
             <Setter Property="FontSize" Value="{DynamicResource SectionTitleFontSize}"/>
@@ -96,37 +94,6 @@
             <Setter Property="Grid.ColumnSpan" Value="1"/>
             <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
         </Style>
-    </ControlTheme>
-
-    <!-- The same proportions as EmptyState, so the states of a list look alike -->
-    <ControlTheme x:Key="{x:Type common:StatePanel}" TargetType="common:StatePanel">
-        <Setter Property="MaxWidth" Value="340"/>
-        <Setter Property="Margin" Value="24"/>
-        <Setter Property="HorizontalAlignment" Value="Center"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="anim:Presence.Appear" Value="Rise"/>
-        <Setter Property="Template">
-            <ControlTemplate>
-                <StackPanel Spacing="6">
-                    <Image Width="72" Height="72" Margin="0,0,0,10" Source="{TemplateBinding Icon}"
-                           IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <loading:ProgressRing Width="40" Height="40" Margin="0,0,0,10" MinWidth="0" MinHeight="0" BorderThickness="4"
-                                          Foreground="{DynamicResource ProgressRingBrush}" IsIndeterminate="True"
-                                          IsVisible="{TemplateBinding IsBusy}"/>
-                    <TextBlock Text="{TemplateBinding Title}" FontSize="{DynamicResource DialogTitleFontSize}" FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"
-                               IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                    <TextBlock Text="{TemplateBinding Text}" FontSize="{DynamicResource SmallFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
-                               TextAlignment="Center" TextWrapping="Wrap"
-                               IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                    <ContentPresenter Name="PART_ContentPresenter" Margin="0,10,0,0" Content="{TemplateBinding Content}"
-                                      ContentTemplate="{TemplateBinding ContentTemplate}"
-                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                      IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                </StackPanel>
-            </ControlTemplate>
-        </Setter>
     </ControlTheme>
 
     <!-- A row of a side navigation: NavigationIcon and NavigationLabel. Folded (Navigation.IsCollapsed,

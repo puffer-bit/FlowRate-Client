@@ -25,10 +25,18 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ComboBoxes/ComboBoxTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Windows/WindowTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Cards/CardThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Icons/IconThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Dividers/DividerThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ReleaseNotesThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ThemeCardThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Sessions/MemberThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatViewerThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatSidePanel.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Main/StartupThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Dialogs/MessageBoxThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/DialogThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Hybrid/StatsThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatComposerThemes.axaml"/>
@@ -42,6 +50,8 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Banners/InfoBanner.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Banners/WarningBanner.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Hints/HintBlock.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Rows/InfoRow.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Rows/RowButton.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/EmptyStates/EmptyState.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>
@@ -49,6 +59,8 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/UiThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Buttons/TileButton.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Buttons/ChoiceCard.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Notifications/NotificationThemes.axaml"/>
              </ResourceDictionary.MergedDictionaries>

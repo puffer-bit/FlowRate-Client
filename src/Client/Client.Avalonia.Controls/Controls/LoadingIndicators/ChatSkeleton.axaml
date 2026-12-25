@@ -62,7 +62,7 @@
                     <Panel IsVisible="{Binding $parent[local:ChatSkeleton].IsBubbles}" Margin="6,3,12,3">
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left"
                                     IsVisible="{Binding !IsMine}">
-                            <Border Theme="{StaticResource Placeholder}" Width="32" Height="32" CornerRadius="16"
+                            <Border Theme="{StaticResource Placeholder}" Width="32" Height="32" CornerRadius="{DynamicResource PillCornerRadius}"
                                     VerticalAlignment="Bottom"/>
                             <Border Theme="{StaticResource Placeholder}" Width="{Binding BubbleWidth}" Height="{Binding BubbleHeight}"
                                     CornerRadius="16,16,16,6"/>

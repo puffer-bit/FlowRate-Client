@@ -56,7 +56,7 @@
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="connectVm:SavedServerItem">
                                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
-                                    <Image Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                                    <Image Grid.Column="0" Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" VerticalAlignment="Center"
                                            Source="{StaticResource PlanetIcon}"/>
                                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                         <TextBlock FontWeight="SemiBold" Text="{Binding Name}"
@@ -86,7 +86,7 @@
             <!-- Password -->
             <StackPanel Spacing="6">
                 <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text connect.field.password}"/>
-                <TextBox Classes="password"
+                <TextBox Theme="{StaticResource PasswordBox}"
                          PlaceholderText="{l:Text connect.password.placeholder}"
                          Text="{Binding Password}"
                          RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
@@ -114,7 +114,7 @@
                                                     IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
                                 <Border Grid.Column="0" Width="28" Height="28" VerticalAlignment="Center"
                                         IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <Image Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                            Source="{Binding EntryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">

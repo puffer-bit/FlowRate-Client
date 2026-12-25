@@ -323,19 +323,17 @@ internal sealed class MainViewNavigation
             };
             editor.Accepted += () => answer.TrySetResult(session.Prepare(editor.Crop));
             editor.Cancelled += () => answer.TrySetResult(null);
-            var backdrop = new Border
+            var card = new Border
             {
-                Background = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.FromArgb(180, 0, 0, 0)),
-                Child = new Border
-                {
-                    Background = view.FindResource("BackgroundBrush") as global::Avalonia.Media.IBrush,
-                    CornerRadius = new CornerRadius(8),
-                    Margin = new Thickness(16),
-                    HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center,
-                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
-                    Child = editor
-                }
+                Margin = new Thickness(16),
+                HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center,
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                Child = editor
             };
+            card.Bind(Border.BackgroundProperty, card.GetResourceObservable("BackgroundBrush"));
+            card.Bind(Border.CornerRadiusProperty, card.GetResourceObservable("SurfaceCornerRadius"));
+            var backdrop = new Border { Child = card };
+            backdrop.Bind(Border.BackgroundProperty, backdrop.GetResourceObservable("DialogBackdropBrush"));
             _cancelAvatarEdit = () => answer.TrySetResult(null);
             _dialogLayer.Children.Add(backdrop);
             try

@@ -127,9 +127,15 @@
                               IsOpen="{Binding StatusBar.IsSidePanelOpen}">
             <Grid>
                 <Panel IsVisible="{Binding StatusBar.Viewers?.IsOpen, TargetNullValue=False}">
-                    <chatViews:ChatViewersPanel DataContext="{Binding StatusBar.Viewers}"/>
+                    <sharedChat:ChatViewersPanel DataContext="{Binding StatusBar.Viewers}"/>
                 </Panel>
-                <chatViews:ChatPinnedMessagesPanel IsVisible="{Binding StatusBar.IsPinsOpen}"/>
+                <sharedChat:ChatPinnedMessagesPanel IsVisible="{Binding StatusBar.IsPinsOpen}">
+                    <sharedChat:ChatPinnedMessagesPanel.MessageTemplate>
+                        <DataTemplate x:DataType="chatVm:ChatPinnedMessageVM">
+                            <chatViews:ChatMessageControl DataContext="{Binding Content}"/>
+                        </DataTemplate>
+                    </sharedChat:ChatPinnedMessagesPanel.MessageTemplate>
+                </sharedChat:ChatPinnedMessagesPanel>
             </Grid>
         </shared:ResizablePane>
 
@@ -157,9 +163,8 @@
                 <Rectangle Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" StrokeDashArray="4,3"
                            RadiusX="12" RadiusY="12"/>
                 <StackPanel Spacing="8" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Image Width="48" Height="48" Source="{StaticResource ClipIcon}"/>
-                    <TextBlock Text="{l:Text chat.drop.title}" TextAlignment="Center" TextWrapping="Wrap"
-                               FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold"/>
+                    <Image Width="{StaticResource IconSizeHero}" Height="{StaticResource IconSizeHero}" Source="{StaticResource ClipIcon}"/>
+                    <TextBlock Theme="{StaticResource Title}" Text="{l:Text chat.drop.title}" TextAlignment="Center" TextWrapping="Wrap"/>
                     <TextBlock Text="{l:Text chat.drop.text}" TextAlignment="Center" TextWrapping="Wrap"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                 </StackPanel>

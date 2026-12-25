@@ -3,41 +3,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
-             xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
              xmlns:views="clr-namespace:Client.Mobile.Views.Sessions.List"
              x:Class="Client.Mobile.Views.Sessions.List.PrivateChatsView"
              x:DataType="listVm:SessionsListVM">
     <Grid RowDefinitions="Auto,*">
-        <TextBlock Text="{l:Text privateChats.showPrivate}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Margin="20,16,20,4"/>
+        <TextBlock Theme="{StaticResource Subtitle}" Text="{l:Text privateChats.showPrivate}" Margin="20,16,20,4"/>
         <Grid Grid.Row="1">
-            <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsOffline}">
-                <Image Theme="{StaticResource PlaceholderImage}" Source="{StaticResource PlugIcon}"/>
-                <TextBlock Theme="{StaticResource PlaceholderTitle}" Text="{l:Text sessions.notConnected.title}"/>
-                <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text sessions.notConnected.text}"/>
+            <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsOffline}" Icon="{StaticResource PlugIcon}"
+                                    Title="{l:Text sessions.notConnected.title}" Text="{l:Text sessions.notConnected.text}">
                 <Button Theme="{StaticResource PrimaryButton}" Command="{Binding ConnectCommand}"
-                        HorizontalAlignment="Center" MinWidth="140" MinHeight="44" Margin="0,10,0,0"
-                        HorizontalContentAlignment="Center">
-                    <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text connect.button}" Foreground="{DynamicResource OnAccentTextBrush}"/>
-                </Button>
-            </StackPanel>
-            <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsReconnecting}">
-                <loadingIndicators:ProgressRing Margin="0,0,0,10" Width="40" Height="40" MinWidth="0" MinHeight="0"
-                                                IsIndeterminate="True" BorderThickness="4"
-                                                Foreground="{DynamicResource ProgressRingBrush}"/>
-                <TextBlock Theme="{StaticResource PlaceholderTitle}" Text="{l:Text sessions.connectionLost.title}"/>
-                <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text sessions.connectionLost.text}"/>
-            </StackPanel>
-            <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsLoading}">
-                <loadingIndicators:ProgressRing Margin="0,0,0,10" Width="40" Height="40" MinWidth="0" MinHeight="0"
-                                                IsIndeterminate="True" BorderThickness="4"
-                                                Foreground="{DynamicResource ProgressRingBrush}"/>
-                <TextBlock Theme="{StaticResource PlaceholderText}" Text="{l:Text sessions.retrieving}"/>
-            </StackPanel>
-            <StackPanel Theme="{StaticResource ListPlaceholder}" IsVisible="{Binding IsFailed}">
-                <Image Theme="{StaticResource PlaceholderImage}" Source="{StaticResource DashInCircleIcon}"/>
-                <TextBlock Theme="{StaticResource PlaceholderText}" Text="{Binding ErrorMessage}"/>
-            </StackPanel>
+                        HorizontalAlignment="Center" MinWidth="140" MinHeight="44" HorizontalContentAlignment="Center"
+                        Content="{l:Text connect.button}"/>
+            </emptyStates:EmptyState>
+            <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsReconnecting}" IsBusy="True"
+                                    Title="{l:Text sessions.connectionLost.title}" Text="{l:Text sessions.connectionLost.text}"/>
+            <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsLoading}" IsBusy="True" Text="{l:Text sessions.retrieving}"/>
+            <emptyStates:EmptyState anim:Presence.Appear="Rise" IsVisible="{Binding IsFailed}" Icon="{StaticResource DashInCircleIcon}" Text="{Binding ErrorMessage}"/>
             <!-- Private chats and groups have their own words -->
             <emptyStates:EmptyState IsVisible="{Binding IsPrivateChatsEmpty}"
                                     Icon="{StaticResource SendIcon}" TextIcon="{StaticResource PlusIcon}"

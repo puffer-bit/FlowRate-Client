@@ -14,23 +14,6 @@
              xmlns:ui="clr-namespace:Client.Avalonia.Controls.Settings;assembly=Client.Avalonia.Controls"
              x:Class="Client.Views.Settings.Pages.AboutControl"
              x:DataType="pagesVm:AboutControlVM">
-    <UserControl.Resources>
-        <!-- A count of changes on a chip, beside the section it belongs to -->
-        <ControlTheme x:Key="ReleaseChip" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
-            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
-            <Setter Property="Padding" Value="7,2"/>
-        </ControlTheme>
-        <ControlTheme x:Key="ReleaseChipText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        </ControlTheme>
-        <ControlTheme x:Key="ReleaseChipCount" TargetType="TextBlock" BasedOn="{StaticResource ReleaseChipText}">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </ControlTheme>
-    </UserControl.Resources>
 
     <UserControl.Styles>
         <!-- Each library is alone in the container of its item, so its row cannot tell that rows stand above it.
@@ -55,7 +38,7 @@
                             Description="{Binding PlatformDetails}"
                             ui:SettingsPage.SearchKey="about.platform">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="20" Height="20" VerticalAlignment="Center"
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center"
                            Source="{Binding PlatformIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                     <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding PlatformName}"/>
                 </StackPanel>
@@ -69,7 +52,7 @@
                             ui:SettingsPage.SearchKey="about.repository">
                 <Button Click="OnRepositoryClick" MinWidth="130">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Image Margin="0,1,0,0" Width="16" Height="16" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
+                        <Image Margin="0,1,0,0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource GitHubIcon}" VerticalAlignment="Center"/>
                         <TextBlock Text="{l:Text settings.about.repository.open}"/>
                     </StackPanel>
                 </Button>
@@ -78,7 +61,7 @@
                 <!-- Leads nowhere yet: there is no place to support the project at -->
                 <Button MinWidth="130">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Image Margin="0,1,0,0" Width="16" Height="16" Source="{StaticResource CoinIcon}" VerticalAlignment="Center"/>
+                        <Image Margin="0,1,0,0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CoinIcon}" VerticalAlignment="Center"/>
                         <TextBlock Text="{l:Text settings.about.support.button}"/>
                     </StackPanel>
                 </Button>
@@ -93,7 +76,7 @@
             <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
                 <Border Background="{DynamicResource SettingsCardBackgroundBrush}"
                         BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1"
-                        CornerRadius="9" Padding="4" MaxWidth="300" HorizontalAlignment="Left"
+                        CornerRadius="{StaticResource SurfaceCornerRadius}" Padding="4" MaxWidth="300" HorizontalAlignment="Left"
                         IsVisible="{x:Static core:ApplicationRuntime.SupportsUpdates}">
                     <ListBox SelectedIndex="{Binding ChannelIndex}" Background="Transparent" Padding="0"
                              BorderThickness="0" MinWidth="190" SelectionMode="Single"
@@ -174,7 +157,7 @@
                                             <StackPanel Spacing="6" Margin="2,0">
                                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                                     <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
-                                                        <TextBlock Text="{Binding Title}" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"
+                                                        <TextBlock Theme="{StaticResource BodyStrong}" Text="{Binding Title}"
                                                                    VerticalAlignment="Center" TextWrapping="Wrap"/>
                                                         <Border Background="{DynamicResource AccentBrush}" CornerRadius="{StaticResource SmallCornerRadius}" Padding="6,1"
                                                                 IsVisible="{Binding IsLatest}" VerticalAlignment="Center">
@@ -182,7 +165,7 @@
                                                                        FontWeight="SemiBold" Foreground="{DynamicResource OnAccentTextBrush}"/>
                                                         </Border>
                                                     </WrapPanel>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                                    <TextBlock Theme="{StaticResource Caption}" Grid.Column="1" Text="{Binding Date}" VerticalAlignment="Center"
                                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                                 </Grid>
                                                 <!-- What the release is about, while its notes are closed -->
@@ -196,7 +179,7 @@
                                                         <DataTemplate x:DataType="pagesVm:ReleaseNoteSection">
                                                             <Border Theme="{StaticResource ReleaseChip}">
                                                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                                                    <Image Width="12" Height="12" VerticalAlignment="Center"
+                                                                    <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" VerticalAlignment="Center"
                                                                            Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                                                     <TextBlock Theme="{StaticResource ReleaseChipText}" Text="{Binding Heading}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
                                                                     <TextBlock Theme="{StaticResource ReleaseChipCount}" Text="{Binding ChangeCount}"/>
@@ -222,7 +205,7 @@
                                                                     <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasHeading}">
                                                                         <Image Width="15" Height="15" VerticalAlignment="Center"
                                                                                Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
-                                                                        <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="{StaticResource SmallFontSize}"
+                                                                        <TextBlock Theme="{StaticResource SmallStrong}" Text="{Binding Heading}"
                                                                                    VerticalAlignment="Center" TextWrapping="Wrap"
                                                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
                                                                         <Border Theme="{StaticResource ReleaseChip}" IsVisible="{Binding HasChanges}" VerticalAlignment="Center">
@@ -236,8 +219,8 @@
                                                                         <ItemsControl.ItemTemplate>
                                                                             <DataTemplate x:DataType="pagesVm:ReleaseNoteBlock">
                                                                                 <Grid ColumnDefinitions="Auto,*">
-                                                                                    <TextBlock Text="{Binding Marker}" IsVisible="{Binding IsListItem}"
-                                                                                               Width="16" FontSize="{StaticResource SmallFontSize}" LineHeight="18"
+                                                                                    <TextBlock Theme="{StaticResource Small}" Text="{Binding Marker}" IsVisible="{Binding IsListItem}"
+                                                                                               Width="16" LineHeight="18"
                                                                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                                                                     <releaseText:ReleaseNoteText Grid.Column="1" Markdown="{Binding Markdown}"
                                                                                          TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" LineHeight="18"
@@ -254,7 +237,7 @@
                                                             Padding="8,5" FontSize="{StaticResource CaptionFontSize}" Background="Transparent"
                                                             Foreground="{DynamicResource SecondaryTextBrush}">
                                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                                            <Image Source="{StaticResource GitHubIcon}" Width="16" Height="16"/>
+                                                            <Image Source="{StaticResource GitHubIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
                                                             <TextBlock Text="{l:Text settings.about.releaseNotes.open}"/>
                                                         </StackPanel>
                                                     </Button>

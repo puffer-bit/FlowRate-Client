@@ -15,19 +15,14 @@
         <!-- Who is poked -->
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
             <Panel Width="44" Height="44" VerticalAlignment="Top">
-                <Ellipse Fill="{DynamicResource AccentBrush}" Opacity="0.18"/>
-                <Ellipse Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Opacity="0.6"/>
-                <Image Width="24" Height="24" Source="{StaticResource PokeIcon}"/>
+                <Ellipse Fill="{DynamicResource AccentBrush}" Opacity="{StaticResource FaintOpacity}"/>
+                <Ellipse Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Opacity="{StaticResource DimOpacity}"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource PokeIcon}"/>
             </Panel>
             <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                <TextBlock Text="{Binding PokeTitle}"
-                           FontSize="{StaticResource SectionTitleFontSize}"
-                           FontWeight="SemiBold"
+                <TextBlock Theme="{StaticResource Subtitle}" Text="{Binding PokeTitle}"
                            TextTrimming="CharacterEllipsis"/>
-                <TextBlock Text="{l:Text peer.poke.subtitle}"
-                           TextWrapping="Wrap"
-                           FontSize="{StaticResource CaptionFontSize}"
-                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <TextBlock Theme="{StaticResource Hint}" Text="{l:Text peer.poke.subtitle}"/>
             </StackPanel>
         </Grid>
 
@@ -35,7 +30,7 @@
             <TextBox Text="{Binding PokeMessage}"
                      PlaceholderText="{l:Text peer.poke.message.placeholder}"
                      MaxLength="{x:Static validation:Limits.PokeMessageMaxLength}"/>
-            <TextBlock FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Right" Text="{Binding PokeMessageCounter}"/>
+            <TextBlock Theme="{StaticResource Micro}" Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Right" Text="{Binding PokeMessageCounter}"/>
         </StackPanel>
 
         <Button Theme="{StaticResource PrimaryButton}" x:Name="ConfirmButton"
@@ -46,7 +41,7 @@
                 menus:FlyoutMenu.CloseOnClick="True"
                 Command="{Binding Poke}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Image Width="18" Height="18" Source="{StaticResource PokeIcon}"/>
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource PokeIcon}"/>
                 <TextBlock Text="{l:Text peer.poke.send}" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </StackPanel>
         </Button>

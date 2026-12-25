@@ -8,13 +8,6 @@
              x:Class="Client.Views.ServerSettings.Pages.ServerInfoPage"
              x:DataType="serverSettingsVm:ServerInfoTabVM">
 
-    <UserControl.Resources>
-        <ControlTheme x:Key="InfoValue" TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </ControlTheme>
-    </UserControl.Resources>
-
     <ui:SettingsPage>
         <controls:SettingsHeader Text="{l:Text serverSettings.info.section.general}"/>
         <ui:SettingsCard>
@@ -42,26 +35,26 @@
         <ui:SettingsCard>
             <ui:SettingsRow Title="{l:Text serverSettings.info.address}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding Address}"/>
-                    <buttons:CopyButton Width="28" Height="28" IconSize="16" VerticalAlignment="Center"
+                    <TextBlock Theme="{StaticResource Body}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Text="{Binding Address}"/>
+                    <buttons:CopyButton Width="28" Height="28" IconSize="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                         Text="{Binding Address}"/>
                 </StackPanel>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.database}"
                             IsVisible="{Binding DatabaseProvider, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding DatabaseProvider}"/>
+                <TextBlock Theme="{StaticResource Body}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Text="{Binding DatabaseProvider}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text main.server.info.version}">
-                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding Version}"/>
+                <TextBlock Theme="{StaticResource Body}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Text="{Binding Version}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text main.server.info.online}">
-                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding OnlineText}"/>
+                <TextBlock Theme="{StaticResource Body}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Text="{Binding OnlineText}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.firstStarted}">
-                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding FirstStartedText}"/>
+                <TextBlock Theme="{StaticResource Body}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Text="{Binding FirstStartedText}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.info.lastStarted}">
-                <TextBlock Theme="{StaticResource InfoValue}" Text="{Binding LastStartedText}"/>
+                <TextBlock Theme="{StaticResource Body}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Text="{Binding LastStartedText}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
     </ui:SettingsPage>

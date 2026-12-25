@@ -60,7 +60,7 @@
                             <!-- Without a camera the box shows that none is chosen, as a choice of its own would -->
                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0" VerticalAlignment="Center"
                                         IsHitTestVisible="False" IsVisible="{Binding !Cameras.Count}">
-                                <Image Width="16" Height="16" VerticalAlignment="Center" Source="{StaticResource DashInCircleIcon}"/>
+                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center" Source="{StaticResource DashInCircleIcon}"/>
                                 <TextBlock VerticalAlignment="Center" Text="{l:Text camera.source.none}"/>
                             </StackPanel>
                         </Panel>
@@ -81,7 +81,7 @@
                                         Classes.selected="{Binding Sources.IsWindowsMode}"
                                         Command="{Binding Sources.SelectWindowsCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource BrowserIcon}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center" Source="{StaticResource BrowserIcon}"/>
                                         <TextBlock VerticalAlignment="Center" Text="{l:Text source.applications}"/>
                                     </StackPanel>
                                 </Button>
@@ -89,7 +89,7 @@
                                         Classes.selected="{Binding Sources.IsMonitorsMode}"
                                         Command="{Binding Sources.SelectMonitorsCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource ScreenShareIcon}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center" Source="{StaticResource ScreenShareIcon}"/>
                                         <TextBlock VerticalAlignment="Center" Text="{l:Text source.monitors}"/>
                                     </StackPanel>
                                 </Button>
@@ -114,7 +114,7 @@
                                     </ListBox>
                                     <StackPanel Spacing="8" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                 IsVisible="{Binding !Sources.Windows.Count}">
-                                        <Image Width="32" Height="32" Opacity="0.6" Source="{StaticResource BrowserIcon}"/>
+                                        <Image Width="{StaticResource IconSizeXL}" Height="{StaticResource IconSizeXL}" Opacity="{StaticResource DimOpacity}" Source="{StaticResource BrowserIcon}"/>
                                         <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Text source.applications.empty}"/>
                                     </StackPanel>
                                 </Panel>
@@ -125,7 +125,7 @@
                                         <ListBox.ItemTemplate>
                                             <DataTemplate x:DataType="hybridVm:ScreenSourceItemVM">
                                                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
-                                                    <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource ScreenShareIcon}"/>
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center" Source="{StaticResource ScreenShareIcon}"/>
                                                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
                                                                ToolTip.Tip="{Binding Title}"/>
                                                 </Grid>
@@ -134,7 +134,7 @@
                                     </ListBox>
                                     <StackPanel Spacing="8" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                 IsVisible="{Binding !Sources.Monitors.Count}">
-                                        <Image Width="32" Height="32" Opacity="0.6" Source="{StaticResource ScreenShareIcon}"/>
+                                        <Image Width="{StaticResource IconSizeXL}" Height="{StaticResource IconSizeXL}" Opacity="{StaticResource DimOpacity}" Source="{StaticResource ScreenShareIcon}"/>
                                         <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Text source.monitors.empty}"/>
                                     </StackPanel>
                                 </Panel>
@@ -206,7 +206,7 @@
                                         Classes.selected="{Binding Audio.IsAudioDisabled}"
                                         Command="{Binding Audio.DisableAudioCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource CrossedNoVolumeIcon}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center" Source="{StaticResource CrossedNoVolumeIcon}"/>
                                         <TextBlock VerticalAlignment="Center" Text="{l:Text source.audio.off}"/>
                                     </StackPanel>
                                 </Button>
@@ -214,7 +214,7 @@
                                         Classes.selected="{Binding Audio.IsAudioEnabled}"
                                         Command="{Binding Audio.EnableAudioCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource HighVolumeIcon}"/>
+                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center" Source="{StaticResource HighVolumeIcon}"/>
                                         <TextBlock VerticalAlignment="Center" Text="{l:Text source.audio.on}"/>
                                     </StackPanel>
                                 </Button>
@@ -230,7 +230,7 @@
                                     <DataTemplate x:DataType="hybridVm:AudioAppOptionVM">
                                         <Grid ColumnDefinitions="Auto, *">
                                             <!-- The entry that shares no sound is marked as the camera box without a camera is -->
-                                            <Image Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Source="{StaticResource DashInCircleIcon}"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="0,0,8,0" VerticalAlignment="Center" Source="{StaticResource DashInCircleIcon}"
                                                    IsVisible="{Binding Key, Converter={x:Static ObjectConverters.IsNull}}"/>
                                             <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
@@ -276,7 +276,7 @@
                                     <DataTemplate x:DataType="hybridVm:ScreenShareOptionVM">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <TextBlock Text="{Binding Label}"/>
-                                            <Image Width="16" Height="16" VerticalAlignment="Center"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                    Source="{StaticResource LightningIcon}" IsVisible="{Binding IsDemanding}"/>
                                         </StackPanel>
                                     </DataTemplate>
@@ -311,7 +311,7 @@
                                                 <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Label}"/>
                                                 <Border Grid.Column="1" Padding="6,1" CornerRadius="{StaticResource ControlCornerRadius}"
                                                         Background="{DynamicResource AccentBrush}" IsVisible="{Binding IsRecommended}">
-                                                    <TextBlock FontSize="{StaticResource SmallFontSize}"
+                                                    <TextBlock Theme="{StaticResource Small}"
                                                                Foreground="{DynamicResource OnAccentTextBrush}"
                                                                Text="{l:Text source.codec.recommended}"/>
                                                 </Border>
@@ -380,8 +380,8 @@
                         BorderBrush="{DynamicResource ErrorBrush}"
                         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
-                        <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
-                        <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding Error}"/>
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
+                        <TextBlock Theme="{StaticResource Small}" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Error}"/>
                     </Grid>
                 </Border>
             </StackPanel>
@@ -397,7 +397,7 @@
 
             <Button Theme="{StaticResource SaveButton}" Command="{Binding GoLive}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Image Margin="0,1,0,0" Width="16" Height="16" Source="{StaticResource PlayIcon}" VerticalAlignment="Center"/>
+                    <Image Margin="0,1,0,0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PlayIcon}" VerticalAlignment="Center"/>
                     <TextBlock Text="{l:Text source.start}" IsVisible="{Binding !IsChangingShare}"/>
                     <TextBlock Text="{l:Text source.apply}" IsVisible="{Binding IsChangingShare}"/>
                 </StackPanel>

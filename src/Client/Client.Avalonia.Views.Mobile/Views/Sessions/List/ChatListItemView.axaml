@@ -11,7 +11,7 @@
         <Border Theme="{StaticResource SessionHeader}" MinHeight="60" Padding="12,6" Classes.shown="{Binding IsShown}">
             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                 <Panel Grid.Column="0" VerticalAlignment="Center">
-                    <Image Width="32" Height="32" Source="{StaticResource HashIcon}" IsVisible="{Binding !IsPrivate}"/>
+                    <Image Width="{StaticResource IconSizeXL}" Height="{StaticResource IconSizeXL}" Source="{StaticResource HashIcon}" IsVisible="{Binding !IsPrivate}"/>
                     <avatars:UserAvatar Width="44" Height="44"
                                         UserName="{Binding DisplayName}" AvatarUrl="{Binding AvatarUrl}"
                                         Status="{Binding PeerStatus}"
@@ -25,10 +25,10 @@
                                    TextTrimming="CharacterEllipsis"/>
                         <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding PeerKind}"/>
                     </Grid>
-                    <TextBlock Text="{Binding LastMessagePreview}" IsVisible="{Binding ShowsLastMessagePreview}" FontSize="{StaticResource CaptionFontSize}"
+                    <TextBlock Theme="{StaticResource Caption}" Text="{Binding LastMessagePreview}" IsVisible="{Binding ShowsLastMessagePreview}"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
                     <!-- What was typed and not sent takes the place of the last message -->
-                    <TextBlock IsVisible="{Binding ShowsDraft}" FontSize="{StaticResource CaptionFontSize}"
+                    <TextBlock Theme="{StaticResource Caption}" IsVisible="{Binding ShowsDraft}"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis">
                         <Run Text="{Binding DraftLabel}" Foreground="{DynamicResource ErrorBrush}"/><Run Text="{Binding DraftPreview}"/>
                     </TextBlock>
@@ -37,10 +37,10 @@
 
                 <!-- Mentions take the place of the plain counter; a muted chat shows its bell there -->
                 <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding LastMessageTime}" IsVisible="{Binding IsPrivate}" FontSize="{StaticResource MicroFontSize}"
+                    <TextBlock Theme="{StaticResource Micro}" Text="{Binding LastMessageTime}" IsVisible="{Binding IsPrivate}"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                     <Panel>
-                        <Image Width="20" Height="20"
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                IsVisible="{Binding ShowsMutedMark}"
                                Source="{StaticResource CrossedBellIcon}"/>
                         <indicators:UnreadBadge UnreadCount="{Binding UnreadCount}" MentionCount="{Binding MentionCount}"

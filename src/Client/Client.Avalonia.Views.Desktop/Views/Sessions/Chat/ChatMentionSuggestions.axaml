@@ -25,7 +25,7 @@
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
                                         <TextBlock VerticalAlignment="Center"
                                                    Text="{Binding DisplayName}"/>
-                                        <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="16"/>
+                                        <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="{StaticResource IconSizeS}"/>
                                     </StackPanel>
                                     <TextBlock Grid.Column="2" Theme="{StaticResource MentionHint}" VerticalAlignment="Center"
                                                IsVisible="{Binding HasHint}" Text="{Binding Hint}"/>

@@ -134,14 +134,14 @@
             <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                     BorderBrush="{DynamicResource WarningBrush}"
                     IsVisible="{Binding IsReadOnly}">
-                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{l:Text serverSettings.readOnly}"/>
+                <TextBlock Theme="{StaticResource Small}" TextWrapping="Wrap" Text="{l:Text serverSettings.readOnly}"/>
             </Border>
             <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                     BorderBrush="{DynamicResource WarningBrush}"
                     IsVisible="{Binding Form.MovesEndpoint}">
                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
-                    <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
-                    <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}"
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
+                    <TextBlock Theme="{StaticResource Small}" Grid.Column="1" TextWrapping="Wrap"
                                Text="{l:Text serverSettings.network.restartHint}"/>
                 </Grid>
             </Border>
@@ -164,8 +164,8 @@
                     BorderBrush="{DynamicResource WarningBrush}"
                     IsVisible="{Binding IsChangedElsewhere}">
                 <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
-                    <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource WarningIcon}"/>
-                    <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center"
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center" Source="{StaticResource WarningIcon}"/>
+                    <TextBlock Theme="{StaticResource Small}" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"
                                Text="{l:Text serverSettings.changedElsewhere}"/>
                     <Button Grid.Column="2" Command="{Binding LoadCommand}"
                             Content="{l:Text serverSettings.changedElsewhere.load}"/>
@@ -175,8 +175,8 @@
                     BorderBrush="{DynamicResource ErrorBrush}"
                     IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
-                    <Image Width="18" Height="18" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
-                    <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding GeneralError}"/>
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
+                    <TextBlock Theme="{StaticResource Small}" Grid.Column="1" TextWrapping="Wrap" Text="{Binding GeneralError}"/>
                 </Grid>
             </Border>
         </StackPanel>
@@ -190,7 +190,7 @@
                     IsVisible="{Binding ShowsSettingsFooter}"
                     Content="{l:Text serverSettings.reset}"/>
 
-            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="{StaticResource SmallFontSize}"
+            <TextBlock Theme="{StaticResource Small}" Grid.Column="1" VerticalAlignment="Center"
                        Foreground="{DynamicResource SecondaryTextBrush}"
                        TextTrimming="CharacterEllipsis"
                        Text="{l:Text serverSettings.saved}"

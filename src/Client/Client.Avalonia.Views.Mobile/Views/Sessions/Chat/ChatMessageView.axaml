@@ -113,7 +113,7 @@
                                                    Classes.deleted-user="{Binding Reply?.IsSenderDeleted, FallbackValue=False, TargetNullValue=False}"
                                                    Classes.role-colored="{Binding Reply?.SenderColor, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"/>
                                         <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !Reply?.IsDeleted, FallbackValue=False, TargetNullValue=False}">
-                                            <Image Width="14" Height="14" Margin="0,0,5,0"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="0,0,5,0"
                                                    Source="{StaticResource ClipIcon}"
                                                    IsVisible="{Binding Reply?.HasAttachments, FallbackValue=False, TargetNullValue=False}"/>
                                             <TextBlock Grid.Column="1" Theme="{StaticResource MsgReplyTextTheme}"
@@ -134,7 +134,7 @@
                     <events:MessagePart.ContentTemplate>
                         <DataTemplate DataType="chatVm:ChatMessageVM">
                             <Border Background="{DynamicResource MsgReplyBrush}"
-                                    Padding="6,3" CornerRadius="5" HorizontalAlignment="Left">
+                                    Padding="6,3" CornerRadius="{StaticResource SmallCornerRadius}" HorizontalAlignment="Left">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Panel Width="18" Height="18" VerticalAlignment="Center" RenderTransformOrigin="50%,50%">
                                         <Panel.RenderTransform>
@@ -146,12 +146,11 @@
                                         <Image Source="{StaticResource CoinIcon}" IsVisible="{Binding CommandResult?.IsFlip, TargetNullValue=False}"/>
                                         <Image Source="{StaticResource DiceIcon}" IsVisible="{Binding CommandResult?.IsRoll, TargetNullValue=False}"/>
                                     </Panel>
-                                    <TextBlock Text="{Binding CommandResult?.Caption}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                    <TextBlock Theme="{StaticResource Caption}" Text="{Binding CommandResult?.Caption}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <TextBlock Text="→" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                    <TextBlock Theme="{StaticResource Caption}" Text="→" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <TextBlock Text="{Binding CommandResult?.DisplayValue}" FontSize="{StaticResource BodyFontSize}" MinWidth="32"
-                                               FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Theme="{StaticResource BodyStrong}" Text="{Binding CommandResult?.DisplayValue}" MinWidth="32" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
@@ -229,7 +228,7 @@
                                                                 Command="{Binding OpenCommand}">
                                                             <Panel>
                                                                 <Image Source="{Binding Preview}"/>
-                                                                <Image Width="20" Height="20" Source="{StaticResource WarningIcon}"
+                                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource WarningIcon}"
                                                                        IsVisible="{Binding IsFailed}"/>
                                                             </Panel>
                                                         </Button>
@@ -285,9 +284,9 @@
                                                                                         MinWidth="0" MinHeight="0" BorderThickness="2.5"
                                                                                         Maximum="1" Value="{Binding Progress}"
                                                                                         IsVisible="{Binding IsDownloading}"/>
-                                                        <Image Width="18" Height="18" Source="{StaticResource DownloadIcon}" IsVisible="{Binding ShowDownloadIcon}"/>
-                                                        <Image Width="18" Height="18" Source="{StaticResource MarkIcon}" IsVisible="{Binding ShowDownloadedIcon}"/>
-                                                        <Image Width="18" Height="18" Source="{StaticResource CloseIcon}" IsVisible="{Binding IsDownloading}"/>
+                                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DownloadIcon}" IsVisible="{Binding ShowDownloadIcon}"/>
+                                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource MarkIcon}" IsVisible="{Binding ShowDownloadedIcon}"/>
+                                                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CloseIcon}" IsVisible="{Binding IsDownloading}"/>
                                                     </Panel>
                                                 </Border>
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
@@ -342,12 +341,10 @@
                         </DataTemplate>
                     </events:MessagePart.ContentTemplate>
                 </events:MessagePart>
-                <TextBlock Text="{Binding PinError}" IsVisible="{Binding HasPinError}"
-                           FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
-                <Image Source="{StaticResource PinIcon}" Width="14" Height="14"
+                <TextBlock Theme="{StaticResource Micro}" Text="{Binding PinError}" IsVisible="{Binding HasPinError}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+                <Image Source="{StaticResource PinIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"
                        HorizontalAlignment="Left" IsVisible="{Binding IsPinned}" ToolTip.Tip="{l:Text chat.pinned.title}"/>
-                <TextBlock Text="{Binding Reactions.Error}" IsVisible="{Binding Reactions.HasError}"
-                           Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"/>
+                <TextBlock Theme="{StaticResource FieldError}" Text="{Binding Reactions.Error}" IsVisible="{Binding Reactions.HasError}"/>
 
                 <!-- A bubble without text ends with its time and mark on a line of their own -->
                 <events:ChatMessageMeta Theme="{StaticResource MsgMetaRowTheme}"
@@ -358,7 +355,7 @@
             </panels:OrderedStackPanel>
             </events:MessageBubble>
             <!-- The tail of the last bubble of a run -->
-            <Path Theme="{StaticResource MsgTailTheme}" Data="M0,0 C0,8 3,12 9,14 L0,14 Z"/>
+            <Path Theme="{StaticResource MsgTailTheme}" Data="{StaticResource BubbleTailShape}"/>
             </Panel>
         </Grid>
         </Panel>

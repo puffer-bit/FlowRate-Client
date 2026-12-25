@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
+             xmlns:images="clr-namespace:Client.Avalonia.Controls.Images;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:profileVm="clr-namespace:Client.ViewModels.Profile;assembly=Client.Avalonia.ViewModels"
+             xmlns:local="clr-namespace:Client.Views.Shared.Profile"
+             x:Class="Client.Views.Shared.Profile.AccountSecurityChange"
+             x:CompileBindings="True" x:DataType="profileVm:AccountSecurityVM">
+    <!-- The buttons that confirm the change or leave it are of the dialog or the page around it -->
+    <StackPanel Spacing="12" IsEnabled="{Binding !IsBusy}">
+        <TextBlock Theme="{StaticResource Subtitle}" TextWrapping="Wrap" Text="{Binding ChangeTitle}"/>
+        <hints:HintBlock Text="{Binding ChangeHint}"
+                   IsVisible="{Binding ChangeHint, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
+        <StackPanel Spacing="6" IsVisible="{Binding IsProofAsked}">
+            <hints:HintBlock Text="{l:Text accountSecurity.proof.hint}"/>
+            <StackPanel Spacing="6" IsVisible="{Binding IsPasswordProofAsked}">
+                <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.proof.password}"/>
+                <TextBox Theme="{StaticResource PasswordBox}" MinHeight="{StaticResource FieldMinHeight}" Text="{Binding ProofPassword}"
+                         RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding IsCodeProofAsked}">
+                <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.proof.code}"/>
+                <TextBox MinHeight="{StaticResource FieldMinHeight}" Text="{Binding ProofCode}" MaxLength="12"
+                         PlaceholderText="000000" TextInputOptions.ContentType="Digits"/>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding IsLinkCodeAsked}">
+            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.link.code}"/>
+            <Grid ColumnDefinitions="*, Auto">
+                <TextBox MinHeight="{StaticResource FieldMinHeight}" Text="{Binding LinkCode}" MaxLength="40"
+                         PlaceholderText="{l:Text accountSecurity.link.codePlaceholder}"/>
+                <!-- A phone scans the QR code the new device shows instead of typing its code -->
+                <Button Grid.Column="1" Margin="8,0,0,0" MinHeight="44" MinWidth="44" Click="OnScanLinkClick"
+                        IsVisible="{Binding $parent[local:AccountSecurityChange].IsTouch}"
+                        ToolTip.Tip="{l:Text link.scan}">
+                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource QrCodeIcon}"/>
+                </Button>
+            </Grid>
+            <StackPanel Spacing="6" IsVisible="{Binding IsLinkInfoShown}">
+                <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding LinkInfoText}"/>
+                <Button MinHeight="{StaticResource FormButtonMinHeight}" Command="{Binding DeclineLinkCommand}"
+                        Content="{l:Text accountSecurity.link.decline}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding IsNewPasswordAsked}">
+            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.newPassword}"/>
+            <TextBox Theme="{StaticResource PasswordBox}" MinHeight="{StaticResource FieldMinHeight}" Text="{Binding NewPassword}" MaxLength="{Binding PasswordMaxLength}"
+                     RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
+            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.repeatPassword}"/>
+            <TextBox Theme="{StaticResource PasswordBox}" MinHeight="{StaticResource FieldMinHeight}" Text="{Binding RepeatPassword}" MaxLength="{Binding PasswordMaxLength}"
+                     RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"/>
+            <hints:HintBlock Text="{Binding NewPasswordHint}"/>
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding IsSetupShown}">
+            <TextBlock TextWrapping="Wrap" Text="{l:Text accountSecurity.codes.setup}"/>
+            <!-- Scanned by the authenticator app; the key below is for typing it in by hand -->
+            <images:QrCode Width="{StaticResource QrCodeSize}" Height="{StaticResource QrCodeSize}" Margin="0,6" HorizontalAlignment="Center"
+                           Text="{Binding Setup?.Uri, FallbackValue={x:Null}}"/>
+            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.codes.secret}"/>
+            <SelectableTextBlock FontFamily="monospace" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                 Text="{Binding Setup?.Secret, FallbackValue=''}"/>
+            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.codes.uri}"/>
+            <SelectableTextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding Setup?.Uri, FallbackValue=''}"/>
+            <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text accountSecurity.codes.firstCode}"/>
+            <TextBox MinHeight="{StaticResource FieldMinHeight}" Text="{Binding SetupCode}" MaxLength="12"
+                     PlaceholderText="000000" TextInputOptions.ContentType="Digits"/>
+        </StackPanel>
+
+        <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" Text="{Binding Error}"
+                   IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+    </StackPanel>
+</UserControl>

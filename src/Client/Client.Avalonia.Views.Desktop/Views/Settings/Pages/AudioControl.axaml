@@ -35,7 +35,7 @@
         <!-- A saved device that is not connected right now -->
         <ControlTheme x:Key="DeviceName" TargetType="TextBlock">
             <Style Selector="^.unavailable">
-                <Setter Property="Opacity" Value="0.5"/>
+                <Setter Property="Opacity" Value="{StaticResource DisabledOpacity}"/>
             </Style>
         </ControlTheme>
         <!-- Green while the voice gate would send what the microphone hears -->
@@ -123,8 +123,7 @@
                             <StackPanel IsVisible="{Binding !IsTestRunning}" Spacing="4">
                                 <TextBlock FontWeight="Medium" TextWrapping="Wrap"
                                            Text="{l:Text settings.audio.gatePreview.idle}"/>
-                                <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
-                                           TextWrapping="Wrap" Text="{l:Text settings.audio.gatePreview.startHint}"/>
+                                <TextBlock Theme="{StaticResource Hint}" Text="{l:Text settings.audio.gatePreview.startHint}"/>
                             </StackPanel>
                             <StackPanel IsVisible="{Binding IsTestRunning}">
                                 <StackPanel IsVisible="{Binding IsVoiceGateEnabled}">
@@ -142,8 +141,7 @@
                                 <StackPanel Spacing="3" VerticalAlignment="Center">
                                     <TextBlock FontWeight="Medium" TextWrapping="Wrap"
                                                Text="{l:Text settings.audio.hearMyself.title}"/>
-                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock Theme="{StaticResource Hint}"
                                                Text="{l:Text settings.audio.hearMyself.description}"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" VerticalAlignment="Center"
@@ -158,12 +156,12 @@
                                                       MarkerBrush="{DynamicResource PrimaryTextBrush}"
                                                       AutomationProperties.Name="{l:Text settings.audio.inputLevel.title}"/>
                             <Grid ColumnDefinitions="*,*,*" Margin="10,-4,10,0">
-                                <TextBlock FontSize="{StaticResource MicroFontSize}" Foreground="{DynamicResource SecondaryTextBrush}" Text="−60"/>
-                                <TextBlock Grid.Column="1" FontSize="{StaticResource MicroFontSize}" HorizontalAlignment="Left"
+                                <TextBlock Theme="{StaticResource Micro}" Foreground="{DynamicResource SecondaryTextBrush}" Text="−60"/>
+                                <TextBlock Theme="{StaticResource Micro}" Grid.Column="1" HorizontalAlignment="Left"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="−40"/>
-                                <TextBlock Grid.Column="2" FontSize="{StaticResource MicroFontSize}" HorizontalAlignment="Left"
+                                <TextBlock Theme="{StaticResource Micro}" Grid.Column="2" HorizontalAlignment="Left"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="−20"/>
-                                <TextBlock Grid.Column="2" FontSize="{StaticResource MicroFontSize}" HorizontalAlignment="Right"
+                                <TextBlock Theme="{StaticResource Micro}" Grid.Column="2" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.audio.gatePreview.scaleMax}"/>
                             </Grid>
                             <StackPanel Spacing="6" IsVisible="{Binding IsVoiceGateEnabled}"
@@ -183,17 +181,14 @@
                                         TickFrequency="1" IsSnapToTickEnabled="True"
                                         AutomationProperties.Name="{l:Text settings.audio.voiceThreshold.title}"/>
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock Theme="{StaticResource Hint}"
                                                Text="{l:Text settings.audio.gatePreview.moreSensitive}"/>
-                                    <TextBlock Grid.Column="1" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" TextAlignment="Right"
-                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock Theme="{StaticResource Hint}" Grid.Column="1" TextAlignment="Right"
                                                Text="{l:Text settings.audio.gatePreview.lessSensitive}"/>
                                 </Grid>
-                                <TextBlock Margin="0,6,0,0" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                <TextBlock Theme="{StaticResource Hint}" Margin="0,6,0,0"
                                            Text="{l:Text settings.audio.gatePreview.tuneHint}"/>
-                                <TextBlock IsVisible="{Binding IsAdaptiveThresholdEnabled}" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                <TextBlock Theme="{StaticResource Hint}" IsVisible="{Binding IsAdaptiveThresholdEnabled}"
                                            Text="{l:Text settings.audio.gatePreview.adaptiveHint}"/>
                             </StackPanel>
                         </StackPanel>
@@ -315,7 +310,7 @@
                                 <Button Theme="{StaticResource GhostButton}" Grid.Column="1" VerticalAlignment="Center"
                                         Command="{Binding PlayCommand}"
                                         ToolTip.Tip="{l:Text settings.audio.soundEvents.listen}" AutomationProperties.Name="{l:Text settings.audio.soundEvents.listen}">
-                                    <Image Width="16" Height="16" Source="{StaticResource PlayIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PlayIcon}"/>
                                 </Button>
                                 <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsEnabled}"/>
                             </Grid>

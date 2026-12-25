@@ -1,21 +1,68 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- A small label above a group of values, e.g. a column heading of the connection figures -->
+    <!-- The type scale, largest first: the size and the weight of a text. The color is the inherited one,
+         or a Foreground on the text -->
+    <ControlTheme x:Key="Display" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource DisplayFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+    <ControlTheme x:Key="Headline" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource HeadlineFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+    <ControlTheme x:Key="Title" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource DialogTitleFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+    <ControlTheme x:Key="Subtitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource SectionTitleFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+    <ControlTheme x:Key="Body" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="BodyStrong" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+    <!-- Dense primary text: list rows, titles of toasts and compact cards -->
+    <ControlTheme x:Key="Small" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="SmallStrong" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
     <ControlTheme x:Key="Caption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="CaptionStrong" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+    <ControlTheme x:Key="Micro" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+    </ControlTheme>
+
+    <!-- The quiet title over a card or at the top of one, e.g. of a part of a profile -->
+    <ControlTheme x:Key="SectionCaption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource SectionCaptionFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </ControlTheme>
+
+    <!-- A small label above a group of values, e.g. a column heading of the connection figures -->
+    <ControlTheme x:Key="GroupCaption" TargetType="TextBlock" BasedOn="{StaticResource Micro}">
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
     </ControlTheme>
 
     <!-- Texts of a form: the label over a field, a hint under it and what is wrong with its value -->
-    <ControlTheme x:Key="FieldLabel" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+    <ControlTheme x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource CaptionStrong}">
         <Setter Property="Foreground" Value="{DynamicResource OverlayStrongBrush}"/>
     </ControlTheme>
-    <ControlTheme x:Key="Hint" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+    <ControlTheme x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </ControlTheme>
@@ -27,8 +74,7 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
     </ControlTheme>
-    <ControlTheme x:Key="FieldError" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+    <ControlTheme x:Key="FieldError" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
         <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </ControlTheme>

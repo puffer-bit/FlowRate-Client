@@ -134,7 +134,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
         </Style>
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
             <Setter Property="Cursor" Value="Arrow"/>
         </Style>
         <!-- A thin line keeps a color that is close to the surface apart from it -->

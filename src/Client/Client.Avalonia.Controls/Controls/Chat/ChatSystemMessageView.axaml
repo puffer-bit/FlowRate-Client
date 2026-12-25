@@ -28,13 +28,11 @@
     </UserControl.Resources>
     <Border Padding="0,3" HorizontalAlignment="Left">
         <Grid ColumnDefinitions="20,*,Auto" ColumnSpacing="8">
-            <Image x:Name="ActionIcon" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="1" x:Name="EventText" TextWrapping="Wrap"
-                       FontSize="{DynamicResource CaptionFontSize}" VerticalAlignment="Center"
+            <Image x:Name="ActionIcon" Width="{DynamicResource IconSizeS}" Height="{DynamicResource IconSizeS}" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Theme="{DynamicResource Caption}" Grid.Column="1" x:Name="EventText" TextWrapping="Wrap" VerticalAlignment="Center"
                        Foreground="{DynamicResource PrimaryTextBrush}"/>
-            <TextBlock Grid.Column="2" Text="{Binding #EventView.Time, StringFormat=\{0:HH:mm\}}"
-                       ToolTip.Tip="{Binding #EventView.Time, StringFormat=\{0:f\}}"
-                       FontSize="{DynamicResource MicroFontSize}" VerticalAlignment="Center" Margin="2,0,0,0" Opacity="0.65"
+            <TextBlock Theme="{DynamicResource Micro}" Grid.Column="2" Text="{Binding #EventView.Time, StringFormat=\{0:HH:mm\}}"
+                       ToolTip.Tip="{Binding #EventView.Time, StringFormat=\{0:f\}}" VerticalAlignment="Center" Margin="2,0,0,0" Opacity="{DynamicResource DimOpacity}"
                        Foreground="{DynamicResource PrimaryTextBrush}"/>
         </Grid>
     </Border>

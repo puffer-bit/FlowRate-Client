@@ -61,58 +61,63 @@
                             ToolTip.Tip="{Binding Key}" Tapped="OnAttachmentTapped">
                         <Border.ContextFlyout>
                             <Flyout Placement="TopEdgeAlignedLeft">
-                                <StackPanel Spacing="2" x:DataType="chatVm:ChatAttachmentVM">
-                                    <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.compress}"
-                                                          ToolTip.Tip="{l:Text chat.attach.compress.tooltip}"
-                                                          IsVisible="{Binding IsImage}"
-                                                          Command="{Binding ToggleCompressionCommand}" IsChecked="{Binding IsCompressed}">
+                                <!-- Built when the menu first opens, not with every row -->
+                                <menus:LazyFlyout.ContentTemplate>
+                                    <DataTemplate x:DataType="chatVm:ChatAttachmentVM">
+                                        <StackPanel Spacing="2">
+                                            <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.compress}"
+                                                                  ToolTip.Tip="{l:Text chat.attach.compress.tooltip}"
+                                                                  IsVisible="{Binding IsImage}"
+                                                                  Command="{Binding ToggleCompressionCommand}" IsChecked="{Binding IsCompressed}">
 
-                                    </menus:MenuItemButton>
-                                    <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.stripMetadata}"
-                                                          ToolTip.Tip="{l:Text chat.attach.stripMetadata.tooltip}"
-                                                          IsVisible="{Binding IsImage}"
-                                                          Command="{Binding ToggleMetadataCommand}" IsChecked="{Binding IsMetadataStripped}">
+                                            </menus:MenuItemButton>
+                                            <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.stripMetadata}"
+                                                                  ToolTip.Tip="{l:Text chat.attach.stripMetadata.tooltip}"
+                                                                  IsVisible="{Binding IsImage}"
+                                                                  Command="{Binding ToggleMetadataCommand}" IsChecked="{Binding IsMetadataStripped}">
 
-                                    </menus:MenuItemButton>
-                                    <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
-                                               MaxWidth="260" IsVisible="{Binding IsImageCompressionForced}"/>
-                                    <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.video.compressForced}" TextWrapping="Wrap"
-                                               MaxWidth="260" IsVisible="{Binding IsVideoCompressionForced}"/>
-                                    <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.video.compress}"
-                                                          ToolTip.Tip="{l:Text chat.attach.video.compress.tooltip}"
-                                                          IsVisible="{Binding IsVideo}"
-                                                          Command="{Binding ToggleCompressionCommand}" IsChecked="{Binding IsCompressed}">
+                                            </menus:MenuItemButton>
+                                            <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.compressForced}" TextWrapping="Wrap"
+                                                       MaxWidth="260" IsVisible="{Binding IsImageCompressionForced}"/>
+                                            <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text chat.attach.video.compressForced}" TextWrapping="Wrap"
+                                                       MaxWidth="260" IsVisible="{Binding IsVideoCompressionForced}"/>
+                                            <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.video.compress}"
+                                                                  ToolTip.Tip="{l:Text chat.attach.video.compress.tooltip}"
+                                                                  IsVisible="{Binding IsVideo}"
+                                                                  Command="{Binding ToggleCompressionCommand}" IsChecked="{Binding IsCompressed}">
 
-                                    </menus:MenuItemButton>
-                                    <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.stripMetadata}"
-                                                          ToolTip.Tip="{l:Text chat.attach.video.stripMetadata.tooltip}"
-                                                          IsVisible="{Binding IsVideo}"
-                                                          Command="{Binding ToggleMetadataCommand}" IsChecked="{Binding IsMetadataStripped}">
+                                            </menus:MenuItemButton>
+                                            <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.stripMetadata}"
+                                                                  ToolTip.Tip="{l:Text chat.attach.video.stripMetadata.tooltip}"
+                                                                  IsVisible="{Binding IsVideo}"
+                                                                  Command="{Binding ToggleMetadataCommand}" IsChecked="{Binding IsMetadataStripped}">
 
-                                    </menus:MenuItemButton>
-                                    <!-- The resolution of a compressed video, in a submenu shown on hover -->
-                                    <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.video.quality}"
-                                                          IsVisible="{Binding CanChooseVideoSide}">
-                                        <menus:MenuItemButton.Flyout>
-                                            <Flyout Placement="RightEdgeAlignedTop">
-                                                <ItemsControl MinWidth="120" ItemsSource="{Binding VideoSides}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate DataType="chatVm:ChatVideoSideOptionVM">
-                                                            <menus:MenuItemButton Focusable="False" Content="{Binding Label}"
-                                                                                  Command="{Binding $parent[ItemsControl].((chatVm:ChatAttachmentVM)DataContext)?.ChooseVideoSideCommand}"
-                                                                                  CommandParameter="{Binding Side}" IsChecked="{Binding IsSelected}"/>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                            </Flyout>
-                                        </menus:MenuItemButton.Flyout>
-                                    </menus:MenuItemButton>
-                                    <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasMediaOptions}"/>
-                                    <menus:MenuItemButton Focusable="False" Classes="danger" Icon="{StaticResource TrashIcon}"
-                                                          Content="{l:Text chat.attach.detach}"
-                                                          menus:FlyoutMenu.CloseOnClick="True"
-                                                          Click="OnDetachClick"/>
-                                </StackPanel>
+                                            </menus:MenuItemButton>
+                                            <!-- The resolution of a compressed video, in a submenu shown on hover -->
+                                            <menus:MenuItemButton Focusable="False" Content="{l:Text chat.attach.video.quality}"
+                                                                  IsVisible="{Binding CanChooseVideoSide}">
+                                                <menus:MenuItemButton.Flyout>
+                                                    <Flyout Placement="RightEdgeAlignedTop">
+                                                        <ItemsControl MinWidth="120" ItemsSource="{Binding VideoSides}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate DataType="chatVm:ChatVideoSideOptionVM">
+                                                                    <menus:MenuItemButton Focusable="False" Content="{Binding Label}"
+                                                                                          Command="{Binding $parent[ItemsControl].((chatVm:ChatAttachmentVM)DataContext)?.ChooseVideoSideCommand}"
+                                                                                          CommandParameter="{Binding Side}" IsChecked="{Binding IsSelected}"/>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </Flyout>
+                                                </menus:MenuItemButton.Flyout>
+                                            </menus:MenuItemButton>
+                                            <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasMediaOptions}"/>
+                                            <menus:MenuItemButton Focusable="False" IsDanger="True" Icon="{StaticResource TrashIcon}"
+                                                                  Content="{l:Text chat.attach.detach}"
+                                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                                  Click="OnDetachClick"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </menus:LazyFlyout.ContentTemplate>
                             </Flyout>
                         </Border.ContextFlyout>
                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
@@ -120,7 +125,7 @@
                                 <Panel>
                                     <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
                                            IsVisible="{Binding IsImage}"/>
-                                    <Image Width="20" Height="20" Source="{StaticResource ClipIcon}"
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ClipIcon}"
                                            IsVisible="{Binding IsFile}"/>
                                 </Panel>
                             </Border>
@@ -140,7 +145,7 @@
                                     Command="{Binding $parent[ItemsControl].((chatVm:ChatComposerVM)DataContext)?.RemoveAttachmentCommand}"
                                     CommandParameter="{Binding}"
                                     AutomationProperties.Name="{l:Text common.remove}">
-                                <Image Width="12" Height="12" Source="{StaticResource CloseIcon}"/>
+                                <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource CloseIcon}"/>
                             </Button>
                         </Grid>
                     </Border>

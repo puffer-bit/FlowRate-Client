@@ -24,8 +24,7 @@
                                   IsVisible="{Binding !IsWatchingScreen}"
                                   IsEnabled="{Binding ScreenBlockText, Converter={x:Static ObjectConverters.IsNull}}"/>
             <!-- Why this device cannot show it -->
-            <TextBlock Margin="12,4" MaxWidth="240" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
-                       Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding ScreenBlockText}"
+            <TextBlock Theme="{StaticResource Hint}" Margin="12,4" MaxWidth="240" Text="{Binding ScreenBlockText}"
                        IsVisible="{Binding ScreenBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text hybrid.screen.stopWatching}"
                                   menus:FlyoutMenu.CloseOnClick="True"
@@ -43,8 +42,7 @@
                                   IsVisible="{Binding !IsWatchingCamera}"
                                   IsEnabled="{Binding CameraBlockText, Converter={x:Static ObjectConverters.IsNull}}"/>
             <!-- Why this device cannot show it -->
-            <TextBlock Margin="12,4" MaxWidth="240" TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}"
-                       Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding CameraBlockText}"
+            <TextBlock Theme="{StaticResource Hint}" Margin="12,4" MaxWidth="240" Text="{Binding CameraBlockText}"
                        IsVisible="{Binding CameraBlockText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <menus:MenuItemButton Icon="{StaticResource CrossedEyeIcon}" Content="{l:Text camera.stopWatching}"
                                   menus:FlyoutMenu.CloseOnClick="True"
@@ -71,7 +69,7 @@
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding SelfSession?.ToggleCameraCommand}"
                                   IsVisible="{Binding !SelfSession?.IsCameraOn, TargetNullValue=False}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SelfSession?.CameraBlockText}"/>
-            <menus:MenuItemButton Classes="danger" Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
+            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource CrossedVideoCameraIcon}" Content="{l:Text camera.stop}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding SelfSession?.ToggleCameraCommand}"
                                   IsVisible="{Binding SelfSession?.IsCameraOn, TargetNullValue=False}"/>
@@ -92,7 +90,7 @@
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding SelfSession?.ChangeScreenShareCommand}"
                                   IsVisible="{Binding SelfSession?.IsScreenShareOn, TargetNullValue=False}"/>
-            <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
+            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
                                   menus:FlyoutMenu.CloseOnClick="True"
                                   Command="{Binding SelfSession?.ToggleScreenShareCommand}"
                                   IsVisible="{Binding SelfSession?.IsScreenShareOn, TargetNullValue=False}"/>
@@ -156,20 +154,20 @@
                                       menus:FlyoutMenu.CloseOnClick="True"
                                       IsVisible="{Binding CanApprove}"
                                       Command="{Binding Approve}"/>
-                <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text peer.reject}"
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text peer.reject}"
                                       menus:FlyoutMenu.CloseOnClick="True"
                                       IsVisible="{Binding CanApprove}"
                                       Command="{Binding Reject}"/>
-                <menus:MenuItemButton Classes="danger" Icon="{StaticResource BootKickIcon}" Content="{l:Text peer.kick}"
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource BootKickIcon}" Content="{l:Text peer.kick}"
                                       menus:FlyoutMenu.CloseOnClick="True"
                                       IsVisible="{Binding CanKick}"
                                       Command="{Binding Kick}"/>
                 <!-- In a group call, for its owner -->
-                <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
                                       menus:FlyoutMenu.CloseOnClick="True"
                                       IsVisible="{Binding CanRemoveFromGroup}"
                                       Command="{Binding RemoveFromGroup}"/>
-                <menus:MenuItemButton Classes="danger" Icon="{StaticResource HammerIcon}" Content="{l:Text peer.ban}"
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource HammerIcon}" Content="{l:Text peer.ban}"
                                       menus:FlyoutMenu.CloseOnClick="True"
                                       IsVisible="{Binding CanBan}"
                                       Command="{Binding Ban}"/>

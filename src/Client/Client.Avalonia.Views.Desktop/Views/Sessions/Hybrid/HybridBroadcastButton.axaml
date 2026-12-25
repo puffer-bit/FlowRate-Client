@@ -25,7 +25,7 @@
                             IsVisible="{Binding !IsCameraOn}"
                             ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding CameraBlockText}"
                             Command="{Binding ToggleCameraCommand}" menus:FlyoutMenu.CloseOnClick="True"/>
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.stop}"
+                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource VideoCameraIcon}" Content="{l:Text camera.stop}"
                             IsVisible="{Binding IsCameraOn}" Command="{Binding ToggleCameraCommand}"
                             menus:FlyoutMenu.CloseOnClick="True"/>
                         <menus:MenuItemButton Icon="{StaticResource ScreenShareIcon}" Content="{l:Text broadcast.screen.start}"
@@ -36,13 +36,13 @@
                         <menus:MenuItemButton Icon="{StaticResource GearIcon}" Content="{l:Text hybrid.screen.change}"
                             IsVisible="{Binding IsScreenShareOn}" Command="{Binding ChangeScreenShareCommand}"
                             menus:FlyoutMenu.CloseOnClick="True"/>
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
+                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource ScreenShareIcon}" Content="{l:Text hybrid.screen.stop}"
                             IsVisible="{Binding IsScreenShareOn}" Command="{Binding ToggleScreenShareCommand}"
                             menus:FlyoutMenu.CloseOnClick="True"/>
                     </StackPanel>
                 </Flyout>
             </Button.Flyout>
-            <Image Width="12" Height="12" Source="{StaticResource DropdownTriangleIcon}"/>
+            <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource DropdownTriangleIcon}"/>
         </Button>
     </Grid>
 </UserControl>

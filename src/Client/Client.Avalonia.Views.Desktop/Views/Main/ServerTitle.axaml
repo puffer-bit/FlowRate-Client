@@ -24,7 +24,7 @@
                 <Setter Property="Background" Value="Transparent"/>
             </Style>
             <Style Selector="^:disabled">
-                <Setter Property="Opacity" Value="0.6"/>
+                <Setter Property="Opacity" Value="{StaticResource DimOpacity}"/>
             </Style>
         </ControlTheme>
         <!-- The chevron turns up while the menu is open -->
@@ -63,9 +63,9 @@
                         Background="{DynamicResource SurfaceRaisedBrush}"
                         VerticalAlignment="Center">
                     <Panel>
-                        <Image Width="18" Height="18" Source="{StaticResource ServerIcon}"
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ServerIcon}"
                                IsVisible="{Binding IsReady}"/>
-                        <Image Width="18" Height="18" Source="{StaticResource DashInCircleIcon}"
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DashInCircleIcon}"
                                IsVisible="{Binding !IsReady}"/>
                     </Panel>
                 </Border>
@@ -104,10 +104,10 @@
                 </MultiBinding>
             </Button.IsVisible>
             <Panel>
-                <Image Width="20" Height="20" Source="{StaticResource HashIcon}"
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource HashIcon}"
                        IsVisible="{Binding SessionList?.IsPrivateMode, TargetNullValue=False}"
                        ToolTip.Tip="{l:Text privateChats.showChannels}"/>
-                <Image Width="20" Height="20" Source="{StaticResource SendIcon}"
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource SendIcon}"
                        IsVisible="{Binding !SessionList?.IsPrivateMode, TargetNullValue=False}"
                        ToolTip.Tip="{l:Text privateChats.showPrivate}"/>
                 <indicators:UnreadDot

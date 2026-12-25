@@ -25,7 +25,7 @@
                 <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
             </Style>
             <Style Selector="^.ended">
-                <Setter Property="Opacity" Value="0.6"/>
+                <Setter Property="Opacity" Value="{StaticResource DimOpacity}"/>
             </Style>
             <Style Selector="^.failed">
                 <Setter Property="Opacity" Value="1"/>
@@ -79,17 +79,15 @@
     <Grid RowDefinitions="Auto, Auto">
 
         <Grid Grid.Row="0" ColumnDefinitions="*, Auto" ColumnSpacing="4" Margin="8,6,6,6">
-            <TextBlock Grid.Column="0"
+            <TextBlock Theme="{StaticResource BodyStrong}" Grid.Column="0"
                        Text="{l:Text tasks.title}"
-                       FontSize="{StaticResource BodyFontSize}"
-                       FontWeight="SemiBold"
                        VerticalAlignment="Center"/>
             <Button Theme="{StaticResource BorderlessButton}" Grid.Column="1" Width="26" Height="26"
                     IsVisible="{Binding HasEnded}"
                     ToolTip.Tip="{l:Text tasks.clear}"
                     Command="{Binding ClearEndedCommand}"
                     AutomationProperties.Name="{l:Text tasks.clear}">
-                <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TrashIcon}"/>
             </Button>
         </Grid>
 
@@ -140,8 +138,7 @@
                                 </Panel>
 
                                 <StackPanel Grid.Column="1" Spacing="3" Margin="0,8" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Title}"
-                                               FontSize="{StaticResource SmallFontSize}"
+                                    <TextBlock Theme="{StaticResource Small}" Text="{Binding Title}"
                                                TextTrimming="CharacterEllipsis"
                                                ToolTip.Tip="{Binding Title}"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
@@ -167,7 +164,7 @@
                                             ToolTip.Tip="{l:Text tasks.cancel}"
                                             AutomationProperties.Name="{l:Text tasks.cancel}"
                                             Command="{Binding CancelCommand}">
-                                        <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                                     </Button>
                                     <Button Theme="{StaticResource BorderlessButton}"
                                             Width="16" Height="16"
@@ -175,7 +172,7 @@
                                             ToolTip.Tip="{l:Text tasks.dismiss}"
                                             AutomationProperties.Name="{l:Text tasks.dismiss}"
                                             Command="{Binding DismissCommand}">
-                                        <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                                     </Button>
                                 </Panel>
                             </Grid>

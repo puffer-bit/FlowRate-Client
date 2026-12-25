@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:rows="clr-namespace:Client.Avalonia.Controls.Rows">
+
+    <!-- The sizes are tokens: a phone has its own (Mobile MobileThemes) -->
+    <ControlTheme x:Key="{x:Type rows:InfoRow}" TargetType="rows:InfoRow">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <TextBlock VerticalAlignment="Center"
+                               FontSize="{DynamicResource InfoRowFontSize}"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               Text="{TemplateBinding Label}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="Auto,*" HorizontalAlignment="Right">
+                        <Image Width="{DynamicResource InfoRowIconSize}" Height="{DynamicResource InfoRowIconSize}"
+                               Margin="{DynamicResource InfoRowIconMargin}" VerticalAlignment="Center"
+                               Source="{TemplateBinding Icon}"
+                               IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                                   FontSize="{DynamicResource InfoRowFontSize}"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{TemplateBinding Value}"/>
+                    </Grid>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^[IsStacked=True]">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource InfoStackIconSpacing}">
+                        <Image Width="{DynamicResource InfoStackIconSize}" Height="{DynamicResource InfoStackIconSize}"
+                               Margin="0,2,0,0" VerticalAlignment="Top" Opacity="{DynamicResource SubtleOpacity}"
+                               Source="{TemplateBinding Icon}"/>
+                        <StackPanel Grid.Column="1" Spacing="1">
+                            <SelectableTextBlock FontSize="{DynamicResource InfoStackValueFontSize}"
+                                                 SelectionBrush="{DynamicResource TextSelectionBrush}"
+                                                 SelectionForegroundBrush="{DynamicResource OnAccentTextBrush}"
+                                                 TextWrapping="Wrap"
+                                                 Text="{TemplateBinding Value}"/>
+                            <TextBlock FontSize="{DynamicResource InfoStackLabelFontSize}"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       Text="{TemplateBinding Label}"/>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

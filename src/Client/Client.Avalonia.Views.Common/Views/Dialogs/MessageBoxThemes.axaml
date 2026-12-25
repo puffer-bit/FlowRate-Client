@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The message box (MessageBoxView) on a desktop and on a phone; its sizes are tokens (MessageBox* in DesignTokens).
+         How its buttons are laid out is in DialogThemes of each platform -->
+
+    <!-- The card around it is drawn by the host: DialogOverlay on a desktop, DialogFrame on a phone, where the
+         card is always narrower than the maximum here -->
+    <ControlTheme x:Key="MessageBox" TargetType="UserControl">
+        <!-- Its own plain template: there is no UserControl theme to base on -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Background="{TemplateBinding Background}"
+                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                  BorderThickness="{TemplateBinding BorderThickness}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </ControlTemplate>
+        </Setter>
+
+        <Setter Property="MinWidth" Value="240"/>
+        <Setter Property="MaxWidth" Value="640"/>
+    </ControlTheme>
+    <ControlTheme x:Key="MessageBoxTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource MessageBoxTitleFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+</ResourceDictionary>

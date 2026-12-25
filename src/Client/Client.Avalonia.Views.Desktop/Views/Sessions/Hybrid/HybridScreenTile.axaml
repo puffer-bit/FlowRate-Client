@@ -103,40 +103,32 @@
                            HorizontalAlignment="Center"
                            TextTrimming="CharacterEllipsis"/>
                 <!-- Our own screen is told apart from the screens of the others -->
-                <TextBlock Text="{Binding SharingLabel}"
+                <TextBlock Theme="{StaticResource Caption}" Text="{Binding SharingLabel}"
                            IsVisible="{Binding !IsSelf}"
                            HorizontalAlignment="Center"
-                           FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
-                <TextBlock Text="{Binding OwnLabel}"
+                <TextBlock Theme="{StaticResource Caption}" Text="{Binding OwnLabel}"
                            IsVisible="{Binding IsSelf}"
                            HorizontalAlignment="Center"
-                           FontSize="{StaticResource CaptionFontSize}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <!-- Why this device does not show the picture: a decoder turned off, or H.264 High it cannot take -->
-                <TextBlock Text="{Binding WatchBlockText}"
+                <TextBlock Theme="{StaticResource Hint}" Text="{Binding WatchBlockText}"
                            IsVisible="{Binding IsWatchBlocked}"
                            HorizontalAlignment="Center"
                            TextAlignment="Center"
-                           TextWrapping="Wrap"
-                           MaxWidth="260"
-                           FontSize="{StaticResource CaptionFontSize}"
-                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           MaxWidth="260"/>
                 <!-- Our own picture: who of the participants cannot play its codec -->
-                <TextBlock Text="{Binding AudienceNote}"
+                <TextBlock Theme="{StaticResource Hint}" Text="{Binding AudienceNote}"
                            IsVisible="{Binding AudienceNote, Converter={x:Static ObjectConverters.IsNotNull}}"
                            HorizontalAlignment="Center"
                            TextAlignment="Center"
-                           TextWrapping="Wrap"
-                           MaxWidth="260"
-                           FontSize="{StaticResource CaptionFontSize}"
-                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                           MaxWidth="260"/>
                 <Button Theme="{StaticResource PrimaryButton}"
                         HorizontalAlignment="Center"
                         Margin="0,4,0,0"
                         Command="{Binding WatchCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Image Width="16" Height="16" Source="{StaticResource EyeIcon}"/>
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource EyeIcon}"/>
                         <TextBlock Text="{l:Text hybrid.screen.watch}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
@@ -189,14 +181,14 @@
                                     Command="{Binding ToggleExpandCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.expand}"
                                     AutomationProperties.Name="{l:Text hybrid.screen.expand}">
-                                <Image Width="20" Height="20" Source="{StaticResource ExpandIcon}"/>
+                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ExpandIcon}"/>
                             </Button>
                             <Button Theme="{StaticResource StreamBarAction}"
                                     IsVisible="{Binding IsExpanded}"
                                     Command="{Binding ToggleExpandCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.collapse}"
                                     AutomationProperties.Name="{l:Text hybrid.screen.collapse}">
-                                <Image Width="20" Height="20" Source="{StaticResource CollapseIcon}"/>
+                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CollapseIcon}"/>
                             </Button>
                         </Panel>
                         <Panel>
@@ -205,14 +197,14 @@
                                     Command="{Binding WatchCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.watch}"
                                     AutomationProperties.Name="{l:Text hybrid.screen.watch}">
-                                <Image Width="20" Height="20" Source="{StaticResource EyeIcon}"/>
+                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource EyeIcon}"/>
                             </Button>
                             <Button Theme="{StaticResource StreamBarAction}"
                                     IsVisible="{Binding IsWatched}"
                                     Command="{Binding StopWatchingCommand}"
                                     ToolTip.Tip="{l:Text hybrid.screen.stopWatching}"
                                     AutomationProperties.Name="{l:Text hybrid.screen.stopWatching}">
-                                <Image Width="20" Height="20" Source="{StaticResource CrossedEyeIcon}"/>
+                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource CrossedEyeIcon}"/>
                             </Button>
                         </Panel>
                     </StackPanel>

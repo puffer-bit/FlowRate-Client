@@ -15,6 +15,9 @@ public sealed class RoleDot : Ellipse
     public static readonly StyledProperty<int?> RoleColorProperty =
         AvaloniaProperty.Register<RoleDot, int?>(nameof(RoleColor));
 
+    // The color of the text, followed while the role has no color of its own
+    private IDisposable? _fillBinding;
+
     public int? RoleColor { get => GetValue(RoleColorProperty); set => SetValue(RoleColorProperty, value); }
 
     public RoleDot()
@@ -35,9 +38,13 @@ public sealed class RoleDot : Ellipse
 
     private void Update()
     {
+        // Left alive, it would paint over the color of the role when the dot is shown or the theme changes
+        _fillBinding?.Dispose();
+        _fillBinding = null;
+
         if (RoleColor is { } rgb)
             Fill = new SolidColorBrush(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
         else
-            this.Bind(FillProperty, this.GetResourceObservable("PrimaryTextBrush"));
+            _fillBinding = Bind(FillProperty, this.GetResourceObservable("PrimaryTextBrush"));
     }
 }

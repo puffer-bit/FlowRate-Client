@@ -3,6 +3,7 @@
      The ring has no template: ProgressRingRenderer draws it on the render thread. -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
         xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators"
         x:CompileBindings="True">
 
@@ -31,7 +32,7 @@
       <Style Selector="^.smooth">
         <Setter Property="Transitions">
           <Transitions>
-            <DoubleTransition Property="ValueAngle" Duration="0:0:0.25" Easing="CubicEaseOut"/>
+            <DoubleTransition Property="ValueAngle" Duration="{anim:Motion Long}" Easing="{anim:Ease Enter}"/>
           </Transitions>
         </Setter>
       </Style>

@@ -1,21 +1,21 @@
 <UserControl xmlns:images="clr-namespace:Client.Avalonia.Controls.Images;assembly=Client.Avalonia.Controls"
              xmlns:volumeIcons="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns="https://github.com/avaloniaui"
-             xmlns:video="clr-namespace:Client.Avalonia.Video;assembly=Client.Avalonia.Video"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:local="clr-namespace:Client.Views.Shared.Chat"
              xmlns:vm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
-             xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat;assembly=Client.Avalonia.Views.Common"
-             x:Class="Client.Views.Sessions.Chat.ChatVideoPlayer"
-             x:DataType="vm:ChatFileVM">
+             x:Class="Client.Views.Shared.Chat.ChatVideoPlayer"
+             x:CompileBindings="True" x:DataType="vm:ChatFileVM">
     <!-- A plate in the list; in a bubble the bubble is its plate and the name is left out (MsgPlayerCardTheme, MsgListOnlyTheme) -->
-    <Border x:Name="PlayerBorder" Theme="{StaticResource MsgPlayerCardTheme}" MaxWidth="400" HorizontalAlignment="Left" Margin="0,0,0,4" CornerRadius="{StaticResource ControlCornerRadius}"
-            sharedChat:ChatImagePresence.Image="{Binding}">
+    <Border x:Name="PlayerBorder" Theme="{StaticResource MsgPlayerCardTheme}" Margin="0,0,0,4" CornerRadius="{StaticResource ControlCornerRadius}"
+            local:ChatImagePresence.Image="{Binding}">
         <Grid x:Name="PlayerLayout" RowDefinitions="Auto,Auto" RowSpacing="4">
             <images:MediaFrame x:Name="VideoFrame" MediaWidth="{Binding PlayerWidth}" MediaHeight="{Binding PlayerHeight}">
                 <Border Background="Transparent" Tapped="OnVideoTapped">
                     <Panel>
-                        <video:VideoView x:Name="VideoSurface" IsHitTestVisible="False"/>
+                        <!-- Draws the frames; every platform gives its own -->
+                        <Decorator x:Name="SurfaceHost" IsHitTestVisible="False"/>
                         <!-- The frame the sender's client took, until the video shows its own -->
                         <Image x:Name="PosterImage" Source="{Binding Poster}" Stretch="Uniform" IsHitTestVisible="False"/>
                     </Panel>
@@ -23,29 +23,29 @@
             </images:MediaFrame>
             <StackPanel Grid.Row="1" Spacing="2">
                 <Grid Theme="{StaticResource MsgListOnlyTheme}" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                    <TextBlock Text="{Binding FileName}" FontSize="{StaticResource MicroFontSize}" TextTrimming="CharacterEllipsis" MaxLines="1"
+                    <TextBlock Theme="{StaticResource Micro}" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" MaxLines="1"
                                ToolTip.Tip="{Binding FileName}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="{StaticResource MicroFontSize}" VerticalAlignment="Center"
+                    <TextBlock Theme="{StaticResource Micro}" Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                 </Grid>
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
-                    <Button Theme="{StaticResource GhostButton}" x:Name="PlayButton" Click="OnPlay" Width="24" Height="24" Padding="0"
+                    <Button Theme="{StaticResource GhostButton}" x:Name="PlayButton" Click="OnPlay" Width="{StaticResource PlayerButtonSize}" Height="{StaticResource PlayerButtonSize}" Padding="0"
                             ToolTip.Tip="{l:Text chat.video.play}"
                             AutomationProperties.Name="{l:Text chat.video.play}">
                         <Panel>
-                            <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="14" Height="14" IsVisible="False"/>
-                            <Image x:Name="PlayImage" Source="{StaticResource PlayIcon}" Width="14" Height="14"/>
-                            <Image x:Name="PauseImage" Source="{StaticResource AudioPauseIcon}" Width="14" Height="14" IsVisible="False"/>
+                            <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
+                            <Image x:Name="PlayImage" Source="{StaticResource PlayIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
+                            <Image x:Name="PauseImage" Source="{StaticResource AudioPauseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
                         </Panel>
                     </Button>
                     <Slider x:Name="SeekSlider" Grid.Column="1" Minimum="0" Maximum="1" IsEnabled="False"
-                            Height="24" VerticalAlignment="Center"
+                            Height="{StaticResource PlayerButtonSize}" VerticalAlignment="Center"
                             ToolTip.Tip="{l:Text chat.video.seek}"/>
-                    <TextBlock x:Name="TimeText" Grid.Column="2" Text="0:00 / 0:00" FontSize="{StaticResource MicroFontSize}"
+                    <TextBlock Theme="{StaticResource Micro}" x:Name="TimeText" Grid.Column="2" Text="0:00 / 0:00"
                                VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
-                    <Button Theme="{StaticResource GhostButton}" x:Name="VolumeButton" Grid.Column="3" Width="24" Height="24" Padding="0"
+                    <Button Theme="{StaticResource GhostButton}" x:Name="VolumeButton" Grid.Column="3" Width="{StaticResource PlayerButtonSize}" Height="{StaticResource PlayerButtonSize}" Padding="0"
                             ToolTip.Tip="{l:Text peer.volume}">
-                        <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="14" Height="14"/>
+                        <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
                                 <StackPanel Spacing="2">
@@ -53,29 +53,30 @@
                                     <Grid Margin="8,0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                         <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="100"
                                                 ToolTip.Tip="{l:Text peer.volume}"/>
-                                        <TextBlock x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
-                                                   TextAlignment="Right" VerticalAlignment="Center" FontSize="{StaticResource MicroFontSize}"
+                                        <TextBlock Theme="{StaticResource Micro}" x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
+                                                   TextAlignment="Right" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     </Grid>
                                 </StackPanel>
                             </Flyout>
                         </Button.Flyout>
                     </Button>
-                    <Button Theme="{StaticResource GhostButton}" Grid.Column="4" Width="24" Height="24" Padding="0" Click="OnFullscreen"
+                    <Button Theme="{StaticResource GhostButton}" x:Name="FullscreenButton" Grid.Column="4" Width="{StaticResource PlayerButtonSize}" Height="{StaticResource PlayerButtonSize}" Padding="0" Click="OnFullscreen"
+                            IsVisible="False"
                             ToolTip.Tip="{l:Text hybrid.fullscreen}"
                             AutomationProperties.Name="{l:Text hybrid.fullscreen}">
-                        <Image Source="{StaticResource FullscreenIcon}" Width="14" Height="14"/>
+                        <Image Source="{StaticResource FullscreenIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
                     </Button>
                 </Grid>
-                <TextBlock Text="{l:Text chat.file.saved}" IsVisible="{Binding IsSaved}" FontSize="{StaticResource MicroFontSize}"
+                <TextBlock Theme="{StaticResource Micro}" Text="{l:Text chat.file.saved}" IsVisible="{Binding IsSaved}"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <ProgressBar x:Name="StreamBar" Minimum="0" Maximum="1" Height="3" IsVisible="False"/>
                 <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Height="3"
                              IsVisible="{Binding IsDownloading}"/>
-                <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="{StaticResource MicroFontSize}"
+                <TextBlock Theme="{StaticResource Micro}" Text="{Binding Error}" IsVisible="{Binding HasError}"
                            Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
-                <TextBlock x:Name="PlaybackError" Text="{l:Text chat.video.failed}" IsVisible="False"
-                           Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource MicroFontSize}" TextWrapping="Wrap"/>
+                <TextBlock Theme="{StaticResource Micro}" x:Name="PlaybackError" Text="{l:Text chat.video.failed}" IsVisible="False"
+                           Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
             </StackPanel>
         </Grid>
     </Border>

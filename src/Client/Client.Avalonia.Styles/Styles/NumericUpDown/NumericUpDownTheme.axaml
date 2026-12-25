@@ -45,7 +45,7 @@
         </Style>
         <!-- At the minimum or maximum the spinner disables the matching button -->
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.35"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
             <Setter Property="Cursor" Value="Arrow"/>
         </Style>
     </ControlTheme>

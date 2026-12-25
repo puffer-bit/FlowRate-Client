@@ -1,11 +1,70 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Small parts several screens of a phone share. Keys of other dictionaries are taken as DynamicResource:
          a dictionary of the application doesn't see its neighbours while it loads -->
 
     <!-- Replaces the token of DesignTokens: a slider tall enough for a finger -->
     <x:Double x:Key="SliderMinHeight">44</x:Double>
+    <!-- And facts, section titles and row arrows a step larger than on a desktop -->
+    <x:Double x:Key="SectionCaptionFontSize">13</x:Double>
+    <x:Double x:Key="InfoRowFontSize">14</x:Double>
+    <x:Double x:Key="InfoRowIconSize">16</x:Double>
+    <Thickness x:Key="InfoRowIconMargin">0,0,6,0</Thickness>
+    <x:Double x:Key="InfoStackValueFontSize">15</x:Double>
+    <x:Double x:Key="InfoStackLabelFontSize">13</x:Double>
+    <x:Double x:Key="InfoStackIconSize">22</x:Double>
+    <x:Double x:Key="InfoStackIconSpacing">16</x:Double>
+    <x:Double x:Key="RowArrowSize">16</x:Double>
+    <CornerRadius x:Key="CardCornerRadius">14</CornerRadius>
+    <Thickness x:Key="CardBorderThickness">1</Thickness>
+    <Thickness x:Key="CardContentPadding">16,14</Thickness>
+    <x:Double x:Key="ChoiceCardTitleFontSize">15</x:Double>
+    <x:Double x:Key="MemberChipMinHeight">44</x:Double>
+    <Thickness x:Key="TileButtonMargin">5,0</Thickness>
+    <Thickness x:Key="TileButtonPadding">8,12</Thickness>
+    <x:Double x:Key="TileButtonMinHeight">68</x:Double>
+    <CornerRadius x:Key="TileButtonCornerRadius">14</CornerRadius>
+    <x:Double x:Key="TileButtonIconSize">24</x:Double>
+    <x:Double x:Key="TileButtonFontSize">13</x:Double>
+    <Thickness x:Key="RowButtonPadding">16,12</Thickness>
+    <x:Double x:Key="RowButtonMinHeight">60</x:Double>
+    <x:Boolean x:Key="RowButtonShowHover">False</x:Boolean>
+    <x:Double x:Key="RowButtonIconSize">36</x:Double>
+    <x:Double x:Key="RowButtonTitleFontSize">15</x:Double>
+    <x:Double x:Key="RowButtonHintFontSize">13</x:Double>
+    <x:Double x:Key="RowButtonActionFontSize">14</x:Double>
+    <Thickness x:Key="RowInsetMargin">66,0,0,0</Thickness>
+    <Thickness x:Key="RowContentMargin">16,4,16,14</Thickness>
+    <x:Double x:Key="RowActionSize">44</x:Double>
+    <x:Double x:Key="RowActionIconSize">20</x:Double>
+    <x:Double x:Key="FieldMinHeight">44</x:Double>
+    <x:Double x:Key="FormButtonMinHeight">44</x:Double>
+    <x:Double x:Key="TextAreaHeight">96</x:Double>
+    <x:Double x:Key="NumberFieldWidth">NaN</x:Double>
+    <x:Double x:Key="FormAvatarSize">96</x:Double>
+    <x:Double x:Key="QrCodeSize">240</x:Double>
+    <x:Double x:Key="MessageBoxTitleFontSize">17</x:Double>
+    <x:Double x:Key="MessageBoxIconSize">40</x:Double>
+    <Thickness x:Key="MessageBoxBodyMargin">16,0,0,0</Thickness>
+    <!-- Selecting with a finger fights scrolling; what can be copied has its button -->
+    <x:Boolean x:Key="MessageBoxTextHitTest">False</x:Boolean>
+    <x:Double x:Key="MiniatureBarHeight">4</x:Double>
+    <x:Double x:Key="SidePanelButtonSize">44</x:Double>
+    <x:Double x:Key="SidePanelButtonIconSize">20</x:Double>
+    <Thickness x:Key="SidePanelButtonMargin">0</Thickness>
+    <x:Double x:Key="ViewerAvatarSize">40</x:Double>
+    <Thickness x:Key="ViewerRowPadding">8,6</Thickness>
+    <x:Double x:Key="ViewerRowMinHeight">56</x:Double>
+    <x:Double x:Key="PlayerButtonSize">28</x:Double>
+    <x:Double x:Key="GlobalPlayerNameWidth">NaN</x:Double>
+    <Thickness x:Key="GlobalPlayerPadding">6,3</Thickness>
+
+    <!-- A round button with an icon in a header, a list or a composer, sized for a finger -->
+    <ControlTheme x:Key="RoundIconButton" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
+        <Setter Property="Width" Value="44"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+    </ControlTheme>
 
     <!-- The arrow of the back button in the headers of a chat and a session, drawn on a 22 px grid -->
     <ControlTheme x:Key="BackArrow" TargetType="Path">
@@ -17,48 +76,5 @@
         <Setter Property="StrokeThickness" Value="1.75"/>
         <Setter Property="StrokeLineCap" Value="Round"/>
         <Setter Property="StrokeJoin" Value="Round"/>
-    </ControlTheme>
-
-    <!-- The circle under the icon of a notification, a faint tint of the color of its kind -->
-    <ControlTheme x:Key="KindTint" TargetType="Ellipse">
-        <Setter Property="Opacity" Value="0.16"/>
-        <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
-        <Style Selector="^.success">
-            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
-        </Style>
-        <Style Selector="^.warning">
-            <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="^.error">
-            <Setter Property="Fill" Value="{DynamicResource ErrorBrush}"/>
-        </Style>
-    </ControlTheme>
-
-    <!-- Placeholders shown in place of a list, one at a time, in the proportions of EmptyState, so the
-         states of a list look alike -->
-    <ControlTheme x:Key="ListPlaceholder" TargetType="StackPanel">
-        <Setter Property="Orientation" Value="Vertical"/>
-        <Setter Property="Spacing" Value="6"/>
-        <Setter Property="Margin" Value="24"/>
-        <Setter Property="MaxWidth" Value="340"/>
-        <Setter Property="HorizontalAlignment" Value="Center"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="anim:Presence.Appear" Value="Rise"/>
-    </ControlTheme>
-    <ControlTheme x:Key="PlaceholderImage" TargetType="Image">
-        <Setter Property="Width" Value="72"/>
-        <Setter Property="Height" Value="72"/>
-        <Setter Property="Margin" Value="0,0,0,10"/>
-    </ControlTheme>
-    <ControlTheme x:Key="PlaceholderText" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        <Setter Property="TextWrapping" Value="WrapWithOverflow"/>
-        <Setter Property="TextAlignment" Value="Center"/>
-    </ControlTheme>
-    <ControlTheme x:Key="PlaceholderTitle" TargetType="TextBlock" BasedOn="{StaticResource PlaceholderText}">
-        <Setter Property="FontSize" Value="{DynamicResource DialogTitleFontSize}"/>
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
     </ControlTheme>
 </ResourceDictionary>

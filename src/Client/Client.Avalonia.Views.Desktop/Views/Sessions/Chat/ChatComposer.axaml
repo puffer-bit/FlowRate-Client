@@ -58,8 +58,8 @@
                          sends the message without one -->
                     <Grid ColumnDefinitions="Auto, *, Auto" Margin="10,8,6,0"
                           IsVisible="{Binding IsLinkPreviewBarVisible}">
-                        <Image Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0"
-                               VerticalAlignment="Center" Opacity="0.8"
+                        <Image Grid.Column="0" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="0,0,8,0"
+                               VerticalAlignment="Center" Opacity="{StaticResource SubtleOpacity}"
                                Source="{StaticResource FormatLinkIcon}"/>
                         <ContentControl Grid.Column="1" Content="{Binding ComposerLinkPreview}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
                                         IsVisible="{Binding ComposerLinkPreview, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -84,7 +84,7 @@
                                 ToolTip.Tip="{l:Text chat.linkPreview.close}"
                                 Command="{Binding CloseLinkPreviewCommand}"
                                 AutomationProperties.Name="{l:Text chat.linkPreview.close}">
-                            <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                         </Button>
                     </Grid>
 
@@ -99,7 +99,7 @@
                                 ToolTip.Tip="{Binding AttachToolTip}"
                                 ToolTip.ShowOnDisabled="True"
                                 AutomationProperties.Name="{Binding AttachToolTip}">
-                            <Image Width="20" Height="20" Source="{StaticResource ClipIcon}"/>
+                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ClipIcon}"/>
                             <!-- What is done to images attached from now on, also before any is attached -->
                             <Button.ContextFlyout>
                                 <Flyout Placement="TopEdgeAlignedLeft">
@@ -185,10 +185,9 @@
                         </TextBox>
 
                         <!-- Characters left; appears only near the limit -->
-                        <TextBlock Grid.Column="2"
+                        <TextBlock Theme="{StaticResource Micro}" Grid.Column="2"
                                    VerticalAlignment="Bottom"
                                    Margin="6,0,6,8"
-                                   FontSize="{StaticResource MicroFontSize}"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    IsVisible="{Binding IsLengthCounterVisible}"
                                    Text="{Binding RemainingCharacters}"/>
@@ -230,7 +229,7 @@
                                       Classes.off="{Binding !#SendButton.IsEnabled}"
                                       IsVisible="{Binding !IsMessageSending}"
                                       Width="18" Height="18"
-                                      Data="M3,3 L16.5,9 L3,15 L5.25,9 Z M5.25,9 H10.5"/>
+                                      Data="{StaticResource SendShape}"/>
                             </Panel>
                         </Button>
                     </Grid>

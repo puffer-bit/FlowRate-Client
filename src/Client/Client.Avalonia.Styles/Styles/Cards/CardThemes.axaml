@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- The surface a group of rows or a part of a screen lies on. Rows reach its edges; anything else takes
+         Padding="{StaticResource CardContentPadding}". A phone outlines it and rounds it more (Mobile MobileThemes) -->
+    <ControlTheme x:Key="Card" TargetType="Border">
+        <Setter Property="CornerRadius" Value="{DynamicResource CardCornerRadius}"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource CardBorderThickness}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
+    </ControlTheme>
+</ResourceDictionary>

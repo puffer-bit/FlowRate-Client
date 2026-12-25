@@ -9,14 +9,38 @@ using Client.Avalonia.Localization;
 using Client.Core.Media;
 using Client.Services;
 using Client.ViewModels.Sessions.Chat;
-using Client.Views.Shared;
-using Client.Views.Shared.Chat;
 using Client.Views.Shared.Common;
 
-namespace Client.Views.Sessions.Chat;
+namespace Client.Views.Shared.Chat;
 
-public sealed partial class ChatVideoPlayer : UserControl
+/// <summary>
+/// A video of a message. What draws its frames is given by the platform, which derives from this player.
+/// </summary>
+public partial class ChatVideoPlayer : UserControl
 {
+    /// <summary>
+    /// The player can be opened in a window of its own. Not a binding: in that window the button is out of this view.
+    /// </summary>
+    public bool HasFullscreen
+    {
+        get => FullscreenButton.IsVisible;
+        set => FullscreenButton.IsVisible = value;
+    }
+
+    /// <summary>The width the card keeps to whatever the video is; without it the card is as wide as its video.</summary>
+    public double? FixedMaxWidth
+    {
+        get;
+        set
+        {
+            field = value;
+            ApplyInlineWidth();
+        }
+    }
+
+    // Both are called under the lock, the first one on a thread of the decoder
+    private readonly Action<RawVideoFrame>? _pushFrame;
+    private readonly Action? _clearSurface;
     private readonly IChatVideoSession? _session;
     private readonly object _surfaceLock = new();
     private volatile bool _attached;
@@ -27,12 +51,16 @@ public sealed partial class ChatVideoPlayer : UserControl
     // The video being played has shown a frame of its own, which hides the frame it was sent with
     private volatile bool _framed;
 
-    public ChatVideoPlayer() : this(ViewServices.Get<IChatVideoSession>()) { }
+    public ChatVideoPlayer() : this(null, null, null, null) { }
 
-    internal ChatVideoPlayer(IChatVideoSession? session)
+    protected ChatVideoPlayer(IChatVideoSession? session, Control? surface, Action<RawVideoFrame>? pushFrame, Action? clearSurface)
     {
         _session = session;
+        _pushFrame = pushFrame;
+        _clearSurface = clearSurface;
         InitializeComponent();
+        SurfaceHost.Child = surface;
+        ApplyInlineWidth();
         _controls = new ChatPlayerControls(SeekSlider, VolumeSlider, VolumeText, TimeText, VolumeButton,
             canSeek: () => _session?.IsCurrent(DataContext as ChatFileVM) == true,
             seek: position => { if (DataContext is ChatFileVM file) _session?.Seek(file, position); },
@@ -83,8 +111,7 @@ public sealed partial class ChatVideoPlayer : UserControl
             _fullscreen = null;
             Width = inlineWidth;
             Height = inlineHeight;
-            PlayerBorder.MaxWidth = (DataContext as ChatFileVM)?.PlayerCardWidth ?? 400;
-            PlayerBorder.HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left;
+            ApplyInlineWidth();
             VideoFrame.IsExpanded = false;
             PlayerLayout.RowDefinitions = InlineRows();
             Content = PlayerBorder;
@@ -95,6 +122,14 @@ public sealed partial class ChatVideoPlayer : UserControl
     }
 
     private RowDefinitions InlineRows() => new("Auto,Auto");
+
+    private void ApplyInlineWidth()
+    {
+        PlayerBorder.MaxWidth = FixedMaxWidth ?? (DataContext as ChatFileVM)?.PlayerCardWidth ?? 400;
+        PlayerBorder.HorizontalAlignment = FixedMaxWidth == null
+            ? global::Avalonia.Layout.HorizontalAlignment.Left
+            : global::Avalonia.Layout.HorizontalAlignment.Stretch;
+    }
 
     private void OnVideoTapped(object? sender, TappedEventArgs e)
     {
@@ -160,7 +195,7 @@ public sealed partial class ChatVideoPlayer : UserControl
         }
         _fullscreen?.Close();
         lock (_surfaceLock)
-            VideoSurface.Clear();
+            _clearSurface?.Invoke();
         ResetInteraction();
         base.OnDetachedFromVisualTree(e);
     }
@@ -179,10 +214,10 @@ public sealed partial class ChatVideoPlayer : UserControl
         if (_ready)
         {
             lock (_surfaceLock)
-                VideoSurface.Clear();
+                _clearSurface?.Invoke();
             if (_fullscreen == null)
             {
-                PlayerBorder.MaxWidth = _file?.PlayerCardWidth ?? 400;
+                ApplyInlineWidth();
                 PlayerLayout.RowDefinitions = InlineRows();
             }
         }
@@ -205,7 +240,7 @@ public sealed partial class ChatVideoPlayer : UserControl
         {
             if (_attached && _session?.IsCurrent(_file) == true)
             {
-                VideoSurface.PushFrame(frame);
+                _pushFrame?.Invoke(frame);
                 if (!_framed)
                 {
                     _framed = true;
@@ -218,7 +253,7 @@ public sealed partial class ChatVideoPlayer : UserControl
     // Only the video being played has frames: its file is downloaded and decoded on Play, not on display.
     private void RedisplayCurrent()
     {
-        if (!_ready || !_attached || !IsEffectivelyVisible || DataContext is not ChatFileVM { IsVideo: true } file)
+        if (!_ready || !_attached || DataContext is not ChatFileVM { IsVideo: true } file)
             return;
         _file = file;
         if (_session?.IsCurrent(file) == true)

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -22,21 +23,21 @@
         <ControlTheme x:Key="NotRungAvatar" TargetType="avatars:UserAvatar" BasedOn="{StaticResource {x:Type avatars:UserAvatar}}">
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}"/>
                 </Transitions>
             </Setter>
             <Style Selector="^.dim">
-                <Setter Property="Opacity" Value="0.35"/>
+                <Setter Property="Opacity" Value="{StaticResource AwayOpacity}"/>
             </Style>
         </ControlTheme>
         <ControlTheme x:Key="NotRungText" TargetType="StackPanel">
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}"/>
                 </Transitions>
             </Setter>
             <Style Selector="^.dim">
-                <Setter Property="Opacity" Value="0.35"/>
+                <Setter Property="Opacity" Value="{StaticResource AwayOpacity}"/>
             </Style>
         </ControlTheme>
     </UserControl.Resources>
@@ -45,10 +46,9 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="8,8,8,6" Spacing="6">
             <!-- The same header as over the users of a chat -->
-            <Grid ColumnDefinitions="14,*" ColumnSpacing="6" Margin="6,0">
-                <Image Width="14" Height="14" Source="{StaticResource MicrophoneIcon}"/>
-                <TextBlock Grid.Column="1" Text="{l:Text privateChats.members}" VerticalAlignment="Center"
-                           FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="6,0">
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource MicrophoneIcon}"/>
+                <TextBlock Theme="{StaticResource CaptionStrong}" Grid.Column="1" Text="{l:Text privateChats.members}" VerticalAlignment="Center"
                            Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
             </Grid>
             <ListBox Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single"
@@ -65,16 +65,15 @@
 
             <!-- Members of the chat who are not in its call -->
             <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding Call.HasMembers}">
-                <Grid ColumnDefinitions="14,*,Auto" ColumnSpacing="6" Margin="6,0">
-                    <Image Width="14" Height="14" Source="{StaticResource BaseUsersIcon}"/>
-                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{l:Text calls.notInCall}"
-                               FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="6,0">
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource BaseUsersIcon}"/>
+                    <TextBlock Theme="{StaticResource CaptionStrong}" Grid.Column="1" VerticalAlignment="Center" Text="{l:Text calls.notInCall}"
                                Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
                     <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2" Padding="4" Width="24" Height="24"
                             Command="{Binding Call.RingEveryone}"
                             ToolTip.Tip="{l:Text calls.ringEveryone}"
                             AutomationProperties.Name="{l:Text calls.ringEveryone}">
-                        <Image Width="16" Height="16" Source="{StaticResource ChatCallStartedIcon}"/>
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ChatCallStartedIcon}"/>
                     </Button>
                 </Grid>
                 <!-- Only the members in view are made: the panel scrolls, and the rows below it wait -->
@@ -96,7 +95,7 @@
                                                                           IsEnabled="{Binding !IsRinging}"
                                                                           Command="{Binding Ring}"/>
                                                     <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanRemoveFromGroup}"/>
-                                                    <menus:MenuItemButton Classes="danger" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
+                                                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithCrossIcon}" Content="{l:Text privateChats.removeMember}"
                                                                           menus:FlyoutMenu.CloseOnClick="True"
                                                                           IsVisible="{Binding CanRemoveFromGroup}"
                                                                           Command="{Binding RemoveFromGroup}"/>
@@ -116,10 +115,10 @@
 
                                             <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding DisplayedName}"
                                                                    TextTrimming="CharacterEllipsis"/>
-                                            <Image Width="14" Height="14" VerticalAlignment="Center"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                    Source="{StaticResource CrownIcon}" IsVisible="{Binding IsOwner}"
                                                    ToolTip.Tip="{l:Text privateChats.owner}"/>
-                                            <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="16"/>
+                                            <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="{StaticResource IconSizeS}"/>
                                         </StackPanel>
                                         <TextBlock Text="{Binding StatusText}" FontSize="{StaticResource MicroFontSize}"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"
@@ -131,7 +130,7 @@
                                             Command="{Binding Ring}"
                                             ToolTip.Tip="{l:Text calls.ringAgain}"
                                             AutomationProperties.Name="{l:Text calls.ringAgain}">
-                                        <Image Width="16" Height="16" Source="{StaticResource ChatCallStartedIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ChatCallStartedIcon}"/>
                                     </Button>
                                 </Grid>
                             </Border>

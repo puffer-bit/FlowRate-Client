@@ -53,7 +53,7 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
             </Style>
             <Style Selector="^:pressed">
-                <Setter Property="Opacity" Value="0.75"/>
+                <Setter Property="Opacity" Value="{StaticResource SubtleOpacity}"/>
             </Style>
             <Style Selector="^:focus-visible /template/ Border#StateBorder">
                 <Setter Property="BorderBrush" Value="{DynamicResource PrimaryTextBrush}"/>
@@ -62,7 +62,7 @@
         <!-- A permission that cannot be changed here is dimmed -->
         <ControlTheme x:Key="PermissionRow" TargetType="Grid">
             <Style Selector="^:disabled">
-                <Setter Property="Opacity" Value="0.5"/>
+                <Setter Property="Opacity" Value="{StaticResource DisabledOpacity}"/>
             </Style>
         </ControlTheme>
     </UserControl.Resources>
@@ -103,7 +103,7 @@
             <Border Grid.Column="1" Theme="{StaticResource Divider}" Classes="vertical"/>
 
             <Grid Grid.Column="2" Margin="20,16,20,12" RowDefinitions="Auto,Auto,*" RowSpacing="12">
-                <TextBlock FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Text="{Binding SelectedRole?.Name}"
+                <TextBlock Theme="{StaticResource Subtitle}" Text="{Binding SelectedRole?.Name}"
                            TextTrimming="CharacterEllipsis"/>
                 <Border Grid.Row="1" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}"
                         Background="{DynamicResource SettingsCardBackgroundBrush}"
@@ -142,7 +142,7 @@
 
         <!-- Footer -->
         <Grid Grid.Row="4" Margin="24,14" ColumnDefinitions="*, Auto" ColumnSpacing="12">
-            <TextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}"
+            <TextBlock Theme="{StaticResource Small}" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap"
                        Foreground="{DynamicResource ErrorBrush}" Text="{Binding GeneralError}"
                        IsVisible="{Binding GeneralError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 

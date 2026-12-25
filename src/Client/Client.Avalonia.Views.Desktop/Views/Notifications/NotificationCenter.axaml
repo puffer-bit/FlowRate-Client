@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
@@ -26,10 +27,8 @@
     <Grid RowDefinitions="Auto, Auto">
 
         <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="4" Margin="8,6,6,6">
-            <TextBlock Grid.Column="0"
+            <TextBlock Theme="{StaticResource BodyStrong}" Grid.Column="0"
                        Text="{l:Text notification.center.title}"
-                       FontSize="{StaticResource BodyFontSize}"
-                       FontWeight="SemiBold"
                        VerticalAlignment="Center"/>
             <!-- The sound of notifications; one button, shown by the state it would change -->
             <Panel Grid.Column="1">
@@ -38,14 +37,14 @@
                         ToolTip.Tip="{l:Text notification.center.mute}"
                         Command="{Binding ToggleSoundCommand}"
                         AutomationProperties.Name="{l:Text notification.center.mute}">
-                    <Image Width="16" Height="16" Source="{StaticResource HighVolumeIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource HighVolumeIcon}"/>
                 </Button>
                 <Button Theme="{StaticResource BorderlessButton}" Width="26" Height="26"
                         IsVisible="{Binding IsSoundMuted}"
                         ToolTip.Tip="{l:Text notification.center.unmute}"
                         Command="{Binding ToggleSoundCommand}"
                         AutomationProperties.Name="{l:Text notification.center.unmute}">
-                    <Image Width="16" Height="16" Source="{StaticResource CrossedNoVolumeIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CrossedNoVolumeIcon}"/>
                 </Button>
             </Panel>
 
@@ -54,7 +53,7 @@
                     ToolTip.Tip="{l:Text notification.center.clear}"
                     Command="{Binding ClearHistoryCommand}"
                     AutomationProperties.Name="{l:Text notification.center.clear}">
-                <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>
+                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TrashIcon}"/>
             </Button>
         </Grid>
 
@@ -90,30 +89,21 @@
                                         Classes.warning="{Binding IsWarning}"
                                         Classes.error="{Binding IsError}"/>
 
-                                <Panel Grid.Column="1" Width="18" Height="18" Margin="9,9,9,9" VerticalAlignment="Top">
-                                    <Image Source="{StaticResource IInCircleIcon}" IsVisible="{Binding IsInfo}"/>
-                                    <Image Source="{StaticResource MarkInCircleIcon}" IsVisible="{Binding IsSuccess}"/>
-                                    <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding IsWarning}"/>
-                                    <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding IsError}"/>
-                                </Panel>
+                                <Image Grid.Column="1" Width="18" Height="18" Margin="9,9,9,9" VerticalAlignment="Top"
+                                       Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
 
                                 <StackPanel Grid.Column="2" Spacing="2" Margin="0,8" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Title}"
-                                               FontSize="{StaticResource SmallFontSize}"
+                                    <TextBlock Theme="{StaticResource Small}" Text="{Binding Title}"
                                                TextWrapping="Wrap"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                    <TextBlock Text="{Binding Message}"
-                                               IsVisible="{Binding HasMessage}"
-                                               FontSize="{StaticResource CaptionFontSize}"
-                                               TextWrapping="Wrap"
-                                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <TextBlock Theme="{StaticResource Hint}" Text="{Binding Message}"
+                                               IsVisible="{Binding HasMessage}"/>
                                 </StackPanel>
 
                                 <Panel Grid.Column="3" Margin="8,9,8,0" MinWidth="32" VerticalAlignment="Top">
                                     <!-- Under the pointer the time gives its place to the cross that removes the entry -->
-                                    <TextBlock IsVisible="{Binding !#Entry.IsPointerOver}"
+                                    <TextBlock Theme="{StaticResource Micro}" IsVisible="{Binding !#Entry.IsPointerOver}"
                                                Text="{Binding TimeText}"
-                                               FontSize="{StaticResource MicroFontSize}"
                                                HorizontalAlignment="Right"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     <Button Theme="{StaticResource BorderlessButton}" IsVisible="{Binding #Entry.IsPointerOver}"
@@ -121,7 +111,7 @@
                                             HorizontalAlignment="Right"
                                             Command="{Binding $parent[ItemsControl].((notificationVm:NotificationCenterVM)DataContext)?.RemoveCommand}"
                                             CommandParameter="{Binding}">
-                                        <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                                     </Button>
                                 </Panel>
                             </Grid>

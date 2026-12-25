@@ -17,17 +17,14 @@
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Padding="{TemplateBinding Padding}">
                     <Grid ColumnDefinitions="Auto, *">
-                        <Image Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Top"
+                        <Image Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" Margin="0,0,12,0" VerticalAlignment="Top"
                                Source="{DynamicResource IInCircleIcon}" />
 
                         <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="{TemplateBinding Header}"
+                            <TextBlock Theme="{DynamicResource BodyStrong}" Text="{TemplateBinding Header}"
                                        IsVisible="{TemplateBinding Header, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                       FontWeight="SemiBold"
-                                       FontSize="{DynamicResource BodyFontSize}"
                                        Foreground="{DynamicResource InfoBrush}" />
-                            <TextBlock Text="{TemplateBinding Message}"
-                                       FontSize="{DynamicResource SmallFontSize}"
+                            <TextBlock Theme="{DynamicResource Small}" Text="{TemplateBinding Message}"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource PrimaryTextBrush}" />
                         </StackPanel>

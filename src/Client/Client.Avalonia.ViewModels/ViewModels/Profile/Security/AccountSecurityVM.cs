@@ -108,6 +108,7 @@ public sealed class AccountSecurityVM : ReactiveObject
             this.RaisePropertyChanged(nameof(IsTwoFactorEnabled));
             this.RaisePropertyChanged(nameof(HasPasskeys));
             this.RaisePropertyChanged(nameof(PasswordState));
+            this.RaisePropertyChanged(nameof(PasswordAction));
             this.RaisePropertyChanged(nameof(CodesState));
             this.RaisePropertyChanged(nameof(PasskeysState));
             this.RaisePropertyChanged(nameof(IsPasswordProofAsked));
@@ -121,6 +122,8 @@ public sealed class AccountSecurityVM : ReactiveObject
     public bool HasPasskeys => Passkeys.Count > 0;
 
     public string PasswordState => Strings.Get(HasPassword ? "accountSecurity.password.set" : "accountSecurity.password.notSet");
+
+    public string PasswordAction => Strings.Get(HasPassword ? "accountSecurity.password.change" : "accountSecurity.password.add");
 
     public string CodesState => Strings.Get(IsTwoFactorEnabled ? "accountSecurity.codes.on" : "accountSecurity.codes.off");
 
@@ -141,11 +144,17 @@ public sealed class AccountSecurityVM : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsRecoveryPhraseShown));
+            this.RaisePropertyChanged(nameof(PhraseAction));
+            this.RaisePropertyChanged(nameof(PhraseIconKey));
             this.RaisePropertyChanged(nameof(RecoveryPhraseText));
         }
     }
 
     public bool IsRecoveryPhraseShown => RecoveryPhrase != null;
+
+    /// <summary>One row shows the kept phrase and hides it again</summary>
+    public string PhraseAction => Strings.Get(IsRecoveryPhraseShown ? "common.hide" : "accountSecurity.phrase.show");
+    public string PhraseIconKey => IsRecoveryPhraseShown ? "CrossedEyeIcon" : "EyeIcon";
 
     /// <summary>Desktop supplies a single show/hide action for the saved phrase.</summary>
     public bool TogglePhraseVisibility { get; set; }

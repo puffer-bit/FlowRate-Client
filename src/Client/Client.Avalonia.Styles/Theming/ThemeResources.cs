@@ -229,6 +229,20 @@ public sealed class ThemeResources : ResourceDictionary
         TokenBrush("MsgBubbleMineBrush", ThemeTokens.ChatBubbleMine);
         TokenBrush("MsgBubbleMinePendingBrush", ThemeTokens.ChatBubbleMine, 0.55);
         TokenBrush("MsgBubbleMineMetaBrush", ThemeTokens.TextOnAccent, 0.75);
+        TokenBrush("MsgBubbleMineTextBrush", ThemeTokens.TextOnAccent);
+        // On it: the plate of a quote, of a file and the track of its progress, tints of its text
+        TokenBrush("MsgBubbleMinePlateBrush", ThemeTokens.TextOnAccent, 0.15);
+        TokenBrush("MsgBubbleMinePlateHoverBrush", ThemeTokens.TextOnAccent, 0.22);
+        TokenBrush("MsgBubbleMinePlatePressedBrush", ThemeTokens.TextOnAccent, 0.10);
+        TokenBrush("MsgBubbleMineIconBrush", ThemeTokens.TextOnAccent, 0.20);
+        TokenBrush("MsgBubbleMineTrackBrush", ThemeTokens.TextOnAccent, 0.25);
+        // What lies on a picture has to be read on any of them, so it is the same in every theme
+        Brush("MediaTextBrush", Colors.White);
+        Brush("MediaTrackBrush", Colors.White, 0.2);
+        Brush("MediaDimBrush", Colors.Black, 0.25);
+        Brush("MediaPlateBrush", Colors.Black, 0.5);
+        Brush("MediaButtonBrush", Colors.Black, 0.55);
+        Brush("MediaButtonHoverBrush", Colors.Black, 0.7);
 
         // --- Sessions list: category headers and the marks of a session being dragged ---
         TokenBrush("SessionCategoryTextBrush", ThemeTokens.TextSecondary);

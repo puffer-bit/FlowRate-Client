@@ -70,7 +70,7 @@
         </ControlTheme>
         <ControlTheme x:Key="LevelCount" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Opacity" Value="0.7"/>
+            <Setter Property="Opacity" Value="{StaticResource SubtleOpacity}"/>
         </ControlTheme>
     </UserControl.Resources>
 
@@ -109,7 +109,7 @@
             </Border>
             <Button x:Name="Clear" Grid.Column="2" VerticalAlignment="Stretch" VerticalContentAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{DynamicResource TrashIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{DynamicResource TrashIcon}"/>
                     <TextBlock Text="{l:Text hybrid.logs.clear}"/>
                 </StackPanel>
             </Button>
@@ -126,13 +126,18 @@
                             <Panel Background="Transparent">
                                 <Panel.ContextFlyout>
                                     <Flyout Placement="Pointer">
-                                        <StackPanel Spacing="2">
-                                            <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text common.copy}"
-                                                                  menus:FlyoutMenu.CloseOnClick="True" Click="OnCopyRow"/>
-                                            <Separator Theme="{StaticResource MenuSeparator}"/>
-                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
-                                                                  menus:FlyoutMenu.CloseOnClick="True" Click="OnDeleteRow"/>
-                                        </StackPanel>
+                                        <!-- Built when the menu first opens, not with every row -->
+                                        <menus:LazyFlyout.ContentTemplate>
+                                            <DataTemplate x:DataType="hybrid:LogRow">
+                                                <StackPanel Spacing="2">
+                                                    <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text common.copy}"
+                                                                          menus:FlyoutMenu.CloseOnClick="True" Click="OnCopyRow"/>
+                                                    <Separator Theme="{StaticResource MenuSeparator}"/>
+                                                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                                                                          menus:FlyoutMenu.CloseOnClick="True" Click="OnDeleteRow"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </menus:LazyFlyout.ContentTemplate>
                                     </Flyout>
                                 </Panel.ContextFlyout>
                                 <Border Theme="{StaticResource RowMark}" Opacity="0.08" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}"/>
@@ -174,7 +179,7 @@
             <TextBlock x:Name="Shown" Theme="{StaticResource Meta}" VerticalAlignment="Center"/>
             <Button x:Name="Copy" Grid.Column="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image x:Name="CopyImage" Width="14" Height="14" Source="{DynamicResource CopyIcon}"/>
+                    <Image x:Name="CopyImage" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{DynamicResource CopyIcon}"/>
                     <TextBlock Text="{l:Text common.copy}"/>
                 </StackPanel>
             </Button>

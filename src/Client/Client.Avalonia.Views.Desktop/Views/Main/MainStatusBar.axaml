@@ -17,6 +17,13 @@
 
 
     <UserControl.Resources>
+        <!-- The marks of a dev and of a release build keep their colors in every theme -->
+        <SolidColorBrush x:Key="DevBuildBrush" Color="#68217A"/>
+        <SolidColorBrush x:Key="DevBuildHoverBrush" Color="#7D2F91"/>
+        <SolidColorBrush x:Key="DevBuildPressedBrush" Color="#561B66"/>
+        <SolidColorBrush x:Key="ReleaseBuildBrush" Color="#1E6B34"/>
+        <SolidColorBrush x:Key="ReleaseBuildHoverBrush" Color="#26823F"/>
+        <SolidColorBrush x:Key="ReleaseBuildPressedBrush" Color="#17542A"/>
         <!-- Segments: small rounded buttons with room around them, lit by the theme on hover -->
         <ControlTheme x:Key="SegmentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="Transparent"/>
@@ -44,32 +51,32 @@
             </Style>
             <!-- A special notice, such as the mark of a dev build: coloured whatever the theme -->
             <Style Selector="^.special">
-                <Setter Property="Background" Value="#68217A"/>
+                <Setter Property="Background" Value="{StaticResource DevBuildBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
             </Style>
             <Style Selector="^.special /template/ ContentPresenter">
-                <Setter Property="Background" Value="#68217A"/>
+                <Setter Property="Background" Value="{StaticResource DevBuildBrush}"/>
             </Style>
             <Style Selector="^.special:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="#7D2F91"/>
+                <Setter Property="Background" Value="{StaticResource DevBuildHoverBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
             </Style>
             <Style Selector="^.special:pressed /template/ ContentPresenter">
-                <Setter Property="Background" Value="#561B66"/>
+                <Setter Property="Background" Value="{StaticResource DevBuildPressedBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
             </Style>
             <!-- The mark of a release build is the same one in green -->
             <Style Selector="^.special.release">
-                <Setter Property="Background" Value="#1E6B34"/>
+                <Setter Property="Background" Value="{StaticResource ReleaseBuildBrush}"/>
             </Style>
             <Style Selector="^.special.release /template/ ContentPresenter">
-                <Setter Property="Background" Value="#1E6B34"/>
+                <Setter Property="Background" Value="{StaticResource ReleaseBuildBrush}"/>
             </Style>
             <Style Selector="^.special.release:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="#26823F"/>
+                <Setter Property="Background" Value="{StaticResource ReleaseBuildHoverBrush}"/>
             </Style>
             <Style Selector="^.special.release:pressed /template/ ContentPresenter">
-                <Setter Property="Background" Value="#17542A"/>
+                <Setter Property="Background" Value="{StaticResource ReleaseBuildPressedBrush}"/>
             </Style>
         </ControlTheme>
         <!-- A hint, such as a detached stream, is in the main text color of the theme -->
@@ -90,14 +97,14 @@
                         <StackPanel Spacing="2" MaxWidth="320" x:DataType="mainVm:StatusNoticeVM">
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                             <TextBlock text:CodeText.Source="{Binding Text}" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" Opacity="0.7"/>
+                            <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" Opacity="{StaticResource SubtleOpacity}"/>
                         </StackPanel>
                     </Template>
                 </Setter>
                 <Setter Property="Content">
                     <Template>
                         <StackPanel Orientation="Horizontal" x:DataType="mainVm:StatusNoticeVM">
-                            <Image Width="14" Height="14" VerticalAlignment="Center"
+                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                    Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                             <!-- The gap after the icon folds away with the title -->
                             <!-- Folded while only icons are asked for, and unfolded back when titles are -->
@@ -149,7 +156,7 @@
                 <Button Theme="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="OnDownloadApp"
                         AutomationProperties.Name="{l:Text main.downloadApp}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Image Width="16" Height="16" VerticalAlignment="Center"
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                Source="{StaticResource DownloadIcon}"/>
                         <TextBlock VerticalAlignment="Center" Text="{l:Text main.downloadApp}"/>
                     </StackPanel>
@@ -199,7 +206,7 @@
                                 </ItemsControl>
                             </Flyout>
                         </Button.Flyout>
-                        <Image Width="16" Height="16" VerticalAlignment="Center" Source="{StaticResource MoreIcon}"/>
+                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center" Source="{StaticResource MoreIcon}"/>
                     </Button>
                 </mainViews:StatusNoticesPanel>
 
@@ -221,8 +228,8 @@
                             </Flyout>
                         </Button.Flyout>
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Panel Width="14" Height="14" VerticalAlignment="Center">
-                                <loadingIndicators:ProgressRing Width="14" Height="14" MinWidth="14" MinHeight="14"
+                            <Panel Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center">
+                                <loadingIndicators:ProgressRing Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" MinWidth="{StaticResource IconSizeS}" MinHeight="{StaticResource IconSizeS}"
                                                                 BorderThickness="2"
                                                                 IsIndeterminate="{Binding IsIndeterminate}"
                                                                 Minimum="0" Maximum="1"
@@ -230,11 +237,11 @@
                                                                 Theme="{StaticResource SwapProgressRing}" Classes="smooth"
                                                                 Classes.on="{Binding IsRunning}"
                                                                 Foreground="{DynamicResource ProgressRingBrush}"/>
-                                <Image Width="14" Height="14" Source="{StaticResource WarningIcon}"
+                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource WarningIcon}"
                                        Theme="{StaticResource SwapIcon}" Classes.on="{Binding IsFailedOnly}"/>
-                                <Image Width="14" Height="14" Source="{StaticResource DoneCheckIcon}"
+                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource DoneCheckIcon}"
                                        Theme="{StaticResource SwapIcon}" Classes.on="{Binding IsDone}"/>
-                                <Image Width="16" Height="16" Margin="-1" Source="{StaticResource TasksIcon}"
+                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TasksIcon}"
                                        Theme="{StaticResource SwapIcon}" Classes.on="{Binding !HasItems}"/>
                             </Panel>
                             <!-- Nothing to count when idle or all is done: the icon stays alone in the middle -->
@@ -282,9 +289,9 @@
                         </Flyout>
                     </Button.Flyout>
                     <!-- The bell is drawn in the lower part of its icon, so it is lifted to sit in the middle of the bar -->
-                    <Panel x:DataType="notificationVm:NotificationCenterVM" Width="18" Height="18"
+                    <Panel x:DataType="notificationVm:NotificationCenterVM" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                            RenderTransform="translateY(-2px)">
-                        <Image Width="18" Height="18" Source="{StaticResource BellIcon}"/>
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource BellIcon}"/>
                         <Ellipse Width="7" Height="7"
                                  HorizontalAlignment="Right" VerticalAlignment="Top"
                                  Margin="0,2,2,0"

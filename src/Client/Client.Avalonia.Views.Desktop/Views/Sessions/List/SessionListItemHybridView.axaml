@@ -95,7 +95,7 @@
                                     </menus:MenuItemButton.Flyout>
                                 </menus:MenuItemButton>
                                 <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanManage, TargetNullValue=False}"/>
-                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
+                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}" Content="{l:Text common.delete}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       IsVisible="{Binding CanManage, TargetNullValue=False}"
                                                       Command="{Binding DeleteSessionCommand}"
@@ -133,10 +133,10 @@
                 <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
                             IsVisible="{Binding !!Peers.Count}"
                             ToolTip.Tip="{l:Text sessions.participants}">
-                    <Image Width="12" Height="12" Opacity="0.7" Source="{StaticResource BaseUserIcon}"/>
+                    <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Opacity="{StaticResource SubtleOpacity}" Source="{StaticResource BaseUserIcon}"/>
                     <TextBlock Theme="{StaticResource SessionCounter}" Classes.shown="{Binding IsShown}" Text="{Binding Peers.Count}"/>
                     <Path Theme="{StaticResource FoldChevron}" Classes.shown="{Binding IsShown}" Classes.expanded="{Binding #PeersToggle.IsChecked}" Width="10" Height="6" Stretch="None" Margin="2,0,0,0"
-                          VerticalAlignment="Center" Data="M 0.75,0.75 L 5,5 L 9.25,0.75"
+                          VerticalAlignment="Center" Data="{StaticResource ChevronDownShape}"
                           StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
                 </StackPanel>
                 </ToggleButton>

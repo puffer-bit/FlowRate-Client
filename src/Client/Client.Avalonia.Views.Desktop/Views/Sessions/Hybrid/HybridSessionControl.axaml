@@ -101,7 +101,7 @@
                                                       ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding StatusBar.CameraBlockText}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       Command="{Binding StatusBar.ToggleCameraCommand}"/>
-                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource VideoCameraIcon}"
+                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource VideoCameraIcon}"
                                                       Content="{l:Text camera.stop}"
                                                       IsVisible="{Binding StatusBar.IsCameraOn}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
@@ -117,7 +117,7 @@
                                                       IsVisible="{Binding StatusBar.IsScreenShareOn}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       Command="{Binding StatusBar.ChangeScreenShareCommand}"/>
-                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}"
+                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource ScreenShareIcon}"
                                                       Content="{l:Text hybrid.screen.stop}"
                                                       IsVisible="{Binding StatusBar.IsScreenShareOn}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
@@ -155,7 +155,7 @@
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Spacing="8">
-                            <Image Width="48" Height="48" Source="{StaticResource ScreenShareIcon}"/>
+                            <Image Width="{StaticResource IconSizeHero}" Height="{StaticResource IconSizeHero}" Source="{StaticResource ScreenShareIcon}"/>
                             <TextBlock Text="{l:Text hybrid.screen.empty}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center"
@@ -167,7 +167,7 @@
                                     ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding StatusBar.ScreenBlockText}"
                                     Command="{Binding StatusBar.ToggleScreenShareCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Image Width="16" Height="16" Source="{StaticResource ScreenShareIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ScreenShareIcon}"/>
                                     <TextBlock Text="{l:Text hybrid.screen.start}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>

@@ -25,15 +25,15 @@
                         Background="{TemplateBinding Background}"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Padding="{TemplateBinding Padding}">
-                    <Grid ColumnDefinitions="18,*,Auto,Auto" ColumnSpacing="10">
-                        <Image Grid.Column="0" Width="18" Height="18"
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                        <Image Grid.Column="0" Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}"
                                VerticalAlignment="Center"
                                Source="{TemplateBinding Icon}"/>
-                        <ContentPresenter Grid.Column="0" Width="18" Height="18"
+                        <ContentPresenter Grid.Column="0" Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}"
                                           VerticalAlignment="Center"
                                           Content="{TemplateBinding IconContent}"
                                           HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
-                        <Image Grid.Column="0" Width="18" Height="18" VerticalAlignment="Center"
+                        <Image Grid.Column="0" Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" VerticalAlignment="Center"
                                Source="{DynamicResource MenuCheckIcon}" IsVisible="{TemplateBinding IsChecked}"/>
                         <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1"
                                           Content="{TemplateBinding Content}"
@@ -54,13 +54,13 @@
                                 <!-- Set here and not by a /template/ style: the items are not part of this template -->
                                 <DataTemplate x:DataType="menus:GestureKey">
                                     <StackPanel Orientation="Horizontal" Spacing="3">
-                                        <TextBlock Text="+" FontSize="{DynamicResource MicroFontSize}" VerticalAlignment="Center"
+                                        <TextBlock Theme="{DynamicResource Micro}" Text="+" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource KeycapForegroundBrush}"
                                                    IsVisible="{Binding !IsFirst}"/>
                                         <Border MinWidth="20" Padding="5,1" CornerRadius="{DynamicResource SmallCornerRadius}" BorderThickness="1"
                                                 BorderBrush="{DynamicResource KeycapBorderBrush}"
                                                 Background="{DynamicResource KeycapBackgroundBrush}">
-                                            <TextBlock Text="{Binding Label}" FontSize="{DynamicResource MicroFontSize}" HorizontalAlignment="Center"
+                                            <TextBlock Theme="{DynamicResource Micro}" Text="{Binding Label}" HorizontalAlignment="Center"
                                                        Foreground="{DynamicResource KeycapForegroundBrush}"/>
                                         </Border>
                                     </StackPanel>
@@ -97,16 +97,16 @@
             <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
         </Style>
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.4"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
         </Style>
         <!-- Destructive actions: red label, red tint under the pointer -->
-        <Style Selector="^.danger">
+        <Style Selector="^[IsDanger=True]">
             <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
         </Style>
-        <Style Selector="^.danger:pointerover, ^.danger:focus-visible">
+        <Style Selector="^[IsDanger=True]:pointerover, ^[IsDanger=True]:focus-visible">
             <Setter Property="Background" Value="{DynamicResource MenuItemDangerHoverBrush}"/>
         </Style>
-        <Style Selector="^.danger:pressed">
+        <Style Selector="^[IsDanger=True]:pressed">
             <Setter Property="Background" Value="{DynamicResource MenuItemDangerPressedBrush}"/>
         </Style>
     </ControlTheme>

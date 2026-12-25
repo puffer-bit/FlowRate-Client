@@ -334,13 +334,13 @@
             <Setter Property="Padding" Value="10,4,42,4"/>
         </Style>
         <Style Selector="^.pending">
-            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
         </Style>
         <Style Selector="^.bubble.pending">
-            <Setter Property="Opacity" Value="0.8"/>
+            <Setter Property="Opacity" Value="{DynamicResource SubtleOpacity}"/>
         </Style>
         <Style Selector="^.bubble.mine">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -419,7 +419,7 @@
         <Style Selector="^.bubble.mine">
             <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
             <!-- Read: the checks in full white on the own bubble -->
-            <Setter Property="ReadBrush" Value="White"/>
+            <Setter Property="ReadBrush" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -451,8 +451,8 @@
     <ControlTheme x:Key="MsgMetaOnMediaTheme" TargetType="chat:ChatMessageMeta" BasedOn="{StaticResource MsgMetaTheme}">
         <Style Selector="^.bubble">
             <Setter Property="Margin" Value="0"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="ReadBrush" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MediaTextBrush}"/>
+            <Setter Property="ReadBrush" Value="{DynamicResource MediaTextBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -532,16 +532,16 @@
             <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
         </Style>
         <Style Selector="^.bubble.mine /template/ Border#PART_Plate">
-            <Setter Property="Background" Value="#26FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMinePlateBrush}"/>
         </Style>
         <Style Selector="^.bubble.mine:pointerover /template/ Border#PART_Plate">
-            <Setter Property="Background" Value="#38FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMinePlateHoverBrush}"/>
         </Style>
         <Style Selector="^.bubble.mine:pressed /template/ Border#PART_Plate">
-            <Setter Property="Background" Value="#1AFFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMinePlatePressedBrush}"/>
         </Style>
         <Style Selector="^.pending">
-            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
         </Style>
     </ControlTheme>
 
@@ -557,7 +557,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource ColorTextTertiary}"/>
         </Style>
         <Style Selector="^.bubble.mine">
-            <Setter Property="BorderBrush" Value="White"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -580,7 +580,7 @@
             <Setter Property="Foreground" Value="{Binding Reply?.SenderColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
         </Style>
         <Style Selector="^.bubble.mine">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -592,7 +592,7 @@
         <Setter Property="MaxLines" Value="1"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Style Selector="^.bubble.mine">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -664,7 +664,7 @@
             <Setter Property="Margin" Value="0,0,6,6"/>
             <Setter Property="Padding" Value="6,1,6,2"/>
             <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
-            <Setter Property="Background" Value="#80000000"/>
+            <Setter Property="Background" Value="{DynamicResource MediaPlateBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -680,7 +680,7 @@
             <Setter Property="Background" Value="Transparent"/>
         </Style>
         <Style Selector="^.bubble.mine">
-            <Setter Property="TextElement.Foreground" Value="White"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -738,7 +738,7 @@
             <Setter Property="Background" Value="{DynamicResource ColorAccent}"/>
         </Style>
         <Style Selector="^.bubble.mine">
-            <Setter Property="Background" Value="#33FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMineIconBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -751,7 +751,7 @@
             <Setter Property="TextDecorations" Value="Underline"/>
         </Style>
         <Style Selector="^.bubble.mine">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -787,12 +787,12 @@
         <!-- The arc moves to a new value instead of jumping there -->
         <Setter Property="Transitions">
             <Transitions>
-                <DoubleTransition Property="ValueAngle" Duration="0:0:0.25" Easing="CubicEaseOut"/>
+                <DoubleTransition Property="ValueAngle" Duration="{anim:Motion Long}" Easing="{anim:Ease Enter}"/>
             </Transitions>
         </Setter>
         <Style Selector="^.bubble.mine">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#40FFFFFF"/>
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMineTrackBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -819,7 +819,7 @@
             <Setter Property="Background" Value="{DynamicResource MsgReplyHoverBrush}"/>
         </Style>
         <Style Selector="^.pending">
-            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
         </Style>
     </ControlTheme>
 
@@ -926,7 +926,7 @@
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         </Style>
         <Style Selector="^:disabled /template/ Border#PART_Plate">
-            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
         </Style>
     </ControlTheme>
 
@@ -953,4 +953,10 @@
         </Style>
     </ControlTheme>
 
+    <!-- An emoji to react with in the menu of a message; a reaction of our own is lit -->
+    <ControlTheme x:Key="ReactionChoice" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Style Selector="^.selected">
+            <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+        </Style>
+    </ControlTheme>
 </ResourceDictionary>

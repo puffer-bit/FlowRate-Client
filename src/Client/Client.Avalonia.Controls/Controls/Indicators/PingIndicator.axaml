@@ -39,7 +39,7 @@
             <!-- Only the bars take the quality color; the text keeps Foreground -->
             <Setter Property="Background" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
             <!-- Dimmed is unlit; with no measurement yet every bar stays unlit -->
-            <Setter Property="Opacity" Value="0.3"/>
+            <Setter Property="Opacity" Value="{DynamicResource UnlitOpacity}"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <BrushTransition Property="Background" Duration="{anim:Motion Medium}"/>
@@ -60,7 +60,7 @@
             <Setter Property="Opacity" Value="1"/>
         </Style>
         <Style Selector="^:fair /template/ Border.b4">
-            <Setter Property="Opacity" Value="0.3"/>
+            <Setter Property="Opacity" Value="{DynamicResource UnlitOpacity}"/>
         </Style>
         <Style Selector="^:poor /template/ Border.bar">
             <Setter Property="Background" Value="{DynamicResource ErrorBrush}"/>

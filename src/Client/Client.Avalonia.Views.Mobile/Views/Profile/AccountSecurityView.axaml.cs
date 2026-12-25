@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using Client.Mobile.Platform;
 using Client.ViewModels.Profile;
 using Client.Views.Shared;
@@ -14,6 +13,7 @@ public sealed partial class AccountSecurityView : UserControl
     public AccountSecurityView()
     {
         InitializeComponent();
+        Change.ScanRequested += OnScanRequested;
     }
 
     // The kept phrase is shown and hidden by one button, as on the desktop
@@ -24,7 +24,7 @@ public sealed partial class AccountSecurityView : UserControl
             security.TogglePhraseVisibility = true;
     }
 
-    private void OnScanLinkClick(object? sender, RoutedEventArgs e)
+    private void OnScanRequested()
     {
         if (DataContext is AccountSecurityVM viewModel && MobilePlatform.Current is { } platform)
             UiTask.Run(() => viewModel.ScanLinkCodeAsync(platform.ScanQrCodeAsync));

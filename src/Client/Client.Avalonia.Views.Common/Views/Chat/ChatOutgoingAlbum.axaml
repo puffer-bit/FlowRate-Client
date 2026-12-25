@@ -19,15 +19,15 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Background" Value="#8C000000"/>
+            <Setter Property="Background" Value="{DynamicResource MediaButtonBrush}"/>
             <Style Selector="^:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="#B3000000"/>
+                <Setter Property="Background" Value="{DynamicResource MediaButtonHoverBrush}"/>
             </Style>
         </ControlTheme>
         <ControlTheme x:Key="OutgoingCross" TargetType="Path">
             <Setter Property="Data" Value="M7,7 L17,17 M17,7 L7,17"/>
             <Setter Property="Stretch" Value="Uniform"/>
-            <Setter Property="Stroke" Value="White"/>
+            <Setter Property="Stroke" Value="{DynamicResource MediaTextBrush}"/>
             <Setter Property="StrokeThickness" Value="2.4"/>
             <Setter Property="StrokeLineCap" Value="Round"/>
             <Setter Property="IsHitTestVisible" Value="False"/>
@@ -50,7 +50,7 @@
                         ToolTip.Tip="{Binding FileName}">
                     <Panel>
                         <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
-                        <Border Background="#40000000"/>
+                        <Border Background="{DynamicResource MediaDimBrush}"/>
                         <Button Theme="{StaticResource OutgoingRing}" Width="48" Height="48"
                                 Command="{Binding $parent[ItemsControl].((vm:ChatMessageVM)DataContext)?.Delete}"
                                 ToolTip.Tip="{l:Text chat.outgoing.cancel}"
@@ -60,16 +60,16 @@
                                                                 MinWidth="0" MinHeight="0"
                                                                 Maximum="1" Value="{Binding Progress}"
                                                                 IsIndeterminate="{Binding IsPreparing}"
-                                                                BorderThickness="3" Foreground="White"
-                                                                Background="#33FFFFFF"/>
+                                                                BorderThickness="3" Foreground="{DynamicResource MediaTextBrush}"
+                                                                Background="{DynamicResource MediaTrackBrush}"/>
                                 <Path Theme="{StaticResource OutgoingCross}" Width="14" Height="14"/>
                             </Panel>
                         </Button>
                         <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
-                                Padding="7,2,7,3" CornerRadius="{StaticResource PillCornerRadius}" Background="#8C000000">
-                            <TextBlock Text="{Binding OutgoingStatusText}" FontSize="{StaticResource MicroFontSize}" Foreground="White"/>
+                                Padding="7,2,7,3" CornerRadius="{StaticResource PillCornerRadius}" Background="{DynamicResource MediaButtonBrush}">
+                            <TextBlock Theme="{StaticResource Micro}" Text="{Binding OutgoingStatusText}" Foreground="{DynamicResource MediaTextBrush}"/>
                         </Border>
-                        <Image Source="{StaticResource WarningIcon}" Width="20" Height="20" Margin="8"
+                        <Image Source="{StaticResource WarningIcon}" Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Margin="8"
                                HorizontalAlignment="Right" VerticalAlignment="Top"
                                IsVisible="{Binding HasError}" ToolTip.Tip="{Binding Error}"/>
                     </Panel>
