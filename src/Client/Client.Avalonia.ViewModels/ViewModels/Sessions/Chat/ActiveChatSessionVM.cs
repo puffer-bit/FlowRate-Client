@@ -1,11 +1,11 @@
-using Client.Services;
-using Client.Avalonia.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Client.Services;
+using Client.Avalonia.Localization;
 using Avalonia.Threading;
 using Avalonia.Collections;
 using ReactiveUI;
@@ -19,6 +19,7 @@ using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Main;
+
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Sessions.Chat;
@@ -27,7 +28,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// An opened chat: its messages, loaded page by page and kept current by revisions
 /// (ActiveChatSessionVM.Sync.cs), and the input under them, see <see cref="ChatComposerVM"/>.
 /// </summary>
-public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
+public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
 {
     public int Id { get; }
     public string Name { get; private set { this.RaiseAndSetIfChanged(ref field, value); } }
@@ -164,7 +165,7 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
             if (StatusBar != null)
                 StatusBar.IsWaitingForNetwork = !value;
             foreach (var message in _messageVms.Values.Concat(PinnedMessages.Select(row => row.Content)))
-                message.RefreshReactionAccess();
+                message.RefreshAccess();
         }
     }
 
@@ -493,25 +494,31 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
             ConfirmOpenLinkAsync, CreateImages(model), CreateFiles(model), Composer, _openDirectChatCommand)
         {
             IsDirectChat = _model.Kind == ChatKind.Direct,
-            IsReactionAllowed = !_model.IsReadOnly && !_model.IsArchived,
             IsPinAllowed = !_model.IsArchived,
             CanPinInDirectChat = _model.Kind == ChatKind.Direct,
             IsServerChannel = _model.Kind == ChatKind.ServerChannel,
             SetPinned = async pinned =>
                 (await _coordinatorSession.SetMessagePinned(model.ChatId, model.Id, pinned)).IsSuccess,
-            SetReaction = async (emoji, added) =>
-                (await _coordinatorSession.SetMessageReaction(model.ChatId, model.Id, emoji, added)).IsSuccess,
             IsNew = isNew,
             CreateLinkPreview = preview => new ChatLinkPreviewVM(preview, _coordinatorSession, _images)
             {
                 ConfirmOpen = ConfirmOpenLinkAsync
             },
             CanManageMessages = _coordinatorSession.Permissions.HasIn(_model, Permission.ManageMessages),
-            DeliveryStatus = DeliveryStatusOf(model),
-            ShowsReadTime = _model.Kind == ChatKind.Direct,
-            CreateReaders = DeliveryStatusOf(model) == ChatDeliveryStatus.None
-                ? null
-                : () => new ChatMessageReadersVM(Id, model.Id, _receipts!, _senders)
+            Reactions =
+            {
+                IsAllowed = !_model.IsReadOnly && !_model.IsArchived,
+                SetReaction = async (emoji, added) =>
+                    (await _coordinatorSession.SetMessageReaction(model.ChatId, model.Id, emoji, added)).IsSuccess
+            },
+            Delivery =
+            {
+                Status = DeliveryStatusOf(model),
+                ShowsReadTime = _model.Kind == ChatKind.Direct,
+                CreateReaders = DeliveryStatusOf(model) == ChatDeliveryStatus.None
+                    ? null
+                    : () => new ChatMessageReadersVM(Id, model.Id, _receipts!, _senders)
+            }
         };
 
     private ChatDeliveryStatus DeliveryStatusOf(ChatMessageModel model) =>
@@ -529,15 +536,15 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
             if (_isDisposed)
                 return;
             foreach (var messageVm in _messageVms.Values)
-                if (messageVm.DeliveryStatus == ChatDeliveryStatus.Sent && messageVm.Message.Id <= position)
-                    messageVm.DeliveryStatus = ChatDeliveryStatus.Read;
+                if (messageVm.Delivery.Status == ChatDeliveryStatus.Sent && messageVm.Message.Id <= position)
+                    messageVm.Delivery.Status = ChatDeliveryStatus.Read;
         });
     }
 
     private static void DisposeReaders(IEnumerable<ChatMessageVM> messages)
     {
         foreach (var messageVm in messages)
-            messageVm.DisposeReaders();
+            messageVm.Delivery.DisposeReaders();
     }
 
     private int AddMessages(IEnumerable<ChatMessageModel> models, bool isNew = false)
@@ -695,7 +702,7 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
     {
         if (!_messageVms.Remove(messageId, out var message))
             return false;
-        message.DisposeReaders();
+        message.Delivery.DisposeReaders();
 
         _timeline.Remove(message);
         if (messageId == _newestMessageId)
@@ -860,9 +867,9 @@ public partial class ActiveChatSessionVM : ReactiveObject, IMainWindowContentVM
         Composer.CanWrite = granted.HasFlag(Permission.SendMessages) && !Composer.IsPeerDeleted;
         foreach (var message in _messageVms.Values.Concat(PinnedMessages.Select(row => row.Content)))
         {
-            message.IsReactionAllowed = !_model.IsReadOnly && !_model.IsArchived;
+            message.Reactions.IsAllowed = !_model.IsReadOnly && !_model.IsArchived;
             message.IsPinAllowed = !_model.IsArchived;
-            message.RefreshReactionAccess();
+            message.RefreshAccess();
         }
         Composer.CanAttachFiles = granted.HasFlag(Permission.AttachFiles);
 

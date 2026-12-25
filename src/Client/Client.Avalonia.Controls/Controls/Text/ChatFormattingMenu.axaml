@@ -6,7 +6,7 @@
              x:Class="Client.Avalonia.Controls.Text.ChatFormattingMenu"
              x:Name="Root" x:DataType="text:ChatFormattingMenu">
     <StackPanel Spacing="2" IsEnabled="{Binding #Root.Target.IsReadOnly, Converter={x:Static BoolConverters.Not}}">
-        <Separator/>
+        <Separator Theme="{StaticResource MenuSeparator}"/>
         <menus:MenuItemButton Icon="{StaticResource FormatBoldIcon}" Content="{l:Text chat.format.bold}"
                               Tag="Bold" Gesture="Ctrl+B" Click="OnFormat" Focusable="False" menus:FlyoutMenu.CloseOnClick="True"/>
         <menus:MenuItemButton Icon="{StaticResource FormatItalicIcon}" Content="{l:Text chat.format.italic}"

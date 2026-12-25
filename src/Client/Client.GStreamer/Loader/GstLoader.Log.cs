@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.GStreamer.Loader;
 
-public partial class GstLoader
+public sealed partial class GstLoader
 {
     [LoggerMessage(LogLevel.Error, "GStreamer runtime not found in {Directory}. The application package is incomplete")]
     private static partial void LogRuntimeNotFound(ILogger logger, string directory);

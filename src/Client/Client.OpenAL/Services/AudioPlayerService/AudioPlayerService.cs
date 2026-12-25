@@ -5,7 +5,7 @@ using Client.Application.Ports;
 
 namespace Client.OpenAL.Services.AudioPlayerService;
 
-public unsafe class AudioPlayerService : IAudioPlayerService
+public sealed unsafe class AudioPlayerService : IAudioPlayerService
 {
     private AL _al = null!;
     private ALContext _alc = null!; 

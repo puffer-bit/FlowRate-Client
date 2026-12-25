@@ -11,10 +11,10 @@
 
     <Grid RowDefinitions="Auto, Auto, Auto">
         <!-- Shown inside the main window, so the title is part of the content -->
-        <TextBlock Grid.Row="0" Text="{l:Text closeApp.title}" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold" Margin="20,16,20,0"/>
+        <TextBlock Theme="{StaticResource Subtitle}" Grid.Row="0" Text="{l:Text closeApp.title}" Margin="20,16,20,0"/>
 
         <Grid Grid.Row="1" ColumnDefinitions="Auto, *" Margin="20,12,20,0">
-            <Image Grid.Column="0" Width="48" Height="48" VerticalAlignment="Top"
+            <Image Grid.Column="0" Width="{StaticResource IconSizeHero}" Height="{StaticResource IconSizeHero}" VerticalAlignment="Top"
                    Source="{StaticResource QuestionInCurcleIcon}"/>
             <!-- The choice sits right under the question, not under the taller icon -->
             <StackPanel Grid.Column="1" Margin="20,0,0,0" Spacing="8">
@@ -28,8 +28,8 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="20,16,20,16">
             <Button Content="{l:Text common.cancel}" IsCancel="True" Click="OnCancelClick"/>
-            <Button Content="{l:Text tray.exit}" Classes="danger" Click="OnExitClick"/>
-            <Button Classes="primary" Content="{l:Text closeApp.minimize}" IsDefault="True" Click="OnMinimizeToTrayClick"/>
+            <Button Theme="{StaticResource DangerButton}" Content="{l:Text tray.exit}" Click="OnExitClick"/>
+            <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text closeApp.minimize}" IsDefault="True" Click="OnMinimizeToTrayClick"/>
         </StackPanel>
     </Grid>
 </UserControl>

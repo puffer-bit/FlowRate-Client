@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Client.Avalonia.Controls.Settings;
+using Client.Avalonia.Styles.Layout;
 
 namespace Client.Views.Settings;
 
@@ -40,7 +41,8 @@ public sealed class SettingsRowLayout : AvaloniaObject
             Update(row);
     }
 
-    private static void Update(SettingsRow row) => row.Classes.Set("stackedEditor",
+    // Always set on the row itself, so a row never takes the value of a stacked row around it
+    private static void Update(SettingsRow row) => SettingsLayout.SetIsStacked(row,
         GetIsAdaptive(row) && row.ContentPlacement == SettingsRowContentPlacement.Right &&
         row.Content is Control and not (ToggleSwitch or ToggleButton) &&
         row.Bounds.Width is > 0 and < StackedWidth);

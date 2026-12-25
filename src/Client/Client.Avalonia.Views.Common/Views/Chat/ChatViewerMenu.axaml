@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Views.Shared.Chat.ChatViewerMenu"
+             x:DataType="chatVm:ChatViewerVM">
+    <StackPanel Spacing="2">
+        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource DoorWithCrossIcon}"
+                              Content="{l:Text privateChats.removeMember}" menus:FlyoutMenu.CloseOnClick="True"
+                              IsVisible="{Binding CanRemoveFromGroup}" Command="{Binding RemoveFromGroup}"/>
+        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource HammerIcon}"
+                              Content="{l:Text peer.ban}" menus:FlyoutMenu.CloseOnClick="True"
+                              IsVisible="{Binding CanBan}" Command="{Binding Ban}"/>
+        <menus:MenuItemButton Icon="{StaticResource HammerIcon}"
+                              Content="{l:Text serverSettings.users.action.unban}" menus:FlyoutMenu.CloseOnClick="True"
+                              IsVisible="{Binding CanUnban}" Command="{Binding Unban}"/>
+        <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasDangerActions}"/>
+        <menus:MenuItemButton Icon="{StaticResource MentionIcon}" Content="{l:Text chat.menu.mention}"
+                              menus:FlyoutMenu.CloseOnClick="True" IsEnabled="{Binding CanMention}"
+                              Command="{Binding Mention}"/>
+        <menus:MenuItemButton Icon="{StaticResource SendIcon}" Content="{l:Text privateChats.write}"
+                              menus:FlyoutMenu.CloseOnClick="True" IsVisible="{Binding CanOpenDirectChat}"
+                              Command="{Binding OpenDirectChat}"/>
+        <menus:MenuItemButton Icon="{StaticResource BaseUserIcon}" Content="{l:Text peer.viewProfile}"
+                              menus:FlyoutMenu.CloseOnClick="True"
+                              Command="{Binding ViewProfile}"/>
+    </StackPanel>
+</UserControl>

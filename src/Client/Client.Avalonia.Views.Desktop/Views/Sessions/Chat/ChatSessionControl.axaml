@@ -12,22 +12,24 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              xmlns:chatViews="clr-namespace:Client.Views.Sessions.Chat"
-             xmlns:common="clr-namespace:Client.Views.Common"
+             xmlns:shared="clr-namespace:Client.Views.Shared.Common;assembly=Client.Avalonia.Views.Common"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:DataType="chatVm:ActiveChatSessionVM"
              x:Class="Client.Views.Sessions.Chat.ChatSessionControl">
 
     <UserControl.Styles>
-        <!-- The styles of messages, here rather than in the application: their selectors look through
-             the ancestors of the controls they could style, which every control elsewhere would pay for -->
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageViewStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Sessions/Chat/ChatMessageControlStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatMessageMetaStyle.axaml"/>
-        <!-- A style and not a value of the element: the end of a leave clears the value the element has -->
-        <Style Selector="Border#DropOverlay">
-            <Setter Property="IsHitTestVisible" Value="False"/>
-        </Style>
+        <!-- The runs of message texts, here rather than in the application: their selectors look through the
+             ancestors of the runs they could style, which every text elsewhere would pay for. The rows themselves
+             are drawn by their themes (ChatThemes); runs are no controls and take no theme -->
+        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ChatMessageTextStyle.axaml"/>
     </UserControl.Styles>
+
+    <UserControl.Resources>
+        <!-- A theme and not a value of the element: the end of a leave clears the value the element has -->
+        <ControlTheme x:Key="DropOverlay" TargetType="Border">
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Control.DataTemplates>
         <DataTemplate DataType="chatVm:ChatStatusBarVM">
@@ -76,14 +78,12 @@
                 </DataTemplate>
             </ItemsControl.DataTemplates>
 
-            <ItemsControl.Styles>
-                <!-- The rings of uploads and downloads of files, once for every message -->
-                <StyleInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatFileRingStyle.axaml"/>
-                <!-- The spacing the rows had as list items -->
-                <Style Selector="ItemsControl#MessagesList panels|MessageListPanel > ContentPresenter">
+            <!-- The spacing the rows had as list items -->
+            <ItemsControl.ItemContainerTheme>
+                <ControlTheme TargetType="ContentPresenter">
                     <Setter Property="Margin" Value="0,2"/>
-                </Style>
-            </ItemsControl.Styles>
+                </ControlTheme>
+            </ItemsControl.ItemContainerTheme>
         </ItemsControl>
         
         <loadingIndicators:ChatSkeleton Grid.Row="1"
@@ -110,7 +110,7 @@
                                 Text="{l:Text chat.empty.text}"/>
                 
         <!-- Floating "scroll to latest" button over the bottom right corner of the list -->
-        <chatViews:ChatScrollDownButton Grid.Row="1"
+        <sharedChat:ChatScrollDownButton Grid.Row="1"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Bottom"
                                         Margin="0,0,12,12"/>
@@ -123,15 +123,21 @@
 
         <!-- Both lists use the same column beside the timeline and composer: the side panel of every
              session, which slides open and is resized by its left edge -->
-        <common:SidePanelHost Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" PanelKey="chat"
+        <shared:ResizablePane Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" PanelKey="chat"
                               IsOpen="{Binding StatusBar.IsSidePanelOpen}">
             <Grid>
                 <Panel IsVisible="{Binding StatusBar.Viewers?.IsOpen, TargetNullValue=False}">
-                    <chatViews:ChatViewersPanel DataContext="{Binding StatusBar.Viewers}"/>
+                    <sharedChat:ChatViewersPanel DataContext="{Binding StatusBar.Viewers}"/>
                 </Panel>
-                <chatViews:ChatPinnedMessagesPanel IsVisible="{Binding StatusBar.IsPinsOpen}"/>
+                <sharedChat:ChatPinnedMessagesPanel IsVisible="{Binding StatusBar.IsPinsOpen}">
+                    <sharedChat:ChatPinnedMessagesPanel.MessageTemplate>
+                        <DataTemplate x:DataType="chatVm:ChatPinnedMessageVM">
+                            <chatViews:ChatMessageControl DataContext="{Binding Content}"/>
+                        </DataTemplate>
+                    </sharedChat:ChatPinnedMessagesPanel.MessageTemplate>
+                </sharedChat:ChatPinnedMessagesPanel>
             </Grid>
-        </common:SidePanelHost>
+        </shared:ResizablePane>
 
         <!-- An image of a message opened over the chat; the wheel or a double click zooms it, a drag
              moves the zoomed one, a click beside it or Esc closes it -->
@@ -149,7 +155,7 @@
         </ContentControl>
 
         <!-- Shown while files are dragged over the chat: it takes no pointer, so the drop goes through it -->
-        <Border x:Name="DropOverlay" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="2"
+        <Border x:Name="DropOverlay" Theme="{StaticResource DropOverlay}" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="2"
                 IsVisible="False" Padding="12"
                 anim:Presence.Appear="Fade" anim:Presence.Leave="Fade"
                 Background="{DynamicResource BackgroundBrush}">
@@ -157,9 +163,8 @@
                 <Rectangle Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" StrokeDashArray="4,3"
                            RadiusX="12" RadiusY="12"/>
                 <StackPanel Spacing="8" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Image Width="48" Height="48" Source="{StaticResource ClipIcon}"/>
-                    <TextBlock Text="{l:Text chat.drop.title}" TextAlignment="Center" TextWrapping="Wrap"
-                               FontSize="{StaticResource DialogTitleFontSize}" FontWeight="SemiBold"/>
+                    <Image Width="{StaticResource IconSizeHero}" Height="{StaticResource IconSizeHero}" Source="{StaticResource ClipIcon}"/>
+                    <TextBlock Theme="{StaticResource Title}" Text="{l:Text chat.drop.title}" TextAlignment="Center" TextWrapping="Wrap"/>
                     <TextBlock Text="{l:Text chat.drop.text}" TextAlignment="Center" TextWrapping="Wrap"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                 </StackPanel>

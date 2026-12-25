@@ -7,7 +7,7 @@ using Client.ViewModels.Sessions.List;
 
 namespace Client.Mobile.Views.Sessions.List;
 
-public partial class PrivateChatsView : UserControl
+public sealed partial class PrivateChatsView : UserControl
 {
     private bool _isMenuPress;
 

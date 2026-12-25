@@ -4,7 +4,7 @@ using Client.GStreamer.Audio;
 
 namespace Client.GStreamer.Video;
 
-public class GstMediaCapabilities : IMediaCapabilities
+public sealed class GstMediaCapabilities : IMediaCapabilities
 {
     public IReadOnlyList<Client.Core.Settings.CodecParameter> GetCodecParameters(string factory) => CodecParameters.Get(factory);
 

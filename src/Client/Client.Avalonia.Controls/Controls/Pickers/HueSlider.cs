@@ -9,7 +9,7 @@ namespace Client.Avalonia.Controls.Pickers;
 /// <summary>
 /// The rainbow strip of a color picker: the hue, from red through the spectrum back to red.
 /// </summary>
-public class HueSlider : Control
+public sealed class HueSlider : Control
 {
     private const double MaxHue = 360;
     // How far an arrow key moves the thumb, in degrees

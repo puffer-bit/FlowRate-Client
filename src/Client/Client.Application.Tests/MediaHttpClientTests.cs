@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class MediaHttpClientTests
+public sealed class MediaHttpClientTests
 {
     private const int Megabyte = 1024 * 1024;
 

@@ -6,11 +6,10 @@ using Avalonia.Collections;
 using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using ReactiveUI;
-using Shared.Enums.User;
 
 namespace Client.ViewModels.Sessions.Chat;
 
-public partial class ActiveChatSessionVM
+public sealed partial class ActiveChatSessionVM
 {
     public AvaloniaList<ChatPinnedMessageVM> PinnedMessages { get; } = new();
     public bool HasPinnedMessages => PinnedMessages.Count > 0;

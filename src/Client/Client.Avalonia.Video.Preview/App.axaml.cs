@@ -1,10 +1,9 @@
-using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 
 namespace Client.Avalonia.Video.Preview;
 
-public class App : global::Avalonia.Application
+public sealed class App : global::Avalonia.Application
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 

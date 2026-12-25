@@ -118,6 +118,7 @@ internal static class PipelineFailureSmokeChecks
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 

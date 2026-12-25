@@ -1,12 +1,9 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints">
-    <Design.PreviewWith>
-        <hints:HintBlock Width="300" Text="Ending a session signs that device out of the account"/>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints">
 
     <!-- A hint is a quiet note: a small grey "i" drawn in the color of its text, and plain text -->
-    <Style Selector="hints|HintBlock">
+    <ControlTheme x:Key="{x:Type hints:HintBlock}" TargetType="hints:HintBlock">
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         <Setter Property="Template">
             <ControlTemplate>
@@ -28,13 +25,13 @@
                 </Grid>
             </ControlTemplate>
         </Setter>
-    </Style>
+        <!-- A hint of a disabled setting fades with it -->
+        <Style Selector="^:disabled /template/ Panel#PART_Icon">
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        </Style>
+        <Style Selector="^:disabled /template/ TextBlock#PART_Text">
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        </Style>
+    </ControlTheme>
 
-    <!-- A hint of a disabled setting fades with it -->
-    <Style Selector="hints|HintBlock:disabled /template/ Panel#PART_Icon">
-        <Setter Property="Opacity" Value="0.4"/>
-    </Style>
-    <Style Selector="hints|HintBlock:disabled /template/ TextBlock#PART_Text">
-        <Setter Property="Opacity" Value="0.4"/>
-    </Style>
-</Styles>
+</ResourceDictionary>

@@ -116,6 +116,7 @@ public sealed class UserNoteVM : ReactiveObject, IDisposable
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            // Cancelled on purpose: nothing is left to do
         }
     }
 

@@ -1,10 +1,10 @@
 using System.Reactive.Linq;
+using System.Reflection;
 using Client.Application.Coordinator;
 using Client.Core.Chat;
 using Client.Core.Coordinator;
 using Client.Core.Users;
 using Client.ViewModels.Sessions.Chat;
-using System.Reflection;
 using Xunit;
 
 namespace Client.Application.Tests;

@@ -24,7 +24,7 @@ namespace Client.Avalonia.Controls.Panels;
 /// comes in the next frames, so a chat with heavy rows opens or scrolls without holding a frame. The
 /// anchor keeps its place while the rows around it fill in.
 /// </summary>
-public class MessageListPanel : VirtualizingPanel, ILogicalScrollable, IPixelScrollable
+public sealed class MessageListPanel : VirtualizingPanel, ILogicalScrollable, IPixelScrollable
 {
     /// <summary>
     /// Raised after a layout pass that changed the offset, the extent or the viewport.

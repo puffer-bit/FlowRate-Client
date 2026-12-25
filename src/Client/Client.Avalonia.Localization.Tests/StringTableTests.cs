@@ -7,7 +7,7 @@ namespace Client.Avalonia.Localization.Tests;
 /// <summary>
 /// Checks the language files themselves. A translation may lack texts, which then are shown in English.
 /// </summary>
-public partial class StringTableTests
+public sealed partial class StringTableTests
 {
     private static readonly StringTable English = Strings.Invariant;
 

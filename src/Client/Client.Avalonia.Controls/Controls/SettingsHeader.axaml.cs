@@ -9,7 +9,7 @@ namespace Client.Avalonia.Controls;
 /// The title of a section of a settings page. A header with a <see cref="SectionKey"/> folds its
 /// section away when it is clicked: the page it stands on hides what follows it up to the next header.
 /// </summary>
-public class SettingsHeader : TemplatedControl
+public sealed class SettingsHeader : TemplatedControl
 {
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<SettingsHeader, string>(nameof(Text));

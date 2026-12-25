@@ -13,6 +13,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Client.Analyzers.Streams;
 using Client.Avalonia.Localization;
+using Client.Avalonia.Styles.Animation;
 using Path = Avalonia.Controls.Shapes.Path;
 
 namespace Client.Avalonia.Controls.Media;
@@ -30,7 +31,7 @@ public sealed class StreamIssuesOverlay : StackPanel
 
     private const int MaxBadges = 3;
 
-    private static readonly TimeSpan FadeInDuration = TimeSpan.FromMilliseconds(150);
+    // How long the user has to notice what was wrong, so it is not one of the times of the interface
     private static readonly TimeSpan FadeOutDuration = TimeSpan.FromMilliseconds(2500);
 
     // Drawn in a 24 × 24 box with a stroke of 2
@@ -126,11 +127,11 @@ public sealed class StreamIssuesOverlay : StackPanel
         private readonly Path? _icon;
         private readonly TextBlock _caption = new()
         {
-            FontSize = 12,
+            [!TextBlock.FontSizeProperty] = new DynamicResourceExtension("CaptionFontSize"),
             FontWeight = FontWeight.SemiBold,
             VerticalAlignment = VerticalAlignment.Center
         };
-        private readonly Border _frame = new() { CornerRadius = new CornerRadius(8), Opacity = 0.9 };
+        private readonly Border _frame = new() { Opacity = 0.9 };
         private readonly StackPanel _details = new() { Spacing = 12, Margin = new Thickness(8, 6), MaxWidth = 300 };
         private readonly DoubleTransition _fade = new() { Property = OpacityProperty };
 
@@ -151,6 +152,7 @@ public sealed class StreamIssuesOverlay : StackPanel
             IsVisible = false;
             Transitions = [_fade];
 
+            _frame[!Border.CornerRadiusProperty] = new DynamicResourceExtension("SurfaceCornerRadius");
             _frame[!Border.BackgroundProperty] = new DynamicResourceExtension("BackgroundBrush");
             _caption[!TextBlock.ForegroundProperty] = new DynamicResourceExtension("PrimaryTextBrush");
 
@@ -229,7 +231,7 @@ public sealed class StreamIssuesOverlay : StackPanel
             if (Flyout?.IsOpen == true)
                 FillDetails();
 
-            _fade.Duration = FadeInDuration;
+            _fade.Duration = Motion.Get(MotionDuration.Short);
             _fade.Easing = new QuadraticEaseOut();
             IsVisible = true;
             Opacity = 1;
@@ -293,14 +295,14 @@ public sealed class StreamIssuesOverlay : StackPanel
                 details.Children.Add(new TextBlock
                 {
                     Text = lasts,
-                    FontSize = 12,
+                    [!TextBlock.FontSizeProperty] = new DynamicResourceExtension("CaptionFontSize"),
                     [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("SecondaryTextBrush")
                 });
 
             details.Children.Add(new TextBlock
             {
                 Text = StreamIssueTexts.Advice(issue.Kind),
-                FontSize = 12,
+                [!TextBlock.FontSizeProperty] = new DynamicResourceExtension("CaptionFontSize"),
                 TextWrapping = TextWrapping.Wrap
             });
 

@@ -9,7 +9,7 @@ namespace Client.Views.Converters;
 /// <summary>
 /// The background brush of a notification inside a hybrid session, by its kind.
 /// </summary>
-public class PopUpBackgroundConverter : IValueConverter
+public sealed class PopUpBackgroundConverter : IValueConverter
 {
     public static readonly PopUpBackgroundConverter Instance = new();
 

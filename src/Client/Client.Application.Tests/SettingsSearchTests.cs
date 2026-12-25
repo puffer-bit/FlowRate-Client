@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class SettingsSearchTests
+public sealed class SettingsSearchTests
 {
     private static SettingSearchEntry Entry(string key, string title, string? description = null, string section = "Section",
         SettingSearchText? invariant = null) => new(key, new SettingSearchText(title, description, section), invariant);

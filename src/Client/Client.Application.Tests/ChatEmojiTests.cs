@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatEmojiTests
+public sealed class ChatEmojiTests
 {
     private static string[] Find(string? text) =>
         ChatEmoji.FindPresentation(text).Select(span => text!.Substring(span.Start, span.Length)).ToArray();

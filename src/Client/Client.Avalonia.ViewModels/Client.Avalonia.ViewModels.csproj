@@ -20,17 +20,32 @@
         <Compile Update="Services\ApplicationLoader\ApplicationLoader.Native.cs">
             <DependentUpon>ApplicationLoader.cs</DependentUpon>
         </Compile>
-        <Compile Update="ViewModels\Sessions\Hybrid\ActiveHybridSessionVM.Voice.cs">
-            <DependentUpon>ActiveHybridSessionVM.cs</DependentUpon>
-        </Compile>
         <Compile Update="ViewModels\Sessions\Chat\ActiveChatSessionVM.Sync.cs">
             <DependentUpon>ActiveChatSessionVM.cs</DependentUpon>
         </Compile>
         <Compile Update="ViewModels\Main\MainWindowVM.Connection.cs">
             <DependentUpon>MainWindowVM.cs</DependentUpon>
         </Compile>
-        <Compile Update="ViewModels\Sessions\Hybrid\ActiveHybridSessionVM.Actions.cs">
-            <DependentUpon>ActiveHybridSessionVM.cs</DependentUpon>
+        <Compile Update="ViewModels\Sessions\Hybrid\Lifecycle\HybridLifecycleVM.Events.cs">
+            <DependentUpon>HybridLifecycleVM.cs</DependentUpon>
+        </Compile>
+        <Compile Update="ViewModels\Sessions\Hybrid\Peers\HybridPeersVM.Events.cs">
+            <DependentUpon>HybridPeersVM.cs</DependentUpon>
+        </Compile>
+        <Compile Update="ViewModels\Sessions\Hybrid\Watch\HybridWatchVM.Events.cs">
+            <DependentUpon>HybridWatchVM.cs</DependentUpon>
+        </Compile>
+        <Compile Update="ViewModels\Sessions\Hybrid\Voice\HybridVoiceVM.Events.cs">
+            <DependentUpon>HybridVoiceVM.cs</DependentUpon>
+        </Compile>
+        <Compile Update="ViewModels\Sessions\Hybrid\Broadcast\HybridBroadcastGate.Events.cs">
+            <DependentUpon>HybridBroadcastGate.cs</DependentUpon>
+        </Compile>
+        <Compile Update="ViewModels\Sessions\Hybrid\Broadcast\HybridMyScreenVM.Events.cs">
+            <DependentUpon>HybridMyScreenVM.cs</DependentUpon>
+        </Compile>
+        <Compile Update="ViewModels\Sessions\Hybrid\Broadcast\HybridMyCameraVM.Events.cs">
+            <DependentUpon>HybridMyCameraVM.cs</DependentUpon>
         </Compile>
     </ItemGroup>
 

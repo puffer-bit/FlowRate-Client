@@ -10,7 +10,7 @@ using Xunit;
 namespace Client.Application.Tests;
 
 [Collection("Media mode")]
-public class VideoSettingsTests
+public sealed class VideoSettingsTests
 {
     [Fact]
     public async Task CameraCodecWarningAcknowledgmentRemainsSharedWhenChangingProfiles()

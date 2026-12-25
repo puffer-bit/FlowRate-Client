@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
@@ -10,44 +11,34 @@
              x:Class="Client.Mobile.Views.Notifications.NotificationsPage"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
-        <Style Selector="Border.entry">
-            <Setter Property="CornerRadius" Value="14"/>
-            <Setter Property="Padding" Value="12"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </Style>
-    </UserControl.Styles>
-
     <Grid RowDefinitions="Auto, 1, *">
 
         <!-- Header: back, the title and the menu with the sound and the clearing of the list -->
         <Grid Grid.Row="0" Margin="4,8,4,8" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
-            <Button Grid.Column="0" Classes="borderless"
-                    Width="44" Height="44" Padding="0" CornerRadius="22"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
+                    Width="44" Height="44" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Click="OnBackClick">
                 <!-- The arrow of the scroll-down button, turned to point back -->
-                <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                <TextBlock FontSize="18" FontWeight="SemiBold" Text="{l:Text notification.center.title}"/>
+                <TextBlock Theme="{StaticResource Title}" Text="{l:Text notification.center.title}"/>
                 <!-- Whether a notification makes a sound, seen without opening the menu -->
                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsSoundMuted}">
-                    <Image Width="12" Height="12" Source="{StaticResource CrossedNoVolumeIcon}" Opacity="0.7"
+                    <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}" Source="{StaticResource CrossedNoVolumeIcon}" Opacity="{StaticResource SubtleOpacity}"
                            VerticalAlignment="Center"/>
-                    <TextBlock FontSize="12" Text="{l:Text notification.page.muted}"
+                    <TextBlock Theme="{StaticResource Caption}" Text="{l:Text notification.page.muted}"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                 </StackPanel>
             </StackPanel>
 
-            <Button Grid.Column="2" Classes="borderless"
-                    Width="44" Height="44" Padding="0" CornerRadius="22"
+            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2"
+                    Width="44" Height="44" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     ToolTip.Tip="{l:Text chat.more}" AutomationProperties.Name="{l:Text chat.more}">
-                <Image Width="22" Height="22" Source="{StaticResource MoreIcon}"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource MoreIcon}"/>
                 <common:PopupMenus.Menu>
                     <StackPanel Spacing="2">
                         <!-- One item, shown by the state it would change -->
@@ -59,8 +50,8 @@
                                               Content="{l:Text notification.center.unmute}"
                                               IsVisible="{Binding IsSoundMuted}"
                                               Command="{Binding ToggleSoundCommand}"/>
-                        <Separator IsVisible="{Binding HasHistory}"/>
-                        <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                        <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding HasHistory}"/>
+                        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                               Content="{l:Text notification.center.clear}"
                                               IsVisible="{Binding HasHistory}"
                                               Command="{Binding ClearHistoryCommand}"/>
@@ -89,51 +80,43 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="notificationVm:ToastVM">
-                        <Border Classes="entry">
+                        <Border Theme="{StaticResource Card}" Padding="12">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <!-- The kind of the notification: its icon on a circle of its color -->
                                 <Panel Grid.Column="0" Width="36" Height="36" VerticalAlignment="Top">
-                                    <Ellipse Classes="kind-tint"
+                                    <Ellipse Theme="{StaticResource KindTint}"
                                              Classes.success="{Binding IsSuccess}"
                                              Classes.warning="{Binding IsWarning}"
                                              Classes.error="{Binding IsError}"/>
-                                    <Panel Width="20" Height="20">
-                                        <Image Source="{StaticResource IInCircleIcon}" IsVisible="{Binding IsInfo}"/>
-                                        <Image Source="{StaticResource MarkInCircleIcon}" IsVisible="{Binding IsSuccess}"/>
-                                        <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding IsWarning}"/>
-                                        <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding IsError}"/>
-                                    </Panel>
+                                    <Image Width="20" Height="20"
+                                           Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                 </Panel>
 
                                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                                     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                                        <TextBlock Grid.Column="0"
+                                        <TextBlock Theme="{StaticResource BodyStrong}" Grid.Column="0"
                                                    Text="{Binding Title}"
-                                                   FontSize="14"
-                                                   FontWeight="SemiBold"
                                                    TextWrapping="Wrap"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                        <TextBlock Grid.Column="1"
+                                        <TextBlock Theme="{StaticResource Caption}" Grid.Column="1"
                                                    Text="{Binding TimeText}"
-                                                   FontSize="12"
                                                    VerticalAlignment="Top"
                                                    Margin="0,1,0,0"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
                                     </Grid>
-                                    <TextBlock Text="{Binding Message}"
+                                    <TextBlock Theme="{StaticResource Small}" Text="{Binding Message}"
                                                IsVisible="{Binding HasMessage}"
-                                               FontSize="13"
                                                TextWrapping="Wrap"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 </StackPanel>
 
-                                <Button Grid.Column="2" Classes="borderless"
-                                        Width="32" Height="32" Padding="0" CornerRadius="16"
+                                <Button Theme="{StaticResource BorderlessButton}" Grid.Column="2"
+                                        Width="32" Height="32" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                                         Margin="0,-6,-6,0" VerticalAlignment="Top"
                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                         Command="{Binding $parent[ItemsControl].((notificationVm:NotificationCenterVM)DataContext)?.RemoveCommand}"
                                         CommandParameter="{Binding}">
-                                    <Image Width="14" Height="14" Source="{StaticResource CloseIcon}" Opacity="0.7"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}" Opacity="{StaticResource SubtleOpacity}"/>
                                 </Button>
                             </Grid>
                         </Border>

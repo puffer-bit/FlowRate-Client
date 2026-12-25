@@ -37,7 +37,7 @@ public sealed class StreamWindowsHost : IDisposable
 
         if (_session != null)
         {
-            _session.ScreenStreams.CollectionChanged -= OnStreamsChanged;
+            _session.Watch.Streams.CollectionChanged -= OnStreamsChanged;
 
             foreach (var stream in _tracked.ToList())
                 Untrack(stream);
@@ -48,15 +48,15 @@ public sealed class StreamWindowsHost : IDisposable
         if (session == null)
             return;
 
-        session.ScreenStreams.CollectionChanged += OnStreamsChanged;
+        session.Watch.Streams.CollectionChanged += OnStreamsChanged;
 
-        foreach (var stream in session.ScreenStreams)
+        foreach (var stream in session.Watch.Streams)
             Track(stream);
     }
 
     private void OnStreamsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        var current = _session?.ScreenStreams.ToHashSet() ?? [];
+        var current = _session?.Watch.Streams.ToHashSet() ?? [];
 
         foreach (var stream in _tracked.Where(stream => !current.Contains(stream)).ToList())
             Untrack(stream);

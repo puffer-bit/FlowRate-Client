@@ -6,7 +6,7 @@ using Client.Services;
 
 namespace Client.Views.Converters;
 
-public class SettingTypeToIconConverter : IValueConverter
+public sealed class SettingTypeToIconConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

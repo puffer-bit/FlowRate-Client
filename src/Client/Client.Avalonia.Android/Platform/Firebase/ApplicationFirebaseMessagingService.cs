@@ -9,7 +9,7 @@ namespace Client.Droid.Platform.Firebase;
 
 [Service(Name = "Client.Droid.Platform.Firebase.ApplicationFirebaseMessagingService", Exported = false)]
 [IntentFilter(new[] { "com.google.firebase.MESSAGING_EVENT" })]
-public class ApplicationFirebaseMessagingService : FirebaseMessagingService
+public sealed class ApplicationFirebaseMessagingService : FirebaseMessagingService
 {
     // The binding marks the whole callback obsolete; Firebase itself does not
 #pragma warning disable CS0672, CS0618

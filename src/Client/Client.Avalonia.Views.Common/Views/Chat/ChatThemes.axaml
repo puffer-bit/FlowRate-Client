@@ -1,0 +1,962 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:chat="clr-namespace:Client.Avalonia.Controls.Chat;assembly=Client.Avalonia.Controls"
+                    xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
+                    xmlns:panels="clr-namespace:Client.Avalonia.Controls.Panels;assembly=Client.Avalonia.Controls"
+                    xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+                    xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
+                    xmlns:icons="clr-namespace:Client.Avalonia.Icons;assembly=Client.Avalonia.Assets"
+                    xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+                    xmlns:sharedChat="clr-namespace:Client.Views.Shared.Chat">
+
+    <!-- The themes of a message row and its parts, on the desktop, the phone and the preview of the settings.
+         They live at the App level, so a row picks them up with StaticResource while it is still being built,
+         before it joins the window.
+
+         A theme sees only the control it is set on. A part whose look depends on its row sets
+         chat:MessageRoot.FollowsRow, and the root copies its state onto it as classes of its own: pending, mine,
+         seq-start, seq-end, direct, bubble, has-text, has-link-preview, has-app-link, has-opened-flyout,
+         has-album, has-reactions, media-lead, media-end, media-only, pinned, and row-over while the row is
+         hovered. So every selector here starts from "^" and checks the control itself.
+
+         Within a theme a later style wins over an earlier one, so the order of the styles matters.
+
+         A button here has a template of its own with chat:PlainContentPresenter in it: the global button styles
+         set the plate, the padding and the corners of every button and outline its ContentPresenter, and they
+         would win over a theme. A template that reads none of those is drawn by its theme alone.
+
+         The brushes of replies, highlights and bubbles are resources of the theme (ThemeResources) -->
+
+    <!-- ===== The row ===== -->
+
+    <ControlTheme x:Key="{x:Type chat:MessageRoot}" TargetType="chat:MessageRoot">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Padding" Value="6,6,12,6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Medium}" />
+            </Transitions>
+        </Setter>
+
+        <!-- A message that calls the current user: a yellow background and a bar on the left -->
+        <Style Selector="^.mentioned">
+            <Setter Property="Background" Value="{DynamicResource MessageMentionedBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource MessageMentionedBarBrush}"/>
+            <Setter Property="BorderThickness" Value="2,0,0,0"/>
+            <Setter Property="Padding" Value="4,6,12,6"/>
+        </Style>
+        <Style Selector="^:pointerover, ^:pressed, ^.has-opened-flyout">
+            <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+        </Style>
+        <Style Selector="^.system, ^.system:pointerover, ^.system:pressed">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <!-- A message calling the current user stays yellow under the pointer and the menu -->
+        <Style Selector="^.mentioned:pointerover, ^.mentioned:pressed, ^.mentioned.has-opened-flyout">
+            <Setter Property="Background" Value="{DynamicResource MessageMentionedHoverBrush}"/>
+        </Style>
+        <Style Selector="^.highlighted">
+            <Setter Property="Background" Value="{DynamicResource MsgHighlightBrush}"/>
+        </Style>
+
+        <!-- Bubbles, as in Telegram: in bubbles the root carries the class "bubble" (ChatBubble) -->
+        <Style Selector="^.bubble">
+            <Setter Property="Padding" Value="6,1,14,1"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="^.bubble.seq-start">
+            <Setter Property="Padding" Value="6,6,14,1"/>
+        </Style>
+        <!-- A bubble needs no row highlight under the pointer or the menu; a jump to it still shows where it is -->
+        <Style Selector="^.bubble, ^.bubble:pointerover, ^.bubble:pressed, ^.bubble.has-opened-flyout, ^.bubble.mentioned">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="^.bubble.highlighted">
+            <Setter Property="Background" Value="{DynamicResource MsgHighlightBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- What holds the bubble; the user's own on the right -->
+    <ControlTheme x:Key="MsgBubbleHostTheme" TargetType="Panel">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Style Selector="^.bubble">
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="MaxWidth" Value="560"/>
+        </Style>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The bubble: nothing in the list. Its corners follow its place in the run of its author -->
+    <ControlTheme x:Key="{x:Type chat:MessageBubble}" TargetType="chat:MessageBubble">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+
+        <Style Selector="^.bubble">
+            <Setter Property="Padding" Value="10,6,10,5"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+            <Setter Property="CornerRadius" Value="6,16,16,6"/>
+        </Style>
+        <Style Selector="^.bubble.seq-start">
+            <Setter Property="CornerRadius" Value="16,16,16,6"/>
+        </Style>
+        <Style Selector="^.bubble.seq-end">
+            <Setter Property="CornerRadius" Value="6,16,16,0"/>
+        </Style>
+        <Style Selector="^.bubble.seq-start.seq-end">
+            <Setter Property="CornerRadius" Value="16,16,16,0"/>
+        </Style>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMineBrush}"/>
+            <Setter Property="CornerRadius" Value="16,6,6,16"/>
+        </Style>
+        <Style Selector="^.bubble.mine.seq-start">
+            <Setter Property="CornerRadius" Value="16,16,6,16"/>
+        </Style>
+        <Style Selector="^.bubble.mine.seq-end">
+            <Setter Property="CornerRadius" Value="16,6,0,16"/>
+        </Style>
+        <Style Selector="^.bubble.mine.seq-start.seq-end">
+            <Setter Property="CornerRadius" Value="16,16,0,16"/>
+        </Style>
+        <!-- On its way: the bubble is dimmed -->
+        <Style Selector="^.bubble.mine.pending">
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMinePendingBrush}"/>
+        </Style>
+        <!-- The bubble rounds the album with its own corners, and is as wide as the album with its own padding,
+             so its text wraps under the pictures -->
+        <Style Selector="^.bubble.has-album" x:DataType="chatVm:ChatMessageVM">
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="MaxWidth" Value="{Binding AlbumBubbleWidth, Converter={x:Static sharedChat:ChatBubble.WidthOfAlbum}}"/>
+        </Style>
+        <!-- Only pictures or videos: no tail, and the corner it grew from is rounded as the others -->
+        <Style Selector="^.bubble.media-only.seq-end">
+            <Setter Property="CornerRadius" Value="6,16,16,16"/>
+        </Style>
+        <Style Selector="^.bubble.media-only.seq-start.seq-end">
+            <Setter Property="CornerRadius" Value="16"/>
+        </Style>
+        <Style Selector="^.bubble.media-only.mine.seq-end">
+            <Setter Property="CornerRadius" Value="16,6,16,16"/>
+        </Style>
+        <Style Selector="^.bubble.media-only.mine.seq-start.seq-end">
+            <Setter Property="CornerRadius" Value="16"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The tail of the last bubble of a run, on the side of its author; not drawn in the list -->
+    <ControlTheme x:Key="MsgTailTheme" TargetType="Path">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="IsVisible" Value="False"/>
+        <Style Selector="^.bubble.seq-end">
+            <Setter Property="IsVisible" Value="True"/>
+            <Setter Property="Width" Value="9"/>
+            <Setter Property="Height" Value="14"/>
+            <Setter Property="Stretch" Value="None"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="-8,0,0,0"/>
+            <Setter Property="RenderTransform" Value="scale(-1, 1)"/>
+            <Setter Property="Fill" Value="{DynamicResource SurfaceRaisedBrush}"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+        <Style Selector="^.bubble.mine.seq-end">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,-8,0"/>
+            <Setter Property="RenderTransform" Value="none"/>
+            <Setter Property="Fill" Value="{DynamicResource MsgBubbleMineBrush}"/>
+        </Style>
+        <Style Selector="^.bubble.mine.pending.seq-end">
+            <Setter Property="Fill" Value="{DynamicResource MsgBubbleMinePendingBrush}"/>
+        </Style>
+        <Style Selector="^.bubble.media-only">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- A part that the list shows and bubbles do not, such as the column of the receipt in the preview of the
+         settings or the title of a video -->
+    <ControlTheme x:Key="MsgListOnlyTheme" TargetType="Control">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== Who wrote it and when ===== -->
+
+    <!-- The sender's avatar. In the list it stands at the first message of a run; in bubbles, at the last
+         bubble of a run of the others, and a direct chat has none -->
+    <ControlTheme x:Key="MsgAvatarTheme" TargetType="Control">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <!-- Top-aligned with the username, which starts at the top of the content -->
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Margin" Value="0,0,10,0"/>
+        <Setter Property="IsVisible" Value="False"/>
+        <Style Selector="^.seq-start">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="False"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+        </Style>
+        <Style Selector="^.bubble.seq-end:not(.mine):not(.direct)">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- In the list the first message of a run shows the header, the others their time in place of the avatar.
+         In bubbles the name of the others opens their run, in groups and channels, and the time is in the bubble -->
+    <ControlTheme x:Key="MsgHeaderTheme" TargetType="StackPanel">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Spacing" Value="8"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="IsVisible" Value="False"/>
+        <Style Selector="^.seq-start">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="False"/>
+            <!-- In a bubble the name, the quote and the pictures and files come first, the text under them as
+                 their caption; the list keeps the order of the markup -->
+            <Setter Property="panels:OrderedStackPanel.Order" Value="-2"/>
+        </Style>
+        <Style Selector="^.bubble.seq-start:not(.mine):not(.direct)">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- A part that goes before the text in a bubble: the quote and the result of a command -->
+    <ControlTheme x:Key="MsgTopTheme" TargetType="Control">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Style Selector="^.bubble">
+            <Setter Property="panels:OrderedStackPanel.Order" Value="-2"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The pictures and files, after the top parts and before the text in a bubble -->
+    <ControlTheme x:Key="MsgAttachmentsTheme" TargetType="Control">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Style Selector="^.bubble">
+            <Setter Property="panels:OrderedStackPanel.Order" Value="-1"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The name of the author. A deleted author keeps a placeholder name, set apart in italics. The color of
+         the author's role comes from the message: a local value would hide the usual color whenever the author
+         has no colored role -->
+    <ControlTheme x:Key="MsgUsernameTheme" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Style Selector="^.deleted-user">
+            <Setter Property="FontStyle" Value="Italic"/>
+        </Style>
+        <Style Selector="^.role-colored" x:DataType="chatVm:ChatMessageVM">
+            <Setter Property="Foreground" Value="{Binding SenderColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The same name that can be selected, on the desktop. It replaces the theme SelectableTextBlock has by its
+         type, so it takes over the text cursor of that theme; the selection colors are a global style -->
+    <ControlTheme x:Key="MsgSelectableUsernameTheme" TargetType="SelectableTextBlock" BasedOn="{StaticResource MsgUsernameTheme}">
+        <Style Selector="^[IsEnabled=True]">
+            <Setter Property="Cursor" Value="IBeam"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The time in the header; in a bubble it is drawn inside the bubble instead -->
+    <ControlTheme x:Key="MsgTimeTheme" TargetType="TextBlock">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The time of a continuation on the desktop: shown only while the message is hovered or its menu is open -->
+    <ControlTheme x:Key="MsgContinuationTimeTheme" TargetType="TextBlock" BasedOn="{StaticResource MsgTimeTheme}">
+        <Setter Property="Opacity" Value="0"/>
+        <Style Selector="^.row-over, ^.has-opened-flyout">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The column of a continuation's time, as wide as the avatar, so the time sits under its center. In
+         bubbles it keeps the room of the avatar under the bubbles of a run of the others, unseen -->
+    <ControlTheme x:Key="MsgContinuationColumnTheme" TargetType="Panel">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Margin" Value="0,0,10,0"/>
+        <Style Selector="^.seq-start">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="^.bubble:not(.mine):not(.direct)">
+            <Setter Property="IsVisible" Value="True"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== The text ===== -->
+
+    <!-- Wrap (not WrapWithOverflow) also breaks a word longer than the line, such as a link, instead of letting it
+         run out of the message. A message of a few emoji alone is a picture: large, and all of it in the emoji
+         font, so that ☺ or ✔ written without the variation selector are in color too. An own message on its way
+         is dimmed until the server has it. The runs of the text (code, links, mentions) are styled in
+         ChatMessageTextStyle: a run is not a control and takes no theme -->
+    <ControlTheme x:Key="MsgBodyTheme" TargetType="TextBlock">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Style Selector="^.jumbo">
+            <Setter Property="FontSize" Value="40"/>
+            <Setter Property="FontFamily" Value="{x:Static icons:EmojiFont.Family}"/>
+        </Style>
+        <Style Selector="^.has-code-block">
+            <Setter Property="Padding" Value="10,4,42,4"/>
+        </Style>
+        <Style Selector="^.pending">
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
+        </Style>
+        <Style Selector="^.bubble.pending">
+            <Setter Property="Opacity" Value="{DynamicResource SubtleOpacity}"/>
+        </Style>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The same text that can be selected, on the desktop. It replaces the theme SelectableTextBlock has by its
+         type, so it takes over the text cursor of that theme; the selection colors are a global style -->
+    <ControlTheme x:Key="MsgSelectableBodyTheme" TargetType="SelectableTextBlock" BasedOn="{StaticResource MsgBodyTheme}">
+        <Style Selector="^[IsEnabled=True]">
+            <Setter Property="Cursor" Value="IBeam"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- After the last word: the pencil of an edited message in the list, and also the time and mark in a bubble -->
+    <ControlTheme x:Key="MsgTrailingTheme" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Spacing" Value="6"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+    </ControlTheme>
+
+    <!-- Large emoji alone and a closing code block take the time of a bubble under them (class meta-below) -->
+    <ControlTheme x:Key="MsgTrailingPanelTheme" TargetType="text:TrailingMarkPanel">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Style Selector="^.bubble.meta-below">
+            <Setter Property="IsMarkBelow" Value="True"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The pencil at the end of an edited message, drawn like the time -->
+    <ControlTheme x:Key="MsgEditedTheme" TargetType="Path">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Data" Value="M16.5 3.5 A2.12 2.12 0 0 1 19.5 6.5 L7.5 18.5 L3 20 L4.5 15.5 Z M14 6 L17 9"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+        <Setter Property="Width" Value="10"/>
+        <Setter Property="Height" Value="10"/>
+        <Setter Property="Stroke" Value="{DynamicResource ColorTextTertiary}"/>
+        <Setter Property="StrokeThickness" Value="1"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+        <Setter Property="StrokeJoin" Value="Round"/>
+        <!-- Filled so that the whole icon answers the pointer, not only its outline -->
+        <Setter Property="Fill" Value="Transparent"/>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Stroke" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== The time, receipt and send mark (ChatMessageMeta) ===== -->
+
+    <!-- In the list: the receipt or send mark in a column of its own, after the message -->
+    <ControlTheme x:Key="MsgStatusColumnTheme" TargetType="chat:ChatMessageMeta">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="FailedBrush" Value="{DynamicResource ErrorBrush}"/>
+        <Setter Property="Padding" Value="8,2,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="ReceiptSize" Value="18"/>
+        <Setter Property="StatusSize" Value="16"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- In a bubble: after the last word, on the pictures, or on a line of their own; not drawn in the list -->
+    <ControlTheme x:Key="MsgMetaTheme" TargetType="chat:ChatMessageMeta">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="FailedBrush" Value="{DynamicResource ErrorBrush}"/>
+        <Setter Property="IsVisible" Value="False"/>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="True"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="4,0,0,-1"/>
+            <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+            <Setter Property="ReceiptSize" Value="15"/>
+            <Setter Property="StatusSize" Value="14"/>
+            <Setter Property="Spacing" Value="3"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
+        </Style>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
+            <!-- Read: the checks in full white on the own bubble -->
+            <Setter Property="ReadBrush" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- After the last word. A link card closes the bubble, so the time and mark go under it instead -->
+    <ControlTheme x:Key="MsgMetaAfterTextTheme" TargetType="chat:ChatMessageMeta" BasedOn="{StaticResource MsgMetaTheme}">
+        <Style Selector="^.bubble.has-link-preview, ^.bubble.has-app-link">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- On a line of their own at the end of a bubble without text, or under its link card. Nothing after the
+         pictures: they lie on them instead -->
+    <ControlTheme x:Key="MsgMetaRowTheme" TargetType="chat:ChatMessageMeta" BasedOn="{StaticResource MsgMetaTheme}">
+        <Style Selector="^.bubble">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+        <Style Selector="^.bubble.has-text">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="^.bubble.has-link-preview, ^.bubble.has-app-link">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <Style Selector="^.bubble.media-end">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- On the pictures: white on the dark plate of MsgMediaMetaTheme -->
+    <ControlTheme x:Key="MsgMetaOnMediaTheme" TargetType="chat:ChatMessageMeta" BasedOn="{StaticResource MsgMetaTheme}">
+        <Style Selector="^.bubble">
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource MediaTextBrush}"/>
+            <Setter Property="ReadBrush" Value="{DynamicResource MediaTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The time and checks of the preview of the settings, drawn by hand as ChatMessageMeta draws them -->
+    <ControlTheme x:Key="MsgPreviewMetaTheme" TargetType="StackPanel">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="IsVisible" Value="False"/>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="True"/>
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Spacing" Value="3"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="4,0,0,-1"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MsgPreviewTimeTheme" TargetType="TextBlock">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorTextTertiary}"/>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MsgPreviewCheckTheme" TargetType="Path">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Stroke" Value="{DynamicResource ColorTextTertiary}"/>
+        <Setter Property="StrokeThickness" Value="2.2"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+        <Setter Property="StrokeJoin" Value="Round"/>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Stroke" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== Reply quote: a tinted card with an accent bar, clickable to jump to the original ===== -->
+
+    <!-- Also the quote over the input of the composer (ChatReplyBar), which is no row and keeps the plain look.
+         A quote in the own bubble is a light plate with a white bar, as the accent bar would vanish in the
+         accent bubble. The quote keeps its size under the pointer, or the whole list would shift under it -->
+    <ControlTheme x:Key="MsgReplyTheme" TargetType="Button">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Margin" Value="0,2,0,2"/>
+        <Setter Property="MaxWidth" Value="520"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Plate"
+                        Background="{DynamicResource MsgReplyBrush}"
+                        CornerRadius="{DynamicResource ControlCornerRadius}">
+                    <Border.Transitions>
+                        <Transitions>
+                            <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+                        </Transitions>
+                    </Border.Transitions>
+                    <chat:PlainContentPresenter Name="PART_ContentPresenter"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                HorizontalContentAlignment="Stretch"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource MsgReplyHoverBrush}"/>
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource MsgReplyPressedBrush}"/>
+        </Style>
+        <Style Selector="^.deleted, ^:disabled">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+        <Style Selector="^.deleted /template/ Border#PART_Plate, ^:disabled /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+        </Style>
+        <Style Selector="^.bubble.mine /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMinePlateBrush}"/>
+        </Style>
+        <Style Selector="^.bubble.mine:pointerover /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMinePlateHoverBrush}"/>
+        </Style>
+        <Style Selector="^.bubble.mine:pressed /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMinePlatePressedBrush}"/>
+        </Style>
+        <Style Selector="^.pending">
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The bar and padding of the quote; a deleted original has a grey bar. The parts of a quote carry the class
+         "deleted" of their own, bound to the original -->
+    <ControlTheme x:Key="MsgReplyBodyTheme" TargetType="Border">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
+        <Setter Property="BorderThickness" Value="3,0,0,0"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="Padding" Value="8,4,10,5"/>
+        <Style Selector="^.deleted">
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorTextTertiary}"/>
+        </Style>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="BorderBrush" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The name of the quoted author, drawn as above their own messages: the color of their role, or the usual
+         one -->
+    <ControlTheme x:Key="MsgReplyUsernameTheme" TargetType="TextBlock">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Style Selector="^.deleted-user">
+            <Setter Property="FontStyle" Value="Italic"/>
+        </Style>
+        <Style Selector="^.deleted">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+        <Style Selector="^.role-colored" x:DataType="chatVm:ChatMessageVM">
+            <Setter Property="Foreground" Value="{Binding Reply?.SenderColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
+        </Style>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The quoted text reads as the message itself -->
+    <ControlTheme x:Key="MsgReplyTextTheme" TargetType="TextBlock">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="MsgDeletedTextTheme" TargetType="TextBlock">
+        <Setter Property="FontStyle" Value="Italic"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </ControlTheme>
+
+    <!-- ===== Pictures ===== -->
+
+    <!-- In a bubble the album meets the side edges of the bubble, and its top edge when nothing stands above it:
+         no quote, and no name, which only the first bubble of a run of the others in a group has -->
+    <ControlTheme x:Key="MsgMediaFrameTheme" TargetType="Border">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+        <Style Selector="^.bubble">
+            <Setter Property="Margin" Value="-10,0,-10,0"/>
+        </Style>
+        <Style Selector="^.bubble.media-lead.mine, ^.bubble.media-lead.direct, ^.bubble.media-lead:not(.seq-start)">
+            <Setter Property="Margin" Value="-10,-6,-10,0"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ... and its bottom edge when nothing follows it -->
+    <ControlTheme x:Key="MsgMediaTheme" TargetType="Panel">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Style Selector="^.bubble.media-end:not(.has-reactions):not(.pinned)">
+            <Setter Property="Margin" Value="0,0,0,-5"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The album of a message (ChatAlbumLayout): its tiles meet with a thin gap, and only its outer corners are
+         rounded; in a bubble the bubble rounds it -->
+    <ControlTheme x:Key="MsgAlbumTheme" TargetType="Border">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Style Selector="^.bubble">
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- A tile of the album shows the reduced copy; until it is loaded the tile is a plain plate of the size the
+         image will take, so the messages below do not jump -->
+    <ControlTheme x:Key="MsgImageTheme" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{DynamicResource ColorOverlaySubtle}" ClipToBounds="True">
+                    <chat:PlainContentPresenter Name="PART_ContentPresenter"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- The time and mark lying on the pictures, in a bubble with nothing after them -->
+    <ControlTheme x:Key="MsgMediaMetaTheme" TargetType="Border">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="IsVisible" Value="False"/>
+        <Style Selector="^.bubble.media-end">
+            <Setter Property="IsVisible" Value="True"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+            <Setter Property="Padding" Value="6,1,6,2"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+            <Setter Property="Background" Value="{DynamicResource MediaPlateBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== Players: in a bubble the bubble is their plate ===== -->
+
+    <!-- On the own bubble the texts of the player are white, those that have no color of their own -->
+    <ControlTheme x:Key="MsgPlayerCardTheme" TargetType="Border">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Padding" Value="6"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+        <Style Selector="^.bubble">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== Files of a message, saved rather than shown ===== -->
+
+    <!-- A card with a plate of its own in the list; on the bubble no plate, a round icon in the accent and the
+         name underlined under the pointer -->
+    <ControlTheme x:Key="MsgFileTheme" TargetType="Button">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+        <Setter Property="Width" Value="260"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Plate"
+                        Background="{DynamicResource ColorOverlaySubtle}"
+                        BorderBrush="{DynamicResource ColorOverlaySubtle}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource SurfaceCornerRadius}"
+                        Padding="6">
+                    <chat:PlainContentPresenter Name="PART_ContentPresenter"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                HorizontalContentAlignment="Stretch"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource ColorOverlay}"/>
+        </Style>
+        <Style Selector="^.error /template/ Border#PART_Plate">
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+        <Style Selector="^.bubble">
+            <Setter Property="Width" Value="NaN"/>
+            <Setter Property="MinWidth" Value="220"/>
+            <Setter Property="MaxWidth" Value="320"/>
+        </Style>
+        <Style Selector="^.bubble /template/ Border#PART_Plate, ^.bubble:pointerover /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0,2"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="MsgFileIconTheme" TargetType="Border">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+        <Style Selector="^.bubble">
+            <Setter Property="Background" Value="{DynamicResource ColorAccent}"/>
+        </Style>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMineIconBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The name of a file; on the bubble it is underlined while its card is hovered (class "hover") -->
+    <ControlTheme x:Key="MsgFileNameTheme" TargetType="TextBlock">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Style Selector="^.bubble.hover">
+            <Setter Property="TextDecorations" Value="Underline"/>
+        </Style>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="MsgFileSizeTheme" TargetType="TextBlock">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="MsgFileErrorTheme" TargetType="TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+    </ControlTheme>
+
+    <!-- The upload or download of a file, on a ring around its icon or button: light on the card, so it is seen
+         on a phone, and white on the accent of an own bubble. It replaces the theme the ring has by its type
+         (ProgressRing.axaml), so it repeats what it needs of it -->
+    <ControlTheme x:Key="MsgFileRingTheme" TargetType="loadingIndicators:ProgressRing">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+        <Setter Property="BorderThickness" Value="9"/>
+        <Setter Property="MinHeight" Value="16"/>
+        <Setter Property="MinWidth" Value="16"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <!-- The arc moves to a new value instead of jumping there -->
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="ValueAngle" Duration="{anim:Motion Long}" Easing="{anim:Ease Enter}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource MsgBubbleMineTrackBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== Link cards ===== -->
+
+    <!-- The preview of a link: a tinted card with an accent bar, as a reply quote. Also above the input of the
+         composer, where it cannot be opened. A card that can be opened carries the class "openable" -->
+    <ControlTheme x:Key="MsgLinkTheme" TargetType="Border">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource MsgReplyBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
+        <Setter Property="BorderThickness" Value="3,0,0,0"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="Padding" Value="8,5,10,7"/>
+        <Setter Property="Margin" Value="0,4,0,2"/>
+        <Setter Property="MaxWidth" Value="420"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.openable:pointerover">
+            <Setter Property="Background" Value="{DynamicResource MsgReplyHoverBrush}"/>
+        </Style>
+        <Style Selector="^.pending">
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The card of a flowrate:// link: a link card with an icon and a button; an approval of a device warns -->
+    <ControlTheme x:Key="MsgAppLinkTheme" TargetType="Border" BasedOn="{StaticResource MsgLinkTheme}">
+        <Style Selector="^.warning">
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorWarning}"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="MsgLinkSiteTheme" TargetType="TextBlock">
+        <Setter Property="TextAlignment" Value="Left"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource ColorAccentHover}"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Style Selector="^.warning">
+            <Setter Property="Foreground" Value="{DynamicResource ColorWarning}"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="MsgLinkTitleTheme" TargetType="TextBlock">
+        <Setter Property="TextAlignment" Value="Left"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="MaxLines" Value="2"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </ControlTheme>
+
+    <ControlTheme x:Key="MsgLinkDescriptionTheme" TargetType="TextBlock">
+        <Setter Property="TextAlignment" Value="Left"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="MaxLines" Value="4"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </ControlTheme>
+
+    <!-- The picture of a link: small beside the text or wide under it. Until it is loaded its place is a plain
+         plate of its size, so the card does not jump -->
+    <ControlTheme x:Key="MsgLinkThumbnailTheme" TargetType="Border">
+        <Setter Property="Width" Value="56"/>
+        <Setter Property="Height" Value="56"/>
+        <Setter Property="Margin" Value="10,2,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+    </ControlTheme>
+
+    <ControlTheme x:Key="MsgLinkPictureTheme" TargetType="Border">
+        <Setter Property="Margin" Value="0,6,0,0"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+    </ControlTheme>
+
+    <!-- ===== Reactions ===== -->
+
+    <!-- A reaction the user gave has the class "mine" of its own (not the row's) and an accent outline -->
+    <ControlTheme x:Key="MsgReactionTheme" TargetType="Button">
+        <Setter Property="Margin" Value="0,0,4,4"/>
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Plate"
+                        Background="{DynamicResource MsgReplyBrush}"
+                        BorderBrush="{DynamicResource SecondaryButtonBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource LargeCornerRadius}"
+                        Padding="8,3">
+                    <chat:PlainContentPresenter Name="PART_ContentPresenter"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                Foreground="{TemplateBinding Foreground}"
+                                                HorizontalContentAlignment="Center"
+                                                VerticalContentAlignment="Center"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.mine /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource MsgReplyPressedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#PART_Plate, ^:focus-visible /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource MsgReplyHoverBrush}"/>
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Plate">
+            <Setter Property="Background" Value="{DynamicResource MsgReplyPressedBrush}"/>
+        </Style>
+        <Style Selector="^:pressed:not(.mine) /template/ Border#PART_Plate">
+            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryButtonPressedBorderBrush}"/>
+        </Style>
+        <!-- Reactions the user may not give -->
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_Plate">
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== The date between the messages: two lines in the list, a pill among bubbles. A date is no row, so
+         these follow the layout of the chat itself (ChatBubble.FollowsLayout) ===== -->
+
+    <ControlTheme x:Key="MsgDateLinesTheme" TargetType="Grid">
+        <Setter Property="sharedChat:ChatBubble.FollowsLayout" Value="True"/>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="MsgDatePillTheme" TargetType="Border">
+        <Setter Property="sharedChat:ChatBubble.FollowsLayout" Value="True"/>
+        <Setter Property="IsVisible" Value="False"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,10"/>
+        <Setter Property="Padding" Value="10,3,10,4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+        <Style Selector="^.bubble">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- An emoji to react with in the menu of a message; a reaction of our own is lit -->
+    <ControlTheme x:Key="ReactionChoice" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Style Selector="^.selected">
+            <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,224 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
+    <!-- The parts of the chat input both platforms share, in the desktop's sizes; the phone's chat view
+         bases its own on these -->
+
+    <!-- The application's own button and text box themes to base on: a dictionary of the application doesn't
+         see its neighbours while it loads, and would get Fluent's instead -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+        <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBoxes/TextBoxTheme.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <ControlTheme x:Key="ComposerBox" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource LargeCornerRadius}"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="BorderBrush" Duration="{anim:Motion Short}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^:focus-within">
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorAccent}"/>
+        </Style>
+        <!-- A notice colors the frame, focused or not -->
+        <Style Selector="^.warning, ^.warning:focus-within">
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="^.error, ^.error:focus-within">
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- What keeps the message from going out, under the box, in the color of its frame -->
+    <ControlTheme x:Key="ComposerNotice" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Style Selector="^.warning">
+            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="^.error">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The box draws the frame, so the input itself has none in any state. Centered in the row rather than
+         stretched to the 32 px of the buttons: a single line then sits in the middle whatever its height, and
+         a taller input sets the row height itself -->
+    <ControlTheme x:Key="ComposerInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="MaxHeight" Value="160"/>
+        <Setter Property="Padding" Value="6,6"/>
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="AcceptsReturn" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+        <Style Selector="^ /template/ Border#PART_BorderElement,
+                         ^:pointerover /template/ Border#PART_BorderElement,
+                         ^:focus /template/ Border#PART_BorderElement,
+                         ^:disabled /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- Send: an accent circle while there is something to send, a faint plane otherwise -->
+    <ControlTheme x:Key="ComposerSend" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Short}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <!-- The circle stays while the message is on its way -->
+        <Style Selector="^.sending:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The paper plane on the send button; off while the button is (bound to it by the view) -->
+    <ControlTheme x:Key="ComposerSendPlane" TargetType="Path">
+        <Setter Property="Stroke" Value="{DynamicResource OnAccentTextBrush}"/>
+        <Setter Property="StrokeThickness" Value="1.75"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+        <Setter Property="StrokeJoin" Value="Round"/>
+        <Setter Property="Stretch" Value="None"/>
+        <Style Selector="^.off">
+            <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- Icon buttons inside the box: dim at rest, full on hover, faint when unavailable. Its own template, so
+         the dimming falls on the icon and not on the light behind it -->
+    <ControlTheme x:Key="ComposerIcon" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Background" Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Opacity="{DynamicResource SubtleOpacity}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Background">
+            <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Background">
+            <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
+        </Style>
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- Mention and command suggestions over the input -->
+    <ControlTheme x:Key="MentionList" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource FlyoutBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+        <Setter Property="BoxShadow" Value="{DynamicResource ElevationMediumShadow}"/>
+    </ControlTheme>
+    <!-- Not focusable: a click on it would take the focus from the input -->
+    <ControlTheme x:Key="MentionItem" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Style Selector="^.selected, ^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MentionHint" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </ControlTheme>
+
+    <!-- A file attached to the message being typed: darker than the composer box the cards sit in -->
+    <ControlTheme x:Key="ChatAttachment" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ColorOverlaySubtle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Margin" Value="0,0,6,6"/>
+        <Setter Property="Width" Value="220"/>
+        <Style Selector="^.error">
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+    </ControlTheme>
+    <!-- A file that is not an image has no picture: a clip of 20 px stands for it -->
+    <ControlTheme x:Key="ChatAttachmentThumbnail" TargetType="Border">
+        <Setter Property="Width" Value="40"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SmallCornerRadius}"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource ColorOverlaySubtle}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="ChatAttachmentName" TargetType="TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="ChatAttachmentSize" TargetType="TextBlock" BasedOn="{StaticResource ChatAttachmentName}">
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="ChatAttachmentError" TargetType="TextBlock" BasedOn="{StaticResource ChatAttachmentName}">
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+    </ControlTheme>
+</ResourceDictionary>

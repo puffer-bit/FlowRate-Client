@@ -27,9 +27,8 @@
                                 <!-- Tells that no speaker of the language has checked the texts -->
                                 <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
                                             IsVisible="{Binding IsMachineTranslated}">
-                                    <Image Width="14" Height="14" Source="{StaticResource SparklesIcon}"/>
-                                    <TextBlock Text="{l:Text settings.appearance.language.aiTranslated}"
-                                               FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SparklesIcon}"/>
+                                    <TextBlock Theme="{StaticResource Caption}" Text="{l:Text settings.appearance.language.aiTranslated}" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 </StackPanel>
                             </StackPanel>
@@ -81,8 +80,7 @@
                         <Button Content="{l:Text settings.appearance.importTheme.openFile}"
                                 Command="{Binding OpenThemeFileCommand}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding ImportError}" IsVisible="{Binding HasImportError}"
-                               Foreground="{DynamicResource ErrorBrush}" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
+                    <TextBlock Theme="{StaticResource FieldError}" Text="{Binding ImportError}" IsVisible="{Binding HasImportError}"
                                HorizontalAlignment="Right"/>
                 </StackPanel>
             </ui:SettingsRow>
@@ -108,7 +106,7 @@
                     </ComboBox>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="appearance.advancedColors">
-                    <CheckBox IsChecked="{Binding ShowAdvancedColors}"/>
+                    <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding ShowAdvancedColors}"/>
                 </ui:SettingsRow>
                 <ui:SettingsRow services:SettingText.Key="appearance.resetColors">
                     <Button Content="{l:Text common.reset}" Command="{Binding ResetColorsCommand}"/>
@@ -136,8 +134,8 @@
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <!-- A color that follows the others says so; a set one can be
                                                          taken back -->
-                                                    <TextBlock Text="{l:Text settings.appearance.token.auto}"
-                                                               VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}"
+                                                    <TextBlock Theme="{StaticResource Caption}" Text="{l:Text settings.appearance.token.auto}"
+                                                               VerticalAlignment="Center"
                                                                Foreground="{DynamicResource SecondaryTextBrush}">
                                                         <TextBlock.IsVisible>
                                                             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -187,7 +185,7 @@
         <controls:SettingsHeader services:SettingText.Section="appearance.animations"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="appearance.animations">
-                <CheckBox IsChecked="{Binding IsAnimationEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsAnimationEnabled}"/>
             </ui:SettingsRow>
             <!-- The speed only matters while there is something to speed up -->
             <ui:SettingsRow services:SettingText.Key="appearance.animationSpeed"
@@ -203,7 +201,7 @@
         <controls:SettingsHeader services:SettingText.Section="appearance.streams" IsVisible="{Binding SupportsStreamTiles}"/>
         <ui:SettingsCard IsVisible="{Binding SupportsStreamTiles}">
             <ui:SettingsRow services:SettingText.Key="appearance.highlightOwnStream">
-                <CheckBox IsChecked="{Binding HighlightOwnStream}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding HighlightOwnStream}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
         <controls:SettingsHeader services:SettingText.Section="appearance.statusBar" IsVisible="{Binding SupportsStatusBar}"/>
@@ -219,7 +217,7 @@
         <controls:SettingsHeader services:SettingText.Section="appearance.window" IsVisible="{Binding SupportsCustomTitleBar}"/>
         <ui:SettingsCard IsVisible="{Binding SupportsCustomTitleBar}">
             <ui:SettingsRow services:SettingText.Key="appearance.customTitleBar">
-                <CheckBox IsChecked="{Binding UseCustomTitleBar}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding UseCustomTitleBar}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
     </ui:SettingsPage>

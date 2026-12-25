@@ -1,9 +1,8 @@
 using Shared.Enums.WebRTC;
-using Client.Core.Sessions;
 
 namespace Client.Core.Sessions.Hybrid;
 
-public class HybridSessionModel : SessionModel
+public sealed class HybridSessionModel : SessionModel
 {
     /// <summary>The chat call this session carries; null for server channels. The session ID is the chat ID.</summary>
     public Guid? CallId { get; init; }

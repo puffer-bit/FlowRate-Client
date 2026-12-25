@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class InMemoryLogTests
+public sealed class InMemoryLogTests
 {
     private static (InMemoryLog Memory, Serilog.Core.Logger Logger) Create(int capacity)
     {

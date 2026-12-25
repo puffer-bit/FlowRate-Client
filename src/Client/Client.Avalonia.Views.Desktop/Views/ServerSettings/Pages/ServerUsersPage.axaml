@@ -10,43 +10,35 @@
              xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
-             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              xmlns:ui="clr-namespace:Client.Avalonia.Controls.Settings;assembly=Client.Avalonia.Controls"
              x:Class="Client.Views.ServerSettings.Pages.ServerUsersPage"
              x:DataType="serverSettingsVm:ServerUsersTabVM">
-    <UserControl.Styles>
-        <!-- The whole card is the button that opens the menu of the user -->
-        <Style Selector="Button.userCard">
+    <UserControl.Resources>
+        <!-- The whole card is the button that opens the menu of the user; the card lights its border under the pointer -->
+        <ControlTheme x:Key="UserCardButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Padding" Value="0"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        </Style>
-        <Style Selector="Button.userCard:pointerover /template/ ContentPresenter, Button.userCard:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
-        <Style Selector="Button.userCard:pointerover ui|SettingsCard">
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-        </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="Transparent"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="UserCard" TargetType="ui:SettingsCard" BasedOn="{StaticResource {x:Type ui:SettingsCard}}">
+            <Style Selector="^.hover">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            </Style>
+        </ControlTheme>
         <!-- A role without a color shows a plain dot -->
-        <Style Selector="Ellipse.roleDot">
-            <Setter Property="Width" Value="8"/>
-            <Setter Property="Height" Value="8"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Fill" Value="{DynamicResource PrimaryTextBrush}"/>
-        </Style>
-        <Style Selector="Border.chip">
+        <ControlTheme x:Key="RoleChip" TargetType="Border">
             <Setter Property="Padding" Value="6,1"/>
             <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </Style>
-        <Style Selector="Border.chip TextBlock">
-            <Setter Property="FontSize" Value="{StaticResource MicroFontSize}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <ui:SettingsPage>
         <controls:SettingsHeader Text="{l:Text serverSettings.users.section.limits}" SectionKey="serverSettings.users.limits"/>
@@ -70,21 +62,21 @@
 
         <!-- Every user of the server, by name -->
         <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
-            <controls:SettingsHeader Text="{l:Text serverSettings.users.section.list}" SectionKey="serverSettings.users.list"/>
+            <controls:SettingsHeader Margin="0" Text="{l:Text serverSettings.users.section.list}" SectionKey="serverSettings.users.list"/>
             <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="{StaticResource PillCornerRadius}"
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{StaticResource BaseUsersIcon}"/>
-                    <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CountText}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource BaseUsersIcon}"/>
+                    <TextBlock Theme="{StaticResource CaptionStrong}" Text="{Binding CountText}"/>
                 </StackPanel>
             </Border>
-            <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Classes="search"
+            <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text serverSettings.users.filter}"
                      Text="{Binding Filter}"/>
         </Grid>
 
-        <TextBlock Text="{Binding RangeText}" FontSize="{StaticResource CaptionFontSize}"
+        <TextBlock Theme="{StaticResource Caption}" Text="{Binding RangeText}"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding !!Users.Count}"/>
 
         <TextBlock Text="{l:Text serverSettings.users.empty}" HorizontalAlignment="Center"
@@ -98,7 +90,7 @@
                 BorderBrush="{DynamicResource ErrorBrush}"
                 IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" VerticalAlignment="Center" Text="{Binding Error}"/>
+                <TextBlock Theme="{StaticResource Small}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Error}"/>
                 <Button Grid.Column="1" Command="{Binding LoadCommand}" Content="{l:Text serverSettings.users.retry}"/>
             </Grid>
         </Border>
@@ -114,7 +106,7 @@
 
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="serverSettingsVm:ServerUserRowVM">
-                    <Button Classes="userCard" IsEnabled="{Binding HasActions}">
+                    <Button x:Name="UserButton" Theme="{StaticResource UserCardButton}" IsEnabled="{Binding HasActions}">
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
                                 <!-- Built when the menu first opens, not with every row -->
@@ -140,9 +132,9 @@
                                                                   CommandParameter="{Binding}"
                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
 
-                                            <Separator IsVisible="{Binding CanModerate}"/>
+                                            <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanModerate}"/>
 
-                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource HammerIcon}"
+                                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource HammerIcon}"
                                                                   Content="{l:Text serverSettings.users.action.ban}"
                                                                   IsVisible="{Binding CanBan}"
                                                                   Command="{Binding ToggleBanCommand}"
@@ -154,7 +146,7 @@
                                                                   Command="{Binding ToggleBanCommand}"
                                                                   CommandParameter="{Binding}"
                                                                   menus:FlyoutMenu.CloseOnClick="True"/>
-                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
+                                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
                                                                   Content="{l:Text serverSettings.users.action.delete}"
                                                                   IsVisible="{Binding CanModerate}"
                                                                   Command="{Binding DeleteCommand}"
@@ -166,7 +158,7 @@
                             </Flyout>
                         </Button.Flyout>
 
-                        <ui:SettingsCard Padding="12">
+                        <ui:SettingsCard Theme="{StaticResource UserCard}" Classes.hover="{Binding #UserButton.IsPointerOver}" Padding="12">
                             <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
                                 <avatars:UserAvatar Grid.Column="0" Width="28" Height="28" VerticalAlignment="Center"
                                                     UserName="{Binding Username}"
@@ -181,9 +173,9 @@
                                                                Text="{Binding Username}"/>
                                         <indicators:UserKindBadge Kind="{Binding Kind}"/>
                                         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                            <Image Width="16" Height="16" Source="{StaticResource HammerIcon}"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource HammerIcon}"
                                                    IsVisible="{Binding IsBanned}" ToolTip.Tip="{Binding BanDetails, FallbackValue={l:Text serverSettings.users.banned}, TargetNullValue={l:Text serverSettings.users.banned}}"/>
-                                            <Image Width="16" Height="16" Source="{StaticResource SnowflakeIcon}"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SnowflakeIcon}"
                                                    IsVisible="{Binding IsFrozen}" ToolTip.Tip="{Binding FrozenDetails}"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -191,7 +183,7 @@
                                     <SelectableTextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                          TextWrapping="Wrap" Text="{Binding BanDetails}"
                                                          IsVisible="{Binding BanDetails, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
+                                    <TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource SecondaryTextBrush}"
                                                IsVisible="{Binding !Roles.Count}"
                                                Text="{l:Text serverSettings.users.noRoles}"/>
                                     <!-- Highest first, as in the roles tab -->
@@ -203,16 +195,10 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="coordinator:RoleModel">
-                                                <Border Classes="chip">
+                                                <Border Theme="{StaticResource RoleChip}">
                                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                                        <Panel VerticalAlignment="Center">
-                                                            <Ellipse Classes="roleDot"
-                                                                     IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                                            <Ellipse Classes="roleDot"
-                                                                     Fill="{Binding Color, Converter={x:Static converters:RoleColorConverter.Instance}}"
-                                                                     IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                                        </Panel>
-                                                        <TextBlock Text="{Binding Name}"/>
+                                                        <indicators:RoleDot RoleColor="{Binding Color}" Width="8" Height="8"/>
+                                                        <TextBlock Theme="{StaticResource Micro}" Text="{Binding Name}"/>
                                                     </StackPanel>
                                                 </Border>
                                             </DataTemplate>
@@ -220,7 +206,7 @@
                                     </ItemsControl>
                                 </StackPanel>
 
-                                <Image Grid.Column="2" Width="16" Height="16" VerticalAlignment="Center"
+                                <Image Grid.Column="2" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                        Source="{StaticResource MoreIcon}"
                                        IsVisible="{Binding HasActions}"/>
                             </Grid>

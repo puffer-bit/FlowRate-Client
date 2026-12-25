@@ -5,7 +5,7 @@ using Shared.Enums;
 
 namespace Client.Application.Sessions.Hybrid;
 
-public partial class HybridSession
+public sealed partial class HybridSession
 {
     [LoggerMessage(LogLevel.Debug, "[Session {SessionId}] State changed to {State}")]
     private partial void LogStateChanged(int sessionId, HybridSessionState state);

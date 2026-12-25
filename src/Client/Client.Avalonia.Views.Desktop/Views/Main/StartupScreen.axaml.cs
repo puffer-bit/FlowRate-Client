@@ -17,11 +17,12 @@ namespace Client.Views.Main;
 /// What the main window shows over everything while the application starts: the theme-aware logo,
 /// a ring and the current startup stage. Fades out once the application is loaded.
 /// </summary>
-internal partial class StartupScreen : UserControl
+internal sealed partial class StartupScreen : UserControl
 {
     public StartupScreen()
     {
         InitializeComponent();
+        Status.ExitRequested += OnExitRequested;
     }
 
     public async Task FadeOutAsync(Control mainInterface)
@@ -105,19 +106,7 @@ internal partial class StartupScreen : UserControl
         Rain.Toggle();
     }
 
-    private void OnContinueClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is Client.ViewModels.Main.MainWindowVM vm)
-            vm.ContinueStartup();
-    }
-
-    private void OnSkipConnectionClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is Client.ViewModels.Main.MainWindowVM vm)
-            vm.SkipStartupConnection();
-    }
-
-    private void OnExitClick(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
+    private static void OnExitRequested()
     {
         if (global::Avalonia.Application.Current?.ApplicationLifetime is
             global::Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)

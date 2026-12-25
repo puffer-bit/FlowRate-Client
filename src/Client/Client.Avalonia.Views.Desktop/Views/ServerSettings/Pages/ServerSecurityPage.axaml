@@ -30,7 +30,7 @@
             <ui:SettingsRow Title="{l:Text serverSettings.security.serverPassword.new}"
                             IndentLevel="1"
                             IsExpanded="{Binding Form.IsNewPasswordShown}">
-                <TextBox Width="220" Classes="password" Text="{Binding Form.NewPassword}"/>
+                <TextBox Width="220" Theme="{StaticResource PasswordBox}" Text="{Binding Form.NewPassword}"/>
             </ui:SettingsRow>
             <ui:SettingsRow Title="{l:Text serverSettings.security.allowedIps}"
                             Description="{l:Text serverSettings.security.allowedIps.description}"

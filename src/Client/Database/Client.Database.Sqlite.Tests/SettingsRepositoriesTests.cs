@@ -2,13 +2,12 @@ using Xunit;
 using Client.Core.Coordinator;
 using Client.Core.Media;
 using Client.Core.Settings;
-using Client.Core.Settings.Themes;
 using Client.Database.Sqlite.Repositories;
 
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class SettingsRepositoriesTests
+public sealed class SettingsRepositoriesTests
 {
     [Fact]
     public async Task TheLastEncoderRunOfASizeAndRateIsKept()

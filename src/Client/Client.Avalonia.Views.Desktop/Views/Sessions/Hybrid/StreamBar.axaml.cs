@@ -9,7 +9,7 @@ namespace Client.Views.Sessions.Hybrid;
 /// who watches it, and where the picture can go. What only one place can do goes into <see cref="Actions"/>.
 /// While the list of viewers is open the bar has the class <c>audienceOpen</c>, so that it stays.
 /// </summary>
-public partial class StreamBar : UserControl
+public sealed partial class StreamBar : UserControl
 {
     public static readonly StyledProperty<object?> ActionsProperty =
         AvaloniaProperty.Register<StreamBar, object?>(nameof(Actions));

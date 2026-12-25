@@ -14,7 +14,7 @@ using Stub = Client.Application.Tests.HybridSessionNodeWaitingTests.Stub;
 
 namespace Client.Application.Tests;
 
-public class ScreenAudioSessionTests
+public sealed class ScreenAudioSessionTests
 {
     private static readonly OutboundTrack ScreenTrack = new()
     {

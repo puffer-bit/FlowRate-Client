@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class BehaviorAutoConnectionTests
+public sealed class BehaviorAutoConnectionTests
 {
     [Theory]
     [InlineData(null)]

@@ -1,4 +1,3 @@
-using System.Net.Http;
 using Client.Application.Ports;
 using Client.Application.Updates;
 using Client.Core.Settings;
@@ -7,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ReleaseNotesTests
+public sealed class ReleaseNotesTests
 {
     private static PublishedRelease Release(int day, string body = "") => new($"v1.0.{day}", $"Release {day}", body,
         new DateTimeOffset(2026, 10, day, 12, 0, 0, TimeSpan.Zero), new Uri($"https://github.com/test/app/releases/tag/v1.0.{day}"));

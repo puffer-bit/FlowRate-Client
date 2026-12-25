@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+                    xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels">
+    <!-- A user in the list of a chat (Desktop and Mobile) -->
+
+    <!-- A banned viewer stays in the list, faded -->
+    <ControlTheme x:Key="ViewerRow" TargetType="Grid">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.banned">
+            <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
+        </Style>
+    </ControlTheme>
+    <!-- The name in the color of the viewer's role, when the role has one -->
+    <ControlTheme x:Key="ViewerName" TargetType="TextBlock">
+        <Style Selector="^.role-colored" x:DataType="chatVm:ChatViewerVM">
+            <Setter Property="Foreground"
+                    Value="{Binding RoleColor, Converter={x:Static converters:RoleColorConverter.Instance}}"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

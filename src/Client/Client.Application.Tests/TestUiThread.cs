@@ -53,6 +53,24 @@ internal static class TestUiThread
         });
         return result.Task.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
     }
+
+    /// <summary>
+    /// Starts the work on the calling thread and runs the jobs of the dispatcher until it ends: the thread runs
+    /// none by itself, so work that goes through the dispatcher would otherwise wait for another test to run them.
+    /// </summary>
+    public static async Task<T> PumpAsync<T>(Func<Task<T>> work)
+    {
+        var deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(30);
+        var task = work();
+        while (!task.IsCompleted)
+        {
+            if (DateTimeOffset.UtcNow > deadline)
+                throw new TimeoutException("The work did not end.");
+            await RunAsync(() => Dispatcher.UIThread.RunJobs());
+            await Task.Delay(10, Xunit.TestContext.Current.CancellationToken);
+        }
+        return await task;
+    }
 }
 
 public sealed class TestUiThreadFixture

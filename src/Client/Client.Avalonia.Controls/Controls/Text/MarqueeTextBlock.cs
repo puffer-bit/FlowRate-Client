@@ -18,7 +18,7 @@ public enum MarqueeTrigger
 /// A single-line <see cref="TextBlock"/> that scrolls its text like a ticker when it does not fit.
 /// At rest it looks like a regular trimmed TextBlock, and all TextBlock styles apply to it.
 /// </summary>
-public class MarqueeTextBlock : TextBlock
+public sealed class MarqueeTextBlock : TextBlock
 {
     public static readonly StyledProperty<MarqueeTrigger> TriggerProperty =
         AvaloniaProperty.Register<MarqueeTextBlock, MarqueeTrigger>(nameof(Trigger));

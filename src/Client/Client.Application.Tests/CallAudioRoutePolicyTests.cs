@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CallAudioRoutePolicyTests
+public sealed class CallAudioRoutePolicyTests
 {
     private static readonly CallAudioDevice Speaker = Device("speaker", 1, CallAudioDeviceKind.Speaker);
     private static readonly CallAudioDevice Earpiece = Device("earpiece", 2, CallAudioDeviceKind.Earpiece);

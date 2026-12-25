@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatCommandResultTests
+public sealed class ChatCommandResultTests
 {
     private static ChatMessageModel Message(ChatCommandResult outcome) => new()
     {

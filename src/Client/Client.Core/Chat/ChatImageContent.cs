@@ -1,6 +1,6 @@
 namespace Client.Core.Chat;
 
-public class ChatImageContent
+public sealed class ChatImageContent
 {
     public required int Id { get; init; }
     public required string FileName { get; init; }

@@ -1,0 +1,120 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:views="clr-namespace:Client.Mobile.Views.Common">
+    <!-- The menus of a phone. Keys of other dictionaries are taken as DynamicResource: a dictionary of the
+         application doesn't see its neighbours while it loads -->
+
+    <!-- Menu items tall enough for a finger, without keyboard shortcuts; the desktop keeps its 32 -->
+    <x:Double x:Key="MenuItemMinHeight">44</x:Double>
+    <Thickness x:Key="MenuItemPadding">12,4</Thickness>
+    <x:Boolean x:Key="MenuItemShowGesture">False</x:Boolean>
+    <!-- And read at 15, the size of a phone's lists -->
+    <x:Double x:Key="MenuItemFontSize">15</x:Double>
+
+    <!-- The card that every menu of the application is: the same corners, shadow and items wherever it opens -->
+    <ControlTheme x:Key="MenuCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource FlyoutBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource FlyoutBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource CardCornerRadius}"/>
+        <Setter Property="Padding" Value="6"/>
+        <Setter Property="BoxShadow" Value="{DynamicResource DialogShadow}"/>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type views:PopupMenu}" TargetType="views:PopupMenu">
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <!-- Takes the pointer input beside the card; a tap on it dismisses the menu -->
+                    <Border Name="PART_Backdrop" Background="Transparent"/>
+
+                    <views:PopupMenuPanel Anchor="{TemplateBinding Anchor}">
+                        <Border Name="PART_Card" Theme="{StaticResource MenuCard}" MinWidth="220" MaxWidth="340">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <ContentPresenter Name="PART_ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                            </ScrollViewer>
+                        </Border>
+                    </views:PopupMenuPanel>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <!-- Closed, the card is shrunk into the corner it grows out of and cannot be seen -->
+        <Style Selector="^ /template/ Border#PART_Card">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="RenderTransform" Value="scale(0.8)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:open">
+            <Setter Property="IsHitTestVisible" Value="True"/>
+        </Style>
+        <Style Selector="^:open /template/ Border#PART_Card">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+        </Style>
+        <!-- A menu with fields or a slider is wider -->
+        <Style Selector="^.wide /template/ Border#PART_Card">
+            <Setter Property="MinWidth" Value="320"/>
+            <Setter Property="MaxWidth" Value="420"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The menu of a message: the screen dims, the message is lifted over it with the reactions above and what
+         can be done with it below. Its parts follow it with the class "open" -->
+    <ControlTheme x:Key="{x:Type views:MessageMenu}" TargetType="views:MessageMenu">
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Style Selector="^:open">
+            <Setter Property="IsHitTestVisible" Value="True"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MessageMenuBackdrop" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource DialogBackdropBrush}"/>
+        <Setter Property="Opacity" Value="0"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.open">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MessageMenuPart" TargetType="Control">
+        <Setter Property="Opacity" Value="0"/>
+        <Setter Property="RenderTransform" Value="scale(0.9)"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.open">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+        </Style>
+    </ControlTheme>
+    <!-- The reactions over the message: a menu card that comes and goes as a part -->
+    <ControlTheme x:Key="MessageMenuCardPart" TargetType="Border" BasedOn="{StaticResource MenuCard}">
+        <Setter Property="Opacity" Value="0"/>
+        <Setter Property="RenderTransform" Value="scale(0.9)"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.open">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

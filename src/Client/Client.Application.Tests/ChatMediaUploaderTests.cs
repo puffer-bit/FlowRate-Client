@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatMediaUploaderTests
+public sealed class ChatMediaUploaderTests
 {
     private static readonly byte[] Content = [1, 2, 3, 4, 5];
 

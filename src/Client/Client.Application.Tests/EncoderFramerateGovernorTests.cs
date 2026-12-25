@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class EncoderFramerateGovernorTests
+public sealed class EncoderFramerateGovernorTests
 {
     // Feeds frames of a fixed size at the current limit for the given time, as an encoder with a floor does
     private static TimeSpan Feed(EncoderFramerateGovernor governor, TimeSpan start, TimeSpan duration, int bytes,

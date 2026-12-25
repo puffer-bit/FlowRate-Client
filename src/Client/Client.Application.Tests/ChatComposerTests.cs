@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatComposerTests
+public sealed class ChatComposerTests
 {
     internal static ICoordinatorSession CreateSession() =>
         ChatHistoryWindowTests.Proxy<ICoordinatorSession>((name, _) =>

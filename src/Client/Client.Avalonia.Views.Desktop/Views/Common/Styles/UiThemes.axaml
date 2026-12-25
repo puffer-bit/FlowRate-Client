@@ -1,0 +1,131 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:common="clr-namespace:Client.Views.Common"
+                    xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
+                    xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+                    xmlns:nav="clr-namespace:Client.Avalonia.Styles.Layout;assembly=Client.Avalonia.Styles">
+    <!-- Themes of the desktop's own small controls. Keys of other dictionaries are taken as DynamicResource:
+         a merged dictionary does not see its neighbours while it loads -->
+
+    <!-- An icon and a text side by side -->
+    <ControlTheme x:Key="{x:Type common:ActionLabel}" TargetType="common:ActionLabel">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                    <Image Width="{DynamicResource SmallIconSize}" Height="{DynamicResource SmallIconSize}"
+                           VerticalAlignment="Center" Source="{TemplateBinding Icon}"
+                           IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <TextBlock Text="{TemplateBinding Text}" VerticalAlignment="Center"
+                               Foreground="{TemplateBinding Foreground}"/>
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+        <!-- Out of sight but still measured, unlike a control that is not visible: a button keeps the width
+             of its longer state -->
+        <Style Selector="^.hidden">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The title of a dialog or a settings page: icon, title, subtitle, close button and extra content.
+         "compact" is the settings-page variant with a tile around the icon -->
+    <ControlTheme x:Key="{x:Type dialogs:DialogHeader}" TargetType="dialogs:DialogHeader">
+        <Setter Property="Padding" Value="{DynamicResource DialogHeaderPadding}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid Margin="{TemplateBinding Padding}" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                    <Border Name="IconTile" VerticalAlignment="Center"
+                            IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Image Name="Icon" Source="{TemplateBinding Icon}"/>
+                    </Border>
+                    <TextBlock Name="Title" Grid.Column="1" Text="{TemplateBinding Title}"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <ContentPresenter Grid.Column="2" Grid.RowSpan="2" VerticalAlignment="Center"
+                                      Content="{TemplateBinding InlineContent}"
+                                      IsVisible="{TemplateBinding InlineContent, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <Button Theme="{DynamicResource IconButton}" Grid.Column="3" Grid.RowSpan="2"
+                            VerticalAlignment="Center" Command="{TemplateBinding CloseCommand}"
+                            IsVisible="{TemplateBinding CloseCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            ToolTip.Tip="{l:Text common.close}" AutomationProperties.Name="{l:Text common.close}">
+                        <Image Width="{DynamicResource IconSizeS}" Height="{DynamicResource IconSizeS}" Source="{DynamicResource CloseIcon}"/>
+                    </Button>
+                    <TextBlock Name="Subtitle" Grid.Row="1" Theme="{DynamicResource Hint}"
+                               Text="{TemplateBinding Subtitle}" TextWrapping="Wrap"
+                               IsVisible="{TemplateBinding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    <ContentPresenter Margin="0,4,0,0" Grid.Row="2" Grid.ColumnSpan="4" Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Image#Icon">
+            <Setter Property="Width" Value="{DynamicResource IconSizeM}"/>
+            <Setter Property="Height" Value="{DynamicResource IconSizeM}"/>
+        </Style>
+        <Style Selector="^ /template/ TextBlock#Title">
+            <Setter Property="FontSize" Value="{DynamicResource DialogTitleFontSize}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="^ /template/ TextBlock#Subtitle">
+            <Setter Property="Grid.ColumnSpan" Value="2"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+        <Style Selector="^.compact">
+            <Setter Property="Padding" Value="{DynamicResource SettingsHeaderPadding}"/>
+            <Setter Property="MinHeight" Value="{DynamicResource SessionHeaderHeight}"/>
+        </Style>
+        <Style Selector="^.compact /template/ Border#IconTile">
+            <Setter Property="Grid.RowSpan" Value="2"/>
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        </Style>
+        <Style Selector="^.compact /template/ Image#Icon">
+            <Setter Property="Width" Value="{DynamicResource IconSizeL}"/>
+            <Setter Property="Height" Value="{DynamicResource IconSizeL}"/>
+        </Style>
+        <Style Selector="^.compact /template/ TextBlock#Title">
+            <Setter Property="FontSize" Value="{DynamicResource SectionTitleFontSize}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="^.compact /template/ TextBlock#Subtitle">
+            <Setter Property="Grid.Column" Value="1"/>
+            <Setter Property="Grid.ColumnSpan" Value="1"/>
+            <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- A row of a side navigation: NavigationIcon and NavigationLabel. Folded (Navigation.IsCollapsed,
+         inherited from the frame) only the icon is left. "sub" is a lower row under a tab, without an icon -->
+    <ControlTheme x:Key="NavigationRow" TargetType="Grid">
+        <Setter Property="MinHeight" Value="{DynamicResource NavigationRowHeight}"/>
+        <Style Selector="^.sub">
+            <Setter Property="MinHeight" Value="30"/>
+        </Style>
+        <Style Selector="^[(nav|Navigation.IsCollapsed)=True]">
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Width" Value="{DynamicResource NavigationIconSize}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="NavigationIcon" TargetType="Image">
+        <Setter Property="Width" Value="{DynamicResource NavigationIconSize}"/>
+        <Setter Property="Height" Value="{DynamicResource NavigationIconSize}"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+    </ControlTheme>
+    <!-- No color of its own: it takes the row's, which turns to the text on the accent on the selected tab -->
+    <ControlTheme x:Key="NavigationLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="8,0,0,0"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="MaxLines" Value="2"/>
+        <Style Selector="^.sub">
+            <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+        </Style>
+        <Style Selector="^[(nav|Navigation.IsCollapsed)=True]">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

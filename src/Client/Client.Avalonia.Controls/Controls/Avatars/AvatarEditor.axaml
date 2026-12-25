@@ -7,10 +7,10 @@
     <Grid RowDefinitions="Auto,1,*,1,Auto">
         <StackPanel Grid.Row="0" Margin="20,16,20,14" Spacing="4">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Image Width="20" Height="20" Source="{StaticResource PencilIcon}" VerticalAlignment="Center"/>
+                <Image Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" Source="{StaticResource PencilIcon}" VerticalAlignment="Center"/>
                 <TextBlock Text="{l:Text profile.avatar.editTitle}" FontSize="{DynamicResource DialogTitleFontSize}" FontWeight="Bold" VerticalAlignment="Center"/>
             </StackPanel>
-            <TextBlock Classes="hint" Text="{l:Text profile.avatar.editHint}" TextWrapping="Wrap"/>
+            <TextBlock Theme="{StaticResource Hint}" Text="{l:Text profile.avatar.editHint}" TextWrapping="Wrap"/>
         </StackPanel>
         <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -18,7 +18,7 @@
                 <Viewbox Stretch="Uniform" MaxHeight="280">
                     <local:AvatarCropCanvas x:Name="CropCanvas" Width="280" Height="280" Focusable="True"/>
                 </Viewbox>
-                <TextBlock Classes="fieldLabel" Text="{l:Text profile.avatar.zoom}"/>
+                <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text profile.avatar.zoom}"/>
                 <Slider x:Name="ZoomSlider" Minimum="1" Maximum="5" Value="1" SmallChange="0.1"/>
                 <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
                     <Button x:Name="RotateButton" Content="{l:Text profile.avatar.rotate}"/>
@@ -31,13 +31,13 @@
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="20,12">
             <Button x:Name="CancelButton" IsCancel="True">
                 <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Image Width="16" Height="16" Source="{StaticResource CrossIcon}" VerticalAlignment="Center"/>
+                    <Image Width="{DynamicResource IconSizeS}" Height="{DynamicResource IconSizeS}" Source="{StaticResource CrossIcon}" VerticalAlignment="Center"/>
                     <TextBlock Text="{l:Text common.cancel}"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="SaveButton" Classes="primary" IsDefault="True" MinWidth="110">
+            <Button Theme="{StaticResource PrimaryButton}" x:Name="SaveButton" IsDefault="True" MinWidth="110">
                 <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Image Width="16" Height="16" Source="{StaticResource DisketteIcon}" VerticalAlignment="Center"/>
+                    <Image Width="{DynamicResource IconSizeS}" Height="{DynamicResource IconSizeS}" Source="{StaticResource DisketteIcon}" VerticalAlignment="Center"/>
                     <TextBlock Text="{l:Text common.save}"/>
                 </StackPanel>
             </Button>

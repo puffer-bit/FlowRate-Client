@@ -8,7 +8,7 @@ using Client.Avalonia.Localization;
 
 namespace Client.Avalonia.Controls.Text;
 
-public partial class ChatFormattingMenu : UserControl
+public sealed partial class ChatFormattingMenu : UserControl
 {
     public static readonly StyledProperty<TextBox?> TargetProperty =
         AvaloniaProperty.Register<ChatFormattingMenu, TextBox?>(nameof(Target));

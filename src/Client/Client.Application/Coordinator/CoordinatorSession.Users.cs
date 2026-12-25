@@ -8,7 +8,7 @@ using Client.Core.Users;
 
 namespace Client.Application.Coordinator;
 
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     // Set by every successful login
     private UserModel? _currentUser;

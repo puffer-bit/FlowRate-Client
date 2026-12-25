@@ -4,7 +4,7 @@ namespace Client.Core.Chat;
 /// An image of a message being sent. Its bytes are on the server already, as two uploads:
 /// the image itself and its reduced copy.
 /// </summary>
-public class NewChatImage
+public sealed class NewChatImage
 {
     public required string UploadId { get; init; }
     public required string PreviewUploadId { get; init; }

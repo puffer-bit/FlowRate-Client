@@ -23,7 +23,7 @@ namespace Client.Mobile.Views.Common;
 /// the press that asked for the menu, on a button or a held item. Menus written next to what they act
 /// on are attached with <see cref="PopupMenus"/> and shown by one menu of the layer.
 /// </remarks>
-public class PopupMenu : ContentControl
+public sealed class PopupMenu : ContentControl
 {
     public static readonly StyledProperty<bool> IsOpenProperty =
         AvaloniaProperty.Register<PopupMenu, bool>(nameof(IsOpen));
@@ -163,7 +163,7 @@ public class PopupMenu : ContentControl
 /// anchor is on, below it or above when there is no room, and always inside the screen. The card grows
 /// out of the corner that is at the anchor.
 /// </summary>
-public class PopupMenuPanel : Panel
+public sealed class PopupMenuPanel : Panel
 {
     private const double ScreenMargin = 8;
     private const double Gap = 4;
@@ -238,6 +238,9 @@ public static class PopupMenus
     /// <summary>The menu that shows the attached ones; set by the root view.</summary>
     public static PopupMenu? Host { get; set; }
 
+    /// <summary>Shows the menus of the views shared with the desktop in the same layer.</summary>
+    public static IMenuPresenter Presenter { get; } = new LayerPresenter();
+
     // The button that was held for a menu: letting it go clicks it, and that click must not act too
     private static Button? _heldButton;
 
@@ -301,12 +304,28 @@ public static class PopupMenus
             return;
 
         e.Handled = true;
-        _heldButton = (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Button>().FirstOrDefault();
-        Show(control, content, atPress: true);
+        ShowAtPress(control, content, e);
+    }
+
+    private static void ShowAtPress(Control target, Control content, ContextRequestedEventArgs request)
+    {
+        _heldButton = (request.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Button>().FirstOrDefault();
+        Show(target, content, atPress: true);
     }
 
     /// <summary>A new press starts clean, whatever became of the last one.</summary>
     internal static void ForgetHeldButton() => _heldButton = null;
+
+    private sealed class LayerPresenter : IMenuPresenter
+    {
+        public void Show(Control target, Control content, ContextRequestedEventArgs? request)
+        {
+            if (request != null)
+                ShowAtPress(target, content, request);
+            else
+                PopupMenus.Show(target, content);
+        }
+    }
 }
 
 /// <summary>

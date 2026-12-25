@@ -15,7 +15,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ProtocolMessageParserTests
+public sealed class ProtocolMessageParserTests
 {
     private readonly MessageParser _parser = new(NullLogger<MessageParser>.Instance);
 

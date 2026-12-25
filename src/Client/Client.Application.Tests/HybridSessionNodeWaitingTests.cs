@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class HybridSessionNodeWaitingTests
+public sealed class HybridSessionNodeWaitingTests
 {
     private static readonly TransportParameters Parameters = new("localhost", 40000,
         new DtlsParameters("auto", []), new IceParameters("ufrag", "password", []));

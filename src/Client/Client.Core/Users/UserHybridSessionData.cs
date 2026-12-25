@@ -1,6 +1,6 @@
 namespace Client.Core.Users;
 
-public class UserHybridSessionData
+public sealed class UserHybridSessionData
 {
     public int Volume { get; init; } = 100;
     public bool IsVolumeOverrideEnabled { get; init; }

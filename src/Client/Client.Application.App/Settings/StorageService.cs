@@ -5,7 +5,7 @@ using Client.Core.Settings;
 
 namespace Client.Application.Settings;
 
-public class StorageService : IStorageService
+public sealed class StorageService : IStorageService
 {
     private const long Megabyte = 1024 * 1024;
 

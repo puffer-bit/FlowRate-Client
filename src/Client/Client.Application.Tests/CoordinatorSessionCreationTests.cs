@@ -4,7 +4,6 @@ using Client.Core.Sessions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Shared.Enums;
 using Shared.Enums.WebRTC;
-using Shared.Validation;
 using Xunit;
 
 namespace Client.Application.Tests;

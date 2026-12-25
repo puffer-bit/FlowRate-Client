@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CoordinatorSessionAvatarTests
+public sealed class CoordinatorSessionAvatarTests
 {
     private readonly FakeGateway _gateway;
     private readonly CoordinatorSession _session;

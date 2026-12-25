@@ -2,7 +2,6 @@ using System.Threading.Channels;
 using Client.Application.Ports;
 using Client.Core.Media;
 using Client.Core.Settings;
-using Shared.Enums.WebRTC;
 
 namespace Client.LibWebRTC.Transport;
 

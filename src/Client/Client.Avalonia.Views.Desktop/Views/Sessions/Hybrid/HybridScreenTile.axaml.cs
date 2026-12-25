@@ -12,12 +12,14 @@ namespace Client.Views.Sessions.Hybrid;
 /// The tile of one stream: a card that offers to watch it, its picture (<see cref="StreamPictureView"/>), or
 /// where the picture went while it is in a window of its own.
 /// </summary>
-public partial class HybridScreenTile : UserControl
+public sealed partial class HybridScreenTile : UserControl
 {
     /// <summary>How long the pointer rests before the bar goes</summary>
     private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(4);
 
     private readonly DispatcherTimer _idle;
+    private bool _pointerActive;
+    private bool _keyboardControls;
 
     public HybridScreenTile()
     {
@@ -34,11 +36,13 @@ public partial class HybridScreenTile : UserControl
                 _idle.Start();
                 return;
             }
-            Classes.Set("pointerActive", false);
+            _pointerActive = false;
+            UpdateBar();
         };
         EventHandler<PointerEventArgs> wake = (_, _) =>
         {
-            Classes.Set("pointerActive", true);
+            _pointerActive = true;
+            UpdateBar();
             _idle.Stop();
             _idle.Start();
         };
@@ -46,10 +50,16 @@ public partial class HybridScreenTile : UserControl
         AddHandler(PointerPressedEvent, wake, handledEventsToo: true);
         AddHandler(PointerReleasedEvent, wake, handledEventsToo: true);
         AddHandler(PointerWheelChangedEvent, wake, handledEventsToo: true);
+        BarZone.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsPointerOverProperty)
+                UpdateBar();
+        };
         PointerExited += (_, _) =>
         {
             _idle.Stop();
-            Classes.Set("pointerActive", false);
+            _pointerActive = false;
+            UpdateBar();
         };
     }
 
@@ -68,8 +78,16 @@ public partial class HybridScreenTile : UserControl
         StreamAppearance.Changed -= OnStreamAppearanceChanged;
     }
 
-    private void OnStreamAppearanceChanged() =>
-        Classes.Set("highlightOwn", StreamAppearance.HighlightOwnStream);
+    private void OnStreamAppearanceChanged()
+    {
+        Tile.Classes.Set("highlight", StreamAppearance.HighlightOwnStream);
+        TileContent.Classes.Set("highlight", StreamAppearance.HighlightOwnStream);
+    }
+
+    // The bar shows while the pointer is near it or moving over the tile, and while the keyboard is in
+    // the tile's controls
+    private void UpdateBar() =>
+        Bar.Classes.Set("shown", BarZone.IsPointerOver || _pointerActive || _keyboardControls);
 
     private ScreenStreamVM? Stream => DataContext as ScreenStreamVM;
 
@@ -78,8 +96,8 @@ public partial class HybridScreenTile : UserControl
         base.OnGotFocus(e);
 
         // Pointer focus must not pin the bar open after clicking a control.
-        Classes.Set("keyboardControls",
-            e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional);
+        _keyboardControls = e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional;
+        UpdateBar();
     }
 
     protected override void OnLostFocus(FocusChangedEventArgs e)
@@ -87,7 +105,10 @@ public partial class HybridScreenTile : UserControl
         base.OnLostFocus(e);
 
         if (!IsKeyboardFocusWithin)
-            Classes.Set("keyboardControls", false);
+        {
+            _keyboardControls = false;
+            UpdateBar();
+        }
     }
 
     private void OnPictureDoubleTapped(object? sender, TappedEventArgs e)

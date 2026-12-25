@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class VoiceTroubleTests
+public sealed class VoiceTroubleTests
 {
     [Theory]
     // One packet lost in silence

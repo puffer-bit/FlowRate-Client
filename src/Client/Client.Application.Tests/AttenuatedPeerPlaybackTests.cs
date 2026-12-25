@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class AttenuatedPeerPlaybackTests
+public sealed class AttenuatedPeerPlaybackTests
 {
     private sealed class Playback : IPeerPlaybackService
     {

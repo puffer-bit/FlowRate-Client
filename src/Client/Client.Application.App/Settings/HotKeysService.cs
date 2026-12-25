@@ -3,7 +3,7 @@ using Client.Core.Settings;
 
 namespace Client.Application.Settings;
 
-public class HotKeysService : IHotKeysService
+public sealed class HotKeysService : IHotKeysService
 {
     private readonly IHotKeysSettingsRepository _repository;
 

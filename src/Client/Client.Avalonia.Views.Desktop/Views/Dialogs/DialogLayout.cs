@@ -10,7 +10,7 @@ namespace Client.Views.Dialogs;
 /// the right margin of the content only. While the bar is shown the content gives that width back, so the content
 /// stands as far from the right edge (past the bar) as from the left one.
 /// </remarks>
-public class DialogLayout : Grid
+public sealed class DialogLayout : Grid
 {
     // The column of the vertical bar: its width and the gap before it (ScrollViewerTheme, ScrollBarTheme)
     private const double BarSpace = 16;

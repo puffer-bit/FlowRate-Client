@@ -19,6 +19,15 @@
         MaxWidth="1000"
         MaxHeight="900"
         Background="{DynamicResource BackgroundBrush}">
+
+    <UserControl.Resources>
+        <!-- Hidden until the settings are loaded and the button takes clicks, then it fades in -->
+        <ControlTheme x:Key="ResetSettingsButton" TargetType="Button" BasedOn="{StaticResource DangerButton}">
+            <Style Selector="^[IsHitTestVisible=False]">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
     
     <Grid Classes="settingsFrame" ColumnDefinitions="Auto, *" RowDefinitions="Auto, 1, *, 1, 44">
         <!-- Title: the icon on a tile, the name of the dialog and under it the section that is open;
@@ -33,7 +42,7 @@
                         <loadingIndicators:ProgressRing Width="18" Height="18" MinWidth="18" MinHeight="18"
                                                         IsIndeterminate="True" BorderThickness="2"
                                                         Foreground="{DynamicResource ProgressRingBrush}"/>
-                        <TextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}"
+                        <TextBlock Theme="{StaticResource Caption}" VerticalAlignment="Center"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Text="{l:Text settings.loading}"/>
                     </StackPanel>
@@ -41,7 +50,7 @@
             </dialogs:DialogHeader.InlineContent>
         </dialogs:DialogHeader>
 
-        <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Height="1" Classes="dialogSeparator"/>
+        <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Height="1" Theme="{StaticResource Divider}"/>
         
         <!-- The search and the list of sections -->
         <settingsViews:SettingsNavigation x:Name="Navigation" Grid.Column="0" Grid.Row="2"/>
@@ -95,11 +104,11 @@
             </settingsViews:SettingsPageHost>
         </Grid>
         
-        <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="3" Height="1" Classes="dialogSeparator"/>
+        <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="3" Height="1" Theme="{StaticResource Divider}"/>
         
         <Grid Column="0" ColumnSpan="2" Row="4" Margin="10,0,10,0" ColumnDefinitions="160, *">
             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button Classes="danger" Command="{Binding ResetAllSettingsCommand}"
+                <Button Theme="{StaticResource ResetSettingsButton}" Command="{Binding ResetAllSettingsCommand}"
                         IsEnabled="{Binding !IsReset}"
                         Focusable="{Binding IsLoaded}"
                         IsHitTestVisible="{Binding IsLoaded}" AutomationProperties.Name="{l:Text settings.reset}">
@@ -110,15 +119,7 @@
                                               Easing="{anim:Ease Enter}"/>
                         </Transitions>
                     </Button.Transitions>
-                    
-                    <Button.Styles>
-                        <Style Selector="Button[IsHitTestVisible=False]">
-                            <Setter Property="Opacity" Value="0.0"/>
-                        </Style>
-                        <Style Selector="Button[IsHitTestVisible=True]">
-                            <Setter Property="Opacity" Value="1.0"/>
-                        </Style>
-                    </Button.Styles>
+
                     
                     <common:ActionLabel Icon="{StaticResource ResetIcon}" Text="{l:Text settings.reset}"/>
                 </Button>

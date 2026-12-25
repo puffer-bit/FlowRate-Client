@@ -1,10 +1,10 @@
+using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
-using System.Collections.ObjectModel;
 
 namespace Client.Avalonia.Controls.Media;
 
-public partial class ScreenViewersButton : UserControl
+public sealed partial class ScreenViewersButton : UserControl
 {
     private const int PreviewLimit = 5;
 

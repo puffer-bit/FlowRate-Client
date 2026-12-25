@@ -63,15 +63,14 @@
                 </ComboBox>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="debug.mediaPerfAnomalies" IsEnabled="{x:Static services:LaunchSettings.CanUseMedia}">
-                <CheckBox IsChecked="{Binding LogMediaPerfAnomalies}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding LogMediaPerfAnomalies}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="debug.writeToFiles" IsEnabled="{x:Static services:LaunchSettings.CanWriteLogFiles}">
-                <CheckBox IsChecked="{Binding WriteToFiles}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding WriteToFiles}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="debug.archive">
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock VerticalAlignment="Center" FontSize="{StaticResource CaptionFontSize}" MaxWidth="260" TextWrapping="Wrap"
-                               Foreground="{DynamicResource SecondaryTextBrush}"
+                    <TextBlock Theme="{StaticResource Hint}" VerticalAlignment="Center" MaxWidth="260"
                                Text="{Binding ArchiveText}"/>
                     <Button MinWidth="90" HorizontalContentAlignment="Center"
                             Command="{Binding SaveArchiveCommand}" Content="{l:Text settings.debug.archive.save}"/>
@@ -90,7 +89,7 @@
                 </ComboBox>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="debug.mediaPerfExpanded" IsEnabled="{Binding IsOverlayShown}">
-                <CheckBox IsChecked="{Binding IsMediaPerfExpanded}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsMediaPerfExpanded}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="debug.mediaPerfSections" IsEnabled="{Binding IsOverlayShown}">
                 <WrapPanel MaxWidth="320" HorizontalAlignment="Right" ItemSpacing="12">
@@ -110,7 +109,7 @@
                 </ComboBox>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="debug.mediaPerfGraphs" IsEnabled="{Binding IsOverlayShown}">
-                <CheckBox IsChecked="{Binding ShowMediaPerfGraphs}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding ShowMediaPerfGraphs}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 

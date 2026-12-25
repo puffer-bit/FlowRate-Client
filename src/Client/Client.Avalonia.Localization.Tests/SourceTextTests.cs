@@ -6,7 +6,7 @@ namespace Client.Avalonia.Localization.Tests;
 /// <summary>
 /// Reads the sources of the interface: every key they name has a text, and markup holds no text of its own.
 /// </summary>
-public partial class SourceTextTests
+public sealed partial class SourceTextTests
 {
     // Texts that are the same in every language
     private static readonly string[] AllowedLiterals =
@@ -15,7 +15,7 @@ public partial class SourceTextTests
     ];
 
     // Elements whose content is a value and not a text
-    private static readonly string[] ValueElements = ["Color"];
+    private static readonly string[] ValueElements = ["Color", "x:Boolean"];
 
     private static readonly string[] InterfaceProjects =
         ["Client.Avalonia.Desktop", "Client.Avalonia.Controls", "Client.Avalonia.Styles"];

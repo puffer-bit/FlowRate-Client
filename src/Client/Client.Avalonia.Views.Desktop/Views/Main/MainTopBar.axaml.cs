@@ -8,7 +8,7 @@ namespace Client.Views.Main;
 /// <summary>
 /// The bar over the content of the main window with what the menu had.
 /// </summary>
-internal partial class MainTopBar : UserControl
+internal sealed partial class MainTopBar : UserControl
 {
     public MainTopBar()
     {

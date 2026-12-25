@@ -1,10 +1,10 @@
-using Shared.Models.DataTransferObjects.ChatSession.Messages.Commands;
 using System.Text;
+using Shared.Models.DataTransferObjects.ChatSession.Messages.Commands;
 using Shared.Validation;
 
 namespace Client.Core.Chat;
 
-public class ChatTextContent
+public sealed class ChatTextContent
 {
     /// <summary>
     /// The longest text a message may carry, in UTF-16 code units (what <see cref="string.Length"/> counts).

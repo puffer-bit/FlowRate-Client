@@ -5,7 +5,7 @@ using Client.Database.Sqlite.Repositories;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class PushKeysRepositoryTests
+public sealed class PushKeysRepositoryTests
 {
     private static PushKey Key(string keyId, string coordinator, byte fill = 1) =>
         new(keyId, coordinator, Enumerable.Repeat(fill, 32).ToArray());

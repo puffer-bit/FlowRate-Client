@@ -4,8 +4,6 @@ using Client.Core.Media;
 using Client.Core.Sessions.Hybrid;
 using Client.Core.Settings;
 using Client.WebRTC.Sdp;
-using Microsoft.Extensions.Logging;
-using Shared.Enums.WebRTC;
 using Shared.Models.Media;
 
 namespace Client.LibWebRTC.Transport;

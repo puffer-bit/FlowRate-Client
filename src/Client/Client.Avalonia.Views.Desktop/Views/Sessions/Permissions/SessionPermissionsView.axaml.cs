@@ -6,7 +6,7 @@ using Client.ViewModels.Sessions.Permissions;
 
 namespace Client.Views.Sessions.Permissions;
 
-internal partial class SessionPermissionsView : ViewControl<SessionPermissionsWindowVM>
+internal sealed partial class SessionPermissionsView : ViewControl<SessionPermissionsWindowVM>
 {
     public SessionPermissionsView()
     {

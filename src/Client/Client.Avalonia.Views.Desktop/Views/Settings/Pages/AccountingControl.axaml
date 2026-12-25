@@ -26,7 +26,7 @@
         <controls:SettingsHeader services:SettingText.Section="accounting.database"/>
         <ui:SettingsCard IsEnabled="{Binding !IsDatabaseBusy}">
             <ui:SettingsRow services:SettingText.Key="accounting.encryptDatabase">
-                <CheckBox IsChecked="{Binding IsDatabaseEncryptionEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsDatabaseEncryptionEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="accounting.changePassword"
                             IsExpanded="{Binding IsDatabaseEncryptionEnabled}">
@@ -37,11 +37,11 @@
             <ui:SettingsRow services:SettingText.Key="accounting.keyringPassword"
                             IsExpanded="{Binding IsDatabaseEncryptionEnabled}"
                             IsEnabled="{Binding CanStorePassword}">
-                <CheckBox IsChecked="{Binding IsDatabasePasswordSaveEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsDatabasePasswordSaveEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="accounting.lockDatabase"
                             IsEnabled="{Binding CanLockFile}">
-                <CheckBox IsChecked="{Binding IsDatabaseLockEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsDatabaseLockEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 
@@ -51,19 +51,19 @@
         <hints:HintBlock Text="{l:Text settings.accounting.encryptionHint}"/>
 
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-            <controls:SettingsHeader services:SettingText.Section="accounting.savedServers" ui:SettingsPage.SearchKey="accounting.savedServers"/>
+            <controls:SettingsHeader Margin="0" services:SettingText.Section="accounting.savedServers" ui:SettingsPage.SearchKey="accounting.savedServers"/>
             <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="{StaticResource PillCornerRadius}"
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{StaticResource ServerIcon}"/>
-                    <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding ServersPage.CountText}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ServerIcon}"/>
+                    <TextBlock Theme="{StaticResource CaptionStrong}" Text="{Binding ServersPage.CountText}"/>
                 </StackPanel>
             </Border>
-            <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Classes="search"
+            <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text settings.accounting.searchServers}" Text="{Binding ServersPage.Filter}"/>
         </Grid>
-        <TextBlock Text="{Binding ServersPage.RangeText}" FontSize="{StaticResource CaptionFontSize}"
+        <TextBlock Theme="{StaticResource Caption}" Text="{Binding ServersPage.RangeText}"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding ServersPage.HasItems}"/>
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding ServersPage.HasNoMatches}"/>
@@ -106,13 +106,12 @@
                                     Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.DeleteCoordinatorCommand}"
                                     CommandParameter="{Binding}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TrashIcon}"/>
                                     <TextBlock Text="{l:Text settings.accounting.forget}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                             
-                            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
-                                       FontSize="{StaticResource CaptionFontSize}" FontStyle="Italic"
+                            <TextBlock Theme="{StaticResource Caption}" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0" FontStyle="Italic"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        IsVisible="{Binding !Users.Count}"
                                        Text="{l:Text settings.accounting.noAccounts}"/>
@@ -130,33 +129,38 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:SavedUserModel">
                                         <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
-                                            <Image Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center"
+                                            <Image Grid.Column="0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                    Source="{StaticResource UserIcon}"/>
                                             <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Username}"/>
                                             <!-- An account without a device here has to log in again -->
-                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="{StaticResource MicroFontSize}"
+                                            <TextBlock Theme="{StaticResource Micro}" Grid.Column="2" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                                        TextTrimming="CharacterEllipsis"
                                                        Text="{l:Text connect.identity.needsLogin}" IsVisible="{Binding !CanLogIn}"/>
-                                            <Button Grid.Column="3" Classes="borderless" VerticalAlignment="Center"
+                                            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="3" VerticalAlignment="Center"
                                                     ToolTip.Tip="{l:Text settings.accounting.identityActions}"
                                                     AutomationProperties.Name="{l:Text settings.accounting.identityActions}">
-                                                <Image Width="16" Height="16" Source="{StaticResource MoreIcon}"/>
+                                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource MoreIcon}"/>
                                                 <Button.Flyout>
                                                     <Flyout Placement="BottomEdgeAlignedRight">
-                                                        <StackPanel Spacing="2" x:DataType="models:SavedUserModel">
-                                                            <menus:MenuItemButton Icon="{StaticResource KeyIcon}"
-                                                                                  Content="{l:Text settings.backup.export}"
-                                                                                  IsVisible="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.AreBackupsAvailable, TargetNullValue=False}"
-                                                                                  Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.ExportBackupCommand}"
-                                                                                  CommandParameter="{Binding}"
-                                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
-                                                            <menus:MenuItemButton Classes="danger" Icon="{StaticResource TrashIcon}"
-                                                                                  Content="{l:Text common.delete}"
-                                                                                  Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.DeleteIdentityCommand}"
-                                                                                  CommandParameter="{Binding}"
-                                                                                  menus:FlyoutMenu.CloseOnClick="True"/>
-                                                        </StackPanel>
+                                                        <!-- Built when the menu first opens, not with every row -->
+                                                        <menus:LazyFlyout.ContentTemplate>
+                                                            <DataTemplate x:DataType="models:SavedUserModel">
+                                                                <StackPanel Spacing="2">
+                                                                    <menus:MenuItemButton Icon="{StaticResource KeyIcon}"
+                                                                                          Content="{l:Text settings.backup.export}"
+                                                                                          IsVisible="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.AreBackupsAvailable, TargetNullValue=False}"
+                                                                                          Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.ExportBackupCommand}"
+                                                                                          CommandParameter="{Binding}"
+                                                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                                                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource TrashIcon}"
+                                                                                          Content="{l:Text common.delete}"
+                                                                                          Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.DeleteIdentityCommand}"
+                                                                                          CommandParameter="{Binding}"
+                                                                                          menus:FlyoutMenu.CloseOnClick="True"/>
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </menus:LazyFlyout.ContentTemplate>
                                                     </Flyout>
                                                 </Button.Flyout>
                                             </Button>
@@ -181,7 +185,7 @@
 
         <!-- Encrypted backups of the accounts, as files or through a shared folder -->
         <StackPanel Spacing="{StaticResource BlockSpacing}" Margin="{StaticResource SectionMargin}" IsVisible="{Binding AreBackupsAvailable}">
-            <controls:SettingsHeader Text="{l:Text settings.backup.title}"/>
+            <controls:SettingsHeader Margin="0" Text="{l:Text settings.backup.title}"/>
             <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.backup.hint}"/>
             <WrapPanel Orientation="Horizontal">
                 <Button Margin="0,0,8,4" Content="{l:Text settings.backup.import}" Command="{Binding ImportBackupCommand}"/>
@@ -195,19 +199,19 @@
         </StackPanel>
 
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-            <controls:SettingsHeader services:SettingText.Section="accounting.trustedCertificates" ui:SettingsPage.SearchKey="accounting.trustedCertificates"/>
+            <controls:SettingsHeader Margin="0" services:SettingText.Section="accounting.trustedCertificates" ui:SettingsPage.SearchKey="accounting.trustedCertificates"/>
             <Border Grid.Column="1" VerticalAlignment="Center" Padding="10,4" CornerRadius="{StaticResource PillCornerRadius}"
                     Background="{DynamicResource SettingsCardBackgroundBrush}"
                     BorderBrush="{DynamicResource SettingsCardBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Image Width="14" Height="14" Source="{StaticResource KeyIcon}"/>
-                    <TextBlock FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Text="{Binding CertificatesPage.CountText}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource KeyIcon}"/>
+                    <TextBlock Theme="{StaticResource CaptionStrong}" Text="{Binding CertificatesPage.CountText}"/>
                 </StackPanel>
             </Border>
-            <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Classes="search"
+            <TextBox Grid.Column="2" Width="200" VerticalAlignment="Center" Theme="{StaticResource SearchBox}"
                      PlaceholderText="{l:Text settings.accounting.searchCertificates}" Text="{Binding CertificatesPage.Filter}"/>
         </Grid>
-        <TextBlock Text="{Binding CertificatesPage.RangeText}" FontSize="{StaticResource CaptionFontSize}"
+        <TextBlock Theme="{StaticResource Caption}" Text="{Binding CertificatesPage.RangeText}"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding CertificatesPage.HasItems}"/>
         <TextBlock Text="{l:Text settings.accounting.noMatches}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding CertificatesPage.HasNoMatches}"/>
@@ -234,7 +238,7 @@
                             
                             <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                 <SelectableTextBlock FontWeight="SemiBold" Text="{Binding Address}"/>
-                                <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
+                                <TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextTrimming="CharacterEllipsis" Text="{Binding Subject}"/>
                             </StackPanel>
                             
@@ -243,7 +247,7 @@
                                     Command="{Binding #Root.((pagesVm:AccountingControlVM)DataContext)?.ForgetCertificateCommand}"
                                     CommandParameter="{Binding}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Image Width="16" Height="16" Source="{StaticResource TrashIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TrashIcon}"/>
                                     <TextBlock Text="{l:Text settings.accounting.forget}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -251,22 +255,22 @@
                             <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
                                   ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto"
                                   ColumnSpacing="12" RowSpacing="4">
-                                <TextBlock Grid.Row="0" Grid.Column="0" FontSize="{StaticResource CaptionFontSize}"
+                                <TextBlock Theme="{StaticResource Caption}" Grid.Row="0" Grid.Column="0"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.accounting.certificate.fingerprint}"/>
                                 <SelectableTextBlock Grid.Row="0" Grid.Column="1" FontSize="{StaticResource CaptionFontSize}"
                                                      FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"
                                                      Text="{Binding Fingerprint}"/>
                                 
-                                <TextBlock Grid.Row="1" Grid.Column="0" FontSize="{StaticResource CaptionFontSize}"
+                                <TextBlock Theme="{StaticResource Caption}" Grid.Row="1" Grid.Column="0"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.accounting.certificate.validUntil}"/>
                                 <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                    <TextBlock FontSize="{StaticResource CaptionFontSize}" Text="{Binding ValidUntil}"/>
-                                    <Image Width="14" Height="14" IsVisible="{Binding IsExpired}"
+                                    <TextBlock Theme="{StaticResource Caption}" Text="{Binding ValidUntil}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="{Binding IsExpired}"
                                            ToolTip.Tip="{l:Text settings.accounting.certificate.expired}"
                                            Source="{StaticResource WarningIcon}"/>
                                 </StackPanel>
                                 
-                                <TextBlock Grid.Row="2" Grid.Column="0" FontSize="{StaticResource CaptionFontSize}"
+                                <TextBlock Theme="{StaticResource Caption}" Grid.Row="2" Grid.Column="0"
                                            Foreground="{DynamicResource SecondaryTextBrush}" Text="{l:Text settings.accounting.certificate.coordinator}"/>
                                 <SelectableTextBlock Grid.Row="2" Grid.Column="1" FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap"
                                                      Text="{Binding Coordinator}"/>

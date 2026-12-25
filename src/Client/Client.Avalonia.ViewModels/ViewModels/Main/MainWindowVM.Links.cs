@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.ViewModels.Main;
 
-public partial class MainWindowVM
+public sealed partial class MainWindowVM
 {
     // Links that come while the application starts wait for the start to be over
     private readonly TaskCompletionSource _startupOver = new(TaskCreationOptions.RunContinuationsAsynchronously);

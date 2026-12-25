@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Specialized;
-using System.IO;
 using System.Linq;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -36,7 +35,7 @@ using MainWindow = Client.Views.Main.MainWindow;
 
 namespace Client;
 
-public partial class App : global::Avalonia.Application
+public sealed partial class App : global::Avalonia.Application
 {
     public static IServiceProvider? Services { get; private set; }
 

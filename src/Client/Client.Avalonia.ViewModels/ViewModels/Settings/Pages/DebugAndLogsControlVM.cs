@@ -21,7 +21,7 @@ namespace Client.ViewModels.Settings.Pages;
 /// report, the logs of GStreamer and libwebrtc in it; and the statistics of the media: what is drawn
 /// over the screens and what of it goes into the journal.
 /// </summary>
-public class DebugAndLogsControlVM : ReactiveObject, ISettingVM
+public sealed class DebugAndLogsControlVM : ReactiveObject, ISettingVM
 {
     // The choices of the journal in the order of the view, after the level of the build at index 0
     private static readonly JournalLevel[] JournalLevels =

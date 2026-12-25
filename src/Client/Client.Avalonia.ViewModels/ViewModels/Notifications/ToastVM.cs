@@ -11,7 +11,7 @@ namespace Client.ViewModels.Notifications;
 /// <summary>
 /// One notification of <see cref="INotificationService"/> in the corner of the main window.
 /// </summary>
-public class ToastVM : ReactiveObject
+public sealed class ToastVM : ReactiveObject
 {
     private readonly Action<ToastVM> _remove;
     private DispatcherTimer? _lifetimeTimer;
@@ -29,11 +29,19 @@ public class ToastVM : ReactiveObject
     /// </summary>
     public string TimeText { get; } = DateTimeOffset.Now.ToString("HH:mm");
 
-    // What the view picks the icon and the color of the stripe by; a kind the corner has no look for is shown as info
+    // What the view picks the color of the stripe or the circle by; a kind with no look of its own is shown as info
     public bool IsSuccess => Type == NotificationType.Success;
     public bool IsWarning => Type == NotificationType.Warning;
     public bool IsError => Type == NotificationType.Error;
-    public bool IsInfo => !IsSuccess && !IsWarning && !IsError;
+
+    /// <summary>Key of a DrawingImage resource from Client.Avalonia.Assets/IconImages.axaml.</summary>
+    public string IconKey => IconKeys.Of(Type switch
+    {
+        NotificationType.Success => IconType.Success,
+        NotificationType.Warning => IconType.Warning,
+        NotificationType.Error => IconType.Error,
+        _ => IconType.Info
+    });
 
     /// <summary>
     /// The notification is playing its leave animation and is removed from the list right after it.

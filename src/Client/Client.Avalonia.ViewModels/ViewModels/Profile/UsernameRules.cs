@@ -1,7 +1,7 @@
+using System.Linq;
 using Shared.Enums;
 using Client.Core.Coordinator;
 using Client.Avalonia.Localization;
-using System.Linq;
 using Shared.Validation;
 
 namespace Client.ViewModels.Profile;

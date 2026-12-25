@@ -7,7 +7,7 @@ using Client.ViewModels.Sessions.Create;
 
 namespace Client.Views.Sessions.Create;
 
-internal partial class CreateSessionView : ViewControl<CreateSessionWindowVM>
+internal sealed partial class CreateSessionView : ViewControl<CreateSessionWindowVM>
 {
     public CreateSessionView()
     {
@@ -22,10 +22,10 @@ internal partial class CreateSessionView : ViewControl<CreateSessionWindowVM>
             // The dialog opens straight into typing the name
             if (ViewModel.IsPrivateMode)
             {
-                MemberSearchInput.FocusWhenLoaded();
+                Form.MemberSearchField.FocusWhenLoaded();
                 _ = ViewModel.InitializeMembersAsync();
             }
-            else NameInput.FocusWhenLoaded();
+            else Form.NameField.FocusWhenLoaded();
         });
     }
 }

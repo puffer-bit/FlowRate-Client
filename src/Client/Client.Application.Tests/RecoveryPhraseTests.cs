@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class RecoveryPhraseTests
+public sealed class RecoveryPhraseTests
 {
     // BIP-39 test vector: 32 bytes of 0x7f give this phrase
     private const string VectorPhrase =

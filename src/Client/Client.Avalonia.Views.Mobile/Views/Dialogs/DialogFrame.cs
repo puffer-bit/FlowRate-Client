@@ -2,7 +2,6 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
-using Avalonia.Media;
 using Client.Avalonia.Styles.Animation;
 
 namespace Client.Mobile.Views.Dialogs;
@@ -33,11 +32,11 @@ public sealed class DialogFrame : UserControl
             MaxWidth = 480,
             VerticalAlignment = VerticalAlignment.Center,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
             Child = content
         };
         _card.Bind(Border.BackgroundProperty, _card.GetResourceObservable("BackgroundBrush"));
         _card.Bind(Border.BorderBrushProperty, _card.GetResourceObservable("DialogBorderBrush"));
+        _card.Bind(Border.CornerRadiusProperty, _card.GetResourceObservable("SurfaceCornerRadius"));
         _card.Bind(Border.BoxShadowProperty, _card.GetResourceObservable("DialogShadow"));
         Presence.SetAppear(_card, AppearEffect.Grow);
         Presence.SetDuration(_card, MotionDuration.Short);

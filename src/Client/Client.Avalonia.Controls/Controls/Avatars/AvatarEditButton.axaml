@@ -8,26 +8,28 @@
         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
         MinWidth="0" MinHeight="0" CornerRadius="{DynamicResource PillCornerRadius}"
         ToolTip.Tip="{l:Text profile.avatar.choose}" AutomationProperties.Name="{l:Text profile.avatar.choose}">
-    <Button.Styles>
-        <Style Selector="Button /template/ Panel#EditHint">
-            <Setter Property="Opacity" Value="0"/>
-        </Style>
-        <Style Selector="Button:pointerover /template/ Panel#EditHint">
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
-        <Style Selector="Button:focus-visible /template/ Panel#EditHint">
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
-        <Style Selector="Button:pressed /template/ Panel#EditHint">
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
-        <Style Selector="Button:pressed /template/ Image#EditPencil">
-            <Setter Property="Opacity" Value="0.7"/>
-        </Style>
-        <Style Selector="Button:disabled /template/ Panel#EditHint">
-            <Setter Property="Opacity" Value="0"/>
-        </Style>
-    </Button.Styles>
+    <Button.Theme>
+        <ControlTheme TargetType="Button">
+            <Style Selector="^ /template/ Panel#EditHint">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+            <Style Selector="^:pointerover /template/ Panel#EditHint">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+            <Style Selector="^:focus-visible /template/ Panel#EditHint">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+            <Style Selector="^:pressed /template/ Panel#EditHint">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+            <Style Selector="^:pressed /template/ Image#EditPencil">
+                <Setter Property="Opacity" Value="{DynamicResource SubtleOpacity}"/>
+            </Style>
+            <Style Selector="^:disabled /template/ Panel#EditHint">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+        </ControlTheme>
+    </Button.Theme>
     <Button.Template>
         <ControlTemplate>
             <Border Background="Transparent" CornerRadius="{DynamicResource PillCornerRadius}" ClipToBounds="True">
@@ -38,7 +40,7 @@
                         </Transitions>
                     </Panel.Transitions>
                     <Border Background="{DynamicResource DialogBackdropBrush}" CornerRadius="{DynamicResource PillCornerRadius}"/>
-                    <Image Name="EditPencil" Width="20" Height="20" Source="{StaticResource PencilOnImageIcon}"
+                    <Image Name="EditPencil" Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" Source="{StaticResource PencilOnImageIcon}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Panel>
             </Border>

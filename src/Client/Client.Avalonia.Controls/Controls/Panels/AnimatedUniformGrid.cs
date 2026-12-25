@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Client.Avalonia.Styles.Animation;
 
@@ -14,7 +13,7 @@ namespace Client.Avalonia.Controls.Panels;
 /// at once and is only drawn at its old place, from which it then moves over; the layout itself
 /// is never in between. Resizing the grid is not animated, the cells follow it as they are.
 /// </summary>
-public class AnimatedUniformGrid : UniformGrid
+public sealed class AnimatedUniformGrid : UniformGrid
 {
     private static readonly TransformOperations AtRest = Operations(Matrix.Identity);
 

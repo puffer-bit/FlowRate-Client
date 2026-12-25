@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class VideoFrameQueueTests
+public sealed class VideoFrameQueueTests
 {
     [Theory]
     [InlineData(8)]

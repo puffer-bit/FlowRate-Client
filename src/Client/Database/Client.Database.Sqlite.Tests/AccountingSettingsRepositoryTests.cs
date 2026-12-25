@@ -8,7 +8,7 @@ using Microsoft.Data.Sqlite;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class AccountingSettingsRepositoryTests
+public sealed class AccountingSettingsRepositoryTests
 {
     private static SavedCoordinatorModel Coordinator(string id = "coordinator", string? name = "Main") => new()
     {

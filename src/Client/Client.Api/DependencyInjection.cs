@@ -2,7 +2,6 @@ using Client.Api.Protocol;
 using Client.Api.Transport;
 using Client.Api.Transport.HTTP;
 using Microsoft.Extensions.DependencyInjection;
-using Client.Application;
 using Client.Application.Ports;
 
 namespace Client.Api;

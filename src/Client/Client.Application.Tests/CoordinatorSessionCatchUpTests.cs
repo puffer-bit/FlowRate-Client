@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CoordinatorSessionCatchUpTests
+public sealed class CoordinatorSessionCatchUpTests
 {
     private const int ChatId = 7;
     private static readonly TimeSpan Soon = TimeSpan.FromSeconds(5);

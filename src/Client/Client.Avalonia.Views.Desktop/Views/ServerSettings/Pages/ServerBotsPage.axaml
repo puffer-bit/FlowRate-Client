@@ -15,7 +15,7 @@
         <controls:SettingsHeader Text="{l:Text serverSettings.bots.title}" SectionKey="serverSettings.bots"/>
         <ui:SettingsCard Padding="12">
             <StackPanel Spacing="8">
-                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
+                <TextBlock Theme="{StaticResource Hint}"
                            Text="{l:Text serverSettings.bots.description}"/>
                 <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
                     <TextBox PlaceholderText="{l:Text serverSettings.bots.name}" Text="{Binding NewBotName}"/>
@@ -31,12 +31,12 @@
         <Border Padding="12" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
                 BorderBrush="{DynamicResource WarningBrush}" IsVisible="{Binding HasCode}">
             <StackPanel Spacing="6">
-                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource SmallFontSize}" Text="{Binding CodeText}"/>
+                <TextBlock Theme="{StaticResource Small}" TextWrapping="Wrap" Text="{Binding CodeText}"/>
                 <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
                     <SelectableTextBlock FontFamily="monospace" FontSize="{StaticResource SectionTitleFontSize}" FontWeight="SemiBold"
                                          VerticalAlignment="Center" Text="{Binding Code}"/>
                     <buttons:CopyButton Grid.Column="1" VerticalAlignment="Center" Text="{Binding Code}"/>
-                    <Button Grid.Column="3" Classes="ghost" Command="{Binding HideCodeCommand}"
+                    <Button Theme="{StaticResource GhostButton}" Grid.Column="3" Command="{Binding HideCodeCommand}"
                             Content="{l:Text common.hide}"/>
                 </Grid>
             </StackPanel>
@@ -67,14 +67,14 @@
                                                Text="{Binding Username}"/>
                                     <indicators:UserKindBadge Kind="{Binding Kind}"/>
                                 </StackPanel>
-                                <TextBlock FontSize="{StaticResource CaptionFontSize}" Foreground="{DynamicResource SecondaryTextBrush}"
+                                <TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource SecondaryTextBrush}"
                                            Text="{Binding OwnerText}"
                                            IsVisible="{Binding OwnerText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                             </StackPanel>
                             <Button Grid.Column="2" VerticalAlignment="Center"
                                     Command="{Binding NewCodeCommand}" CommandParameter="{Binding}"
                                     Content="{l:Text serverSettings.bots.newCode}"/>
-                            <Button Grid.Column="3" VerticalAlignment="Center" Classes="danger"
+                            <Button Theme="{StaticResource DangerButton}" Grid.Column="3" VerticalAlignment="Center"
                                     Command="{Binding DeleteCommand}" CommandParameter="{Binding}"
                                     Content="{l:Text serverSettings.bots.delete}"/>
                         </Grid>

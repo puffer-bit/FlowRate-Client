@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class PeerSelfMenuTests
+public sealed class PeerSelfMenuTests
 {
     [Fact]
     public void Joining_DoesNotFlashMuteWhileTransportConnects_ButConfirmedMuteIsVisible()
@@ -152,7 +152,12 @@ public class PeerSelfMenuTests
     private static HybridSessionStatusBarVM CreateControls()
     {
         var action = ReactiveCommand.Create(() => { });
-        return new HybridSessionStatusBarVM("Session", ReactiveCommand.Create<bool>(_ => { }),
-            action, action, action, action, action, action, action);
+        return new HybridSessionStatusBarVM("Session", new HybridSessionStatsVM(), ReactiveCommand.Create<string?>(_ => { }))
+        {
+            ToggleScreenShareCommand = action, ChangeScreenShareCommand = action, ToggleCameraCommand = action,
+            SwitchCameraCommand = action, ToggleMicrophoneCommand = action,
+            ToggleSoundCommand = action, StopWatchingExpandedCommand = action, ToggleFullscreenCommand = action,
+            CloseCommand = action, ToggleUserListCommand = ReactiveCommand.Create<bool>(_ => { })
+        };
     }
 }

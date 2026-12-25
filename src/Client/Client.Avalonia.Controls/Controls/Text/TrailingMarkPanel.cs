@@ -1,4 +1,3 @@
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 
@@ -9,7 +8,7 @@ namespace Client.Avalonia.Controls.Text;
 /// that may wrap: on the last line when there is room left, on a line of its own otherwise.
 /// The text stays a plain TextBlock, so its selection and its Text are not touched.
 /// </summary>
-public class TrailingMarkPanel : Panel
+public sealed class TrailingMarkPanel : Panel
 {
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<TrailingMarkPanel, double>(nameof(Spacing), 4);

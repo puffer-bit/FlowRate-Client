@@ -6,7 +6,7 @@ using Avalonia.Media;
 namespace Client.Views.Dialogs;
 
 /// <summary>A dialog title and optional subtitle, with room for status indicators.</summary>
-public class DialogHeader : ContentControl
+public sealed class DialogHeader : ContentControl
 {
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<DialogHeader, string?>(nameof(Title));

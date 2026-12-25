@@ -1,0 +1,35 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The application's own button theme to base on: a dictionary of the application doesn't see its
+         neighbours while it loads -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
+    <!-- The people chosen for a new private chat or group (Desktop and Mobile) -->
+
+    <!-- A user found by the search. It stays still when pressed or picked: only its border tells the choice -->
+    <ControlTheme x:Key="MemberRow" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="MinHeight" Value="52"/>
+        <Setter Property="RenderTransform" Value="none"/>
+        <Setter Property="Opacity" Value="1"/>
+        <Style Selector="^:pressed, ^.selected">
+            <Setter Property="RenderTransform" Value="none"/>
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter, ^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter">
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="RenderTransform" Value="none"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- A user already picked; pressing it takes the user away -->
+    <ControlTheme x:Key="MemberChip" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Padding" Value="8,5"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+        <Setter Property="MinHeight" Value="{DynamicResource MemberChipMinHeight}"/>
+    </ControlTheme>
+</ResourceDictionary>

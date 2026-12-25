@@ -19,7 +19,7 @@
                 <Border Classes="toast"
                         MaxWidth="480"
                         Padding="12"
-                        CornerRadius="16"
+                        CornerRadius="{StaticResource CardCornerRadius}"
                         BorderThickness="1"
                         BorderBrush="{DynamicResource FlyoutBorderBrush}"
                         Background="{DynamicResource FlyoutBackgroundBrush}"
@@ -32,29 +32,22 @@
                     <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12">
                         <!-- The kind of the notification: its icon on a circle of its color -->
                         <Panel Grid.Column="0" Width="36" Height="36" VerticalAlignment="Top">
-                            <Ellipse Classes="kind-tint"
+                            <Ellipse Theme="{StaticResource KindTint}"
                                      Classes.success="{Binding IsSuccess}"
                                      Classes.warning="{Binding IsWarning}"
                                      Classes.error="{Binding IsError}"/>
-                            <Panel Width="20" Height="20">
-                                <Image Source="{StaticResource IInCircleIcon}" IsVisible="{Binding IsInfo}"/>
-                                <Image Source="{StaticResource MarkInCircleIcon}" IsVisible="{Binding IsSuccess}"/>
-                                <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding IsWarning}"/>
-                                <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding IsError}"/>
-                            </Panel>
+                            <Image Width="20" Height="20"
+                                   Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                         </Panel>
 
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Title}"
-                                       FontSize="14"
-                                       FontWeight="SemiBold"
+                            <TextBlock Theme="{StaticResource BodyStrong}" Text="{Binding Title}"
                                        TextWrapping="Wrap"
                                        MaxLines="2"
                                        TextTrimming="CharacterEllipsis"
                                        Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Text="{Binding Message}"
+                            <TextBlock Theme="{StaticResource Small}" Text="{Binding Message}"
                                        IsVisible="{Binding HasMessage}"
-                                       FontSize="13"
                                        TextWrapping="Wrap"
                                        MaxLines="3"
                                        TextTrimming="CharacterEllipsis"
@@ -67,17 +60,17 @@
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                         Command="{Binding SecondaryCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Image Width="16" Height="16" VerticalAlignment="Center"
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                IsVisible="{Binding SecondaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                Source="{Binding SecondaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                         <TextBlock Text="{Binding SecondaryLabel}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Grid.Column="1" Classes="primary" MinHeight="40"
+                                <Button Theme="{StaticResource PrimaryButton}" Grid.Column="1" MinHeight="40"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                         Command="{Binding PrimaryCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Image Width="16" Height="16" VerticalAlignment="Center"
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                IsVisible="{Binding PrimaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                Source="{Binding PrimaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                         <TextBlock Text="{Binding PrimaryLabel}" VerticalAlignment="Center"/>

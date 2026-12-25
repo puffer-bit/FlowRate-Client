@@ -1,5 +1,5 @@
-using Client.Avalonia.Localization;
 using System.Linq;
+using Client.Avalonia.Localization;
 using Shared.Validation;
 
 namespace Client.ViewModels.Sessions;

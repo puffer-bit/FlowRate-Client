@@ -7,13 +7,13 @@
              xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
              x:DataType="chatVm:ChatMentionPickerVM"
              x:Class="Client.Views.Sessions.Chat.ChatMentionSuggestions">
-    <Border Classes="mention-list">
+    <Border Theme="{StaticResource MentionList}">
         <ScrollViewer MaxHeight="320" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <ItemsControl x:Name="MentionItems" ItemsSource="{Binding Suggestions}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="chatVm:ChatMentionSuggestionVM">
-                            <Button Classes="mention-item" Classes.selected="{Binding IsSelected}"
+                            <Button Theme="{StaticResource MentionItem}" Classes.selected="{Binding IsSelected}"
                                     Click="OnMentionClick" PointerEntered="OnMentionPointerEntered">
                                 <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
                                     <avatars:UserAvatar Grid.Column="0" Width="24" Height="24"
@@ -25,9 +25,9 @@
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
                                         <TextBlock VerticalAlignment="Center"
                                                    Text="{Binding DisplayName}"/>
-                                        <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="16"/>
+                                        <indicators:UserKindBadge Kind="{Binding Kind}" IconSize="{StaticResource IconSizeS}"/>
                                     </StackPanel>
-                                    <TextBlock Grid.Column="2" Classes="mention-hint" VerticalAlignment="Center"
+                                    <TextBlock Grid.Column="2" Theme="{StaticResource MentionHint}" VerticalAlignment="Center"
                                                IsVisible="{Binding HasHint}" Text="{Binding Hint}"/>
                                 </Grid>
                             </Button>

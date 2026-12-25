@@ -157,6 +157,7 @@ public sealed partial class PeerPlaybackService : IPeerPlaybackService
         }
         catch (OperationCanceledException)
         {
+            // Cancelled on purpose: nothing is left to do
         }
         catch (Exception exception)
         {

@@ -1,11 +1,8 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:banners="clr-namespace:Client.Avalonia.Controls.Banners">
-    <Design.PreviewWith>
-        <banners:WarningBanner Header="Warning" Message="Something needs your attention." Width="400"/>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:banners="clr-namespace:Client.Avalonia.Controls.Banners">
 
-    <Style Selector="banners|WarningBanner">
+    <ControlTheme x:Key="{x:Type banners:WarningBanner}" TargetType="banners:WarningBanner">
         <Setter Property="Background" Value="{DynamicResource WarningBannerBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource WarningBannerBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -20,17 +17,14 @@
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Padding="{TemplateBinding Padding}">
                     <Grid ColumnDefinitions="Auto, *">
-                        <Image Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Top"
+                        <Image Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" Margin="0,0,12,0" VerticalAlignment="Top"
                                Source="{DynamicResource WarningIcon}" />
 
                         <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="{TemplateBinding Header}"
+                            <TextBlock Theme="{DynamicResource BodyStrong}" Text="{TemplateBinding Header}"
                                        IsVisible="{TemplateBinding Header, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                       FontWeight="SemiBold"
-                                       FontSize="{DynamicResource BodyFontSize}"
                                        Foreground="{DynamicResource WarningBrush}" />
-                            <TextBlock Text="{TemplateBinding Message}"
-                                       FontSize="{DynamicResource SmallFontSize}"
+                            <TextBlock Theme="{DynamicResource Small}" Text="{TemplateBinding Message}"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource PrimaryTextBrush}" />
                         </StackPanel>
@@ -38,5 +32,5 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-    </Style>
-</Styles>
+    </ControlTheme>
+</ResourceDictionary>

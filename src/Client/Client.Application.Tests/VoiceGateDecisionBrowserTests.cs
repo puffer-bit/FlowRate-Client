@@ -13,7 +13,7 @@ namespace Client.Application.Tests;
 /// for the audio thread. Both take the same readings here, the JavaScript one run by node, and must open,
 /// close and raise their threshold at the same readings.
 /// </summary>
-public class VoiceGateDecisionBrowserTests
+public sealed class VoiceGateDecisionBrowserTests
 {
     private const double IntervalMs = 10;
 

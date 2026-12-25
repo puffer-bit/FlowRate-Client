@@ -5,7 +5,7 @@ using Avalonia.Controls.Primitives;
 namespace Client.Views.Common;
 
 /// <summary>Reserves the desktop scrollbar strip while the bar itself remains automatic.</summary>
-public class StableScrollViewer : ScrollViewer
+public sealed class StableScrollViewer : ScrollViewer
 {
     protected override Type StyleKeyOverride => typeof(ScrollViewer);
 

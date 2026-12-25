@@ -1,20 +1,8 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:settings="clr-namespace:Client.Avalonia.Controls.Settings">
-    <Design.PreviewWith>
-        <Border Padding="20" Width="460">
-            <settings:SettingsCard>
-                <settings:SettingsRow Title="Setting" Description="What the setting does">
-                    <CheckBox/>
-                </settings:SettingsRow>
-                <settings:SettingsRow Title="Another setting">
-                    <Button>Action</Button>
-                </settings:SettingsRow>
-            </settings:SettingsCard>
-        </Border>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:settings="clr-namespace:Client.Avalonia.Controls.Settings">
 
-    <Style Selector="settings|SettingsCard">
+    <ControlTheme x:Key="{x:Type settings:SettingsCard}" TargetType="settings:SettingsCard">
         <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -32,5 +20,5 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-    </Style>
-</Styles>
+    </ControlTheme>
+</ResourceDictionary>

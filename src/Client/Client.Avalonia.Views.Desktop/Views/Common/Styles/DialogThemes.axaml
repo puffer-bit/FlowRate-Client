@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The buttons of the shared message box (Client.Avalonia.Views.Common, MessageBoxView) laid out for a pointer. Every
+         platform has these keys; the box takes them as DynamicResource. The rest of the box is in MessageBoxThemes.
+         Keys of other dictionaries are taken as DynamicResource too: a dictionary of the application doesn't see
+         its neighbours while it loads -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- The buttons in a row at the right, as desktop dialogs have them -->
+    <ControlTheme x:Key="MessageBoxButtons" TargetType="ItemsControl">
+        <!-- Its own plain template, so the theme needs no base -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="Margin" Value="12"/>
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal"/>
+            </ItemsPanelTemplate>
+        </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="MessageBoxButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Margin" Value="0,0,8,0"/>
+    </ControlTheme>
+</ResourceDictionary>

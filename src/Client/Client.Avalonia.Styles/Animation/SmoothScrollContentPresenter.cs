@@ -17,7 +17,7 @@ namespace Client.Avalonia.Styles.Animation;
 /// down, faster the further the pointer is from where it was pressed; clicked, it keeps moving that way until
 /// the next click, a turn of the wheel or Escape.
 /// </summary>
-public class SmoothScrollContentPresenter : ScrollContentPresenter
+public sealed class SmoothScrollContentPresenter : ScrollContentPresenter
 {
     // The distance of one wheel notch, the same as in ScrollContentPresenter
     private const double WheelStep = 50;

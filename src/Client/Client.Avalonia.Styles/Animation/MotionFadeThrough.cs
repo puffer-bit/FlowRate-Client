@@ -9,7 +9,7 @@ namespace Client.Avalonia.Styles.Animation;
 /// are never drawn over each other: two pages of text, cross-faded, read as a smear. Each half
 /// takes one of <see cref="Motion"/>.
 /// </summary>
-public class MotionFadeThrough : IPageTransition
+public sealed class MotionFadeThrough : IPageTransition
 {
     public MotionDuration Duration { get; set; } = MotionDuration.Short;
 

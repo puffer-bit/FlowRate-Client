@@ -11,6 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Client.Avalonia.Styles.Animation;
@@ -73,14 +74,14 @@ internal sealed class SessionListDrag
         };
         _ghostIcon = new Image { Width = 20, Height = 20 };
         var iconBadge = new Border { Child = _ghostIcon };
-        iconBadge.Classes.Add("sessionDragIcon");
+        iconBadge.Theme = FindTheme("SessionDragIcon");
         var content = new StackPanel
         {
             Orientation = Orientation.Horizontal, Spacing = 10,
             Children = { iconBadge, _ghostText }
         };
         _ghost = new Border { Child = content, IsVisible = false };
-        _ghost.Classes.Add("sessionDragGhost");
+        _ghost.Theme = FindTheme("SessionDragGhost");
         _sourceOutline = new Rectangle
         {
             IsVisible = false,
@@ -92,7 +93,7 @@ internal sealed class SessionListDrag
         };
         _sourceOutline.Bind(Shape.StrokeProperty, new DynamicResourceExtension("SessionDropIndicatorBrush"));
         _indicator = new Border { IsVisible = false };
-        _indicator.Classes.Add("sessionDropIndicator");
+        _indicator.Theme = FindTheme("SessionDropIndicator");
         _layer.Children.Add(_indicator);
         _layer.Children.Add(_sourceOutline);
         _layer.Children.Add(_ghost);
@@ -521,6 +522,9 @@ internal sealed class SessionListDrag
             listOrigin.X - left, listOrigin.Y - top, _list.Bounds.Width, _list.Bounds.Height));
         _sourceOutline.IsVisible = true;
     }
+
+    private static ControlTheme? FindTheme(string key) =>
+        global::Avalonia.Application.Current?.FindResource(key) as ControlTheme;
 
     // The row of a peer in the list of peers under a hybrid session
     private static ListBoxItem? FindPeer(Visual source) =>

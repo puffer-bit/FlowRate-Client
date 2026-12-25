@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class HotKeysServiceTests
+public sealed class HotKeysServiceTests
 {
     private readonly MemoryHotKeys _repository = new();
     private readonly HotKeysService _service;

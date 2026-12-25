@@ -1,5 +1,5 @@
 <!-- The keys of one action of the hotkeys page: the field that shows and records them, the button that clears
-     them and the warning for a key that types. Its styles are those of the page (HotKeysControl) -->
+     them and the warning for a key that types -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pagesVm="clr-namespace:Client.ViewModels.Settings.Pages;assembly=Client.Avalonia.ViewModels"
@@ -8,18 +8,42 @@
              x:Class="Client.Views.Settings.Components.HotKeyField"
              x:DataType="pagesVm:HotKeyItemVM"
              HorizontalAlignment="Right">
+
+    <UserControl.Resources>
+        <!-- The field: a keycap well; outlined in the recording color under the pointer and while it records -->
+        <ControlTheme x:Key="HotKeyFieldButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="MinWidth" Value="180"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="10,2"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource HotKeyFieldBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource HotKeyFieldBorderBrush}"/>
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource HotKeyFieldBackgroundBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource HotKeyFieldRecordingBrush}"/>
+            </Style>
+            <Style Selector="^.recording">
+                <Setter Property="BorderThickness" Value="2"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource HotKeyFieldRecordingBrush}"/>
+            </Style>
+            <Style Selector="^.recording /template/ ContentPresenter">
+                <Setter Property="BorderBrush" Value="{DynamicResource HotKeyFieldRecordingBrush}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
     <StackPanel Spacing="6" HorizontalAlignment="Right">
         <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
             <!-- Its place is kept while nothing is assigned, so the field does not move -->
             <Panel Width="28" VerticalAlignment="Center">
-                <Button Classes="ghost" IsVisible="{Binding HasGesture}"
+                <Button Theme="{StaticResource GhostButton}" IsVisible="{Binding HasGesture}"
                         Command="{Binding ClearCommand}" ToolTip.Tip="{l:Text common.clear}"
                         AutomationProperties.Name="{l:Text common.clear}">
-                    <Image Width="14" Height="14" Source="{StaticResource CloseIcon}"/>
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                 </Button>
             </Panel>
             <!-- The field shows the keys; a click on it records new ones, another click cancels -->
-            <Button Classes="hotKeyField" Classes.recording="{Binding IsRecording}"
+            <Button Theme="{StaticResource HotKeyFieldButton}" Classes.recording="{Binding IsRecording}"
                     Command="{Binding RecordCommand}"
                     ToolTip.Tip="{l:Text settings.hotKeys.recordTip}">
                 <Panel>
@@ -38,13 +62,13 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="menus:GestureKey">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="+" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center"
+                                    <TextBlock Theme="{StaticResource Caption}" Text="+" VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                IsVisible="{Binding !IsFirst}"/>
                                     <Border MinWidth="26" Padding="6,1" CornerRadius="{StaticResource SmallCornerRadius}" BorderThickness="1,1,1,2"
                                             BorderBrush="{DynamicResource KeycapBorderBrush}"
                                             Background="{DynamicResource KeycapBackgroundBrush}">
-                                        <TextBlock Text="{Binding Label}" FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold"
+                                        <TextBlock Theme="{StaticResource CaptionStrong}" Text="{Binding Label}"
                                                    HorizontalAlignment="Center"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
                                     </Border>
@@ -52,7 +76,9 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Classes="placeholder" Text="{l:Text settings.hotKeys.notAssigned}">
+                    <!-- Asks for a click, so an empty field does not read as a disabled one -->
+                    <TextBlock Text="{l:Text settings.hotKeys.notAssigned}" FontSize="{StaticResource CaptionFontSize}" FontWeight="Medium" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource HotKeyFieldRecordingBrush}">
                         <TextBlock.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="!HasGesture"/>
@@ -60,16 +86,17 @@
                             </MultiBinding>
                         </TextBlock.IsVisible>
                     </TextBlock>
-                    <TextBlock Classes="placeholder recording" IsVisible="{Binding IsRecording}"
+                    <TextBlock IsVisible="{Binding IsRecording}" FontSize="{StaticResource CaptionFontSize}" FontWeight="Medium" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
                                Text="{l:Text settings.hotKeys.pressKeys}"/>
                 </Panel>
             </Button>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" MaxWidth="380"
                     IsVisible="{Binding IsTypingKey}">
-            <Image Width="14" Height="14" VerticalAlignment="Top" Margin="0,1,0,0"
+            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Top" Margin="0,1,0,0"
                    Source="{StaticResource WarningIcon}"/>
-            <TextBlock FontSize="{StaticResource CaptionFontSize}" TextWrapping="Wrap" MaxWidth="360"
+            <TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="360"
                        Foreground="{DynamicResource WarningBrush}"
                        Text="{l:Text settings.hotKeys.typingWarning}"/>
         </StackPanel>

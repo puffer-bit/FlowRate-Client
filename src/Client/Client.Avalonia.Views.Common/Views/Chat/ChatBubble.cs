@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
+using Client.Avalonia.Controls.Chat;
 
 namespace Client.Views.Shared.Chat;
 
@@ -10,23 +11,26 @@ namespace Client.Views.Shared.Chat;
 /// </summary>
 public static class ChatBubble
 {
-    // The left and right padding of Border.msg-bubble together (ChatMessageViewStyle)
+    // The left and right padding of MessageBubble together (ChatThemes)
     private const double HorizontalPadding = 20;
 
-    // The roots that the bubble styles start from: a message, and a date between the messages
-    private const string MessageRoot = "msg-root";
-    private const string DateRoot = "msg-date";
     private const string BubbleClass = "bubble";
 
     /// <summary>
     /// Set on what holds messages drawn as bubbles, such as the list of a chat; every message and date under
-    /// it inherits it. Their roots (Border.msg-root, Panel.msg-date) then carry the class "bubble", which the
-    /// bubble styles start from. A class of an untyped ancestor instead (".bubbles Border.msg-bubble") makes
-    /// every control of the type, anywhere in the application, follow the classes of all its ancestors, and
-    /// each change of :pointerover above it re-evaluate its styles.
+    /// it inherits it. A message root (MessageRoot) then carries the class "bubble" and passes it on to the parts
+    /// of its row; a control outside a row that looks different among bubbles, such as the pill of a date, sets
+    /// <see cref="FollowsLayoutProperty"/> and carries it too.
     /// </summary>
     public static readonly AttachedProperty<bool> IsLayoutProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>("IsLayout", typeof(ChatBubble), inherits: true);
+
+    /// <summary>
+    /// Set on a control outside a message row, usually by its theme, so it carries the class "bubble" while
+    /// <see cref="IsLayoutProperty"/> is on.
+    /// </summary>
+    public static readonly AttachedProperty<bool> FollowsLayoutProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>("FollowsLayout", typeof(ChatBubble));
 
     /// <summary>The width of a bubble whose album, of the given width, meets its edges.</summary>
     public static readonly IValueConverter WidthOfAlbum =
@@ -36,11 +40,18 @@ public static class ChatBubble
     {
         IsLayoutProperty.Changed.AddClassHandler<Control>((control, change) =>
         {
-            if (control.Classes.Contains(MessageRoot) || control.Classes.Contains(DateRoot))
+            if (control is MessageRoot || GetFollowsLayout(control))
                 control.Classes.Set(BubbleClass, change.GetNewValue<bool>());
         });
+
+        // A theme can set it after the layout reached the control
+        FollowsLayoutProperty.Changed.AddClassHandler<Control>((control, change) =>
+            control.Classes.Set(BubbleClass, change.GetNewValue<bool>() && GetIsLayout(control)));
     }
 
     public static bool GetIsLayout(Control control) => control.GetValue(IsLayoutProperty);
     public static void SetIsLayout(Control control, bool value) => control.SetValue(IsLayoutProperty, value);
+
+    public static bool GetFollowsLayout(Control control) => control.GetValue(FollowsLayoutProperty);
+    public static void SetFollowsLayout(Control control, bool value) => control.SetValue(FollowsLayoutProperty, value);
 }

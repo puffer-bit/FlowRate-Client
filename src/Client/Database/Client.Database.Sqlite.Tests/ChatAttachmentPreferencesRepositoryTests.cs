@@ -5,7 +5,7 @@ using Xunit;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class ChatAttachmentPreferencesRepositoryTests
+public sealed class ChatAttachmentPreferencesRepositoryTests
 {
     [Fact]
     public async Task NothingSaved_GivesTheDefaults()

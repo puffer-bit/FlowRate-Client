@@ -12,7 +12,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// the chat, and replaced in their row by the stored message once it comes back with the same client id. They are in
 /// the list only while it reaches the newest messages.
 /// </summary>
-public partial class ActiveChatSessionVM
+public sealed partial class ActiveChatSessionVM
 {
     private readonly ChatOutbox? _outbox;
     private readonly string _coordinatorInstanceId;
@@ -150,7 +150,7 @@ public partial class ActiveChatSessionVM
         {
             Outgoing = message,
             IsDirectChat = _model.Kind == Shared.Enums.ChatKind.Direct,
-            IsReactionAllowed = false,
+            Reactions = { IsAllowed = false },
             IsNew = isNew,
             CreateLinkPreview = preview => new ChatLinkPreviewVM(preview, _coordinatorSession, _images)
             {

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class LibWebRTCStatsTests
+public sealed class LibWebRTCStatsTests
 {
     private const uint VoiceSsrc = 555;
     private const uint MicrophoneSsrc = 123456789;

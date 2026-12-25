@@ -9,6 +9,7 @@ namespace Client.Avalonia.Controls.Menus;
 /// Flyout is built with the control that owns it, so every row of a list carried its whole menu, built and
 /// bound, although only one menu is ever open. The content takes the data context of the control the flyout
 /// opens at, set again on every opening.
+/// The rule: a menu inside the template of a list's row is lazy; a menu there is one of on a screen is a plain Flyout.
 /// </summary>
 public static class LazyFlyout
 {

@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace Client.Views.Shared.Chat;
 
-public partial class ChatSendStatus : UserControl
+public sealed partial class ChatSendStatus : UserControl
 {
     public ChatSendStatus()
     {

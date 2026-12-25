@@ -11,7 +11,7 @@ namespace Client.Avalonia.Controls.Chat;
 /// The view is built at the first measure, so a hidden part (by a binding or by the styles of the row) builds
 /// nothing; a view built once stays and follows the content while hidden, so a recycled row does not build it again.
 /// </summary>
-public class MessagePart : Decorator
+public sealed class MessagePart : Decorator
 {
     public static readonly StyledProperty<object?> ContentProperty =
         AvaloniaProperty.Register<MessagePart, object?>(nameof(Content));

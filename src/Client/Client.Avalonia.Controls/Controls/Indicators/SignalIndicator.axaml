@@ -1,17 +1,9 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
-        xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators">
-    <Design.PreviewWith>
-        <StackPanel Spacing="6" Margin="8" Orientation="Horizontal">
-            <indicators:SignalIndicator Width="24" Height="24"/>
-            <indicators:SignalIndicator Width="24" Height="24" Level="1"/>
-            <indicators:SignalIndicator Width="24" Height="24" Level="2"/>
-            <indicators:SignalIndicator Width="24" Height="24" Level="3"/>
-        </StackPanel>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators">
 
-    <Style Selector="indicators|SignalIndicator">
+    <ControlTheme x:Key="{x:Type indicators:SignalIndicator}" TargetType="indicators:SignalIndicator">
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         <Setter Property="Template">
             <ControlTemplate>
@@ -27,44 +19,41 @@
                 </Viewbox>
             </ControlTemplate>
         </Setter>
-    </Style>
+        <Style Selector="^ /template/ Path">
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="StrokeLineCap" Value="Round"/>
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+        </Style>
+        <Style Selector="^ /template/ Ellipse.mast">
+            <Setter Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+        </Style>
+        <Style Selector="^ /template/ Path.arc">
+            <!-- Dimmed is unlit; with no measurement yet every arc stays unlit -->
+            <Setter Property="Opacity" Value="{DynamicResource UnlitOpacity}"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:good">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+        </Style>
+        <Style Selector="^:good /template/ Path.arc">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="^:fair">
+            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="^:fair /template/ Path.a1, ^:fair /template/ Path.a2">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="^:poor">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+        <Style Selector="^:poor /template/ Path.a1">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+    </ControlTheme>
 
-    <Style Selector="indicators|SignalIndicator /template/ Path">
-        <Setter Property="StrokeThickness" Value="2"/>
-        <Setter Property="StrokeLineCap" Value="Round"/>
-        <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
-    </Style>
-    <Style Selector="indicators|SignalIndicator /template/ Ellipse.mast">
-        <Setter Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
-    </Style>
-    <Style Selector="indicators|SignalIndicator /template/ Path.arc">
-        <!-- Dimmed is unlit; with no measurement yet every arc stays unlit -->
-        <Setter Property="Opacity" Value="0.3"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Standard}"/>
-            </Transitions>
-        </Setter>
-    </Style>
-
-    <Style Selector="indicators|SignalIndicator:good">
-        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
-    </Style>
-    <Style Selector="indicators|SignalIndicator:good /template/ Path.arc">
-        <Setter Property="Opacity" Value="1"/>
-    </Style>
-
-    <Style Selector="indicators|SignalIndicator:fair">
-        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
-    </Style>
-    <Style Selector="indicators|SignalIndicator:fair /template/ Path.a1, indicators|SignalIndicator:fair /template/ Path.a2">
-        <Setter Property="Opacity" Value="1"/>
-    </Style>
-
-    <Style Selector="indicators|SignalIndicator:poor">
-        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-    </Style>
-    <Style Selector="indicators|SignalIndicator:poor /template/ Path.a1">
-        <Setter Property="Opacity" Value="1"/>
-    </Style>
-</Styles>
+</ResourceDictionary>

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class SoundServiceTests
+public sealed class SoundServiceTests
 {
     private sealed class Player : ISoundPlayer
     {

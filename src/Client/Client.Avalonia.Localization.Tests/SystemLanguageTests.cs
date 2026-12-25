@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Avalonia.Localization.Tests;
 
-public class SystemLanguageTests
+public sealed class SystemLanguageTests
 {
     [Theory]
     [InlineData("ru_RU.UTF-8", "ru")]

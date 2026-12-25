@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Linq;
@@ -24,7 +23,7 @@ using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Settings;
 
-public class SettingsWindowVM : ReactiveObject, IDisposable
+public sealed class SettingsWindowVM : ReactiveObject, IDisposable
 {
     /// <summary>
     /// The first tab is shown: the window has its list of tabs and stops showing that it loads.
@@ -63,7 +62,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
     /// The keys of the sections that are collapsed on the tabs. The view changes the collection as
     /// the sections are collapsed and shown, and every change is saved.
     /// </summary>
-    public ObservableCollection<string> CollapsedSections { get; } = new();
+    public ObservableCollection<string> CollapsedSections => _collapsedSections.Keys;
 
     public ReactiveCommand<RxVoid, RxVoid> CloseCommand { get; init; }
     public ReactiveCommand<RxVoid, RxVoid> ResetAllSettingsCommand { get; init; }
@@ -177,16 +176,13 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
     /// </summary>
     public Interaction<string, RxVoid> ShowSetting { get; } = new();
 
-    private readonly ICollapsedSectionsRepository _collapsedSectionsRepository;
+    private readonly CollapsedSectionsStore _collapsedSections;
 
     // The loading of each tab, started together when the window opens
     private readonly Dictionary<ISettingVM, Task> _loads = new();
 
     // Waits for the picked tab to load and then shows it
     private Task _displaying = Task.CompletedTask;
-
-    // The last save of a collapsed section. The next one waits for it, so they land in the order they were made
-    private Task _collapsedSectionSaving = Task.CompletedTask;
 
     // Built on the first search and again after the language changed
     private IReadOnlyList<SettingSearchResultVM>? _searchIndex;
@@ -220,7 +216,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         Client.Application.Sync.IAccountBackupService? backups = null,
         Client.Application.Attenuation.IAttenuationService? attenuation = null)
     {
-        _collapsedSectionsRepository = collapsedSectionsRepository;
+        _collapsedSections = new CollapsedSectionsStore(collapsedSectionsRepository);
         CloseWindow = new Interaction<RxVoid, RxVoid>();
         ShowMessageBox = new Interaction<MessageBoxVM, Result>();
 
@@ -317,9 +313,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
             _loads[setting] = TaskObservableExtensions.ToTask(setting.LoadCommand.Execute());
 
         // Before the first tab is shown, so that it opens with its sections as they were left
-        foreach (var key in await _collapsedSectionsRepository.GetAsync())
-            CollapsedSections.Add(key);
-        CollapsedSections.CollectionChanged += OnCollapsedSectionsChanged;
+        await _collapsedSections.LoadAsync();
 
         SelectedSetting = SettingList.FirstOrDefault(c => c.IsEnabled && (_tabToShow == null || c.Type == _tabToShow))
                           ?? SettingList.FirstOrDefault(c => c.IsEnabled);
@@ -353,21 +347,6 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
 
     private Task WhenAllLoaded() => Task.WhenAll(_loads.Values)
         .ContinueWith(_ => { }, TaskContinuationOptions.ExecuteSynchronously);
-
-    private void OnCollapsedSectionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        foreach (string key in e.OldItems ?? Array.Empty<string>())
-            _collapsedSectionSaving = SaveCollapsedSection(_collapsedSectionSaving, key, false);
-        foreach (string key in e.NewItems ?? Array.Empty<string>())
-            _collapsedSectionSaving = SaveCollapsedSection(_collapsedSectionSaving, key, true);
-    }
-
-    private async Task SaveCollapsedSection(Task previous, string key, bool isCollapsed)
-    {
-        // A save that failed does not hold back the ones after it
-        await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-        await _collapsedSectionsRepository.SetAsync(key, isCollapsed);
-    }
 
     private void UpdateSearchResults()
     {
@@ -426,7 +405,7 @@ public class SettingsWindowVM : ReactiveObject, IDisposable
         foreach (var setting in SettingList)
             setting.PropertyChanged -= OnSettingPropertyChanged;
 
-        CollapsedSections.CollectionChanged -= OnCollapsedSectionsChanged;
+        _collapsedSections.Dispose();
 
         foreach (var setting in SettingList.OfType<IDisposable>())
         {

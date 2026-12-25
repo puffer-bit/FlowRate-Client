@@ -19,7 +19,7 @@ namespace Client.Avalonia.Controls.LoadingIndicators
     /// <see cref="TemplatedControl.BorderThickness"/>.
     /// </summary>
     [PseudoClasses(":preserveaspect", ":indeterminate", ShownState.PseudoClass)]
-    public class ProgressRing : RangeBase
+    public sealed class ProgressRing : RangeBase
     {
         public static readonly StyledProperty<bool> IsIndeterminateProperty =
             ProgressBar.IsIndeterminateProperty.AddOwner<ProgressRing>();

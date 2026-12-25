@@ -7,7 +7,7 @@ using Xunit;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class AppearanceSettingsRepositoryTests
+public sealed class AppearanceSettingsRepositoryTests
 {
     [Fact]
     public async Task NothingSavedGivesTheDefaults()

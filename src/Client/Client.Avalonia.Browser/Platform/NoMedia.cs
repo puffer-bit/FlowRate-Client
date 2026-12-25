@@ -1,7 +1,6 @@
 using System;
 using System.Threading.Tasks;
 using Client.Application.Ports;
-using Client.Application.Sounds;
 using Client.Core.Media;
 using Client.Services;
 using Client.ViewModels.Sessions.Chat;

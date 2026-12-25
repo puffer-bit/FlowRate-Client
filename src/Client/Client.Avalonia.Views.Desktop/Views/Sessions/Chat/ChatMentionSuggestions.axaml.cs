@@ -7,7 +7,7 @@ using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Views.Sessions.Chat;
 
-internal partial class ChatMentionSuggestions : ViewControl<ChatMentionPickerVM>
+internal sealed partial class ChatMentionSuggestions : ViewControl<ChatMentionPickerVM>
 {
     public event EventHandler<ChatMentionSuggestionVM>? SuggestionPicked;
 

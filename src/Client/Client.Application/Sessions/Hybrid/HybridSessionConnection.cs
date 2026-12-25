@@ -1383,6 +1383,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         }
         catch (ObjectDisposedException)
         {
+            // Disposed already, which releases the media too
         }
     }
 

@@ -12,16 +12,6 @@
              x:DataType="connectVm:ConnectWindowVM"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
-        <!-- Fields tall enough for a finger; the desktop form keeps its own height -->
-        <Style Selector="TextBox">
-            <Setter Property="MinHeight" Value="44"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="ComboBox">
-            <Setter Property="MinHeight" Value="44"/>
-        </Style>
-    </UserControl.Styles>
 
     <ScrollViewer>
         <Grid RowDefinitions="Auto, 1, Auto">
@@ -29,10 +19,10 @@
             <!-- Header -->
             <StackPanel Grid.Row="0" Margin="20,24,20,16" Spacing="4">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Image Width="22" Height="22" Source="{StaticResource PlugIcon}" VerticalAlignment="Center"/>
-                    <TextBlock FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Text="{l:Text connect.title}"/>
+                    <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource PlugIcon}" VerticalAlignment="Center"/>
+                    <TextBlock FontSize="{StaticResource HeadlineFontSize}" FontWeight="Bold" VerticalAlignment="Center" Text="{l:Text connect.title}"/>
                 </StackPanel>
-                <TextBlock Classes="hint" Text="{l:Text connect.subtitle}"/>
+                <TextBlock Theme="{StaticResource Hint}" Text="{l:Text connect.subtitle}"/>
             </StackPanel>
 
             <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
@@ -46,18 +36,18 @@
                     <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="44"
                             Click="OnScanClick">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Image Width="18" Height="18" VerticalAlignment="Center" Source="{StaticResource QrCodeIcon}"/>
+                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center" Source="{StaticResource QrCodeIcon}"/>
                             <TextBlock VerticalAlignment="Center" Text="{l:Text link.scan}"/>
                         </StackPanel>
                     </Button>
 
-                    <ComboBox ItemsSource="{Binding SavedServers}" SelectedItem="{Binding SelectedSavedServer}"
+                    <ComboBox MinHeight="44" ItemsSource="{Binding SavedServers}" SelectedItem="{Binding SelectedSavedServer}"
                               IsVisible="{Binding !!SavedServers.Count}" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="connectVm:SavedServerItem">
                                 <StackPanel Spacing="2">
                                     <TextBlock Text="{Binding Name}"/>
-                                    <TextBlock Classes="hint" Text="{Binding Endpoint}"/>
+                                    <TextBlock Theme="{StaticResource Hint}" Text="{Binding Endpoint}"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -66,18 +56,18 @@
                     <!-- Address and port -->
                     <StackPanel Spacing="6">
                         <Grid ColumnDefinitions="*, 96" ColumnSpacing="10">
-                            <TextBlock Grid.Column="0" Classes="fieldLabel" Text="{l:Text connect.field.address}"/>
-                            <TextBlock Grid.Column="1" Classes="fieldLabel" Text="{l:Text connect.field.port}"/>
+                            <TextBlock Grid.Column="0" Theme="{StaticResource FieldLabel}" Text="{l:Text connect.field.address}"/>
+                            <TextBlock Grid.Column="1" Theme="{StaticResource FieldLabel}" Text="{l:Text connect.field.port}"/>
                         </Grid>
                         <Grid ColumnDefinitions="*, 96" ColumnSpacing="10">
                             <!-- A host:port or a link typed here is accepted too -->
-                            <TextBox Grid.Column="0"
+                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Grid.Column="0"
                                      x:Name="AddressInput"
                                      PlaceholderText="{l:Text connect.address.placeholder}"
                                      Text="{Binding ServerAddress}"
                                      TextInputOptions.ContentType="Url"
                                      Classes.invalid="{Binding AddressError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                            <TextBox Grid.Column="1"
+                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Grid.Column="1"
                                      Text="{Binding Port}"
                                      PlaceholderText="{Binding PortPlaceholder}"
                                      MaxLength="5"
@@ -85,31 +75,31 @@
                                      Classes.invalid="{Binding PortError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                         </Grid>
 
-                        <TextBlock Classes="fieldError" Text="{Binding AddressError}"
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding AddressError}"
                                    IsVisible="{Binding AddressError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="fieldError" Text="{Binding PortError}"
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding PortError}"
                                    IsVisible="{Binding PortError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="hint" Text="{Binding PortHint}"
+                        <TextBlock Theme="{StaticResource Hint}" Text="{Binding PortHint}"
                                    IsVisible="{Binding PortHint, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                     </StackPanel>
 
                     <!-- Password -->
                     <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="{l:Text connect.field.password}"/>
-                        <TextBox Classes="password"
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text connect.field.password}"/>
+                        <TextBox MinHeight="44" VerticalContentAlignment="Center" Theme="{StaticResource PasswordBox}"
                                  PlaceholderText="{l:Text connect.password.placeholder}"
                                  Text="{Binding Password}"
                                  RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
                                  Classes.invalid="{Binding PasswordError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <TextBlock Classes="fieldError" Text="{Binding PasswordError}"
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding PasswordError}"
                                    IsVisible="{Binding PasswordError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                         <CheckBox IsChecked="{Binding RememberServerPassword}" Content="{l:Text connect.rememberServerPassword}"/>
                     </StackPanel>
 
                     <!-- Account: a saved one, a new one, or one this device does not know yet -->
                     <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="{l:Text connect.field.identity}"/>
-                        <ComboBox HorizontalAlignment="Stretch"
+                        <TextBlock Theme="{StaticResource FieldLabel}" Text="{l:Text connect.field.identity}"/>
+                        <ComboBox MinHeight="44" HorizontalAlignment="Stretch"
                                   ItemsSource="{Binding Identities}"
                                   SelectedItem="{Binding SelectedIdentity, Mode=TwoWay}"
                                   Classes.invalid="{Binding IdentityError, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -124,13 +114,13 @@
                                                             IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNull}}"/>
                                         <Border Grid.Column="0" Width="28" Height="28" VerticalAlignment="Center"
                                                 IsVisible="{Binding EntryIconKey, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                            <Image Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                    Source="{Binding EntryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                         </Border>
                                         <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                                             <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                                        Text="{Binding SelectionLabel}"/>
-                                            <TextBlock Classes="hint" TextWrapping="NoWrap" Text="{l:Text connect.identity.needsLogin}">
+                                            <TextBlock Theme="{StaticResource Hint}" TextWrapping="NoWrap" Text="{l:Text connect.identity.needsLogin}">
                                                 <TextBlock.IsVisible>
                                                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                                                         <Binding Path="CoordinatorId" Converter="{x:Static StringConverters.IsNotNullOrEmpty}"/>
@@ -144,7 +134,7 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <!-- Why the saved account has to log in again -->
-                        <TextBlock Classes="fieldError" Text="{Binding IdentityError}" TextWrapping="Wrap"
+                        <TextBlock Theme="{StaticResource FieldError}" Text="{Binding IdentityError}" TextWrapping="Wrap"
                                    IsVisible="{Binding IdentityError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                         <hints:HintBlock Text="{l:Text connect.identity.newHint}"
                                          IsVisible="{Binding IsRegistering}"/>
@@ -157,7 +147,7 @@
                         <RadioButton GroupName="LoginMethod" IsChecked="{Binding IsCodeLogin}" Content="{l:Text connect.login.byCode}"/>
 
                         <StackPanel Spacing="6" IsVisible="{Binding IsUsernameLogin}">
-                            <TextBox Text="{Binding LoginUsername}" PlaceholderText="{l:Text connect.login.usernamePlaceholder}" MaxLength="32"/>
+                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Text="{Binding LoginUsername}" PlaceholderText="{l:Text connect.login.usernamePlaceholder}" MaxLength="32"/>
                             <hints:HintBlock Text="{l:Text connect.login.usernameHint}"/>
                         </StackPanel>
                         <StackPanel Spacing="6" IsVisible="{Binding IsRecoveryLogin}">
@@ -167,7 +157,7 @@
                             <hints:HintBlock Text="{l:Text connect.login.phraseHint}"/>
                         </StackPanel>
                         <StackPanel Spacing="6" IsVisible="{Binding IsCodeLogin}">
-                            <TextBox Text="{Binding LoginCodeText}" PlaceholderText="{l:Text connect.login.codePlaceholder}" MaxLength="32"/>
+                            <TextBox MinHeight="44" VerticalContentAlignment="Center" Text="{Binding LoginCodeText}" PlaceholderText="{l:Text connect.login.codePlaceholder}" MaxLength="32"/>
                             <hints:HintBlock Text="{l:Text connect.login.codeHint}"/>
                         </StackPanel>
                         <hints:HintBlock Text="{l:Text connect.login.deviceHint}"
@@ -178,23 +168,23 @@
 
                 <!-- The code this phone shows while another device of the account is to approve it -->
                 <StackPanel Spacing="12" HorizontalAlignment="Center" IsVisible="{Binding IsDeviceLinkCodeShown}">
-                    <TextBlock Classes="fieldLabel" HorizontalAlignment="Center" Text="{l:Text connect.link.title}"/>
+                    <TextBlock Theme="{StaticResource FieldLabel}" HorizontalAlignment="Center" Text="{l:Text connect.link.title}"/>
                     <images:QrCode Width="220" Height="220" HorizontalAlignment="Center" Text="{Binding DeviceLinkQrText}"/>
-                    <SelectableTextBlock HorizontalAlignment="Center" FontSize="28" FontWeight="SemiBold"
+                    <SelectableTextBlock HorizontalAlignment="Center" FontSize="{StaticResource DisplayFontSize}" FontWeight="SemiBold"
                                          Text="{Binding DeviceLinkCode?.Code}"/>
-                    <TextBlock Classes="hint" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Text connect.link.hint}"/>
+                    <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Text connect.link.hint}"/>
                     <Button HorizontalAlignment="Center" MinHeight="44" Command="{Binding CancelDeviceLinkCommand}"
                             Content="{l:Text common.cancel}"/>
                 </StackPanel>
 
-                <Button Classes="primary"
+                <Button Theme="{StaticResource PrimaryButton}"
                         Command="{Binding ConnectCommand}"
                         IsEnabled="{Binding IsFormValid}"
                         MinHeight="48" Margin="0,4,0,0"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                     <Panel>
                         <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !IsBusy}">
-                            <Image Width="16" Height="16" Source="{StaticResource PlugIcon}" VerticalAlignment="Center"/>
+                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PlugIcon}" VerticalAlignment="Center"/>
                             <TextBlock VerticalAlignment="Center" Text="{l:Text connect.button}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBusy}">
@@ -207,7 +197,7 @@
                 </Button>
 
                 <!-- What the connection is waiting for at the moment -->
-                <TextBlock Classes="hint" HorizontalAlignment="Center" TextAlignment="Center"
+                <TextBlock Theme="{StaticResource Hint}" HorizontalAlignment="Center" TextAlignment="Center"
                            Text="{Binding ConnectionStatus}"
                            IsVisible="{Binding IsBusy}"/>
             </StackPanel>

@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatMentionsTests
+public sealed class ChatMentionsTests
 {
     [Fact]
     public void Find_ReadsUserEveryoneAndHereTokens()

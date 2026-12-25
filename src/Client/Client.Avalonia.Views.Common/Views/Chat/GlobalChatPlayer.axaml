@@ -1,0 +1,64 @@
+<UserControl xmlns:volumeIcons="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:vm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Views.Shared.Chat.GlobalChatPlayer"
+             x:CompileBindings="True" x:DataType="vm:ChatFileVM"
+             anim:Presence.Appear="Fade" anim:Presence.Leave="Fade" anim:Presence.Duration="Short"
+             IsVisible="False">
+    <Border Padding="{StaticResource GlobalPlayerPadding}" CornerRadius="{StaticResource ControlCornerRadius}"
+            Background="{DynamicResource ColorOverlaySubtle}">
+        <!-- One line for the top bar of a desktop; a phone gets two (ArrangeInTwoLines) -->
+        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
+            <TextBlock Theme="{StaticResource Micro}" x:Name="FileNameText" Grid.Column="1" Width="{StaticResource GlobalPlayerNameWidth}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" MaxLines="1"/>
+            <TextBlock Theme="{StaticResource Micro}" x:Name="TimeText" Grid.Column="3" Text="0:00 / 0:00"
+                       VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
+            <Button Theme="{StaticResource GhostButton}" x:Name="CloseButton" Grid.Column="6" Click="OnClose" Width="{StaticResource PlayerButtonSize}" Height="{StaticResource PlayerButtonSize}" Padding="0"
+                    ToolTip.Tip="{l:Text chat.media.close}"
+                    AutomationProperties.Name="{l:Text chat.media.close}">
+                <Image Source="{StaticResource CloseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
+            </Button>
+            <Button Theme="{StaticResource GhostButton}" x:Name="PlayButton" Click="OnPlay" Width="{StaticResource PlayerButtonSize}" Height="{StaticResource PlayerButtonSize}" Padding="0"
+                    ToolTip.Tip="{l:Text chat.audio.play}"
+                    AutomationProperties.Name="{l:Text chat.audio.play}">
+                <Panel>
+                    <Image x:Name="CancelImage" Source="{StaticResource CloseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
+                    <Image x:Name="PlayImage" Source="{StaticResource PlayIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
+                    <Image x:Name="PauseImage" Source="{StaticResource AudioPauseIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" IsVisible="False"/>
+                </Panel>
+            </Button>
+            <Slider x:Name="SeekSlider" Grid.Column="2" Minimum="0" Maximum="1" IsEnabled="False"
+                    Height="{StaticResource PlayerButtonSize}" VerticalAlignment="Center"
+                    ToolTip.Tip="{l:Text chat.audio.seek}"/>
+            <Button Theme="{StaticResource GhostButton}" x:Name="VolumeButton" Grid.Column="4" Width="{StaticResource PlayerButtonSize}" Height="{StaticResource PlayerButtonSize}" Padding="0"
+                    ToolTip.Tip="{l:Text peer.volume}">
+                <Image Source="{Binding #VolumeSlider.Value, Converter={x:Static volumeIcons:VolumeIconConverter.Instance}}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Spacing="2">
+                            <TextBlock Theme="{StaticResource MenuLabel}" Text="{l:Text peer.volume}"/>
+                            <Grid Margin="8,0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="100"
+                                        ToolTip.Tip="{l:Text peer.volume}"/>
+                                <TextBlock Theme="{StaticResource Micro}" x:Name="VolumeText" Grid.Column="1" Text="100%" MinWidth="34"
+                                           TextAlignment="Right" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button Theme="{StaticResource GhostButton}" x:Name="StopButton" Grid.Column="5" Click="OnStop" Width="{StaticResource PlayerButtonSize}" Height="{StaticResource PlayerButtonSize}" Padding="0"
+                    ToolTip.Tip="{l:Text chat.media.stop}"
+                    AutomationProperties.Name="{l:Text chat.media.stop}">
+                <Image Source="{StaticResource MediaStopIcon}" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"/>
+            </Button>
+            <!-- The top bar of a desktop has no room for it: there the tips tell it -->
+            <TextBlock Theme="{StaticResource Micro}" x:Name="PlaybackError" Grid.Row="2" Grid.ColumnSpan="7" Text="{l:Text chat.media.failed}" IsVisible="False"
+                       Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
+        </Grid>
+    </Border>
+</UserControl>

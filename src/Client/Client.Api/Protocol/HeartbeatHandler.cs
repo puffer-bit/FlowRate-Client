@@ -3,7 +3,7 @@ using Client.Application.Ports;
 
 namespace Client.Api.Protocol;
 
-internal class HeartbeatHandler : IHeartbeatHandler
+internal sealed class HeartbeatHandler : IHeartbeatHandler
 {
     private static readonly TimeSpan PingInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan PingTimeout = TimeSpan.FromSeconds(5);
@@ -53,6 +53,6 @@ internal class HeartbeatHandler : IHeartbeatHandler
                     await Task.Delay(untilNextPing, cancellationToken);
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { /* Cancelled on purpose: nothing is left to do */ }
     }
 }

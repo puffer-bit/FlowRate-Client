@@ -3,7 +3,7 @@ using Shared.Enums;
 
 namespace Client.Api.Protocol;
 
-internal partial class ResponseAwaiter
+internal sealed partial class ResponseAwaiter
 {
     [LoggerMessage(LogLevel.Debug, "Request {RequestId} failed: {Code} {Details}")]
     private partial void LogRequestFailed(Guid requestId, ErrorCode code, string? details);

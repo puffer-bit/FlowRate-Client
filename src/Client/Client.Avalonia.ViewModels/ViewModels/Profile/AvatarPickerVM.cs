@@ -1,15 +1,16 @@
+using System;
+using System.Reactive.Linq;
+using System.Threading.Tasks;
 using Client.Images;
 using Shared.Enums;
 using Client.Core.Coordinator;
 using Client.Services;
 using Client.Avalonia.Localization;
-using System;
-using System.Reactive.Linq;
-using System.Threading.Tasks;
 using Avalonia.Media;
 using Client.ViewModels.Sessions.Chat;
 using ReactiveUI;
 using Shared.Validation;
+
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
 namespace Client.ViewModels.Profile;

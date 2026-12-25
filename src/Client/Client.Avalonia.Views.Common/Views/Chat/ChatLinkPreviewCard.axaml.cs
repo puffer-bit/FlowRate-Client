@@ -3,7 +3,7 @@ using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Views.Shared.Chat;
 
-public partial class ChatLinkPreviewCard : UserControl
+public sealed partial class ChatLinkPreviewCard : UserControl
 {
     public static System.Action<Control, ChatLinkPreviewVM>? ImageOpener { get; set; }
 
@@ -35,6 +35,6 @@ public partial class ChatLinkPreviewCard : UserControl
         base.OnDataContextChanged(e);
         var preview = DataContext as ChatLinkPreviewVM;
         ChatLinkOpener.SetPreview(this, preview?.ConfirmOpen != null ? preview : null);
-        Classes.Set("openable", preview?.ConfirmOpen != null);
+        Card.Classes.Set("openable", preview?.ConfirmOpen != null);
     }
 }

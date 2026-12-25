@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Controls;
+using Avalonia.Styling;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -39,7 +40,7 @@ public sealed class EmojiCell(EmojiEntry entry, bool russian) : INotifyPropertyC
 public sealed record EmojiRow(IReadOnlyList<EmojiCell> Cells);
 
 /// <summary>A reusable offline picker. Its host inserts text and persists the shared recent list.</summary>
-public partial class EmojiPickerView : UserControl
+public sealed partial class EmojiPickerView : UserControl
 {
     public static readonly StyledProperty<IImage?> RecentIconProperty =
         AvaloniaProperty.Register<EmojiPickerView, IImage?>(nameof(RecentIcon));
@@ -115,9 +116,12 @@ public partial class EmojiPickerView : UserControl
                 Content = category == -1 && RecentIcon != null
                     ? new Image { Source = RecentIcon, Width = 18, Height = 18 }
                     : new TextBlock { Text = CategoryIcons[category + 1], FontSize = 18,
-                        FontFamily = category == -1 ? FontFamily : EmojiFont.Family }
+                        FontFamily = category == -1 ? FontFamily : EmojiFont.Family,
+                        TextAlignment = global::Avalonia.Media.TextAlignment.Center,
+                        HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center,
+                        VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center },
+                Theme = (ControlTheme)Resources["EmojiButton"]!
             };
-            button.Classes.Add("emoji-category");
             button.Classes.Set("selected", value == _category && string.IsNullOrWhiteSpace(SearchInput.Text));
             ToolTip.SetTip(button, name);
             global::Avalonia.Automation.AutomationProperties.SetName(button, name);

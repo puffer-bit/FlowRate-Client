@@ -4,8 +4,9 @@
              xmlns:emoji="clr-namespace:Client.Avalonia.Controls.Emoji"
              xmlns:icons="clr-namespace:Client.Avalonia.Icons;assembly=Client.Avalonia.Assets"
              x:Class="Client.Avalonia.Controls.Emoji.EmojiPickerView">
-    <UserControl.Styles>
-        <Style Selector="Button.emoji-cell, Button.emoji-category">
+    <UserControl.Resources>
+        <!-- An emoji or a category: flat, lit under the pointer, while focused and while it is the one picked -->
+        <ControlTheme x:Key="EmojiButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
@@ -13,43 +14,44 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Button.emoji-cell:pointerover, Button.emoji-cell.selected, Button.emoji-cell:focus-visible, Button.emoji-category:pointerover, Button.emoji-category.selected, Button.emoji-category:focus-visible">
-            <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
-        </Style>
-        <Style Selector="Button.emoji-cell:pressed, Button.emoji-category:pressed">
-            <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
-        </Style>
-        <Style Selector="ListBox.emoji-rows">
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter, ^.selected /template/ ContentPresenter#PART_ContentPresenter, ^:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource MenuItemHoverBrush}"/>
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource MenuItemPressedBrush}"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="EmojiRows" TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="0"/>
-        </Style>
-        <Style Selector="ListBox.emoji-rows ListBoxItem">
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Margin" Value="0"/>
-            <Setter Property="MinHeight" Value="0"/>
+        </ControlTheme>
+        <!-- A row of emoji: the list only scrolls, it draws nothing of its own -->
+        <ControlTheme x:Key="EmojiRow" TargetType="ListBoxItem">
             <Setter Property="Focusable" Value="False"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="VerticalContentAlignment" Value="Top"/>
-        </Style>
-        <Style Selector="ListBox.emoji-rows ListBoxItem /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-    </UserControl.Styles>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Content="{TemplateBinding Content}"/>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="4" RowSpacing="6">
-        <TextBox x:Name="SearchInput" Classes="search" PlaceholderText="{l:Text chat.emoji.search}"
+        <TextBox x:Name="SearchInput" Theme="{DynamicResource SearchBox}" PlaceholderText="{l:Text chat.emoji.search}"
                  AutomationProperties.Name="{l:Text chat.emoji.search}"
                  TextChanged="OnSearchChanged"/>
-        <TextBlock Grid.Row="1" x:Name="SelectionNotice" IsVisible="False" TextWrapping="Wrap"
-                   FontSize="{DynamicResource CaptionFontSize}" Foreground="{DynamicResource WarningBrush}"/>
-        <TextBlock Grid.Row="2" x:Name="CategoryTitle" FontSize="{DynamicResource CaptionFontSize}"
+        <TextBlock Theme="{DynamicResource Caption}" Grid.Row="1" x:Name="SelectionNotice" IsVisible="False" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"/>
+        <TextBlock Theme="{DynamicResource Caption}" Grid.Row="2" x:Name="CategoryTitle"
                    Foreground="{DynamicResource SecondaryTextBrush}" Margin="4,0"/>
         <Panel Grid.Row="3">
             <!-- Only visible rows are realized. Each row has a small, width-dependent set of cells. -->
-            <ListBox x:Name="EmojiRows" Classes="emoji-rows" Focusable="False"
+            <ListBox x:Name="EmojiRows" Theme="{StaticResource EmojiRows}" ItemContainerTheme="{StaticResource EmojiRow}" Focusable="False"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      ScrollViewer.VerticalScrollBarVisibility="Auto">
                 <ListBox.ItemTemplate>
@@ -60,7 +62,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="emoji:EmojiCell">
-                                    <Button Classes="emoji-cell" Classes.selected="{Binding IsSelected}"
+                                    <Button Theme="{StaticResource EmojiButton}" Classes.selected="{Binding IsSelected}"
                                             Width="36" Height="36" Click="OnEmojiClick" GotFocus="OnEmojiFocused"
                                             ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
                                         <TextBlock Text="{Binding Entry.Text}" FontSize="23"

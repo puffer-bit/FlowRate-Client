@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Client.Avalonia.Localization;
 using ReactiveUI;
 using Client.Views.Common;
@@ -16,7 +16,7 @@ using Client.ViewModels.Settings.Pages;
 
 namespace Client.Views.Settings.Pages;
 
-public partial class AccountingControl : ViewControl<AccountingControlVM>
+public sealed partial class AccountingControl : ViewControl<AccountingControlVM>
 {
     public AccountingControl()
     {
@@ -77,7 +77,8 @@ public partial class AccountingControl : ViewControl<AccountingControlVM>
             return null;
 
         var input = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 80 };
-        var ok = new Button { Content = Strings.Get("common.ok"), Classes = { "primary" }, IsDefault = true };
+        var ok = new Button { Content = Strings.Get("common.ok"), IsDefault = true,
+            Theme = FindTheme("PrimaryButton") };
         var cancel = new Button { Content = Strings.Get("common.cancel"), IsCancel = true };
         var form = new StackPanel
         {
@@ -88,7 +89,7 @@ public partial class AccountingControl : ViewControl<AccountingControlVM>
             {
                 new TextBlock
                 {
-                    Text = Strings.Get("settings.backup.phraseTitle"), FontSize = 16, FontWeight = FontWeight.SemiBold
+                    Text = Strings.Get("settings.backup.phraseTitle"), Theme = FindTheme("Subtitle")
                 },
                 new TextBlock { Text = Strings.Get("settings.backup.phraseHint"), TextWrapping = TextWrapping.Wrap },
                 input,
@@ -104,4 +105,7 @@ public partial class AccountingControl : ViewControl<AccountingControlVM>
         input.AttachedToVisualTree += (_, _) => input.Focus();
         return await InWindowDialog.ShowAsync<string?>(form, this, null);
     }
+
+    private static ControlTheme? FindTheme(string key) =>
+        global::Avalonia.Application.Current?.FindResource(key) as ControlTheme;
 }

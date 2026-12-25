@@ -2,7 +2,6 @@ using System.Threading.Channels;
 using Shared.Enums;
 using Shared.Enums.Auth;
 using Client.Core.Coordinator;
-using Client.Core.Settings;
 using Client.Application.Ports;
 
 namespace Client.Application.Coordinator;
@@ -10,7 +9,7 @@ namespace Client.Application.Coordinator;
 // The connection is owned by one loop. Everything that concerns it - what the user asked for, the
 // application leaving the screen, the network, a lost socket, an attempt that ended - comes as a
 // message and is handled one at a time, so the state below is never touched by two threads.
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     private enum ConnectionPhase
     {
@@ -650,7 +649,7 @@ public partial class CoordinatorSession
                 await Task.Delay(delay, cancellationToken);
                 Post(message);
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException) { /* Cancelled on purpose: nothing is left to do */ }
         }, CancellationToken.None);
     }
 

@@ -6,20 +6,20 @@
              x:DataType="notificationVm:NotificationCenterVM"
              x:Class="Client.Views.Notifications.ToastHost">
 
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- The cross shows itself only while the pointer is over the notification -->
-        <Style Selector="Border.toast Button.close">
+        <ControlTheme x:Key="ToastClose" TargetType="Button" BasedOn="{StaticResource BorderlessButton}">
             <Setter Property="Opacity" Value="0"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="{anim:Motion Brief}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="Border.toast:pointerover Button.close">
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.shown">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <!-- The newest notification is the lowest one, next to the corner -->
     <ItemsControl ItemsSource="{Binding Notifications}">
@@ -31,7 +31,7 @@
         <ItemsControl.ItemTemplate>
             <DataTemplate DataType="notificationVm:ToastVM">
                 <!-- The shadow is on a frame of its own: the clip of the card, which rounds the stripe, would cut it -->
-                <Border Classes="toast"
+                <Border x:Name="Toast"
                         Width="320"
                         CornerRadius="{StaticResource SurfaceCornerRadius}"
                         BoxShadow="{DynamicResource ElevationMediumShadow}"
@@ -46,36 +46,27 @@
                             BorderBrush="{DynamicResource FlyoutBorderBrush}"
                             Background="{DynamicResource FlyoutBackgroundBrush}">
                         <Grid ColumnDefinitions="4, Auto, *, Auto">
-                            <Border Grid.Column="0" Classes="stripe"
+                            <Border Grid.Column="0" Theme="{StaticResource NotificationStripe}"
                                     Classes.success="{Binding IsSuccess}"
                                     Classes.warning="{Binding IsWarning}"
                                     Classes.error="{Binding IsError}"/>
 
-                            <Panel Grid.Column="1" Width="20" Height="20" Margin="12,12,10,12" VerticalAlignment="Top">
-                                <Image Source="{StaticResource IInCircleIcon}" IsVisible="{Binding IsInfo}"/>
-                                <Image Source="{StaticResource MarkInCircleIcon}" IsVisible="{Binding IsSuccess}"/>
-                                <Image Source="{StaticResource WarningIcon}" IsVisible="{Binding IsWarning}"/>
-                                <Image Source="{StaticResource CrossInCircleIcon}" IsVisible="{Binding IsError}"/>
-                            </Panel>
+                            <Image Grid.Column="1" Width="20" Height="20" Margin="12,12,10,12" VerticalAlignment="Top"
+                                   Source="{Binding IconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
 
                             <StackPanel Grid.Column="2" Spacing="3" Margin="0,11" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Title}"
-                                           FontSize="{StaticResource SmallFontSize}"
-                                           FontWeight="SemiBold"
+                                <TextBlock Theme="{StaticResource SmallStrong}" Text="{Binding Title}"
                                            TextWrapping="Wrap"
                                            Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                <TextBlock Text="{Binding Message}"
+                                <TextBlock Theme="{StaticResource Hint}" Text="{Binding Message}"
                                            IsVisible="{Binding HasMessage}"
-                                           FontSize="{StaticResource CaptionFontSize}"
-                                           TextWrapping="Wrap"
                                            MaxLines="4"
-                                           TextTrimming="CharacterEllipsis"
-                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                           TextTrimming="CharacterEllipsis"/>
                                 <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0"
                                             IsVisible="{Binding HasActions}" IsEnabled="{Binding AreActionsEnabled}">
                                     <Button Command="{Binding PrimaryCommand}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Image Width="16" Height="16" VerticalAlignment="Center"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                    IsVisible="{Binding PrimaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                    Source="{Binding PrimaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                             <TextBlock Text="{Binding PrimaryLabel}" VerticalAlignment="Center"/>
@@ -83,7 +74,7 @@
                                     </Button>
                                     <Button Command="{Binding SecondaryCommand}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Image Width="16" Height="16" VerticalAlignment="Center"
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" VerticalAlignment="Center"
                                                    IsVisible="{Binding SecondaryIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                    Source="{Binding SecondaryIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
                                             <TextBlock Text="{Binding SecondaryLabel}" VerticalAlignment="Center"/>
@@ -92,11 +83,11 @@
                                 </StackPanel>
                             </StackPanel>
 
-                            <Button Grid.Column="3" Classes="borderless close"
+                            <Button Theme="{StaticResource ToastClose}" Grid.Column="3" Classes.shown="{Binding #Toast.IsPointerOver}"
                                     Width="16" Height="16" Margin="8,12,10,0"
                                     VerticalAlignment="Top"
                                     Command="{Binding CloseCommand}" IsVisible="{Binding !HasActions}">
-                                <Image Width="16" Height="16" Source="{StaticResource CloseIcon}"/>
+                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource CloseIcon}"/>
                             </Button>
                         </Grid>
                     </Border>

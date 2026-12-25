@@ -11,13 +11,31 @@
     xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
     xmlns:notificationViews="clr-namespace:Client.Views.Notifications"
     xmlns:hybridViews="clr-namespace:Client.Views.Sessions.Hybrid"
-    xmlns:common="clr-namespace:Client.Views.Common"
+             xmlns:shared="clr-namespace:Client.Views.Shared.Common;assembly=Client.Avalonia.Views.Common"
     mc:Ignorable="d"
     x:DataType="hybridVm:ActiveHybridSessionVM"
     x:Class="Client.Views.Sessions.Hybrid.HybridSessionControl">
 
-    <UserControl.Styles>
-        <Style Selector="hybridViews|HybridFullscreenBar.sessionBar">
+    <UserControl.Resources>
+        <!-- The controls and the header slide in from the bottom edge together, as one band, while the
+             pointer moves over the session -->
+        <ControlTheme x:Key="SessionBand" TargetType="UserControl">
+            <!-- Its own plain template: there is no UserControl theme to base on -->
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </ControlTemplate>
+            </Setter>
+
             <Setter Property="Opacity" Value="0"/>
             <Setter Property="IsHitTestVisible" Value="False"/>
             <Setter Property="RenderTransform" Value="translateY(40px)"/>
@@ -27,30 +45,13 @@
                     <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="hybridViews|HybridFullscreenBar.sessionBar.shown">
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="IsHitTestVisible" Value="True"/>
-            <Setter Property="RenderTransform" Value="translateY(0px)"/>
-        </Style>
-        <!-- The header comes and goes with the controls, from the bottom edge, as one band -->
-        <Style Selector="hybridViews|HybridSessionHeader.sessionHeader">
-            <Setter Property="Opacity" Value="0"/>
-            <Setter Property="IsHitTestVisible" Value="False"/>
-            <Setter Property="RenderTransform" Value="translateY(40px)"/>
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="hybridViews|HybridSessionHeader.sessionHeader.shown">
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="IsHitTestVisible" Value="True"/>
-            <Setter Property="RenderTransform" Value="translateY(0px)"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.shown">
+                <Setter Property="Opacity" Value="1"/>
+                <Setter Property="IsHitTestVisible" Value="True"/>
+                <Setter Property="RenderTransform" Value="translateY(0px)"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid x:Name="Root">
 
@@ -100,7 +101,7 @@
                                                       ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding StatusBar.CameraBlockText}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       Command="{Binding StatusBar.ToggleCameraCommand}"/>
-                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource VideoCameraIcon}"
+                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource VideoCameraIcon}"
                                                       Content="{l:Text camera.stop}"
                                                       IsVisible="{Binding StatusBar.IsCameraOn}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
@@ -116,7 +117,7 @@
                                                       IsVisible="{Binding StatusBar.IsScreenShareOn}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
                                                       Command="{Binding StatusBar.ChangeScreenShareCommand}"/>
-                                <menus:MenuItemButton Classes="danger" Icon="{StaticResource ScreenShareIcon}"
+                                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource ScreenShareIcon}"
                                                       Content="{l:Text hybrid.screen.stop}"
                                                       IsVisible="{Binding StatusBar.IsScreenShareOn}"
                                                       menus:FlyoutMenu.CloseOnClick="True"
@@ -127,17 +128,15 @@
                     <Panel>
                         <!-- One tile per shared screen, laid out as a grid; a tile that is expanded
                              hides the others and so gets the whole area -->
-                        <ItemsControl ItemsSource="{Binding ScreenStreams}">
-                            <ItemsControl.Styles>
-                                <Style Selector="ItemsControl > ContentPresenter" x:DataType="hybridVm:ScreenStreamVM">
+                        <ItemsControl ItemsSource="{Binding Watch.Streams}">
+                            <ItemsControl.ItemContainerTheme>
+                                <ControlTheme TargetType="ContentPresenter" x:DataType="hybridVm:ScreenStreamVM">
                                     <Setter Property="IsVisible" Value="{Binding !IsHidden}"/>
-                                </Style>
-                                <!-- A tile grows in from slightly smaller as it fades in: when a screen starts
-                                     being shared, and when the tiles come back after one was expanded -->
-                                <Style Selector="ItemsControl > ContentPresenter">
+                                    <!-- A tile grows in from slightly smaller as it fades in: when a screen starts
+                                         being shared, and when the tiles come back after one was expanded -->
                                     <Setter Property="anim:Presence.Appear" Value="Grow"/>
-                                </Style>
-                            </ItemsControl.Styles>
+                                </ControlTheme>
+                            </ItemsControl.ItemContainerTheme>
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <!-- The tiles glide to their new place and size when the grid changes -->
@@ -152,23 +151,23 @@
                         </ItemsControl>
 
                         <!-- Shown while nobody shares a screen -->
-                        <StackPanel IsVisible="{Binding !ScreenStreams.Count}"
+                        <StackPanel IsVisible="{Binding !Watch.Streams.Count}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Spacing="8">
-                            <Image Width="48" Height="48" Source="{StaticResource ScreenShareIcon}"/>
+                            <Image Width="{StaticResource IconSizeHero}" Height="{StaticResource IconSizeHero}" Source="{StaticResource ScreenShareIcon}"/>
                             <TextBlock Text="{l:Text hybrid.screen.empty}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource SecondaryTextBrush}"/>
-                            <Button Classes="save"
+                            <Button Theme="{StaticResource SaveButton}"
                                     HorizontalAlignment="Center"
                                     Margin="0,4,0,0"
                                     ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding StatusBar.ScreenBlockText}"
                                     Command="{Binding StatusBar.ToggleScreenShareCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Image Width="16" Height="16" Source="{StaticResource ScreenShareIcon}"/>
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource ScreenShareIcon}"/>
                                     <TextBlock Text="{l:Text hybrid.screen.start}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -177,7 +176,7 @@
                 </Border>
 
                 <ItemsControl
-                    ItemsSource="{Binding NotificationsListViewModel}"
+                    ItemsSource="{Binding PopUps.Items}"
                     ZIndex="10"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Top">
@@ -192,17 +191,17 @@
                      controls: centred on the height of the bar, so the two read as one band. The top
                      stays with the notifications and the bars of the tiles -->
                 <Panel ZIndex="20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="16,0,0,16"
-                       Height="{Binding #FullscreenBar.Bounds.Height}">
+                       Height="{Binding #SessionBar.Bounds.Height}">
                     <hybridViews:HybridSessionHeader x:Name="SessionHeader"
-                                                     Classes="sessionHeader"
+                                                     Theme="{StaticResource SessionBand}"
                                                      DataContext="{Binding StatusBar}"
                                                      VerticalAlignment="Center"/>
                 </Panel>
 
                 <!-- The controls of the session slide in from the bottom edge while the pointer moves
                      over the session -->
-                <hybridViews:HybridFullscreenBar x:Name="FullscreenBar"
-                                                 Classes="sessionBar"
+                <hybridViews:HybridSessionBar x:Name="SessionBar"
+                                                 Theme="{StaticResource SessionBand}"
                                                  DataContext="{Binding StatusBar}"
                                                  ZIndex="20"
                                                  HorizontalAlignment="Center"
@@ -212,9 +211,9 @@
             </Grid>
 
             <!-- USER LIST: the side panel of every session, as the members and the pins of a chat -->
-            <common:SidePanelHost Grid.Column="1" PanelKey="hybrid" IsOpen="{Binding IsUserListVisible}">
+            <shared:ResizablePane Grid.Column="1" PanelKey="hybrid" IsOpen="{Binding IsUserListVisible}">
                 <hybridViews:HybridSessionPeersPanel/>
-            </common:SidePanelHost>
+            </shared:ResizablePane>
         </Grid>
     </Grid>
 </UserControl>

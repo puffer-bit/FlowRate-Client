@@ -8,7 +8,7 @@ namespace Client.Views.Shared.Converters;
 /// <summary>
 /// Shows a text of the string table in place of a missing value: the converter parameter is its key.
 /// </summary>
-public class TextOrDefaultConverter : IValueConverter
+public sealed class TextOrDefaultConverter : IValueConverter
 {
     public static TextOrDefaultConverter Instance { get; } = new();
 

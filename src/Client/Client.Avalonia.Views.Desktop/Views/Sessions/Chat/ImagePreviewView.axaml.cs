@@ -7,7 +7,7 @@ using Client.Views.Shared.Common;
 namespace Client.Views.Sessions.Chat;
 
 /// <summary>One image viewer, hosted over the chat or in an explicit fullscreen window.</summary>
-internal partial class ImagePreviewView : UserControl
+internal sealed partial class ImagePreviewView : UserControl
 {
     private Window? _fullscreen;
     private Action? _leaveFullscreen;

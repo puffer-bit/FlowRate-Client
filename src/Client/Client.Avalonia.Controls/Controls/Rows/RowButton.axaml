@@ -1,0 +1,83 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:rows="clr-namespace:Client.Avalonia.Controls.Rows">
+
+    <!-- The sizes are tokens: a phone has its own (Mobile MobileThemes). The circle is KindTint, the arrow RowArrow -->
+    <ControlTheme x:Key="{x:Type rows:RowButton}" TargetType="rows:RowButton">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}"/>
+        <Setter Property="Tint" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Padding" Value="{DynamicResource RowButtonPadding}"/>
+        <Setter Property="MinHeight" Value="{DynamicResource RowButtonMinHeight}"/>
+        <Setter Property="ShowHover" Value="{DynamicResource RowButtonShowHover}"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="FontSize" Value="{DynamicResource RowButtonTitleFontSize}"/>
+        <Setter Property="RenderTransform" Value="none"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Press}"/>
+            </Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Background" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <Border.Transitions>
+                        <Transitions>
+                            <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+                            <DoubleTransition Property="Opacity" Duration="{anim:Motion Brief}" Easing="{anim:Ease Standard}"/>
+                        </Transitions>
+                    </Border.Transitions>
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Center">
+                        <Panel Width="{DynamicResource RowButtonIconSize}" Height="{DynamicResource RowButtonIconSize}"
+                               Margin="0,0,14,0" VerticalAlignment="Center">
+                            <Ellipse Theme="{DynamicResource KindTint}" Fill="{TemplateBinding Tint}"/>
+                            <Image Width="{DynamicResource IconSizeM}" Height="{DynamicResource IconSizeM}" Source="{TemplateBinding Icon}"/>
+                        </Panel>
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock TextWrapping="Wrap" Text="{TemplateBinding Title}"/>
+                            <TextBlock FontSize="{DynamicResource RowButtonHintFontSize}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       Text="{TemplateBinding Hint}"
+                                       IsVisible="{TemplateBinding Hint, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Margin="14,0,0,0" VerticalAlignment="Center"
+                                   FontSize="{DynamicResource RowButtonActionFontSize}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   Text="{TemplateBinding Action}"
+                                   IsVisible="{TemplateBinding Action, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <Image Grid.Column="3" Theme="{DynamicResource RowArrow}" Margin="14,0,0,0"
+                               Source="{DynamicResource DownArrowIcon}" IsVisible="{TemplateBinding ShowArrow}"/>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^[ShowHover=True]:pointerover /template/ Border#PART_Background">
+            <Setter Property="Background" Value="{DynamicResource SettingsCardBorderBrush}"/>
+        </Style>
+        <Style Selector="^:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.98)"/>
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Background">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_Background">
+            <Setter Property="Background" Value="{DynamicResource ButtonBackgroundDisabled}"/>
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
+        </Style>
+
+        <!-- What the row is about is in order, e.g. a password is set -->
+        <Style Selector="^.success">
+            <Setter Property="Tint" Value="{DynamicResource SuccessBrush}"/>
+        </Style>
+        <Style Selector="^[IsDanger=True]">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+            <Setter Property="Tint" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

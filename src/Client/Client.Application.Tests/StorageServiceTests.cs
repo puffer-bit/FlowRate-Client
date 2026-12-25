@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class StorageServiceTests
+public sealed class StorageServiceTests
 {
     private static readonly ChatCacheKey Chat = new("coordinator", 1);
 

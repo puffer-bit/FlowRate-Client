@@ -180,6 +180,7 @@ internal sealed class CudaGlFrame : GlCopyVideoFrame
             }
             catch (DllNotFoundException)
             {
+                // Without the CUDA library nothing was registered, so nothing is left to unregister
             }
         }
     }

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatAudioPlayerTests
+public sealed class ChatAudioPlayerTests
 {
     [Fact]
     public Task PlatformSubclass_LoadsSharedMarkup_AndUpdatesSessionVolume() => TestUiThread.RunAsync(() =>

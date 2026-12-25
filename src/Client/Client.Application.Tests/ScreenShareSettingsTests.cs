@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ScreenShareSettingsTests
+public sealed class ScreenShareSettingsTests
 {
     [Theory]
     [InlineData(null, 1080, 30, 4000)]

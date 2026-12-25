@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class CoordinatorSessionRolesTests
+public sealed class CoordinatorSessionRolesTests
 {
     private readonly FakeGateway _gateway;
     private readonly CoordinatorSession _session;

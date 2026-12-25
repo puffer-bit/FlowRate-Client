@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -17,7 +14,7 @@ namespace Client.Avalonia.Controls.Images;
 /// <remarks>
 /// While nothing is zoomed a single finger is left alone, so taps and scrolling reach what lies under it.
 /// </remarks>
-public class ZoomDecorator : Decorator
+public sealed class ZoomDecorator : Decorator
 {
     private const double WheelStep = 1.2;
     private const double DoubleTapZoom = 2.5;

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.ObjectModel;
-using Client.Core.Users;
 using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;

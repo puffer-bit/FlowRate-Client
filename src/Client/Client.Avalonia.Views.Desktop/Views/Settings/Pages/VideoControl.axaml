@@ -20,7 +20,7 @@
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
                                 <StackPanel Orientation="Horizontal">
-                                    <Image Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center"
+                                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="0,0,8,0" VerticalAlignment="Center"
                                            Source="{StaticResource DashInCircleIcon}"
                                            IsVisible="{Binding Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static pagesVm:CodecSelectionVM.OffText}}"/>
                                     <TextBlock VerticalAlignment="Center" Text="{Binding}"/>
@@ -28,56 +28,44 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <Button Classes="ghost codecSettings iconButton" Classes.modified="{Binding HasOverrides}" IsEnabled="{Binding CanConfigure}"
+                    <Button Theme="{StaticResource CodecSettingsButton}" Classes.modified="{Binding HasOverrides}" IsEnabled="{Binding CanConfigure}"
                             IsVisible="{x:Static pagesVm:CodecSelectionVM.HasParameters}"
                             Click="ConfigureCodec"
                             ToolTip.Tip="{l:Text settings.video.codecSettings.title}"
                             AutomationProperties.Name="{l:Text settings.video.codecSettings.title}">
-                        <Image Width="18" Height="18" Source="{StaticResource GearIcon}"/>
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource GearIcon}"/>
                     </Button>
                 </StackPanel>
             </ui:SettingsRow>
         </DataTemplate>
-    </UserControl.Resources>
-    <UserControl.Styles>
-        <Style Selector="Button.codecSettings.modified">
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource WarningBannerBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="Button.codecSettings.modified /template/ ContentPresenter">
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-        <Style Selector="Button.codecSettings.modified:pointerover /template/ ContentPresenter">
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource WarningBannerBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="Button.codecSettings.modified:pressed /template/ ContentPresenter">
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource WarningBannerBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-        </Style>
+        <!-- The codec settings button; tinted as a warning while the codec has settings of its own -->
+        <ControlTheme x:Key="CodecSettingsButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Style Selector="^.modified">
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Background" Value="{DynamicResource WarningBannerBackgroundBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+            </Style>
+            <Style Selector="^.modified /template/ ContentPresenter">
+                <Setter Property="BorderThickness" Value="1"/>
+            </Style>
+            <Style Selector="^.modified:pointerover /template/ ContentPresenter, ^.modified:pressed /template/ ContentPresenter">
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Background" Value="{DynamicResource WarningBannerBackgroundBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+            </Style>
+        </ControlTheme>
         <!-- A group of cards inside a section, folded together with it -->
-        <Style Selector="TextBlock.subsection">
+        <ControlTheme x:Key="SubsectionTitle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <!-- A fact, on the right of what it is -->
-        <Style Selector="ui|SettingsRow TextBlock.value">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="MaxWidth" Value="280"/>
-            <Setter Property="TextAlignment" Value="Right"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-    </UserControl.Styles>
+        </ControlTheme>
+    </UserControl.Resources>
     <ui:SettingsPage>
         <!-- The browser decodes by itself: no acceleration, decoders, zero-copy, encoders or parameters of its own -->
         <controls:SettingsHeader services:SettingText.Section="video.acceleration" IsVisible="{Binding HasNativeCodecs}"/>
         <ui:SettingsCard IsVisible="{Binding HasNativeCodecs}">
             <ui:SettingsRow services:SettingText.Key="video.hardwareAcceleration">
-                <CheckBox IsChecked="{Binding IsHardwareAccelerationEnabled}"
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsHardwareAccelerationEnabled}"
                           IsEnabled="{Binding !IsHardwareAccelerationForcedOff}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="video.hardwareAccelerationForced" IndentLevel="1"
@@ -87,7 +75,7 @@
         <controls:SettingsHeader services:SettingText.Section="video.presentation"/>
         <ui:SettingsCard IsEnabled="{Binding IsWatchEnabled}">
             <ui:SettingsRow services:SettingText.Key="video.timedPresentation">
-                <CheckBox IsChecked="{Binding IsTimedPresentationEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsTimedPresentationEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="video.presentationBuffer"
                             IsExpanded="{Binding IsTimedPresentationEnabled}">
@@ -105,13 +93,13 @@
                 <ComboBox MinWidth="180" HorizontalContentAlignment="Left" SelectedIndex="{Binding VideoTargetIndex}">
                     <ComboBoxItem>
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Image Width="18" Height="18" Source="{StaticResource ScreenShareIcon}"/>
+                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ScreenShareIcon}"/>
                             <TextBlock VerticalAlignment="Center" Text="{l:Text video.target.screen}"/>
                         </StackPanel>
                     </ComboBoxItem>
                     <ComboBoxItem>
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Image Width="18" Height="18" Source="{StaticResource VideoCameraIcon}"/>
+                            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource VideoCameraIcon}"/>
                             <TextBlock VerticalAlignment="Center" Text="{l:Text video.target.camera}"/>
                         </StackPanel>
                     </ComboBoxItem>
@@ -120,28 +108,30 @@
         </ui:SettingsCard>
 
         <!-- The browser picks its decoders itself: nothing to choose there -->
-        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.decoding}" IsVisible="{Binding HasNativeCodecs}"/>
+        <TextBlock Theme="{StaticResource SubsectionTitle}" Text="{l:Text settings.video.section.decoding}" IsVisible="{Binding HasNativeCodecs}"/>
         <ui:SettingsCard IsEnabled="{Binding IsWatchEnabled}" IsVisible="{Binding HasNativeCodecs}">
             <!-- H.264 apart from the others: what is its own goes right under it -->
             <ContentControl Content="{Binding H264Decoder}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.h264HighDecoding" IndentLevel="1">
-                <CheckBox IsChecked="{Binding IsH264HighDecodingEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsH264HighDecodingEnabled}"/>
             </ui:SettingsRow>
             <ItemsControl ItemsSource="{Binding OtherDecoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.zeroCopy" IsVisible="{Binding HasNativeCodecs}">
-                <CheckBox IsChecked="{Binding IsZeroCopyEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsZeroCopyEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="video.zeroCopyStatus" IndentLevel="1"
                             IsExpanded="{Binding IsZeroCopyStatusShown}">
-                <TextBlock Classes="value" Text="{Binding ZeroCopyStatus}"/>
+                <!-- A fact, on the right of what it is -->
+                <TextBlock Text="{Binding ZeroCopyStatus}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="280"
+                           TextAlignment="Right" Foreground="{DynamicResource SecondaryTextBrush}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 
-        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.encoding}" IsVisible="{Binding HasNativeCodecs}"/>
+        <TextBlock Theme="{StaticResource SubsectionTitle}" Text="{l:Text settings.video.section.encoding}" IsVisible="{Binding HasNativeCodecs}"/>
         <ui:SettingsCard IsEnabled="{Binding IsMediaEnabled}" IsVisible="{Binding HasNativeCodecs}">
             <ContentControl Content="{Binding H264Encoder}" ContentTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.h264HighEncoding" IndentLevel="1">
-                <CheckBox IsChecked="{Binding IsH264HighEncodingEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsH264HighEncodingEnabled}"/>
             </ui:SettingsRow>
             <ItemsControl ItemsSource="{Binding OtherEncoders}" ItemTemplate="{StaticResource CodecSelectionTemplate}"/>
             <ui:SettingsRow services:SettingText.Key="video.encoderBuffer">
@@ -151,11 +141,11 @@
         </ui:SettingsCard>
 
         <!-- How the pictures go over a lossy network -->
-        <TextBlock Classes="subsection" Text="{l:Text settings.video.section.transfer}"
+        <TextBlock Theme="{StaticResource SubsectionTitle}" Text="{l:Text settings.video.section.transfer}"
                    IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         <ui:SettingsCard IsVisible="{Binding Transfer, Converter={x:Static ObjectConverters.IsNotNull}}" IsEnabled="{Binding IsWatchEnabled}">
             <ui:SettingsRow services:SettingText.Key="video.videoNack">
-                <CheckBox IsChecked="{Binding Transfer.IsVideoNackEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding Transfer.IsVideoNackEnabled}"/>
             </ui:SettingsRow>
             <ui:SettingsRow services:SettingText.Key="video.videoBuffer">
                 <ComboBox MinWidth="120" ItemsSource="{Binding Transfer.VideoBufferChoices}"

@@ -29,7 +29,7 @@ namespace Client.Droid;
 // flowrate:// links, from a browser, a message or the camera, open the application on what they ask for
 [IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable },
     DataScheme = Client.Application.Links.FlowRateLinks.Scheme)]
-public class MainActivity : AvaloniaMainActivity
+public sealed class MainActivity : AvaloniaMainActivity
 {
     private static bool _screenAwakeRequired;
 

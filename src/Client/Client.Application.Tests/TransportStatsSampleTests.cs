@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class TransportStatsSampleTests
+public sealed class TransportStatsSampleTests
 {
     [Fact]
     public void LossEverySenderSharesIsOurs()

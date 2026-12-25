@@ -9,6 +9,8 @@
     <Application.Resources>
         <ResourceDictionary>
              <ResourceDictionary.MergedDictionaries>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Sessions/SessionListThemes.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/DesignTokens.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/UiResources.axaml"/>
                  <!-- The colors of the theme; replaced as a whole by the theme service once the settings are read -->
@@ -22,6 +24,45 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/NumericUpDown/NumericUpDownTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ComboBoxes/ComboBoxTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Windows/WindowTheme.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Cards/CardThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Icons/IconThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Dividers/DividerThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ReleaseNotesThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ThemeCardThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Sessions/MemberThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatViewerThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatSidePanel.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Main/StartupThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Dialogs/MessageBoxThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/DialogThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Hybrid/StatsThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatComposerThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ImageViewerThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Pickers/ColorPicker.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Avatars/UserAvatar.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Indicators/PingIndicator.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Indicators/SignalIndicator.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Menus/MenuItemButton.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/ExpandableSection.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Banners/InfoBanner.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Banners/WarningBanner.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Hints/HintBlock.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Rows/InfoRow.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Rows/RowButton.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/EmptyStates/EmptyState.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsCard.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/UiThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Buttons/TileButton.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Buttons/ChoiceCard.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
+                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Notifications/NotificationThemes.axaml"/>
              </ResourceDictionary.MergedDictionaries>
          </ResourceDictionary>
     </Application.Resources>
@@ -36,46 +77,15 @@
         <Style Selector="WindowDrawnDecorations /template/ Panel[(chrome|WindowDecorationProperties.ElementRole)=TitleBar]:not(#PART_TitleBar)">
             <Setter Property="IsVisible" Value="False"/>
         </Style>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Button.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/SecondaryButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/BorderlessButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ToggleButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/PrimaryButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/SaveButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/DangerButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/GhostButtonStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ChoiceCardStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/FormSectionStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemStyles.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/SessionsListBoxStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CheckBoxes/CheckBoxStyle.axaml"/> 
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBoxes/TextBoxStyle.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/TextBlocks/TextBlockStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/CustomViews/ImageViewerStyle.axaml"/>
-        <!-- The styles of chat messages are included by the chat views (ChatMessageViewStyle) -->
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Notifications/NotificationStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/FlyoutStyle.axaml"/>
+        <!-- The message rows are drawn by their themes (ChatThemes, in the resources); the runs of their texts are
+             styled by the chat views (ChatMessageTextStyle) -->
         <StyleInclude Source="avares://Client.Avalonia.Styles/Styles/Windows/PopupStyle.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/SettingsHeader.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/ExpandableSection.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsPage.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsCard.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Settings/SettingsRow.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Banners/InfoBanner.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Banners/WarningBanner.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Hints/HintBlock.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/EmptyStates/EmptyState.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Menus/MenuItemButton.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Avatars/UserAvatar.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/LoadingIndicators/ProgressRing.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Indicators/PingIndicator.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Indicators/SignalIndicator.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Controls/Controls/Pickers/ColorPicker.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/UiControls.axaml"/>
         <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Settings/Styles/ResponsiveSettings.axaml"/>
-        <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Common/Styles/Dialogs.axaml"/>
         <!-- Styles the rows of lists carried each; last, as they were the nearest to their controls -->
-        <StyleInclude Source="avares://Client.Avalonia.Views.Desktop/Views/Sessions/List/SessionsListStyle.axaml"/>
     </Application.Styles>
              
 

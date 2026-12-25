@@ -8,7 +8,6 @@ using Client.Core.Settings;
 using Client.LibWebRTC.Native;
 using Client.LibWebRTC.Transport;
 using Com.Flowrate.Rtc;
-using Shared.Enums.WebRTC;
 
 namespace Client.Droid.Platform.Media.WebRTC;
 

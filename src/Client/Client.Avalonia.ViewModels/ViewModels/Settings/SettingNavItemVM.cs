@@ -8,7 +8,7 @@ namespace Client.ViewModels.Settings;
 /// A line of the list of tabs: a tab, or one of its <see cref="ISettingVM.Anchors"/>, which come out
 /// under the tab while it is open and lead to their sections of its page.
 /// </summary>
-public class SettingNavItemVM : ReactiveObject
+public sealed class SettingNavItemVM : ReactiveObject
 {
     public ISettingVM Setting { get; }
 

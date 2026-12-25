@@ -20,7 +20,7 @@ namespace Client.ViewModels.Sessions.List;
 /// <summary>
 /// The order of the list: the layout from the server, the categories and the moves of the user.
 /// </summary>
-public partial class SessionsListVM
+public sealed partial class SessionsListVM
 {
     /// <summary>
     /// The places the menus of the sessions offer: no category first, then every category.

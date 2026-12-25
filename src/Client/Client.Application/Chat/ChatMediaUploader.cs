@@ -16,7 +16,7 @@ public record ChatMediaSource(string FileName, long Size, Func<Task<Stream>> Ope
 /// What is known about an image being uploaded. Kept by the caller between attempts, so a retry
 /// continues where the last one stopped instead of sending the bytes again.
 /// </summary>
-public class ChatImageUploadState
+public sealed class ChatImageUploadState
 {
     internal ImagePreview? Preview { get; set; }
     internal string? PreviewUploadId { get; set; }
@@ -31,7 +31,7 @@ public class ChatImageUploadState
 /// What is known about a file being uploaded, kept by the caller between attempts like
 /// <see cref="ChatImageUploadState"/>.
 /// </summary>
-public class ChatFileUploadState
+public sealed class ChatFileUploadState
 {
     internal string? UploadId { get; set; }
     internal bool IsUploaded { get; set; }
@@ -81,7 +81,7 @@ public interface IChatMediaUploader
         ChatFileUploadState state, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
 }
 
-public class ChatMediaUploader : IChatMediaUploader
+public sealed class ChatMediaUploader : IChatMediaUploader
 {
     private readonly IImagePreviewer _previewer;
 

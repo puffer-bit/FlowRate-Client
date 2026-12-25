@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -11,56 +12,37 @@
              x:DataType="mainVm:ServerTitleVM"
              x:Class="Client.Views.Main.ServerTitle">
 
-    <UserControl.Styles>
+    <UserControl.Resources>
         <!-- Looks like the user card at the bottom of the side panel: flat until hovered, and lit while its
              menu is open -->
-        <Style Selector="Button.serverTitle:flyout-open /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
-        </Style>
-        <!-- Offline the title only dims; Fluent's grey disabled fill would make it look like a pressed button -->
-        <Style Selector="Button.serverTitle:disabled /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
-        <Style Selector="Button.serverTitle:disabled">
-            <Setter Property="Opacity" Value="0.6"/>
-        </Style>
-
+        <ControlTheme x:Key="ServerTitleButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Style Selector="^:flyout-open /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+            </Style>
+            <!-- Offline the title only dims; Fluent's grey disabled fill would make it look like a pressed button -->
+            <Style Selector="^:disabled /template/ ContentPresenter">
+                <Setter Property="Background" Value="Transparent"/>
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="{StaticResource DimOpacity}"/>
+            </Style>
+        </ControlTheme>
         <!-- The chevron turns up while the menu is open -->
-        <Style Selector="Button.serverTitle Path.chevron">
+        <ControlTheme x:Key="Chevron" TargetType="Path">
             <Setter Property="RenderTransform" Value="rotate(0deg)"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="Button.serverTitle:flyout-open Path.chevron">
-            <Setter Property="RenderTransform" Value="rotate(180deg)"/>
-        </Style>
-
-        <!-- The switch between the personal chats and the channels, as on the phone -->
-        <Style Selector="Button.listSwitch">
-            <Setter Property="Width" Value="40"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Something is unread in the list the switch leads to; red for mentions -->
-        <Style Selector="Ellipse.unread-dot">
-            <Setter Property="Width" Value="8"/>
-            <Setter Property="Height" Value="8"/>
-            <Setter Property="Fill" Value="{DynamicResource UnreadBadgeBrush}"/>
-        </Style>
-        <Style Selector="Ellipse.unread-dot.mention">
-            <Setter Property="Fill" Value="{DynamicResource MentionBadgeBrush}"/>
-        </Style>
-    </UserControl.Styles>
+            <Style Selector="^.up">
+                <Setter Property="RenderTransform" Value="rotate(180deg)"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
 
     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="2">
-        <Button Grid.Column="0" Classes="ghost serverTitle"
+        <Button x:Name="TitleButton" Theme="{StaticResource ServerTitleButton}" Grid.Column="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
                 VerticalAlignment="Center"
@@ -81,9 +63,9 @@
                         Background="{DynamicResource SurfaceRaisedBrush}"
                         VerticalAlignment="Center">
                     <Panel>
-                        <Image Width="18" Height="18" Source="{StaticResource ServerIcon}"
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ServerIcon}"
                                IsVisible="{Binding IsReady}"/>
-                        <Image Width="18" Height="18" Source="{StaticResource DashInCircleIcon}"
+                        <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource DashInCircleIcon}"
                                IsVisible="{Binding !IsReady}"/>
                     </Panel>
                 </Border>
@@ -98,7 +80,7 @@
                                            TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
 
-                <Path Grid.Column="2" Classes="chevron"
+                <Path Grid.Column="2" Theme="{StaticResource Chevron}" Classes.up="{Binding #TitleButton.Flyout.IsOpen, FallbackValue=False}"
                       Width="10" Height="6" Margin="0,0,4,0"
                       VerticalAlignment="Center"
                       Stretch="Uniform"
@@ -112,7 +94,8 @@
 
         <!-- The personal chats or the channels of the server; the icon shows where a click leads, the dot
              whether something is unread there -->
-        <Button Grid.Column="1" Classes="ghost listSwitch"
+        <Button Theme="{StaticResource GhostButton}" Grid.Column="1"
+                Width="40" Height="40" Padding="0" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                 Command="{Binding ToggleListModeCommand}">
             <Button.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -121,15 +104,15 @@
                 </MultiBinding>
             </Button.IsVisible>
             <Panel>
-                <Image Width="20" Height="20" Source="{StaticResource HashIcon}"
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource HashIcon}"
                        IsVisible="{Binding SessionList?.IsPrivateMode, TargetNullValue=False}"
                        ToolTip.Tip="{l:Text privateChats.showChannels}"/>
-                <Image Width="20" Height="20" Source="{StaticResource SendIcon}"
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource SendIcon}"
                        IsVisible="{Binding !SessionList?.IsPrivateMode, TargetNullValue=False}"
                        ToolTip.Tip="{l:Text privateChats.showPrivate}"/>
-                <Ellipse Classes="unread-dot" HorizontalAlignment="Right" VerticalAlignment="Top"
+                <indicators:UnreadDot
                          Margin="0,-2,-4,0"
-                         Classes.mention="{Binding SessionList?.SwitchTargetHasMentions, TargetNullValue=False}"
+                         IsMention="{Binding SessionList?.SwitchTargetHasMentions, TargetNullValue=False}"
                          IsVisible="{Binding SessionList?.SwitchTargetHasUnread, TargetNullValue=False}"/>
             </Panel>
         </Button>

@@ -48,7 +48,7 @@ namespace Client.ViewModels.Main;
 /// The main window: the connection to one coordinator, the list of its sessions and the session
 /// shown. The connection itself is handled in MainWindowVM.Connection.cs.
 /// </summary>
-public partial class MainWindowVM : ReactiveObject
+public sealed partial class MainWindowVM : ReactiveObject
 {
     public StatusLineVM StatusLine { get; } = new();
 
@@ -68,8 +68,8 @@ public partial class MainWindowVM : ReactiveObject
             if (ReferenceEquals(previous, value))
                 return;
 
-            (previous as ActiveHybridSessionVM)?.SetPageShown(false);
-            (value as ActiveHybridSessionVM)?.SetPageShown(true);
+            (previous as ActiveHybridSessionVM)?.Watch.SetPageShown(false);
+            (value as ActiveHybridSessionVM)?.Watch.SetPageShown(true);
         }
     }
 
@@ -307,11 +307,12 @@ public partial class MainWindowVM : ReactiveObject
         _changeSessionPermissionsCommand;
 
     private readonly UserActions _users;
+    private readonly AutoConnectVM _autoConnect;
+    private readonly ServerNoticesVM _serverNotices;
     private readonly ChatPushReporter _pushReporter;
     private readonly LastSessionKeeper _lastSession;
 
     // DI
-    private readonly ICoordinatorFactory _coordinatorFactory;
     private readonly ApplicationLoader _applicationLoader;
     private readonly INotificationService _notifications;
     private readonly IBehaviorService _behaviorService;
@@ -363,7 +364,6 @@ public partial class MainWindowVM : ReactiveObject
         ChatReads = new ChatReadTracker(chatReads, loggerFactory.CreateLogger<ChatReadTracker>());
         _behaviorService = behaviorService;
         _accounting = accounting;
-        _coordinatorFactory = coordinatorFactory;
         _applicationLoader = applicationLoader;
         _notifications = notifications;
         _sounds = sounds;
@@ -457,6 +457,16 @@ public partial class MainWindowVM : ReactiveObject
         _users.CallUser = user => OpenDirectChatAsync(user, call: true);
         _users.FindDirectChat = SessionsList.FindDirectChat;
         UserCard = new UserCardVM(_users.EditProfileCommand, _users.ViewProfileCommand, _users.SetStatusCommand);
+        _autoConnect = new AutoConnectVM(coordinatorFactory, accounting, behaviorService, StatusLine, ShowMessageBox,
+            session => LoginPromptVM.Attach(session, AskLogin), () => _coordinatorSession != null,
+            (serverName, stage) =>
+            {
+                if (serverName != null)
+                    StartupServerName = serverName;
+                StartupStage = stage;
+            }, _logger);
+        _serverNotices = new ServerNoticesVM(notifications, ShowMessageBox, () => _coordinatorSession, SetStatus,
+            _users.ManageSecurityCommand);
 
         _pushReporter = new ChatPushReporter(
             () => IsConnected && _coordinatorSession is { CoordinatorModel.Id: { } id } session ? (session, id) : null,
@@ -497,7 +507,7 @@ public partial class MainWindowVM : ReactiveObject
 
         if (action == HotKeyAction.PushToTalk)
         {
-            session.SetPushToTalkHeld(true);
+            session.Voice.SetPushToTalkHeld(true);
             return;
         }
 
@@ -518,20 +528,20 @@ public partial class MainWindowVM : ReactiveObject
     private void OnHotKeyReleased(HotKeyAction action)
     {
         if (action == HotKeyAction.PushToTalk)
-            HybridSession?.SetPushToTalkHeld(false);
+            HybridSession?.Voice.SetPushToTalkHeld(false);
     }
 
     // Push to talk is on while it has keys, and follows them when they change
-    private void ApplyPushToTalk() => HybridSession?.SetPushToTalkEnabled(_hotKeys.Current.IsPushToTalkEnabled);
+    private void ApplyPushToTalk() => HybridSession?.Voice.SetPushToTalkEnabled(_hotKeys.Current.IsPushToTalkEnabled);
 
     private static void ApplySessionBehavior(ActiveHybridSessionVM? session, BehaviorSettings settings)
     {
         if (session == null)
             return;
 
-        session.SetMutedSpeechWarnings(settings.IsMutedMicrophoneWarningEnabled, settings.IsPushToTalkWarningEnabled);
-        session.SetHiddenStreamDecodeStop(settings.HiddenStreamDecodeStop);
-        session.IsAutoPictureInPictureEnabled = settings.IsAutoPictureInPictureEnabled;
+        session.Voice.SetMutedSpeechWarnings(settings.IsMutedMicrophoneWarningEnabled, settings.IsPushToTalkWarningEnabled);
+        session.Watch.SetHiddenStreamDecodeStop(settings.HiddenStreamDecodeStop);
+        session.Watch.IsAutoPictureInPictureEnabled = settings.IsAutoPictureInPictureEnabled;
     }
 
     private async Task LoadSessionBehaviorAsync(ActiveHybridSessionVM session)
@@ -795,7 +805,7 @@ public partial class MainWindowVM : ReactiveObject
     {
         var session = new ActiveHybridSessionVM(sessionModel, _coordinatorSession!, _hybridServices(), ToggleFullscreenCommand,
             _users.KickPeerCommand, _users.AdmitPeerCommand);
-        session.SetPushToTalkEnabled(_hotKeys.Current.IsPushToTalkEnabled);
+        session.Voice.SetPushToTalkEnabled(_hotKeys.Current.IsPushToTalkEnabled);
         _ = LoadSessionBehaviorAsync(session);
         return session;
     }
@@ -804,7 +814,7 @@ public partial class MainWindowVM : ReactiveObject
     {
         // A session that is left takes nothing into picture in picture: it is told before it is disposed
         if (session is ActiveHybridSessionVM hybrid)
-            hybrid.IsAutoPictureInPictureEnabled = false;
+            hybrid.Watch.IsAutoPictureInPictureEnabled = false;
 
         if (CurrentContent == session)
             ChangeContent(null);

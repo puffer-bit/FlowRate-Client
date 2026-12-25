@@ -4,7 +4,7 @@ using Avalonia.Media;
 
 namespace Client.Avalonia.Controls.LoadingIndicators;
 
-public partial class PulseLoadingIndicator : UserControl
+public sealed partial class PulseLoadingIndicator : UserControl
 {
     public static readonly StyledProperty<IBrush?> ColorProperty =
         AvaloniaProperty.Register<PulseLoadingIndicator, IBrush?>(nameof(Color));

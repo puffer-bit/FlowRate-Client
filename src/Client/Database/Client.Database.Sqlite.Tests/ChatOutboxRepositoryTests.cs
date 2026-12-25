@@ -5,7 +5,7 @@ using Xunit;
 namespace Client.Database.Sqlite.Tests;
 
 [Collection(DatabaseTestCollection.Name)]
-public class ChatOutboxRepositoryTests
+public sealed class ChatOutboxRepositoryTests
 {
     [Fact]
     public async Task MessagesPersistWithTheirFiles_OldestFirst_AndPerCoordinator()

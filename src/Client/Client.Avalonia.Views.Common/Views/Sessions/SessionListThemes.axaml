@@ -1,0 +1,392 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels">
+
+    <!-- The themes of the sessions list on the desktop and the phone: the rows, the session and category
+         headers, the peers under a voice session and the pieces of dragging.
+
+         A theme sees only the control it is set on, so every state is a class of that control. The headers
+         pass their text color down through TextElement.Foreground: a text without a color of its own follows
+         its header when the session is shown, dragged or a drop target. A text with a color of its own
+         (the preview, the counter) carries the class "shown" itself.
+
+         Within a theme a later style wins over an earlier one, so the order of the styles matters. -->
+
+    <!-- Plain panels: a virtualizing one hands a removed container to the next new item, and a
+         reused container does not play the enter animation again. The lists are short anyway. -->
+    <ItemsPanelTemplate x:Key="SessionListPanel">
+        <StackPanel/>
+    </ItemsPanelTemplate>
+
+    <!-- ===== Rows ===== -->
+
+    <!-- A row of the sessions list. The row takes no highlight of its own, so the peers under a session are
+         not covered by its selection: the session header lights up instead. A new session drops in from above -->
+    <ControlTheme x:Key="SessionListItem" TargetType="ListBoxItem">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Margin" Value="0 2"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+        <Setter Property="anim:Presence.Appear" Value="Drop"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- The color of a category zone fades in and out -->
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Background="{TemplateBinding Background}"
+                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                  BorderThickness="{TemplateBinding BorderThickness}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Content="{TemplateBinding Content}"
+                                  Padding="{TemplateBinding Padding}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}">
+                    <ContentPresenter.Transitions>
+                        <Transitions>
+                            <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Short}"/>
+                        </Transitions>
+                    </ContentPresenter.Transitions>
+                </ContentPresenter>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
+        </Style>
+        <!-- Keeps the regular text color: only the session header is filled, not the peers below it -->
+        <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+        <!-- The list from before a lost connection stays, but takes no input until it is loaded again -->
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- A row of the list with categories: the rows of a collapsed category stay in the list, hidden, and drop
+         in again on expanding; the row paints its part of the colored zone of its category -->
+    <ControlTheme x:Key="SessionListZoneItem" TargetType="ListBoxItem" BasedOn="{StaticResource SessionListItem}"
+                  x:DataType="listVm:ISessionListRow">
+        <Setter Property="IsVisible" Value="{Binding !IsFolded}"/>
+        <Setter Property="Background" Value="{Binding Zone.Background}"/>
+        <Setter Property="CornerRadius" Value="{Binding Zone.Corners}"/>
+        <Setter Property="Margin" Value="{Binding Zone.Margin}"/>
+        <Setter Property="Padding" Value="{Binding Zone.Padding}"/>
+    </ControlTheme>
+
+    <!-- A peer under a voice session or a call. The peer view pads itself, so its context menu opens anywhere
+         on the highlighted row. A joining peer unfolds its row, so the sessions below slide down instead of
+         jumping; the row is cut, not squeezed over its neighbours, while its height animates -->
+    <ControlTheme x:Key="PeerListItem" TargetType="ListBoxItem">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Margin" Value="0,1"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="RenderTransform" Value="translate(0px, 0px)"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="anim:Presence.Appear" Value="Unfold"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Background="Transparent"
+                                  BorderBrush="Transparent"
+                                  BorderThickness="1"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Content="{TemplateBinding Content}"
+                                  Padding="{TemplateBinding Padding}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}">
+                    <ContentPresenter.Transitions>
+                        <Transitions>
+                            <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+                            <anim:SmoothBrushTransition Property="BorderBrush" Duration="{anim:Motion Brief}"/>
+                        </Transitions>
+                    </ContentPresenter.Transitions>
+                </ContentPresenter>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListMediumBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
+        </Style>
+        <!-- A soft fill and outline keep the menu's active peer visible in either theme -->
+        <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PeerItemSelectedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== The session header ===== -->
+
+    <ControlTheme x:Key="SessionHeader" TargetType="Border">
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <!-- Always there, so the outline of the entered session does not move the content -->
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+                <anim:SmoothBrushTransition Property="BorderBrush" Duration="{anim:Motion Brief}"/>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Brief}"/>
+            </Transitions>
+        </Setter>
+
+        <!-- The hybrid session the user is in, whether it is on screen or not -->
+        <Style Selector="^.entered">
+            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
+        </Style>
+        <!-- The header itself reacts, so hovering the peers below does not light up the whole session -->
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource PeerItemHoverBrush}"/>
+        </Style>
+        <!-- The session shown in the main window -->
+        <Style Selector="^.shown">
+            <Setter Property="Background" Value="{DynamicResource ListBoxItemSelectedBrush}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
+        </Style>
+        <!-- Greyed while the application has no voice to enter it with -->
+        <Style Selector="^.noVoice">
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        </Style>
+        <!-- A peer dragged over a hybrid session would be moved into it -->
+        <Style Selector="^.dropTarget">
+            <Setter Property="Background" Value="{DynamicResource SessionDropTargetBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SessionDropIndicatorBrush}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource SessionDropIndicatorBrush}"/>
+        </Style>
+        <!-- The row being dragged stays in place as an empty slot until it is dropped -->
+        <Style Selector="^.dragged">
+            <Setter Property="Background" Value="{DynamicResource SessionDragSourceBrush}"/>
+            <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The name in a session header; its color comes from the header -->
+    <ControlTheme x:Key="SessionName" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <!-- The text changes color together with the header fill -->
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Foreground" Duration="{anim:Motion Brief}"/>
+            </Transitions>
+        </Setter>
+        <!-- The session the user is in, or a chat with messages the user has not read -->
+        <Style Selector="^.entered, ^.unread">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <!-- A chat with a running call: the green of the outline of the session one is in -->
+        <Style Selector="^.callActive">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The last message, the draft and the time under a chat -->
+    <ControlTheme x:Key="SessionPreview" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Foreground" Duration="{anim:Motion Brief}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.shown">
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The count of peers in a session header -->
+    <ControlTheme x:Key="SessionCounter" TargetType="TextBlock" BasedOn="{StaticResource SessionPreview}">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+    </ControlTheme>
+
+    <!-- The chevron of a fold in a session header: points down while folded, turns up when unfolded -->
+    <ControlTheme x:Key="FoldChevron" TargetType="Path">
+        <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+        <Style Selector="^.expanded">
+            <Setter Property="RenderTransform" Value="rotate(180deg)"/>
+        </Style>
+        <!-- White on the filled header of the shown session, like its text -->
+        <Style Selector="^.shown">
+            <Setter Property="Stroke" Value="{DynamicResource OnAccentTextBrush}"/>
+        </Style>
+    </ControlTheme>
+    <!-- The same chevron that turns smoothly: the call's peers under a chat -->
+    <ControlTheme x:Key="FoldChevronAnimated" TargetType="Path" BasedOn="{StaticResource FoldChevron}">
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Short}" Easing="{anim:Ease Standard}"/>
+            </Transitions>
+        </Setter>
+    </ControlTheme>
+
+    <!-- ===== Peers ===== -->
+
+    <!-- Header padding 8 + half of the 20 px session icon puts the 2 px line under the icon center -->
+    <ControlTheme x:Key="PeersBranch" TargetType="Border">
+        <Setter Property="Margin" Value="17,0,0,4"/>
+        <Setter Property="Padding" Value="2,0,0,0"/>
+        <Setter Property="BorderThickness" Value="2,0,0,0"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PeerItemSelectedBrush}"/>
+        <Style Selector="^.noVoice">
+            <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- A part of a peer row that fades out while the user is away from the keyboard; the AFK mark and
+         the screen watch button do not take it -->
+    <ControlTheme x:Key="AfkDim" TargetType="Control">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.afk">
+            <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="PeerName" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.connecting">
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
+        </Style>
+        <Style Selector="^.afk">
+            <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== Category headers ===== -->
+
+    <!-- The name and the chevron take the color of the header: it lights up on hover, and stays lit while a
+         collapsed category hides something unread -->
+    <ControlTheme x:Key="CategoryHeader" TargetType="Border">
+        <Setter Property="Padding" Value="4,2,8,2"/>
+        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource SessionCategoryTextBrush}"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+                <anim:SmoothBrushTransition Property="BorderBrush" Duration="{anim:Motion Brief}"/>
+                <DoubleTransition Property="Opacity" Duration="{anim:Motion Brief}"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Brief}" Easing="{anim:Ease Enter}"/>
+            </Transitions>
+        </Setter>
+
+        <Style Selector="^:pointerover, ^.unread">
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource SessionCategoryHoverTextBrush}"/>
+        </Style>
+        <!-- A session dragged over a header goes into that category -->
+        <Style Selector="^.dropTarget">
+            <Setter Property="Background" Value="{DynamicResource SessionDropTargetBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SessionDropIndicatorBrush}"/>
+            <Setter Property="RenderTransform" Value="translate(3px, 0px)"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource SessionDropIndicatorBrush}"/>
+        </Style>
+        <Style Selector="^.dragged">
+            <Setter Property="Background" Value="{DynamicResource SessionDragSourceBrush}"/>
+            <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="CategoryName" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource MicroFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="LetterSpacing" Value="0.6"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <anim:SmoothBrushTransition Property="Foreground" Duration="{anim:Motion Brief}"/>
+            </Transitions>
+        </Setter>
+    </ControlTheme>
+
+    <!-- Its stroke is bound to the color of the header by the view -->
+    <ControlTheme x:Key="CategoryChevron" TargetType="Path">
+        <Setter Property="Width" Value="8"/>
+        <Setter Property="Height" Value="5"/>
+        <Setter Property="Margin" Value="3,0"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="StrokeThickness" Value="1.5"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+        <Setter Property="StrokeJoin" Value="Round"/>
+        <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{anim:Motion Brief}"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^.collapsed">
+            <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== Dragging (made in code by SessionListDrag) ===== -->
+
+    <ControlTheme x:Key="SessionDropIndicator" TargetType="Border">
+        <Setter Property="Height" Value="3"/>
+        <Setter Property="CornerRadius" Value="1.5"/>
+        <Setter Property="Background" Value="{DynamicResource SessionDropIndicatorBrush}"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </ControlTheme>
+    <ControlTheme x:Key="SessionDragGhost" TargetType="Border">
+        <Setter Property="Padding" Value="8,7,14,7"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource LargeCornerRadius}"/>
+        <Setter Property="BoxShadow" Value="{DynamicResource SessionDragShadow}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource SessionDragGhostBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SessionDragGhostBorderBrush}"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+    </ControlTheme>
+    <ControlTheme x:Key="SessionDragIcon" TargetType="Border">
+        <Setter Property="Padding" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+        <Setter Property="Background" Value="{DynamicResource SessionDropTargetBrush}"/>
+    </ControlTheme>
+</ResourceDictionary>

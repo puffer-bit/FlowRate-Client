@@ -3,7 +3,6 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -41,7 +40,7 @@ internal sealed partial class TrayService
             _voiceSeparator.GetObservable(NativeMenuItem.IsVisibleProperty)));
         items.Children.Add(separator);
         var exit = CreateTrayItem(_exitItem, "DoorWithRedArrowIcon", Exit, host);
-        exit.Classes.Add("danger");
+        exit.IsDanger = true;
         items.Children.Add(exit);
 
         host.Content = new TrayMenuFlyout { Content = items }.BuildPresenter();

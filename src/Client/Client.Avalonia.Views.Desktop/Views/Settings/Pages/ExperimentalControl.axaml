@@ -11,7 +11,7 @@
         <controls:SettingsHeader services:SettingText.Section="experimental.general"/>
         <ui:SettingsCard>
             <ui:SettingsRow services:SettingText.Key="experimental.enable">
-                <CheckBox IsChecked="{Binding IsExperimentalEnabled}"/>
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsExperimentalEnabled}"/>
             </ui:SettingsRow>
         </ui:SettingsCard>
 

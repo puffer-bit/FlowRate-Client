@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -16,7 +13,7 @@ namespace Client.Avalonia.Controls.Menus;
 /// <summary>
 /// An item of a flyout menu: an icon, the label (the button content) and, on the right, the keys of
 /// <see cref="Gesture"/> drawn as keycaps. The gesture is only shown; it is not registered as a hot key.
-/// Add the "danger" class for destructive actions.
+/// <see cref="IsDanger"/> marks a destructive action.
 /// An item with a <see cref="Button.Flyout"/> is a submenu: it shows an arrow, opens the flyout when
 /// the pointer rests on it or on the right arrow key, and the other items of its menu close it again.
 /// </summary>
@@ -34,6 +31,12 @@ public class MenuItemButton : Button
         AvaloniaProperty.Register<MenuItemButton, bool>(nameof(IsChecked));
 
     public bool IsChecked { get => GetValue(IsCheckedProperty); set => SetValue(IsCheckedProperty, value); }
+
+    public static readonly StyledProperty<bool> IsDangerProperty =
+        AvaloniaProperty.Register<MenuItemButton, bool>(nameof(IsDanger));
+
+    /// <summary>The item deletes, leaves or removes something: its label is red</summary>
+    public bool IsDanger { get => GetValue(IsDangerProperty); set => SetValue(IsDangerProperty, value); }
 
     public static readonly StyledProperty<IImage?> IconProperty =
         AvaloniaProperty.Register<MenuItemButton, IImage?>(nameof(Icon));

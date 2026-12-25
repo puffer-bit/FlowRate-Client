@@ -8,7 +8,7 @@ using Client.Core.Users;
 
 namespace Client.Api;
 
-internal partial class CoordinatorGateway
+internal sealed partial class CoordinatorGateway
 {
     public Task<AccountSecurity> GetAccountSecurity() =>
         SendSecurityRequestAsync(new UserSecurityInfoRequest());

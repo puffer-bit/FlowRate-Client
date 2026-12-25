@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace Client.Views.ServerSettings.Pages;
 
-public partial class ServerInfoPage : UserControl
+public sealed partial class ServerInfoPage : UserControl
 {
     public ServerInfoPage()
     {

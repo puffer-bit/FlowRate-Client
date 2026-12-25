@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class OutgoingSoundTests
+public sealed class OutgoingSoundTests
 {
     private const int FrameSamples = IAudioCapture.SampleRate / 100 * IAudioCapture.Channels;
 

@@ -12,7 +12,7 @@ namespace Client.ViewModels.Main;
 /// The modes this launch runs in, which the status bar marks next to the dev build: each tells on hover what it means
 /// and explains it in a message box on a click.
 /// </summary>
-public partial class MainWindowVM
+public sealed partial class MainWindowVM
 {
     public bool IsSafeMode => LaunchOptions.Current.SafeMode;
     public bool IsBrowserMode => Client.Core.ApplicationRuntime.IsBrowser;

@@ -1,11 +1,12 @@
-using Client.GStreamer.Loader;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Client.GStreamer.Loader;
 using Client.Application.Ports;
 using Client.GStreamer.Interop;
 using Gst;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+
 using Task = System.Threading.Tasks.Task;
 using Uri = System.Uri;
 

@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class ChatMentionPickerTests
+public sealed class ChatMentionPickerTests
 {
     [Fact]
     public Task RefreshReusesRowsAndPreservesSelectionWithoutVisualStateChanges() => TestUiThread.RunAsync(() =>

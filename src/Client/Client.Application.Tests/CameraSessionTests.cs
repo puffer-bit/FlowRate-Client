@@ -15,7 +15,7 @@ using Stub = Client.Application.Tests.HybridSessionNodeWaitingTests.Stub;
 
 namespace Client.Application.Tests;
 
-public class CameraSessionTests
+public sealed class CameraSessionTests
 {
     private static OutboundTrack CameraTrack => new()
     {

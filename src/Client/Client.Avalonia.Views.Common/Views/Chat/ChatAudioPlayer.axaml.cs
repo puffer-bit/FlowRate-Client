@@ -36,10 +36,10 @@ public partial class ChatAudioPlayer : UserControl
         Refresh();
     }
 
-    private async void OnPlay(object? sender, RoutedEventArgs e)
+    private void OnPlay(object? sender, RoutedEventArgs e)
     {
         if (_session != null && DataContext is ChatFileVM file)
-            await _session.ToggleAsync(file);
+            UiTask.Run(() => _session.ToggleAsync(file));
     }
 
     private void Refresh()
@@ -149,10 +149,10 @@ public partial class ChatAudioPlayer : UserControl
         ApplyVolume();
     }
 
-    private async void ApplyVolume()
+    private void ApplyVolume()
     {
         if (_session != null)
-            await _session.SetVolumeAsync(VolumeSlider.Value / 100);
+            UiTask.Run(() => _session.SetVolumeAsync(VolumeSlider.Value / 100));
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

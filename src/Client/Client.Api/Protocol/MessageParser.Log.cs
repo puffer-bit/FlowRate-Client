@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Api.Protocol;
 
-internal partial class MessageParser
+internal sealed partial class MessageParser
 {
     [LoggerMessage(LogLevel.Error, "Failed to encode {MessageType} to JSON")]
     private partial void LogEncodeFailed(Exception exception, string messageType);

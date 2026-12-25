@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class SkiaImagePreparerTests
+public sealed class SkiaImagePreparerTests
 {
     private static readonly ImageCompressionPolicy Policy = new(1000, 80, true);
 

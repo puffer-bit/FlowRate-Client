@@ -4,7 +4,7 @@ using Client.Tools.Environment;
 
 namespace Client.Services;
 
-public class LanguageService : ILanguageService
+public sealed class LanguageService : ILanguageService
 {
     public void Apply(string? code)
     {

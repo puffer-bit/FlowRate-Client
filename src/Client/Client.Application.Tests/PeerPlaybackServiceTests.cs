@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Client.Application.Tests;
 
-public class PeerPlaybackServiceTests
+public sealed class PeerPlaybackServiceTests
 {
     private const string Instance = "instance";
 

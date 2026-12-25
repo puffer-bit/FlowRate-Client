@@ -18,14 +18,13 @@
              Background="Transparent"
              Padding="4,3"
              anim:Presence.Leave="Fold"
-             anim:Presence.IsLeaving="{Binding IsLeaving}"
-             Classes.afk="{Binding IsAfk}">
+             anim:Presence.IsLeaving="{Binding IsLeaving}">
     <UserControl.ContextFlyout>
         <Flyout Placement="BottomEdgeAlignedRight">
             <!-- Built when the menu first opens, not with every row -->
             <menus:LazyFlyout.ContentTemplate>
                 <DataTemplate x:DataType="listVm:PeerVM">
-                    <listViews:HybridSessionPeerFlyout/>
+                    <listViews:HybridSessionPeerMenu/>
                 </DataTemplate>
             </menus:LazyFlyout.ContentTemplate>
         </Flyout>
@@ -33,7 +32,7 @@
     
 
     <Grid ColumnDefinitions="28, *, Auto" VerticalAlignment="Center" ColumnSpacing="6">
-        <Panel Grid.Column="0" Classes="afkDim" Width="28" Height="28">
+        <Panel Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" Width="28" Height="28">
             <avatars:UserAvatar UserName="{Binding UserData?.Username}"
                                 IsAnimated="True"
                                 AvatarUrl="{Binding UserData?.AvatarUrl}"
@@ -68,17 +67,17 @@
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <Grid ColumnDefinitions="*,Auto,Auto" HorizontalAlignment="Left">
                 <!-- The owner of the group whose call this is -->
-                <Image Grid.Column="1" Width="14" Height="14" Margin="4,0,0,0" VerticalAlignment="Center"
+                <Image Grid.Column="1" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="4,0,0,0" VerticalAlignment="Center"
                                                Source="{StaticResource CrownIcon}"
                        IsVisible="{Binding IsOwner}" ToolTip.Tip="{l:Text privateChats.owner}"/>
-                <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="0" Classes="peerName afkDim"
+                <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="0" Theme="{StaticResource PeerName}" Classes.afk="{Binding IsAfk}"
                                        Classes.connecting="{Binding !IsConnected}"
                                        Text="{Binding DisplayedName}"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
                     <indicators:UserKindBadge Kind="{Binding Kind}"/>
-                    <Image Width="16" Height="16" Source="{StaticResource HammerIcon}"
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource HammerIcon}"
                            IsVisible="{Binding IsBanned}" ToolTip.Tip="{l:Text serverSettings.users.banned}"/>
-                    <Image Width="16" Height="16" Source="{StaticResource SnowflakeIcon}"
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SnowflakeIcon}"
                            IsVisible="{Binding IsFrozen}" ToolTip.Tip="{l:Text serverSettings.users.frozen}"/>
                 </StackPanel>
             </Grid>
@@ -92,12 +91,12 @@
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
             <!-- The user shows a screen; everyone sees the mark, in the session or not. Inside the
                  session it starts and stops watching that screen, outside it is only a mark -->
-            <Button Classes="screenWatch"
+            <Button Theme="{StaticResource ScreenWatchButton}"
                     Classes.watching="{Binding IsWatchingScreen}"
                     IsVisible="{Binding IsSharingScreen}"
                     IsHitTestVisible="{Binding CanWatchScreen}"
                     Command="{Binding ToggleScreenWatch}">
-                <Image Width="20" Height="20" Source="{StaticResource ScreenShareIcon}"/>
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource ScreenShareIcon}"/>
                 <ToolTip.Tip>
                     <Panel>
                         <TextBlock Text="{l:Text hybrid.screen.sharing}" IsVisible="{Binding !CanWatchScreen}"/>
@@ -120,12 +119,12 @@
 
             <!-- The user has the camera on; everyone sees the mark. Inside the session it shows and
                  hides that camera like the button of the screen, outside it is only a mark -->
-            <Button Classes="screenWatch"
+            <Button Theme="{StaticResource ScreenWatchButton}"
                     Classes.watching="{Binding IsWatchingCamera}"
                     IsVisible="{Binding IsCameraOn}" anim:IconSwap.Animate="True"
                     IsHitTestVisible="{Binding CanWatchCamera}"
                     Command="{Binding ToggleCameraWatch}">
-                <Image Width="20" Height="20" Source="{StaticResource VideoCameraIcon}"/>
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource VideoCameraIcon}"/>
                 <ToolTip.Tip>
                     <Panel>
                         <TextBlock Text="{l:Text camera.sharing}" IsVisible="{Binding !CanWatchCamera}"/>
@@ -147,20 +146,20 @@
             </Button>
 
             <!-- A bot receives media of the session, as the server tells; shown for bots only -->
-            <Image Width="20" Height="20"
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                    Source="{StaticResource RecordingIcon}"
                    IsVisible="{Binding ShowsListeningMark}" anim:IconSwap.Animate="True"
                    ToolTip.Tip="{l:Text hybrid.peer.listening}"/>
 
             <!-- The user stepped away from the keyboard: no microphone and no sound, so the mark stands
                  for both of theirs; everyone sees it, with the reason in the hint -->
-            <Image Width="20" Height="20"
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                    Source="{StaticResource AfkIcon}"
                    IsVisible="{Binding IsAfk}" anim:IconSwap.Animate="True"
                    ToolTip.Tip="{Binding AfkHint}"/>
 
             <!-- The user turned their own microphone off; everyone sees it -->
-            <Image Width="20" Height="20"
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                    Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                    ToolTip.Tip="{l:Text peer.microphoneOff}" anim:IconSwap.Animate="True">
                 <Image.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -169,13 +168,13 @@
             </Image>
 
             <!-- The user turned the sound of the session off and hears nobody; everyone sees it -->
-            <Image Width="20" Height="20"
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                    Source="{StaticResource CrossedHeadphonesIcon}"
                    IsVisible="{Binding ShowsSoundOff}"
                    ToolTip.Tip="{l:Text peer.soundOff}" anim:IconSwap.Animate="True"/>
 
             <!-- We turned this user's sound off; only here, the others still hear them -->
-            <Image Width="20" Height="20" Classes="afkDim"
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                    Source="{StaticResource CrossedNoVolumeIcon}"
                    IsVisible="{Binding IsMuted}"
                    ToolTip.Tip="{l:Text peer.soundMuted}" anim:IconSwap.Animate="True"/>

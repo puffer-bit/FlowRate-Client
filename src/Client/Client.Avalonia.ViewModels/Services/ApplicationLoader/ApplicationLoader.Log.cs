@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Client.Services;
 
-public partial class ApplicationLoader
+public sealed partial class ApplicationLoader
 {
     [LoggerMessage(LogLevel.Error, "Failed to reset the database")]
     private partial void LogDatabaseResetFailed(Exception exception);

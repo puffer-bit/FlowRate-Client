@@ -4,7 +4,7 @@ using Client.Core.Sessions.Hybrid;
 
 namespace Client.Application.Coordinator;
 
-public partial class CoordinatorSession
+public sealed partial class CoordinatorSession
 {
     private void RaiseSessionAdded(SessionModel session)
     {

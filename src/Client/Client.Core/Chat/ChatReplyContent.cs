@@ -1,6 +1,6 @@
 namespace Client.Core.Chat;
 
-public class ChatReplyContent
+public sealed class ChatReplyContent
 {
     public required int MessageId { get; init; }
     public int ChatId { get; init; }

@@ -3,7 +3,6 @@ using Client.Application.Coordinator;
 using Client.Application.Tests.Fakes;
 using Client.Core.Coordinator;
 using Client.Services;
-using Client.ViewModels.Notifications;
 using Microsoft.Extensions.Logging.Abstractions;
 using Shared.Models.DataTransferObjects;
 using Xunit;

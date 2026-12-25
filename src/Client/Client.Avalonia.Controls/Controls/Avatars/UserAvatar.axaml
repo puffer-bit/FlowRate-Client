@@ -1,17 +1,9 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
-        xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars">
-    <Design.PreviewWith>
-        <StackPanel Orientation="Horizontal" Spacing="8" Margin="8">
-            <avatars:UserAvatar Width="20" Height="20" UserName="alice"/>
-            <avatars:UserAvatar Width="28" Height="28" UserName="Bob" IsSpeaking="True"/>
-            <avatars:UserAvatar Width="32" Height="32"/>
-            <avatars:UserAvatar Width="32" Height="32" UserName="Deleted user" IsDeleted="True"/>
-        </StackPanel>
-    </Design.PreviewWith>
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+                    xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars">
 
-    <Style Selector="avatars|UserAvatar">
+    <ControlTheme x:Key="{x:Type avatars:UserAvatar}" TargetType="avatars:UserAvatar">
         <Setter Property="Width" Value="20"/>
         <Setter Property="Height" Value="20"/>
         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
@@ -133,91 +125,85 @@
                 </Panel>
             </ControlTemplate>
         </Setter>
-    </Style>
+        <!-- Online from a phone: an upright badge with a phone in it, in place of the round one -->
+        <Style Selector="^:mobile /template/ Border#PART_StatusBadge">
+            <Setter Property="Width" Value="6.5"/>
+            <Setter Property="Height" Value="9"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="1"/>
+        </Style>
+        <!-- A badge of an icon, such as the kind of a stream: a little larger than the dot, so the icon reads -->
+        <Style Selector="^:badge /template/ Border#PART_StatusBadge">
+            <Setter Property="Width" Value="9"/>
+            <Setter Property="Height" Value="9"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+            <Setter Property="Padding" Value="1.5"/>
+        </Style>
+        <!-- The snore takes the colour of the crescent -->
+        <Style Selector="^:idle">
+            <Setter Property="SnoreBrush" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style Selector="^:sleeping">
+            <Setter Property="SnoreBrush" Value="{DynamicResource StatusSleepingBrush}"/>
+        </Style>
+        <!-- Idle or sleeping: the snore goes round once every three seconds, one z after another, while the
+             avatar is shown (it is tracked only while it snores) -->
+        <Style Selector="^:snoring /template/ Canvas#PART_Snore">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <Style Selector="^:snoring:shown /template/ Panel#PART_Z1">
+            <Style.Animations>
+                <Animation Duration="0:0:3" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
+                    <KeyFrame Cue="12%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0.4"/></KeyFrame>
+                    <KeyFrame Cue="38%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="-0.4"/></KeyFrame>
+                    <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="^:snoring:shown /template/ Panel#PART_Z2">
+            <Style.Animations>
+                <Animation Duration="0:0:3" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
+                    <KeyFrame Cue="20%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
+                    <KeyFrame Cue="32%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0.4"/></KeyFrame>
+                    <KeyFrame Cue="58%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="-0.4"/></KeyFrame>
+                    <KeyFrame Cue="70%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="^:snoring:shown /template/ Panel#PART_Z3">
+            <Style.Animations>
+                <Animation Duration="0:0:3" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
+                    <KeyFrame Cue="40%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
+                    <KeyFrame Cue="52%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0.4"/></KeyFrame>
+                    <KeyFrame Cue="78%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="-0.4"/></KeyFrame>
+                    <KeyFrame Cue="90%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="^:deleted">
+            <Setter Property="Background" Value="{DynamicResource AvatarDeletedBrush}"/>
+        </Style>
+        <Style Selector="^:deleted /template/ avatars|AvatarInitial#PART_Initial">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="^:deleted /template/ Path#PART_Ghost">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <Style Selector="^:speaking /template/ Border#PART_SpeakingRing">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <!-- A user waiting for approval sends no sound, so the ring only tells that they wait -->
+        <Style Selector="^:waiting /template/ Border#PART_SpeakingRing">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+    </ControlTheme>
 
-    <!-- Online from a phone: an upright badge with a phone in it, in place of the round one -->
-    <Style Selector="avatars|UserAvatar:mobile /template/ Border#PART_StatusBadge">
-        <Setter Property="Width" Value="6.5"/>
-        <Setter Property="Height" Value="9"/>
-        <Setter Property="CornerRadius" Value="2"/>
-        <Setter Property="Padding" Value="1"/>
-    </Style>
-
-    <!-- A badge of an icon, such as the kind of a stream: a little larger than the dot, so the icon reads -->
-    <Style Selector="avatars|UserAvatar:badge /template/ Border#PART_StatusBadge">
-        <Setter Property="Width" Value="9"/>
-        <Setter Property="Height" Value="9"/>
-        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
-        <Setter Property="Padding" Value="1.5"/>
-    </Style>
-
-    <!-- The snore takes the colour of the crescent -->
-    <Style Selector="avatars|UserAvatar:idle">
-        <Setter Property="SnoreBrush" Value="{DynamicResource WarningBrush}"/>
-    </Style>
-    <Style Selector="avatars|UserAvatar:sleeping">
-        <Setter Property="SnoreBrush" Value="{DynamicResource StatusSleepingBrush}"/>
-    </Style>
-
-    <!-- Idle or sleeping: the snore goes round once every three seconds, one z after another, while the
-         avatar is shown (it is tracked only while it snores) -->
-    <Style Selector="avatars|UserAvatar:snoring /template/ Canvas#PART_Snore">
-        <Setter Property="IsVisible" Value="True"/>
-    </Style>
-    <Style Selector="avatars|UserAvatar:snoring:shown /template/ Panel#PART_Z1">
-        <Style.Animations>
-            <Animation Duration="0:0:3" IterationCount="INFINITE">
-                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
-                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
-                <KeyFrame Cue="12%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0.4"/></KeyFrame>
-                <KeyFrame Cue="38%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="-0.4"/></KeyFrame>
-                <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
-                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
-            </Animation>
-        </Style.Animations>
-    </Style>
-    <Style Selector="avatars|UserAvatar:snoring:shown /template/ Panel#PART_Z2">
-        <Style.Animations>
-            <Animation Duration="0:0:3" IterationCount="INFINITE">
-                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
-                <KeyFrame Cue="20%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
-                <KeyFrame Cue="32%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0.4"/></KeyFrame>
-                <KeyFrame Cue="58%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="-0.4"/></KeyFrame>
-                <KeyFrame Cue="70%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
-                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
-            </Animation>
-        </Style.Animations>
-    </Style>
-    <Style Selector="avatars|UserAvatar:snoring:shown /template/ Panel#PART_Z3">
-        <Style.Animations>
-            <Animation Duration="0:0:3" IterationCount="INFINITE">
-                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
-                <KeyFrame Cue="40%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="1"/></KeyFrame>
-                <KeyFrame Cue="52%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0.4"/></KeyFrame>
-                <KeyFrame Cue="78%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="-0.4"/></KeyFrame>
-                <KeyFrame Cue="90%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
-                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-1"/></KeyFrame>
-            </Animation>
-        </Style.Animations>
-    </Style>
-
-    <Style Selector="avatars|UserAvatar:deleted">
-        <Setter Property="Background" Value="{DynamicResource AvatarDeletedBrush}"/>
-    </Style>
-    <Style Selector="avatars|UserAvatar:deleted /template/ avatars|AvatarInitial#PART_Initial">
-        <Setter Property="IsVisible" Value="False"/>
-    </Style>
-    <Style Selector="avatars|UserAvatar:deleted /template/ Path#PART_Ghost">
-        <Setter Property="IsVisible" Value="True"/>
-    </Style>
-
-    <Style Selector="avatars|UserAvatar:speaking /template/ Border#PART_SpeakingRing">
-        <Setter Property="Opacity" Value="1"/>
-    </Style>
-
-    <!-- A user waiting for approval sends no sound, so the ring only tells that they wait -->
-    <Style Selector="avatars|UserAvatar:waiting /template/ Border#PART_SpeakingRing">
-        <Setter Property="Opacity" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-    </Style>
-</Styles>
+</ResourceDictionary>

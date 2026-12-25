@@ -22,7 +22,7 @@ using Serilog;
 
 namespace Client.Browser;
 
-public partial class App : global::Avalonia.Application
+public sealed partial class App : global::Avalonia.Application
 {
     // Mounted over IndexedDB by wwwroot/storage.js before the application starts: kept between reloads
     private const string DataDirectory = "/flowrate";

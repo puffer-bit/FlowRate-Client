@@ -7,55 +7,24 @@
              x:DataType="hybridVm:HybridSessionStatusBarVM"
              Background="{DynamicResource BackgroundBrush}">
 
-    <UserControl.Styles>
-        <Style Selector="TextBlock.caption">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="FontSize" Value="13"/>
-        </Style>
-        <Style Selector="TextBlock.figure">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-        <Style Selector="indicators|LineChart">
-            <Setter Property="Height" Value="120"/>
-            <Setter Property="Capacity" Value="{x:Static hybridVm:HybridSessionStatsVM.HistoryLength}"/>
-            <Setter Property="GridBrush" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-        </Style>
-        <Style Selector="Border.transport">
-            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Padding" Value="4,0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Border.transport > TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-        </Style>
-        <Style Selector="Border.transport.tcp">
-            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="Border.transport.tcp > TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
-        </Style>
-        <Style Selector="Ellipse.legend">
-            <Setter Property="Width" Value="8"/>
-            <Setter Property="Height" Value="8"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-    </UserControl.Styles>
+    <UserControl.Resources>
+        <!-- Captions are bigger on the full page of a phone -->
+        <ControlTheme x:Key="PageCaption" TargetType="TextBlock" BasedOn="{StaticResource GroupCaption}">
+            <Setter Property="FontSize" Value="{StaticResource SmallFontSize}"/>
+        </ControlTheme>
+    </UserControl.Resources>
+
 
     <Grid RowDefinitions="Auto,1,*">
         <Grid Margin="4,8,12,8" ColumnDefinitions="Auto,*" ColumnSpacing="8">
-            <Button Classes="borderless" Width="44" Height="44" Padding="0" CornerRadius="22"
+            <Button Theme="{StaticResource BorderlessButton}" Width="44" Height="44" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Click="OnBackClick">
-                <Image Width="22" Height="22" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
             </Button>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                <TextBlock FontSize="18" FontWeight="Bold" Text="{l:Text hybrid.stats.title}"/>
-                <TextBlock FontSize="13" Text="{Binding SessionName}" TextTrimming="CharacterEllipsis"
+                <TextBlock FontSize="{StaticResource DialogTitleFontSize}" FontWeight="Bold" Text="{l:Text hybrid.stats.title}"/>
+                <TextBlock Theme="{StaticResource Small}" Text="{Binding SessionName}" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
         </Grid>
@@ -68,46 +37,46 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                     <indicators:SignalIndicator Grid.Column="0" Width="28" Height="28" Level="{Binding SignalLevel}"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                        <TextBlock Text="{l:Text hybrid.stats.title}" Classes="caption"/>
-                        <TextBlock Text="{Binding QualityText}" Classes="figure" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{l:Text hybrid.stats.title}" Theme="{StaticResource PageCaption}"/>
+                        <TextBlock Text="{Binding QualityText}" Theme="{StaticResource StatFigure}" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Grid>
 
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                    <TextBlock Text="{l:Text hybrid.stats.ping}" Classes="caption" VerticalAlignment="Center"/>
+                    <TextBlock Text="{l:Text hybrid.stats.ping}" Theme="{StaticResource PageCaption}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding RoundTripText}" Classes="figure"/>
-                        <Border Classes="transport" Classes.tcp="{Binding IsOverTcp, TargetNullValue={x:False}}"
+                        <TextBlock Text="{Binding RoundTripText}" Theme="{StaticResource StatFigure}"/>
+                        <Border Theme="{StaticResource TransportTag}" Classes.tcp="{Binding IsOverTcp, TargetNullValue={x:False}}"
                                 ToolTip.Tip="{Binding TransportTip}">
-                            <TextBlock Text="{Binding TransportText}"/>
+                            <TextBlock Theme="{StaticResource TransportText}" Classes.tcp="{Binding IsOverTcp, TargetNullValue={x:False}}" FontSize="10" Text="{Binding TransportText}"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Grid.Row="1" Text="{l:Text hybrid.stats.lossIn}" Classes="caption"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding InboundLossText}" Classes="figure"/>
-                    <TextBlock Grid.Row="2" Text="{l:Text hybrid.stats.lossOut}" Classes="caption"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding OutboundLossText}" Classes="figure"/>
+                    <TextBlock Grid.Row="1" Text="{l:Text hybrid.stats.lossIn}" Theme="{StaticResource PageCaption}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding InboundLossText}" Theme="{StaticResource StatFigure}"/>
+                    <TextBlock Grid.Row="2" Text="{l:Text hybrid.stats.lossOut}" Theme="{StaticResource PageCaption}"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding OutboundLossText}" Theme="{StaticResource StatFigure}"/>
                 </Grid>
 
                 <Separator/>
 
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{l:Text hybrid.stats.pingGraph}" Classes="caption"/>
-                    <indicators:LineChart Values="{Binding RoundTripHistory}"
+                    <TextBlock Text="{l:Text hybrid.stats.pingGraph}" Theme="{StaticResource PageCaption}"/>
+                    <indicators:LineChart Theme="{StaticResource StatChart}" Height="120" Values="{Binding RoundTripHistory}"
                                           Stroke="{DynamicResource AccentBrush}"
                                           MinimumMaximum="100" Unit="ms"/>
                 </StackPanel>
 
                 <StackPanel Spacing="4">
                     <StackPanel Spacing="6">
-                        <TextBlock Text="{l:Text hybrid.stats.lossGraph}" Classes="caption"/>
+                        <TextBlock Text="{l:Text hybrid.stats.lossGraph}" Theme="{StaticResource PageCaption}"/>
                         <WrapPanel Orientation="Horizontal">
-                            <Ellipse Classes="legend" Margin="0,0,4,0" Fill="{DynamicResource AccentBrush}"/>
-                            <TextBlock Text="{l:Text hybrid.stats.lossIn}" Classes="caption"/>
-                            <Ellipse Classes="legend" Margin="6,0,0,0" Fill="{DynamicResource WarningBrush}"/>
-                            <TextBlock Text="{l:Text hybrid.stats.lossOut}" Classes="caption"/>
+                            <Ellipse Theme="{StaticResource LegendDot}" Margin="0,0,4,0" Fill="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="{l:Text hybrid.stats.lossIn}" Theme="{StaticResource PageCaption}"/>
+                            <Ellipse Theme="{StaticResource LegendDot}" Margin="6,0,0,0" Fill="{DynamicResource WarningBrush}"/>
+                            <TextBlock Text="{l:Text hybrid.stats.lossOut}" Theme="{StaticResource PageCaption}"/>
                         </WrapPanel>
                     </StackPanel>
-                    <indicators:LineChart Values="{Binding InboundLossHistory}"
+                    <indicators:LineChart Theme="{StaticResource StatChart}" Height="120" Values="{Binding InboundLossHistory}"
                                           Stroke="{DynamicResource AccentBrush}"
                                           SecondaryValues="{Binding OutboundLossHistory}"
                                           SecondaryStroke="{DynamicResource WarningBrush}"

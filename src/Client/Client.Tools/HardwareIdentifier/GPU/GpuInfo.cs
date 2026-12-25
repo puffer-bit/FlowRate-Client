@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace Client.Tools.HardwareIdentifier;
 
-public partial class GpuInfo
+public sealed partial class GpuInfo
 {
     public string Name { get; set; } = "Unknown";
     public string Vendor { get; set; } = "Unknown";

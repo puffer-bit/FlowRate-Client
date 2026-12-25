@@ -1,4 +1,3 @@
-using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -11,14 +10,14 @@ namespace Client.Avalonia.Controls.Indicators;
 /// A small robot next to the name of a bot: in the color of the text for a bot, yellow for a debug bot, with what it
 /// is in the tooltip. Hidden for people, so it can sit next to every name.
 /// </summary>
-public class UserKindBadge : Image
+public sealed class UserKindBadge : Image
 {
     public static readonly StyledProperty<UserKind> KindProperty =
         AvaloniaProperty.Register<UserKindBadge, UserKind>(nameof(Kind));
 
     /// <summary>The side of the icon; about the height of the name next to it.</summary>
     public static readonly StyledProperty<double> IconSizeProperty =
-        AvaloniaProperty.Register<UserKindBadge, double>(nameof(IconSize), 18);
+        AvaloniaProperty.Register<UserKindBadge, double>(nameof(IconSize), 20);
 
     private IDisposable? _iconBinding;
     private IDisposable? _tipBinding;

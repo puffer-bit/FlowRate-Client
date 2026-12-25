@@ -8,7 +8,7 @@
              x:Class="Client.Avalonia.Controls.Media.ScreenViewersButton"
              x:Name="Root"
              x:DataType="media:ScreenViewersButton">
-    <Button Classes="borderless" Padding="4,0" MinHeight="28" Background="Transparent" BorderThickness="0"
+    <Button Theme="{StaticResource BorderlessButton}" Padding="4,0" MinHeight="28" Background="Transparent" BorderThickness="0"
             HorizontalAlignment="Left" VerticalAlignment="Center"
             IsVisible="{Binding #Root.HasViewers}"
             ToolTip.Tip="{l:Text hybrid.screen.viewers}"
@@ -17,8 +17,8 @@
             <Flyout Placement="BottomEdgeAlignedLeft">
                 <StackPanel Spacing="2" MaxWidth="320">
                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,4,8,2">
-                        <Image Width="12" Height="12" Source="{DynamicResource EyeIcon}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{l:Text hybrid.screen.viewers}" FontSize="{DynamicResource CaptionFontSize}"
+                        <Image Width="{DynamicResource IconSizeXS}" Height="{DynamicResource IconSizeXS}" Source="{DynamicResource EyeIcon}" VerticalAlignment="Center"/>
+                        <TextBlock Theme="{DynamicResource Caption}" Text="{l:Text hybrid.screen.viewers}"
                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
                     </StackPanel>
                     <ScrollViewer MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
@@ -59,7 +59,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Text="{Binding #Root.OverflowText}" VerticalAlignment="Center" FontSize="{DynamicResource CaptionFontSize}"
+            <TextBlock Theme="{DynamicResource Caption}" Text="{Binding #Root.OverflowText}" VerticalAlignment="Center"
                        IsVisible="{Binding #Root.OverflowText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                        Foreground="{DynamicResource SecondaryTextBrush}"/>
         </StackPanel>

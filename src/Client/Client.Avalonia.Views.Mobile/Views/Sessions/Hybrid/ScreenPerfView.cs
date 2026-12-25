@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Client.Avalonia.Controls.Media;
-using Client.Core.Media;
 using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Mobile.Views.Sessions.Hybrid;

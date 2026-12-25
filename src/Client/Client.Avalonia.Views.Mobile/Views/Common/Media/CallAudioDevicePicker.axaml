@@ -3,17 +3,15 @@
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              x:Class="Client.Mobile.Views.Common.Media.CallAudioDevicePicker">
     <StackPanel Spacing="10">
-        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{l:Text hybrid.audio.device}"/>
+        <TextBlock Theme="{StaticResource Subtitle}" Text="{l:Text hybrid.audio.device}"/>
         <ComboBox x:Name="Devices" HorizontalAlignment="Stretch" MinHeight="48"
                   SelectionChanged="OnDeviceSelected"/>
-        <TextBlock Text="{l:Text hybrid.audio.hint}" TextWrapping="Wrap" FontSize="13"
+        <TextBlock Theme="{StaticResource Small}" Text="{l:Text hybrid.audio.hint}" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}"/>
-        <TextBlock x:Name="ActiveDevice" TextWrapping="Wrap" FontSize="13"
+        <TextBlock Theme="{StaticResource Small}" x:Name="ActiveDevice" TextWrapping="Wrap"
                    Foreground="{DynamicResource SecondaryTextBrush}"/>
-        <TextBlock x:Name="Switching" Text="{l:Text hybrid.audio.switching}" TextWrapping="Wrap"
-                   FontSize="13" IsVisible="False"/>
-        <TextBlock x:Name="Error" Text="{l:Text hybrid.audio.failed}" TextWrapping="Wrap"
-                   FontSize="13" Foreground="{DynamicResource ErrorBrush}" IsVisible="False"/>
+        <TextBlock Theme="{StaticResource Small}" x:Name="Switching" Text="{l:Text hybrid.audio.switching}" TextWrapping="Wrap" IsVisible="False"/>
+        <TextBlock Theme="{StaticResource Small}" x:Name="Error" Text="{l:Text hybrid.audio.failed}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" IsVisible="False"/>
         <Button x:Name="Retry" Content="{l:Text hybrid.audio.retry}" Click="OnRetryClick"
                 MinHeight="44" IsVisible="False"/>
     </StackPanel>
