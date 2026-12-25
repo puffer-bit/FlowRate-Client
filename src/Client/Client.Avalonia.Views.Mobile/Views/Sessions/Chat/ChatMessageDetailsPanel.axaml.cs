@@ -1,7 +1,6 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Client.Views.Shared.Chat;
 
 namespace Client.Mobile.Views.Sessions.Chat;
@@ -14,6 +13,8 @@ public sealed partial class ChatMessageDetailsPanel : UserControl
     public ChatMessageDetailsPanel()
     {
         InitializeComponent();
+        ReadersPanel.BackRequested += () => CloseRequested?.Invoke();
+        ReactionsPanel.BackRequested += () => CloseRequested?.Invoke();
         ShowsReactions = false;
     }
 
@@ -22,15 +23,13 @@ public sealed partial class ChatMessageDetailsPanel : UserControl
     /// <summary>Shows who reacted rather than who read the message.</summary>
     public bool ShowsReactions
     {
-        get => ReactionsList.IsVisible;
+        get => ReactionsPanel.IsVisible;
         set
         {
-            ReadersTitle.IsVisible = ReadersState.IsVisible = ReadersList.IsVisible = !value;
-            ReactionsTitle.IsVisible = ReactionsList.IsVisible = value;
+            ReadersPanel.IsVisible = !value;
+            ReactionsPanel.IsVisible = value;
         }
     }
-
-    private void OnBackClick(object? sender, RoutedEventArgs e) => CloseRequested?.Invoke();
 
     // The menu of the user; what is picked in it leaves the chat or acts on it, so the page goes away
     private void OnUserPointerReleased(object? sender, PointerReleasedEventArgs e)
