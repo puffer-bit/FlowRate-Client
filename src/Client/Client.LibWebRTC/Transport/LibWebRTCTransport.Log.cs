@@ -48,7 +48,7 @@ public sealed partial class LibWebRTCTransport
 
     [LoggerMessage(LogLevel.Debug,
         "[Session {SessionId}] Stats: rtt {RoundTripMs:F0} ms, loss in {InboundLoss:F1}%, out {OutboundLoss:F1}%, tcp {IsOverTcp}, received {Streams}")]
-    private partial void LogStatsSample(int sessionId, double roundTripMs, double inboundLoss, double outboundLoss,
+    private partial void LogStatsSample(int sessionId, double? roundTripMs, double inboundLoss, double? outboundLoss,
         bool? isOverTcp, string streams);
 
     [LoggerMessage(LogLevel.Information,

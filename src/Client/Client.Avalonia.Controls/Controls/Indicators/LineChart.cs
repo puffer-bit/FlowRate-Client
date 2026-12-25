@@ -39,6 +39,9 @@ public sealed class LineChart : Control
     public static readonly StyledProperty<double> MinimumMaximumProperty =
         AvaloniaProperty.Register<LineChart, double>(nameof(MinimumMaximum), 1);
 
+    public static readonly StyledProperty<double> MaximumLimitProperty =
+        AvaloniaProperty.Register<LineChart, double>(nameof(MaximumLimit), double.PositiveInfinity);
+
     public static readonly StyledProperty<string> UnitProperty =
         AvaloniaProperty.Register<LineChart, string>(nameof(Unit), "");
 
@@ -106,6 +109,15 @@ public sealed class LineChart : Control
     }
 
     /// <summary>
+    /// The highest top of the scale, for figures that cannot exceed it, such as a share in percent.
+    /// </summary>
+    public double MaximumLimit
+    {
+        get => GetValue(MaximumLimitProperty);
+        set => SetValue(MaximumLimitProperty, value);
+    }
+
+    /// <summary>
     /// Written after the numbers of the scale.
     /// </summary>
     public string Unit
@@ -117,7 +129,8 @@ public sealed class LineChart : Control
     static LineChart()
     {
         AffectsRender<LineChart>(ValuesProperty, SecondaryValuesProperty, StrokeProperty, SecondaryStrokeProperty,
-            GridBrushProperty, ForegroundProperty, CapacityProperty, MinimumMaximumProperty, UnitProperty);
+            GridBrushProperty, ForegroundProperty, CapacityProperty, MinimumMaximumProperty, MaximumLimitProperty,
+            UnitProperty);
     }
 
     public override void Render(DrawingContext context)
@@ -128,7 +141,8 @@ public sealed class LineChart : Control
         if (bounds.Width <= 0 || bounds.Height <= 0)
             return;
 
-        var maximum = NiceMaximum(Math.Max(MinimumMaximum, Highest(Values, SecondaryValues) * 1.15));
+        var maximum = Math.Min(MaximumLimit,
+            NiceMaximum(Math.Max(MinimumMaximum, Highest(Values, SecondaryValues) * 1.15)));
 
         DrawScale(context, bounds, maximum);
 

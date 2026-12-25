@@ -73,7 +73,7 @@
                                   Stroke="{DynamicResource AccentBrush}"
                                   SecondaryValues="{Binding OutboundLossHistory}"
                                   SecondaryStroke="{DynamicResource WarningBrush}"
-                                  MinimumMaximum="5" Unit="%"/>
+                                  MinimumMaximum="5" MaximumLimit="100" Unit="%"/>
         </StackPanel>
     </StackPanel>
 </UserControl>
