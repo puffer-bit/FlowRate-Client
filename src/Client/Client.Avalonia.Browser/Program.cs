@@ -29,6 +29,8 @@ internal sealed class Program
         await Platform.BrowserLanguageService.LoadAsync();
         // The full screen of the page, which the content asks for, see Platform/BrowserHost
         await Platform.BrowserHost.LoadAsync();
+        // The online and offline events, for the reconnects
+        await Platform.BrowserConnectivityMonitor.LoadAsync();
 
         // The audio of the page, then the peer connection of the voice that takes it, see Platform/Audio and
         // Platform/Media

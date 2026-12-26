@@ -17,13 +17,14 @@ public sealed class HybridSessionNodeWaitingTests
         new DtlsParameters("auto", []), new IceParameters("ufrag", "password", []));
 
     private static (HybridSession Session, Stub Coordinator, Stub Transport) CreateSession(
-        Func<Task<RequestResult<TransportParameters?>>> join)
+        Func<Task<RequestResult<TransportParameters?>>> join, Func<CoordinatorState>? coordinatorState = null,
+        Func<WebRTCConnectionState>? transportState = null)
     {
         var coordinator = DispatchProxy.Create<ICoordinatorSession, Stub>();
         var coordinatorStub = (Stub)(object)coordinator;
         coordinatorStub.Call = (name, _) => name switch
         {
-            "get_ConnectionStatus" => CoordinatorState.Connected,
+            "get_ConnectionStatus" => coordinatorState?.Invoke() ?? CoordinatorState.Connected,
             "get_CoordinatorModel" => null,
             nameof(ICoordinatorSession.JoinHybridSession) => join(),
             _ => throw new NotSupportedException(name)
@@ -32,7 +33,7 @@ public sealed class HybridSessionNodeWaitingTests
         var transportStub = (Stub)(object)transport;
         transportStub.Call = (name, _) => name switch
         {
-            "get_ConnectionState" => WebRTCConnectionState.New,
+            "get_ConnectionState" => transportState?.Invoke() ?? WebRTCConnectionState.New,
             nameof(IWebRTCTransport.Connect) => true,
             nameof(IWebRTCTransport.WaitUntilConnectedAsync) => Task.FromResult(true),
             nameof(IWebRTCTransport.SetInboundVoiceMuted) or nameof(IDisposable.Dispose) => null,
@@ -107,6 +108,76 @@ public sealed class HybridSessionNodeWaitingTests
             await connected.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
             Assert.Equal(HybridSessionState.Connected, session.State);
+        }
+    }
+
+    [Fact]
+    public async Task ReturnedCoordinator_CutsThePauseShort()
+    {
+        var coordinatorState = CoordinatorState.Reconnecting;
+        var joined = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var (session, coordinator, transport) = CreateSession(() =>
+        {
+            joined.TrySetResult();
+            return Task.FromResult(new RequestResult<TransportParameters?>(Parameters));
+        }, () => coordinatorState);
+        using (session)
+        {
+            transport.RaiseEvent("ConnectionStateChanged", WebRTCConnectionState.Failed);
+
+            // The attempts at 0 and 2 s are skipped, the next one is at least 4 s away
+            await Task.Delay(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+            Assert.False(joined.Task.IsCompleted);
+
+            coordinatorState = CoordinatorState.Connected;
+            coordinator.RaiseEvent("StateChanged", CoordinatorState.Connected);
+            await joined.Task.WaitAsync(TimeSpan.FromMilliseconds(500), TestContext.Current.CancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task DisconnectedTransport_ThatComesBackInTime_IsKept()
+    {
+        var transportState = WebRTCConnectionState.Disconnected;
+        var joins = 0;
+        var (session, _, transport) = CreateSession(() =>
+        {
+            joins++;
+            return Task.FromResult(new RequestResult<TransportParameters?>(Parameters));
+        }, transportState: () => transportState);
+        using (session)
+        {
+            var states = new System.Collections.Concurrent.ConcurrentQueue<HybridSessionState>();
+            session.StateChanged += states.Enqueue;
+            transport.RaiseEvent("ConnectionStateChanged", transportState);
+
+            await Task.Delay(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+            transportState = WebRTCConnectionState.Connected;
+            transport.RaiseEvent("ConnectionStateChanged", transportState);
+            await Task.Delay(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+
+            Assert.Equal(0, joins);
+            Assert.Equal([HybridSessionState.Reconnecting, HybridSessionState.Connected], states);
+        }
+    }
+
+    [Fact]
+    public async Task DisconnectedTransport_ThatFails_IsReplacedAtOnce()
+    {
+        var joined = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var (session, _, transport) = CreateSession(() =>
+        {
+            joined.TrySetResult();
+            return Task.FromResult(new RequestResult<TransportParameters?>(Parameters));
+        });
+        using (session)
+        {
+            transport.RaiseEvent("ConnectionStateChanged", WebRTCConnectionState.Disconnected);
+            await Task.Delay(TimeSpan.FromMilliseconds(500), TestContext.Current.CancellationToken);
+            Assert.False(joined.Task.IsCompleted);
+
+            transport.RaiseEvent("ConnectionStateChanged", WebRTCConnectionState.Failed);
+            await joined.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken);
         }
     }
 
