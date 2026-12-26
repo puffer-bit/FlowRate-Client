@@ -27,5 +27,6 @@ internal interface IWebSocketGateway : IDisposable
     /// <returns>False when there is no open connection to send through.</returns>
     bool SendMessage(BaseMessage message);
     
-    Task DisconnectAsync();
+    /// <param name="isLost">The connection no longer answers: it is dropped without waiting for the server.</param>
+    Task DisconnectAsync(bool isLost = false);
 }

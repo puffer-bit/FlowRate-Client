@@ -279,6 +279,24 @@ public sealed class WebSocketConnectionTests
     }
 
     [Fact]
+    public async Task Abort_DoesNotWaitForAServerThatDoesNotAnswer()
+    {
+        // Never reads, so the close handshake would run into its timeout
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var server = await TestWebSocketServer.StartAsync((_, _) => ended.Task);
+        var connection = new WebSocketConnection(new WebSocketConnectionOptions { CloseTimeout = TimeSpan.FromMinutes(1) });
+        var disconnected = DisconnectedTask(connection);
+        await connection.ConnectAsync(server.Uri, TestContext.Current.CancellationToken);
+
+        connection.Abort();
+        await connection.DisposeAsync().AsTask().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        ended.SetResult();
+
+        Assert.False(connection.IsOpen);
+        Assert.False(disconnected.IsCompleted);
+    }
+
+    [Fact]
     public async Task Send_BeforeConnect_ReturnsFalse()
     {
         await using var connection = new WebSocketConnection();
