@@ -71,7 +71,7 @@ public sealed partial class HybridMyCameraVM : ReactiveObject
 
         ToggleCommand = ReactiveCommand.CreateFromTask(ToggleAsync,
             gate.Allows(nameof(gate.CanToggleCamera), g => g.CanToggleCamera && HasCamera));
-        SwitchCommand = ReactiveCommand.CreateFromTask(SwitchAsync);
+        SwitchCommand = ReactiveCommand.CreateFromTask(SwitchAsync, gate.CanChangeVideo());
     }
 
     private Task ToggleAsync() => _gate.RunAsync(ToggleCoreAsync);
@@ -96,6 +96,10 @@ public sealed partial class HybridMyCameraVM : ReactiveObject
                 return;
 
             var result = await _connection.StartCameraAsync(input, request.Settings);
+
+            // The server was lost while the dialog was open: nothing was started, so no event tells of it
+            if (!_context.IsClosed && result.Error == Shared.Enums.ErrorCode.NotConnected)
+                _popUps.ShowBroadcastError(Strings.Get("hybrid.serverAway.action"));
 
             // A failure comes back as MediaFailedEvent
             if (_context.IsClosed || !result.IsSuccess)

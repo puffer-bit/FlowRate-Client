@@ -426,15 +426,21 @@ internal sealed partial class CoordinatorGateway
         SendRequestAsync<HeartbeatPingResponse>(new HeartbeatPingRequest());
 
     /// <exception cref="UnexpectedResponseException">The server answered with another response type.</exception>
-    private async Task<TResponse> SendRequestAsync<TResponse>(Request request) where TResponse : Response
+    /// <param name="received">Takes the response before any message that came after it, on the socket thread.</param>
+    private async Task<TResponse> SendRequestAsync<TResponse>(Request request, Action<TResponse>? received = null)
+        where TResponse : Response
     {
-        var response = await SendRequestAsync(request);
+        var response = await SendRequestAsync(request, received == null ? null : message =>
+        {
+            if (message is TResponse expected)
+                received(expected);
+        });
 
         return response as TResponse ?? throw new UnexpectedResponseException(
             $"{request.GetType().Name} was answered with {response.GetType().Name} instead of {typeof(TResponse).Name}");
     }
 
-    private Task<BaseMessage> SendRequestAsync(Request request)
+    private Task<BaseMessage> SendRequestAsync(Request request, Action<BaseMessage>? received)
     {
         // The server rejects the same things; checking here saves the round trip and the strike
         if (!MessageValidator.TryValidate(request, out var errors))
@@ -449,6 +455,6 @@ internal sealed partial class CoordinatorGateway
             // Fails at once instead of waiting out the response timeout on a dead connection
             if (!_webSocketGateway.SendMessage(request))
                 throw new ConnectionLostException("Not connected to the coordinator");
-        });
+        }, received);
     }
 }

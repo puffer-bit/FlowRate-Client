@@ -163,7 +163,8 @@ public sealed partial class SessionsListVM
         PostToHybrid(sessionId, session => session.UpdateWatchBlocks(userId));
 
     private void UpdatePeerStatus(PeerStateChangedEvent notification) =>
-        PostToHybrid(notification.SessionId, session => session.UpdatePeerStatus(notification.UserId, notification.State));
+        PostToHybrid(notification.SessionId,
+            session => session.UpdatePeerStatus(notification.UserId, notification.State, notification.IsReconnecting));
 
     // Raised on socket threads
     private void UpdatePeerMicrophone(PeerMicrophoneMuteChangedEvent notification) =>

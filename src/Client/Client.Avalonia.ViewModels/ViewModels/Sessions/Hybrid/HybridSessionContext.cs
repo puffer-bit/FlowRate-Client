@@ -32,6 +32,16 @@ public sealed class HybridSessionContext : ReactiveObject
     }
 
     /// <summary>
+    /// The server is lost while the voice goes on: we can mute, hide and stop, but nothing new starts.
+    /// Written by <see cref="HybridLifecycleVM"/>.
+    /// </summary>
+    public bool IsServerAway
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>
     /// The server let us in: the session needs no approval, we host it, or the host approved us.
     /// Nothing is sent or received until then. Written by <see cref="HybridPeersVM"/>.
     /// </summary>

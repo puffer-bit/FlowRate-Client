@@ -10,11 +10,17 @@ namespace Client.ViewModels.Sessions.Hybrid;
 public sealed partial class HybridLifecycleVM :
     IEventHandler<SessionStateChangedEvent>, IEventHandler<SessionErrorEvent>,
     IEventHandler<HybridSessionReconfiguredEvent>, IEventHandler<PeerLeftEvent>,
-    IEventHandler<StatsSampledEvent>
+    IEventHandler<StatsSampledEvent>, IEventHandler<ServerAwayChangedEvent>
 {
     public ValueTask HandleAsync(SessionStateChangedEvent evt, CancellationToken ct)
     {
         ApplyState(evt.State);
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask HandleAsync(ServerAwayChangedEvent evt, CancellationToken ct)
+    {
+        _context.IsServerAway = evt.IsAway;
         return ValueTask.CompletedTask;
     }
 

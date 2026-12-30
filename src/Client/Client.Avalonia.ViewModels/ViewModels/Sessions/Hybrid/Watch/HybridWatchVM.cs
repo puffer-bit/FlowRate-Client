@@ -354,7 +354,9 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
 
         // Rejections are reported by the main window
         if (isWatched && !result.IsRejected)
-            _popUps.ShowBroadcastError(Strings.Format("hybrid.screen.watchFailed", ("reason", result)));
+            _popUps.ShowBroadcastError(result.Error == Shared.Enums.ErrorCode.NotConnected
+                ? Strings.Get("hybrid.serverAway.action")
+                : Strings.Format("hybrid.screen.watchFailed", ("reason", result)));
     }
 
     private void ApplyScreenWatchChanged(int userId, bool isWatched)

@@ -201,14 +201,18 @@ public interface ICoordinatorGateway : IDisposable
     Task MoveSession(int sessionId, int? categoryId, int index);
     Task MoveSessionCategory(int categoryId, int index);
 
+    /// <param name="received">Takes the peers before any event that came after them, on the socket thread.</param>
     Task<Dictionary<int, PeerModel>> GetAllHybridSessionPeers(
-        int sessionId);
+        int sessionId, Action<IReadOnlyDictionary<int, PeerModel>>? received);
+
+    /// <param name="received">Takes the session before any event that came after it, on the socket thread.</param>
+    Task ResumeHybridSession(int sessionId, string clientEpoch, Action<HybridSessionSnapshot> received);
     Task ConnectHybridSessionTransport(int sessionId,
         DtlsParameters dtlsParameters);
 
     Task<TransportParameters?> JoinHybridSession(int sessionId,
         string clientEpoch, bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs,
-        Shared.Models.Media.InboundStreamSettings receiveSettings);
+        Shared.Models.Media.InboundStreamSettings receiveSettings, bool isResumable);
     Task<OutboundTrack> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);
     Task StopVideoShareInHybridSession(int sessionId);
     Task<OutboundTrack> StartVoiceShareInHybridSession(int sessionId, OutboundOffer offer);

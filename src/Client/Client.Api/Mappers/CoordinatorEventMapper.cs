@@ -76,7 +76,7 @@ internal static class CoordinatorEventMapper
         HybridSessionPeerRejectedNotification rejected =>
             new PeerRejectedEvent(rejected.SessionId, rejected.UserId, rejected.InitiatorUserId),
         HybridSessionPeerStateChangedNotification changed =>
-            new PeerStateChangedEvent(changed.SessionId, changed.UserId, changed.State),
+            new PeerStateChangedEvent(changed.SessionId, changed.UserId, changed.State, changed.IsReconnecting),
 
         HybridSessionPeerMicrophoneMuteChangedNotification changed =>
             new PeerMicrophoneMuteChangedEvent(changed.SessionId, changed.UserId, changed.IsMuted),

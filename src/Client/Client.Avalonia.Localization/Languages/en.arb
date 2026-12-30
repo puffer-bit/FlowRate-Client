@@ -292,6 +292,7 @@
   "main.status.connectionFailed": "Connection failed",
   "main.status.connectionLost": "Connection lost. Reconnecting...",
   "main.status.connectionLostVoiceClosed": "Connection lost. Voice session closed. Reconnecting...",
+  "main.status.connectionLostVoiceKept": "Connection lost. The voice session is kept. Reconnecting...",
   "main.status.reconnectAttempt": "Connection lost. Reconnecting, attempt {attempt}...",
   "main.status.autoConnectAttempt": "Connecting to {host}:{port}, attempt {attempt}...",
   "@main.status.reconnectAttempt": {
@@ -1136,6 +1137,9 @@
   "hybrid.status.waitingForRtc": "Waiting for RTC connection...",
   "hybrid.status.connecting": "Connecting...",
   "hybrid.status.reconnecting": "Reconnecting...",
+  "hybrid.serverAway.status": "Lost connection to server. The voice goes on",
+  "hybrid.serverAway.unmute": "The microphone turns on once the server is back",
+  "hybrid.serverAway.action": "Not available until the server is back",
   "hybrid.status.disconnected": "Disconnected. Reconnecting...",
   "hybrid.status.canceled": "Canceled",
   "hybrid.status.waitingForVoiceServer": "The voice server is unavailable. Waiting for it to come back...",

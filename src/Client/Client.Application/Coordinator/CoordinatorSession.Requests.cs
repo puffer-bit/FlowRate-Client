@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Shared.Models.Media;
 using Shared.Permissions;
 using Shared.Enums;
@@ -82,7 +83,41 @@ public sealed partial class CoordinatorSession
         if (_voiceSessionId == sessionId)
             _voiceSessionId = NoVoiceSession;
 
-        return SendAsync(() => _gateway.LeaveSession(sessionId));
+        if (ConnectionStatus is not (CoordinatorState.Reconnecting or CoordinatorState.Suspended
+                or CoordinatorState.Connecting))
+            return SendAsync(() => _gateway.LeaveSession(sessionId));
+
+        _postponedLeaves[sessionId] = true;
+
+        // Back in between: nobody else would tell the server any more
+        if (ConnectionStatus == CoordinatorState.Connected)
+            SendPostponedLeaves();
+
+        return Task.FromResult(RequestResult.Success);
+    }
+
+    // The sessions left while there was no connection: the server may still keep our place there
+    private readonly ConcurrentDictionary<int, bool> _postponedLeaves = new();
+
+    private void SendPostponedLeaves()
+    {
+        foreach (var sessionId in _postponedLeaves.Keys)
+        {
+            if (_postponedLeaves.TryRemove(sessionId, out _))
+                _ = SendPostponedLeaveAsync(sessionId);
+        }
+    }
+
+    private async Task SendPostponedLeaveAsync(int sessionId)
+    {
+        try
+        {
+            await _gateway.LeaveSession(sessionId);
+        }
+        catch (Exception exception) when (exception is RequestFailedException or TimeoutException)
+        {
+            // The server has taken us out by itself, or will once the place is kept no longer
+        }
     }
 
     public Task<RequestResult> KickFromHybridSession(int sessionId, int userId) =>
@@ -115,22 +150,44 @@ public sealed partial class CoordinatorSession
 
     public async Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
         bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs,
-        Shared.Models.Media.InboundStreamSettings receiveSettings)
+        Shared.Models.Media.InboundStreamSettings receiveSettings, bool isResumable = false)
     {
+        _postponedLeaves.TryRemove(sessionId, out _);
         var result = await SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch, isCameraOnDemand,
-            decodedCodecs, receiveSettings));
+            decodedCodecs, receiveSettings, isResumable));
         if (result.IsSuccess)
             _voiceSessionId = sessionId;
 
         return result;
     }
 
+    public async Task<RequestResult> ResumeHybridSession(int sessionId, string clientEpoch,
+        Action<HybridSessionSnapshot> received)
+    {
+        try
+        {
+            await _gateway.ResumeHybridSession(sessionId, clientEpoch, received);
+            _voiceSessionId = sessionId;
+            return RequestResult.Success;
+        }
+        catch (RequestFailedException exception)
+        {
+            // Not told to the user: the session is joined again instead
+            return new RequestResult(exception.Code, exception.Fields);
+        }
+        catch (TimeoutException)
+        {
+            return ErrorCode.TimedOut;
+        }
+    }
+
     public Task<RequestResult> ConnectHybridSessionTransport(int sessionId,
         DtlsParameters dtlsParameters) =>
         SendAsync(() => _gateway.ConnectHybridSessionTransport(sessionId, dtlsParameters));
 
-    public Task<RequestResult<Dictionary<int, PeerModel>>> GetAllHybridSessionPeers(int sessionId) =>
-        SendAsync(() => _gateway.GetAllHybridSessionPeers(sessionId));
+    public Task<RequestResult<Dictionary<int, PeerModel>>> GetAllHybridSessionPeers(int sessionId,
+        Action<IReadOnlyDictionary<int, PeerModel>>? received = null) =>
+        SendAsync(() => _gateway.GetAllHybridSessionPeers(sessionId, received));
 
     public Task<RequestResult<OutboundTrack>> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer) =>
         SendAsync(() => _gateway.StartVideoShareInHybridSession(sessionId, offer));

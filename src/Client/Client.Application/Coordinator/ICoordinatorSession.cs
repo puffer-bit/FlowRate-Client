@@ -344,9 +344,24 @@ public interface ICoordinatorSession : IDisposable
     /// </param>
     /// <param name="decodedCodecs">The video codecs this device decodes, told to the others; null for not told.</param>
     /// <param name="receiveSettings">How the server sends us the streams of the others; older ones go by the session.</param>
+    /// <param name="isResumable">
+    /// We come back with <see cref="ResumeHybridSession"/> after a lost connection, so the server keeps our place for a
+    /// while; for a server with <see cref="Shared.Protocol.ServerFeatures.SessionResume"/>.
+    /// </param>
     Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
         bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs,
-        Shared.Models.Media.InboundStreamSettings receiveSettings);
+        Shared.Models.Media.InboundStreamSettings receiveSettings, bool isResumable = false);
+
+    /// <summary>
+    /// Returns to our place in the session after a lost connection, with the media that went on meanwhile. Harmless
+    /// to repeat. Any error but a timeout means that the place is gone and the session has to be joined again; none is
+    /// told to <see cref="RequestRejected"/>.
+    /// </summary>
+    /// <param name="clientEpoch">The one the session was joined with.</param>
+    /// <param name="received">
+    /// Takes the session as it is now, before any event that came after it. Called on the socket thread.
+    /// </param>
+    Task<RequestResult> ResumeHybridSession(int sessionId, string clientEpoch, Action<HybridSessionSnapshot> received);
 
     Task<RequestResult> ConnectHybridSessionTransport(int sessionId, DtlsParameters dtlsParameters);
     Task<RequestResult<OutboundTrack>> StartVideoShareInHybridSession(int sessionId, OutboundOffer offer);
@@ -387,7 +402,16 @@ public interface ICoordinatorSession : IDisposable
 
     /// <summary>Pokes another peer of the session; only they see it, with the message if there is one.</summary>
     Task<RequestResult> PokeInHybridSession(int sessionId, int userId, string? message);
-    Task<RequestResult<Dictionary<int, PeerModel>>> GetAllHybridSessionPeers(int sessionId);
+
+    /// <param name="received">
+    /// Takes the peers before any event that came after them. Called on the socket thread.
+    /// </param>
+    Task<RequestResult<Dictionary<int, PeerModel>>> GetAllHybridSessionPeers(int sessionId,
+        Action<IReadOnlyDictionary<int, PeerModel>>? received = null);
+
+    /// <summary>
+    /// Leaves the session. While a lost connection is being restored the server is told as soon as it is back.
+    /// </summary>
     Task<RequestResult> LeaveSession(int sessionId);
 
     /// <summary>

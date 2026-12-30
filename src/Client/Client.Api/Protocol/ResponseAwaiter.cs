@@ -14,7 +14,9 @@ internal sealed partial class ResponseAwaiter
 {
     private static readonly TimeSpan ResponseTimeout = TimeSpan.FromSeconds(40);
 
-    private readonly ConcurrentDictionary<Guid, TaskCompletionSource<BaseMessage>> _pending = new();
+    private sealed record PendingRequest(TaskCompletionSource<BaseMessage> Completion, Action<BaseMessage>? Received);
+
+    private readonly ConcurrentDictionary<Guid, PendingRequest> _pending = new();
     private readonly ILogger<ResponseAwaiter> _logger;
 
     public ResponseAwaiter(ILogger<ResponseAwaiter> logger)
@@ -26,12 +28,17 @@ internal sealed partial class ResponseAwaiter
     /// Registers the request before <paramref name="send"/> runs, so a fast response cannot
     /// arrive before anyone waits for it.
     /// </summary>
+    /// <param name="received">
+    /// Takes the response on the socket thread, before any message that came after it. Whoever awaits the request
+    /// goes on later, on another thread.
+    /// </param>
     /// <exception cref="TimeoutException">No response in time, or the connection was lost.</exception>
     /// <exception cref="RequestFailedException">The server answered with an error.</exception>
-    public async Task<BaseMessage> SendAndWaitAsync(Guid requestId, Action send)
+    public async Task<BaseMessage> SendAndWaitAsync(Guid requestId, Action send,
+        Action<BaseMessage>? received = null)
     {
         var completion = new TaskCompletionSource<BaseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _pending[requestId] = completion;
+        _pending[requestId] = new PendingRequest(completion, received);
 
         try
         {
@@ -51,8 +58,10 @@ internal sealed partial class ResponseAwaiter
         if (message is not Response response)
             return false;
 
-        if (_pending.TryRemove(response.RequestId, out var completion))
+        if (_pending.TryRemove(response.RequestId, out var pending))
         {
+            var completion = pending.Completion;
+
             if (response is ErrorResponse error)
             {
                 LogRequestFailed(error.RequestId, error.Code, error.Details);
@@ -61,7 +70,15 @@ internal sealed partial class ResponseAwaiter
             }
             else
             {
-                completion.TrySetResult(response);
+                try
+                {
+                    pending.Received?.Invoke(response);
+                    completion.TrySetResult(response);
+                }
+                catch (Exception exception)
+                {
+                    completion.TrySetException(exception);
+                }
             }
         }
         else
@@ -77,8 +94,8 @@ internal sealed partial class ResponseAwaiter
     {
         foreach (var requestId in _pending.Keys)
         {
-            if (_pending.TryRemove(requestId, out var completion))
-                completion.TrySetException(exception);
+            if (_pending.TryRemove(requestId, out var pending))
+                pending.Completion.TrySetException(exception);
         }
     }
 }

@@ -151,7 +151,9 @@ public sealed record PeerMovedOutEvent(int SessionId, int UserId, int TargetSess
 public sealed record PeerRejectedEvent(int SessionId, int UserId, int? InitiatorUserId)
     : PeerLeftEvent(SessionId, UserId);
 
-public sealed record PeerStateChangedEvent(int SessionId, int UserId, HybridSessionPeerState State)
+/// <param name="IsReconnecting">The user lost the server and may come back within a while.</param>
+public sealed record PeerStateChangedEvent(int SessionId, int UserId, HybridSessionPeerState State,
+    bool IsReconnecting = false)
     : HybridSessionPeerEvent(SessionId, UserId);
 
 public sealed record PeerMicrophoneMuteChangedEvent(int SessionId, int UserId, bool IsMuted)

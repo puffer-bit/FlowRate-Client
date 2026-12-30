@@ -102,7 +102,7 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
 
         ToggleCommand = ReactiveCommand.CreateFromTask(ToggleAsync,
             gate.Allows(nameof(gate.CanToggleScreen), g => g.CanToggleScreen));
-        ChangeCommand = ReactiveCommand.CreateFromTask(ChangeAsync, gate.CanShareVideo());
+        ChangeCommand = ReactiveCommand.CreateFromTask(ChangeAsync, gate.CanChangeVideo());
     }
 
     public void Dispose()
@@ -179,6 +179,20 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
         {
             if (request.Input != sharedInput)
                 ReleaseInput(request.Input, closeCast: false);
+
+            return;
+        }
+
+        // Lost while the dialog was open. The share goes on as it was, if the system left it its source
+        if (_context.IsServerAway)
+        {
+            if (request.Input != sharedInput)
+                ReleaseInput(request.Input, closeCast: false);
+
+            _popUps.ShowBroadcastError(Strings.Get("hybrid.serverAway.action"));
+
+            if (isSharedInputLost)
+                await StopAsync();
 
             return;
         }
@@ -269,7 +283,18 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
     {
         var result = await _connection.StartScreenShareAsync(input, settings, audioInput);
 
-        if (_context.IsClosed || !result.IsSuccess)
+        if (_context.IsClosed)
+            return;
+
+        // The server was lost while the dialog was open: nothing was started, so no event tells of it
+        if (result.Error == Shared.Enums.ErrorCode.NotConnected)
+        {
+            ReleaseInput();
+            _popUps.ShowBroadcastError(Strings.Get("hybrid.serverAway.action"));
+            return;
+        }
+
+        if (!result.IsSuccess)
             return;
 
         IsOn = true;

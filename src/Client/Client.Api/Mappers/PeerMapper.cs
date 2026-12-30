@@ -14,6 +14,7 @@ internal static class PeerMapper
         {
             UserId = dto.UserId,
             State = dto.State,
+            IsReconnecting = dto.IsReconnecting,
             IsConnected = dto.IsConnected,
             IsApproved = dto.IsApproved,
             IsRejected = dto.IsRejected,

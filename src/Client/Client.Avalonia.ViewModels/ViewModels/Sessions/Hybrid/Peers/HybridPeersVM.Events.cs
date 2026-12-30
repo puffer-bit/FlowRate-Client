@@ -18,7 +18,7 @@ public sealed partial class HybridPeersVM :
     IEventHandler<PeerLeftEvent>, IEventHandler<PeerStateChangedEvent>,
     IEventHandler<PeerMicrophoneMuteChangedEvent>, IEventHandler<SpeakingChangedEvent>,
     IEventHandler<UserUpdatedEvent>, IEventHandler<PermissionsChangedEvent>,
-    IEventHandler<HybridSessionReconfiguredEvent>
+    IEventHandler<HybridSessionReconfiguredEvent>, IEventHandler<ParticipantsRestoredEvent>
 {
     public ValueTask HandleAsync(SessionJoinedEvent evt, CancellationToken ct)
     {
@@ -90,9 +90,34 @@ public sealed partial class HybridPeersVM :
 
     public ValueTask HandleAsync(PeerStateChangedEvent evt, CancellationToken ct)
     {
-        List.UpdatePeerStatus(evt.UserId, evt.State);
+        List.UpdatePeerStatus(evt.UserId, evt.State, evt.IsReconnecting);
         if (evt.UserId == _context.CurrentUserId)
             UpdateAdmission(evt.State);
+        return ValueTask.CompletedTask;
+    }
+
+    // Who came and left while the server was away is old news, so it plays no sounds
+    public ValueTask HandleAsync(ParticipantsRestoredEvent evt, CancellationToken ct)
+    {
+        if (_context.IsClosed)
+            return ValueTask.CompletedTask;
+
+        var peers = evt.Restored.Peers;
+
+        foreach (var userId in List.Participants.Select(participant => participant.PeerData.UserId)
+                     .Where(userId => !peers.ContainsKey(userId)).ToList())
+        {
+            _awaitedPeers.Remove(userId);
+            List.RemovePeerFromSession(userId);
+        }
+
+        foreach (var peer in peers.Values)
+            List.AddPeerToSession(peer);
+
+        if (peers.TryGetValue(_context.CurrentUserId, out var self))
+            UpdateAdmission(self.State);
+
+        _ = LoadUsersAsync(peers.Keys.ToList());
         return ValueTask.CompletedTask;
     }
 

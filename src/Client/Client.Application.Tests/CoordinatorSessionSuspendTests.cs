@@ -260,6 +260,33 @@ public sealed class CoordinatorSessionSuspendTests
         Assert.True(await GetLatePauseAsync(connected) > TimeSpan.FromSeconds(6));
     }
 
+    [Fact]
+    public async Task VoiceLeftWhileTheConnectionIsLost_IsToldOnceItIsBack()
+    {
+        var connected = await ConnectAsync();
+        await connected.Session.JoinHybridSession(1, "epoch", false, null, new());
+        var leftWhenTold = -1;
+        connected.Session.StateChanged += state =>
+        {
+            if (state == CoordinatorState.Connected)
+                leftWhenTold = connected.Gateway.LeftSessions.Count;
+        };
+        connected.Gateway.IsReachable = false;
+        connected.Gateway.LoseConnection();
+        await connected.WaitForAsync(CoordinatorState.Reconnecting);
+
+        Assert.True((await connected.Session.LeaveSession(1)).IsSuccess);
+        Assert.Empty(connected.Gateway.LeftSessions);
+
+        connected.Gateway.IsReachable = true;
+        connected.Connectivity.Set(true);
+        await connected.WaitForAsync(CoordinatorState.Connected);
+
+        // Before anybody hears of the connection and may join the session again
+        Assert.Equal(1, leftWhenTold);
+        Assert.Equal([1], connected.Gateway.LeftSessions);
+    }
+
     /// <summary>The pause before the fourth attempt, 10 s unless it is limited; the pauses before it are waited out.</summary>
     private static async Task<TimeSpan> GetLatePauseAsync(Connected connected)
     {

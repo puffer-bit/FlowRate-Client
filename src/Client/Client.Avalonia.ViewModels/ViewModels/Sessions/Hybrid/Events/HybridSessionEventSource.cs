@@ -33,6 +33,7 @@ public sealed class HybridSessionEventSource : IDisposable
 {
     private readonly int _sessionId;
     private readonly HybridSessionBus _bus;
+    private readonly HybridSessionConnection _connection;
     private readonly EventSubscriptions _subscriptions = new();
     private int _isDisposed;
 
@@ -50,6 +51,7 @@ public sealed class HybridSessionEventSource : IDisposable
     {
         _sessionId = sessionId;
         _bus = bus;
+        _connection = connection;
 
         // The transport state and errors are subscribed first, so that an early failure of the transport isn't lost
         _subscriptions
@@ -57,6 +59,10 @@ public sealed class HybridSessionEventSource : IDisposable
             .Add(() => session.ErrorOccurred += OnError, () => session.ErrorOccurred -= OnError)
             .Add(() => connection.MediaFailed += OnMediaFailed, () => connection.MediaFailed -= OnMediaFailed)
             .Add(() => connection.MediaApplied += OnMediaApplied, () => connection.MediaApplied -= OnMediaApplied)
+            .Add(() => connection.ServerAwayChanged += OnServerAwayChanged,
+                () => connection.ServerAwayChanged -= OnServerAwayChanged)
+            .Add(() => connection.ParticipantsRestored += OnParticipantsRestored,
+                () => connection.ParticipantsRestored -= OnParticipantsRestored)
             .Add(() => session.CameraChanged += OnCameraChanged, () => session.CameraChanged -= OnCameraChanged)
             .Add(() => session.ScreenShareRestarting += OnScreenShareRestarting,
                 () => session.ScreenShareRestarting -= OnScreenShareRestarting)
@@ -120,6 +126,8 @@ public sealed class HybridSessionEventSource : IDisposable
     private void OnMediaFailed(HybridMediaKind kind, RequestResult result, string? details) =>
         Publish(new MediaFailedEvent(kind, result, details));
     private void OnMediaApplied() => Publish(new MediaAppliedEvent());
+    private void OnServerAwayChanged() => Publish(new ServerAwayChangedEvent(_connection.IsServerAway));
+    private void OnParticipantsRestored(HybridSessionPeersRestored restored) => Publish(new ParticipantsRestoredEvent(restored));
     private void OnCameraChanged(int userId, bool isActive) => Publish(new CameraChangedEvent(userId, isActive));
     private void OnScreenShareRestarting(int userId) => Publish(new ScreenShareRestartingEvent(userId));
     private void OnScreenShareChanged(int userId, bool isSharing) => Publish(new ScreenShareChangedEvent(userId, isSharing));
@@ -163,6 +171,16 @@ public sealed class HybridSessionEventSource : IDisposable
     {
         if (evt.SessionId == _sessionId)
             Publish(new AudienceChangedEvent(evt));
+    }
+
+    /// <summary>
+    /// The session as it was loaded again after the server was away. A change made meanwhile was told to nobody,
+    /// so it is handled as one told now.
+    /// </summary>
+    public void UpdateModel(HybridSessionModel model)
+    {
+        _connection.UpdateModel(model);
+        OnReconfigured(model);
     }
 
     private void OnReconfigured(HybridSessionModel model)

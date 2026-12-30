@@ -1,3 +1,4 @@
+using Shared.Models.DataTransferObjects;
 using Shared.Models.Media;
 using Client.Api.Mappers;
 using Shared.Models.Requests.SessionActions.HybridSession;
@@ -8,21 +9,35 @@ namespace Client.Api;
 
 internal sealed partial class CoordinatorGateway
 {
-    public async Task<Dictionary<int, PeerModel>> GetAllHybridSessionPeers(int sessionId)
+    public async Task<Dictionary<int, PeerModel>> GetAllHybridSessionPeers(int sessionId,
+        Action<IReadOnlyDictionary<int, PeerModel>>? received)
     {
         var request = new HybridSessionPeerListRequest(sessionId);
-        var response = await SendRequestAsync<HybridSessionPeerListResponse>(request);
+        var response = await SendRequestAsync<HybridSessionPeerListResponse>(request,
+            received == null ? null : answer => received(ToModels(answer.Peers)));
 
-        return response.Peers.ToDictionary(pair => pair.Key, pair => pair.Value.ToModel());
+        return ToModels(response.Peers);
     }
 
+    private static Dictionary<int, PeerModel> ToModels(Dictionary<int, PeerDTO> peers) =>
+        peers.ToDictionary(pair => pair.Key, pair => pair.Value.ToModel());
+
+    public Task ResumeHybridSession(int sessionId, string clientEpoch, Action<HybridSessionSnapshot> received) =>
+        SendRequestAsync<HybridSessionResumeResponse>(
+            new HybridSessionResumeRequest(sessionId) { ClientEpoch = clientEpoch },
+            answer => received(new HybridSessionSnapshot(ToModels(answer.Peers),
+                answer.Inbounds.Select(inbound => inbound.ToModel()).ToList(),
+                answer.Outbounds.Select(outbound => outbound.ToModel()).ToList())));
+
     public async Task<TransportParameters?> JoinHybridSession(int sessionId, string clientEpoch, bool isCameraOnDemand,
-        IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs, InboundStreamSettings receiveSettings)
+        IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs, InboundStreamSettings receiveSettings,
+        bool isResumable)
     {
         var request = new HybridSessionJoinRequest(sessionId)
         {
             ClientEpoch = clientEpoch, IsCameraOnDemand = isCameraOnDemand,
-            DecodedCodecs = decodedCodecs?.ToList(), ReceiveSettings = receiveSettings
+            DecodedCodecs = decodedCodecs?.ToList(), ReceiveSettings = receiveSettings,
+            IsResumable = isResumable
         };
         var response = await SendRequestAsync<HybridSessionJoinResponse>(request);
 

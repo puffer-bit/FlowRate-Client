@@ -168,6 +168,15 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
         _ = Lifecycle.JoinAsync();
     }
 
+    /// <summary>
+    /// The voice may go on without the server, which keeps our place for a while: the session stays open through a
+    /// lost connection and returns by itself.
+    /// </summary>
+    public bool OutlivesConnection => !Context.IsClosed && Lifecycle.IsJoined && _connection.Session.IsResumable;
+
+    /// <summary>Takes the session as the server has it after it was away.</summary>
+    public void UpdateModel(HybridSessionModel model) => _events.UpdateModel(model);
+
     public void CloseSession()
     {
         if (!Context.IsClosed)
@@ -241,6 +250,7 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
             if (state is { } known)
                 bar.ChangeStatus(known);
         });
+        Bind(Context, nameof(Context.IsServerAway), part => part.IsServerAway, value => bar.IsServerAway = value);
         Bind(Context, nameof(Context.CanSpeak), part => part.CanSpeak, value => bar.CanSpeak = value);
         _disposables.Add(Context.WatchProperty(nameof(Context.Model), part => part.Model).Skip(1)
             .Subscribe(model => bar.Rename(model.Name)));

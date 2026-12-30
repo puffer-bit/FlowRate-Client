@@ -116,7 +116,7 @@ public sealed class HybridSessionParticipantsListVM : ReactiveObject
             peer.IsSharingScreen = isSharing;
     }
 
-    public void UpdatePeerStatus(int userId, HybridSessionPeerState newState)
+    public void UpdatePeerStatus(int userId, HybridSessionPeerState newState, bool isReconnecting)
     {
         var peer = Participants.FirstOrDefault(p => p.PeerData.UserId == userId);
 
@@ -124,6 +124,7 @@ public sealed class HybridSessionParticipantsListVM : ReactiveObject
             return;
 
         peer.UpdatePeerStatus(newState);
+        peer.UpdateReconnecting(isReconnecting);
         // Being let in ends the decision
         ApplyAccess(peer);
     }

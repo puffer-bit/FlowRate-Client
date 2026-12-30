@@ -851,6 +851,7 @@ public sealed partial class MainWindowVM : ReactiveObject
     private void OnHybridSessionChanged(ActiveHybridSessionVM? session)
     {
         HybridSession = session;
+        _isVoiceLeftOffline = session == null && !IsConnected;
         TrackDetachedStreams(session);
         SessionsList.SetEnteredHybridSession(session?.Model.Id, session?.StatusBar);
         _ = AttachCallSessionAsync(session);

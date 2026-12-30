@@ -137,6 +137,12 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     public bool IsClosed => Volatile.Read(ref _isClosed) == 1;
 
+    /// <inheritdoc cref="IHybridSession.IsServerAway"/>
+    public bool IsServerAway => _session.IsServerAway;
+
+    /// <summary>The microphone was asked to come back on while the server was away, and does once we are back.</summary>
+    public bool IsUnmutePending => IsServerAway && _session.IsVoiceStarted && _session.IsMicrophoneMuted && !_isMuted && _canSpeak;
+
     /// <summary>Why it ended, once it did.</summary>
     public HybridSessionClosed? ClosedReason { get; private set; }
 
@@ -195,6 +201,15 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
     /// <summary>A user left, with their id.</summary>
     public event Action<int>? ParticipantLeft;
+
+    /// <summary>
+    /// The server is back after a loss, with everyone in the session now. <see cref="ParticipantJoined"/> and
+    /// <see cref="ParticipantLeft"/> tell who came and left meanwhile, after this.
+    /// </summary>
+    public event Action<HybridSessionPeersRestored>? ParticipantsRestored;
+
+    /// <summary><see cref="IsServerAway"/> may have changed.</summary>
+    public event Action? ServerAwayChanged;
 
     /// <summary>A user, ourselves included, started or stopped speaking.</summary>
     public event Action<int, bool>? SpeakingChanged;
@@ -328,7 +343,10 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     }
 
     /// <summary>Mutes or unmutes our voice, and tells the others. Kept for a voice that starts later.</summary>
-    /// <returns>The answer of the server to a running voice; <see cref="RequestResult.Success"/> otherwise.</returns>
+    /// <returns>
+    /// The answer of the server to a running voice; <see cref="RequestResult.Success"/> otherwise. An unmute while
+    /// <see cref="IsServerAway"/> is <see cref="ErrorCode.NotConnected"/>, and comes true once we are back.
+    /// </returns>
     public async Task<RequestResult> SetMicrophoneMutedAsync(bool isMuted)
     {
         lock (_lock)
@@ -398,6 +416,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     public async Task<RequestResult> StartScreenShareAsync(VideoInput input, ScreenShareSettings settings,
         AudioInput? sound = null)
     {
+        if (IsServerAway)
+            return ErrorCode.NotConnected;
+
         lock (_lock)
             _screen = (input, settings, sound);
 
@@ -416,6 +437,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     public async Task<RequestResult> ChangeScreenShareAsync(VideoInput input, ScreenShareSettings settings,
         AudioInput? sound = null)
     {
+        if (IsServerAway)
+            return ErrorCode.NotConnected;
+
         lock (_lock)
             _screen = (input, settings, sound);
 
@@ -456,6 +480,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     /// <returns>Whether it started; <see cref="RequestResult.Success"/> while we are not ready, as for the voice.</returns>
     public async Task<RequestResult> StartCameraAsync(VideoInput input, ScreenShareSettings settings)
     {
+        if (IsServerAway)
+            return ErrorCode.NotConnected;
+
         lock (_lock)
             _camera = (input, settings);
 
@@ -499,6 +526,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
     /// </returns>
     public async Task<RequestResult> SetScreenWatchAsync(int userId, bool isWatching)
     {
+        if (isWatching && IsServerAway)
+            return ErrorCode.NotConnected;
+
         lock (_lock)
         {
             _watchRequests[userId] = isWatching;
@@ -616,7 +646,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             // Off the caller's thread: a platform lists its decoders slowly the first time
             var decodedCodecs = await Task.Run(() => _session.DecodedCodecs, cancellationToken).ConfigureAwait(false);
             var (result, parameters) = await _coordinator.JoinHybridSession(Model.Id, _session.ClientEpoch,
-                    _session.IsCameraOnDemand, decodedCodecs, _session.ReceiveSettings)
+                    _session.IsCameraOnDemand, decodedCodecs, _session.ReceiveSettings, _session.IsResumable)
                 .WaitAsync(cancellationToken).ConfigureAwait(false);
 
             // Left before the server answered: only the join itself is undone
@@ -696,6 +726,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         Action<CoordinatorPermissions> permissions = OnPermissionsChanged;
         Action<HybridSessionState> transportState = OnStateChanged;
         Action<HybridSessionError> error = OnSessionError;
+        Action<HybridSessionPeersRestored> restored = OnPeersRestored;
+        Action resumed = OnResumed;
+        Action serverAway = OnServerAwayChanged;
         Action<int, bool> screen = OnScreenShareChanged;
         Action<int, bool> camera = OnCameraChanged;
         Action<int, MediaSourceType, RawVideoFrame> frame = OnVideoFrame;
@@ -713,6 +746,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         coordinator.PermissionsChanged += permissions;
         session.StateChanged += transportState;
         session.ErrorOccurred += error;
+        session.PeersRestored += restored;
+        session.Resumed += resumed;
+        session.ServerAwayChanged += serverAway;
         session.ScreenShareChanged += screen;
         session.CameraChanged += camera;
         session.VideoFrameReady += frame;
@@ -732,6 +768,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             coordinator.PermissionsChanged -= permissions;
             session.StateChanged -= transportState;
             session.ErrorOccurred -= error;
+            session.PeersRestored -= restored;
+            session.Resumed -= resumed;
+            session.ServerAwayChanged -= serverAway;
             session.ScreenShareChanged -= screen;
             session.CameraChanged -= camera;
             session.VideoFrameReady -= frame;
@@ -799,10 +838,92 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
         lock (_lock)
             if (_participants.TryGetValue(changed.UserId, out var peer))
+            {
                 peer.State = changed.State;
+                peer.IsReconnecting = changed.IsReconnecting;
+            }
 
         if (changed.UserId == _selfId)
             UpdateAdmission(changed.State);
+    }
+
+    // On the socket thread, as the events of the server
+    private void OnPeersRestored(HybridSessionPeersRestored restored)
+    {
+        if (IsClosed)
+            return;
+
+        List<PeerModel> joined;
+        List<int> left;
+        var self = restored.Peers.GetValueOrDefault(_selfId);
+
+        lock (_lock)
+        {
+            joined = restored.Peers.Values.Where(peer => !_participants.ContainsKey(peer.UserId)).ToList();
+            left = _participants.Keys.Where(userId => !restored.Peers.ContainsKey(userId)).ToList();
+            _participants.Clear();
+
+            foreach (var peer in restored.Peers.Values)
+                _participants[peer.UserId] = peer;
+
+            foreach (var userId in left)
+                _sharingUsers.Remove(userId);
+
+            // The server kept what it was told; the rest is told again
+            if (restored.IsResumed && self != null)
+            {
+                _toldSoundMuted = self.IsSoundMuted;
+                _toldAfk = (self.IsAfk, self.AfkReason);
+                _toldMediaSubscription = null;
+            }
+        }
+
+        Raise(() => ParticipantsRestored?.Invoke(restored), nameof(ParticipantsRestored));
+
+        foreach (var peer in joined.Where(peer => peer.UserId != _selfId))
+            Raise(() => ParticipantJoined?.Invoke(peer), nameof(ParticipantJoined));
+
+        foreach (var userId in left.Where(userId => userId != _selfId))
+            Raise(() => ParticipantLeft?.Invoke(userId), nameof(ParticipantLeft));
+
+        if (self != null)
+            UpdateAdmission(self.State);
+    }
+
+    // Our own tracks may have stopped here or there meanwhile: brought in step before anything is started
+    private void OnResumed() => _ = RestoreOwnMediaAsync();
+
+    private async Task RestoreOwnMediaAsync()
+    {
+        try
+        {
+            await _media.WaitAsync().ConfigureAwait(false);
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+
+        try
+        {
+            await _session.RestoreOwnTracksAsync().ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            LogApplyFailed(exception, Model.Id);
+        }
+        finally
+        {
+            ReleaseMedia();
+        }
+
+        await ApplyAsync().ConfigureAwait(false);
+    }
+
+    private void OnServerAwayChanged()
+    {
+        if (!IsClosed)
+            Raise(() => ServerAwayChanged?.Invoke(), nameof(ServerAwayChanged));
     }
 
     private void UpdateAdmission(HybridSessionPeerState state)
@@ -828,6 +949,12 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         if (sessionId == Model.Id)
             _ = CloseAsync(new HybridSessionClosed(HybridSessionCloseReason.Deleted), isLeaving: false);
     }
+
+    /// <summary>
+    /// Takes the session as it is now, for a host that loaded the sessions again after the server was away: a change
+    /// made meanwhile was told to nobody.
+    /// </summary>
+    public void UpdateModel(HybridSessionModel model) => OnSessionReconfigured(model);
 
     private void OnSessionReconfigured(HybridSessionModel model)
     {
@@ -1106,7 +1233,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         lock (_lock)
             (wanted, told) = (_mediaSubscription, _toldMediaSubscription);
 
-        if (wanted is not { } subscription || told == subscription)
+        if (wanted is not { } subscription || told == subscription || IsServerAway)
             return;
 
         var result = await _session.SetMediaSubscriptionAsync(subscription.Voices, subscription.Cameras)
@@ -1159,7 +1286,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         }
 
         // Another input takes the voice over
-        if (_session.IsVoiceStarted && (wanted == null || _startedVoice != wanted))
+        if (_session.IsVoiceStarted && (wanted == null || (_startedVoice != wanted && !IsServerAway)))
         {
             await _session.StopVoiceShareAsync().ConfigureAwait(false);
             _startedVoice = null;
@@ -1174,6 +1301,10 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
         if (!_session.IsVoiceStarted)
         {
+            // Nothing starts without the server: it does once we are back
+            if (IsServerAway)
+                return;
+
             var options = voice.Options;
             var result = await _session.StartVoiceShareAsync(voice.Input, options.Volume, options.VoiceGate,
                 options.NoiseSuppression, options.EchoCancellation, options.AutoGainControl, isSilenced)
@@ -1223,7 +1354,7 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             return;
         }
 
-        if (_session.IsScreenShareStarted)
+        if (_session.IsScreenShareStarted || IsServerAway)
             return;
 
         var screen = wanted.Value;
@@ -1252,6 +1383,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
             _startedCamera = null;
             return;
         }
+
+        if (IsServerAway)
+            return;
 
         RequestResult result;
 
@@ -1308,6 +1442,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
 
         foreach (var (user, isWatching) in changes)
         {
+            if (isWatching && IsServerAway)
+                continue;
+
             var result = await _session.SetScreenWatchAsync(user, isWatching).ConfigureAwait(false);
 
             lock (_lock)
@@ -1406,7 +1543,9 @@ public sealed partial class HybridSessionConnection : IAsyncDisposable
         // its failure and start a reconnect
         _session.Dispose();
 
-        if (isLeaving && _isJoined && _options.LeavesOnClose && _coordinator.ConnectionStatus == CoordinatorState.Connected)
+        // Our place is kept while the server is away, so it has to learn that we gave it up
+        if (isLeaving && _isJoined && _options.LeavesOnClose
+            && (_coordinator.ConnectionStatus == CoordinatorState.Connected || _session.IsResumable))
         {
             try
             {

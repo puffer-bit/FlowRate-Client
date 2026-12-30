@@ -20,8 +20,8 @@ namespace Client.ViewModels.Sessions;
 /// The sessions opened on one coordinator, alive whether they are shown or not.
 /// Recently opened chats are kept, so returning to one shows its messages at once; the hybrid
 /// session we are in keeps running in the background, and only one runs at a time.
-/// Chats stay through a reconnect and catch up on their own, while the hybrid session is left,
-/// since its media transport does not survive a lost connection.
+/// Chats stay through a reconnect and catch up on their own, and so does the hybrid session where the server
+/// keeps our place in it, see <see cref="ActiveHybridSessionVM.OutlivesConnection"/>; elsewhere it is left.
 /// Touched only on the UI thread.
 /// </summary>
 public sealed class OpenedSessions : ReactiveObject, IDisposable

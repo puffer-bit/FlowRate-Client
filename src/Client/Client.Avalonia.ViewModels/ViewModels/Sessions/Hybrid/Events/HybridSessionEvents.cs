@@ -27,6 +27,14 @@ public sealed record CameraChangedEvent(int UserId, bool IsActive);
 /// <summary>The WebRTC transport changed state.</summary>
 public sealed record SessionStateChangedEvent(HybridSessionState State);
 
+/// <summary>
+/// The server is lost while the media goes on, or it is back; the state is in <see cref="HybridSessionContext.IsServerAway"/>.
+/// </summary>
+public sealed record ServerAwayChangedEvent(bool IsAway);
+
+/// <summary>The server is back after a loss, with everyone in the session now.</summary>
+public sealed record ParticipantsRestoredEvent(HybridSessionPeersRestored Restored);
+
 /// <summary>The media pipeline reported an error, such as a capture that failed.</summary>
 public sealed record SessionErrorEvent(HybridSessionError Error);
 

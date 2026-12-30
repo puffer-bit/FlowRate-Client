@@ -30,6 +30,10 @@ public sealed partial class HybridBroadcastGate : ReactiveObject
 
     private int _blocksVersion;
 
+    // Why this device can't send them, whatever the server
+    private string? _screenDeviceBlock;
+    private string? _cameraDeviceBlock;
+
     // What is being sent, handed in by the session whenever it changes
     private bool _isScreenOn;
     private bool _isCameraOn;
@@ -41,14 +45,14 @@ public sealed partial class HybridBroadcastGate : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Why a screen can't be shared on this device at all; null when it can.</summary>
+    /// <summary>Why a screen can't be shared now: this device can't, or the server is away; null when it can.</summary>
     public string? ScreenBlockText
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Why a camera can't be sent from this device at all; null when it can.</summary>
+    /// <summary>Why a camera can't be sent now: this device can't, or the server is away; null when it can.</summary>
     public string? CameraBlockText
     {
         get;
@@ -139,6 +143,11 @@ public sealed partial class HybridBroadcastGate : ReactiveObject
             .Select(c => c.IsTransportConnected && c.IsAdmitted && c.CanShareVideo)
             .DistinctUntilChanged();
 
+    /// <summary>What is being sent can be changed: it takes the server too.</summary>
+    public IObservable<bool> CanChangeVideo() =>
+        CanShareVideo().CombineLatest(_context.WatchProperty(nameof(HybridSessionContext.IsServerAway), c => c.IsServerAway),
+            (allowed, away) => allowed && !away);
+
     public static VideoSettings SettingsOf(MediaSourceType source) =>
         source == MediaSourceType.Camera ? VideoSettings.Current.ForCamera() : VideoSettings.Current;
 
@@ -161,13 +170,21 @@ public sealed partial class HybridBroadcastGate : ReactiveObject
                 if (_context.IsClosed || version != Volatile.Read(ref _blocksVersion))
                     return;
 
-                ScreenBlockText = screen;
-                CameraBlockText = camera;
-                UpdateCanToggle();
+                _screenDeviceBlock = screen;
+                _cameraDeviceBlock = camera;
+                ShowBlocks();
             });
         });
 
         return ValueTask.CompletedTask;
+    }
+
+    private void ShowBlocks()
+    {
+        var away = _context.IsServerAway ? Strings.Get("hybrid.serverAway.action") : null;
+        ScreenBlockText = _screenDeviceBlock ?? away;
+        CameraBlockText = _cameraDeviceBlock ?? away;
+        UpdateCanToggle();
     }
 
     // With a choice of codecs one that works is enough: the dialog explains the others

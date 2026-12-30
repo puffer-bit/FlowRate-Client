@@ -12,6 +12,7 @@ using Client.Application.Sounds;
 using Client.Avalonia.Localization;
 using Client.Core.Settings;
 using Client.Services;
+using Client.ViewModels.Notifications;
 using ReactiveUI;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
@@ -233,9 +234,15 @@ public sealed partial class HybridVoiceVM : ReactiveObject, IDisposable
             return;
         }
 
-        var mute = !_session.IsMicrophoneMuted;
+        // An unmute that waits for the server is taken back by the second press
+        var mute = !_session.IsMicrophoneMuted || _connection.IsUnmutePending;
+        var isChanged = await SetMicrophoneMutedAsync(mute);
 
-        if (await SetMicrophoneMutedAsync(mute))
+        // Kept as the choice of the user even while it waits
+        if (!isChanged && _connection.IsUnmutePending)
+            await _coordinatorStates.SetMicrophoneMutedAsync(CoordinatorInstanceId, false);
+
+        if (isChanged)
         {
             _sounds.Play(mute ? SoundEvent.Mute : SoundEvent.Unmute);
             await _coordinatorStates.SetMicrophoneMutedAsync(CoordinatorInstanceId, mute);
@@ -315,6 +322,13 @@ public sealed partial class HybridVoiceVM : ReactiveObject, IDisposable
     private async Task<bool> SetMicrophoneMutedAsync(bool mute)
     {
         var result = await _connection.SetMicrophoneMutedAsync(mute);
+
+        // Waits for the server, and MediaAppliedEvent turns the button on
+        if (!mute && result.Error == Shared.Enums.ErrorCode.NotConnected)
+        {
+            _popUps.Show(NotificationPopUpVM.PopUpType.Info, Strings.Get("hybrid.serverAway.unmute"), "MicrophoneMuteFailed");
+            return false;
+        }
 
         // Rejections are reported by the main window
         if (!(result.IsSuccess || result.IsRejected))

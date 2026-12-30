@@ -459,13 +459,14 @@ public sealed class HybridSessionVM : ReactiveObject, ISessionVM
             peer.IsSpeaking = isSpeaking;
     }
 
-    public void UpdatePeerStatus(int userId, HybridSessionPeerState state)
+    public void UpdatePeerStatus(int userId, HybridSessionPeerState state, bool isReconnecting)
     {
         var peer = Peers.FirstOrDefault(p => p.PeerData.UserId == userId);
         if (peer == null)
             return;
 
         peer.UpdatePeerStatus(state);
+        peer.UpdateReconnecting(isReconnecting);
         // Being let in ends the decision
         ApplyAccess(peer);
     }

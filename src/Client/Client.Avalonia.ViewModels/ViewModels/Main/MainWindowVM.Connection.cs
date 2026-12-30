@@ -8,6 +8,7 @@ using Client.Application.Coordinator;
 using Client.Application.Tasks;
 using Client.Avalonia.Localization;
 using Client.Core.Coordinator;
+using Client.Core.Sessions.Hybrid;
 using Client.Core.Settings;
 using Client.Core.Users;
 using Client.Services;
@@ -36,6 +37,12 @@ public sealed partial class MainWindowVM
     // Lost inside a hybrid session: the reconnect joins it again, and its join sound tells of both
     private bool _isRejoinExpected;
     private bool _isConnectedSoundDeferred;
+
+    // The voice went on through the loss, so neither the loss nor the return is played over it
+    private bool _isVoiceKept;
+
+    // The user left the voice while the connection was away: it is not returned to
+    private bool _isVoiceLeftOffline;
 
     private Task SetStatus(string key, bool isActive) => StatusLine.SetAsync(() => Strings.Get(key), isActive);
 
@@ -295,7 +302,7 @@ public sealed partial class MainWindowVM
 
         // A connection back after the application was off the screen is no news to tell
         _isConnectedSoundDeferred = false;
-        if (!IsConnected && !_isConnectionSuspended)
+        if (!IsConnected && !_isConnectionSuspended && !_isVoiceKept)
         {
             if (_isRejoinExpected && _lastSession.IsKept && !Client.Tools.AppInfo.LaunchOptions.Current.PreventAutoConnect)
                 _isConnectedSoundDeferred = true;
@@ -303,6 +310,7 @@ public sealed partial class MainWindowVM
                 _sounds?.Play(Client.Application.Sounds.SoundEvent.Connected);
         }
         _isConnectionSuspended = false;
+        _isVoiceKept = false;
         _isRejoinExpected = false;
         IsConnected = true;
         ConnectionInfo.Attach(session.ConnectedAddress, session.IsCertificateVerified);
@@ -372,12 +380,12 @@ public sealed partial class MainWindowVM
 
         if (last != null)
         {
-            var hybrid = last.HybridSessionId is { } hybridId
+            var hybrid = last.HybridSessionId is { } hybridId && !_isVoiceLeftOffline
                 ? SessionsList.Sessions.FirstOrDefault(item => item is HybridSessionVM && item.Model.Id == hybridId)
                 : null;
             var joined = hybrid != null ? sessions.Open(hybrid.Model) : null;
 
-            // Joined again: its join sound tells of the connection too
+            // Joined again, or never left: its join sound tells of the connection too
             if (joined != null)
                 _isConnectedSoundDeferred = false;
 
@@ -432,9 +440,8 @@ public sealed partial class MainWindowVM
     }
 
     /// <summary>
-    /// The coordinator session reconnects on its own. Until it is back the hybrid session is
-    /// closed, since its media transport does not survive a lost connection; opened chats stay
-    /// and catch up once the connection returns.
+    /// The coordinator session reconnects on its own. The hybrid session goes on meanwhile where the server keeps
+    /// our place in it, and is closed elsewhere; opened chats stay and catch up once the connection returns.
     /// </summary>
     /// <param name="isSuspended">Closed on purpose while the application is off the screen, which is no news to tell.</param>
     private void OnConnectionLost(bool isSuspended)
@@ -445,18 +452,23 @@ public sealed partial class MainWindowVM
         _lastSession.IsKept = true;
         _restoreId++;
         _isConnectionSuspended = isSuspended;
-        _isRejoinExpected = wasInHybridSession && !isSuspended;
+        _isVoiceKept = !isSuspended && OpenedSessions?.HybridSession is { OutlivesConnection: true };
+        _isRejoinExpected = wasInHybridSession && !isSuspended && !_isVoiceKept;
         _isConnectedSoundDeferred = false;
 
-        if (CurrentContent is not ActiveChatSessionVM)
+        if (CurrentContent is not ActiveChatSessionVM && !(_isVoiceKept && CurrentContent is ActiveHybridSessionVM))
             ChangeContent(null);
-        OpenedSessions?.LeaveHybridSession(isQuiet: true);
+        if (!_isVoiceKept)
+            OpenedSessions?.LeaveHybridSession(isQuiet: true);
+        _isVoiceLeftOffline = false;
         ServerTitle.DetachCoordinator();
         SessionsList.ShowReconnecting();
-        DetachUser(isQuiet: isSuspended);
+        DetachUser(isQuiet: isSuspended || _isVoiceKept);
 
         if (!isSuspended)
-            _ = SetStatus(wasInHybridSession ? "main.status.connectionLostVoiceClosed" : "main.status.connectionLost", true);
+            _ = SetStatus(_isVoiceKept ? "main.status.connectionLostVoiceKept"
+                : wasInHybridSession ? "main.status.connectionLostVoiceClosed"
+                : "main.status.connectionLost", true);
     }
 
     private void OnReconnectScheduled(int attempt, TimeSpan delay)
@@ -522,6 +534,7 @@ public sealed partial class MainWindowVM
             await ServerTitle.AttachCoordinator(session);
             _serverNotices.NotifyServerUpdate(session);
             AttachOpenedSessions(session);
+            AttachKeptVoice();
             if (session.CurrentCall == null)
                 await RestoreLastSessionAsync();
             // A push action may complete while the initial session list is still loading; rings shown then
@@ -549,6 +562,24 @@ public sealed partial class MainWindowVM
             if (IsRestoreCurrent(session, restoreId))
                 await DisconnectFromCoordinator();
         }
+    }
+
+    /// <summary>Joins the voice that went on through a lost connection with the list, which was loaded anew.</summary>
+    private void AttachKeptVoice()
+    {
+        if (OpenedSessions?.HybridSession is not { } kept
+            || SessionsList.State != Client.ViewModels.Sessions.List.SessionsListState.Loaded)
+            return;
+
+        // Deleted meanwhile, or closed to us
+        if (SessionsList.FindHybridSession(kept.Model.Id)?.Model is not HybridSessionModel model)
+        {
+            OpenedSessions.LeaveHybridSession();
+            return;
+        }
+
+        kept.UpdateModel(model);
+        _ = AttachCallSessionAsync(kept);
     }
 
     private void DetachSessionManager()

@@ -14,7 +14,7 @@ namespace Client.ViewModels.Sessions.Hybrid;
 // The session events this part reacts to. They arrive on the UI thread, in the order set by ActiveHybridSessionVM
 public sealed partial class HybridWatchVM :
     IEventHandler<SessionJoinedEvent>, IEventHandler<SessionUsersLoadedEvent>, IEventHandler<SessionMediaChangedEvent>,
-    IEventHandler<PeerJoinedEvent>, IEventHandler<PeerLeftEvent>,
+    IEventHandler<PeerJoinedEvent>, IEventHandler<PeerLeftEvent>, IEventHandler<ParticipantsRestoredEvent>,
     IEventHandler<UserUpdatedEvent>, IEventHandler<ScreenShareChangedEvent>,
     IEventHandler<ScreenShareRestartingEvent>, IEventHandler<ScreenWatchChangedEvent>,
     IEventHandler<ScreenWatchRequestedEvent>, IEventHandler<CameraChangedEvent>,
@@ -69,6 +69,28 @@ public sealed partial class HybridWatchVM :
         ForgetScreenRestart(evt.UserId);
         RemoveScreenStream(evt.UserId);
         RemoveCameraStream(evt.UserId);
+        UpdateAudienceNotes();
+        return ValueTask.CompletedTask;
+    }
+
+    // The screens and cameras that came and went follow as their own events; those of the gone users have none
+    public ValueTask HandleAsync(ParticipantsRestoredEvent evt, CancellationToken ct)
+    {
+        if (_context.IsClosed)
+            return ValueTask.CompletedTask;
+
+        var peers = evt.Restored.Peers;
+        _audience.LoadSnapshot(peers.Values);
+
+        foreach (var userId in Streams.Select(stream => stream.UserId).Distinct()
+                     .Where(userId => userId != CurrentUserId && !peers.ContainsKey(userId)).ToList())
+        {
+            ForgetScreenRestart(userId);
+            RemoveScreenStream(userId);
+            RemoveCameraStream(userId);
+        }
+
+        UpdateScreenViewers();
         UpdateAudienceNotes();
         return ValueTask.CompletedTask;
     }

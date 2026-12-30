@@ -415,6 +415,7 @@ public sealed partial class CoordinatorSession
     {
         _voiceSessionId = NoVoiceSession;
         _voiceRestoreEndsAt = default;
+        _postponedLeaves.Clear();
     }
 
     private void ScheduleAttempt(TimeSpan delay)
@@ -524,6 +525,8 @@ public sealed partial class CoordinatorSession
         {
             LogReconnected(LogName, _attempt);
             _phase = ConnectionPhase.Online;
+            // Before the state is told: whoever hears of it may join the same session again
+            SendPostponedLeaves();
             ConnectionStatus = CoordinatorState.Connected;
             CompleteRestore();
             return;

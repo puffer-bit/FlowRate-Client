@@ -1,3 +1,4 @@
+using Client.Application.Ports;
 using Client.Core.Coordinator;
 using Client.Core.Media;
 using Shared.Models.Media;
@@ -157,11 +158,7 @@ public sealed partial class HybridSession
                     break;
 
                 case PeerLeftEvent left:
-                    _webRTCService.UnregisterAllUserInbounds(left.UserId);
-                    _receivedTracks.RemoveWhere(track => track.UserId == left.UserId);
-                    _receivedCameras.Remove(left.UserId);
-                    SetCameraActive(left.UserId, false);
-                    SetScreenWatched(left.UserId, false);
+                    ForgetPeer(_webRTCService, left.UserId);
 
                     break;
 
@@ -183,6 +180,15 @@ public sealed partial class HybridSession
             // Nobody awaits the chain, and a fault would not stop the next events anyway
             LogPeerEventFailed(exception, Model.Id, peerEvent.GetType().Name);
         }
+    }
+
+    private void ForgetPeer(IWebRTCTransport transport, int userId)
+    {
+        transport.UnregisterAllUserInbounds(userId);
+        _receivedTracks.RemoveWhere(track => track.UserId == userId);
+        _receivedCameras.Remove(userId);
+        SetCameraActive(userId, false);
+        SetScreenWatched(userId, false);
     }
 
     /// <summary>Stops the received tracks of the kinds given up; null keeps a kind.</summary>

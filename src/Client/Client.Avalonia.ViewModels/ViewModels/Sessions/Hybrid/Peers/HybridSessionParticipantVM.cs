@@ -112,6 +112,14 @@ public sealed class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
         this.RaisePropertyChanged(nameof(ShowsReconnecting));
     }
 
+    public void UpdateReconnecting(bool isReconnecting)
+    {
+        if (PeerData.IsReconnecting == isReconnecting)
+            return;
+        PeerData.IsReconnecting = isReconnecting;
+        this.RaisePropertyChanged(nameof(ShowsReconnecting));
+    }
+
     public void UpdatePeerStatus(HybridSessionPeerState newState)
     {
         if (PeerData.State == newState)

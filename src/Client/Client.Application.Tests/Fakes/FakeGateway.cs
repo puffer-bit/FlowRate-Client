@@ -23,6 +23,9 @@ public class FakeGateway : DispatchProxy
     public Func<int, Guid, Shared.Models.DataTransferObjects.ChatCallAction,
         Task<Shared.Models.DataTransferObjects.ChatCallDTO>>? CallHandler { get; set; }
     public int Connects { get; private set; }
+
+    /// <summary>The sessions the server was told we left, in order.</summary>
+    public System.Collections.Concurrent.ConcurrentQueue<int> LeftSessions { get; } = new();
     public int Disconnects { get; private set; }
     public List<(string Token, PushPlatform Platform, PushKey Key)> Registered { get; } = [];
     public List<string> Unregistered { get; } = [];
@@ -336,6 +339,7 @@ public class FakeGateway : DispatchProxy
             case nameof(ICoordinatorGateway.JoinHybridSession):
                 return Task.FromResult<Client.Core.Sessions.Hybrid.TransportParameters?>(null);
             case nameof(ICoordinatorGateway.LeaveSession):
+                LeftSessions.Enqueue((int)args![0]!);
                 return Task.CompletedTask;
             case nameof(ICoordinatorGateway.LoginAsync):
                 try

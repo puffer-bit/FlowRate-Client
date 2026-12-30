@@ -35,5 +35,6 @@ uplink on the side of the **speaker**, the downlink on the way from the SFU to t
 | Rejoins, Logins | New transports and new coordinator connections: speaker / victim / witness |
 | Loss, Concealed, FEC, Jitter, Buffer | The voice of the speaker at the victim while the fault lasts |
 
-The bot keeps its session while the coordinator is away. The desktop and mobile apps leave the voice session at once and
-join again after the login, so in S1 they do worse than the table.
+The bot keeps its session while the coordinator is away. So do the desktop and mobile apps with a server that keeps the
+place (`session-resume`); with an older one, and in calls, they leave the voice at once and join again after the login,
+so in S1 they do worse than the table.

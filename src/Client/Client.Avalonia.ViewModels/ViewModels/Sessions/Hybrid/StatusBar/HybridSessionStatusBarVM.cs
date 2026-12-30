@@ -425,16 +425,37 @@ public sealed class HybridSessionStatusBarVM : ReactiveObject, IEventHandler<Lan
         return ValueTask.CompletedTask;
     }
 
+    /// <summary>The server is lost while the voice goes on: shown in place of the quality of the voice.</summary>
+    public bool IsServerAway
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            this.RaiseAndSetIfChanged(ref field, value);
+
+            if (_state is { } state)
+                ChangeStatus(state);
+        }
+    }
+
     public void ChangeStatus(HybridSessionState newState)
     {
         _state = newState;
-        IsConnected = newState == HybridSessionState.Connected;
+        IsConnected = newState == HybridSessionState.Connected && !IsServerAway;
 
-        if (!IsConnected)
+        if (newState != HybridSessionState.Connected)
             Stats.ResetQuality();
 
         switch (newState)
         {
+            case HybridSessionState.Connected when IsServerAway:
+                IsLoading = true;
+                StatusBarText = Strings.Get("hybrid.serverAway.status");
+                ShortStatusText = Strings.Get("peer.reconnecting");
+                break;
             case HybridSessionState.Connected:
                 IsLoading = false;
                 IconKey = "MarkIcon";

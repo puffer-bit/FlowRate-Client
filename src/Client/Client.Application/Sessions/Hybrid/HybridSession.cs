@@ -151,9 +151,9 @@ public sealed partial class HybridSession : IHybridSession
 
     private readonly Lock _reconnectLock = new();
     private readonly CancellationTokenSource _lifetime = new();
-    private Task _reconnectTask = Task.CompletedTask;
 
-    private bool IsReconnecting => !_reconnectTask.IsCompleted;
+    // The reconnect loop runs; changed under the lock, so that nothing is left to a loop that is just ending
+    private volatile bool _isReconnecting;
 
     // Set from the notifications of the server about the SFU node of the session
     private volatile bool _isWaitingForNode;
@@ -207,6 +207,8 @@ public sealed partial class HybridSession : IHybridSession
 
     public void Connect(TransportParameters? transportParameters)
     {
+        _isResumable = IsResumable;
+
         if (transportParameters == null)
         {
             _isWaitingForNode = true;
@@ -217,7 +219,11 @@ public sealed partial class HybridSession : IHybridSession
         }
 
         if (_webRTCService.Connect(transportParameters))
+        {
+            // Lost and back again while we were joining
+            ScheduleResume();
             return;
+        }
 
         State = HybridSessionState.Failed;
         ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.TransportStartFailed));
@@ -348,7 +354,7 @@ public sealed partial class HybridSession : IHybridSession
             }
 
             // A rejection is reported to the user by the subscriber of RequestRejected
-            if (!result.IsRejected)
+            if (!result.IsRejected && IsServerConnected)
                 ErrorOccurred?.Invoke(new HybridSessionError(HybridSessionErrorKind.DtlsParametersRejected, result.Error.ToString()));
 
             ScheduleReconnect($"the SFU rejected the DTLS parameters: {result.Error}");
@@ -369,6 +375,9 @@ public sealed partial class HybridSession : IHybridSession
     /// </summary>
     private async void ResumeInbounds(IWebRTCTransport transport, IReadOnlyList<string> inboundIds)
     {
+        foreach (var inboundId in inboundIds)
+            _unstartedInbounds[inboundId] = true;
+
         try
         {
             for (var attempt = 1; attempt <= ResumeInboundsAttempts; attempt++)
@@ -380,7 +389,11 @@ public sealed partial class HybridSession : IHybridSession
                 var result = await _coordinatorSession.ResumeInboundsInHybridSession(Model.Id, inboundIds);
 
                 if (result.IsSuccess)
+                {
+                    foreach (var inboundId in inboundIds)
+                        _unstartedInbounds.TryRemove(inboundId, out _);
                     return;
+                }
 
                 LogResumeInboundsFailed(Model.Id, result.Error, attempt);
 
@@ -837,6 +850,16 @@ public sealed partial class HybridSession : IHybridSession
         if (isWatching == _watchedScreens.ContainsKey(userId))
             return RequestResult.Success;
 
+        if (IsServerAway)
+        {
+            if (isWatching)
+                return ErrorCode.NotConnected;
+
+            // The server is told once we are back, see RestoreScreenWatchesAsync
+            SetScreenWatched(userId, false);
+            return RequestResult.Success;
+        }
+
         var transport = _webRTCService;
         var (result, inbounds) = await _coordinatorSession.SetVideoWatchInHybridSession(Model.Id, userId,
             MediaSourceType.Screen, isWatching);
@@ -910,8 +933,12 @@ public sealed partial class HybridSession : IHybridSession
             _webRTCService.SetOutboundMuted(outbound.Id, true);
             IsMicrophoneMuted = true;
 
-            return await _coordinatorSession.SetMicrophoneMuteInHybridSession(Model.Id, true);
+            return await TellServerAsync(() => _coordinatorSession.SetMicrophoneMuteInHybridSession(Model.Id, true));
         }
+
+        // The SFU drops the voice until the server tells it otherwise
+        if (IsServerAway)
+            return ErrorCode.NotConnected;
 
         // Resumed on the server first, so the first words after unmuting are not dropped by a paused producer
         var result = await _coordinatorSession.SetMicrophoneMuteInHybridSession(Model.Id, false);
@@ -966,7 +993,7 @@ public sealed partial class HybridSession : IHybridSession
         IsAfk = isAfk;
         AfkReason = isAfk && !string.IsNullOrWhiteSpace(reason) ? reason.Trim() : null;
 
-        return await _coordinatorSession.SetAfkInHybridSession(Model.Id, isAfk, AfkReason);
+        return await TellServerAsync(() => _coordinatorSession.SetAfkInHybridSession(Model.Id, isAfk, AfkReason));
     }
 
     public async Task<RequestResult> SetMediaSubscriptionAsync(bool voices, bool cameras)
@@ -1006,7 +1033,7 @@ public sealed partial class HybridSession : IHybridSession
                 PublishSpeaking(userId);
         }
 
-        return await _coordinatorSession.SetSoundMuteInHybridSession(Model.Id, isMuted);
+        return await TellServerAsync(() => _coordinatorSession.SetSoundMuteInHybridSession(Model.Id, isMuted));
     }
 
     private void OnSpeakingChanged(IWebRTCTransport transport, int userId, bool isSpeaking)
@@ -1080,7 +1107,7 @@ public sealed partial class HybridSession : IHybridSession
         }
 
         // While reconnecting the loop owns the state, the attempts only report their success
-        if (IsReconnecting)
+        if (_isReconnecting)
         {
             // Nothing is left to wait for
             if (_isRecoveryAwaited && state is WebRTCConnectionState.Failed or WebRTCConnectionState.Fatal
@@ -1117,19 +1144,61 @@ public sealed partial class HybridSession : IHybridSession
     {
         lock (_reconnectLock)
         {
-            if (IsDisposed || IsReconnecting)
+            if (IsDisposed || _isReconnecting)
                 return;
 
             LogTransportLost(Model.Id, reason);
+            StartReconnectLoop(waitForRecovery);
+        }
+    }
 
-            var cancellationToken = _lifetime.Token;
-            _reconnectTask = Task.Run(() => ReconnectLoopAsync(waitForRecovery, cancellationToken), CancellationToken.None);
+    /// <summary>
+    /// Has the reconnect loop return to our place in the session, if we are back at the server after losing it. A loop
+    /// that already runs does it on its next round, or once it ends.
+    /// </summary>
+    private void ScheduleResume()
+    {
+        lock (_reconnectLock)
+        {
+            if (_isReconnecting || !IsResumeDue)
+                return;
+
+            StartReconnectLoop(waitForRecovery: false);
+        }
+    }
+
+    // Called under the lock
+    private void StartReconnectLoop(bool waitForRecovery)
+    {
+        _isReconnecting = true;
+        var cancellationToken = _lifetime.Token;
+        _ = Task.Run(() => RunReconnectAsync(waitForRecovery, cancellationToken), CancellationToken.None);
+    }
+
+    private async Task RunReconnectAsync(bool waitForRecovery, CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            await ReconnectLoopAsync(waitForRecovery, cancellationToken);
+            waitForRecovery = false;
+
+            lock (_reconnectLock)
+            {
+                // The server came back while the loop was ending, or was lost again as we returned
+                if (IsResumeDue)
+                    continue;
+
+                _isReconnecting = false;
+                return;
+            }
         }
     }
 
     private async Task ReconnectLoopAsync(bool waitForRecovery, CancellationToken cancellationToken)
     {
-        State = _isWaitingForNode ? HybridSessionState.WaitingForSfuNode : HybridSessionState.Reconnecting;
+        // The media went on without the server: nothing of it changes while we return to our place
+        if (!IsResumeDue || !IsTransportAlive)
+            State = _isWaitingForNode ? HybridSessionState.WaitingForSfuNode : HybridSessionState.Reconnecting;
 
         try
         {
@@ -1177,9 +1246,32 @@ public sealed partial class HybridSession : IHybridSession
                 if (_isWaitingForNode)
                     continue;
 
+                if (IsTransportAlive && IsResumeDue)
+                {
+                    LogReconnectAttemptStarted(Model.Id, attempt);
+
+                    switch (await ResumeAsync(cancellationToken))
+                    {
+                        case ResumeOutcome.Unanswered:
+                            continue;
+                        case ResumeOutcome.Refused:
+                            _isRejoinRequired = true;
+                            break;
+                        // Failed meanwhile, which was left to this loop
+                        case ResumeOutcome.Resumed when !IsTransportAlive:
+                            waitForRecovery = _webRTCService.ConnectionState == WebRTCConnectionState.Disconnected;
+                            attempt = 0;
+                            continue;
+                        case ResumeOutcome.Resumed:
+                            State = HybridSessionState.Connected;
+                            return;
+                    }
+                }
+
                 // A disconnected transport may come back on its own during the first pause, unless
-                // the server dropped what the node held for us
-                if (!_isRejoinRequired && _webRTCService.ConnectionState == WebRTCConnectionState.Connected)
+                // the server dropped what the node held for us. Without the server it just goes on,
+                // and we return to our place once the server is back
+                if (IsTransportAlive)
                 {
                     LogTransportRecovered(Model.Id);
                     State = HybridSessionState.Connected;
@@ -1189,7 +1281,7 @@ public sealed partial class HybridSession : IHybridSession
                 if (State != HybridSessionState.WaitingForSfuNode)
                     State = HybridSessionState.Reconnecting;
 
-                // A lost coordinator closes the opened sessions, but its own reconnect may still bring it back
+                // The coordinator reconnects on its own, and wakes the loop once it is back
                 if (_coordinatorSession.ConnectionStatus != CoordinatorState.Connected)
                 {
                     LogReconnectAttemptSkipped(Model.Id, attempt);
@@ -1244,14 +1336,28 @@ public sealed partial class HybridSession : IHybridSession
         cancellationToken.ThrowIfCancellationRequested();
     }
 
-    // An attempt needs the coordinator, so the loop has been skipping them until now
+    /// <summary>Our tracks and those of the others go on over the transport, and the server has not dropped them.</summary>
+    private bool IsTransportAlive => !_isRejoinRequired && !_isWaitingForNode
+                                     && _webRTCService.ConnectionState == WebRTCConnectionState.Connected;
+
     private void OnCoordinatorStateChanged(CoordinatorState state)
     {
-        if (state != CoordinatorState.Connected || !IsReconnecting)
+        if (state != CoordinatorState.Connected)
+        {
+            Interlocked.Increment(ref _serverLosses);
+            ServerAwayChanged?.Invoke();
             return;
+        }
 
-        _isCoordinatorRestored = true;
-        WakeReconnect();
+        // An attempt needs the coordinator, so the loop has been skipping them until now
+        if (_isReconnecting)
+        {
+            _isCoordinatorRestored = true;
+            WakeReconnect();
+        }
+
+        // The loop may be ending just now
+        ScheduleResume();
     }
 
     /// <summary>
@@ -1271,13 +1377,24 @@ public sealed partial class HybridSession : IHybridSession
     {
         var transport = ReplaceTransport(cancellationToken);
 
+        var losses = Volatile.Read(ref _serverLosses);
         RequestResult result;
         TransportParameters? parameters;
 
         try
         {
             (result, parameters) = await _coordinatorSession.JoinHybridSession(Model.Id, ClientEpoch,
-                IsCameraOnDemand, DecodedCodecs, ReceiveSettings);
+                IsCameraOnDemand, DecodedCodecs, ReceiveSettings, IsResumable);
+
+            if (result.IsSuccess)
+            {
+                _isResumable = IsResumable;
+
+                if (IsServerLossUnhandled)
+                    await ReloadPeersAsync();
+
+                CompleteServerLosses(losses);
+            }
         }
         catch (Exception exception)
         {
@@ -1329,6 +1446,7 @@ public sealed partial class HybridSession : IHybridSession
         }
 
         ReplayVideoPauses(transport);
+        _unstartedInbounds.Clear();
 
         // The producer belonged to the old transport, the owner starts the voice again once connected
         _voiceOutbound = null;

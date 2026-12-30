@@ -26,6 +26,40 @@ public interface IHybridSession : IDisposable
     /// </summary>
     string ClientEpoch { get; }
 
+    /// <summary>
+    /// The session goes on without the server for a while: it is joined as one we return to, and after a lost
+    /// connection we take our place there again on the same transport.
+    /// </summary>
+    bool IsResumable { get; }
+
+    /// <summary>
+    /// The server is lost, or back without knowing it of this session yet, while the media goes on. Stops and mutes
+    /// hold here at once and reach it later; whatever needs its answer, such as a start or an unmute, is refused with
+    /// <see cref="Shared.Enums.ErrorCode.NotConnected"/>. Always false when <see cref="IsResumable"/> is.
+    /// </summary>
+    bool IsServerAway { get; }
+
+    /// <summary>Raised when <see cref="IsServerAway"/> may have changed, on any thread.</summary>
+    event Action? ServerAwayChanged;
+
+    /// <summary>
+    /// Raised once the server is back after a loss, with everyone in the session now. Whatever the server tells later
+    /// comes after it. Raised on the socket thread.
+    /// </summary>
+    event Action<HybridSessionPeersRestored>? PeersRestored;
+
+    /// <summary>
+    /// Raised after we returned to our place in the session, and the tracks of the others are in step with the server.
+    /// Ours are brought in step by <see cref="RestoreOwnTracksAsync"/>. Raised on any thread.
+    /// </summary>
+    event Action? Resumed;
+
+    /// <summary>
+    /// Compares our tracks with those the server had as we returned: one it has lost stops here, one we stopped
+    /// meanwhile stops there, and it learns of a microphone muted meanwhile. Not to be run next to a start or a stop.
+    /// </summary>
+    Task RestoreOwnTracksAsync();
+
     /// <summary>A join without transport enters the session while waiting for an SFU node.</summary>
     void Connect(TransportParameters? transportParameters);
     
