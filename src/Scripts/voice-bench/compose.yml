@@ -1,0 +1,25 @@
+# Puts the server and the SFU into a network of their own, where voice-bench.py spoils the way of one participant.
+# Added to docker-compose.yml of FlowRate-Server by the script. The addresses are fixed: the SFU announces its own,
+# and a container that was killed comes back to the same place. Each lane of the bench is a copy of all this.
+services:
+  mediasoup:
+    network_mode: !reset null
+    environment:
+      GRPC_BIND: 0.0.0.0:50051
+    networks:
+      voice-bench:
+        ipv4_address: 10.77.${LANE:?}.11
+
+  server:
+    network_mode: !reset null
+    extra_hosts: !reset []
+    networks:
+      voice-bench:
+        ipv4_address: 10.77.${LANE:?}.10
+
+networks:
+  voice-bench:
+    name: voice-bench-${LANE:?}
+    ipam:
+      config:
+        - subnet: 10.77.${LANE:?}.0/24

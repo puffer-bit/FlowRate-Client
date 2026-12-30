@@ -43,9 +43,11 @@ disconnects.
 | `--file <path>` | Audio file to play in a loop: wav, mp3, ogg, flac or raw PCM. |
 | `--play <path\|url>` | Play a file or a stream once, decoded as it plays, then stay silent: through `PcmAudioInput` and `AudioPlayer` of the SDK. Not with `--file`. |
 | `--record <folder>` | Write the voice of every participant each bot hears into `<folder>/bot<n>/user<id>.wav`, as it arrives through `AudioReceived`. Needs a libwebrtc built from 0.8.2 on. |
+| `--voice-log <file>` | Write what the network did to the voices the bot hears, a JSON object per line: the silences, the states of the coordinator and of the transport, and the statistics of each voice. For speakers that never fall silent. Bots after the first add their number to the name. |
 | `--stream <path\|url>` | Play a video file or stream once, picture and sound, through `VideoPlayer` and `RawVideoInput` of the SDK. Shown as a screen with its sound in stereo by default; not with `--screen`. |
 | `--stream-as <screen\|camera>` | Show `--stream` as a screen, its sound as the sound of the screen, or as a camera, its sound as the voice (not with `--file`, `--play` or `--camera`). Default: screen. |
 | `--camera` | Send a camera: a square of the colour of the bot going round a black picture, drawn by the bot through `RawVideoInput`. |
+| `--camera-noise` | Fill the picture of `--camera` with noise, which takes all the bitrate a camera may have. Implies `--camera`. |
 | `--raw-rate <hz>` | Sample rate of a raw 16-bit PCM file, which has no header. Only with `--file`. |
 | `--raw-channels <n>` | Channel count of a raw PCM file. Default: 1. |
 | `--tone <hz>` | Sine tone frequency when no file is given; each next bot plays 37 Hz higher, so the tones do not beat. Default: 440. |

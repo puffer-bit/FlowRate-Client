@@ -22,6 +22,9 @@ internal sealed record BotOptions
                                    silent: the way of the SDK, PcmAudioInput and AudioPlayer.
           --record <folder>        Write the voice of every participant the bot hears into a WAV
                                    file of its own in the folder, as it arrives.
+          --voice-log <file>       Write the silences in the voices the bot hears, the states of its
+                                   connections and the statistics of the voices, a JSON object per
+                                   line. Bots after the first add their number to the name.
           --stream <path|url>      Play a video file or stream once, picture and sound, through
                                    VideoPlayer and RawVideoInput of the SDK. Shown as a screen with
                                    its stereo sound by default.
@@ -30,6 +33,8 @@ internal sealed record BotOptions
                                    or as a camera, its sound as the voice. Default: screen.
           --camera                 Send a camera: a picture the bot draws itself, through
                                    RawVideoInput.
+          --camera-noise           Fill that picture with noise, which takes all the bitrate a
+                                   camera may have. Implies --camera.
           --raw-rate <hz>          Sample rate of a raw 16-bit PCM file, which carries no header.
           --raw-channels <n>       Channel count of a raw PCM file. Default: 1.
           --tone <hz>              Play a sine tone instead of a file. Default when no file: 440.
@@ -118,9 +123,11 @@ internal sealed record BotOptions
     public string? File { get; init; }
     public string? Play { get; init; }
     public string? Record { get; init; }
+    public string? VoiceLog { get; init; }
     public string? Stream { get; init; }
     public bool StreamAsCamera { get; init; }
     public bool Camera { get; init; }
+    public bool CameraNoise { get; init; }
     public int? RawSampleRate { get; init; }
     public int RawChannels { get; init; } = 1;
     public double ToneFrequency { get; init; } = 440;
@@ -164,9 +171,10 @@ internal sealed record BotOptions
     /// <exception cref="ArgumentException">An option is missing or malformed.</exception>
     public static BotOptions? Parse(IReadOnlyList<string> args)
     {
-        string? server = null, password = null, session = null, file = null, play = null, record = null, stream = null;
+        string? server = null, password = null, session = null, file = null, play = null, record = null, voiceLog = null, stream = null;
         var streamAsCamera = false;
         var camera = false;
+        var cameraNoise = false;
         int? rawRate = null, speakers = null, muteSeconds = null, screenSeconds = null, screenDelaySeconds = null, rejoinSeconds = null, watchSeconds = null;
         var watch = false;
         int rawChannels = 1, count = 1;
@@ -222,6 +230,9 @@ internal sealed record BotOptions
                 case "--record":
                     record = Value();
                     break;
+                case "--voice-log":
+                    voiceLog = Value();
+                    break;
                 case "--stream":
                     stream = Value();
                     break;
@@ -234,6 +245,10 @@ internal sealed record BotOptions
                     };
                     break;
                 case "--camera":
+                    camera = true;
+                    break;
+                case "--camera-noise":
+                    cameraNoise = true;
                     camera = true;
                     break;
                 case "--raw-rate":
@@ -403,9 +418,11 @@ internal sealed record BotOptions
             File = file,
             Play = play,
             Record = record,
+            VoiceLog = voiceLog,
             Stream = stream,
             StreamAsCamera = streamAsCamera,
             Camera = camera,
+            CameraNoise = cameraNoise,
             RawSampleRate = rawRate,
             RawChannels = rawChannels,
             ToneFrequency = tone,

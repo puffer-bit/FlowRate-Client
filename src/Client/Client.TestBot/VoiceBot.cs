@@ -44,6 +44,9 @@ internal sealed partial class VoiceBot
     private readonly AudioPlayer? _player;
     private readonly VoiceRecorder? _recorder;
 
+    // --voice-log: what the network did to the voices heard
+    private readonly VoiceLog? _voiceLog;
+
     // --stream: a video into a picture and a sound of its own; --camera: a picture the bot draws
     private readonly VideoPlayer? _videoPlayer;
     private readonly RawVideoInput? _streamPicture;
@@ -103,6 +106,11 @@ internal sealed partial class VoiceBot
             _recorder = new VoiceRecorder(Path.Combine(folder, $"bot{index + 1}"),
                 services.GetRequiredService<ILogger<VoiceRecorder>>());
 
+        if (options.VoiceLog is { } voiceLog)
+            _voiceLog = new VoiceLog(
+                index == 0 ? voiceLog : Path.ChangeExtension(voiceLog, $".{index + 1}{Path.GetExtension(voiceLog)}"),
+                services.GetRequiredService<ILogger<VoiceLog>>());
+
         _services = services;
         _hybrid = hybrid;
         _logger = services.GetRequiredService<ILogger<VoiceBot>>();
@@ -132,6 +140,8 @@ internal sealed partial class VoiceBot
         _isCounted = true;
         _coordinator.StateChanged += state =>
         {
+            _voiceLog?.CoordinatorChanged(state);
+
             // Counted once per drop and once per return, whatever states lie between
             if (state == CoordinatorState.Connected && !_isCounted)
             {
@@ -335,6 +345,8 @@ internal sealed partial class VoiceBot
         };
         connection.Closed += closed =>
         {
+            _voiceLog?.Closed(closed.Reason.ToString());
+
             if (closed.Reason != HybridSessionCloseReason.Left)
                 Log($"out of the session: {closed.Reason} {closed.Message}");
         };
@@ -343,12 +355,13 @@ internal sealed partial class VoiceBot
         _ = connection.SetMediaReceivingAsync(voices: true, cameras: _isWatchWanted);
 
         if (_recorder is { } recorder)
-        {
             connection.VoiceAudioReceived += recorder.Write;
 
-            if (!connection.SetAudioReceiving(true))
-                Log("failed to record: the libwebrtc next to the executable cannot hand the voices out, rebuild it");
-        }
+        if (_voiceLog is { } voiceLog)
+            WriteVoiceLog(voiceLog, connection, self);
+
+        if ((_recorder != null || _voiceLog != null) && !connection.SetAudioReceiving(true))
+            Log("failed to listen: the libwebrtc next to the executable cannot hand the voices out, rebuild it");
 
         using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
         {
@@ -405,6 +418,25 @@ internal sealed partial class VoiceBot
                 new ScreenShareSettings { Framerate = camera.Framerate });
             Log(cameraResult.IsSuccess ? "sending a drawn camera" : $"failed to send the camera: {cameraResult}");
         }
+    }
+
+    private static void WriteVoiceLog(VoiceLog log, HybridSessionConnection connection, int self)
+    {
+        var epoch = connection.Session.ClientEpoch;
+
+        log.Joined(self);
+        connection.VoiceAudioReceived += log.Hear;
+        connection.Session.PerfSampled += log.Measured;
+        connection.StateChanged += state =>
+        {
+            // Each join has an epoch of its own, a transport that recovered keeps the old one
+            var isNew = connection.Session.ClientEpoch != epoch;
+
+            if (state == HybridSessionState.Connected)
+                epoch = connection.Session.ClientEpoch;
+
+            log.TransportChanged(state, isNew);
+        };
     }
 
     private async Task ToggleWatchForeverAsync(TimeSpan interval, CancellationToken cancellationToken)
@@ -580,7 +612,11 @@ internal sealed partial class VoiceBot
 
             for (var tick = 0; await timer.WaitForNextTickAsync(cancellationToken); tick++)
             {
-                Array.Clear(frame);
+                if (_options.CameraNoise)
+                    Random.Shared.NextBytes(frame);
+                else
+                    Array.Clear(frame);
+
                 var angle = tick * 0.08;
                 var left = (int)((camera.Width - Side) / 2.0 * (1 + Math.Cos(angle)));
                 var top = (int)((camera.Height - Side) / 2.0 * (1 + Math.Sin(angle)));
@@ -739,6 +775,9 @@ internal sealed partial class VoiceBot
             await recorder.DisposeAsync();
             Log($"recorded the voices into {recorder.Folder}");
         }
+
+        if (_voiceLog is { } voiceLog)
+            await voiceLog.DisposeAsync();
 
         try
         {
