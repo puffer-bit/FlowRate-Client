@@ -47,3 +47,6 @@ src/Client/Client.Avalonia.Assets/IconsBackup/
 !/src/Client/Client.Avalonia.Android/Signing/signing.env.example
 *.keystore
 *.jks
+
+# Memory measurements of memory.sh
+/src/Scripts/bash/*.jsonl

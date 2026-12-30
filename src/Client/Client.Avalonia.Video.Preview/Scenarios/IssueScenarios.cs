@@ -1,14 +1,16 @@
 using System.Collections.Generic;
 using Client.Analyzers.Streams;
 
-namespace Client.Avalonia.Video.Preview.Analyzers;
+namespace Client.Avalonia.Video.Preview;
 
 /// <param name="Framerate">How fast the pattern is fed meanwhile; 0 freezes it.</param>
 /// <param name="ClearsPicture">The surface is cleared, as when the decoder fails.</param>
-public sealed record IssueScenario(string Name, int Framerate, IReadOnlyList<StreamIssue> Issues, bool ClearsPicture = false);
+internal sealed record IssueScenario(string Name, int Framerate, IReadOnlyList<StreamIssue> Issues, bool ClearsPicture = false);
 
-/// <summary>The states the test cycles through, with figures the analyzer might report.</summary>
-public static class IssueScenarios
+/// <summary>
+/// The states the test cycles through, with figures the analyzer might report. Every kind of issue is in one of them.
+/// </summary>
+internal static class IssueScenarios
 {
     public const int NormalFramerate = 60;
 
@@ -55,6 +57,14 @@ public static class IssueScenarios
         new("Sound breaks up", NormalFramerate,
         [
             new(StreamIssueKind.AudioConcealed, StreamIssueSeverity.Warning, 7.5)
+        ]),
+        new("Long way to the server", NormalFramerate,
+        [
+            new(StreamIssueKind.HighRoundTrip, StreamIssueSeverity.Warning, 320)
+        ]),
+        new("Our own share: packets wait to leave", NormalFramerate,
+        [
+            new(StreamIssueKind.SendDelayed, StreamIssueSeverity.Warning, 450)
         ]),
         new("Our own share: slow encoder, slow network", NormalFramerate,
         [

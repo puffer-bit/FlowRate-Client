@@ -1,0 +1,108 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:preview="clr-namespace:Client.Avalonia.Video.Preview"
+        xmlns:panels="clr-namespace:Client.Avalonia.Controls.Panels;assembly=Client.Avalonia.Controls"
+        xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+        xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+        xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
+        xmlns:hybridViews="clr-namespace:Client.Views.Sessions.Hybrid;assembly=Client.Avalonia.Views.Desktop"
+        xmlns:listViews="clr-namespace:Client.Views.Sessions.List;assembly=Client.Avalonia.Views.Desktop"
+        xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+        x:Class="Client.Avalonia.Video.Preview.MainWindow"
+        Title="FlowRate — video preview lab"
+        Width="1560" Height="880"
+        MinWidth="960" MinHeight="600"
+        Background="{DynamicResource BackgroundBrush}">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+        <!-- The members of the made-up session, in the rows of the client: the button of a row starts and stops
+             watching its stream -->
+        <DockPanel x:Name="MembersPanel" Width="250">
+            <TextBlock DockPanel.Dock="Top" x:Name="MembersTitle" Theme="{StaticResource CaptionStrong}"
+                       Foreground="{DynamicResource SecondaryTextBrush}" Margin="14,12,14,6"/>
+            <ListBox x:Name="MemberList" Background="Transparent" BorderThickness="0" Padding="8,0,8,8"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ItemsPanel="{StaticResource SessionListPanel}" ItemContainerTheme="{StaticResource PeerListItem}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="listVm:PeerVM">
+                        <listViews:HybridSessionPeer/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- The same surface as in a session of the client: a tile for each stream -->
+        <ItemsControl x:Name="Tiles" Grid.Column="1">
+            <ItemsControl.ItemContainerTheme>
+                <ControlTheme TargetType="ContentPresenter" x:DataType="hybridVm:ScreenStreamVM">
+                    <Setter Property="IsVisible" Value="{Binding !IsHidden}"/>
+                    <Setter Property="anim:Presence.Appear" Value="Grow"/>
+                </ControlTheme>
+            </ItemsControl.ItemContainerTheme>
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <panels:AnimatedUniformGrid/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="hybridVm:ScreenStreamVM">
+                    <hybridViews:HybridScreenTile/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid x:Name="LabPanel" Grid.Column="2" Width="288" RowDefinitions="Auto,Auto,*,Auto" Margin="16" RowSpacing="16">
+            <StackPanel x:Name="CapturePanel" Spacing="8">
+                <TextBlock Text="PipeWire" Theme="{StaticResource Subtitle}"/>
+                <StackPanel x:Name="CaptureOptions" Spacing="4">
+                    <CheckBox x:Name="DmaBufBox" Content="DMA-BUF (GPU capture)" IsChecked="True"/>
+                    <CheckBox x:Name="CopyBuffersBox" Content="Copy buffers (system memory only)"
+                              IsEnabled="{Binding !#DmaBufBox.IsChecked}"/>
+                    <CheckBox x:Name="CaptureOnlyBox" Content="Capture only (no rendering)"/>
+                </StackPanel>
+                <Button x:Name="CaptureButton" Content="Start PipeWire" IsEnabled="False"
+                        HorizontalAlignment="Stretch" Click="OnCaptureClick"/>
+            </StackPanel>
+
+            <TextBlock x:Name="StatusText" Grid.Row="1" TextWrapping="Wrap" IsVisible="False"/>
+
+            <DockPanel x:Name="ScenarioPanel" Grid.Row="2">
+                <TextBlock DockPanel.Dock="Top" Text="Issue scenarios" Theme="{StaticResource Subtitle}"/>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8" Margin="0,8">
+                    <Button Content="Previous" Click="OnPreviousClick"/>
+                    <Button Grid.Column="1" x:Name="PauseButton" Content="Pause" Click="OnPauseClick"/>
+                    <Button Grid.Column="2" Content="Next" Click="OnNextClick"/>
+                    <TextBlock Grid.Column="3" x:Name="CountdownText" Theme="{StaticResource Caption}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+                <TextBlock DockPanel.Dock="Bottom" x:Name="IssuesText" TextWrapping="Wrap"
+                           Theme="{StaticResource Caption}" MinHeight="72" Margin="0,8,0,0"/>
+                <ListBox x:Name="ScenarioList" Background="Transparent" SelectionChanged="OnScenarioSelected">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="preview:IssueScenario">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <!-- The badges and their details follow both: this tries them in each -->
+            <Grid Grid.Row="3" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                <Button Grid.Row="1" Grid.ColumnSpan="2" Content="Full screen (F11)" HorizontalAlignment="Stretch"
+                        Click="OnFullScreenClick"/>
+                <ComboBox x:Name="LanguageBox" HorizontalAlignment="Stretch" SelectionChanged="OnLanguageSelected">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="l:StringTable">
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox x:Name="ThemeBox" Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="0"
+                          SelectionChanged="OnThemeSelected">
+                    <!-- In the order of ThemePresets.All -->
+                    <ComboBoxItem Content="Dark theme"/>
+                    <ComboBoxItem Content="Light theme"/>
+                </ComboBox>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

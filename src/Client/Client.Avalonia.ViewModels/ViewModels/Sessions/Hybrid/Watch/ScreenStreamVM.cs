@@ -209,7 +209,7 @@ public sealed class ScreenStreamVM : ReactiveObject, IVolumeControl
     public IReadOnlyList<StreamIssue> Issues
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        internal set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
     /// <summary>

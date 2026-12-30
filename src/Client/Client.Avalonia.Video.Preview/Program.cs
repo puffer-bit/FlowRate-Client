@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Client.GStreamer.Loader;
 using Microsoft.Extensions.Logging;
+using ReactiveUI.Avalonia;
 
 namespace Client.Avalonia.Video.Preview;
 
@@ -40,5 +41,6 @@ internal static class Program
                 RenderingMode = [Win32RenderingMode.AngleEgl, Win32RenderingMode.Software]
             })
             .With(new SkiaOptions { MaxGpuResourceSizeBytes = 256 * 1024 * 1024 })
-            .UseSkia();
+            .UseSkia()
+            .UseReactiveUI(_ => { });
 }
