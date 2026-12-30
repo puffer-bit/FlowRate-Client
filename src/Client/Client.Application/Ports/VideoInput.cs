@@ -18,7 +18,21 @@ public abstract record VideoInput;
 /// </param>
 /// <param name="Width">Width of the picture in pixels as the portal reported it, or 0 when it did not.</param>
 /// <param name="Height">Height of the picture in pixels, or 0 when the portal did not report it.</param>
-public sealed record PipeWireVideoInput(uint NodeId, SafeHandle Remote, int Width = 0, int Height = 0) : VideoInput;
+/// <param name="Kind">What was picked, or unknown when the portal did not say.</param>
+/// <param name="Position">
+/// Where the picked monitor is on the desktop, in the units of the compositor, as the size is; null when the portal did
+/// not report it. A window has none.
+/// </param>
+public sealed record PipeWireVideoInput(uint NodeId, SafeHandle Remote, int Width = 0, int Height = 0,
+    PipeWireSourceKind Kind = PipeWireSourceKind.Unknown, (int X, int Y)? Position = null) : VideoInput;
+
+/// <summary>What the user picked in the dialog of the desktop portal.</summary>
+public enum PipeWireSourceKind
+{
+    Unknown,
+    Monitor,
+    Window
+}
 
 /// <summary>
 /// A whole monitor, by its HMONITOR.

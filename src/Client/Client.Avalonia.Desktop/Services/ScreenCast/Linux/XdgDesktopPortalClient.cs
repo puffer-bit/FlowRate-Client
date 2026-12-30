@@ -134,12 +134,12 @@ public sealed partial class XdgDesktopPortalClient : IScreenCastClient
                 return null;
             }
 
-            var (nodeId, width, height) = ReadFirstStream(started);
+            var stream = ReadFirstStream(started);
             var remote = await OpenPipeWireRemoteAsync(connection, sessionPath);
 
-            LogStreamGranted(nodeId, width, height);
+            LogStreamGranted(stream.NodeId, stream.Kind, stream.Width, stream.Height, stream.Position);
 
-            return new PipeWireVideoInput(nodeId, remote, width, height);
+            return new PipeWireVideoInput(stream.NodeId, remote, stream.Width, stream.Height, stream.Kind, stream.Position);
         }
         catch (Exception exception) when (exception is not (ScreenCastException or OperationCanceledException
                                               or ObjectDisposedException))
@@ -304,31 +304,45 @@ public sealed partial class XdgDesktopPortalClient : IScreenCastClient
     }
 
     /// <summary>
-    /// The node and the size of the first stream: a(ua{sv}), one entry per selected source, and
-    /// only one can be selected. The size is optional, a portal that leaves it out gives zeros.
+    /// The first stream: a(ua{sv}), one entry per selected source, and only one can be selected. Everything but the
+    /// node is optional.
     /// </summary>
-    private static (uint NodeId, int Width, int Height) ReadFirstStream(Dictionary<string, VariantValue> results)
+    private static PortalStream ReadFirstStream(Dictionary<string, VariantValue> results)
     {
         if (!results.TryGetValue("streams", out var streams) || streams.Count == 0)
             throw new ScreenCastException(ScreenCastError.PortalFailed, "Portal returned no streams");
 
         var stream = streams.GetItem(0);
-        var nodeId = stream.GetItem(0).GetUInt32();
+        var result = new PortalStream(stream.GetItem(0).GetUInt32());
 
         try
         {
             var properties = stream.GetItem(1).GetDictionary<string, VariantValue>();
 
             if (properties.TryGetValue("size", out var size) && size.Count == 2)
-                return (nodeId, size.GetItem(0).GetInt32(), size.GetItem(1).GetInt32());
+                result = result with { Width = size.GetItem(0).GetInt32(), Height = size.GetItem(1).GetInt32() };
+
+            if (properties.TryGetValue("source_type", out var type))
+                result = result with
+                {
+                    Kind = type.GetUInt32() switch
+                    {
+                        SourceTypeMonitor => PipeWireSourceKind.Monitor,
+                        SourceTypeWindow => PipeWireSourceKind.Window,
+                        _ => PipeWireSourceKind.Unknown
+                    }
+                };
+
+            if (properties.TryGetValue("position", out var position) && position.Count == 2)
+                result = result with { Position = (position.GetItem(0).GetInt32(), position.GetItem(1).GetInt32()) };
         }
         catch (Exception exception) when (exception is InvalidCastException or InvalidOperationException
                                               or ArgumentException or DBusExceptionBase)
         {
-            // The size is a hint, a stream described in an unexpected way is still captured
+            // These are hints, a stream described in an unexpected way is still captured
         }
 
-        return (nodeId, 0, 0);
+        return result;
     }
 
     private static string GetString(Dictionary<string, VariantValue> results, string key) =>
@@ -422,4 +436,7 @@ public sealed partial class XdgDesktopPortalClient : IScreenCastClient
         _connection?.Dispose();
         _connection = null;
     }
+
+    private readonly record struct PortalStream(uint NodeId, int Width = 0, int Height = 0,
+        PipeWireSourceKind Kind = PipeWireSourceKind.Unknown, (int X, int Y)? Position = null);
 }
