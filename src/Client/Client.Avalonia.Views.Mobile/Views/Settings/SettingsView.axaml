@@ -304,6 +304,14 @@
                     <ToggleSwitch Theme="{StaticResource RowSwitch}" IsChecked="{Binding KeepScreenOnWhileWatching}"/>
                 </ui:SettingsRow>
             </ui:SettingsCard>
+            <!-- Shown only while the phone does not let a call open over the lock screen -->
+            <controls:SettingsHeader x:Name="CallsHeader" services:SettingText.Section="behavior.calls" IsVisible="False"/>
+            <ui:SettingsCard x:Name="CallsCard" IsVisible="False">
+                <ui:SettingsRow services:SettingText.Key="behavior.fullScreenCalls" ContentPlacement="Below">
+                    <Button MinHeight="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Click="OnFullScreenCallsClick" Content="{l:Text settings.behavior.fullScreenCalls.open}"/>
+                </ui:SettingsRow>
+            </ui:SettingsCard>
             <!-- The microphone button blinks when we talk and nobody hears it; the phone has no push to talk -->
             <controls:SettingsHeader services:SettingText.Section="behavior.warnings"/>
             <ui:SettingsCard>

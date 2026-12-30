@@ -308,6 +308,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+      # For Google Play, uploaded there by hand. The name keeps it out of the release: release.yml takes the
+      # artifacts that begin with FlowRateClient-<version>-
+      - uses: actions/upload-artifact@v7
+        with:
+          name: GooglePlay-${{ needs.version.outputs.version }}
+          path: dist/${{ needs.version.outputs.version }}/android-play
+          if-no-files-found: error
+          compression-level: 0
+
   browser:
     name: web
     needs: version

@@ -23,7 +23,7 @@ below, each under its own license.
 | System.Management | MIT |
 | Tmds.DBus.Protocol | MIT |
 | Velopack | MIT |
-| Xamarin.Firebase.Core, Xamarin.Firebase.Messaging (Android) | MIT and Apache-2.0 |
+| Xamarin.Firebase.Messaging (Android) | MIT and Apache-2.0 |
 
 ## Fonts
 

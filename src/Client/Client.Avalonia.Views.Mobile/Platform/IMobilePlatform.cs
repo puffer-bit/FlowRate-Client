@@ -32,6 +32,15 @@ public interface IMobilePlatform
     /// <summary>Turns the screen to landscape, or lets it follow the phone again.</summary>
     void SetLandscape(bool landscape);
 
+    /// <summary>
+    /// Whether an incoming call may open its screen over the lock screen. The user can turn that off in the
+    /// settings of the phone, and a call is a plain notification then.
+    /// </summary>
+    bool CanShowCallsFullScreen { get; }
+
+    /// <summary>Opens the settings of the phone where calls are allowed to use the whole screen.</summary>
+    void OpenFullScreenCallSettings();
+
     /// <summary>Offers the text to the other applications of the phone, by the share sheet of the system.</summary>
     void ShareText(string text, string title);
 

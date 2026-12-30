@@ -8,9 +8,15 @@
         <!-- Not Client.Android: inside the Client namespace that name would hide the Android SDK namespace -->
         <RootNamespace>Client.Droid</RootNamespace>
         <ApplicationId>com.flowrate.client</ApplicationId>
-        <ApplicationVersion>6</ApplicationVersion>
         <ApplicationDisplayVersion>1.3.0</ApplicationDisplayVersion>
-        <AndroidPackageFormat>apk</AndroidPackageFormat>
+        <!-- Google Play takes a version code only once: raise this for another upload of the same version, up to
+             99, and set it back to 0 with the next version -->
+        <AndroidBuildOfVersion>0</AndroidBuildOfVersion>
+        <!-- The version code, 1.3.0 build 0 is 1030000: a later version always has a greater one -->
+        <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(ApplicationDisplayVersion)').Major), 1000000)), $([MSBuild]::Multiply($([System.Version]::Parse('$(ApplicationDisplayVersion)').Minor), 10000)))), $([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(ApplicationDisplayVersion)').Build), 100)), $(AndroidBuildOfVersion)))))</ApplicationVersion>
+        <AndroidPackageFormats>apk</AndroidPackageFormats>
+        <!-- Set by the publish scripts: the .aab Google Play takes, and the .apk made from it -->
+        <AndroidPackageFormats Condition="'$(GooglePlayBundle)' == 'true'">aab;apk</AndroidPackageFormats>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     </PropertyGroup>
 
@@ -30,7 +36,6 @@
         <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.2" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
         <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.2" />
-        <PackageReference Include="Xamarin.Firebase.Core" Version="121.1.1.20" />
         <PackageReference Include="Xamarin.Firebase.Messaging" Version="125.1.3" />
         <PackageReference Include="Xamarin.GooglePlayServices.Code.Scanner" Version="116.1.0.17" />
     </ItemGroup>

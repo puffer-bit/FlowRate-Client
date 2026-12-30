@@ -1,7 +1,10 @@
+using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Provider;
 using Client.Droid.Platform.Media;
 using Client.Mobile.Platform;
+using Serilog;
 
 namespace Client.Droid.Platform;
 
@@ -32,6 +35,29 @@ internal sealed class AndroidMobilePlatform : IMobilePlatform
     {
         if (MainActivity.Current is { } activity)
             activity.RequestedOrientation = landscape ? ScreenOrientation.SensorLandscape : ScreenOrientation.Unspecified;
+    }
+
+    // Before Android 14 the permission of the manifest is enough
+    public bool CanShowCallsFullScreen =>
+        !System.OperatingSystem.IsAndroidVersionAtLeast(34)
+        || global::Android.App.Application.Context.GetSystemService(Context.NotificationService)
+            is not NotificationManager notifications
+        || notifications.CanUseFullScreenIntent();
+
+    public void OpenFullScreenCallSettings()
+    {
+        if (!System.OperatingSystem.IsAndroidVersionAtLeast(34) || MainActivity.Current is not { } activity)
+            return;
+
+        try
+        {
+            activity.StartActivity(new Intent(Settings.ActionManageAppUseFullScreenIntent,
+                global::Android.Net.Uri.Parse($"package:{activity.PackageName}")));
+        }
+        catch (ActivityNotFoundException exception)
+        {
+            Log.ForContext<AndroidMobilePlatform>().Warning(exception, "The phone has no settings of full-screen calls");
+        }
     }
 
     public void ShareText(string text, string title)
