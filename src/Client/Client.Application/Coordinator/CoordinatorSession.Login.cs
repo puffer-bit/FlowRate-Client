@@ -23,7 +23,7 @@ public sealed partial class CoordinatorSession
     // Written by the attempts and the connects, which do not run at the same time
     private volatile LoginPlan? _loginPlan;
     private volatile string? _accountPassword;
-    // The phrase of an account this session registered or moved over, until the caller takes it
+    // The phrase of an account this session registered, until the caller takes it
     private volatile string? _newRecoveryPhrase;
     // The backup key of a login with the recovery phrase, which is not kept
     private volatile string? _backupKey;
@@ -99,7 +99,7 @@ public sealed partial class CoordinatorSession
         int passkeyId) =>
         SendAsync(() => _gateway.DeletePasskey(proof, passkeyId));
 
-    /// <summary>The phrase of an account this session just registered or moved over; null once taken.</summary>
+    /// <summary>The phrase of an account this session just registered; null once taken.</summary>
     public string? TakeNewRecoveryPhrase() => Interlocked.Exchange(ref _newRecoveryPhrase, null);
 
     private IDeviceKeyStore KeysOf(LoginPlan plan) => plan.IsTemporary ? _temporaryKeys : _deviceKeys;
@@ -198,22 +198,6 @@ public sealed partial class CoordinatorSession
             case LoginCodeLoginPlan code:
                 return (await _gateway.LoginAsync(serverPassword, new LoginCodeLoginDTO(newDevice, code.Code.Trim()))
                     .WaitAsync(cancellationToken), null);
-
-            case LegacyLoginPlan legacy:
-            {
-                var phrase = RecoveryPhrase.Generate();
-                using var keys = RecoveryKeySet.FromPhrase(phrase)!;
-                _accountPassword ??= legacy.AccountPassword;
-                var (result, failure) = await PassSecondStageIfAskedAsync(address, port,
-                    await _gateway.LoginAsync(serverPassword, new LegacyLoginDTO(newDevice, legacy.Identity,
-                        legacy.SessionToken, ToDto(keys))).WaitAsync(cancellationToken), cancellationToken);
-                if (result?.Result == AuthResult.Success)
-                {
-                    _newRecoveryPhrase = phrase;
-                    LogMovedOverToDevice(LogName);
-                }
-                return (result, failure);
-            }
 
             case DeviceLinkLoginPlan:
                 return await WaitForDeviceLinkAsync(serverPassword, newDevice, cancellationToken);

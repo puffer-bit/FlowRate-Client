@@ -255,7 +255,7 @@ public sealed partial class MainWindowVM
 
     /// <summary>
     /// Asks the user to save the recovery phrase of the account while it waits on this device: after the account was
-    /// registered or moved over, at each start until it is saved.
+    /// registered, at each start until it is saved.
     /// </summary>
     private async Task PromptRecoveryPhraseAsync()
     {

@@ -11,8 +11,7 @@ internal sealed class AccountingSettingsRepository : IAccountingSettingsReposito
 
     // The avatar is what the remembered users know about the same user
     private const string SelectIdentities = """
-        SELECT CoordinatorId, UserId, UserIdentity, Username, Password, AccountPassword, SessionToken, DeviceId,
-            DeviceKey, IsRecoveryPhraseSaved, LoginLostReason,
+        SELECT CoordinatorId, UserId, Username, Password, DeviceId, DeviceKey, IsRecoveryPhraseSaved, LoginLostReason,
             (SELECT AvatarUrl FROM RememberedUsers
              WHERE RememberedUsers.CoordinatorInstanceId = SavedIdentities.CoordinatorId
                AND RememberedUsers.UserId = SavedIdentities.UserId) AS AvatarUrl
@@ -78,20 +77,14 @@ internal sealed class AccountingSettingsRepository : IAccountingSettingsReposito
     {
         await using var connection = await _database.OpenAsync();
 
-        // The server password is kept in the secret vault, never here. An account with a device has moved over: what
-        // the earlier protocol logged in with goes
-        var hasDevice = model.DeviceId != null;
+        // The server password is kept in the secret vault, never here
         await connection.ExecuteAsync("""
-            INSERT INTO SavedIdentities (CoordinatorId, UserId, UserIdentity, Username, Password, AccountPassword,
-                SessionToken, DeviceId, DeviceKey, IsRecoveryPhraseSaved)
-            VALUES (@CoordinatorId, @Id, @UserIdentity, @Username, NULL, @AccountPassword, @SessionToken, @DeviceId,
-                @DeviceKey, @IsRecoveryPhraseSaved)
+            INSERT INTO SavedIdentities (CoordinatorId, UserId, Username, Password, DeviceId, DeviceKey,
+                IsRecoveryPhraseSaved)
+            VALUES (@CoordinatorId, @Id, @Username, NULL, @DeviceId, @DeviceKey, @IsRecoveryPhraseSaved)
             ON CONFLICT (CoordinatorId, UserId) DO UPDATE SET
-                UserIdentity = excluded.UserIdentity,
                 Username = excluded.Username,
                 Password = NULL,
-                AccountPassword = excluded.AccountPassword,
-                SessionToken = excluded.SessionToken,
                 DeviceId = excluded.DeviceId,
                 DeviceKey = excluded.DeviceKey,
                 IsRecoveryPhraseSaved = excluded.IsRecoveryPhraseSaved,
@@ -101,10 +94,7 @@ internal sealed class AccountingSettingsRepository : IAccountingSettingsReposito
         {
             model.CoordinatorId,
             model.Id,
-            UserIdentity = hasDevice ? string.Empty : model.UserIdentity,
             model.Username,
-            AccountPassword = hasDevice ? null : model.AccountPassword,
-            SessionToken = hasDevice ? null : model.SessionToken,
             DeviceId = model.DeviceId?.ToString(),
             model.DeviceKey,
             model.IsRecoveryPhraseSaved
@@ -268,19 +258,15 @@ internal sealed record SavedCoordinatorRow(string CoordinatorId, string? Name, s
 }
 
 /// <param name="Password">The server password the earlier client kept here; moved to the secret vault at start.</param>
-internal sealed record SavedIdentityRow(string CoordinatorId, int UserId, string UserIdentity, string Username,
-    string? Password, string? AccountPassword, string? SessionToken, string? DeviceId, string? DeviceKey,
-    bool IsRecoveryPhraseSaved, int? LoginLostReason, string? AvatarUrl)
+internal sealed record SavedIdentityRow(string CoordinatorId, int UserId, string Username, string? Password,
+    string? DeviceId, string? DeviceKey, bool IsRecoveryPhraseSaved, int? LoginLostReason, string? AvatarUrl)
 {
     public SavedUserModel ToModel() => new()
     {
         Id = UserId,
         CoordinatorId = CoordinatorId,
-        UserIdentity = UserIdentity,
         Username = Username,
         Password = Password,
-        AccountPassword = AccountPassword,
-        SessionToken = SessionToken,
         DeviceId = Guid.TryParse(DeviceId, out var deviceId) ? deviceId : null,
         DeviceKey = DeviceKey,
         IsRecoveryPhraseSaved = IsRecoveryPhraseSaved,

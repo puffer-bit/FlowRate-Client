@@ -96,9 +96,6 @@ public sealed partial class CoordinatorSession
     [LoggerMessage(LogLevel.Warning, "[{Coordinator}] The key of the ended device could not be deleted: {Error}")]
     private partial void LogDeviceKeyNotDeleted(string coordinator, string error);
 
-    [LoggerMessage(LogLevel.Information, "[{Coordinator}] The account moved over from its identity to a device")]
-    private partial void LogMovedOverToDevice(string coordinator);
-
     [LoggerMessage(LogLevel.Debug, "[{Coordinator}] Auth attempt timed out")]
     private partial void LogAuthTimedOut(string coordinator);
 

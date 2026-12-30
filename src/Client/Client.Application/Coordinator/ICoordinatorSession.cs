@@ -230,7 +230,7 @@ public interface ICoordinatorSession : IDisposable
     /// <summary>The code a new device shows while it waits for a device of the account to approve it.</summary>
     event Action<DeviceLinkCode>? DeviceLinkCodeReceived;
 
-    /// <summary>The phrase of an account this session just registered or moved over; null once taken.</summary>
+    /// <summary>The phrase of an account this session just registered; null once taken.</summary>
     string? TakeNewRecoveryPhrase();
 
     /// <summary>The devices of the account, the latest used first.</summary>

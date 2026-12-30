@@ -58,7 +58,7 @@ public class FakeGateway : DispatchProxy
     public List<Shared.Models.DataTransferObjects.BanDTO> Bans { get; } = [];
     public List<Guid> RevokedBans { get; } = [];
 
-    /// <summary>What a login by username, or by an identity, asks for; null lets the user in at once.</summary>
+    /// <summary>What a login by username asks for; null lets the user in at once.</summary>
     public LoginChallenge? Challenge { get; set; }
 
     /// <summary>The account password the second login stage takes.</summary>
@@ -72,9 +72,6 @@ public class FakeGateway : DispatchProxy
 
     /// <summary>The method of every login.</summary>
     public List<Shared.Models.DataTransferObjects.LoginMethodDTO> SentLogins { get; } = [];
-
-    /// <summary>The token of the earlier protocol the server still knows.</summary>
-    public string? SessionToken { get; set; }
 
     /// <summary>The devices the server knows, with their public keys.</summary>
     public Dictionary<Guid, byte[]> Devices { get; } = [];
@@ -231,21 +228,13 @@ public class FakeGateway : DispatchProxy
                 return Shared.Auth.LoginSignature.Verify(publicKey, payload, device.Signature)
                     ? new AuthenticationResult(AuthResult.Success, LoggedInUser(), device.DeviceId)
                     : throw new RequestFailedException(ErrorCode.AuthFailed, null);
-            case Shared.Models.DataTransferObjects.LegacyLoginDTO legacy
-                when legacy.SessionToken != null && legacy.SessionToken == SessionToken:
-                return AddDevice(legacy.NewDevice.PublicKey);
             case Shared.Models.DataTransferObjects.UsernameLoginDTO username when Challenge != null:
                 _pendingDevice = Shared.Auth.LoginSignature.TryDecode(username.NewDevice.PublicKey);
-                return new AuthenticationResult(AuthResult.SecondStageRequired, null, null, Challenge);
-            case Shared.Models.DataTransferObjects.LegacyLoginDTO legacy when Challenge != null:
-                _pendingDevice = Shared.Auth.LoginSignature.TryDecode(legacy.NewDevice.PublicKey);
                 return new AuthenticationResult(AuthResult.SecondStageRequired, null, null, Challenge);
             case Shared.Models.DataTransferObjects.RegisterLoginDTO register:
                 return AddDevice(register.NewDevice.PublicKey);
             case Shared.Models.DataTransferObjects.UsernameLoginDTO username:
                 return AddDevice(username.NewDevice.PublicKey);
-            case Shared.Models.DataTransferObjects.LegacyLoginDTO legacy:
-                return AddDevice(legacy.NewDevice.PublicKey);
             case Shared.Models.DataTransferObjects.LoginCodeLoginDTO code:
                 return AddDevice(code.NewDevice.PublicKey);
             case Shared.Models.DataTransferObjects.RecoveryLoginDTO recovery:

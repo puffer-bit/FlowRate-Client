@@ -127,9 +127,7 @@ public sealed partial class AutoConnectVM(
 
         try
         {
-            // An account of the earlier protocol has just moved over: it has a device and a new recovery phrase now
             var credentials = session.GetCurrentUserCredentials();
-            var newPhrase = session.TakeNewRecoveryPhrase();
             await accounting.SaveCoordinatorInstanceAsync(coordinator, new SavedUserModel
             {
                 CoordinatorId = coordinator.CoordinatorId,
@@ -138,8 +136,7 @@ public sealed partial class AutoConnectVM(
                 Password = user.Password,
                 DeviceId = credentials.DeviceId,
                 DeviceKey = credentials.DeviceKey,
-                RecoveryPhrase = newPhrase,
-                IsRecoveryPhraseSaved = newPhrase == null && user.IsRecoveryPhraseSaved
+                IsRecoveryPhraseSaved = user.IsRecoveryPhraseSaved
             });
             await behaviorService.RecordConnectionAsync(coordinator.CoordinatorId, credentials.Id);
         }
