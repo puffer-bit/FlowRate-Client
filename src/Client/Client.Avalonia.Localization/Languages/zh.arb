@@ -1135,6 +1135,11 @@
   "peer.microphoneOff": "麦克风已关闭",
   "peer.soundOff": "听不到会话声音",
   "peer.soundMuted": "声音已静音",
+  "peer.reconnecting": "与服务器的连接已断开",
+  "peer.microphoneForbidden": "不允许发言",
+  "peer.waiting": "正在等待批准加入",
+  "peer.connecting": "正在连接",
+  "peer.mutedByYou": "你已将此用户静音",
 
   "source.title": "屏幕共享",
   "source.hint": "选择会话中其他参与者将看到的内容。",

@@ -20,6 +20,9 @@ public sealed class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
     /// <summary>The user waits for the host to let them in.</summary>
     public bool IsWaiting => PeerData.State == HybridSessionPeerState.WaitingForApprove;
 
+    /// <summary>The user is in the session and heard, but lost the server.</summary>
+    public bool ShowsReconnecting => PeerData.IsReconnecting && IsConnected;
+
     /// <summary>
     /// The user speaks right now.
     /// </summary>
@@ -106,6 +109,7 @@ public sealed class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
         IsSharingScreen = peerModel.IsScreenShareActive;
         PeerData = peerModel.Copy();
         this.RaisePropertyChanged(nameof(PeerData));
+        this.RaisePropertyChanged(nameof(ShowsReconnecting));
     }
 
     public void UpdatePeerStatus(HybridSessionPeerState newState)
@@ -122,6 +126,7 @@ public sealed class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
         this.RaisePropertyChanged(nameof(PeerData));
         this.RaisePropertyChanged(nameof(IsConnected));
         this.RaisePropertyChanged(nameof(IsWaiting));
+        this.RaisePropertyChanged(nameof(ShowsReconnecting));
         this.RaisePropertyChanged(nameof(ShowsMicrophoneOff));
     }
 }

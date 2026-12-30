@@ -1427,6 +1427,23 @@
         </DrawingGroup>
     </DrawingImage>
 
+    <!-- Crossed plug (the connection to the server is lost). Source: Icons/CrossedPlugIcon.svg -->
+    <DrawingImage x:Key="CrossedPlugIcon">
+        <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
+            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
+            <GeometryDrawing Geometry="M9.45 3.93 V7.75 M14.55 3.93 V7.75 M6.9 7.75 H17.1 V11.15 A5.1 5.1 0 0 1 6.9 11.15 Z M12 16.25 V20.07">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M4 4 L20 20">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingGroup>
+    </DrawingImage>
+
     <!-- Ringed planet (a coordinator without its own picture). Source: Icons/PlanetIcon.svg -->
     <DrawingImage x:Key="PlanetIcon">
         <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">

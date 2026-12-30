@@ -42,6 +42,8 @@ so a still desktop may stop producing frames and statistics updates.
 
 The window shows a made-up session of thirty with nine streams, drawn by the
 tiles, the stream bar, the stream windows and the member rows of the client.
+Hover over a member to see who it is and what the marks in the row mean; between them
+the members show every mark there is.
 Watch a stream from its card or from the button in the row of its member. The bar
 over a picture moves it into a window or into picture in picture, and expands it.
 A double click on a tile expands it, and in a window it goes fullscreen.

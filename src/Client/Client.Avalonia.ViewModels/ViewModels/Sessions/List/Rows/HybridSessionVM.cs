@@ -328,6 +328,10 @@ public sealed class HybridSessionVM : ReactiveObject, ISessionVM
 
     private void ApplyAccess(PeerVM peer)
     {
+        var roleIds = peer.IsCurrentUser ? _permissions.RoleIds : peer.UserData?.RoleIds ?? [];
+        peer.RoleName = _permissions.Roles.Where(role => !role.IsEveryone && roleIds.Contains(role.Id))
+            .MaxBy(role => role.Position)?.Name;
+
         // A chat call goes by the group, not by server roles: everyone speaks and shares, its owner kicks
         if (Model is HybridSessionModel { CallId: not null } call)
         {

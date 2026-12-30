@@ -181,6 +181,11 @@
                                                        IsVisible="{Binding IsAfk}"
                                                        ToolTip.Tip="{Binding AfkHint}" anim:IconSwap.Animate="True"/>
 
+                                                <!-- The user lost the server, the voice goes on -->
+                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
+                                                       Source="{StaticResource CrossedPlugIcon}"
+                                                       IsVisible="{Binding ShowsReconnecting}" anim:IconSwap.Animate="True"/>
+
                                                 <!-- The user turned their own microphone off -->
                                                 <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                                        Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}" anim:IconSwap.Animate="True">

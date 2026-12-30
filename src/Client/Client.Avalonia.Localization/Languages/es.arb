@@ -1135,6 +1135,11 @@
   "peer.microphoneOff": "El micrófono está desactivado",
   "peer.soundOff": "No oye la sesión",
   "peer.soundMuted": "El sonido está silenciado",
+  "peer.reconnecting": "Conexión con el servidor perdida",
+  "peer.microphoneForbidden": "No tiene permiso para hablar",
+  "peer.waiting": "Espera a que le dejen entrar",
+  "peer.connecting": "Conectando",
+  "peer.mutedByYou": "Has silenciado a este usuario",
 
   "source.title": "Compartir pantalla",
   "source.hint": "Elige lo que verán los demás participantes de la sesión.",

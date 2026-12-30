@@ -1135,6 +1135,11 @@
   "peer.microphoneOff": "マイクがオフです",
   "peer.soundOff": "セッションの音声を聞いていません",
   "peer.soundMuted": "音声がミュートされています",
+  "peer.reconnecting": "サーバーとの接続が切れました",
+  "peer.microphoneForbidden": "発言は許可されていません",
+  "peer.waiting": "参加の許可を待っています",
+  "peer.connecting": "接続中",
+  "peer.mutedByYou": "このユーザーをミュートしています",
 
   "source.title": "画面共有",
   "source.hint": "セッションの他の参加者に表示する内容を選んでください。",

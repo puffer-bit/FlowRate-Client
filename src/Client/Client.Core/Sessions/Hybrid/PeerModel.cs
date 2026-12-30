@@ -11,6 +11,12 @@ public sealed class PeerModel
     public HybridSessionPeerState State { get; set; }
 
     /// <summary>
+    /// The user lost the server and may come back within a while; the voice may well go on, it does not take the
+    /// same way.
+    /// </summary>
+    public bool IsReconnecting { get; set; }
+
+    /// <summary>
     /// Set while the microphone is muted or voice has not started; the server sends it to everyone.
     /// </summary>
     public bool IsMicrophoneMuted { get; set; }

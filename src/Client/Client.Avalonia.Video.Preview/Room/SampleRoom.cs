@@ -138,7 +138,8 @@ internal sealed class SampleRoom
             UserId = id,
             IsConnected = true,
             IsApproved = true,
-            State = HybridSessionPeerState.Connected,
+            State = member.State,
+            IsReconnecting = member.IsReconnecting,
             IsMicrophoneMuted = member.IsMicrophoneMuted,
             IsSoundMuted = member.IsSoundMuted,
             IsAfk = member.IsAfk,
@@ -153,7 +154,7 @@ internal sealed class SampleRoom
             CoordinatorInstanceId = "sample",
             Username = member.Name,
             Kind = member.Kind,
-            State = UserState.Normal,
+            State = member.Account,
             Status = UserStatus.Online,
             AvatarUrl = AvatarUrl(id, member)
         };
@@ -162,6 +163,10 @@ internal sealed class SampleRoom
             kick: _ => { }, ban: _ => { }, admit: (_, _) => { }, poke: (_, _) => { }, user)
         {
             IsInEnteredSession = true,
+            RoleName = member.Role,
+            IsOwner = member.IsOwner,
+            IsVoiceForbidden = member.IsVoiceForbidden,
+            IsMuted = member.IsMutedByUs,
             CameraWatchAction = (peer, _) => ToggleWatched(peer)
         };
     }

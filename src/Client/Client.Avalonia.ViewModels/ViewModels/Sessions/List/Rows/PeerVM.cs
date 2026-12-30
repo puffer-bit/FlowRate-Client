@@ -33,6 +33,19 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
     /// <summary>The user waits for the host to let them in.</summary>
     public bool IsWaiting => PeerData.State == HybridSessionPeerState.WaitingForApprove;
 
+    /// <summary>The transport of the user is on its way; the spinner stands in place of the avatar.</summary>
+    public bool IsConnecting => !IsConnected && !IsWaiting;
+
+    /// <summary>The user is in the session and heard, but lost the server.</summary>
+    public bool ShowsReconnecting => PeerData.IsReconnecting && IsConnected;
+
+    /// <summary>The highest role of the user, without the one everyone has.</summary>
+    public string? RoleName
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public bool IsCurrentUser { get; }
 
     /// <summary>
@@ -80,10 +93,13 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(ShowsMicrophoneOff));
             this.RaisePropertyChanged(nameof(MicrophoneIconKey));
+            this.RaisePropertyChanged(nameof(MicrophoneHint));
         }
     }
 
     public string MicrophoneIconKey => IsVoiceForbidden ? "ForbiddenMicrophoneIcon" : "CrossedMicrophoneIcon";
+
+    public string MicrophoneHint => Strings.Get(IsVoiceForbidden ? "peer.microphoneForbidden" : "peer.microphoneOff");
 
     /// <summary>The sound mark shows only outside AFK, whose mark stands for it.</summary>
     public bool ShowsSoundOff => IsDeafened && !IsAfk;
@@ -482,6 +498,7 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
         UpdateScreenShare(peerModel.IsScreenShareActive);
         UpdateCamera(peerModel.IsCameraActive);
         UpdateListening(peerModel.IsListening);
+        UpdateReconnecting(peerModel.IsReconnecting);
         PeerData = peerModel.Copy();
         this.RaisePropertyChanged(nameof(PeerData));
     }
@@ -548,6 +565,14 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
         this.RaisePropertyChanged(nameof(ShowsListeningMark));
     }
 
+    public void UpdateReconnecting(bool isReconnecting)
+    {
+        if (IsLeaving || PeerData.IsReconnecting == isReconnecting)
+            return;
+        PeerData.IsReconnecting = isReconnecting;
+        this.RaisePropertyChanged(nameof(ShowsReconnecting));
+    }
+
     public void UpdatePeerStatus(HybridSessionPeerState newState)
     {
         if (IsLeaving || PeerData.State == newState)
@@ -571,6 +596,8 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
         this.RaisePropertyChanged(nameof(PeerData));
         this.RaisePropertyChanged(nameof(IsConnected));
         this.RaisePropertyChanged(nameof(IsWaiting));
+        this.RaisePropertyChanged(nameof(IsConnecting));
+        this.RaisePropertyChanged(nameof(ShowsReconnecting));
         this.RaisePropertyChanged(nameof(ShowsMicrophoneOff));
     }
 }

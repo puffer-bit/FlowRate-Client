@@ -18,7 +18,14 @@
              Background="Transparent"
              Padding="4,3"
              anim:Presence.Leave="Fold"
-             anim:Presence.IsLeaving="{Binding IsLeaving}">
+             anim:Presence.IsLeaving="{Binding IsLeaving}"
+             ToolTip.Tip="{Binding}">
+    <!-- Built when the hint first opens, not with every row -->
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="listVm:PeerVM">
+            <listViews:PeerToolTip/>
+        </DataTemplate>
+    </UserControl.DataTemplates>
     <UserControl.ContextFlyout>
         <Flyout Placement="BottomEdgeAlignedRight">
             <!-- Built when the menu first opens, not with every row -->
@@ -69,16 +76,16 @@
                 <!-- The owner of the group whose call this is -->
                 <Image Grid.Column="1" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="4,0,0,0" VerticalAlignment="Center"
                                                Source="{StaticResource CrownIcon}"
-                       IsVisible="{Binding IsOwner}" ToolTip.Tip="{l:Text privateChats.owner}"/>
+                       IsVisible="{Binding IsOwner}"/>
                 <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="0" Theme="{StaticResource PeerName}" Classes.afk="{Binding IsAfk}"
                                        Classes.connecting="{Binding !IsConnected}"
                                        Text="{Binding DisplayedName}"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
                     <indicators:UserKindBadge Kind="{Binding Kind}"/>
                     <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource HammerIcon}"
-                           IsVisible="{Binding IsBanned}" ToolTip.Tip="{l:Text serverSettings.users.banned}"/>
+                           IsVisible="{Binding IsBanned}"/>
                     <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource SnowflakeIcon}"
-                           IsVisible="{Binding IsFrozen}" ToolTip.Tip="{l:Text serverSettings.users.frozen}"/>
+                           IsVisible="{Binding IsFrozen}"/>
                 </StackPanel>
             </Grid>
             <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding AfkReason}"
@@ -148,20 +155,23 @@
             <!-- A bot receives media of the session, as the server tells; shown for bots only -->
             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                    Source="{StaticResource RecordingIcon}"
-                   IsVisible="{Binding ShowsListeningMark}" anim:IconSwap.Animate="True"
-                   ToolTip.Tip="{l:Text hybrid.peer.listening}"/>
+                   IsVisible="{Binding ShowsListeningMark}" anim:IconSwap.Animate="True"/>
 
             <!-- The user stepped away from the keyboard: no microphone and no sound, so the mark stands
                  for both of theirs; everyone sees it, with the reason in the hint -->
             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                    Source="{StaticResource AfkIcon}"
-                   IsVisible="{Binding IsAfk}" anim:IconSwap.Animate="True"
-                   ToolTip.Tip="{Binding AfkHint}"/>
+                   IsVisible="{Binding IsAfk}" anim:IconSwap.Animate="True"/>
+
+            <!-- The user lost the server, the voice goes on -->
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
+                   Source="{StaticResource CrossedPlugIcon}"
+                   IsVisible="{Binding ShowsReconnecting}" anim:IconSwap.Animate="True"/>
 
             <!-- The user turned their own microphone off; everyone sees it -->
             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                    Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
-                   ToolTip.Tip="{l:Text peer.microphoneOff}" anim:IconSwap.Animate="True">
+                   anim:IconSwap.Animate="True">
                 <Image.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="ShowsMicrophoneOff"/><Binding Path="!ShowsSoundOff"/>
                 </MultiBinding></Image.IsVisible>
@@ -171,13 +181,13 @@
             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                    Source="{StaticResource CrossedHeadphonesIcon}"
                    IsVisible="{Binding ShowsSoundOff}"
-                   ToolTip.Tip="{l:Text peer.soundOff}" anim:IconSwap.Animate="True"/>
+                   anim:IconSwap.Animate="True"/>
 
             <!-- We turned this user's sound off; only here, the others still hear them -->
             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                    Source="{StaticResource CrossedNoVolumeIcon}"
                    IsVisible="{Binding IsMuted}"
-                   ToolTip.Tip="{l:Text peer.soundMuted}" anim:IconSwap.Animate="True"/>
+                   anim:IconSwap.Animate="True"/>
         </StackPanel>
     </Grid>
 </UserControl>

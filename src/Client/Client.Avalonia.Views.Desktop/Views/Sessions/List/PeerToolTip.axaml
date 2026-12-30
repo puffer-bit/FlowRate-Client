@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Views.Sessions.List.PeerToolTip"
+             x:DataType="listVm:PeerVM"
+             MaxWidth="280">
+    <UserControl.Resources>
+        <ControlTheme x:Key="PeerStatusIcon" TargetType="Image">
+            <Setter Property="DockPanel.Dock" Value="Left"/>
+            <Setter Property="Width" Value="{StaticResource IconSizeM}"/>
+            <Setter Property="Height" Value="{StaticResource IconSizeM}"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <!-- Who it is, and in words every mark the row shows: the lines follow the same properties as the marks -->
+    <StackPanel Spacing="6" Margin="2,4">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,0,0,2">
+            <avatars:UserAvatar Width="36" Height="36" UserName="{Binding UserData?.Username}"
+                                AvatarUrl="{Binding UserData?.AvatarUrl}"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                    <TextBlock Theme="{StaticResource BodyStrong}" Text="{Binding DisplayedName}" TextWrapping="Wrap"/>
+                    <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding Kind}"/>
+                </Grid>
+                <TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource SecondaryTextBrush}"
+                           Text="{Binding RoleName}" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding RoleName, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            </StackPanel>
+        </Grid>
+        <DockPanel IsVisible="{Binding IsConnecting}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource PlugIcon}"/>
+            <TextBlock Text="{l:Text peer.connecting}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding IsWaiting}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource DoorEnterIcon}"/>
+            <TextBlock Text="{l:Text peer.waiting}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding ShowsReconnecting}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource CrossedPlugIcon}"/>
+            <TextBlock Text="{l:Text peer.reconnecting}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding IsAfk}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource AfkIcon}"/>
+            <TextBlock Text="{Binding AfkHint}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding ShowsMicrophoneOff}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+            <TextBlock Text="{Binding MicrophoneHint}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding ShowsSoundOff}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource CrossedHeadphonesIcon}"/>
+            <TextBlock Text="{l:Text peer.soundOff}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding IsSharingScreen}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource ScreenShareIcon}"/>
+            <TextBlock Text="{l:Text hybrid.screen.sharing}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding IsCameraOn}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource VideoCameraIcon}"/>
+            <TextBlock Text="{l:Text camera.sharing}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding ShowsListeningMark}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource RecordingIcon}"/>
+            <TextBlock Text="{l:Text hybrid.peer.listening}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <!-- Only here, the others still hear them -->
+        <DockPanel IsVisible="{Binding IsMuted}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource CrossedNoVolumeIcon}"/>
+            <TextBlock Text="{l:Text peer.mutedByYou}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding IsOwner}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource CrownIcon}"/>
+            <TextBlock Text="{l:Text privateChats.owner}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding IsBanned}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource HammerIcon}"/>
+            <TextBlock Text="{l:Text serverSettings.users.banned}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel IsVisible="{Binding IsFrozen}">
+            <Image Theme="{StaticResource PeerStatusIcon}" Source="{StaticResource SnowflakeIcon}"/>
+            <TextBlock Text="{l:Text serverSettings.users.frozen}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+    </StackPanel>
+</UserControl>

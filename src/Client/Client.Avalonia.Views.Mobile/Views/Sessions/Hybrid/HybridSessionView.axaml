@@ -255,6 +255,10 @@
                                     <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{StaticResource AfkIcon}"
                                            IsVisible="{Binding IsAfk}"/>
+                                    <!-- The user lost the server, the voice goes on -->
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
+                                           Source="{StaticResource CrossedPlugIcon}"
+                                           IsVisible="{Binding ShowsReconnecting}"/>
                                     <!-- With all the sound off the crossed headphones say it all -->
                                     <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}">
@@ -316,6 +320,10 @@
                                     <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{StaticResource ScreenShareIcon}"
                                            IsVisible="{Binding IsSharingScreen}"/>
+                                    <!-- The user lost the server, the voice goes on -->
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
+                                           Source="{StaticResource CrossedPlugIcon}"
+                                           IsVisible="{Binding ShowsReconnecting}" anim:IconSwap.Animate="True"/>
                                     <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                                            IsVisible="{Binding ShowsMicrophoneOff}" anim:IconSwap.Animate="True"/>
