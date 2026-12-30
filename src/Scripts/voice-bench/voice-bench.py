@@ -359,13 +359,15 @@ def main():
     parser.add_argument("--work", type=Path, default=Path.home() / ".cache/flowrate-voice-bench",
                         help="the build of the bot and the accounts of the bots")
     parser.add_argument("--only", help="a regular expression of the scenarios to run, such as 'S1|S4 .* 10 s'")
+    parser.add_argument("--repeat", type=int, default=1, help="how many times to run each scenario")
     parser.add_argument("--list", action="store_true", help="only name the scenarios")
     parser.add_argument("--build", action="store_true", help="build the images of the server again")
     parser.add_argument("--lanes", type=int, default=6, help="how many scenarios run side by side (default: 6)")
     options = parser.parse_args()
 
     chosen = [scenario for scenario in scenarios()
-              if not options.only or re.search(options.only, f"{scenario.code} {scenario.title}")]
+              if not options.only or re.search(options.only, f"{scenario.code} {scenario.title}")
+              for _ in range(options.repeat)]
     if options.list:
         print("\n".join(f"{scenario.code} {scenario.title}" for scenario in chosen))
         return 0
