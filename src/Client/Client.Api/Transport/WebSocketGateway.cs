@@ -106,7 +106,7 @@ internal sealed partial class WebSocketGateway : IWebSocketGateway
         return new TransportConnectResult(true, IsCertificateVerified: isCertificateVerified || isBrowser);
     }
 
-    public Task DisconnectAsync() => CloseConnectionAsync();
+    public Task DisconnectAsync(bool isLost = false) => CloseConnectionAsync(isLost);
 
     // The server refuses a version it does not serve before the upgrade and names the versions it does
     private static ProtocolMismatch? GetProtocolMismatch(WebSocketConnection connection)
@@ -124,7 +124,7 @@ internal sealed partial class WebSocketGateway : IWebSocketGateway
                 : 0;
     }
 
-    private async Task CloseConnectionAsync()
+    private async Task CloseConnectionAsync(bool isLost = false)
     {
         var connection = Connection;
         Connection = null;
@@ -134,7 +134,10 @@ internal sealed partial class WebSocketGateway : IWebSocketGateway
         // Our own close does not raise Disconnected, so it is not reported as a lost connection
         try
         {
-            await connection.CloseAsync(WebSocketCloseStatus.NormalClosure, "Normal closing");
+            if (isLost)
+                connection.Abort();
+            else
+                await connection.CloseAsync(WebSocketCloseStatus.NormalClosure, "Normal closing");
         }
         catch (Exception ex)
         {

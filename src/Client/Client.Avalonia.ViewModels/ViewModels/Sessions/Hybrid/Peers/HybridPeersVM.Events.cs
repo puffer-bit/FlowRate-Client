@@ -44,11 +44,10 @@ public sealed partial class HybridPeersVM :
     {
         var peer = evt.Peer;
 
-        // We get announced again after every rejoin, with the admission state the server kept.
-        // A peer moved here from another session gets its join sound later, when its client actually joins.
+        // Everyone is announced again after every rejoin, with the admission state the server kept
         if (peer.UserId != _context.CurrentUserId)
         {
-            if (evt.MovedFromSessionId == null)
+            if (IsArrival(evt))
                 _sounds.Play(SoundEvent.Join);
         }
         else
@@ -67,8 +66,26 @@ public sealed partial class HybridPeersVM :
         _sounds.Play(evt is PeerKickedEvent or PeerRejectedEvent or PeerMovedOutEvent
             ? SoundEvent.UserKicked
             : SoundEvent.Leave);
+        _awaitedPeers.Remove(evt.UserId);
         List.RemovePeerFromSession(evt.UserId);
         return ValueTask.CompletedTask;
+    }
+
+    /// <summary>
+    /// Whether the peer has just come, and not only replaced its transport after a bad network: the server
+    /// announces both the same way. A peer moved here from another session comes when its client joins.
+    /// </summary>
+    private bool IsArrival(PeerJoinedEvent evt)
+    {
+        var userId = evt.Peer.UserId;
+        if (evt.MovedFromSessionId != null)
+        {
+            _awaitedPeers.Add(userId);
+            return false;
+        }
+
+        return _awaitedPeers.Remove(userId)
+               || List.Participants.All(participant => participant.PeerData.UserId != userId);
     }
 
     public ValueTask HandleAsync(PeerStateChangedEvent evt, CancellationToken ct)

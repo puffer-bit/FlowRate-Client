@@ -36,14 +36,14 @@ internal sealed partial class CoordinatorGateway
         return result;
     }
 
-    public async Task DisconnectWebSocketAsync()
+    public async Task DisconnectWebSocketAsync(bool isLost = false)
     {
         // Closed on purpose, so it is not reported as a lost connection
         Interlocked.Exchange(ref _isConnectionLossReported, 1);
 
         await ReleaseWebSocketTokenAsync();
 
-        await _webSocketGateway.DisconnectAsync();
+        await _webSocketGateway.DisconnectAsync(isLost);
         _responseAwaiter.FailAll(new ConnectionLostException("Disconnected from the coordinator"));
     }
 

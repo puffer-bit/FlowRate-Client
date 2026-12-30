@@ -126,6 +126,12 @@ public class FakeGateway : DispatchProxy
 
     public int Checks { get; private set; }
 
+    /// <summary>True leaves the logins without an answer.</summary>
+    public bool IsLoginStuck { get; set; }
+
+    /// <summary>How many of the disconnects dropped a connection that no longer answered.</summary>
+    public int LostDisconnects { get; private set; }
+
     /// <summary>How long closing the socket takes, as a server slow to answer the close does.</summary>
     public TimeSpan DisconnectDuration { get; set; }
 
@@ -168,12 +174,14 @@ public class FakeGateway : DispatchProxy
         }
     }
 
-    private async Task DisconnectAsync()
+    private async Task DisconnectAsync(bool isLost)
     {
         Enter();
         try
         {
             Disconnects++;
+            if (isLost)
+                LostDisconnects++;
             IsOpen = false;
             if (DisconnectDuration > TimeSpan.Zero)
                 await Task.Delay(DisconnectDuration);
@@ -317,12 +325,18 @@ public class FakeGateway : DispatchProxy
             case nameof(ICoordinatorGateway.ConnectWebSocketAsync):
                 return ConnectAsync();
             case nameof(ICoordinatorGateway.DisconnectWebSocketAsync):
-                return DisconnectAsync();
+                return DisconnectAsync((bool)args![0]!);
             case nameof(ICoordinatorGateway.CheckConnectionAsync):
                 return CheckAsync((TimeSpan)args![0]!);
             case nameof(ICoordinatorGateway.GetLoginChallengeAsync):
                 Nonce = $"nonce-{++_challenges}";
                 return Task.FromResult((Nonce, ActiveCoordinatorId));
+            case nameof(ICoordinatorGateway.LoginAsync) when IsLoginStuck:
+                return new TaskCompletionSource<AuthenticationResult>().Task;
+            case nameof(ICoordinatorGateway.JoinHybridSession):
+                return Task.FromResult<Client.Core.Sessions.Hybrid.TransportParameters?>(null);
+            case nameof(ICoordinatorGateway.LeaveSession):
+                return Task.CompletedTask;
             case nameof(ICoordinatorGateway.LoginAsync):
                 try
                 {

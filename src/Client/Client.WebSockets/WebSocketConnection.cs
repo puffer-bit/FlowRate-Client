@@ -182,6 +182,19 @@ public sealed class WebSocketConnection : IAsyncDisposable
         Teardown();
     }
 
+    /// <summary>
+    /// Drops a connection that no longer answers, without the close handshake. Messages still queued are dropped.
+    /// Does not raise <see cref="Disconnected"/>.
+    /// </summary>
+    public void Abort()
+    {
+        if (!TryFinish())
+            return;
+
+        _sendQueue.Writer.TryComplete();
+        Teardown();
+    }
+
     public async ValueTask DisposeAsync()
     {
         await CloseAsync().ConfigureAwait(false);

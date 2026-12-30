@@ -44,7 +44,11 @@ public interface ICoordinatorGateway : IDisposable
         int port,
         string? trustedFingerprint,
         CancellationToken cancellationToken = default);
-    Task DisconnectWebSocketAsync();
+
+    /// <param name="isLost">
+    /// The connection no longer answers: it is dropped at once, without waiting for the server to take the close.
+    /// </param>
+    Task DisconnectWebSocketAsync(bool isLost = false);
 
     /// <summary>
     /// Asks the server for an answer out of turn, when there is a reason to doubt the connection

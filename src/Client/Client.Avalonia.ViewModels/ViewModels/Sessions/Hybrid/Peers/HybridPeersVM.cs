@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Client.Application.Coordinator;
 using Client.Application.Sessions.Hybrid;
@@ -26,6 +27,9 @@ public sealed partial class HybridPeersVM : ReactiveObject
     private readonly ISoundService _sounds;
     private readonly HybridSessionBus _bus;
     private readonly ILogger? _logger;
+
+    // Moved here by someone else and listed already, but their clients have not joined yet
+    private readonly HashSet<int> _awaitedPeers = [];
 
     public HybridSessionParticipantsListVM List { get; }
 

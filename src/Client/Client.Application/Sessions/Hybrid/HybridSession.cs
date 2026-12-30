@@ -143,6 +143,9 @@ public sealed partial class HybridSession : IHybridSession
 
     private static readonly TimeSpan ReconnectConnectTimeout = TimeSpan.FromSeconds(15);
 
+    // Coming back on its own costs a disconnected transport a moment of silence, a rejoin restarts every stream
+    private static readonly TimeSpan TransportRecoveryDelay = TimeSpan.FromSeconds(3);
+
     private const int ResumeInboundsAttempts = 3;
     private static readonly TimeSpan ResumeInboundsRetryDelay = TimeSpan.FromSeconds(1);
 
@@ -156,7 +159,14 @@ public sealed partial class HybridSession : IHybridSession
     private volatile bool _isWaitingForNode;
     private volatile bool _isRejoinRequired;
 
-    // Completed when the node of the session comes back or is replaced, so the reconnect loop does not sit out its pause
+    // Set while the reconnect loop gives a disconnected transport the time to come back
+    private volatile bool _isRecoveryAwaited;
+
+    // Set when the coordinator is back, so that the attempts start over
+    private volatile bool _isCoordinatorRestored;
+
+    // Completed when the node of the session comes back or is replaced, or the coordinator is back, so the
+    // reconnect loop does not sit out its pause
     private TaskCompletionSource _reconnectWake = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public HybridSession(
@@ -187,6 +197,7 @@ public sealed partial class HybridSession : IHybridSession
 
         _coordinatorSession.HybridSessionUpdated += HandleHybridSessionEvent;
         _coordinatorSession.HybridSessionNodeChanged += HandleNodeEvent;
+        _coordinatorSession.StateChanged += OnCoordinatorStateChanged;
 
         if (_peerPlayback != null)
             _peerPlayback.Changed += OnPeerPlaybackChanged;
@@ -1070,7 +1081,13 @@ public sealed partial class HybridSession : IHybridSession
 
         // While reconnecting the loop owns the state, the attempts only report their success
         if (IsReconnecting)
+        {
+            // Nothing is left to wait for
+            if (_isRecoveryAwaited && state is WebRTCConnectionState.Failed or WebRTCConnectionState.Fatal
+                    or WebRTCConnectionState.Closed)
+                WakeReconnect();
             return;
+        }
 
         switch (state)
         {
@@ -1141,17 +1158,24 @@ public sealed partial class HybridSession : IHybridSession
                 }
 
                 // Every second of the pause is a second of silence
-                var delay = attempt == 1 && !waitForRecovery ? TimeSpan.Zero : ReconnectBackoff.GetDelay(attempt);
+                var delay = attempt > 1 ? ReconnectBackoff.GetSpreadDelay(attempt)
+                    : waitForRecovery ? TransportRecoveryDelay
+                    : TimeSpan.Zero;
+                _isRecoveryAwaited = attempt == 1 && waitForRecovery;
                 await PauseAsync(delay, wake, cancellationToken);
+                _isRecoveryAwaited = false;
+
+                if (_isCoordinatorRestored)
+                {
+                    _isCoordinatorRestored = false;
+                    attempt = 1;
+                }
 
                 // Taken before the attempt, so that a node coming back during it cuts the next pause short
                 wake = _reconnectWake.Task;
 
                 if (_isWaitingForNode)
                     continue;
-
-                if (State != HybridSessionState.WaitingForSfuNode)
-                    State = HybridSessionState.Reconnecting;
 
                 // A disconnected transport may come back on its own during the first pause, unless
                 // the server dropped what the node held for us
@@ -1161,6 +1185,9 @@ public sealed partial class HybridSession : IHybridSession
                     State = HybridSessionState.Connected;
                     return;
                 }
+
+                if (State != HybridSessionState.WaitingForSfuNode)
+                    State = HybridSessionState.Reconnecting;
 
                 // A lost coordinator closes the opened sessions, but its own reconnect may still bring it back
                 if (_coordinatorSession.ConnectionStatus != CoordinatorState.Connected)
@@ -1215,6 +1242,16 @@ public sealed partial class HybridSession : IHybridSession
         pause.Cancel();
 
         cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    // An attempt needs the coordinator, so the loop has been skipping them until now
+    private void OnCoordinatorStateChanged(CoordinatorState state)
+    {
+        if (state != CoordinatorState.Connected || !IsReconnecting)
+            return;
+
+        _isCoordinatorRestored = true;
+        WakeReconnect();
     }
 
     /// <summary>
@@ -1335,6 +1372,7 @@ public sealed partial class HybridSession : IHybridSession
         // Otherwise a closed session keeps handling notifications against a disposed transport
         _coordinatorSession.HybridSessionUpdated -= HandleHybridSessionEvent;
         _coordinatorSession.HybridSessionNodeChanged -= HandleNodeEvent;
+        _coordinatorSession.StateChanged -= OnCoordinatorStateChanged;
 
         if (_peerPlayback != null)
             _peerPlayback.Changed -= OnPeerPlaybackChanged;

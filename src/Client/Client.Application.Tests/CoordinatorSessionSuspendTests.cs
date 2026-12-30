@@ -204,6 +204,80 @@ public sealed class CoordinatorSessionSuspendTests
     }
 
     [Fact]
+    public async Task LostConnection_IsDroppedWithoutWaitingForTheServer()
+    {
+        var connected = await ConnectAsync();
+
+        connected.Gateway.LoseConnection();
+        await connected.WaitForAsync(CoordinatorState.Reconnecting);
+        Assert.Equal(1, connected.Gateway.LostDisconnects);
+
+        await connected.WaitForAsync(CoordinatorState.Connected);
+        await connected.Session.Disconnect();
+        Assert.Equal(1, connected.Gateway.LostDisconnects);
+    }
+
+    [Fact]
+    public async Task StuckRestoreAttempt_IsGivenUpAndRepeated()
+    {
+        var connected = await ConnectAsync();
+        connected.Session.RestoreAttemptTimeout = TimeSpan.FromMilliseconds(100);
+        var secondAttempt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        connected.Session.ReconnectScheduled += (attempt, _) =>
+        {
+            if (attempt == 2)
+                secondAttempt.TrySetResult();
+        };
+        connected.Gateway.IsLoginStuck = true;
+
+        connected.Gateway.LoseConnection();
+        await secondAttempt.Task.WaitAsync(Soon, TestContext.Current.CancellationToken);
+        connected.Gateway.IsLoginStuck = false;
+
+        await connected.WaitForAsync(CoordinatorState.Connected);
+        Assert.Equal(3, connected.Gateway.Connects);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task LostVoiceSession_KeepsThePausesShort(bool isInVoice, bool isShort)
+    {
+        var connected = await ConnectAsync();
+        if (isInVoice)
+            Assert.True((await connected.Session.JoinHybridSession(1, "epoch", false, null, new())).IsSuccess);
+
+        Assert.Equal(isShort, await GetLatePauseAsync(connected) <= TimeSpan.FromSeconds(6));
+    }
+
+    [Fact]
+    public async Task VoiceSessionThatWasLeft_DoesNotShortenThePauses()
+    {
+        var connected = await ConnectAsync();
+        await connected.Session.JoinHybridSession(1, "epoch", false, null, new());
+        await connected.Session.LeaveSession(1);
+
+        Assert.True(await GetLatePauseAsync(connected) > TimeSpan.FromSeconds(6));
+    }
+
+    /// <summary>The pause before the fourth attempt, 10 s unless it is limited; the pauses before it are waited out.</summary>
+    private static async Task<TimeSpan> GetLatePauseAsync(Connected connected)
+    {
+        var pause = new TaskCompletionSource<TimeSpan>(TaskCreationOptions.RunContinuationsAsynchronously);
+        connected.Session.ReconnectScheduled += (attempt, delay) =>
+        {
+            if (attempt == 4)
+                pause.TrySetResult(delay);
+        };
+        connected.Gateway.IsReachable = false;
+
+        connected.Gateway.LoseConnection();
+        var result = await pause.Task.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
+        await connected.Session.Disconnect();
+        return result;
+    }
+
+    [Fact]
     public async Task ReturningNetwork_RetriesAtOnce()
     {
         var connected = await ConnectAsync();

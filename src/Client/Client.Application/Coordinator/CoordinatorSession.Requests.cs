@@ -77,8 +77,13 @@ public sealed partial class CoordinatorSession
     public Task<RequestResult> MoveSessionCategory(int categoryId, int index) =>
         SendAsync(() => _gateway.MoveSessionCategory(categoryId, index));
 
-    public Task<RequestResult> LeaveSession(int sessionId) =>
-        SendAsync(() => _gateway.LeaveSession(sessionId));
+    public Task<RequestResult> LeaveSession(int sessionId)
+    {
+        if (_voiceSessionId == sessionId)
+            _voiceSessionId = NoVoiceSession;
+
+        return SendAsync(() => _gateway.LeaveSession(sessionId));
+    }
 
     public Task<RequestResult> KickFromHybridSession(int sessionId, int userId) =>
         userId == _currentUser?.Id
@@ -108,11 +113,17 @@ public sealed partial class CoordinatorSession
         IReadOnlyList<PermissionOverride> overrides) =>
         SendAsync(() => _gateway.ChangeSessionPermissions(sessionId, overrides));
 
-    public Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
+    public async Task<RequestResult<TransportParameters?>> JoinHybridSession(int sessionId, string clientEpoch,
         bool isCameraOnDemand, IReadOnlyList<Shared.Enums.WebRTC.WebRTCVideoCodecs>? decodedCodecs,
-        Shared.Models.Media.InboundStreamSettings receiveSettings) =>
-        SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch, isCameraOnDemand, decodedCodecs,
-            receiveSettings));
+        Shared.Models.Media.InboundStreamSettings receiveSettings)
+    {
+        var result = await SendAsync(() => _gateway.JoinHybridSession(sessionId, clientEpoch, isCameraOnDemand,
+            decodedCodecs, receiveSettings));
+        if (result.IsSuccess)
+            _voiceSessionId = sessionId;
+
+        return result;
+    }
 
     public Task<RequestResult> ConnectHybridSessionTransport(int sessionId,
         DtlsParameters dtlsParameters) =>

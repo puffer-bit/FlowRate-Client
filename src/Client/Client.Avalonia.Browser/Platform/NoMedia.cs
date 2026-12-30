@@ -51,10 +51,3 @@ internal sealed class NoChatMediaSession : IChatAudioSession, IChatVideoSession
     public Task InitializeAsync() => Task.CompletedTask;
     public void RedisplayFrame() { }
 }
-
-/// <summary>The browser says nothing of the network to .NET: always online, connections find out themselves.</summary>
-internal sealed class BrowserConnectivityMonitor : IConnectivityMonitor
-{
-    public bool IsNetworkAvailable => true;
-    public event Action<bool>? Changed { add { } remove { } }
-}

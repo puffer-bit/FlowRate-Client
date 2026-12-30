@@ -59,6 +59,15 @@ public sealed partial class CoordinatorSession
     /// <summary>How long an answer is waited for when the connection is checked out of turn.</summary>
     internal TimeSpan CheckTimeout { get; set; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>
+    /// How long one attempt to restore the connection may take. The first connect has no such limit: the user may be
+    /// asked for a password or a code during it.
+    /// </summary>
+    internal TimeSpan RestoreAttemptTimeout { get; set; } = TimeSpan.FromSeconds(15);
+
+    // How long after a loss that took the user out of a voice session the attempts follow each other quickly
+    private static readonly TimeSpan VoiceRestoreWindow = TimeSpan.FromMinutes(2);
+
     private readonly Channel<ConnectionMessage> _connectionMessages =
         Channel.CreateUnbounded<ConnectionMessage>(new UnboundedChannelOptions { SingleReader = true });
 
@@ -105,6 +114,13 @@ public sealed partial class CoordinatorSession
     private CancellationTokenSource? _suspendTimer;
 
     private int? _checkedEpoch;
+
+    private DateTimeOffset _voiceRestoreEndsAt;
+
+    // The voice session joined over this connection, written by the threads of the requests. One that ended without
+    // a leave stays here, which only makes the next restore quicker.
+    private const int NoVoiceSession = int.MinValue;
+    private volatile int _voiceSessionId = NoVoiceSession;
 
     // Canceled when the session is disposed; never disposed itself, the loop still reads it afterwards
     private readonly CancellationTokenSource _lifetime = new();
@@ -228,6 +244,7 @@ public sealed partial class CoordinatorSession
         CompletePendingConnect();
 
         BanReason = null;
+        ForgetVoiceSession();
         _isInFront = true;
         _pendingConnect = connect;
 
@@ -245,6 +262,7 @@ public sealed partial class CoordinatorSession
     {
         await CloseConnectionAsync();
 
+        ForgetVoiceSession();
         _phase = ConnectionPhase.Idle;
         ConnectionStatus = CoordinatorState.Disconnected;
         LogDisconnected(LogName, CoordinatorModel?.Id);
@@ -348,7 +366,7 @@ public sealed partial class CoordinatorSession
     private async Task RestoreLostConnectionAsync()
     {
         // The socket of a server that stopped answering is still open
-        await CloseConnectionAsync();
+        await CloseConnectionAsync(isLost: true);
 
         // Nobody is looking: the device is notified instead, and the connection comes back with the user
         if (!_isInFront)
@@ -367,6 +385,14 @@ public sealed partial class CoordinatorSession
     private void BeginRestore(bool atOnce, CoordinatorState state)
     {
         _attempt = 1;
+
+        // Before the state is told: whoever hears of it may leave the voice session
+        if (_voiceSessionId != NoVoiceSession)
+        {
+            _voiceSessionId = NoVoiceSession;
+            _voiceRestoreEndsAt = DateTimeOffset.UtcNow + VoiceRestoreWindow;
+        }
+
         ConnectionStatus = state;
 
         // Anything could have changed while we were away
@@ -376,8 +402,20 @@ public sealed partial class CoordinatorSession
     }
 
     // Without a network the attempts go on, but rarely: the monitor is a hint and may be wrong
-    private TimeSpan GetRetryDelay() =>
-        _isNetworkAvailable ? ReconnectBackoff.GetSpreadDelay(_attempt) : ReconnectBackoff.LongestDelay;
+    private TimeSpan GetRetryDelay()
+    {
+        if (!_isNetworkAvailable)
+            return ReconnectBackoff.LongestDelay;
+
+        var isVoiceAwaited = DateTimeOffset.UtcNow < _voiceRestoreEndsAt;
+        return ReconnectBackoff.GetSpreadDelay(_attempt, isVoiceAwaited ? ReconnectBackoff.LongestVoiceDelay : null);
+    }
+
+    private void ForgetVoiceSession()
+    {
+        _voiceSessionId = NoVoiceSession;
+        _voiceRestoreEndsAt = default;
+    }
 
     private void ScheduleAttempt(TimeSpan delay)
     {
@@ -408,10 +446,10 @@ public sealed partial class CoordinatorSession
     private void StartRestoreAttempt()
     {
         LogReconnectAttemptStarted(LogName, _attempt);
-        StartAttempt(_address!, _port, _password);
+        StartAttempt(_address!, _port, _password, RestoreAttemptTimeout);
     }
 
-    private void StartAttempt(string address, int port, string? password)
+    private void StartAttempt(string address, int port, string? password, TimeSpan? timeout = null)
     {
         _phase = ConnectionPhase.Establishing;
         _isLostDuringAttempt = false;
@@ -427,7 +465,7 @@ public sealed partial class CoordinatorSession
         {
             try
             {
-                var state = await EstablishAsync(address, port, password, cancellationToken);
+                var state = await EstablishAsync(address, port, password, timeout, cancellationToken);
                 Post(new AttemptCompleted(attemptId, state, null));
             }
             catch (Exception exception)
@@ -450,7 +488,7 @@ public sealed partial class CoordinatorSession
         if (state == CoordinatorState.Connected && _isLostDuringAttempt)
         {
             LogConnectionLost(LogName, "lost while logging in");
-            await CloseConnectionAsync();
+            await CloseConnectionAsync(isLost: true);
             state = CoordinatorState.Failed;
         }
 
@@ -575,7 +613,8 @@ public sealed partial class CoordinatorSession
     /// <summary>
     /// Stops whatever is under way and closes the transport. The phase is left for the caller to set.
     /// </summary>
-    private async Task CloseConnectionAsync()
+    /// <param name="isLost">The connection no longer answers, so the server is not waited for.</param>
+    private async Task CloseConnectionAsync(bool isLost = false)
     {
         StopTimer(ref _retryTimer, ref _retryTimerId);
         StopTimer(ref _suspendTimer, ref _suspendTimerId);
@@ -594,7 +633,7 @@ public sealed partial class CoordinatorSession
 
         // The loss of what is closed here is nobody's news
         Interlocked.Increment(ref _epoch);
-        await _gateway.DisconnectWebSocketAsync();
+        await _gateway.DisconnectWebSocketAsync(isLost);
     }
 
     private async Task FailAsync(Exception exception)
@@ -666,9 +705,16 @@ public sealed partial class CoordinatorSession
     /// Opens the transport, authenticates and loads the coordinator info. Leaves the transport
     /// closed unless it returns <see cref="CoordinatorState.Connected"/>.
     /// </summary>
+    /// <param name="timeout">Ends the attempt as a failed one; null lets it take as long as it needs.</param>
+    /// <param name="canceled">Canceled when the attempt is no longer wanted.</param>
     private async Task<CoordinatorState> EstablishAsync(string address, int port, string? password,
-        CancellationToken cancellationToken)
+        TimeSpan? timeout, CancellationToken canceled)
     {
+        using var attempt = CancellationTokenSource.CreateLinkedTokenSource(canceled);
+        if (timeout is { } limit)
+            attempt.CancelAfter(limit);
+        var cancellationToken = attempt.Token;
+
         var trusted = await _trustedCertificates.GetAsync(address, port);
         var connectResult = await _gateway.ConnectWebSocketAsync(address, port, trusted?.Fingerprint, cancellationToken);
 
@@ -796,7 +842,13 @@ public sealed partial class CoordinatorSession
         catch (TimeoutException)
         {
             LogAuthTimedOut(LogName);
-            await _gateway.DisconnectWebSocketAsync();
+            await _gateway.DisconnectWebSocketAsync(isLost: true);
+            return CoordinatorState.Failed;
+        }
+        catch (OperationCanceledException) when (!canceled.IsCancellationRequested)
+        {
+            LogAuthTimedOut(LogName);
+            await _gateway.DisconnectWebSocketAsync(isLost: true);
             return CoordinatorState.Failed;
         }
         catch (OperationCanceledException)
