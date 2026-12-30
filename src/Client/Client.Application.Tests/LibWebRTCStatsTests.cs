@@ -145,6 +145,17 @@ public sealed class LibWebRTCStatsTests
     }
 
     [Fact]
+    public void LostPairDoesNotRepeatItsLastReport()
+    {
+        var sampler = new TransportStatsSampler();
+        Next(sampler, Counters(100, 0, 100, 0));
+        Assert.Equal(40, Next(sampler, Counters(200, 0, 200, 0)).RoundTripMs);
+
+        // The microphone still counts packets as sent, and the last report stays in the statistics
+        Assert.Null(Next(sampler, Counters(200, 0, 300, 0) with { IsOverTcp = null }).RoundTripMs);
+    }
+
+    [Fact]
     public void ChecksGiveTheRoundTripWithoutMediaUntilTheyStopBeingAnswered()
     {
         var sampler = new TransportStatsSampler();

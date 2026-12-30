@@ -246,9 +246,9 @@
                     <Binding Path="!!CallPeers?.Peers.Count" TargetNullValue="False" FallbackValue="False"/>
                 </MultiBinding>
             </Border.IsVisible>
-            <ListBox Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single"
+            <ListBox Margin="{StaticResource PeersOverBranch}" Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                     ItemsPanel="{StaticResource SessionListPanel}" ItemContainerTheme="{StaticResource PeerListItem}"
+                     ItemsPanel="{StaticResource SessionListPanel}" ItemContainerTheme="{StaticResource PeerBranchItem}"
                      ItemsSource="{Binding CallPeers?.Peers}"
                      SelectedItem="{Binding CallPeers?.SelectedPeer}">
                 <ListBox.ItemTemplate>

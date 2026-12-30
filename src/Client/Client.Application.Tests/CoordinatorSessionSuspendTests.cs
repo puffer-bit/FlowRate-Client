@@ -201,6 +201,8 @@ public sealed class CoordinatorSessionSuspendTests
 
         Assert.Equal(2, connected.Gateway.Connects);
         Assert.Equal([CoordinatorState.Reconnecting, CoordinatorState.Connected], connected.States);
+        // Only the reconnect finds a place kept for it
+        Assert.Equal([false, true], connected.Gateway.Returns);
     }
 
     [Fact]

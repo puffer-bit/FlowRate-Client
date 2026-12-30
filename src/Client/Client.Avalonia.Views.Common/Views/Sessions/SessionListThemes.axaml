@@ -260,6 +260,46 @@
         </Style>
     </ControlTheme>
 
+    <!-- The peers lie over the line of their branch, so that the row of the user can light its part of it up:
+         the list goes back over the line with this margin, and every row starts past it -->
+    <Thickness x:Key="PeersOverBranch">-4,0,0,0</Thickness>
+
+    <ControlTheme x:Key="OwnPeerMark" TargetType="Border">
+        <Setter Property="Width" Value="2"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Background" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </ControlTheme>
+
+    <ControlTheme x:Key="PeerBranchItem" TargetType="ListBoxItem" BasedOn="{StaticResource PeerListItem}"
+                  x:DataType="listVm:PeerVM">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Theme="{StaticResource OwnPeerMark}" IsVisible="{Binding IsCurrentUser}"/>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Margin="4,0,0,0"
+                                      Background="Transparent"
+                                      BorderBrush="Transparent"
+                                      BorderThickness="1"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Content="{TemplateBinding Content}"
+                                      Padding="{TemplateBinding Padding}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}">
+                        <ContentPresenter.Transitions>
+                            <Transitions>
+                                <anim:SmoothBrushTransition Property="Background" Duration="{anim:Motion Brief}"/>
+                                <anim:SmoothBrushTransition Property="BorderBrush" Duration="{anim:Motion Brief}"/>
+                            </Transitions>
+                        </ContentPresenter.Transitions>
+                    </ContentPresenter>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
     <!-- A part of a peer row that fades out while the user is away from the keyboard; the AFK mark and
          the screen watch button do not take it -->
     <ControlTheme x:Key="AfkDim" TargetType="Control">

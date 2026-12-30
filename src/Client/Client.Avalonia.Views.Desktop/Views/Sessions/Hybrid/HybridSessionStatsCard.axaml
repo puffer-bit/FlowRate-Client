@@ -75,5 +75,14 @@
                                   SecondaryStroke="{DynamicResource WarningBrush}"
                                   MinimumMaximum="5" MaximumLimit="100" Unit="%"/>
         </StackPanel>
+
+        <!-- The figures above are of the voice, which can go on without the server -->
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"
+              IsVisible="{Binding $parent[UserControl].((hybridVm:HybridSessionStatusBarVM)DataContext)?.IsServerAway, FallbackValue=False, TargetNullValue=False}">
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Center"
+                   Source="{StaticResource CrossedPlugIcon}"/>
+            <TextBlock Grid.Column="1" Text="{Binding $parent[UserControl].((hybridVm:HybridSessionStatusBarVM)DataContext)?.StatusBarText}" Theme="{StaticResource GroupCaption}"
+                       TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </Grid>
     </StackPanel>
 </UserControl>

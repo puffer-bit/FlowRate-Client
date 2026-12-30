@@ -127,8 +127,10 @@ public sealed partial class CoordinatorSession
                 return (null, CoordinatorState.DeviceEnded);
             }
 
+            // Only a reconnect finds the voice still running here; after a start there is nothing to return to
             var result = await _gateway.LoginAsync(serverPassword,
-                new DeviceLoginDTO(device.DeviceId, LoginSignature.Encode(signature))).WaitAsync(cancellationToken);
+                new DeviceLoginDTO(device.DeviceId, LoginSignature.Encode(signature)),
+                isReturning: _pendingConnect == null).WaitAsync(cancellationToken);
             return (result, null);
         }
 

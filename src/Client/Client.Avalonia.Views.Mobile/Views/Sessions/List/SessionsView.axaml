@@ -99,112 +99,115 @@
                                     <Binding Path="IsChecked" ElementName="PeersToggle"/>
                                 </MultiBinding>
                             </Border.IsVisible>
-                            <ItemsControl ItemsSource="{Binding Peers}">
+                            <!-- Goes back over the line, for the row of the user to light its part of it up -->
+                            <ItemsControl Margin="-8,0,0,0" ItemsSource="{Binding Peers}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="listVm:PeerVM">
                                         <!-- A joining peer unfolds its row and a leaving one folds it, so the
                                              sessions below slide instead of jumping -->
-                                        <Grid ColumnDefinitions="28, *, Auto" ColumnSpacing="8"
-                                              Margin="4,4"
-                                              ClipToBounds="True"
-                                              anim:Presence.Appear="Unfold"
-                                              anim:Presence.Leave="Fold"
-                                              anim:Presence.IsLeaving="{Binding IsLeaving}"
-                                              Background="Transparent"
-                                              Tapped="OnPeerTapped">
-                                            <Panel Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" Width="28" Height="28">
-                                                <avatars:UserAvatar UserName="{Binding UserData?.Username}"
-                                                                    IsAnimated="True"
-                                                                    AvatarUrl="{Binding UserData?.AvatarUrl}"
-                                                                    IsSpeaking="{Binding IsSpeaking}"
-                                                                    IsWaiting="{Binding IsWaiting}">
-                                                    <avatars:UserAvatar.IsVisible>
-                                                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                                                            <Binding Path="IsConnected"/>
-                                                            <Binding Path="IsWaiting"/>
-                                                        </MultiBinding>
-                                                    </avatars:UserAvatar.IsVisible>
-                                                </avatars:UserAvatar>
+                                        <Panel ClipToBounds="True"
+                                               anim:Presence.Appear="Unfold"
+                                               anim:Presence.Leave="Fold"
+                                               anim:Presence.IsLeaving="{Binding IsLeaving}"
+                                               Background="Transparent"
+                                               Tapped="OnPeerTapped">
+                                            <Border Theme="{StaticResource OwnPeerMark}" IsVisible="{Binding IsCurrentUser}"/>
 
-                                                <loadingIndicators:ProgressRing Width="16" Height="16"
-                                                                                MinWidth="0" MinHeight="0"
-                                                                                IsIndeterminate="True"
-                                                                                BorderThickness="2"
-                                                                                Foreground="{DynamicResource PrimaryTextBrush}">
-                                                    <loadingIndicators:ProgressRing.IsVisible>
-                                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                            <Binding Path="!IsConnected"/>
-                                                            <Binding Path="!IsWaiting"/>
-                                                        </MultiBinding>
-                                                    </loadingIndicators:ProgressRing.IsVisible>
-                                                </loadingIndicators:ProgressRing>
-                                            </Panel>
+                                            <Grid ColumnDefinitions="28, *, Auto" ColumnSpacing="8" Margin="12,4,4,4">
+                                                <Panel Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" Width="28" Height="28">
+                                                    <avatars:UserAvatar UserName="{Binding UserData?.Username}"
+                                                                        IsAnimated="True"
+                                                                        AvatarUrl="{Binding UserData?.AvatarUrl}"
+                                                                        IsSpeaking="{Binding IsSpeaking}"
+                                                                        IsWaiting="{Binding IsWaiting}">
+                                                        <avatars:UserAvatar.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                                                <Binding Path="IsConnected"/>
+                                                                <Binding Path="IsWaiting"/>
+                                                            </MultiBinding>
+                                                        </avatars:UserAvatar.IsVisible>
+                                                    </avatars:UserAvatar>
 
-                                            <!-- The reason of an away user goes under the name, and stays readable -->
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <!-- The owner has a crown after the name -->
-                                                <Grid ColumnDefinitions="*, Auto, Auto" HorizontalAlignment="Left">
-                                                    <TextBlock Grid.Column="0" Theme="{StaticResource PeerName}" Classes.afk="{Binding IsAfk}"
-                                                               FontSize="{StaticResource BodyFontSize}"
-                                                               Classes.connecting="{Binding !IsConnected}"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               Text="{Binding DisplayedName}"/>
-                                                    <Image Grid.Column="1" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="4,0,0,0"
-                                                           VerticalAlignment="Center" Source="{StaticResource CrownIcon}"
-                                                           IsVisible="{Binding IsOwner}"/>
-                                                    <indicators:UserKindBadge Grid.Column="2" Margin="6,0,0,0" Kind="{Binding Kind}"/>
-                                                </Grid>
-                                                <TextBlock Theme="{StaticResource Micro}" Text="{Binding AfkReason}"
-                                                           IsVisible="{Binding AfkReason, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                                           Foreground="{DynamicResource SecondaryTextBrush}"
-                                                           TextTrimming="CharacterEllipsis"/>
-                                            </StackPanel>
+                                                    <loadingIndicators:ProgressRing Width="16" Height="16"
+                                                                                    MinWidth="0" MinHeight="0"
+                                                                                    IsIndeterminate="True"
+                                                                                    BorderThickness="2"
+                                                                                    Foreground="{DynamicResource PrimaryTextBrush}">
+                                                        <loadingIndicators:ProgressRing.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="!IsConnected"/>
+                                                                <Binding Path="!IsWaiting"/>
+                                                            </MultiBinding>
+                                                        </loadingIndicators:ProgressRing.IsVisible>
+                                                    </loadingIndicators:ProgressRing>
+                                                </Panel>
 
-                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
-                                                        VerticalAlignment="Center">
-                                                <!-- The user shows a screen -->
-                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
-                                                       Source="{StaticResource ScreenShareIcon}"
-                                                       IsVisible="{Binding IsSharingScreen}"/>
-                                                <!-- The user has the camera on -->
-                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
-                                                       Source="{StaticResource VideoCameraIcon}"
-                                                       IsVisible="{Binding IsCameraOn}" anim:IconSwap.Animate="True"/>
-                                                <!-- A bot receives media of the session -->
-                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
-                                                       Source="{StaticResource RecordingIcon}"
-                                                       IsVisible="{Binding ShowsListeningMark}" anim:IconSwap.Animate="True"/>
+                                                <!-- The reason of an away user goes under the name, and stays readable -->
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <!-- The owner has a crown after the name -->
+                                                    <Grid ColumnDefinitions="*, Auto, Auto" HorizontalAlignment="Left">
+                                                        <TextBlock Grid.Column="0" Theme="{StaticResource PeerName}" Classes.afk="{Binding IsAfk}"
+                                                                   FontSize="{StaticResource BodyFontSize}"
+                                                                   Classes.connecting="{Binding !IsConnected}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   Text="{Binding DisplayedName}"/>
+                                                        <Image Grid.Column="1" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="4,0,0,0"
+                                                               VerticalAlignment="Center" Source="{StaticResource CrownIcon}"
+                                                               IsVisible="{Binding IsOwner}"/>
+                                                        <indicators:UserKindBadge Grid.Column="2" Margin="6,0,0,0" Kind="{Binding Kind}"/>
+                                                    </Grid>
+                                                    <TextBlock Theme="{StaticResource Micro}" Text="{Binding AfkReason}"
+                                                               IsVisible="{Binding AfkReason, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
 
-                                                <!-- The user stepped away from the keyboard: the mark stands for their microphone and sound -->
-                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
-                                                       Source="{StaticResource AfkIcon}"
-                                                       IsVisible="{Binding IsAfk}"
-                                                       ToolTip.Tip="{Binding AfkHint}" anim:IconSwap.Animate="True"/>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
+                                                            VerticalAlignment="Center">
+                                                    <!-- The user shows a screen -->
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
+                                                           Source="{StaticResource ScreenShareIcon}"
+                                                           IsVisible="{Binding IsSharingScreen}"/>
+                                                    <!-- The user has the camera on -->
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
+                                                           Source="{StaticResource VideoCameraIcon}"
+                                                           IsVisible="{Binding IsCameraOn}" anim:IconSwap.Animate="True"/>
+                                                    <!-- A bot receives media of the session -->
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
+                                                           Source="{StaticResource RecordingIcon}"
+                                                           IsVisible="{Binding ShowsListeningMark}" anim:IconSwap.Animate="True"/>
 
-                                                <!-- The user lost the server, the voice goes on -->
-                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
-                                                       Source="{StaticResource CrossedPlugIcon}"
-                                                       IsVisible="{Binding ShowsReconnecting}" anim:IconSwap.Animate="True"/>
+                                                    <!-- The user stepped away from the keyboard: the mark stands for their microphone and sound -->
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
+                                                           Source="{StaticResource AfkIcon}"
+                                                           IsVisible="{Binding IsAfk}"
+                                                           ToolTip.Tip="{Binding AfkHint}" anim:IconSwap.Animate="True"/>
 
-                                                <!-- The user turned their own microphone off -->
-                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
-                                                       Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}" anim:IconSwap.Animate="True">
-                                                    <!-- With all the sound off the crossed headphones say it all -->
-                                                    <Image.IsVisible>
-                                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                            <Binding Path="ShowsMicrophoneOff"/>
-                                                            <Binding Path="!ShowsSoundOff"/>
-                                                        </MultiBinding>
-                                                    </Image.IsVisible>
-                                                </Image>
+                                                    <!-- The user lost the server, the voice goes on -->
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
+                                                           Source="{StaticResource CrossedPlugIcon}"
+                                                           IsVisible="{Binding ShowsReconnecting}" anim:IconSwap.Animate="True"/>
 
-                                                <!-- The user turned the sound of the session off -->
-                                                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
-                                                       Source="{StaticResource CrossedHeadphonesIcon}"
-                                                       IsVisible="{Binding ShowsSoundOff}" anim:IconSwap.Animate="True"/>
+                                                    <!-- The user turned their own microphone off -->
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
+                                                           Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}" anim:IconSwap.Animate="True">
+                                                        <!-- With all the sound off the crossed headphones say it all -->
+                                                        <Image.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="ShowsMicrophoneOff"/>
+                                                                <Binding Path="!ShowsSoundOff"/>
+                                                            </MultiBinding>
+                                                        </Image.IsVisible>
+                                                    </Image>
 
-                                            </StackPanel>
-                                        </Grid>
+                                                    <!-- The user turned the sound of the session off -->
+                                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
+                                                           Source="{StaticResource CrossedHeadphonesIcon}"
+                                                           IsVisible="{Binding ShowsSoundOff}" anim:IconSwap.Animate="True"/>
+
+                                                </StackPanel>
+                                            </Grid>
+                                        </Panel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>

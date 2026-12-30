@@ -150,9 +150,9 @@
             <Border.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="!!Peers.Count"/><Binding Path="IsChecked" ElementName="PeersToggle"/>
             </MultiBinding></Border.IsVisible>
-            <ListBox Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single"
+            <ListBox Margin="{StaticResource PeersOverBranch}" Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                     ItemsPanel="{StaticResource SessionListPanel}" ItemContainerTheme="{StaticResource PeerListItem}"
+                     ItemsPanel="{StaticResource SessionListPanel}" ItemContainerTheme="{StaticResource PeerBranchItem}"
                      ItemsSource="{Binding Peers}"
                      SelectedItem="{Binding SelectedPeer}">
                 <ListBox.ItemTemplate>

@@ -137,7 +137,8 @@ public sealed partial class MainWindowVM
         var opened = OpenedSessions?.HybridSession;
         if (opened?.Model.CallId == call.CallId)
         {
-            if (call.State == ChatCallState.Ended || !call.IsSelectedDevice)
+            // Until we have returned to our place, the server counts us as another device
+            if (call.State == ChatCallState.Ended || !call.IsSelectedDevice && !opened.IsServerAway)
                 OpenedSessions!.LeaveHybridSession();
             else
                 opened.Call.Apply(call, SessionsList.FindChat(call.ChatId));

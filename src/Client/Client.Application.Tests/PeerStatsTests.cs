@@ -48,6 +48,21 @@ public sealed class PeerStatsTests
     }
 
     [Fact]
+    public void LostConnectionLeavesNoFigures()
+    {
+        var stats = new HybridSessionStatsVM();
+        stats.Add(new TransportStatsSample(20, 0, 3, IsOverTcp: false));
+        Assert.Equal("20 ms", stats.RoundTripText);
+
+        stats.ResetQuality();
+
+        Assert.Equal(ConnectionQuality.Unknown, stats.Quality);
+        Assert.Equal("—", stats.RoundTripText);
+        Assert.Equal("—", stats.OutboundLossText);
+        Assert.Single(stats.RoundTripHistory);
+    }
+
+    [Fact]
     public void HiddenHistoryKeepsLatestReadingsWithoutPublishingSnapshots()
     {
         var peer = new PeerStatsVM();

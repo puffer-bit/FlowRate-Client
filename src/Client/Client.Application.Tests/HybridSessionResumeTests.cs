@@ -10,6 +10,7 @@ using Client.Core.Users;
 using Microsoft.Extensions.Logging.Abstractions;
 using Shared.Enums;
 using Shared.Enums.WebRTC;
+using Shared.Models.DataTransferObjects;
 using Shared.Models.Media;
 using Shared.Protocol;
 using Xunit;
@@ -67,9 +68,16 @@ public sealed class HybridSessionResumeTests
         public HybridSessionSnapshot Snapshot { get; set; } = new(
             new Dictionary<int, PeerModel> { [Self] = Peer(Self), [2] = Peer(2) }, [], [VoiceTrack]);
 
-        private HybridSessionModel Model { get; } = new()
+        /// <summary>Set for a session that carries a chat call.</summary>
+        public Guid? CallId { get; init; }
+
+        /// <summary>How the call is by the time we enter it again.</summary>
+        public ChatCallState CallState { get; set; } = ChatCallState.Active;
+
+        private HybridSessionModel Model => new()
         {
-            Id = 7, Name = "room", Capacity = 10, SessionType = SessionType.Hybrid, EngineType = WebRTCEngine.Mediasoup
+            Id = 7, Name = "room", Capacity = 10, SessionType = SessionType.Hybrid, EngineType = WebRTCEngine.Mediasoup,
+            CallId = CallId
         };
 
         private Stub CoordinatorStub => (Stub)(object)Coordinator;
@@ -93,6 +101,8 @@ public sealed class HybridSessionResumeTests
                     nameof(ICoordinatorSession.JoinHybridSession) => Task.FromResult(
                         new RequestResult<TransportParameters?>(new TransportParameters("127.0.0.1", 9,
                             new DtlsParameters("auto", []), new IceParameters("u", "p", [])))),
+                    nameof(ICoordinatorSession.ChangeChatCall) => Task.FromResult(new RequestResult<ChatCallDTO>(
+                        new ChatCallDTO((Guid)args![1]!, 7, 2, CallState, null, DateTimeOffset.UtcNow, null, [], true, null))),
                     nameof(ICoordinatorSession.ResumeHybridSession) => Resume((string)args![1]!,
                         (Action<HybridSessionSnapshot>)args[2]!),
                     nameof(ICoordinatorSession.GetAllHybridSessionPeers) => GetPeers(
@@ -163,8 +173,9 @@ public sealed class HybridSessionResumeTests
         {
             var factory = DispatchProxy.Create<IWebRTCTransportFactory, Stub>();
             ((Stub)(object)factory).Call = (_, _) => CreateTransport();
-            var session = new HybridSession(Model, Coordinator, factory, NullLogger<HybridSession>.Instance, false);
-            var connection = new HybridSessionConnection(Coordinator, session, Model);
+            var model = Model;
+            var session = new HybridSession(model, Coordinator, factory, NullLogger<HybridSession>.Instance, false);
+            var connection = new HybridSessionConnection(Coordinator, session, model);
             await connection.JoinAsync(TestContext.Current.CancellationToken);
             await connection.StartVoiceAsync(new ToneAudioInput());
             Transport.RaiseEvent(nameof(IWebRTCTransport.ConnectionStateChanged), WebRTCConnectionState.Connected);
@@ -268,6 +279,53 @@ public sealed class HybridSessionResumeTests
         Assert.Single(server.Epochs);
         Assert.Equal(2, server.Transports);
         Assert.False(connection.IsMicrophoneMuted);
+    }
+
+    [Fact]
+    public async Task Call_IsReturnedToOnTheSameTransport()
+    {
+        var server = new Server { CallId = Guid.NewGuid() };
+        await using var connection = await server.JoinAsync();
+
+        server.Lose();
+        Assert.True(connection.IsServerAway);
+        server.Return();
+        await Eventually(() => !connection.IsServerAway);
+
+        Assert.Equal(1, server.Joins);
+        Assert.Equal(1, server.Transports);
+        Assert.Equal(0, server.Count(nameof(ICoordinatorSession.ChangeChatCall)));
+    }
+
+    [Fact]
+    public async Task CallWhosePlaceIsGone_IsEnteredAgain()
+    {
+        var server = new Server { CallId = Guid.NewGuid() };
+        await using var connection = await server.JoinAsync();
+        server.ResumeAnswers.Enqueue(ErrorCode.NotMember);
+
+        server.Lose();
+        server.Return();
+        await Eventually(() => server.Joins == 2 && connection.State == HybridSessionState.Connected);
+
+        Assert.Equal(1, server.Count(nameof(ICoordinatorSession.ChangeChatCall)));
+    }
+
+    [Theory]
+    [InlineData(ErrorCode.SessionNotFound, 1)]
+    [InlineData(ErrorCode.CallAnsweredElsewhere, 0)]
+    public async Task CallThatEndedOrWentToAnotherDevice_IsNotJoined(ErrorCode error, int entries)
+    {
+        var server = new Server { CallId = Guid.NewGuid(), CallState = ChatCallState.Ended };
+        await using var connection = await server.JoinAsync();
+        server.ResumeAnswers.Enqueue(error);
+
+        server.Lose();
+        server.Return();
+        await Eventually(() => connection.State == HybridSessionState.Failed);
+
+        Assert.Equal(1, server.Joins);
+        Assert.Equal(entries, server.Count(nameof(ICoordinatorSession.ChangeChatCall)));
     }
 
     [Fact]

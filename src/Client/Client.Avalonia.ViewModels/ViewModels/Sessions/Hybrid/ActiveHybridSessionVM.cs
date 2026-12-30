@@ -174,6 +174,9 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
     /// </summary>
     public bool OutlivesConnection => !Context.IsClosed && Lifecycle.IsJoined && _connection.Session.IsResumable;
 
+    /// <summary>The connection to the server is lost, or we have not returned to our place since.</summary>
+    public bool IsServerAway => Context.IsServerAway;
+
     /// <summary>Takes the session as the server has it after it was away.</summary>
     public void UpdateModel(HybridSessionModel model) => _events.UpdateModel(model);
 
@@ -201,6 +204,9 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
         // Not when the call already let us go: kicked, ended or taken over by another device
         if (Model.CallId is { } callId && _coordinator.CurrentCall?.CallId == callId)
             _ = _coordinator.ChangeChatCall(Model.Id, callId, Shared.Models.DataTransferObjects.ChatCallAction.Leave);
+        // The server keeps our place in the call meanwhile, so it has to learn that we gave it up
+        else if (Model.CallId != null && IsServerAway && Lifecycle.State != HybridSessionState.Failed)
+            _ = _coordinator.LeaveSession(Model.Id);
         if (Lifecycle.IsJoined && !IsLeaveSoundSkipped)
             _sounds.Play(SoundEvent.Leave);
 

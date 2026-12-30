@@ -39,8 +39,9 @@ internal sealed partial class CoordinatorGateway
         return (response.Nonce, response.CoordinatorId);
     }
 
-    public async Task<AuthenticationResult> LoginAsync(string? serverPassword, LoginMethodDTO method) =>
-        ToResult(await SendRequestAsync<LoginResponse>(new LoginRequest(serverPassword, method, Device())));
+    public async Task<AuthenticationResult> LoginAsync(string? serverPassword, LoginMethodDTO method,
+        bool isReturning = false) =>
+        ToResult(await SendRequestAsync<LoginResponse>(new LoginRequest(serverPassword, method, Device(), isReturning)));
 
     public async Task<Client.Application.Coordinator.DeviceLinkCode> StartDeviceLinkAsync(string? serverPassword,
         NewDeviceDTO newDevice)
@@ -422,8 +423,18 @@ internal sealed partial class CoordinatorGateway
         SendRequestAsync<ChangeSessionPermissionsResponse>(
             new ChangeSessionPermissionsRequest(sessionId, overrides.ToDTO()));
 
-    private Task SendPingAsync() =>
-        SendRequestAsync<HeartbeatPingResponse>(new HeartbeatPingRequest());
+    private Task SendPingAsync()
+    {
+        var ping = SendRequestAsync<HeartbeatPingResponse>(new HeartbeatPingRequest());
+
+        // Callers stop waiting long before the request itself gives up. When the connection is lost it still fails,
+        // and with nobody left to see that, it would be logged as an unobserved exception
+        _ = ping.ContinueWith(static task => _ = task.Exception, CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+
+        return ping;
+    }
 
     /// <exception cref="UnexpectedResponseException">The server answered with another response type.</exception>
     /// <param name="received">Takes the response before any message that came after it, on the socket thread.</param>

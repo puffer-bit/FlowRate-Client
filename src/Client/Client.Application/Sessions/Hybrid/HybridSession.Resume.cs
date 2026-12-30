@@ -4,6 +4,7 @@ using Client.Core.Coordinator;
 using Client.Core.Sessions.Hybrid;
 using Microsoft.Extensions.Logging;
 using Shared.Enums;
+using Shared.Models.DataTransferObjects;
 using Shared.Models.Media;
 using Shared.Protocol;
 
@@ -24,7 +25,10 @@ public sealed partial class HybridSession
         Unanswered,
 
         /// <summary>The place is gone, or the server does not keep them: the session is joined again.</summary>
-        Refused
+        Refused,
+
+        /// <summary>We are in the call from another device of ours, which came in meanwhile.</summary>
+        TakenOver
     }
 
     /// <summary>What the server had of our own tracks when we came back, next to what we were sending then.</summary>
@@ -48,8 +52,7 @@ public sealed partial class HybridSession
 
     public event Action? Resumed;
 
-    // The server does not keep places in calls
-    public bool IsResumable => HasServerFeature(ServerFeatures.SessionResume) && Model.CallId == null;
+    public bool IsResumable => HasServerFeature(ServerFeatures.SessionResume);
 
     private bool IsServerConnected => _coordinatorSession.ConnectionStatus == CoordinatorState.Connected;
 
@@ -104,9 +107,12 @@ public sealed partial class HybridSession
         {
             LogResumeFailed(Model.Id, result.ToString());
 
-            return result.Error is ErrorCode.TimedOut or ErrorCode.RateLimited
-                ? ResumeOutcome.Unanswered
-                : ResumeOutcome.Refused;
+            return result.Error switch
+            {
+                ErrorCode.TimedOut or ErrorCode.RateLimited => ResumeOutcome.Unanswered,
+                ErrorCode.CallAnsweredElsewhere => ResumeOutcome.TakenOver,
+                _ => ResumeOutcome.Refused
+            };
         }
 
         await restoring;
@@ -115,6 +121,21 @@ public sealed partial class HybridSession
         Resumed?.Invoke();
 
         return ResumeOutcome.Resumed;
+    }
+
+    /// <summary>
+    /// Takes part in the call again after our place in it was given up. The media session of a call lets in only
+    /// those who are in the call.
+    /// </summary>
+    /// <returns>Why the call cannot be entered, or null.</returns>
+    private async Task<RequestResult?> ReenterCallAsync(Guid callId)
+    {
+        var result = await _coordinatorSession.ChangeChatCall(Model.Id, callId, ChatCallAction.Join);
+
+        if (!result.IsSuccess)
+            return result.Error ?? ErrorCode.Internal;
+
+        return result.Value is { State: ChatCallState.Active } ? null : ErrorCode.CallNotFound;
     }
 
     /// <summary>

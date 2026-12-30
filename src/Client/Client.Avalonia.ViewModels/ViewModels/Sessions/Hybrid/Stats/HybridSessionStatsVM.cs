@@ -143,12 +143,13 @@ public sealed class HybridSessionStatsVM : ReactiveObject
     }
 
     /// <summary>
-    /// Forgets the quality and the protocol while there is no connection to measure; the history stays.
+    /// Forgets the quality, the figures and the protocol while there is no connection to measure; the history stays.
     /// </summary>
     public void ResetQuality()
     {
         _quality.Reset();
         Quality = ConnectionQuality.Unknown;
+        RoundTripText = InboundLossText = OutboundLossText = "—";
         IsOverTcp = null;
     }
 

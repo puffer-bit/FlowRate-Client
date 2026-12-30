@@ -19,15 +19,17 @@
         <DockPanel x:Name="MembersPanel" Width="250">
             <TextBlock DockPanel.Dock="Top" x:Name="MembersTitle" Theme="{StaticResource CaptionStrong}"
                        Foreground="{DynamicResource SecondaryTextBrush}" Margin="14,12,14,6"/>
-            <ListBox x:Name="MemberList" Background="Transparent" BorderThickness="0" Padding="8,0,8,8"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     ItemsPanel="{StaticResource SessionListPanel}" ItemContainerTheme="{StaticResource PeerListItem}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="listVm:PeerVM">
-                        <listViews:HybridSessionPeer/>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <Border Theme="{StaticResource PeersBranch}">
+                <ListBox Margin="{StaticResource PeersOverBranch}" x:Name="MemberList" Background="Transparent" BorderThickness="0" Padding="0,0,8,8"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ItemsPanel="{StaticResource SessionListPanel}" ItemContainerTheme="{StaticResource PeerBranchItem}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="listVm:PeerVM">
+                            <listViews:HybridSessionPeer/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
         </DockPanel>
 
         <!-- The same surface as in a session of the client: a tile for each stream -->

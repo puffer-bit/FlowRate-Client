@@ -64,9 +64,10 @@ internal sealed class TransportStatsSampler
             }
         }
 
-        // Only the streams that still carry packets: the SFU repeats its last report of a stopped one
+        // Only the streams that still carry packets: the statistics repeat the last report of a stopped one,
+        // and of every stream once ICE has lost its pair
         var reports = counters.Outbound
-            .Where(stream => findOutbound(stream.Ssrc) != null &&
+            .Where(stream => counters.IsOverTcp != null && findOutbound(stream.Ssrc) != null &&
                              stream.Packets > _previousOutbound.GetValueOrDefault(stream.Ssrc, long.MaxValue))
             .ToList();
 

@@ -571,6 +571,16 @@ public sealed partial class MainWindowVM
             || SessionsList.State != Client.ViewModels.Sessions.List.SessionsListState.Loaded)
             return;
 
+        // A call is not in the list: it runs under its chat. Whether it still does is told by the call itself
+        if (kept.Model.CallId != null)
+        {
+            if (SessionsList.FindChat(kept.Model.Id) == null)
+                OpenedSessions.LeaveHybridSession();
+            else
+                _ = AttachCallSessionAsync(kept);
+            return;
+        }
+
         // Deleted meanwhile, or closed to us
         if (SessionsList.FindHybridSession(kept.Model.Id)?.Model is not HybridSessionModel model)
         {

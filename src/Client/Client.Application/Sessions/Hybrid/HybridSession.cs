@@ -1257,6 +1257,10 @@ public sealed partial class HybridSession : IHybridSession
                         case ResumeOutcome.Refused:
                             _isRejoinRequired = true;
                             break;
+                        // Our call goes on from another device of ours: joining would take it back from there
+                        case ResumeOutcome.TakenOver:
+                            State = HybridSessionState.Failed;
+                            return;
                         // Failed meanwhile, which was left to this loop
                         case ResumeOutcome.Resumed when !IsTransportAlive:
                             waitForRecovery = _webRTCService.ConnectionState == WebRTCConnectionState.Disconnected;
@@ -1383,8 +1387,12 @@ public sealed partial class HybridSession : IHybridSession
 
         try
         {
-            (result, parameters) = await _coordinatorSession.JoinHybridSession(Model.Id, ClientEpoch,
-                IsCameraOnDemand, DecodedCodecs, ReceiveSettings, IsResumable);
+            if (Model.CallId is { } callId && IsServerLossUnhandled
+                && await ReenterCallAsync(callId) is { } refusal)
+                (result, parameters) = (refusal, null);
+            else
+                (result, parameters) = await _coordinatorSession.JoinHybridSession(Model.Id, ClientEpoch,
+                    IsCameraOnDemand, DecodedCodecs, ReceiveSettings, IsResumable);
 
             if (result.IsSuccess)
             {

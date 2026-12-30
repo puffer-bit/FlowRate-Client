@@ -67,7 +67,9 @@ public interface ICoordinatorGateway : IDisposable
     /// <see cref="Shared.Enums.Auth.AuthResult.SecondStageRequired"/> with the challenge set for a login by username,
     /// or one of the earlier protocol, whose user has factors; <see cref="FinishLoginAsync"/> completes the login then.
     /// </returns>
-    Task<AuthenticationResult> LoginAsync(string? serverPassword, Shared.Models.DataTransferObjects.LoginMethodDTO method);
+    /// <param name="isReturning">Logs in again after a lost connection, rather than anew.</param>
+    Task<AuthenticationResult> LoginAsync(string? serverPassword, Shared.Models.DataTransferObjects.LoginMethodDTO method,
+        bool isReturning = false);
 
     /// <summary>
     /// The second login stage: the password and the one-time code of the user, each when the challenge asks for it.

@@ -26,6 +26,8 @@ public class FakeGateway : DispatchProxy
 
     /// <summary>The sessions the server was told we left, in order.</summary>
     public System.Collections.Concurrent.ConcurrentQueue<int> LeftSessions { get; } = new();
+    /// <summary>For each login, whether the client told that it was returning.</summary>
+    public System.Collections.Concurrent.ConcurrentQueue<bool> Returns { get; } = new();
     public int Disconnects { get; private set; }
     public List<(string Token, PushPlatform Platform, PushKey Key)> Registered { get; } = [];
     public List<string> Unregistered { get; } = [];
@@ -342,6 +344,7 @@ public class FakeGateway : DispatchProxy
                 LeftSessions.Enqueue((int)args![0]!);
                 return Task.CompletedTask;
             case nameof(ICoordinatorGateway.LoginAsync):
+                Returns.Enqueue((bool)args![2]!);
                 try
                 {
                     return Task.FromResult(Login((Shared.Models.DataTransferObjects.LoginMethodDTO)args![1]!));

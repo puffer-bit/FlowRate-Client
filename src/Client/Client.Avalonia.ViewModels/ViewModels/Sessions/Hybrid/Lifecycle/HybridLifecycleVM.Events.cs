@@ -1,7 +1,12 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Client.Application.Events;
+using Client.Application.Sessions.Hybrid;
+using Client.Avalonia.Localization;
 using Client.Core.Coordinator;
+using Client.Core.Sessions.Hybrid;
+using Client.Services;
 using Client.ViewModels.Sessions.Hybrid.Events;
 
 namespace Client.ViewModels.Sessions.Hybrid;
@@ -15,6 +20,16 @@ public sealed partial class HybridLifecycleVM :
     public ValueTask HandleAsync(SessionStateChangedEvent evt, CancellationToken ct)
     {
         ApplyState(evt.State);
+
+        // The call ended while we were away, or goes on from another device: there is nothing to return to
+        if (evt.State == HybridSessionState.Failed && _context.Model.CallId is { } callId && !_context.IsClosed)
+        {
+            if (_coordinator.ChatCalls.GetValueOrDefault(_context.Model.Id)?.CallId != callId)
+                _notifications.Show(NotificationType.Info, Strings.Get("calls.ended"), _context.Model.Name);
+
+            CloseRequested?.Invoke();
+        }
+
         return ValueTask.CompletedTask;
     }
 
