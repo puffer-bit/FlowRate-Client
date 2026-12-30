@@ -319,6 +319,7 @@ public sealed partial class MainWindowVM : ReactiveObject
     private readonly IAccountingService _accounting;
     private readonly IAvatarService _avatars;
     private readonly PushRegistration _pushRegistration;
+    private readonly DeletedAccountCleaner _deletedAccounts;
     private readonly ChatSessionServices _chatServices;
     private readonly Func<HybridSessionServices> _hybridServices;
     private readonly Func<ConnectWindowVM> _createConnectWindow;
@@ -340,6 +341,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         INotificationService notifications,
         IHotKeysService hotKeys,
         PushRegistration pushRegistration,
+        DeletedAccountCleaner deletedAccounts,
         IPeerPlaybackService playback,
         IVoiceActivityService voiceActivity,
         IScreenWatchService screenWatch,
@@ -369,6 +371,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         _sounds = sounds;
         _avatars = avatars;
         _pushRegistration = pushRegistration;
+        _deletedAccounts = deletedAccounts;
         _chatServices = chatServices;
         _hybridServices = hybridServices;
         _lastSession = lastSession;

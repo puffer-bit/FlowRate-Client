@@ -265,10 +265,10 @@ internal sealed partial class VoiceBot
             Log($"the device was ended by the server: {reason?.ToString() ?? "unknown"}");
             _ = _accounts.ForgetDeviceAsync(_profileId);
         };
-        coordinator.UserDeleted += userId =>
+        coordinator.AccountDeleted += () =>
         {
-            if (userId == coordinator.GetCurrentUser().Id)
-                Log("the bot account was deleted");
+            Log("the bot account was deleted");
+            _ = _accounts.ForgetDeviceAsync(_profileId);
         };
         return state;
     }

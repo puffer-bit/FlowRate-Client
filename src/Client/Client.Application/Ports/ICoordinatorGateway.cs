@@ -94,6 +94,9 @@ public interface ICoordinatorGateway : IDisposable
     /// <summary>Removes this device from the account; the server closes the connection after the answer.</summary>
     Task LogoutAsync();
 
+    /// <summary>Deletes the account of the current user; the server closes the connection after the answer.</summary>
+    Task DeleteAccountAsync(AccountProof proof);
+
     Task<DeviceLinkInfo> GetDeviceLinkInfo(string code);
 
     Task ApproveDeviceLink(string code, bool approve);

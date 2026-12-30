@@ -224,6 +224,12 @@ public interface ICoordinatorSession : IDisposable
     /// </summary>
     event Action<Shared.Enums.Auth.DeviceEndReason?>? DeviceEnded;
 
+    /// <summary>
+    /// The account of the current user was deleted, from this device, another one or by a moderator. The device key is
+    /// dropped, and the session does not reconnect on its own. Raised once, on any thread, before the disconnect.
+    /// </summary>
+    event Action? AccountDeleted;
+
     /// <summary>A device was added to the account, from here or elsewhere. Raised on any thread.</summary>
     event Action<AccountDevice>? DeviceAdded;
 
@@ -241,6 +247,17 @@ public interface ICoordinatorSession : IDisposable
 
     /// <summary>Removes this device from the account and disconnects; the saved account then needs a login.</summary>
     Task<RequestResult> Logout();
+
+    /// <summary>
+    /// Whether the server lets users delete their own account
+    /// (<see cref="Shared.Protocol.ServerFeatures.AccountDeletion"/>).
+    /// </summary>
+    bool CanDeleteAccount { get; }
+
+    /// <summary>
+    /// Deletes the account of the current user from the server and disconnects. The messages stay, from a deleted user.
+    /// </summary>
+    Task<RequestResult> DeleteAccount(AccountProof proof);
 
     /// <summary>What the new device that shows the code tells about itself.</summary>
     Task<RequestResult<DeviceLinkInfo>> GetDeviceLinkInfo(string code);

@@ -87,6 +87,9 @@ public sealed partial class CoordinatorSession
     [LoggerMessage(LogLevel.Information, "[{Coordinator}] The server removed this device from the account: {Reason}")]
     private partial void LogDeviceEnded(string coordinator, Shared.Enums.Auth.DeviceEndReason reason);
 
+    [LoggerMessage(LogLevel.Information, "[{Coordinator}] The account of the current user was deleted")]
+    private partial void LogAccountDeleted(string coordinator);
+
     [LoggerMessage(LogLevel.Information, "[{Coordinator}] The server does not know this device any more")]
     private partial void LogDeviceNotFound(string coordinator);
 

@@ -87,6 +87,12 @@ public sealed partial class CoordinatorSession
                 OnUserUpdated(userUpdated.User);
                 break;
 
+            case UserDeletedEvent userDeleted when userDeleted.UserId == _currentUser?.Id:
+                OnUserDeleted(userDeleted.UserId);
+                OnAccountDeleted();
+                _ = Disconnect();
+                break;
+
             case UserDeletedEvent userDeleted:
                 OnUserDeleted(userDeleted.UserId);
                 break;

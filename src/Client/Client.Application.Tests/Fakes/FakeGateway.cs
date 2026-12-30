@@ -49,6 +49,9 @@ public class FakeGateway : DispatchProxy
 
     /// <summary>What the server fails the login with; null lets it go on.</summary>
     public ErrorCode? LoginError { get; set; }
+
+    /// <summary>What the server refuses the deletion of the account with.</summary>
+    public Shared.Enums.ErrorCode? DeleteAccountError { get; set; }
     public string? LoginErrorDetails { get; set; }
     public string? TransportBanReason { get; set; }
 
@@ -335,6 +338,10 @@ public class FakeGateway : DispatchProxy
                 {
                     return Task.FromException<AuthenticationResult>(exception);
                 }
+            case nameof(ICoordinatorGateway.DeleteAccountAsync):
+                return DeleteAccountError is { } deleteError
+                    ? Task.FromException(new RequestFailedException(deleteError, null))
+                    : Task.CompletedTask;
             case nameof(ICoordinatorGateway.LogoutAsync):
                 return Task.CompletedTask;
             case nameof(ICoordinatorGateway.FinishLoginAsync):

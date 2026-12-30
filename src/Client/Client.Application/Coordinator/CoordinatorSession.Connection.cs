@@ -248,6 +248,7 @@ public sealed partial class CoordinatorSession
         _isInFront = true;
         _pendingConnect = connect;
 
+        Interlocked.Exchange(ref _isAccountDeleted, 0);
         _loginPlan = connect.Login;
         _accountPassword = null;
         _password = connect.Password;

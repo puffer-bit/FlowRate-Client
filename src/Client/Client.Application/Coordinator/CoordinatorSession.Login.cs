@@ -28,10 +28,14 @@ public sealed partial class CoordinatorSession
     // The backup key of a login with the recovery phrase, which is not kept
     private volatile string? _backupKey;
     private TaskCompletionSource<CoordinatorEvent>? _deviceLinkWait;
+    // Set by whichever comes first, the answer to the deletion or the notification of it
+    private int _isAccountDeleted;
 
     public LoginPromptHandler? LoginPrompt { get; set; }
 
     public event Action<DeviceEndReason?>? DeviceEnded;
+
+    public event Action? AccountDeleted;
 
     public event Action<AccountDevice>? DeviceAdded;
 
@@ -70,6 +74,20 @@ public sealed partial class CoordinatorSession
         var result = await SendAsync(_gateway.LogoutAsync);
         if (result.IsSuccess)
             await ForgetDeviceKeyAsync();
+        await Disconnect();
+        return result;
+    }
+
+    public bool CanDeleteAccount =>
+        CoordinatorModel?.Features.Contains(Shared.Protocol.ServerFeatures.AccountDeletion) == true;
+
+    public async Task<RequestResult> DeleteAccount(AccountProof proof)
+    {
+        var result = await SendAsync(() => _gateway.DeleteAccountAsync(proof));
+        if (!result.IsSuccess)
+            return result;
+
+        OnAccountDeleted();
         await Disconnect();
         return result;
     }
@@ -303,6 +321,17 @@ public sealed partial class CoordinatorSession
     {
         _ = ForgetDeviceKeyAsync();
         DeviceEnded?.Invoke(reason);
+    }
+
+    /// <summary>There is no account to come back to: the key goes, and the session stays offline.</summary>
+    private void OnAccountDeleted()
+    {
+        if (Interlocked.Exchange(ref _isAccountDeleted, 1) != 0)
+            return;
+
+        LogAccountDeleted(LogName);
+        _ = ForgetDeviceKeyAsync();
+        AccountDeleted?.Invoke();
     }
 
     private async Task ForgetDeviceKeyAsync()

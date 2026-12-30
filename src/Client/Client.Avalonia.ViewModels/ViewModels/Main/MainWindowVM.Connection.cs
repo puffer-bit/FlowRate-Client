@@ -198,6 +198,7 @@ public sealed partial class MainWindowVM
             .Add(() => session.StateChanged += OnConnectionStateChanged, () => session.StateChanged -= OnConnectionStateChanged)
             .Add(() => session.ReconnectScheduled += OnReconnectScheduled, () => session.ReconnectScheduled -= OnReconnectScheduled)
             .Add(() => session.DeviceEnded += OnDeviceEnded, () => session.DeviceEnded -= OnDeviceEnded)
+            .Add(() => session.AccountDeleted += OnAccountDeleted, () => session.AccountDeleted -= OnAccountDeleted)
             .Add(() => session.PermissionsChanged += OnPermissionsChanged, () => session.PermissionsChanged -= OnPermissionsChanged)
             .Add(() => session.CurrentUserChanged += OnCurrentUserChanged, () => session.CurrentUserChanged -= OnCurrentUserChanged)
             .Add(() => session.ServerRoundTripChanged += OnServerRoundTripChanged,
@@ -429,6 +430,35 @@ public sealed partial class MainWindowVM
     {
         _deviceEnded = true;
         _serverNotices.TellDeviceEnded(reason);
+    }
+
+    // Raised on any thread, before the disconnect: the session still tells whose account it was
+    private void OnAccountDeleted()
+    {
+        _deviceEnded = true;
+        var coordinatorId = _coordinatorSession?.CoordinatorModel?.Id;
+        var userId = SavedAccountOf(_coordinatorSession)?.UserId;
+        Dispatcher.UIThread.Post(() => _ = ForgetDeletedAccountAsync(coordinatorId, userId));
+    }
+
+    private async Task ForgetDeletedAccountAsync(string? coordinatorId, int? userId)
+    {
+        // The chats close first, or they would write their drafts again
+        await Disconnect();
+        if (coordinatorId != null)
+        {
+            try
+            {
+                await _deletedAccounts.CleanAsync(coordinatorId, userId);
+            }
+            catch (Exception exception)
+            {
+                LogDeletedAccountCleanupFailed(exception, coordinatorId);
+            }
+        }
+
+        await ShowMessageBox.Handle(new MessageBoxVM(Icon.Info, Buttons.Ok, Strings.Get("main.accountDeleted.text"),
+            Strings.Get("main.accountDeleted.title")));
     }
 
     /// <summary>

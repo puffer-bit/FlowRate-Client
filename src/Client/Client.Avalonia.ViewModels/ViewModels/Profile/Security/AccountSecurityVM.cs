@@ -41,7 +41,8 @@ public sealed class AccountSecurityVM : ReactiveObject
         EndOtherSessions,
         ResetPhrase,
         LinkDevice,
-        Logout
+        Logout,
+        DeleteAccount
     }
 
     /// <summary>Keeps a new recovery phrase on this device until the user confirms saving it.</summary>
@@ -86,6 +87,7 @@ public sealed class AccountSecurityVM : ReactiveObject
         LinkDeviceCommand = ReactiveCommand.Create(() => Begin(Change.LinkDevice), inOverview);
         DeclineLinkCommand = ReactiveCommand.CreateFromTask(DeclineLinkAsync, notBusy);
         LogoutCommand = ReactiveCommand.Create(() => Begin(Change.Logout), inOverview);
+        DeleteAccountCommand = ReactiveCommand.Create(() => Begin(Change.DeleteAccount), inOverview);
         ShowPhraseCommand = ReactiveCommand.CreateFromTask(ShowKeptPhraseAsync, notBusy);
         ConfirmPhraseSavedCommand = ReactiveCommand.CreateFromTask(ConfirmPhraseSavedAsync, notBusy);
         ConfirmCommand = ReactiveCommand.CreateFromTask(ConfirmAsync,
@@ -120,6 +122,9 @@ public sealed class AccountSecurityVM : ReactiveObject
     public bool HasPassword => Security?.HasPassword == true;
     public bool IsTwoFactorEnabled => Security?.IsTwoFactorEnabled == true;
     public bool HasPasskeys => Passkeys.Count > 0;
+
+    /// <summary>Older servers cannot delete an account at the request of its user.</summary>
+    public bool CanDeleteAccount => _session.CanDeleteAccount;
 
     public string PasswordState => Strings.Get(HasPassword ? "accountSecurity.password.set" : "accountSecurity.password.notSet");
 
@@ -295,6 +300,7 @@ public sealed class AccountSecurityVM : ReactiveObject
         Change.ResetPhrase => Strings.Get("accountSecurity.phrase.reset"),
         Change.LinkDevice => Strings.Get("accountSecurity.link.title"),
         Change.Logout => Strings.Get("accountSecurity.logout.title"),
+        Change.DeleteAccount => Strings.Get("accountSecurity.deleteAccount.title"),
         _ => ""
     };
 
@@ -305,12 +311,14 @@ public sealed class AccountSecurityVM : ReactiveObject
         Change.ResetPhrase => Strings.Get("accountSecurity.phrase.resetHint"),
         Change.LinkDevice => Strings.Get("accountSecurity.link.hint"),
         Change.Logout => Strings.Get("accountSecurity.logout.hint"),
+        Change.DeleteAccount => Strings.Get("accountSecurity.deleteAccount.hint"),
         _ => null
     };
 
     public string ConfirmText => Strings.Get(Current switch
     {
         Change.RemovePassword or Change.DeletePasskey => "common.delete",
+        Change.DeleteAccount => "accountSecurity.deleteAccount.confirm",
         Change.EndSession or Change.EndOtherSessions => "accountSecurity.sessions.endConfirm",
         Change.ResetPhrase => "accountSecurity.phrase.resetConfirm",
         Change.LinkDevice when LinkInfo == null => "accountSecurity.next",
@@ -429,6 +437,7 @@ public sealed class AccountSecurityVM : ReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> LinkDeviceCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> DeclineLinkCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> LogoutCommand { get; }
+    public ReactiveCommand<RxVoid, RxVoid> DeleteAccountCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> ShowPhraseCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> ConfirmPhraseSavedCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> ConfirmCommand { get; }
@@ -588,6 +597,14 @@ public sealed class AccountSecurityVM : ReactiveObject
                         await LoggedOut();
                     await CloseWindow.Handle(RxVoid.Default);
                     return RequestResult.Success;
+                }
+                case Change.DeleteAccount:
+                {
+                    // The main window hears of it from the session and forgets the account
+                    var result = await _session.DeleteAccount(proof);
+                    if (result.IsSuccess)
+                        await CloseWindow.Handle(RxVoid.Default);
+                    return result;
                 }
                 default:
                     return RequestResult.Success;
