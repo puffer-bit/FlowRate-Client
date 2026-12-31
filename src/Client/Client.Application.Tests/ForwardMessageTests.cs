@@ -21,12 +21,12 @@ public sealed class ForwardMessageTests
     private readonly PeopleServer _server = new();
     private bool _isClosed;
 
-    private static ChatMessageModel Message(bool withImage = false, int? forwardedFrom = null, int senderId = 2,
+    private static ChatMessageModel Message(int? forwardedFrom = null, int senderId = 2,
         bool isMine = false, string? text = "hello") => new()
     {
         Id = 30, ChatId = 20, SenderUserId = senderId, IsMine = isMine, ForwardedFromUserId = forwardedFrom,
         SentTime = DateTimeOffset.UtcNow, TextContent = text == null ? null : new ChatTextContent { Text = text },
-        Images = withImage ? [new ChatImageContent { Id = 1, FileName = "cat.png", Size = 1, MimeType = "image/png", Width = 1, Height = 1 }] : [],
+        Images = [],
         Files = [], Reactions = []
     };
 
@@ -88,17 +88,17 @@ public sealed class ForwardMessageTests
         ];
         ChatSessionVM[] channels = [Chat(5, "general"), Chat(6, "news", isReadOnly: true), Chat(7, "text", attachments: false)];
 
-        var targets = ForwardTargets.Find(_server.Session, Message(), chats, channels);
+        var targets = ForwardTargets.Find(_server.Session, false, chats, channels);
         Assert.Equal(["Ann", "Group"], targets.Chats.Select(target => target.Name));
         Assert.Equal(["general", "text"], targets.Channels.Select(target => target.Name));
         Assert.Equal(["Bob"], targets.Contacts.Select(target => target.Name));
 
-        targets = ForwardTargets.Find(_server.Session, Message(withImage: true), chats, channels);
+        targets = ForwardTargets.Find(_server.Session, true, chats, channels);
         Assert.Equal(["general"], targets.Channels.Select(target => target.Name));
 
         _server.Permissions = new CoordinatorPermissions(
             [new RoleModel(1, "@everyone", null, 0, Permission.ViewSessions, true, 0)], [], 1);
-        targets = ForwardTargets.Find(_server.Session, Message(), chats, channels);
+        targets = ForwardTargets.Find(_server.Session, false, chats, channels);
         Assert.Empty(targets.Channels);
         Assert.Equal(2, targets.Chats.Count);
     });
@@ -108,8 +108,8 @@ public sealed class ForwardMessageTests
     {
         using var window = Open(Channels(3));
         Assert.False(CanSend(window));
-        window.PickCommand.Execute(Row(window, "channel 1")).Wait();
-        window.PickCommand.Execute(Row(window, "channel 3")).Wait();
+        window.Pick(Row(window, "channel 1"));
+        window.Pick(Row(window, "channel 3"));
         window.Comment = " look ";
 
         Send(window);
@@ -123,8 +123,8 @@ public sealed class ForwardMessageTests
     public Task AContact_GetsAChatFirst() => TestUiThread.RunAsync(() =>
     {
         _server.AddContact(2, "Ann");
-        using var window = Open(ForwardTargets.Find(_server.Session, Message(), [], []));
-        window.PickCommand.Execute(Row(window, "Ann")).Wait();
+        using var window = Open(ForwardTargets.Find(_server.Session, false, [], []));
+        window.Pick(Row(window, "Ann"));
 
         Send(window);
 
@@ -140,7 +140,7 @@ public sealed class ForwardMessageTests
         _server.ForwardError = chat => chat == 2 ? ErrorCode.InsufficientPermissions : null;
         using var window = Open(Channels(3));
         for (var id = 1; id <= 3; id++)
-            window.PickCommand.Execute(Row(window, $"channel {id}")).Wait();
+            window.Pick(Row(window, $"channel {id}"));
         window.Comment = "look";
 
         Send(window);
@@ -165,8 +165,8 @@ public sealed class ForwardMessageTests
     {
         _server.ForwardError = _ => ErrorCode.StorageFull;
         using var window = Open(Channels(3));
-        window.PickCommand.Execute(Row(window, "channel 1")).Wait();
-        window.PickCommand.Execute(Row(window, "channel 2")).Wait();
+        window.Pick(Row(window, "channel 1"));
+        window.Pick(Row(window, "channel 2"));
 
         Send(window);
 
@@ -181,7 +181,7 @@ public sealed class ForwardMessageTests
         var refusals = 2;
         _server.ForwardError = _ => refusals-- > 0 ? ErrorCode.RateLimited : null;
         using var window = Open(Channels(1));
-        window.PickCommand.Execute(Row(window, "channel 1")).Wait();
+        window.Pick(Row(window, "channel 1"));
         Assert.True(CanSend(window));
 
         await window.SendCommand.Execute();
@@ -196,10 +196,10 @@ public sealed class ForwardMessageTests
     {
         using var window = Open(Channels(11));
         for (var id = 1; id <= 10; id++)
-            window.PickCommand.Execute(Row(window, $"channel {id}")).Wait();
+            window.Pick(Row(window, $"channel {id}"));
         Assert.False(Row(window, "channel 11").CanPick);
 
-        window.PickCommand.Execute(Row(window, "channel 4")).Wait();
+        window.Pick(Row(window, "channel 4"));
         Assert.True(Row(window, "channel 11").CanPick);
     });
 

@@ -2,14 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Client.Application.Coordinator;
-using Client.Core.Chat;
 using Client.Core.Sessions;
 using Client.ViewModels.Sessions.List;
 using Shared.Enums;
 
 namespace Client.ViewModels.Sessions.Forward;
 
-/// <summary>Where a message can be forwarded, by the sections of the window.</summary>
+/// <summary>Where a message can be forwarded or sent, by the sections of the window.</summary>
 public sealed record ForwardTargets(
     IReadOnlyList<ForwardTargetVM> Chats,
     IReadOnlyList<ForwardTargetVM> Channels,
@@ -18,7 +17,7 @@ public sealed record ForwardTargets(
     public IEnumerable<ForwardTargetVM> All => Chats.Concat(Channels).Concat(Contacts);
 
     /// <summary>Leaves out the chats that would not take the message, and the contacts there is a chat with.</summary>
-    public static ForwardTargets Find(ICoordinatorSession session, ChatMessageModel message,
+    public static ForwardTargets Find(ICoordinatorSession session, bool hasFiles,
         IReadOnlyList<ChatSessionVM> privateChats, IReadOnlyList<ChatSessionVM> channels)
     {
         var withPeers = privateChats.Where(chat => chat.IsDirect)
@@ -30,17 +29,17 @@ public sealed record ForwardTargets(
         return new ForwardTargets(Taking(privateChats), Taking(channels), contacts);
 
         List<ForwardTargetVM> Taking(IEnumerable<ChatSessionVM> chats) =>
-            chats.Where(chat => Takes(session, message, chat)).Select(chat => new ForwardTargetVM(chat)).ToList();
+            chats.Where(chat => Takes(session, hasFiles, chat)).Select(chat => new ForwardTargetVM(chat)).ToList();
     }
 
-    private static bool Takes(ICoordinatorSession session, ChatMessageModel message, ChatSessionVM chat)
+    private static bool Takes(ICoordinatorSession session, bool hasFiles, ChatSessionVM chat)
     {
         if (chat.Model is not ChatSessionModel { IsReadOnly: false, IsArchived: false } model
             || chat.IsLeaving || chat.IsPeerDeleted || chat.IsPeerBlocked)
             return false;
 
         var needed = Permission.ViewSessions | Permission.SendMessages;
-        if (message.Images.Count + message.Files.Count > 0)
+        if (hasFiles)
         {
             if (!model.IsAttachmentsAllowed)
                 return false;

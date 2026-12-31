@@ -8,7 +8,7 @@
              xmlns:peopleVm="clr-namespace:Client.ViewModels.People;assembly=Client.Avalonia.ViewModels"
              xmlns:local="clr-namespace:Client.Views.Shared.Sessions"
              x:Class="Client.Views.Shared.Sessions.ForwardMessageForm"
-             x:CompileBindings="True" x:DataType="forwardVm:ForwardMessageVM">
+             x:CompileBindings="True" x:DataType="forwardVm:ChatTargetsVM">
     <!-- The title and the buttons are of the dialog or the page around the form -->
     <Grid RowDefinitions="Auto,*,Auto,Auto" IsEnabled="{Binding !IsBusy}">
         <TextBox x:Name="SearchInput" Theme="{StaticResource PeopleSearch}" Classes.touch="{Binding $parent[local:ForwardMessageForm].IsTouch}"
@@ -65,8 +65,8 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                     <Border Width="3" CornerRadius="1.5" Background="{DynamicResource AccentBrush}"/>
                     <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock Theme="{StaticResource PersonName}" HorizontalAlignment="Left" Text="{Binding Source.Author}"/>
-                        <TextBlock Theme="{StaticResource PersonStatus}" Text="{Binding Source.Summary}"/>
+                        <TextBlock Theme="{StaticResource PersonName}" HorizontalAlignment="Left" Text="{Binding QuoteTitle}"/>
+                        <TextBlock Theme="{StaticResource PersonStatus}" Text="{Binding QuoteText}"/>
                     </StackPanel>
                 </Grid>
                 <TextBox x:Name="CommentInput" MinHeight="{StaticResource FieldMinHeight}" VerticalContentAlignment="Center"

@@ -20,7 +20,8 @@ public sealed partial class MainWindowVM
         try
         {
             using var vm = new ForwardMessageVM(session, source,
-                ForwardTargets.Find(session, source.Message, SessionsList.PrivateChats, SessionsList.Channels));
+                ForwardTargets.Find(session, source.Message.Images.Count + source.Message.Files.Count > 0,
+                    SessionsList.PrivateChats, SessionsList.Channels));
             await ShowForwardWindow.Handle(vm);
 
             // The user stays in the chat they forwarded from, so the notice is all that tells
