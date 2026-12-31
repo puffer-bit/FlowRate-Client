@@ -61,6 +61,9 @@ public sealed partial class MainView : ViewControl<MainWindowVM>
             ViewModel!.ShowCreateSessionWindow
                 .RegisterDialogHandler(this, () => new CreateSessionView())
                 .DisposeWith(disposables);
+            ViewModel!.ShowForwardWindow
+                .RegisterDialogHandler(this, () => new ForwardMessageView())
+                .DisposeWith(disposables);
             ViewModel!.ShowContactsWindow
                 .RegisterDialogHandler(this, () => new ContactsView())
                 .DisposeWith(disposables);

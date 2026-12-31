@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:forwardVm="clr-namespace:Client.ViewModels.Sessions.Forward;assembly=Client.Avalonia.ViewModels"
+             xmlns:peopleVm="clr-namespace:Client.ViewModels.People;assembly=Client.Avalonia.ViewModels"
+             xmlns:local="clr-namespace:Client.Views.Shared.Sessions"
+             x:Class="Client.Views.Shared.Sessions.ForwardMessageForm"
+             x:CompileBindings="True" x:DataType="forwardVm:ForwardMessageVM">
+    <!-- The title and the buttons are of the dialog or the page around the form -->
+    <Grid RowDefinitions="Auto,*,Auto,Auto" IsEnabled="{Binding !IsBusy}">
+        <TextBox x:Name="SearchInput" Theme="{StaticResource PeopleSearch}" Classes.touch="{Binding $parent[local:ForwardMessageForm].IsTouch}"
+                 Margin="{StaticResource FormFieldMargin}" PlaceholderText="{l:Text forward.search}" Text="{Binding Search}"/>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Rows}" Margin="{StaticResource PeopleRowsMargin}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.DataTemplates>
+                    <DataTemplate DataType="peopleVm:PersonGroupVM">
+                        <TextBlock Theme="{StaticResource PeopleGroupTitle}" Text="{Binding Title}"/>
+                    </DataTemplate>
+                    <DataTemplate DataType="forwardVm:ForwardTargetVM">
+                        <Button Theme="{StaticResource PersonRow}" IsEnabled="{Binding CanPick}" Click="Target_Click">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border Theme="{StaticResource PeopleActionIcon}" Classes.touch="{Binding $parent[local:ForwardMessageForm].IsTouch}"
+                                        IsVisible="{Binding IsChannel}">
+                                    <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Source="{StaticResource HashIcon}"/>
+                                </Border>
+                                <Panel x:Name="Avatar" Theme="{StaticResource PersonAvatar}" Classes.touch="{Binding $parent[local:ForwardMessageForm].IsTouch}"
+                                       IsVisible="{Binding !IsChannel}">
+                                    <avatars:UserAvatar Width="{Binding #Avatar.Width}" Height="{Binding #Avatar.Height}"
+                                                        UserName="{Binding Name}" AvatarUrl="{Binding AvatarUrl}" Status="{Binding Status}"
+                                                        IsMobile="{Binding IsMobile}" StatusBackground="{DynamicResource BackgroundBrush}"/>
+                                </Panel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                                        <TextBlock Theme="{StaticResource PersonName}" Text="{Binding Name}"/>
+                                        <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding Kind}" IconSize="{StaticResource IconSizeS}"/>
+                                    </Grid>
+                                    <TextBlock Theme="{StaticResource PersonStatus}" Text="{Binding About}"
+                                               IsVisible="{Binding About, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                </StackPanel>
+                                <Border Grid.Column="2" Theme="{StaticResource PersonCheck}" Classes.picked="{Binding IsPicked}">
+                                    <Path Width="10" Height="8" Stretch="Uniform" Data="M0,4 L4,8 L11,0"
+                                          Stroke="{DynamicResource OnAccentTextBrush}" StrokeThickness="2"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsPicked}"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.DataTemplates>
+            </ItemsControl>
+        </ScrollViewer>
+        <emptyStates:EmptyState Grid.Row="1" IsVisible="{Binding IsEmpty}" Icon="{StaticResource BaseUsersIcon}"
+                                Title="{Binding EmptyTitle}" Text="{Binding EmptyText}"/>
+
+        <!-- What is forwarded, and a word to go with it -->
+        <StackPanel Grid.Row="2">
+            <Border Height="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
+            <StackPanel Margin="{StaticResource ForwardQuoteMargin}" Spacing="10">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource AccentBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Theme="{StaticResource PersonName}" HorizontalAlignment="Left" Text="{Binding Source.Author}"/>
+                        <TextBlock Theme="{StaticResource PersonStatus}" Text="{Binding Source.Summary}"/>
+                    </StackPanel>
+                </Grid>
+                <TextBox x:Name="CommentInput" MinHeight="{StaticResource FieldMinHeight}" VerticalContentAlignment="Center"
+                         PlaceholderText="{l:Text forward.comment}" MaxLength="{Binding CommentMaxLength}" Text="{Binding Comment}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Border Grid.Row="3" Margin="{StaticResource FormErrorMargin}" Padding="10,8" CornerRadius="{StaticResource ControlCornerRadius}" BorderThickness="1"
+                BorderBrush="{DynamicResource ErrorBrush}"
+                IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
+                <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" VerticalAlignment="Top" Source="{StaticResource WarningIcon}"/>
+                <TextBlock Theme="{StaticResource Small}" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Error}"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

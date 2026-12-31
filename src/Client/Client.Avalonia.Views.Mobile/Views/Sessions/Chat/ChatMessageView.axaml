@@ -108,6 +108,15 @@
                                Text="{Binding LocalSentTime, StringFormat=\{0:HH:mm\}}"/>
                 </StackPanel>
 
+                <!-- Built for a forwarded message only: who wrote it, with their profile -->
+                <events:MessagePart Theme="{StaticResource MsgTopTheme}" Content="{Binding WithForwarded}" IsVisible="{Binding IsForwarded}">
+                    <events:MessagePart.ContentTemplate>
+                        <DataTemplate DataType="chatVm:ChatMessageVM">
+                            <sharedChat:ChatForwardedLine/>
+                        </DataTemplate>
+                    </events:MessagePart.ContentTemplate>
+                </events:MessagePart>
+
                 <!-- Built for a reply only. A tap on the quote goes to the message it quotes -->
                 <events:MessagePart Theme="{StaticResource MsgTopTheme}" Content="{Binding WithReply}" IsVisible="{Binding HasReply}">
                     <events:MessagePart.ContentTemplate>

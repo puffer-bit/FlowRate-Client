@@ -564,6 +564,63 @@
         </Style>
     </ControlTheme>
 
+    <!-- ===== Forwarded: an arrow and the name of the first author above the message ===== -->
+
+    <ControlTheme x:Key="MsgForwardedTheme" TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Opacity" Value="{DynamicResource SubtleOpacity}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent">
+                    <chat:PlainContentPresenter Name="PART_ContentPresenter"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                HorizontalContentAlignment="Stretch"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="^.deleted-user">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+    </ControlTheme>
+    <!-- The arrow of ForwardIcon, in the color of the text of its bubble -->
+    <ControlTheme x:Key="MsgForwardedIconTheme" TargetType="Path">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Data" Value="M15,6 L20,11 L15,16 M20,11 H10 A6,6 0 0 0 4,17 V19"/>
+        <Setter Property="Width" Value="13"/>
+        <Setter Property="Height" Value="11"/>
+        <Setter Property="Margin" Value="0,2,0,0"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="StrokeThickness" Value="1.2"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+        <Setter Property="StrokeJoin" Value="Round"/>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Stroke" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MsgForwardedTextTheme" TargetType="TextBlock">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MsgForwardedNameTheme" TargetType="TextBlock" BasedOn="{StaticResource MsgForwardedTextTheme}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Style Selector="^.deleted-user">
+            <Setter Property="FontStyle" Value="Italic"/>
+        </Style>
+    </ControlTheme>
+
     <!-- ===== Reply quote: a tinted card with an accent bar, clickable to jump to the original ===== -->
 
     <!-- Also the quote over the input of the composer (ChatReplyBar), which is no row and keeps the plain look.

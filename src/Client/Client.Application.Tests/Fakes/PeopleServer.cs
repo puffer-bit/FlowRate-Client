@@ -21,7 +21,17 @@ public sealed class PeopleServer
     public List<(string Query, int Limit)> Searches { get; } = [];
     public List<NewSessionModel> Created { get; } = [];
     public ErrorCode? CreateError { get; set; }
+
+    /// <summary>What was written to chats in the order it came: the chat, and the text or "forward" with the message.</summary>
+    public List<(int ChatId, string What)> Written { get; } = [];
+    public List<Guid> ForwardIds { get; } = [];
+
+    /// <summary>Why a forwarded message is refused, by its chat; asked at every attempt.</summary>
+    public Func<int, ErrorCode?> ForwardError { get; set; } = _ => null;
     public (int GroupId, string Name, int[] Members, int Owner)? Changed { get; private set; }
+
+    public CoordinatorPermissions Permissions { get; set; } =
+        new([new RoleModel(1, "@everyone", null, 0, Permission.Default, true, 0)], [], 1);
 
     public event Action? RelationsChanged;
 
@@ -93,6 +103,17 @@ public sealed class PeopleServer
                 return Change((int)args[0]!, relation => relation with { IsBlocked = (bool)args[1]! });
             case nameof(ICoordinatorSession.SearchUsers): return Search((string)args[0]!, (int)args[1]!);
             case nameof(ICoordinatorSession.CreateConversation): return Create((NewSessionModel)args[0]!);
+            case nameof(ICoordinatorSession.SendChatMessage):
+                var message = (Client.Core.Chat.NewChatMessage)args[0]!;
+                Written.Add((message.ChatId, message.TextContent!.Text));
+                return Task.FromResult(new RequestResult<Client.Core.Chat.ChatMessageModel?>((Client.Core.Chat.ChatMessageModel?)null));
+            case nameof(ICoordinatorSession.ForwardChatMessage):
+                ForwardIds.Add((Guid)args[3]!);
+                if (ForwardError((int)args[0]!) is { } refusal)
+                    return Task.FromResult<RequestResult>(refusal);
+                Written.Add(((int)args[0]!, $"forward {args[1]}/{args[2]}"));
+                return Task.FromResult(RequestResult.Success);
+            case "get_Permissions": return Permissions;
             case nameof(ICoordinatorSession.IsUserDeleted): return !_users.ContainsKey((int)args[0]!);
             case nameof(ICoordinatorSession.GetUsers):
                 return Task.FromResult<IReadOnlyDictionary<int, UserModel>>(((IEnumerable<int>)args[0]!)

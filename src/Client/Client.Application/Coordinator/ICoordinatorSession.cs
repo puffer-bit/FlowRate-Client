@@ -574,8 +574,18 @@ public interface ICoordinatorSession : IDisposable
     /// Sends a new message. Sending it again after a failure, with the same
     /// <see cref="NewChatMessage.ClientMessageId"/>, does not add it twice.
     /// </summary>
+    /// <param name="isQuiet">A refusal is not reported to the whole application: the caller shows it.</param>
     /// <returns>The stored message on success; null from servers that do not send it back.</returns>
-    Task<RequestResult<ChatMessageModel?>> SendChatMessage(NewChatMessage message);
+    Task<RequestResult<ChatMessageModel?>> SendChatMessage(NewChatMessage message, bool isQuiet = false);
+
+    /// <summary>The server forwards messages (<see cref="Shared.Protocol.ServerFeatures.MessageForwarding"/>).</summary>
+    bool HasMessageForwarding { get; }
+
+    /// <summary>
+    /// Puts a copy of a message into another chat. A repeat with the same <paramref name="clientMessageId"/> does
+    /// not add it twice. A refusal is only returned, the caller shows it.
+    /// </summary>
+    Task<RequestResult> ForwardChatMessage(int chatId, int sourceChatId, int messageId, Guid clientMessageId);
 
     /// <summary>
     /// Uploads a picture and puts it on the profile of the current user. On success

@@ -33,6 +33,8 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
                 parts.Add("text not rendered yet");
             if (HasReply)
                 parts.Add("reply");
+            if (IsForwarded)
+                parts.Add("forwarded");
             if (HasCommandResult)
                 parts.Add("command result");
             if (Message.LinkPreview != null)
@@ -117,6 +119,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
                 this.RaisePropertyChanged(nameof(CanDeleteStored));
                 this.RaisePropertyChanged(nameof(CanCancelSend));
                 this.RaisePropertyChanged(nameof(CanPin));
+                this.RaisePropertyChanged(nameof(CanForward));
             }
             if (previous.IsPinned != value.IsPinned)
             {
@@ -228,7 +231,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     /// alone in the bubble, and for a text that ends with a code block, whose box it would cover.
     /// </summary>
     public bool IsMetaBelow => Body is { } body
-        && ((IsJumboEmoji && !HasReply && !HasAlbum && !HasFiles) || EndsWithCodeBlock(body));
+        && ((IsJumboEmoji && !HasReply && !IsForwarded && !HasAlbum && !HasFiles) || EndsWithCodeBlock(body));
 
     private static bool EndsWithCodeBlock(ChatMessageBody body)
     {
@@ -249,12 +252,30 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     public bool IsMentioningMe => Message.Mentions(_currentUserId);
 
     /// <summary>
-    /// Only the author may change a message, and only its text.
+    /// Only the author may change a message, and only its text; the words of a forwarded one are of someone else.
     /// </summary>
-    public bool CanEdit => !IsOutgoing && Message.TextContent?.CommandResult == null && Message is { IsMine: true, IsReadOnly: false, IsSystem: false, TextContent: not null };
+    public bool CanEdit => !IsOutgoing && !IsForwarded && Message.TextContent?.CommandResult == null && Message is { IsMine: true, IsReadOnly: false, IsSystem: false, TextContent: not null };
 
     /// <summary>A message on its way can be answered once the server has it.</summary>
     public bool CanReply => !IsOutgoing && !IsSystem;
+
+    /// <summary>Opens the window with the chats to forward the message to.</summary>
+    public Func<ChatMessageVM, Task>? Forward { get; init; }
+
+    /// <summary>The server forwards messages and is connected.</summary>
+    public Func<bool>? IsForwardingAvailable { get; init; }
+
+    public bool CanForward => Forward != null && !IsOutgoing && !IsSystem && !Message.IsDeleted
+        && (HasText || HasImages || HasFiles) && IsForwardingAvailable?.Invoke() == true;
+
+    public void StartForward() => _ = StartForwardAsync();
+
+    private async Task StartForwardAsync()
+    {
+        await CloseFlyoutAsync();
+        if (CanForward)
+            await Forward!(this);
+    }
 
     /// <summary>The roles of the current user let it delete messages of others.</summary>
     public bool CanManageMessages
@@ -515,6 +536,29 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     public ChatReplyPreviewVM? Reply { get; }
     public bool HasReply => Reply != null;
 
+    /// <summary>The sender passed on a message of someone else: a line above it names who wrote it.</summary>
+    public bool IsForwarded => Message.IsForwarded;
+
+    /// <summary>Who wrote the forwarded message; null until they are resolved by the chat.</summary>
+    public string? ForwardedFromName
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>There is no profile to open anymore.</summary>
+    public bool IsForwardedFromDeleted
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public void OpenForwardedProfile()
+    {
+        if (Message.ForwardedFromUserId is { } authorId && !IsForwardedFromDeleted)
+            OpenUserProfile(authorId);
+    }
+
     public IReadOnlyList<ChatImageVM> Images { get; }
     public bool HasImages => Images.Count > 0;
 
@@ -536,7 +580,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     /// Pictures open the bubble: nothing quoted above them, so they meet its top edge where no name stands
     /// over them either.
     /// </summary>
-    public bool IsMediaLead => HasAlbum && !HasReply && !HasCommandResult;
+    public bool IsMediaLead => HasAlbum && !HasReply && !IsForwarded && !HasCommandResult;
 
     /// <summary>
     /// Pictures close the bubble: no text and no file follow them, so the time and the mark lie on them.
@@ -676,6 +720,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     public ChatMessageVM? AsBlocked => IsFromBlocked ? this : null;
     public ChatMessageVM? AsSystem => IsSystem ? this : null;
     public ChatMessageVM? WithReply => HasReply ? this : null;
+    public ChatMessageVM? WithForwarded => IsForwarded ? this : null;
     public ChatMessageVM? WithCommandResult => HasCommandResult ? this : null;
     public ChatMessageVM? WithImages => HasImages ? this : null;
     public ChatMessageVM? WithAlbum => HasAlbum ? this : null;
@@ -746,6 +791,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     {
         Reactions.RefreshAccess();
         this.RaisePropertyChanged(nameof(CanPin));
+        this.RaisePropertyChanged(nameof(CanForward));
     }
 
     // The flyout items are bound to these methods, so a message does not need commands of its own

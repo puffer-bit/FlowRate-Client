@@ -259,6 +259,7 @@ public interface ICoordinatorGateway : IDisposable
     /// <returns>The stored message; null from servers that do not send it back.</returns>
     Task<ChatMessageModel?> SendChatMessage(int sessionId,
         NewChatMessage newMessage);
+    Task<ChatMessageModel?> ForwardChatMessage(int chatId, int sourceChatId, int messageId, Guid clientMessageId);
     Task DeleteChatMessage(int sessionId,
         int messageId);
     Task<ChatHistoryPage> RequestChatPinnedMessages(int chatId);

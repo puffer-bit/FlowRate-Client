@@ -76,6 +76,9 @@
                 <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.menu.reply}" Gesture="R"
                                       IsVisible="{Binding CanReply}"
                                       Command="{Binding StartReply}"/>
+                <menus:MenuItemButton Icon="{StaticResource ForwardIcon}" Content="{l:Text chat.menu.forward}"
+                                      IsVisible="{Binding CanForward}"
+                                      Command="{Binding StartForward}"/>
                 <menus:MenuItemButton Icon="{StaticResource PinIcon}" Content="{l:Text chat.menu.pin}"
                                       IsVisible="{Binding ShowsPinItem}" IsEnabled="{Binding CanPin}"
                                       Command="{Binding TogglePinned}"/>

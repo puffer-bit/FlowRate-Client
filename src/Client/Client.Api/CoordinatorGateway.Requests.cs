@@ -394,6 +394,13 @@ internal sealed partial class CoordinatorGateway
     public async Task<ChatMessageModel?> SendChatMessage(int sessionId, NewChatMessage newMessage) =>
         (await SendRequestAsync<SendMessageResponse>(new SendMessageRequest(sessionId, newMessage.ToDto()))).Message?.ToModel();
 
+    public async Task<ChatMessageModel?> ForwardChatMessage(int chatId, int sourceChatId, int messageId,
+        Guid clientMessageId) =>
+        (await SendRequestAsync<ForwardMessageResponse>(new ForwardMessageRequest(chatId, sourceChatId, messageId)
+        {
+            ClientMessageId = clientMessageId
+        })).Message?.ToModel();
+
     public Task DeleteChatMessage(int sessionId, int messageId) =>
         SendRequestAsync<DeleteMessageResponse>(new DeleteMessageRequest(sessionId, messageId));
 

@@ -4,6 +4,8 @@ using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Client.Mobile.Views.Sessions.Chat;
+using Client.ViewModels.Sessions.Forward;
 using Client.Mobile.Views.Connections;
 using Client.Mobile.Views.Dialogs;
 using Client.Mobile.Views.Notifications;
@@ -46,6 +48,7 @@ internal sealed class MainViewNavigation
     private HybridSessionStatsPage? _hybridStatsPage;
     private CreateSessionView? _createSessionView;
     private ContactsPage? _contactsPage;
+    private ForwardMessagePage? _forwardPage;
 
     private readonly Control _owner;
     private readonly Panel _dialogLayer;
@@ -79,7 +82,7 @@ internal sealed class MainViewNavigation
         }
 
         var overlay = (Control?)_connectView ?? (Control?)_securityView ?? (Control?)_profileView
-                      ?? (Control?)_createSessionView ?? (Control?)_contactsPage ?? (Control?)_settingsView ?? (Control?)_notificationsPage
+                      ?? (Control?)_forwardPage ?? (Control?)_createSessionView ?? (Control?)_contactsPage ?? (Control?)_settingsView ?? (Control?)_notificationsPage
                       ?? _hybridStatsPage;
         return overlay;
     }
@@ -125,6 +128,15 @@ internal sealed class MainViewNavigation
             // Back leaves the editing first, then the profile; a name being saved is waited for
             if (!profile.IsBusy)
                 (profile.IsEditing ? profile.CancelEditCommand : profile.CloseCommand).Execute().Subscribe();
+
+            return true;
+        }
+
+        if (_forwardPage?.DataContext is ForwardMessageVM forwarding)
+        {
+            // A message on its way to the chats is waited for
+            if (!forwarding.IsBusy)
+                forwarding.CloseCommand.Execute().Subscribe();
 
             return true;
         }
@@ -374,6 +386,31 @@ internal sealed class MainViewNavigation
         finally
         {
             _contactsPage = null;
+            _showCurrentScreen();
+        }
+    }
+
+    /// <summary>Shows where to forward a message until it is sent or the user changes their mind.</summary>
+    public async Task ShowForwardAsync(ForwardMessageVM forwarding)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = forwarding.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _forwardPage = new ForwardMessagePage { DataContext = forwarding };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _forwardPage = null;
             _showCurrentScreen();
         }
     }

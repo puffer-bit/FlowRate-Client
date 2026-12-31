@@ -20,6 +20,7 @@ using Client.Application.Ports.Repositories;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Main;
 using Client.ViewModels.People;
+using Client.ViewModels.Sessions.Forward;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
@@ -504,6 +505,8 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
             IsPinAllowed = !_model.IsArchived,
             CanPinInDirectChat = _model.Kind == ChatKind.Direct,
             IsServerChannel = _model.Kind == ChatKind.ServerChannel,
+            Forward = ForwardAsync,
+            IsForwardingAvailable = () => ForwardMessage != null && IsConnected && _coordinatorSession.HasMessageForwarding,
             SetPinned = async pinned =>
                 (await _coordinatorSession.SetMessagePinned(model.ChatId, model.Id, pinned)).IsSuccess,
             IsNew = isNew,
@@ -527,6 +530,12 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
                     : () => new ChatMessageReadersVM(Id, model.Id, _receipts!, _senders)
             }
         };
+
+    /// <summary>Asks which chats a message goes to and sends it there; set by whoever knows the other chats.</summary>
+    public Func<ForwardSource, Task>? ForwardMessage { get; set; }
+
+    private Task ForwardAsync(ChatMessageVM message) =>
+        ForwardMessage?.Invoke(ForwardSource.From(message)) ?? Task.CompletedTask;
 
     private ChatDeliveryStatus DeliveryStatusOf(ChatMessageModel model) =>
         !_hasReceipts || model.IsSystem || model.SenderUserId != _currentUserId
@@ -792,7 +801,11 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
         if (!_isDisposed) ScrollToEnd();
     }
 
-    private void ScrollToEnd() => ScrollToEndInteraction.Handle(RxVoid.Default).Subscribe();
+    // A chat that is open but has no view now, e.g. when a message is forwarded to it, has nothing to scroll:
+    // it is shown from its end when the user comes to it
+    private void ScrollToEnd() => ScrollToEndInteraction.Handle(RxVoid.Default)
+        .Catch((UnhandledInteractionException<RxVoid, RxVoid> _) => Observable.Return(RxVoid.Default))
+        .Subscribe();
 
     public void CloseSession()
     {

@@ -16,6 +16,10 @@ public sealed class ChatMessageModel
 
     /// <summary>What the author's client gave the message when sending it; null from older clients and servers.</summary>
     public Guid? ClientMessageId { get; init; }
+
+    /// <summary>Who wrote a forwarded message first; the sender is who forwarded it. Null for a message of one's own.</summary>
+    public int? ForwardedFromUserId { get; init; }
+    public bool IsForwarded => ForwardedFromUserId.HasValue;
     public required DateTimeOffset SentTime { get; init; }
     public DateTimeOffset? DelayedSentTime { get; init; }
     public DateTimeOffset? DisposeTime { get; init; }
@@ -60,4 +64,12 @@ public sealed class ChatMessageModel
     /// </summary>
     public bool Mentions(int userId) =>
         MentionsEveryone || MentionsHere || MentionedUserIds.Contains(userId);
+
+    /// <summary>
+    /// Whether the user blocked who the message is from: its sender, except in a direct chat, which stays to be
+    /// read, or the first author of a forwarded one. What a system message says is about the chat.
+    /// </summary>
+    public bool IsFromBlocked(Func<int, bool> isBlocked, bool isDirectChat) =>
+        !IsSystem && !IsMine && ((!isDirectChat && isBlocked(SenderUserId))
+                                 || (ForwardedFromUserId is { } authorId && isBlocked(authorId)));
 }

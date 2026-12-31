@@ -1944,6 +1944,18 @@
         </DrawingGroup>
     </DrawingImage>
 
+    <!-- The reply arrow the other way round (forward). Source: Icons/ChatView/ForwardIcon.svg -->
+    <DrawingImage x:Key="ForwardIcon">
+        <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
+            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
+            <GeometryDrawing Geometry="M15,6 L20,11 L15,16 M20,11 H10 A6,6 0 0 0 4,17 V19">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.5" LineCap="Round" LineJoin="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingGroup>
+    </DrawingImage>
+
     <!-- Scissors with blue rings (cut). Source: Icons/ChatView/CutIcon.svg -->
     <DrawingImage x:Key="CutIcon">
         <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">

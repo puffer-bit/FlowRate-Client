@@ -598,6 +598,7 @@ public sealed partial class MainWindowVM
                 _users.ViewProfileCommand, _users.BanUserCommand, _users.UnbanUserCommand, _users.OpenDirectChatCommand);
             sessions.RemoveFromGroup = SessionsList.RemoveFromGroupAsync;
             sessions.ShowCallSession = ShowCallSession;
+            sessions.ForwardMessage = ForwardMessage;
             SessionsList.ShowCallSession = ShowCallSession;
             sessions.SessionClosed += OnSessionClosed;
             sessions.HybridSessionChanged += OnHybridSessionChanged;

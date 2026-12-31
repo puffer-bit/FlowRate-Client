@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Views.Shared.Chat.ChatForwardedLine"
+             x:CompileBindings="True" x:DataType="chatVm:ChatMessageVM">
+    <!-- "Forwarded: name" above a message (Desktop and Mobile). The name isn't declined, hence the colon -->
+    <Button Theme="{StaticResource MsgForwardedTheme}" Classes.deleted-user="{Binding IsForwardedFromDeleted}"
+            Command="{Binding OpenForwardedProfile}">
+        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="5">
+            <Path Theme="{StaticResource MsgForwardedIconTheme}"/>
+            <TextBlock Grid.Column="1" Theme="{StaticResource MsgForwardedTextTheme}" Text="{l:Text chat.forwarded}"/>
+            <TextBlock Grid.Column="2" Theme="{StaticResource MsgForwardedNameTheme}" Classes.deleted-user="{Binding IsForwardedFromDeleted}"
+                       Text="{Binding ForwardedFromName}"/>
+        </Grid>
+    </Button>
+</UserControl>

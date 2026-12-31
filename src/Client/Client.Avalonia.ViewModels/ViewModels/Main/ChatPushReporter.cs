@@ -49,7 +49,7 @@ public sealed partial class ChatPushReporter(
                 var currentUserId = currentUser.Id;
                 // Do not disturb silences everything, mentions too
                 if (message.SenderUserId == currentUserId || currentUser.Status == UserStatus.DoNotDisturb
-                    || session.IsBlocked(message.SenderUserId))
+                    || message.IsFromBlocked(session.IsBlocked, isDirectChat: false))
                     return;
 
                 // A mention is reported also from a muted chat

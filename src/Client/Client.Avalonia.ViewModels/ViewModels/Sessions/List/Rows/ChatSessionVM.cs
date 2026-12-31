@@ -124,9 +124,7 @@ public sealed class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
             if ((Model as ChatSessionModel)?.LastMessage is not { } message) return Strings.Get("privateChats.empty");
             if (message.IsSystem && message.SystemContent?.Kind == Shared.Models.DataTransferObjects.ChatSession.Messages.ChatSystemEventKind.CallEnded)
                 return Client.ViewModels.Sessions.Chat.ChatSystemMessageText.Format(message, _ => null);
-            // A direct chat with a blocked user keeps its messages to be read
-            if (!message.IsSystem && Model is ChatSessionModel { Kind: not ChatKind.Direct }
-                && IsBlocked?.Invoke(message.SenderUserId) == true)
+            if (IsBlocked != null && message.IsFromBlocked(IsBlocked, IsDirect))
                 return Strings.Get("chat.blocked.reply");
             if (!string.IsNullOrWhiteSpace(message.TextContent?.Text))
                 return message.TextContent.Text.Replace('\n', ' ').Replace('\r', ' ');

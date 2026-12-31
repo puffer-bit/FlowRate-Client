@@ -94,6 +94,19 @@ public sealed partial class SessionsListVM
         });
     }
 
+    /// <summary>The text channels of the server in the order of the list, whatever list is shown now.</summary>
+    public IReadOnlyList<ChatSessionVM> Channels
+    {
+        get
+        {
+            var order = _shownLayout.RootSessionIds.Concat(_shownLayout.Categories.SelectMany(category => category.SessionIds))
+                .Select((id, index) => (id, index)).GroupBy(entry => entry.id)
+                .ToDictionary(group => group.Key, group => group.First().index);
+            return Sessions.OfType<ChatSessionVM>().Where(chat => !chat.IsPrivate)
+                .OrderBy(chat => order.GetValueOrDefault(chat.Model.Id, int.MaxValue)).ToList();
+        }
+    }
+
     private void RemoveChatSession(int sessionId)
     {
         if (CoordinatorInstanceId is { } coordinatorInstanceId)

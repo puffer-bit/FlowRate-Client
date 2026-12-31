@@ -32,6 +32,7 @@ using Client.ViewModels.ServerSettings;
 using Client.ViewModels.Sessions;
 using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Create;
+using Client.ViewModels.Sessions.Forward;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.ViewModels.Sessions.List;
 using Client.ViewModels.Sessions.Permissions;
@@ -279,6 +280,7 @@ public sealed partial class MainWindowVM : ReactiveObject
     public Interaction<RxVoid, RxVoid> RestartWithoutMedia { get; } = new();
     public Interaction<DatabasePasswordVM, bool> AskDatabasePassword { get; } = new();
     public Interaction<CreateSessionWindowVM, RxVoid> ShowCreateSessionWindow { get; } = new();
+    public Interaction<ForwardMessageVM, RxVoid> ShowForwardWindow { get; } = new();
     public Interaction<EditProfileWindowVM, RxVoid> ShowEditProfileWindow { get; } = new();
     public Interaction<UserProfileWindowVM, RxVoid> ShowUserProfileWindow { get; } = new();
     public Interaction<AccountSecurityVM, RxVoid> ShowAccountSecurityWindow { get; } = new();

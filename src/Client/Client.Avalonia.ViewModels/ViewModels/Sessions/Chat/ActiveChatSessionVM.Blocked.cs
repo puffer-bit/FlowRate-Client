@@ -11,7 +11,7 @@ namespace Client.ViewModels.Sessions.Chat;
 
 /// <summary>
 /// Users blocked by the current one: a channel or a group folds their messages, a direct chat stays to be read
-/// but takes nothing new.
+/// but takes nothing new. What others forward of theirs is folded everywhere.
 /// </summary>
 public sealed partial class ActiveChatSessionVM
 {
@@ -33,10 +33,8 @@ public sealed partial class ActiveChatSessionVM
         await Relations.Unblock(peerId);
     }
 
-    // What a system message says is about the chat and not from its subject
     private bool IsHidden(ChatMessageModel message) =>
-        _model.Kind != ChatKind.Direct && !message.IsSystem && !message.IsMine
-        && _coordinatorSession.IsBlocked(message.SenderUserId);
+        message.IsFromBlocked(_coordinatorSession.IsBlocked, _model.Kind == ChatKind.Direct);
 
     private void ApplyBlocked(ChatMessageVM message)
     {

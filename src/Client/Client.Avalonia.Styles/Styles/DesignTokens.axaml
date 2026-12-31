@@ -112,6 +112,7 @@
          lights up -->
     <Thickness x:Key="FormBodyMargin">20,16</Thickness>
     <Thickness x:Key="FormFieldMargin">20,16,20,4</Thickness>
+    <Thickness x:Key="ForwardQuoteMargin">20,14,20,16</Thickness>
     <Thickness x:Key="FormErrorMargin">20,4,20,12</Thickness>
     <Thickness x:Key="PeopleRowsMargin">10,0</Thickness>
     <Thickness x:Key="PeopleRowPadding">10,7</Thickness>
