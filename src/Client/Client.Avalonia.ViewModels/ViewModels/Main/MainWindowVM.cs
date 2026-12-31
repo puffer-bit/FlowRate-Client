@@ -724,6 +724,7 @@ public sealed partial class MainWindowVM : ReactiveObject
             _ = OpenLinkAfterStartupAsync(startupLink, connecting, skipped);
         else
             _startupOver.TrySetResult();
+        ListenForShares();
 
         // The start is over once the connection is, as before: what the host does next (a call from a notification)
         // must not connect alongside it. A skipped one ends by itself and connects nothing

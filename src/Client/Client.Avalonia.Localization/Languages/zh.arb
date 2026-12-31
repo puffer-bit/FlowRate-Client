@@ -1886,5 +1886,14 @@
   "forward.error.tooOften": "一次发送的消息过多，请稍后再试。",
   "forward.error.noFiles": "此聊天已关闭文件功能。",
   "forward.error.noAccess": "你无法在那里发言。",
-  "forward.error.refused": "服务器未接受该消息，请稍后再试。"
+  "forward.error.refused": "服务器未接受该消息，请稍后再试。",
+  "share.title": "发送到…",
+  "share.notConnected": "请先连接服务器，再发送你分享的内容",
+  "share.unreadable": "无法读取分享的内容",
+  "share.send": "发送",
+  "share.sending": "正在发送…",
+  "share.failed": "未发送：{names}。{reason}",
+  "share.sent.many": "正在发送到 {count} 个聊天",
+  "share.text": "文本",
+  "share.files": "{count, plural, other{{count} 个文件}}"
 }

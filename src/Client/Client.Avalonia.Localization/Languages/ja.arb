@@ -1886,5 +1886,14 @@
   "forward.error.tooOften": "一度に送るメッセージが多すぎます。少し待ってからお試しください。",
   "forward.error.noFiles": "このチャットではファイルが無効です。",
   "forward.error.noAccess": "ここには書き込めません。",
-  "forward.error.refused": "サーバーがメッセージを受け付けませんでした。後でお試しください。"
+  "forward.error.refused": "サーバーがメッセージを受け付けませんでした。後でお試しください。",
+  "share.title": "送信先を選択",
+  "share.notConnected": "共有した内容を送るにはサーバーに接続してください",
+  "share.unreadable": "共有された内容を読み込めませんでした",
+  "share.send": "送信",
+  "share.sending": "送信中…",
+  "share.failed": "送信できませんでした: {names}。{reason}",
+  "share.sent.many": "{count} 件のチャットに送信しています",
+  "share.text": "テキスト",
+  "share.files": "{count, plural, other{{count} 個のファイル}}"
 }

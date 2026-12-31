@@ -2954,5 +2954,34 @@
   "forward.error.tooOften": "Too many messages at once. Try again in a moment.",
   "forward.error.noFiles": "Files are turned off in this chat.",
   "forward.error.noAccess": "You cannot write there.",
-  "forward.error.refused": "The server did not accept the message. Try again later."
+  "forward.error.refused": "The server did not accept the message. Try again later.",
+  "share.title": "Send to…",
+  "share.notConnected": "Connect to a server to send what you shared",
+  "share.unreadable": "Could not read what was shared",
+  "share.send": "Send",
+  "share.sending": "Sending…",
+  "share.failed": "Not sent to: {names}. {reason}",
+  "@share.failed": {
+    "placeholders": {
+      "names": {},
+      "reason": {}
+    }
+  },
+  "share.sent.many": "Sending to {count, plural, one{{count} chat} other{{count} chats}}",
+  "@share.sent.many": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "share.text": "Text",
+  "share.files": "{count, plural, one{{count} file} other{{count} files}}",
+  "@share.files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

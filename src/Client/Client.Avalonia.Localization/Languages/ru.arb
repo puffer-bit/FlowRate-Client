@@ -2172,5 +2172,14 @@
   "forward.error.tooOften": "Слишком много сообщений сразу. Попробуйте чуть позже.",
   "forward.error.noFiles": "В этом чате выключены файлы.",
   "forward.error.noAccess": "Туда нельзя писать.",
-  "forward.error.refused": "Сервер не принял сообщение. Попробуйте позже."
+  "forward.error.refused": "Сервер не принял сообщение. Попробуйте позже.",
+  "share.title": "Отправить в…",
+  "share.notConnected": "Подключитесь к серверу, чтобы отправить то, чем вы поделились",
+  "share.unreadable": "Не удалось прочитать то, чем вы поделились",
+  "share.send": "Отправить",
+  "share.sending": "Отправляю…",
+  "share.failed": "Не отправлено: {names}. {reason}",
+  "share.sent.many": "Отправляется в чаты: {count}",
+  "share.text": "Текст",
+  "share.files": "{count, plural, one{{count} файл} few{{count} файла} many{{count} файлов} other{{count} файла}}"
 }

@@ -1886,5 +1886,14 @@
   "forward.error.tooOften": "Demasiados mensajes a la vez. Inténtalo en un momento.",
   "forward.error.noFiles": "Los archivos están desactivados en este chat.",
   "forward.error.noAccess": "No puedes escribir ahí.",
-  "forward.error.refused": "El servidor no aceptó el mensaje. Inténtalo más tarde."
+  "forward.error.refused": "El servidor no aceptó el mensaje. Inténtalo más tarde.",
+  "share.title": "Enviar a…",
+  "share.notConnected": "Conéctate a un servidor para enviar lo que has compartido",
+  "share.unreadable": "No se pudo leer lo que has compartido",
+  "share.send": "Enviar",
+  "share.sending": "Enviando…",
+  "share.failed": "No se envió a: {names}. {reason}",
+  "share.sent.many": "Enviando a chats: {count}",
+  "share.text": "Texto",
+  "share.files": "{count, plural, one{{count} archivo} other{{count} archivos}}"
 }

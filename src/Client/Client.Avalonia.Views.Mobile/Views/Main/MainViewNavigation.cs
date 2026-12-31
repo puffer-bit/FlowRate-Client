@@ -49,6 +49,7 @@ internal sealed class MainViewNavigation
     private CreateSessionView? _createSessionView;
     private ContactsPage? _contactsPage;
     private ForwardMessagePage? _forwardPage;
+    private ShareContentPage? _sharePage;
 
     private readonly Control _owner;
     private readonly Panel _dialogLayer;
@@ -81,7 +82,7 @@ internal sealed class MainViewNavigation
             _hybridStatsPage = null;
         }
 
-        var overlay = (Control?)_connectView ?? (Control?)_securityView ?? (Control?)_profileView
+        var overlay = (Control?)_connectView ?? (Control?)_sharePage ?? (Control?)_securityView ?? (Control?)_profileView
                       ?? (Control?)_forwardPage ?? (Control?)_createSessionView ?? (Control?)_contactsPage ?? (Control?)_settingsView ?? (Control?)_notificationsPage
                       ?? _hybridStatsPage;
         return overlay;
@@ -111,6 +112,12 @@ internal sealed class MainViewNavigation
             if (!connect.IsBusy)
                 connect.CloseCommand.Execute().Subscribe();
 
+            return true;
+        }
+
+        if (_sharePage?.DataContext is ShareContentVM share)
+        {
+            share.CloseCommand.Execute().Subscribe();
             return true;
         }
 
@@ -386,6 +393,39 @@ internal sealed class MainViewNavigation
         finally
         {
             _contactsPage = null;
+            _showCurrentScreen();
+        }
+    }
+
+    /// <summary>Asks which chats get what another application shared, over whatever is on the screen.</summary>
+    public async Task ShowShareAsync(ShareContentVM share)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = share.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _sharePage = new ShareContentPage { DataContext = share };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _sharePage = null;
+            // The only chat it went to opens under these screens and would stay out of sight
+            if (share.Sent.Count == 1)
+            {
+                CloseSettings();
+                CloseNotifications();
+                CloseHybridStats();
+            }
+
             _showCurrentScreen();
         }
     }
