@@ -49,8 +49,9 @@
         </Compile>
     </ItemGroup>
 
-    <!-- The video preview lab shows issues of its own on the tiles -->
+    <!-- The labs show the tiles without a session -->
     <ItemGroup>
+        <InternalsVisibleTo Include="Client.Avalonia.Overlay.Preview" />
         <InternalsVisibleTo Include="Client.Avalonia.Video.Preview" />
     </ItemGroup>
 

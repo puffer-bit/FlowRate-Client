@@ -102,6 +102,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.Images", "Client\Cli
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.Hybrid", "Client\Client.Hybrid\Client.Hybrid.csproj", "{BE1D919C-E903-466A-B54D-8249F8C333AB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.Avalonia.Overlay.Preview", "Client\Client.Avalonia.Overlay.Preview\Client.Avalonia.Overlay.Preview.csproj", "{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -604,6 +606,18 @@ Global
 		{BE1D919C-E903-466A-B54D-8249F8C333AB}.Release|x64.Build.0 = Release|Any CPU
 		{BE1D919C-E903-466A-B54D-8249F8C333AB}.Release|x86.ActiveCfg = Release|Any CPU
 		{BE1D919C-E903-466A-B54D-8249F8C333AB}.Release|x86.Build.0 = Release|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Debug|x64.Build.0 = Debug|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Debug|x86.Build.0 = Debug|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Release|x64.ActiveCfg = Release|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Release|x64.Build.0 = Release|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Release|x86.ActiveCfg = Release|Any CPU
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -655,5 +669,6 @@ Global
 		{7D3B8F52-41C6-4E0B-9A67-2F5C1B8E90D4} = {A6BB74EF-7B88-4A42-844B-DD197B9E68DF}
 		{20699E1B-5BC6-4D8E-A4AE-6B8000ED64A3} = {7AF71202-1C0E-4427-A42A-18AFF2F6A7F4}
 		{BE1D919C-E903-466A-B54D-8249F8C333AB} = {7AF71202-1C0E-4427-A42A-18AFF2F6A7F4}
+		{DE93D16C-4BC6-46B6-BBD6-14F62A9DA020} = {35D1263B-90CE-45F6-87DC-BB91B0E14FA1}
 	EndGlobalSection
 EndGlobal

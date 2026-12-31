@@ -1,0 +1,107 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+        xmlns:hybridViews="clr-namespace:Client.Views.Sessions.Hybrid;assembly=Client.Avalonia.Views.Desktop"
+        x:Class="Client.Avalonia.Overlay.Preview.MainWindow"
+        Title="FlowRate — overlay lab"
+        Width="1320" Height="860"
+        MinWidth="800" MinHeight="660"
+        Background="{DynamicResource BackgroundBrush}">
+    <Grid ColumnDefinitions="*,Auto">
+        <!-- What the viewers would get, in the tile of the client with its bar -->
+        <ItemsControl x:Name="Tiles">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Panel/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="hybridVm:ScreenStreamVM">
+                    <hybridViews:HybridScreenTile/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <ScrollViewer Grid.Column="1" Width="320">
+            <StackPanel Margin="16" Spacing="8">
+                <TextBlock Text="Capture" Theme="{StaticResource Subtitle}"/>
+                <Button x:Name="CaptureButton" Content="Share the screen" IsEnabled="False"
+                        HorizontalAlignment="Stretch" Click="OnCaptureClick"/>
+                <TextBlock x:Name="CaptureText" TextWrapping="Wrap" Theme="{StaticResource Caption}"
+                           Text="A test picture until a screen is captured"/>
+
+                <TextBlock Text="Overlay" Theme="{StaticResource Subtitle}" Margin="0,12,0,0"/>
+                <ComboBox x:Name="ScreenBox" HorizontalAlignment="Stretch" SelectionChanged="OnScreenSelected"/>
+                <Grid ColumnDefinitions="Auto,*,44" ColumnSpacing="12">
+                    <TextBlock Text="Size" VerticalAlignment="Center"/>
+                    <Slider x:Name="ScaleSlider" Grid.Column="1" Minimum="0.5" Maximum="1.5" Value="1"
+                            TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="OnScaleChanged"/>
+                    <TextBlock Grid.Column="2" Text="{Binding #ScaleSlider.Value, StringFormat={}{0:P0}}" VerticalAlignment="Center"/>
+                </Grid>
+                <CheckBox x:Name="HideBox" Content="Keep out of the capture" IsChecked="True" IsEnabled="False"
+                          IsCheckedChanged="OnHideChanged"/>
+
+                <TextBlock Text="Clickable mode" Theme="{StaticResource Subtitle}" Margin="0,12,0,0"/>
+                <ComboBox x:Name="KeysBox" HorizontalAlignment="Stretch" SelectionChanged="OnKeysSelected"/>
+                <Button x:Name="InteractiveButton" Content="Open" HorizontalAlignment="Stretch" Click="OnInteractiveClick"/>
+                <TextBlock x:Name="InteractiveText" TextWrapping="Wrap" Theme="{StaticResource Caption}"/>
+
+                <TextBlock Text="Notifications" Theme="{StaticResource Subtitle}" Margin="0,12,0,0"/>
+                <ComboBox x:Name="ToastsCornerBox" HorizontalAlignment="Stretch" SelectedIndex="3"
+                          SelectionChanged="OnLookChanged">
+                    <!-- In the order of OverlayCorner -->
+                    <ComboBoxItem Content="Top left"/>
+                    <ComboBoxItem Content="Top right"/>
+                    <ComboBoxItem Content="Bottom left"/>
+                    <ComboBoxItem Content="Bottom right"/>
+                </ComboBox>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Content="Message" HorizontalAlignment="Stretch" Click="OnMessageClick"/>
+                    <Button Grid.Column="1" Content="Call" HorizontalAlignment="Stretch" Click="OnCallClick"/>
+                </Grid>
+                <CheckBox x:Name="NotifyBox" Content="By themselves, every 10 seconds" IsCheckedChanged="OnNotifyChanged"/>
+
+                <TextBlock Text="Who is in the session" Theme="{StaticResource Subtitle}" Margin="0,12,0,0"/>
+                <CheckBox x:Name="MembersBox" Content="Show over the screen" IsCheckedChanged="OnMembersChanged"/>
+                <ComboBox x:Name="CornerBox" HorizontalAlignment="Stretch" SelectedIndex="0"
+                          SelectionChanged="OnLookChanged">
+                    <!-- In the order of OverlayCorner -->
+                    <ComboBoxItem Content="Top left"/>
+                    <ComboBoxItem Content="Top right"/>
+                    <ComboBoxItem Content="Bottom left"/>
+                    <ComboBoxItem Content="Bottom right"/>
+                </ComboBox>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Content="Join" HorizontalAlignment="Stretch" Click="OnJoinClick"/>
+                    <Button Grid.Column="1" Content="Leave" HorizontalAlignment="Stretch" Click="OnLeaveClick"/>
+                </Grid>
+
+                <Button Content="Leave the call" HorizontalAlignment="Stretch" Click="OnLeaveCallClick"/>
+
+                <TextBlock Text="Drawing" Theme="{StaticResource Subtitle}" Margin="0,12,0,0"/>
+                <TextBlock Text="Draw on the picture with the left button; a click puts a mark" TextWrapping="Wrap"
+                           Theme="{StaticResource Caption}"/>
+                <CheckBox x:Name="AllowBox" Content="Viewers can draw" IsChecked="True" IsCheckedChanged="OnAllowChanged"/>
+                <CheckBox x:Name="OtherBox" Content="Another viewer draws too" IsCheckedChanged="OnOtherChanged"/>
+                <Grid ColumnDefinitions="Auto,*,52" ColumnSpacing="12">
+                    <TextBlock Text="Delay" VerticalAlignment="Center"/>
+                    <Slider x:Name="DelaySlider" Grid.Column="1" Maximum="500" Value="80" TickFrequency="10"
+                            IsSnapToTickEnabled="True" ValueChanged="OnDelayChanged"/>
+                    <TextBlock Grid.Column="2" Text="{Binding #DelaySlider.Value, StringFormat={}{0:0} ms}" VerticalAlignment="Center"/>
+                </Grid>
+
+                <TextBlock Text="Marks" Theme="{StaticResource Subtitle}" Margin="0,12,0,0"/>
+                <Button Content="Random place" HorizontalAlignment="Stretch" Click="OnRandomClick"/>
+                <Button Content="Corners and center" HorizontalAlignment="Stretch" Click="OnCornersClick"/>
+                <Button Content="Clear marks and lines" HorizontalAlignment="Stretch" Click="OnClearClick"/>
+                <CheckBox x:Name="RepeatBox" Content="A random mark every second" IsCheckedChanged="OnRepeatChanged"/>
+
+                <TextBlock Text="Clicks through the overlay" Theme="{StaticResource Subtitle}" Margin="0,12,0,0"/>
+                <Button x:Name="TargetButton" Content="Marks over this button" HorizontalAlignment="Stretch" Height="64"
+                        Click="OnTargetClick"/>
+                <TextBox PlaceholderText="Type here while the marks appear"/>
+                <TextBlock x:Name="StatusText" TextWrapping="Wrap" Theme="{StaticResource Caption}"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

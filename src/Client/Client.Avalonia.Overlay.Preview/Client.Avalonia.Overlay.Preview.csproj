@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <LangVersion>preview</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <RootNamespace>Client.Avalonia.Overlay.Preview</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia" Version="12.1.2" />
+        <PackageReference Include="Avalonia.Desktop" Version="12.1.2" />
+        <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.2" />
+        <PackageReference Include="Avalonia.Skia" Version="12.1.2" />
+        <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.2" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
+        <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.2" />
+        <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Client.Avalonia.Assets\Client.Avalonia.Assets.csproj" />
+        <ProjectReference Include="..\Client.Avalonia.Controls\Client.Avalonia.Controls.csproj" />
+        <ProjectReference Include="..\Client.Avalonia.Localization\Client.Avalonia.Localization.csproj" />
+        <ProjectReference Include="..\Client.Avalonia.Styles\Client.Avalonia.Styles.csproj" />
+        <ProjectReference Include="..\Client.Avalonia.Video\Client.Avalonia.Video.csproj" />
+        <ProjectReference Include="..\Client.Avalonia.ViewModels\Client.Avalonia.ViewModels.csproj" />
+        <ProjectReference Include="..\Client.Avalonia.Views.Common\Client.Avalonia.Views.Common.csproj" />
+        <ProjectReference Include="..\Client.Avalonia.Views.Desktop\Client.Avalonia.Views.Desktop.csproj" />
+        <ProjectReference Include="..\Client.Core\Client.Core.csproj" />
+        <ProjectReference Include="..\Client.GStreamer\Client.GStreamer.csproj" />
+    </ItemGroup>
+
+    <!-- The overlay itself is the one of the desktop app, so that what is tried here is what the app gets -->
+    <ItemGroup>
+        <Compile Include="..\Client.Avalonia.Desktop\Views\Overlay\*.cs" Link="Overlay\%(Filename)%(Extension)" />
+        <AvaloniaXaml Include="..\Client.Avalonia.Desktop\Views\Overlay\*.axaml" Link="Overlay\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\Overlay\*.cs" Link="Overlay\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\Overlay\Linux\*.cs" Link="Overlay\Linux\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\Overlay\Windows\*.cs" Link="Overlay\Windows\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\Overlay\Mac\*.cs" Link="Overlay\Mac\%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <!-- The keys heard in every application, as the desktop app hears them on Linux -->
+    <ItemGroup>
+        <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\IGlobalKeyListener.cs" Link="HotKeys\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\EvdevKeyListener.cs" Link="HotKeys\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\WindowsKeyListener.cs" Link="HotKeys\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\MacKeyListener.cs" Link="HotKeys\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\MacKeyCodes.cs" Link="HotKeys\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\XInputKeyListener.cs" Link="HotKeys\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\LinuxKeyCodes.cs" Link="HotKeys\%(Filename)%(Extension)" />
+        <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\Libc.cs" Link="HotKeys\%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <!-- The desktop dialog that picks a screen, as the desktop app has it -->
+    <ItemGroup>
+        <Compile Include="..\Client.Avalonia.Desktop\Services\ScreenCast\Linux\XdgDesktopPortalClient*.cs" Link="ScreenCast\%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <Import Project="..\Client.GStreamer\Build\GStreamerRuntime.targets" />
+</Project>
