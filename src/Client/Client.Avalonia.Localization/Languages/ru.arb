@@ -2229,5 +2229,9 @@
   "report.done.closed": "Закрыто: {time}",
   "report.done.closedBy": "Закрыто: {name}, {time}",
   "roles.permission.reports": "Управление жалобами",
-  "roles.permission.reports.description": "Видеть жалобы участников, закрывать их и удалять сообщения из жалоб, если роль автора ниже."
+  "roles.permission.reports.description": "Видеть жалобы участников, закрывать их и удалять сообщения из жалоб, если роль автора ниже.",
+  "overlay.back": "Вернуться в игру",
+  "overlay.keys": "{keys} или Esc",
+  "overlay.scale": "Размер",
+  "overlay.toAnswer": "чтобы ответить"
 }

@@ -1943,5 +1943,9 @@
   "report.done.closed": "Cerrada: {time}",
   "report.done.closedBy": "Cerrada por {name}, {time}",
   "roles.permission.reports": "Gestionar denuncias",
-  "roles.permission.reports.description": "Ver las denuncias, cerrarlas y eliminar los mensajes denunciados de quienes están por debajo."
+  "roles.permission.reports.description": "Ver las denuncias, cerrarlas y eliminar los mensajes denunciados de quienes están por debajo.",
+  "overlay.back": "Volver al juego",
+  "overlay.keys": "{keys} o Esc",
+  "overlay.scale": "Tamaño",
+  "overlay.toAnswer": "para responder"
 }

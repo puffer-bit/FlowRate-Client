@@ -64,6 +64,7 @@
                  <ResourceInclude Source="avares://Client.Avalonia.Controls/Controls/Buttons/ChoiceCard.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
                  <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Notifications/NotificationThemes.axaml"/>
+                 <ResourceInclude Source="/Views/Overlay/OverlayNoticeCard.axaml"/>
              </ResourceDictionary.MergedDictionaries>
          </ResourceDictionary>
     </Application.Resources>

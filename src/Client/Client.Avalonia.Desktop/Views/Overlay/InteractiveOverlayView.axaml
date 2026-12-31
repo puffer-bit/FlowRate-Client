@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:listViews="clr-namespace:Client.Views.Sessions.List;assembly=Client.Avalonia.Views.Desktop"
+             xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:overlay="clr-namespace:Client.Views.Overlay"
+             x:Class="Client.Views.Overlay.InteractiveOverlayView">
+    <!-- The game stays visible under it. A click past the cards does nothing: it is easy to miss one -->
+    <Panel Background="#99000000">
+        <!-- What the viewers draw, under everything else -->
+        <Panel x:Name="Drawings"/>
+
+        <overlay:ScaledContent x:Name="Toolbar" HorizontalAlignment="Center" VerticalAlignment="Top">
+            <StackPanel Margin="0,24" Spacing="8">
+                <Button Content="{l:Text overlay.back}" Theme="{StaticResource PrimaryButton}" HorizontalAlignment="Center"
+                        Click="OnBackClick"/>
+                <TextBlock x:Name="HintText" Theme="{StaticResource OverlayNoticeKeys}" HorizontalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                    <TextBlock Text="{l:Text overlay.scale}" Theme="{StaticResource OverlayNoticeKeys}" VerticalAlignment="Center"/>
+                    <Slider x:Name="ScaleSlider" Width="200" Minimum="0.5" Maximum="1.5" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    <TextBlock Text="{Binding #ScaleSlider.Value, StringFormat={}{0:P0}}" Width="44"
+                               Theme="{StaticResource OverlayNoticeKeys}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </overlay:ScaledContent>
+
+        <overlay:ScaledContent x:Name="Cards">
+            <Panel>
+                <Border x:Name="MembersCard" Width="300" Margin="12" Padding="8" CornerRadius="{StaticResource SurfaceCornerRadius}"
+                        Background="{DynamicResource FlyoutBackgroundBrush}"
+                        BorderBrush="{DynamicResource FlyoutBorderBrush}" BorderThickness="1">
+                    <!-- The rows of the client with their menu -->
+                    <ListBox x:Name="MembersList" Background="Transparent" MaxHeight="480">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="listVm:PeerVM">
+                                <listViews:HybridSessionPeer/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <overlay:NoticesView x:Name="Notices" Margin="12" IsClickable="True"/>
+
+                <overlay:OverlayCallBar x:Name="CallBar" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24"
+                                      IsVisible="{Binding !!#MembersList.ItemCount}"/>
+            </Panel>
+        </overlay:ScaledContent>
+    </Panel>
+</UserControl>

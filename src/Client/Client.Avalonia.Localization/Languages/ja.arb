@@ -1943,5 +1943,9 @@
   "report.done.closed": "対応済み：{time}",
   "report.done.closedBy": "対応済み：{name}、{time}",
   "roles.permission.reports": "報告の管理",
-  "roles.permission.reports.description": "ユーザーの報告を確認して対応済みにし、下位ユーザーの報告されたメッセージを削除します。"
+  "roles.permission.reports.description": "ユーザーの報告を確認して対応済みにし、下位ユーザーの報告されたメッセージを削除します。",
+  "overlay.back": "ゲームに戻る",
+  "overlay.keys": "{keys} または Esc",
+  "overlay.scale": "サイズ",
+  "overlay.toAnswer": "で応答"
 }

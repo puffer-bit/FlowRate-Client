@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+             xmlns:listVm="clr-namespace:Client.ViewModels.Sessions.List;assembly=Client.Avalonia.ViewModels"
+             xmlns:overlay="clr-namespace:Client.Views.Overlay"
+             x:Class="Client.Views.Overlay.MembersOverlayView"
+             x:Name="Root"
+             IsHitTestVisible="False">
+    <UserControl.Resources>
+        <!-- Those who are silent stay in the background -->
+        <ControlTheme x:Key="OverlayMember" TargetType="DockPanel">
+            <Setter Property="Opacity" Value="0.65"/>
+            <Style Selector="^.speaking">
+                <Setter Property="Opacity" Value="1"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <ItemsControl ItemsSource="{Binding #Root.Members}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="4"/>
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="listVm:PeerVM">
+                <!-- The avatar is at the edge of the screen on either side -->
+                <DockPanel Theme="{StaticResource OverlayMember}" Classes.speaking="{Binding IsSpeaking}"
+                           HorizontalSpacing="8" Margin="4,2"
+                           HorizontalAlignment="{Binding $parent[overlay:MembersOverlayView].Side}">
+                    <avatars:UserAvatar DockPanel.Dock="{Binding $parent[overlay:MembersOverlayView].AvatarDock}"
+                                        Width="32" Height="32"
+                                        UserName="{Binding UserData?.Username}"
+                                        AvatarUrl="{Binding UserData?.AvatarUrl}"
+                                        IsSpeaking="{Binding IsSpeaking}"
+                                        IsWaiting="{Binding IsWaiting}"/>
+
+                    <!-- Dark in every theme: what is under it is the game, not the client -->
+                    <Border Background="#B3101014" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,3"
+                            VerticalAlignment="Center">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding DisplayedName}" Foreground="White" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Image Margin="5,0,0,0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"
+                                       Source="{StaticResource ScreenShareIcon}" IsVisible="{Binding IsSharingScreen}"/>
+                                <Image Margin="5,0,0,0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"
+                                       Source="{StaticResource AfkIcon}" IsVisible="{Binding IsAfk}"/>
+                                <Image Margin="5,0,0,0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"
+                                       Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}">
+                                    <Image.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="ShowsMicrophoneOff"/>
+                                            <Binding Path="!ShowsSoundOff"/>
+                                        </MultiBinding>
+                                    </Image.IsVisible>
+                                </Image>
+                                <Image Margin="5,0,0,0" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}"
+                                       Source="{StaticResource CrossedHeadphonesIcon}" IsVisible="{Binding ShowsSoundOff}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DockPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

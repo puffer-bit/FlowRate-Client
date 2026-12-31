@@ -1,0 +1,25 @@
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using Client.ViewModels.Dialogs;
+using Client.ViewModels.Sessions.Hybrid;
+using Client.ViewModels.Sessions.List;
+using ReactiveUI;
+
+namespace Client.Views.Overlay;
+
+/// <summary>What the overlay shows and controls, in the view models of the client.</summary>
+/// <param name="Members">Everybody in the session, us included.</param>
+/// <param name="Bar">Our side of the session.</param>
+/// <param name="ShowMessageBox">The questions of the session. The clickable overlay answers them while it is open.</param>
+/// <param name="SelectSources">The choice of what to share, answered the same way.</param>
+internal sealed record OverlaySession(
+    IEnumerable<PeerVM> Members,
+    HybridSessionStatusBarVM Bar,
+    ObservableCollection<OverlayNotice> Notices,
+    Interaction<MessageBoxVM, Result> ShowMessageBox,
+    Interaction<VideoSourceSelectWindowVM, ScreenShareRequest?> SelectSources);
+
+/// <summary>What the user chooses about the overlay.</summary>
+/// <param name="Scale">1 is the usual size. The marks and the lines of the viewers keep theirs: they show a place.</param>
+/// <param name="Keys">The keys that open and close the clickable overlay, as they are named to the user.</param>
+internal sealed record OverlayLook(OverlayCorner MembersCorner, OverlayCorner NoticesCorner, double Scale, string Keys);

@@ -1943,5 +1943,9 @@
   "report.done.closed": "已关闭：{time}",
   "report.done.closedBy": "已关闭：{name}，{time}",
   "roles.permission.reports": "管理举报",
-  "roles.permission.reports.description": "查看用户举报、关闭举报，并删除级别较低用户的被举报消息。"
+  "roles.permission.reports.description": "查看用户举报、关闭举报，并删除级别较低用户的被举报消息。",
+  "overlay.back": "返回游戏",
+  "overlay.keys": "{keys} 或 Esc",
+  "overlay.scale": "大小",
+  "overlay.toAnswer": "接听"
 }

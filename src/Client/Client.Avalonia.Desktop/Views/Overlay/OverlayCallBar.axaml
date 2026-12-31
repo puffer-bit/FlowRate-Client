@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:converters="clr-namespace:Client.Avalonia.Controls.Converters;assembly=Client.Avalonia.Controls"
+             xmlns:hybrid="clr-namespace:Client.Views.Sessions.Hybrid;assembly=Client.Avalonia.Views.Desktop"
+             xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             x:Class="Client.Views.Overlay.OverlayCallBar"
+             x:DataType="hybridVm:HybridSessionStatusBarVM">
+    <!-- The bar of a session in the client (HybridSessionBar) without what a game has no use for: the full screen and
+         the list of members -->
+    <UserControl.Resources>
+        <ControlTheme x:Key="BarCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+            <Setter Property="CornerRadius" Value="{StaticResource LargeCornerRadius}"/>
+            <Setter Property="Padding" Value="8"/>
+        </ControlTheme>
+        <ControlTheme x:Key="BarAction" TargetType="Button" BasedOn="{StaticResource CallButton}">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+        </ControlTheme>
+        <!-- On the button itself: a plain template style would lose to the template's own binding of the fill -->
+        <ControlTheme x:Key="BarLeave" TargetType="Button" BasedOn="{StaticResource BarAction}">
+            <Setter Property="Background" Value="{DynamicResource ColorDanger}"/>
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ColorDangerHover}"/>
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ColorDangerPressed}"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="BarIcon" TargetType="Image">
+            <Setter Property="Width" Value="{StaticResource IconSizeL}"/>
+            <Setter Property="Height" Value="{StaticResource IconSizeL}"/>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <Border Theme="{StaticResource BarCard}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button Theme="{StaticResource BarAction}" Classes.mutedSpeech="{Binding IsMicrophoneWarningLit}"
+                        Command="{Binding ToggleMicrophoneCommand}"
+                        ToolTip.Tip="{l:Text main.voice.toggleMicrophone}"
+                        AutomationProperties.Name="{l:Text main.voice.toggleMicrophone}">
+                    <Image Theme="{StaticResource BarIcon}" anim:IconSwap.Animate="True"
+                           Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                </Button>
+
+                <Button Theme="{StaticResource BarAction}"
+                        Command="{Binding ToggleSoundCommand}"
+                        ToolTip.Tip="{l:Text main.voice.toggleSound}"
+                        AutomationProperties.Name="{l:Text main.voice.toggleSound}">
+                    <Panel>
+                        <Image Theme="{StaticResource BarIcon}" anim:IconSwap.Animate="True"
+                               Source="{StaticResource HeadphonesIcon}" IsVisible="{Binding IsSoundOn}"/>
+                        <Image Theme="{StaticResource BarIcon}" anim:IconSwap.Animate="True"
+                               Source="{StaticResource CrossedHeadphonesIcon}" IsVisible="{Binding !IsSoundOn}"/>
+                    </Panel>
+                </Button>
+
+                <Grid ColumnDefinitions="40,16" ColumnSpacing="1">
+                    <Button Grid.Column="0" Theme="{StaticResource BarAction}" Classes.afk="{Binding IsAfk}"
+                            Command="{Binding ToggleAfkCommand}"
+                            ToolTip.Tip="{Binding AfkHint}"
+                            AutomationProperties.Name="{Binding AfkHint}">
+                        <Image Theme="{StaticResource BarIcon}" Source="{StaticResource AfkIcon}"/>
+                    </Button>
+                    <Button Grid.Column="1" Theme="{StaticResource BarAction}" Width="16" MinWidth="0"
+                            ToolTip.Tip="{l:Text hybrid.afk.title}"
+                            AutomationProperties.Name="{l:Text hybrid.afk.title}">
+                        <Button.Flyout>
+                            <Flyout Placement="TopEdgeAlignedRight">
+                                <hybrid:AfkReasonCard/>
+                            </Flyout>
+                        </Button.Flyout>
+                        <Image Width="{StaticResource IconSizeXS}" Height="{StaticResource IconSizeXS}"
+                               Source="{StaticResource DropdownTriangleIcon}"/>
+                    </Button>
+                </Grid>
+
+                <hybrid:HybridBroadcastButton ButtonTheme="{StaticResource BarAction}"/>
+            </StackPanel>
+        </Border>
+
+        <Border Theme="{StaticResource BarCard}">
+            <Button Theme="{StaticResource BarLeave}"
+                    Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{l:Text main.voice.leave}"
+                    AutomationProperties.Name="{l:Text main.voice.leave}">
+                <Image Theme="{StaticResource BarIcon}" Source="{StaticResource DoorWithRedArrowIcon}"/>
+            </Button>
+        </Border>
+    </StackPanel>
+</UserControl>

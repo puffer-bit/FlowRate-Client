@@ -3062,5 +3062,9 @@
     }
   },
   "roles.permission.reports": "Manage reports",
-  "roles.permission.reports.description": "See the reports of users, close them and delete the reported messages of those below."
+  "roles.permission.reports.description": "See the reports of users, close them and delete the reported messages of those below.",
+  "overlay.back": "Back to the game",
+  "overlay.keys": "{keys} or Esc",
+  "overlay.scale": "Size",
+  "overlay.toAnswer": "to answer"
 }
