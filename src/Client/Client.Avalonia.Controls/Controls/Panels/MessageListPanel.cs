@@ -243,6 +243,11 @@ public sealed class MessageListPanel : VirtualizingPanel, ILogicalScrollable, IP
         SetScrollState(offset, extent, viewport, availableSize.Width);
         PickAnchor();
 
+        // A measure with another height does not ask for an arrange by itself, and the place of the list may be
+        // the same as before: after the first pass, which makes no rows, a short chat would stay empty
+        if (IsArrangeValid)
+            InvalidateArrange();
+
         if (_hasDeferredRows)
             ScheduleContinuation();
         TraceLayout(count, isViewportFinite);
