@@ -9,7 +9,9 @@ using Android.OS;
 using Android.Views;
 using AndroidX.Core.App;
 using AndroidX.Core.Content;
+using Avalonia;
 using Avalonia.Android;
+using Avalonia.Controls;
 using Client.Droid.Platform.Notifications;
 using Client.Droid.Platform;
 using Client.Tools.AppInfo;
@@ -136,6 +138,9 @@ public sealed class MainActivity : AvaloniaMainActivity
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        // The system may start the activity anew over a living one, as from a notification that clears the task, and
+        // destroys the old one only later. There is one root view, so it is taken from the old activity first
+        Current?.ReleaseRootView();
         Current = this;
         // The list of sessions names the phone; the machine name of Android is "localhost"
         DeviceInformation.Name = $"{Build.Manufacturer} {Build.Model}".Trim();
@@ -156,6 +161,15 @@ public sealed class MainActivity : AvaloniaMainActivity
             RequestChat(Intent);
             OpenLink(Intent);
         }
+    }
+
+    private void ReleaseRootView()
+    {
+        var root = TopLevel.GetTopLevel(Content as Visual);
+        Content = null;
+        // The layout of this activity may still have controls of the view in its queue. It drops those that stand
+        // nowhere, but fails on those already shown by another activity, so the queue is emptied in between
+        root?.UpdateLayout();
     }
 
     protected override void OnNewIntent(Intent? intent)
@@ -212,7 +226,9 @@ public sealed class MainActivity : AvaloniaMainActivity
         NativeTextMenu.TryDismissActive();
         // Once the user has left, the lock screen protects the application again
         SetOverLockScreen(false);
-        SetIsInFront(false);
+        // An activity replaced by a new one stops after the new one is shown
+        if (ReferenceEquals(Current, this))
+            SetIsInFront(false);
         ApplyScreenAwake();
         base.OnStop();
     }
