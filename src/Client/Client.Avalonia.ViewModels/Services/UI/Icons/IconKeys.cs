@@ -18,6 +18,7 @@ public static class IconKeys
         { IconType.Success, "MarkInCircleIcon" },
         { IconType.Question, "QuestionInCurcleIcon" },
         { IconType.Stop, "BrickInCircleIcon" },
+        { IconType.Block, "StopHandIcon" },
         
         // User related
         { IconType.BaseUser, "BaseUserIcon" },

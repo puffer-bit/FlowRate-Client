@@ -11,6 +11,7 @@ using Client.Avalonia.Localization;
 using ReactiveUI;
 using Client.Core.Coordinator;
 using Client.Core.Users;
+using Client.ViewModels.People;
 using Client.ViewModels.Roles;
 using Client.ViewModels.Sessions.List;
 using Shared.Enums;
@@ -166,11 +167,11 @@ public sealed class UserProfileWindowVM : ReactiveObject, IDisposable
     public ReactiveCommand<RxVoid, RxVoid> CloseCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> WriteMessageCommand { get; }
     public bool WantsDirectChat { get; private set; }
-    public bool CanWriteMessage => !IsCurrentUser;
+    public bool CanWriteMessage => !IsCurrentUser && !IsBlocked;
 
     /// <summary>Asked to call the user once the profile is closed.</summary>
     public bool WantsCall { get; private set; }
-    public bool CanCall => !IsCurrentUser && Client.Core.Media.MediaRuntime.IsVoiceEnabled;
+    public bool CanCall => !IsCurrentUser && !IsBlocked && Client.Core.Media.MediaRuntime.IsVoiceEnabled;
     public ReactiveCommand<RxVoid, RxVoid> CallCommand { get; }
 
     /// <summary>
@@ -202,6 +203,36 @@ public sealed class UserProfileWindowVM : ReactiveObject, IDisposable
 
     /// <summary>The row of buttons under the name has something to show.</summary>
     public bool HasActions => CanWriteMessage || CanCall || CanMuteChat || CanEdit;
+
+    /// <summary>Contacts and blocking, set before the profile shows; null where there are none.</summary>
+    public RelationActions? Relations { get; init; }
+
+    public bool IsBlocked => Relations?.IsBlocked(UserId) == true;
+    public bool CanAddContact => Relations?.CanAddContact(UserId) == true;
+    public bool CanRemoveContact => Relations?.CanRemoveContact(UserId) == true;
+    public bool CanBlock => Relations?.CanBlock(UserId) == true;
+    public bool CanUnblock => Relations?.CanUnblock(UserId) == true;
+    public bool HasRelationActions => Relations?.IsAvailable(UserId) == true;
+
+    public Task AddContact() => ChangeRelation(relations => relations.AddContact(UserId));
+    public Task RemoveContact() => ChangeRelation(relations => relations.RemoveContact(UserId));
+    public Task Block() => ChangeRelation(relations => relations.Block(UserId, Username));
+    public Task Unblock() => ChangeRelation(relations => relations.Unblock(UserId));
+
+    private async Task ChangeRelation(Func<RelationActions, Task> change)
+    {
+        if (Relations == null)
+            return;
+        await change(Relations);
+        foreach (var property in RelationProperties)
+            this.RaisePropertyChanged(property);
+    }
+
+    private static readonly string[] RelationProperties =
+    [
+        nameof(IsBlocked), nameof(CanAddContact), nameof(CanRemoveContact), nameof(CanBlock), nameof(CanUnblock),
+        nameof(CanWriteMessage), nameof(CanCall), nameof(HasActions)
+    ];
 
     public UserProfileWindowVM(UserModel user, bool isCurrentUser, IAvatarService avatars,
         ReactiveCommand<(int UserId, string Username), RequestResult> changeUsernameCommand,

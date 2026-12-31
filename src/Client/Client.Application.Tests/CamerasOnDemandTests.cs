@@ -25,6 +25,7 @@ public sealed class CamerasOnDemandTests : IDisposable
     private readonly ConcurrentQueue<InboundTrack> _registered = new();
     private readonly Dictionary<int, PeerModel> _peers = [];
     private readonly Stub _coordinator;
+    private readonly ConcurrentQueue<(int UserId, MediaSourceType Source, double Volume)> _volumes = new();
     private readonly HybridSession _session;
     private (bool Voices, bool Cameras)? _subscription;
 
@@ -54,6 +55,8 @@ public sealed class CamerasOnDemandTests : IDisposable
         {
             if (name == nameof(IWebRTCTransport.RegisterInbound))
                 _registered.Enqueue((InboundTrack)args![0]!);
+            else if (name == nameof(IWebRTCTransport.SetInboundVolume))
+                _volumes.Enqueue(((int)args![0]!, (MediaSourceType)args[1]!, (double)args[2]!));
             return null;
         };
         var factory = DispatchProxy.Create<IWebRTCTransportFactory, Stub>();
@@ -120,6 +123,32 @@ public sealed class CamerasOnDemandTests : IDisposable
         Assert.Equal([(2, MediaSourceType.Camera, true), (3, MediaSourceType.Camera, true)], _asked);
         Assert.True(_session.IsWatchingCamera(2));
         Assert.Equal([2, 3], _session.CameraUsers.Order());
+    }
+
+    [Fact]
+    public async Task ABlockedUser_IsSilentAndNotWatched_UntilUnblocked()
+    {
+        _coordinator.BlockedUsers.Add(2);
+        PutCameraOn(2);
+        PutCameraOn(3);
+        _session.WatchCameras();
+        await Eventually(() => _registered.Count == 1);
+        await Settle();
+        Assert.Equal((3, MediaSourceType.Camera, true), Assert.Single(_asked));
+
+        _coordinator.BlockedUsers.Clear();
+        _coordinator.BlockedUsers.Add(3);
+        _coordinator.RaiseEvent(nameof(ICoordinatorSession.UserRelationsChanged));
+        await Eventually(() => _asked.Count == 2);
+        Assert.Contains((3, MediaSourceType.Camera, false), _asked);
+        Assert.Contains((3, MediaSourceType.Microphone, 0d), _volumes);
+        Assert.Contains((3, MediaSourceType.Screen, 0d), _volumes);
+
+        _volumes.Clear();
+        _coordinator.BlockedUsers.Clear();
+        _coordinator.RaiseEvent(nameof(ICoordinatorSession.UserRelationsChanged));
+        await Eventually(() => _asked.Count(item => item == (3, MediaSourceType.Camera, true)) == 2);
+        Assert.Contains((3, MediaSourceType.Microphone, 1d), _volumes);
     }
 
     [Fact]

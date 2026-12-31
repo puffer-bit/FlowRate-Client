@@ -217,6 +217,9 @@ public sealed partial class SessionsListVM : ReactiveObject
 
     /// <summary>Opens the direct chat with a user; offered in the menus of the peers.</summary>
     public ReactiveCommand<int, RxVoid>? OpenDirectChatCommand { get; init; }
+
+    /// <summary>Contacts and blocking for the menus of the peers.</summary>
+    public Client.ViewModels.People.RelationActions? Relations { get; init; }
     private readonly ReactiveCommand<(int SessionId, int UserId), RxVoid> _kickPeerCommand;
     private readonly ReactiveCommand<(int UserId, string Name), RxVoid> _banUserCommand;
     private readonly ReactiveCommand<(int SessionId, int UserId, bool IsApproved), RxVoid> _admitPeerCommand;
@@ -390,7 +393,9 @@ public sealed partial class SessionsListVM : ReactiveObject
             .Add(() => session.HybridSessionUpdated += OnHybridSessionUpdated,
                 () => session.HybridSessionUpdated -= OnHybridSessionUpdated)
             .Add(() => session.UserUpdated += OnUserUpdated, () => session.UserUpdated -= OnUserUpdated)
-            .Add(() => session.UserDeleted += OnUserDeleted, () => session.UserDeleted -= OnUserDeleted);
+            .Add(() => session.UserDeleted += OnUserDeleted, () => session.UserDeleted -= OnUserDeleted)
+            .Add(() => session.UserRelationsChanged += OnUserRelationsChanged,
+                () => session.UserRelationsChanged -= OnUserRelationsChanged);
 
         // The server tells of the running calls right after the login, before the list and the
         // subscription above: they are taken from what the coordinator heard, with their peers
@@ -596,7 +601,8 @@ public sealed partial class SessionsListVM : ReactiveObject
             _editPermissionsCommand, _deleteSessionCommand, _viewProfileCommand, _kickPeerCommand,
             _banUserCommand, _admitPeerCommand, _pokePeerCommand)
         {
-            OpenDirectChatCommand = OpenDirectChatCommand
+            OpenDirectChatCommand = OpenDirectChatCommand,
+            Relations = Relations
         };
         model.ApplyAccess(Access.Permissions);
         MarkEntered(model);

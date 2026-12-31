@@ -155,6 +155,12 @@ public interface ICoordinatorSession : IDisposable
     event Action<int>? UserDeleted;
 
     /// <summary>
+    /// Raised when a contact or a blocked user was added or removed, on this device or another one, and after every
+    /// login. Raised on any thread.
+    /// </summary>
+    event Action? UserRelationsChanged;
+
+    /// <summary>
     /// Raised with the current user after every login and reconnect, and when the server changes it.
     /// Raised on the thread the change came on.
     /// </summary>
@@ -455,6 +461,24 @@ public interface ICoordinatorSession : IDisposable
     /// user missing from a result only because the request failed.
     /// </summary>
     bool IsUserDeleted(int userId);
+
+    /// <summary>
+    /// The server keeps contacts and blocked users (<see cref="Shared.Protocol.ServerFeatures.UserRelations"/>);
+    /// older servers do not, and bots have none.
+    /// </summary>
+    bool HasUserRelations { get; }
+
+    /// <summary>The contacts and the blocked users, in no order.</summary>
+    IReadOnlyCollection<UserRelation> UserRelations { get; }
+
+    /// <summary>The current user added them; a blocked contact is one too.</summary>
+    bool IsContact(int userId);
+
+    /// <summary>The current user blocked them. Whether they blocked the current user is not known.</summary>
+    bool IsBlocked(int userId);
+
+    Task<RequestResult> SetContact(int userId, bool isContact);
+    Task<RequestResult> SetBlocked(int userId, bool isBlocked);
 
     /// <summary>
     /// Finds users by name for a mention: those whose name starts with the query first, then those

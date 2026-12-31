@@ -120,6 +120,15 @@ public sealed partial class SessionsListVM
                 ApplyDirectPeer(chat, user);
     });
 
+    // Raised on any thread
+    private void OnUserRelationsChanged() => Dispatcher.UIThread.Post(() =>
+    {
+        foreach (var session in HybridSessions)
+            session.RefreshRelations();
+        foreach (var chat in Sessions.OfType<ChatSessionVM>())
+            chat.RefreshRelation();
+    });
+
     // Raised on the transport thread
     private void OnUserDeleted(int userId) => Dispatcher.UIThread.Post(() =>
     {

@@ -184,6 +184,7 @@ public sealed class ChatReceiptsTests
         "get_CurrentCall" => null,
             "get_ChatCalls" => new Dictionary<int, Shared.Models.DataTransferObjects.ChatCallDTO>(),
         _ when method.StartsWith("add_") || method.StartsWith("remove_") => null,
+        nameof(ICoordinatorSession.IsBlocked) or "get_HasUserRelations" => false,
         _ => throw new InvalidOperationException(method)
     };
 

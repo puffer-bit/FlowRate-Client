@@ -8,6 +8,7 @@ using Shared.Models.DataTransferObjects.ChatSession.Messages;
 using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using Client.Services;
+using Client.ViewModels.People;
 using ReactiveUI;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
@@ -578,6 +579,32 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>
+    /// The author is blocked by the current user and the chat hides their messages: a channel or a group, not
+    /// a direct chat. Changed through <see cref="ChatTimeline.Refold"/>.
+    /// </summary>
+    public bool IsFromBlocked
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(AsBlocked));
+        }
+    }
+
+    /// <summary>The last message of its run of blocked ones, where their common plate ends.</summary>
+    public bool IsBlockedRunEnd
+    {
+        get;
+        internal set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The line the message is folded into.</summary>
+    internal ChatBlockedRunVM? BlockedRun { get; set; }
+
     public bool IsFlyoutOpen
     {
         get;
@@ -646,6 +673,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     // makes the part from its template for a value and nothing for null, where a hidden part would
     // be built, styled and bound for every message all the same
 
+    public ChatMessageVM? AsBlocked => IsFromBlocked ? this : null;
     public ChatMessageVM? AsSystem => IsSystem ? this : null;
     public ChatMessageVM? WithReply => HasReply ? this : null;
     public ChatMessageVM? WithCommandResult => HasCommandResult ? this : null;
@@ -660,6 +688,9 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
 
     public bool CanOpenDirectChat(int userId) => userId != _currentUserId && _openDirectChatCommand != null;
     public void OpenDirectChat(int userId) => _openDirectChatCommand?.Execute(userId).Subscribe();
+    /// <summary>Contacts and blocking for the menus of the message; null where there is no chat, as in a preview.</summary>
+    public RelationActions? Relations { get; init; }
+
     public void OpenUserProfile(int userId) => _viewProfileCommand.Execute(userId).Subscribe();
 
     private readonly int _currentUserId;
@@ -727,12 +758,42 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     public void ViewProfile() => _ = ViewProfileAsync();
 
     /// <summary>The message menu offers a direct chat with the author: someone else, still there.</summary>
-    public bool CanWriteToSender => !IsSenderDeleted && CanOpenDirectChat(Message.SenderUserId);
+    public bool CanWriteToSender => !IsSenderDeleted && Relations?.IsBlocked(Message.SenderUserId) != true
+        && CanOpenDirectChat(Message.SenderUserId);
 
     public void WriteToSender()
     {
         if (CanWriteToSender)
             OpenDirectChat(Message.SenderUserId);
+    }
+
+    /// <summary>The message menu blocks the author; unblocking is there for a message shown out of its fold.</summary>
+    public bool CanBlockSender => !IsSenderDeleted && Relations?.CanBlock(Message.SenderUserId) == true;
+    public bool CanUnblockSender => !IsSenderDeleted && Relations?.CanUnblock(Message.SenderUserId) == true;
+
+    public void BlockSender() => _ = BlockSenderAsync();
+    public void UnblockSender() => _ = UnblockSenderAsync();
+
+    private async Task BlockSenderAsync()
+    {
+        await CloseFlyoutAsync();
+        if (Relations != null)
+            await Relations.Block(Message.SenderUserId, SenderName);
+    }
+
+    private async Task UnblockSenderAsync()
+    {
+        await CloseFlyoutAsync();
+        if (Relations != null)
+            await Relations.Unblock(Message.SenderUserId);
+    }
+
+    /// <summary>The relation with the author changed: the menu offers the opposite.</summary>
+    public void RefreshRelation()
+    {
+        this.RaisePropertyChanged(nameof(CanBlockSender));
+        this.RaisePropertyChanged(nameof(CanUnblockSender));
+        this.RaisePropertyChanged(nameof(CanWriteToSender));
     }
 
     public void OpenSenderProfile()

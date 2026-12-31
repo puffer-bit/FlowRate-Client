@@ -46,6 +46,8 @@ public sealed partial class ChatMessageControl : ViewControl<ChatMessageVM>
         ("media-only", nameof(ChatMessageVM.IsMediaOnly), vm => vm.IsMediaOnly),
         ("has-reactions", nameof(ChatMessageVM.HasReactions), vm => vm.HasReactions),
         ("pinned", nameof(ChatMessageVM.IsPinned), vm => vm.IsPinned),
+        ("blocked", nameof(ChatMessageVM.IsFromBlocked), vm => vm.IsFromBlocked),
+        ("blocked-end", nameof(ChatMessageVM.IsBlockedRunEnd), vm => vm.IsBlockedRunEnd),
     ];
 
     // The avatar has its own theme (ChatThemes), which sees only the avatar, so it gets these classes too

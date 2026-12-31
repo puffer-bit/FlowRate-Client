@@ -39,6 +39,7 @@ public sealed class MessageRoot : Border
         ["media-end"] = "media-end",
         ["media-only"] = "media-only",
         ["pinned"] = "pinned",
+        ["blocked"] = "blocked",
         [":pointerover"] = "row-over",
     };
 

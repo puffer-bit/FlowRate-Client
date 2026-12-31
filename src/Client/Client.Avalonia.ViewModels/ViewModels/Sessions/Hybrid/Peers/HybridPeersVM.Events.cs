@@ -18,8 +18,14 @@ public sealed partial class HybridPeersVM :
     IEventHandler<PeerLeftEvent>, IEventHandler<PeerStateChangedEvent>,
     IEventHandler<PeerMicrophoneMuteChangedEvent>, IEventHandler<SpeakingChangedEvent>,
     IEventHandler<UserUpdatedEvent>, IEventHandler<PermissionsChangedEvent>,
-    IEventHandler<HybridSessionReconfiguredEvent>
+    IEventHandler<HybridSessionReconfiguredEvent>, IEventHandler<UserRelationsChangedEvent>
 {
+    public ValueTask HandleAsync(UserRelationsChangedEvent evt, CancellationToken ct)
+    {
+        List.RefreshBlocked();
+        return ValueTask.CompletedTask;
+    }
+
     public ValueTask HandleAsync(SessionJoinedEvent evt, CancellationToken ct)
     {
         if (_context.IsClosed)

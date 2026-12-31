@@ -9,6 +9,7 @@ using ReactiveUI.Primitives.Disposables;
 using Client.Application.Coordinator;
 using Client.Application.Sounds;
 using Client.Core.Push;
+using Client.Views.People;
 using Client.Views.Connections;
 using Client.Views.Dialogs;
 using Client.Views.Profile;
@@ -59,6 +60,9 @@ public sealed partial class MainView : ViewControl<MainWindowVM>
                 .DisposeWith(disposables);
             ViewModel!.ShowCreateSessionWindow
                 .RegisterDialogHandler(this, () => new CreateSessionView())
+                .DisposeWith(disposables);
+            ViewModel!.ShowContactsWindow
+                .RegisterDialogHandler(this, () => new ContactsView())
                 .DisposeWith(disposables);
             ViewModel!.ShowEditProfileWindow
                 .RegisterDialogHandler(this, () => new EditProfileView())

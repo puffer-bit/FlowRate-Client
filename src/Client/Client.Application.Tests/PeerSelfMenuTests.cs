@@ -103,6 +103,28 @@ public sealed class PeerSelfMenuTests
         Assert.Equal("CrossedMicrophoneIcon", peer.MicrophoneIconKey);
     }
 
+    [Fact]
+    public void ABlockedPeer_HasNoVolumeAndNoMarks()
+    {
+        var server = new PeopleServer();
+        server.AddBlocked(3, "Eve");
+        var peer = CreatePeer(false, 3, new Client.ViewModels.People.RelationActions(() => server.Session,
+            _ => Task.FromResult(Client.ViewModels.Dialogs.Result.Yes)));
+        peer.UpdateScreenShare(true);
+        peer.IsVoiceForbidden = true;
+
+        Assert.True(peer.IsBlocked);
+        Assert.False(peer.CanSetVolume);
+        Assert.False(peer.ShowsMicrophoneOff);
+        Assert.False(peer.IsSharingScreen);
+
+        server.Session.SetBlocked(3, false).Wait(TestContext.Current.CancellationToken);
+        peer.RefreshRelation();
+        Assert.True(peer.CanSetVolume);
+        Assert.True(peer.ShowsMicrophoneOff);
+        Assert.True(peer.IsSharingScreen);
+    }
+
     [Theory]
     [InlineData(true, true, true)]
     [InlineData(true, false, false)]
@@ -144,10 +166,11 @@ public sealed class PeerSelfMenuTests
         Assert.Equal(6, notifications);
     }
 
-    private static PeerVM CreatePeer(bool isSelf) => new(
-        new PeerModel { UserId = 1 }, isSelf,
+    private static PeerVM CreatePeer(bool isSelf, int userId = 1,
+        Client.ViewModels.People.RelationActions? relations = null) => new(
+        new PeerModel { UserId = userId }, isSelf,
         new PeerPlaybackService(new MemoryRememberedUsers(), NullLogger<PeerPlaybackService>.Instance),
-        ReactiveCommand.Create<int>(_ => { }), _ => { }, _ => { }, _ => { }, (_, _) => { }, (_, _) => { });
+        ReactiveCommand.Create<int>(_ => { }), _ => { }, _ => { }, _ => { }, (_, _) => { }, (_, _) => { }) { Relations = relations };
 
     private static HybridSessionStatusBarVM CreateControls()
     {

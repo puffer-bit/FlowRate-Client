@@ -161,6 +161,11 @@ public sealed partial class MainView : UserControl
             await _navigation.ShowCreateSessionAsync(context.Input);
             context.SetOutput(RxVoid.Default);
         });
+        viewModel.ShowContactsWindow.RegisterHandler(async context =>
+        {
+            await _navigation.ShowContactsAsync(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
         viewModel.ShowUserProfileWindow.RegisterHandler(async context =>
         {
             await _navigation.ShowProfileAsync(context.Input);

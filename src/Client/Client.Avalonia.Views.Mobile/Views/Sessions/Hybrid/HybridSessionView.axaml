@@ -198,35 +198,39 @@
                                   anim:Presence.IsLeaving="{Binding IsLeaving}"
                                   Background="Transparent" Tapped="OnParticipantTapped">
                                 <Panel Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" Width="40" Height="40">
-                                    <avatars:UserAvatar UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
-                                                        AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"
-                                                        IsAnimated="True"
-                                                        IsSpeaking="{Binding IsSpeaking}"
-                                                        IsWaiting="{Binding IsWaiting}">
-                                        <avatars:UserAvatar.IsVisible>
-                                            <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                                                <Binding Path="IsConnected"/>
-                                                <Binding Path="IsWaiting"/>
-                                            </MultiBinding>
-                                        </avatars:UserAvatar.IsVisible>
-                                    </avatars:UserAvatar>
-                                    <loadingIndicators:ProgressRing Width="20" Height="20"
-                                                                    MinWidth="0" MinHeight="0"
-                                                                    IsIndeterminate="True"
-                                                                    BorderThickness="2"
-                                                                    Foreground="{DynamicResource PrimaryTextBrush}">
-                                        <loadingIndicators:ProgressRing.IsVisible>
-                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                <Binding Path="!IsConnected"/>
-                                                <Binding Path="!IsWaiting"/>
-                                            </MultiBinding>
-                                        </loadingIndicators:ProgressRing.IsVisible>
-                                    </loadingIndicators:ProgressRing>
+                                    <!-- A hand stands in place of the avatar of a blocked user -->
+                                    <Image Width="28" Height="28" Source="{StaticResource StopHandIcon}" IsVisible="{Binding IsBlocked}"/>
+                                    <Panel IsVisible="{Binding !IsBlocked}">
+                                        <avatars:UserAvatar UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
+                                                            AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"
+                                                            IsAnimated="True"
+                                                            IsSpeaking="{Binding IsSpeaking}"
+                                                            IsWaiting="{Binding IsWaiting}">
+                                            <avatars:UserAvatar.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                                    <Binding Path="IsConnected"/>
+                                                    <Binding Path="IsWaiting"/>
+                                                </MultiBinding>
+                                            </avatars:UserAvatar.IsVisible>
+                                        </avatars:UserAvatar>
+                                        <loadingIndicators:ProgressRing Width="20" Height="20"
+                                                                        MinWidth="0" MinHeight="0"
+                                                                        IsIndeterminate="True"
+                                                                        BorderThickness="2"
+                                                                        Foreground="{DynamicResource PrimaryTextBrush}">
+                                            <loadingIndicators:ProgressRing.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding Path="!IsConnected"/>
+                                                    <Binding Path="!IsWaiting"/>
+                                                </MultiBinding>
+                                            </loadingIndicators:ProgressRing.IsVisible>
+                                        </loadingIndicators:ProgressRing>
+                                    </Panel>
                                 </Panel>
                                 <!-- The reason of an away user goes under the name, and stays readable -->
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <Grid ColumnDefinitions="*, Auto, Auto" HorizontalAlignment="Left">
-                                        <TextBlock Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" FontSize="{StaticResource SectionTitleFontSize}" TextTrimming="CharacterEllipsis"
+                                        <TextBlock Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" Classes.blocked="{Binding IsBlocked}" FontSize="{StaticResource SectionTitleFontSize}" TextTrimming="CharacterEllipsis"
                                                    Text="{Binding DisplayedName}"/>
                                         <indicators:UserKindBadge Grid.Column="2" Margin="6,0,0,0" Kind="{Binding Kind}"/>
                                         <!-- The owner has a crown after the name -->
@@ -282,40 +286,44 @@
                         <DataTemplate x:DataType="hybridVm:HybridSessionParticipantVM">
                             <Grid ColumnDefinitions="40, *, Auto" ColumnSpacing="12" Margin="8,6">
                                 <Panel Grid.Column="0" Width="40" Height="40">
-                                    <avatars:UserAvatar UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
-                                                        AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"
-                                                        IsAnimated="True"
-                                                        IsSpeaking="{Binding IsSpeaking}"
-                                                        IsWaiting="{Binding IsWaiting}">
-                                        <avatars:UserAvatar.IsVisible>
-                                            <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                                                <Binding Path="IsConnected"/>
-                                                <Binding Path="IsWaiting"/>
-                                            </MultiBinding>
-                                        </avatars:UserAvatar.IsVisible>
-                                    </avatars:UserAvatar>
-                                    <loadingIndicators:ProgressRing Width="20" Height="20"
-                                                                    MinWidth="0" MinHeight="0"
-                                                                    IsIndeterminate="True"
-                                                                    BorderThickness="2"
-                                                                    Foreground="{DynamicResource PrimaryTextBrush}">
-                                        <loadingIndicators:ProgressRing.IsVisible>
-                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                <Binding Path="!IsConnected"/>
-                                                <Binding Path="!IsWaiting"/>
-                                            </MultiBinding>
-                                        </loadingIndicators:ProgressRing.IsVisible>
-                                    </loadingIndicators:ProgressRing>
+                                    <!-- A hand stands in place of the avatar of a blocked user -->
+                                    <Image Width="28" Height="28" Source="{StaticResource StopHandIcon}" IsVisible="{Binding IsBlocked}"/>
+                                    <Panel IsVisible="{Binding !IsBlocked}">
+                                        <avatars:UserAvatar UserName="{Binding UserData?.Username, FallbackValue={x:Null}}"
+                                                            AvatarUrl="{Binding UserData?.AvatarUrl, FallbackValue={x:Null}}"
+                                                            IsAnimated="True"
+                                                            IsSpeaking="{Binding IsSpeaking}"
+                                                            IsWaiting="{Binding IsWaiting}">
+                                            <avatars:UserAvatar.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                                    <Binding Path="IsConnected"/>
+                                                    <Binding Path="IsWaiting"/>
+                                                </MultiBinding>
+                                            </avatars:UserAvatar.IsVisible>
+                                        </avatars:UserAvatar>
+                                        <loadingIndicators:ProgressRing Width="20" Height="20"
+                                                                        MinWidth="0" MinHeight="0"
+                                                                        IsIndeterminate="True"
+                                                                        BorderThickness="2"
+                                                                        Foreground="{DynamicResource PrimaryTextBrush}">
+                                            <loadingIndicators:ProgressRing.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding Path="!IsConnected"/>
+                                                    <Binding Path="!IsWaiting"/>
+                                                </MultiBinding>
+                                            </loadingIndicators:ProgressRing.IsVisible>
+                                        </loadingIndicators:ProgressRing>
+                                    </Panel>
                                 </Panel>
                                 <Grid Grid.Column="1" ColumnDefinitions="*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                    <TextBlock FontSize="{StaticResource SectionTitleFontSize}" TextTrimming="CharacterEllipsis" Text="{Binding DisplayedName}"/>
+                                    <TextBlock Theme="{StaticResource AfkDim}" Classes.blocked="{Binding IsBlocked}" FontSize="{StaticResource SectionTitleFontSize}" TextTrimming="CharacterEllipsis" Text="{Binding DisplayedName}"/>
                                     <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding Kind}"/>
                                 </Grid>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
                                             VerticalAlignment="Center">
                                     <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{StaticResource ScreenShareIcon}"
-                                           IsVisible="{Binding IsSharingScreen}"/>
+                                           IsVisible="{Binding ShowsScreenMark}"/>
                                     <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}"
                                            Source="{Binding MicrophoneIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"
                                            IsVisible="{Binding ShowsMicrophoneOff}" anim:IconSwap.Animate="True"/>

@@ -170,6 +170,18 @@ internal sealed partial class CoordinatorGateway
         }
     }
 
+    public async Task<IReadOnlyList<UserRelation>> GetUserRelations() =>
+        (await SendRequestAsync<CoordinatorUserRelationsResponse>(new CoordinatorUserRelationsRequest()))
+        .Relations.Select(relation => relation.ToModel()).ToList();
+
+    public async Task<UserRelation> SetContact(int userId, bool isContact) =>
+        (await SendRequestAsync<CoordinatorUserRelationResponse>(new CoordinatorSetContactRequest(userId, isContact)))
+        .Relation.ToModel();
+
+    public async Task<UserRelation> SetBlocked(int userId, bool isBlocked) =>
+        (await SendRequestAsync<CoordinatorUserRelationResponse>(new CoordinatorSetBlockedRequest(userId, isBlocked)))
+        .Relation.ToModel();
+
     public async Task<IReadOnlyList<UserModel>> SetChatViewersSubscription(int chatId,
         Guid subscriptionId, bool subscribe)
     {

@@ -44,9 +44,9 @@
             </StackPanel>
         </Border>
 
-        <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text main.createSession}"
+        <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text main.createChannel}"
                               menus:FlyoutMenu.CloseOnClick="True"
-                              IsVisible="{Binding SessionList?.CanCreateSession, TargetNullValue=False}"
+                              IsVisible="{Binding Access.CanCreateSessions}"
                               Command="{Binding CreateSessionCommand}"/>
         <menus:MenuItemButton Icon="{StaticResource FolderPlusIcon}" Content="{l:Text main.createCategory}"
                               menus:FlyoutMenu.CloseOnClick="True"
@@ -60,6 +60,10 @@
                               IsVisible="{Binding Access.CanOpenServerSettings}"
                               Command="{Binding OpenSettingsCommand}"/>
 
+        <menus:MenuItemButton Icon="{StaticResource BaseUsersIcon}" Content="{l:Text people.title}"
+                              menus:FlyoutMenu.CloseOnClick="True"
+                              IsVisible="{Binding HasContacts}"
+                              Command="{Binding OpenContactsCommand}"/>
         <menus:MenuItemButton Icon="{StaticResource KeyIcon}" Content="{l:Text accountSecurity.open}"
                               menus:FlyoutMenu.CloseOnClick="True"
                               Command="{Binding ManageSecurityCommand}"/>

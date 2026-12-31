@@ -1,11 +1,13 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using Avalonia.Media;
 using Client.Avalonia.Controls.Menus;
 using Client.Avalonia.Localization;
+using Client.ViewModels.People;
 using Client.ViewModels.Sessions.Chat;
 
 namespace Client.Views.Shared.Chat;
@@ -28,7 +30,7 @@ public static class ChatUserMenu
         {
             Content = Strings.Get("privateChats.write"),
             Icon = (IImage?)target.FindResource("SendIcon"),
-            IsVisible = !isDeleted && message.CanOpenDirectChat(userId)
+            IsVisible = !isDeleted && message.CanOpenDirectChat(userId) && message.Relations?.IsBlocked(userId) != true
         };
         var mention = new MenuItemButton
         {
@@ -41,6 +43,8 @@ public static class ChatUserMenu
         {
             Content = new StackPanel { Spacing = 2, Children = { mention, direct, profile } }
         };
+        if (!isDeleted && message.Relations is { } relations)
+            AddRelationItems((StackPanel)menu.Content, menu, relations, userId, name, picked);
         profile.Click += (_, _) =>
         {
             menu.Hide();
@@ -60,6 +64,34 @@ public static class ChatUserMenu
             message.MentionUser(userId, name!);
         };
         menu.ShowAt(target, true);
+    }
+
+    private static void AddRelationItems(StackPanel items, Flyout menu, RelationActions relations, int userId, string? name,
+        Action? picked)
+    {
+        if (relations.CanAddContact(userId))
+            Add("PlusIcon", "people.contact.add", () => relations.AddContact(userId));
+        if (relations.CanBlock(userId))
+            Add("StopHandIcon", "people.block", () => relations.Block(userId, name), isDanger: true);
+        if (relations.CanUnblock(userId))
+            Add("StopHandIcon", "people.unblock", () => relations.Unblock(userId));
+
+        void Add(string icon, string text, Func<Task> act, bool isDanger = false)
+        {
+            var item = new MenuItemButton
+            {
+                Content = Strings.Get(text),
+                Icon = (IImage?)global::Avalonia.Application.Current?.FindResource(icon),
+                IsDanger = isDanger
+            };
+            item.Click += (_, _) =>
+            {
+                menu.Hide();
+                picked?.Invoke();
+                _ = act();
+            };
+            items.Children.Add(item);
+        }
     }
 
     /// <summary>

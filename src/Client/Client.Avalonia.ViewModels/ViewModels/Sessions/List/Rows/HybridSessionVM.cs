@@ -12,6 +12,7 @@ using Client.Core.Sessions.Hybrid;
 using Client.Core.Users;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Sessions.Hybrid;
+using Client.ViewModels.People;
 using ReactiveUI;
 using Shared.Models.Media;
 using Shared.Enums;
@@ -154,6 +155,16 @@ public sealed class HybridSessionVM : ReactiveObject, ISessionVM
 
     /// <summary>Given to the peers for their menus: the direct chat with them.</summary>
     public ReactiveCommand<int, RxVoid>? OpenDirectChatCommand { get; init; }
+
+    /// <summary>Given to the peers for their menus: contacts and blocking.</summary>
+    public RelationActions? Relations { get; init; }
+
+    public void RefreshRelations()
+    {
+        foreach (var peer in Peers)
+            peer.RefreshRelation();
+    }
+
     private readonly ReactiveCommand<(int SessionId, int UserId), RxVoid> _kickPeerCommand;
     private readonly ReactiveCommand<(int UserId, string Name), RxVoid> _banUserCommand;
     private readonly ReactiveCommand<(int SessionId, int UserId, bool IsApproved), RxVoid> _admitPeerCommand;
@@ -240,6 +251,7 @@ public sealed class HybridSessionVM : ReactiveObject, ISessionVM
             _viewProfileCommand, ToggleScreenWatch, KickPeer, BanPeer, AdmitPeer, PokePeer)
         {
             OpenDirectChatCommand = OpenDirectChatCommand,
+            Relations = Relations,
             IsInEnteredSession = IsEntered,
             IsWatchingScreen = _screenWatch.IsWatching(Model.Id, peerModel.UserId),
             CameraWatchAction = (peer, isWatching) => _screenWatch.RequestCamera(Model.Id, peer.PeerData.UserId, isWatching),

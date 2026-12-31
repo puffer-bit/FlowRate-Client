@@ -97,6 +97,10 @@ public sealed partial class CoordinatorSession
                 OnUserDeleted(userDeleted.UserId);
                 break;
 
+            case UserRelationChangedEvent relationChanged:
+                ApplyRelation(relationChanged.Relation);
+                break;
+
             case SessionAddedEvent added:
                 RaiseSessionAdded(added.Session);
                 break;

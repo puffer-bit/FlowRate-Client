@@ -47,6 +47,23 @@ public class FakeGateway : DispatchProxy
         new(2, "Admin", null, 1, Permission.Administrator, false, 0)
     ];
 
+    /// <summary>The features the server declares.</summary>
+    public string[] Features { get; set; } = [];
+
+    /// <summary>The contacts and the blocked users of the one who logs in, by the id of the user.</summary>
+    public Dictionary<int, UserRelation> Relations { get; } = [];
+
+    /// <summary>What the server refuses the requests about contacts and blocked users with.</summary>
+    public ErrorCode? RelationsError { get; set; }
+
+    private Task<UserRelation> SetRelation(int userId, Func<UserRelation, UserRelation> change)
+    {
+        if (RelationsError is { } error)
+            return Fail<UserRelation>(error);
+        var user = new UserModel { Id = userId, CoordinatorInstanceId = CoordinatorId, Username = $"user{userId}" };
+        return Task.FromResult(Relations[userId] = change(Relations.GetValueOrDefault(userId, new UserRelation(user, false, false))));
+    }
+
     /// <summary>What the server fails the login with; null lets it go on.</summary>
     public ErrorCode? LoginError { get; set; }
 
@@ -358,7 +375,18 @@ public class FakeGateway : DispatchProxy
                 Challenge = AccountPassword == null ? null : new LoginChallenge(true, false, false);
                 return Task.FromResult(new AccountSecurity(AccountPassword != null, false, false, false, []));
             case nameof(ICoordinatorGateway.GetCoordinatorInfo):
-                return Task.FromResult<CoordinatorSessionModel?>(new CoordinatorSessionModel { Id = ActiveCoordinatorId, Name = "Test" });
+                return Task.FromResult<CoordinatorSessionModel?>(new CoordinatorSessionModel
+                {
+                    Id = ActiveCoordinatorId, Name = "Test", Features = Features
+                });
+            case nameof(ICoordinatorGateway.GetUserRelations):
+                return RelationsError is { } relationsError
+                    ? Fail<IReadOnlyList<UserRelation>>(relationsError)
+                    : Task.FromResult<IReadOnlyList<UserRelation>>(Relations.Values.ToList());
+            case nameof(ICoordinatorGateway.SetContact):
+                return SetRelation((int)args![0]!, relation => relation with { IsContact = (bool)args[1]! });
+            case nameof(ICoordinatorGateway.SetBlocked):
+                return SetRelation((int)args![0]!, relation => relation with { IsBlocked = (bool)args[1]! });
             case nameof(ICoordinatorGateway.RegisterPushToken):
                 Registered.Add(((string)args![0]!, (PushPlatform)args[1]!, (PushKey)args[2]!));
                 return PushError is { } pushError ? Fail<string?>(pushError) : Task.FromResult<string?>(ReplyToken);

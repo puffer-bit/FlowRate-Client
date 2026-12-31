@@ -212,8 +212,8 @@
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             IsVisible="{Binding !SessionsList.IsPrivateMode}"
                             Command="{Binding ServerTitle.CreateSessionCommand}"
-                            ToolTip.Tip="{l:Text main.createSession}"
-                            AutomationProperties.Name="{l:Text main.createSession}">
+                            ToolTip.Tip="{l:Text main.createChannel}"
+                            AutomationProperties.Name="{l:Text main.createChannel}">
                         <Path Theme="{StaticResource NewChatPlus}"/>
                     </Button>
                 </Panel>
@@ -274,13 +274,15 @@
                         </StackPanel>
                     </Border>
 
-                    <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text main.createSession}"
-                                          IsVisible="{Binding SessionsList.CanCreateSession}" Click="OnCreateSessionClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text main.createChannel}"
+                                          IsVisible="{Binding ServerTitle.Access.CanCreateSessions}" Click="OnCreateSessionClick"/>
                     <menus:MenuItemButton Icon="{StaticResource FolderPlusIcon}" Content="{l:Text main.createCategory}"
                                           IsVisible="{Binding SessionsList.CanCreateCategory}" Click="OnCreateCategoryClick"/>
 
                     <Separator Theme="{StaticResource MenuSeparator}"/>
 
+                    <menus:MenuItemButton Icon="{StaticResource BaseUsersIcon}" Content="{l:Text people.title}"
+                                          IsVisible="{Binding ServerTitle.HasContacts}" Click="OnContactsClick"/>
                     <menus:MenuItemButton Icon="{StaticResource KeyIcon}" Content="{l:Text accountSecurity.open}"
                                           Click="OnManageSecurityClick"/>
                     <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text main.server.copyAddress}"
@@ -516,7 +518,7 @@
                                 <indicators:SignalIndicator Level="{Binding ConnectionStats?.SignalLevel, FallbackValue=0, TargetNullValue=0}"/>
                             </menus:MenuItemButton.IconContent>
                         </menus:MenuItemButton>
-                        <sharedHybrid:VolumeControls IsTouch="True"/>
+                        <sharedHybrid:VolumeControls IsTouch="True" IsVisible="{Binding CanSetVolume}"/>
 
 
                         <menus:MenuItemButton Icon="{StaticResource DoorWithMarkIcon}" Content="{l:Text peer.approve}"
@@ -535,6 +537,15 @@
                     <menus:MenuItemButton Icon="{StaticResource UserIcon}" Content="{l:Text peer.viewProfile}"
                                           Command="{Binding ViewProfileCommand}" CommandParameter="{Binding PeerData.UserId}"
                                           Click="OnPeerMenuClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text people.contact.add}"
+                                          Click="OnPeerMenuClick"
+                                          IsVisible="{Binding CanAddContact}" Command="{Binding AddContact}"/>
+                    <menus:MenuItemButton IsDanger="True" Icon="{StaticResource StopHandIcon}" Content="{l:Text people.block}"
+                                          Click="OnPeerMenuClick"
+                                          IsVisible="{Binding CanBlock}" Command="{Binding Block}"/>
+                    <menus:MenuItemButton Icon="{StaticResource StopHandIcon}" Content="{l:Text people.unblock}"
+                                          Click="OnPeerMenuClick"
+                                          IsVisible="{Binding CanUnblock}" Command="{Binding Unblock}"/>
                 </StackPanel>
             </common:PopupMenu>
 

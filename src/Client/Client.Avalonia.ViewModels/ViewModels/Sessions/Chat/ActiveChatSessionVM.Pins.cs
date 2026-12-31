@@ -99,18 +99,19 @@ public sealed partial class ActiveChatSessionVM
     {
         var existing = PinnedMessages.ToDictionary(row => row.Id);
         var ordered = new List<ChatPinnedMessageVM>();
-        foreach (var message in _pins.Values.OrderByDescending(x => x.PinnedAt).ThenByDescending(x => x.Id))
+        foreach (var message in _pins.Values.Where(x => !IsHidden(x)).OrderByDescending(x => x.PinnedAt).ThenByDescending(x => x.Id))
         {
             if (!existing.TryGetValue(message.Id, out var row))
                 row = new ChatPinnedMessageVM(CreateMessageView(message), () => JumpToMessage(message.Id));
             else if (message.Revision > row.Content.Message.Revision)
                 row.Content.Message = message;
             _senders.Apply(row.Content);
+            ApplyBlocked(row.Content);
             ordered.Add(row);
         }
         // Keep media views attached when only names, previews or other pin rows change.
         for (int index = PinnedMessages.Count - 1; index >= 0; index--)
-            if (!_pins.ContainsKey(PinnedMessages[index].Id)) PinnedMessages.RemoveAt(index);
+            if (!ordered.Contains(PinnedMessages[index])) PinnedMessages.RemoveAt(index);
         for (int index = 0; index < ordered.Count; index++)
         {
             var row = ordered[index];

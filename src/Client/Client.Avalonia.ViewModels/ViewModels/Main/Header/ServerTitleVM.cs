@@ -133,15 +133,26 @@ public sealed class ServerTitleVM : ReactiveObject
     /// <summary>What the current user logs in with on this server: the password, one-time codes and passkeys.</summary>
     public ReactiveCommand<RxVoid, RxVoid> ManageSecurityCommand { get; }
 
+    public ReactiveCommand<RxVoid, RxVoid> OpenContactsCommand { get; }
+
+    /// <summary>The server keeps contacts; older ones do not.</summary>
+    public bool HasContacts => _coordinatorSession?.HasUserRelations == true;
+
+    // Raised on the socket thread, on every login too
+    private void OnUserRelationsChanged() =>
+        global::Avalonia.Threading.Dispatcher.UIThread.Post(() => this.RaisePropertyChanged(nameof(HasContacts)));
+
     public ServerTitleVM(ReactiveCommand<RxVoid, RxVoid> createSessionCommand,
         ReactiveCommand<RxVoid, RxVoid> createCategoryCommand,
         ReactiveCommand<RxVoid, RxVoid> openSettingsCommand,
         ReactiveCommand<RxVoid, RxVoid> disconnectCommand,
-        ReactiveCommand<RxVoid, RxVoid> manageSecurityCommand, AccessVM access)
+        ReactiveCommand<RxVoid, RxVoid> manageSecurityCommand,
+        ReactiveCommand<RxVoid, RxVoid> openContactsCommand, AccessVM access)
     {
         ToggleListModeCommand = ReactiveCommand.Create(() => SessionList?.ToggleListMode());
         ToggleServerLinkCommand = ReactiveCommand.Create(() => { IsServerLinkShown = HasServerLink && !IsServerLinkShown; });
         ManageSecurityCommand = manageSecurityCommand;
+        OpenContactsCommand = openContactsCommand;
         Access = access;
         OpenSettingsCommand = openSettingsCommand;
         CreateSessionCommand = createSessionCommand;
@@ -162,8 +173,11 @@ public sealed class ServerTitleVM : ReactiveObject
         {
             _coordinatorSession.CoordinatorReconfigured -= OnCoordinatorReconfigured;
             _coordinatorSession.OnlineUsersChanged -= OnOnlineUsersChanged;
+            _coordinatorSession.UserRelationsChanged -= OnUserRelationsChanged;
         }
         _coordinatorSession = coordinatorSession;
+        _coordinatorSession.UserRelationsChanged += OnUserRelationsChanged;
+        this.RaisePropertyChanged(nameof(HasContacts));
         _coordinatorSession.CoordinatorReconfigured += OnCoordinatorReconfigured;
         _coordinatorSession.OnlineUsersChanged += OnOnlineUsersChanged;
         

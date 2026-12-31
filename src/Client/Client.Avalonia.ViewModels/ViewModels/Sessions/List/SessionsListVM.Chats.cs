@@ -42,7 +42,8 @@ public sealed partial class SessionsListVM
             _editPermissionsCommand,
             _leaveChatCommand)
         {
-            EditSessionCommand = _editSessionCommand
+            EditSessionCommand = _editSessionCommand,
+            IsBlocked = userId => _coordinatorSession?.IsBlocked(userId) == true
         };
         if (CoordinatorInstanceId is { } coordinatorInstanceId)
             model.Draft = Drafts?.Get(coordinatorInstanceId, chatSessionModel.Id);
@@ -242,7 +243,7 @@ public sealed partial class SessionsListVM
     {
         if (_coordinatorSession == null || ShowGroupEditor == null || chat.Model is not ChatSessionModel model) return;
         using var editor = new CreateSessionWindowVM(_coordinatorSession,
-            privateMode: true, editingGroup: model, avatars: Avatars);
+            new CreateSessionOptions { Start = CreateStep.Group, EditedGroup = model }, Avatars);
         await ShowGroupEditor.Handle(editor);
     }
 

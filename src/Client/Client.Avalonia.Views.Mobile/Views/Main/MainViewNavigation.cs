@@ -22,6 +22,8 @@ using Client.ViewModels.Connections;
 using Client.ViewModels.Dialogs;
 using Client.Views.Shared.Dialogs;
 using Client.ViewModels.Notifications;
+using Client.Mobile.Views.People;
+using Client.ViewModels.People;
 using Client.ViewModels.Profile;
 using Client.ViewModels.Sessions.Create;
 using Client.ViewModels.Sessions.Hybrid;
@@ -43,6 +45,7 @@ internal sealed class MainViewNavigation
     private NotificationsPage? _notificationsPage;
     private HybridSessionStatsPage? _hybridStatsPage;
     private CreateSessionView? _createSessionView;
+    private ContactsPage? _contactsPage;
 
     private readonly Control _owner;
     private readonly Panel _dialogLayer;
@@ -76,7 +79,7 @@ internal sealed class MainViewNavigation
         }
 
         var overlay = (Control?)_connectView ?? (Control?)_securityView ?? (Control?)_profileView
-                      ?? (Control?)_createSessionView ?? (Control?)_settingsView ?? (Control?)_notificationsPage
+                      ?? (Control?)_createSessionView ?? (Control?)_contactsPage ?? (Control?)_settingsView ?? (Control?)_notificationsPage
                       ?? _hybridStatsPage;
         return overlay;
     }
@@ -126,12 +129,15 @@ internal sealed class MainViewNavigation
             return true;
         }
 
-        if (_createSessionView?.DataContext is CreateSessionWindowVM createSession)
+        if (_createSessionView != null)
         {
-            // A session being created is waited for: the form closes itself or tells why it could not
-            if (!createSession.IsBusy)
-                createSession.CloseCommand.Execute().Subscribe();
+            _createSessionView.GoBack();
+            return true;
+        }
 
+        if (_contactsPage?.DataContext is ContactsVM contacts)
+        {
+            contacts.CloseCommand.Execute().Subscribe();
             return true;
         }
 
@@ -347,6 +353,31 @@ internal sealed class MainViewNavigation
             }
         }));
 
+    /// <summary>Shows the contacts until they are closed: by the user, or by writing to somebody.</summary>
+    public async Task ShowContactsAsync(ContactsVM contacts)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = contacts.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _contactsPage = new ContactsPage { DataContext = contacts };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _contactsPage = null;
+            _showCurrentScreen();
+        }
+    }
+
     /// <summary>
     /// Shows the form of a new session until it is closed: by the user, or by itself once the session is created.
     /// </summary>
@@ -368,8 +399,7 @@ internal sealed class MainViewNavigation
 
         try
         {
-            if (createSession.IsPrivateMode)
-                await createSession.InitializeMembersAsync();
+            await createSession.LoadAsync();
             await closed.Task;
         }
         finally

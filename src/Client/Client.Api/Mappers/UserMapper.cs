@@ -5,6 +5,8 @@ namespace Client.Api.Mappers;
 
 internal static class UserMapper
 {
+    public static UserRelation ToModel(this UserRelationDTO dto) => new(dto.User.ToModel(), dto.IsContact, dto.IsBlocked);
+
     public static UserModel ToModel(this UserDTO dto)
     {
         if (dto == null)

@@ -134,10 +134,11 @@
                 <Separator Theme="{StaticResource MenuSeparator}"/>
             </StackPanel>
 
-            <sharedHybrid:VolumeControls/>
+            <StackPanel Spacing="2" IsVisible="{Binding CanSetVolume}">
+                <sharedHybrid:VolumeControls/>
 
-
-            <Separator Theme="{StaticResource MenuSeparator}"/>
+                <Separator Theme="{StaticResource MenuSeparator}"/>
+            </StackPanel>
 
             <!-- Hidden with its separator when the current user may do nothing to this one -->
             <StackPanel Spacing="2">
@@ -190,5 +191,14 @@
                               menus:FlyoutMenu.CloseOnClick="True"
                               Command="{Binding ViewProfileCommand}"
                               CommandParameter="{Binding PeerData.UserId}"/>
+        <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text people.contact.add}"
+                              menus:FlyoutMenu.CloseOnClick="True"
+                              IsVisible="{Binding CanAddContact}" Command="{Binding AddContact}"/>
+        <menus:MenuItemButton IsDanger="True" Icon="{StaticResource StopHandIcon}" Content="{l:Text people.block}"
+                              menus:FlyoutMenu.CloseOnClick="True"
+                              IsVisible="{Binding CanBlock}" Command="{Binding Block}"/>
+        <menus:MenuItemButton Icon="{StaticResource StopHandIcon}" Content="{l:Text people.unblock}"
+                              menus:FlyoutMenu.CloseOnClick="True"
+                              IsVisible="{Binding CanUnblock}" Command="{Binding Unblock}"/>
     </StackPanel>
 </UserControl>

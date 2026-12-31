@@ -1,10 +1,9 @@
-using System.Reflection;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Reactive.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia.Threading;
-using Client.Application.Coordinator;
+using Client.Application.Tests.Fakes;
 using Client.Avalonia.Localization;
 using Client.Core.Sessions;
 using Client.ViewModels.Sessions.Chat;
@@ -111,28 +110,22 @@ public sealed class ChatInfoTests
     [Fact]
     public Task ChatCreationDoesNotRequireCapacityAndHybridStillDoes() => TestUiThread.RunAsync(() =>
     {
-        var session = DispatchProxy.Create<ICoordinatorSession, UnusedSession>();
-        using var form = new CreateSessionWindowVM(session, SessionType.Chat) { Name = "General", Capacity = null };
+        using var form = new CreateSessionWindowVM(new PeopleServer().Session,
+            new CreateSessionOptions { Start = CreateStep.Channel }) { Name = "General", Capacity = null };
         Dispatcher.UIThread.RunJobs();
         Assert.Null(form.CapacityError);
-        Assert.True(((ICommand)form.CreateCommand).CanExecute(null));
+        Assert.True(((ICommand)form.SubmitCommand).CanExecute(null));
 
         ((ICommand)form.SelectTypeCommand).Execute(form.HybridOption);
         Dispatcher.UIThread.RunJobs();
         Assert.NotNull(form.CapacityError);
-        Assert.False(((ICommand)form.CreateCommand).CanExecute(null));
+        Assert.False(((ICommand)form.SubmitCommand).CanExecute(null));
 
         form.Capacity = 12;
         ((ICommand)form.SelectTypeCommand).Execute(form.ChatOption);
         ((ICommand)form.SelectTypeCommand).Execute(form.HybridOption);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(12m, form.Capacity);
-        Assert.True(((ICommand)form.CreateCommand).CanExecute(null));
+        Assert.True(((ICommand)form.SubmitCommand).CanExecute(null));
     });
-
-    public class UnusedSession : DispatchProxy
-    {
-        protected override object? Invoke(MethodInfo? method, object?[]? args) =>
-            throw new InvalidOperationException(method!.Name);
-    }
 }

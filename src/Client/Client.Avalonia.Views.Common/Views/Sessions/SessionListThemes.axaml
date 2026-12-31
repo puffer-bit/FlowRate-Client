@@ -271,6 +271,9 @@
         <Style Selector="^.afk">
             <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
         </Style>
+        <Style Selector="^.blocked">
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
+        </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="PeerName" TargetType="TextBlock">
@@ -289,6 +292,9 @@
         </Style>
         <Style Selector="^.afk">
             <Setter Property="Opacity" Value="{DynamicResource AwayOpacity}"/>
+        </Style>
+        <Style Selector="^.blocked">
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
         </Style>
     </ControlTheme>
 

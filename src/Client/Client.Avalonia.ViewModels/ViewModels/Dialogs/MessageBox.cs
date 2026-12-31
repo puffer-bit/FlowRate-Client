@@ -10,7 +10,8 @@ public enum Icon
     Loading = 5,
     Fatal = 6,
     KeyWarning = 7,
-    KeyQuestion = 8
+    KeyQuestion = 8,
+    Block = 9
 }
 
 public enum Buttons

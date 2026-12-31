@@ -788,6 +788,7 @@ public sealed partial class CoordinatorSession
             _expectedCoordinatorId = coordinatorInfo.Id;
 
             await LoadRolesAsync(cancellationToken);
+            await LoadRelationsAsync(coordinatorInfo, response.User, cancellationToken);
 
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -795,6 +796,7 @@ public sealed partial class CoordinatorSession
             // Remembered like the users met later, so the account shows its avatar before the next login
             _usersDirectory.Upsert(response.User);
             SetCurrentUser(response.User);
+            UserRelationsChanged?.Invoke();
             LogConnected(LogName, CoordinatorModel.Id);
 
             return CoordinatorState.Connected;

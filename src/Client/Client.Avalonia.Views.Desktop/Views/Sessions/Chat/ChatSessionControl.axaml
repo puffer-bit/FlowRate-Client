@@ -73,6 +73,10 @@
                     <chatViews:ChatMessageControl />
                 </DataTemplate>
 
+                <DataTemplate DataType="{x:Type chatVm:ChatBlockedRunVM}">
+                    <sharedChat:ChatBlockedRunView/>
+                </DataTemplate>
+
                 <DataTemplate DataType="{x:Type chatVm:ChatDateSeparatorVM}">
                     <chatViews:ChatDateSeparatorControl />
                 </DataTemplate>
@@ -118,7 +122,10 @@
         <!-- Composer: one rounded box holds the reply bar, the attachments and the input row,
              floating over the bottom of the chat; its outline lights up while the input has focus -->
         <Panel Grid.Row="2" IsEnabled="{Binding !IsInitialLoading}">
-            <chatViews:ChatComposer x:Name="Composer" DataContext="{Binding Composer}"/>
+            <Panel IsVisible="{Binding !IsPeerBlocked}">
+                <chatViews:ChatComposer x:Name="Composer" DataContext="{Binding Composer}"/>
+            </Panel>
+            <sharedChat:ChatBlockedBar Margin="10,4,10,10" IsVisible="{Binding IsPeerBlocked}"/>
         </Panel>
 
         <!-- Both lists use the same column beside the timeline and composer: the side panel of every

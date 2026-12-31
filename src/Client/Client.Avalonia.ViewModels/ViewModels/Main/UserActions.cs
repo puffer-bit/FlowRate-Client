@@ -9,6 +9,7 @@ using Client.Core.Coordinator;
 using Client.Core.Users;
 using Client.Services;
 using Client.ViewModels.Dialogs;
+using Client.ViewModels.People;
 using Client.ViewModels.Profile;
 using ReactiveUI;
 using Shared.Enums;
@@ -54,6 +55,9 @@ public sealed class UserActions
     /// <summary>Pokes a peer of the hybrid session we are in, with a message if there is one.</summary>
     public ReactiveCommand<(int SessionId, int UserId, string? Message), RxVoid> PokePeerCommand { get; }
 
+    /// <summary>Contacts and blocking.</summary>
+    public RelationActions Relations { get; }
+
     private readonly ReactiveCommand<string, RequestResult> _changeUsernameCommand;
     private readonly ReactiveCommand<(int UserId, string Username), RequestResult> _changeUserUsernameCommand;
     private readonly ReactiveCommand<PreparedAvatar, (RequestResult Result, string? AvatarUrl)> _setAvatarCommand;
@@ -82,6 +86,7 @@ public sealed class UserActions
         Interaction<AccountSecurityVM, RxVoid> showAccountSecurity, IUserNotesRepository userNotes)
     {
         _session = session;
+        Relations = new RelationActions(session, async box => await showMessageBox.Handle(box));
         _currentUser = currentUser;
         _avatars = avatars;
         _userNotes = userNotes;
@@ -155,7 +160,10 @@ public sealed class UserActions
 
         using var vm = new UserProfileWindowVM(user, user.Id == _currentUser()?.Id, _avatars, _changeUserUsernameCommand,
             _setAvatarCommand, _resetAvatarCommand, _access.Permissions, _setUserRoleCommand,
-            _userNotes, coordinatorInstanceId) { DirectChat = FindDirectChat?.Invoke(user.Id) };
+            _userNotes, coordinatorInstanceId)
+        {
+            DirectChat = FindDirectChat?.Invoke(user.Id), Relations = Relations
+        };
         await vm.Note.LoadCommand.Execute();
         await _showUserProfile.Handle(vm);
         if (vm.WantsCall && CallUser != null) await CallUser(user);

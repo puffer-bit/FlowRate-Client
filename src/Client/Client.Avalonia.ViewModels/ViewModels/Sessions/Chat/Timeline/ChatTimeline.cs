@@ -10,7 +10,7 @@ namespace Client.ViewModels.Sessions.Chat;
 /// Inserts and removals keep existing rows and update only the neighboring chains.
 /// Used on the UI thread only; message ids and sent times stay fixed while loaded.
 /// </summary>
-public sealed class ChatTimeline
+public sealed partial class ChatTimeline
 {
     private static readonly TimeSpan ChainGap = TimeSpan.FromMinutes(2);
     private static readonly IComparer<ChatMessageVM> MessageOrder = Comparer<ChatMessageVM>.Create((left, right) =>
@@ -33,6 +33,8 @@ public sealed class ChatTimeline
         if (messages.Count == 1)
         {
             InsertRange(FindPosition(messages[0]), messages);
+            if (_isFolded)
+                SyncRows();
             return;
         }
 
@@ -52,6 +54,9 @@ public sealed class ChatTimeline
             InsertRange(position, added.GetRange(start, end - start));
             start = end;
         }
+
+        if (_isFolded)
+            SyncRows();
     }
 
     public void Remove(ChatMessageVM message)
@@ -75,14 +80,19 @@ public sealed class ChatTimeline
         _messages.RemoveAt(position);
         UpdateChain(position - 1);
         UpdateChain(position);
-        Items.RemoveAt(row);
+        if (!_isFolded)
+            Items.RemoveAt(row);
 
         if ((position == 0 || _messages[position - 1].LocalSentTime.Date != date) &&
             (position == _messages.Count || _messages[position].LocalSentTime.Date != date))
         {
             _separators.RemoveAt(day);
-            Items.RemoveAt(row - 1);
+            if (!_isFolded)
+                Items.RemoveAt(row - 1);
         }
+
+        if (_isFolded)
+            SyncRows();
     }
 
     /// <summary>
@@ -115,6 +125,8 @@ public sealed class ChatTimeline
         UpdateChain(position - 1);
         UpdateChain(position);
         UpdateChain(position + 1);
+        if (_isFolded)
+            row = Items.IndexOf(shown);
         Items[row] = replacement;
     }
 
@@ -122,6 +134,7 @@ public sealed class ChatTimeline
     {
         _messages.Clear();
         _separators.Clear();
+        _isFolded = false;
         Items.Clear();
     }
 
@@ -163,6 +176,15 @@ public sealed class ChatTimeline
         _messages.InsertRange(position, messages);
         for (var i = Math.Max(0, position - 1); i <= position + messages.Count && i < _messages.Count; i++)
             UpdateChain(i);
+
+        // The caller puts the rows in once the whole batch is in the list
+        if (_isFolded || messages.Any(message => message.IsFromBlocked))
+        {
+            _isFolded = true;
+            if (!hasSeparator)
+                _separators.Add(date, new ChatDateSeparatorVM(date));
+            return;
+        }
 
         if (hasSeparator)
         {

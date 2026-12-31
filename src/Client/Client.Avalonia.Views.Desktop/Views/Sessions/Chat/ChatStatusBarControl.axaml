@@ -58,12 +58,14 @@
 
                     <!-- Name with the chat status under it, as in Telegram -->
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                        <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                        <Grid ColumnDefinitions="*,Auto,Auto" HorizontalAlignment="Left">
                             <text:MarqueeTextBlock Pause="0:0:0" Text="{Binding Name}"
                                                    FontSize="{StaticResource SectionTitleFontSize}"
                                                    FontWeight="SemiBold"
                                                    TextTrimming="CharacterEllipsis"/>
                             <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding PeerKind}"/>
+                            <Image Grid.Column="2" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="6,0,0,0" VerticalAlignment="Center"
+                                   Source="{StaticResource StopHandIcon}" IsVisible="{Binding IsPeerBlocked}"/>
                         </Grid>
 
                         <!-- A grid, not a horizontal stack panel, so a long description is trimmed -->

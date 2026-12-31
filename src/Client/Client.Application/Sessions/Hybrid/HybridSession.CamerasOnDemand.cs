@@ -135,7 +135,7 @@ public sealed partial class HybridSession
     private async Task<bool> SyncCameraAsync(int userId, int attempt)
     {
         var transport = _webRTCService;
-        var isWanted = _areCamerasWanted && IsWatchingCamera(userId);
+        var isWanted = _areCamerasWanted && IsWatchingCamera(userId) && !IsUserBlocked(userId);
         var isReceived = _receivedCameras.TryGetValue(userId, out var receivedOn) && receivedOn == transport;
 
         if (IsDisposed || _camerasLoadedFor != transport || isWanted == isReceived)

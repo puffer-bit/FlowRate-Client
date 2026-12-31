@@ -239,6 +239,82 @@ public sealed class ChatTimelineTests : IDisposable
         Assert.DoesNotContain(outgoing, timeline.Items);
     }
 
+    [Fact]
+    public void MessagesOfBlockedUsers_AreFoldedIntoALine_AndOpenedTogether()
+    {
+        var timeline = new ChatTimeline();
+        var first = Message(1, Start);
+        var hidden = new[] { Blocked(2, Start.AddMinutes(1)), Blocked(3, Start.AddMinutes(2), sender: 3) };
+        var last = Message(4, Start.AddMinutes(3));
+        timeline.AddRange([first, .. hidden, last]);
+
+        Assert.Equal(4, timeline.Items.Count);
+        Assert.Same(first, timeline.Items[1]);
+        var run = Assert.IsType<ChatBlockedRunVM>(timeline.Items[2]);
+        Assert.Equal(2, run.Count);
+        Assert.Same(last, timeline.Items[3]);
+
+        run.Toggle();
+        Assert.Equal(new object[] { first, run, hidden[0], hidden[1], last }, timeline.Items.Skip(1));
+        Assert.Equal([false, true], hidden.Select(message => message.IsBlockedRunEnd));
+
+        run.Toggle();
+        Assert.Equal(new object[] { first, run, last }, timeline.Items.Skip(1));
+    }
+
+    [Fact]
+    public void ANewMessageOfABlockedUser_JoinsTheLine_AndAnotherDayStartsItsOwn()
+    {
+        var timeline = new ChatTimeline();
+        timeline.AddRange([Message(1, Start), Blocked(2, Start.AddMinutes(1))]);
+        var run = Assert.IsType<ChatBlockedRunVM>(timeline.Items[2]);
+
+        timeline.AddRange([Blocked(3, Start.AddMinutes(2))]);
+        Assert.Same(run, timeline.Items[^1]);
+        Assert.Equal(2, run.Count);
+
+        timeline.AddRange([Blocked(4, Start.AddDays(1))]);
+        Assert.IsType<ChatDateSeparatorVM>(timeline.Items[^2]);
+        Assert.NotSame(run, Assert.IsType<ChatBlockedRunVM>(timeline.Items[^1]));
+        Assert.Equal(2, run.Count);
+    }
+
+    [Fact]
+    public void Unblocking_BringsTheMessagesBack()
+    {
+        var timeline = new ChatTimeline();
+        var first = Message(1, Start);
+        var second = Blocked(2, Start.AddMinutes(1));
+        timeline.AddRange([first, second]);
+
+        second.IsFromBlocked = false;
+        timeline.Refold();
+
+        AssertTimeline(timeline, [first, second]);
+    }
+
+    [Fact]
+    public void RemovingTheLastHiddenMessage_RemovesTheLine_AndRevealOpensIt()
+    {
+        var timeline = new ChatTimeline();
+        var first = Message(1, Start);
+        var second = Blocked(2, Start.AddMinutes(1));
+        timeline.AddRange([first, second]);
+
+        timeline.Reveal(second);
+        Assert.Contains(second, timeline.Items);
+
+        timeline.Remove(second);
+        AssertTimeline(timeline, [first]);
+    }
+
+    private ChatMessageVM Blocked(int id, DateTimeOffset time, int sender = 2)
+    {
+        var message = Message(id, time, sender);
+        message.IsFromBlocked = true;
+        return message;
+    }
+
     private static List<NotifyCollectionChangedEventArgs> Observe(ChatTimeline timeline)
     {
         var changes = new List<NotifyCollectionChangedEventArgs>();

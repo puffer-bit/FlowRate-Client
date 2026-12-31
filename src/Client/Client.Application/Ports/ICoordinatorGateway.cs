@@ -146,6 +146,11 @@ public interface ICoordinatorGateway : IDisposable
     Task<Dictionary<int, UserModel>?> GetUsersInfo(List<int> userId);
     /// <summary>Users whose name matches the query, the best matches first; empty on a failure.</summary>
     Task<List<UserModel>> SearchUsers(string query, int limit);
+
+    /// <summary>The contacts and the blocked users of the current user.</summary>
+    Task<IReadOnlyList<UserRelation>> GetUserRelations();
+    Task<UserRelation> SetContact(int userId, bool isContact);
+    Task<UserRelation> SetBlocked(int userId, bool isBlocked);
     /// <summary>Every user of the coordinator but the system one, by name.</summary>
     Task<IReadOnlyList<UserModel>> GetAllUsers();
 

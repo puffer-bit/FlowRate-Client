@@ -93,7 +93,7 @@ public sealed class ChatStatusBarVM : ReactiveObject, IDisposable
         var running = isConnected && CanHaveCalls ? _callCoordinator!.ChatCalls.GetValueOrDefault(_session.Id) : null;
         IsCallRunning = running != null;
         IsInCall = running is { IsSelectedDevice: true };
-        CanCall = CanHaveCalls && Client.Core.Media.MediaRuntime.IsVoiceEnabled && isConnected && !IsPeerDeleted;
+        CanCall = CanHaveCalls && Client.Core.Media.MediaRuntime.IsVoiceEnabled && isConnected && !IsPeerDeleted && !IsPeerBlocked;
     }
 
     public bool IsDirect => _session.Kind == ChatKind.Direct;
@@ -108,6 +108,17 @@ public sealed class ChatStatusBarVM : ReactiveObject, IDisposable
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The other member of a direct chat is blocked by the current user: the server takes no calls to them.</summary>
+    public bool IsPeerBlocked
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            UpdateCallAccess();
+        }
     }
 
     /// <summary>The other member of a direct chat was deleted: shown as a ghost, without a status.</summary>

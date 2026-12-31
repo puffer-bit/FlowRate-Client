@@ -125,6 +125,12 @@
                 <menus:MenuItemButton Icon="{StaticResource UserIcon}" Content="{l:Text peer.viewProfile}" Gesture="P"
                                       IsEnabled="{Binding !IsSenderDeleted}"
                                       Command="{Binding ViewProfile}"/>
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource StopHandIcon}" Content="{l:Text people.block}"
+                                      IsVisible="{Binding CanBlockSender}"
+                                      Command="{Binding BlockSender}"/>
+                <menus:MenuItemButton Icon="{StaticResource StopHandIcon}" Content="{l:Text people.unblock}"
+                                      IsVisible="{Binding CanUnblockSender}"
+                                      Command="{Binding UnblockSender}"/>
 
                 <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanDelete}"/>
 

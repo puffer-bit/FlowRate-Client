@@ -198,10 +198,12 @@ public sealed partial class HybridSession : IHybridSession
         _coordinatorSession.HybridSessionUpdated += HandleHybridSessionEvent;
         _coordinatorSession.HybridSessionNodeChanged += HandleNodeEvent;
         _coordinatorSession.StateChanged += OnCoordinatorStateChanged;
+        _coordinatorSession.UserRelationsChanged += OnUserRelationsChanged;
 
         if (_peerPlayback != null)
             _peerPlayback.Changed += OnPeerPlaybackChanged;
 
+        _blockedUsers = GetBlockedUsers();
         State = HybridSessionState.WaitingForConnection;
     }
 
@@ -837,6 +839,9 @@ public sealed partial class HybridSession : IHybridSession
         if (isWatching == _watchedScreens.ContainsKey(userId))
             return RequestResult.Success;
 
+        if (isWatching && IsUserBlocked(userId))
+            return ErrorCode.MediaNotActive;
+
         var transport = _webRTCService;
         var (result, inbounds) = await _coordinatorSession.SetVideoWatchInHybridSession(Model.Id, userId,
             MediaSourceType.Screen, isWatching);
@@ -1031,7 +1036,7 @@ public sealed partial class HybridSession : IHybridSession
     /// </summary>
     private void PublishSpeaking(int userId)
     {
-        var isMuted = _isSoundMuted || _peerPlayback?.Get(userId, PeerAudioChannel.Voice).IsMuted == true;
+        var isMuted = _isSoundMuted || IsUserBlocked(userId) || _peerPlayback?.Get(userId, PeerAudioChannel.Voice).IsMuted == true;
 
         _voiceActivity?.Set(Model.Id, userId, _speakingUsers.Contains(userId) && !isMuted);
     }
@@ -1373,6 +1378,7 @@ public sealed partial class HybridSession : IHybridSession
         _coordinatorSession.HybridSessionUpdated -= HandleHybridSessionEvent;
         _coordinatorSession.HybridSessionNodeChanged -= HandleNodeEvent;
         _coordinatorSession.StateChanged -= OnCoordinatorStateChanged;
+        _coordinatorSession.UserRelationsChanged -= OnUserRelationsChanged;
 
         if (_peerPlayback != null)
             _peerPlayback.Changed -= OnPeerPlaybackChanged;

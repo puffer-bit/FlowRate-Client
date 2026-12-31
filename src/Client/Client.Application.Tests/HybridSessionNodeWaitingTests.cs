@@ -184,6 +184,9 @@ public sealed class HybridSessionNodeWaitingTests
     public class Stub : DispatchProxy
     {
         public Func<string, object?[]?, object?> Call { get; set; } = null!;
+
+        /// <summary>For a stub of the coordinator: the users blocked by the current one.</summary>
+        public HashSet<int> BlockedUsers { get; } = [];
         public System.Collections.Concurrent.ConcurrentQueue<string> Calls { get; } = new();
         public TaskCompletionSource WaitingObserved { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly Dictionary<string, Delegate?> _events = [];
@@ -206,6 +209,15 @@ public sealed class HybridSessionNodeWaitingTests
             {
                 _events[name[7..]] = Delegate.Remove(_events.GetValueOrDefault(name[7..]), (Delegate?)args![0]);
                 return null;
+            }
+            switch (name)
+            {
+                case nameof(ICoordinatorSession.IsBlocked):
+                    return BlockedUsers.Contains((int)args![0]!);
+                case "get_UserRelations":
+                    return BlockedUsers.Select(id => new Client.Core.Users.UserRelation(
+                        new Client.Core.Users.UserModel { Id = id, CoordinatorInstanceId = "c", Username = $"user{id}" },
+                        false, true)).ToList();
             }
             Calls.Enqueue(name);
             if (name == "get_ConnectionState") WaitingObserved.TrySetResult();

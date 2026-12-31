@@ -40,7 +40,9 @@
             Classes.media-end="{Binding IsMediaEnd}"
             Classes.media-only="{Binding IsMediaOnly}"
             Classes.has-reactions="{Binding HasReactions}"
-            Classes.pinned="{Binding IsPinned}">
+            Classes.pinned="{Binding IsPinned}"
+            Classes.blocked="{Binding IsFromBlocked}"
+            Classes.blocked-end="{Binding IsBlockedRunEnd}">
         <!-- The avatar column stays in continuations, so their text lines up with the first message -->
         <Panel>
             <!-- Built for a system message only -->
@@ -52,7 +54,15 @@
                     </DataTemplate>
                 </events:MessagePart.ContentTemplate>
             </events:MessagePart>
-        <Grid ColumnDefinitions="Auto, *, Auto" IsVisible="{Binding !IsSystem}">
+            <!-- Built for a message of a blocked user only: the line that ties the shown messages to their fold -->
+            <events:MessagePart Theme="{StaticResource MsgBlockedRailTheme}" Content="{Binding AsBlocked}" IsVisible="{Binding IsFromBlocked}">
+                <events:MessagePart.ContentTemplate>
+                    <DataTemplate DataType="chatVm:ChatMessageVM">
+                        <Border Theme="{StaticResource MsgBlockedLineTheme}"/>
+                    </DataTemplate>
+                </events:MessagePart.ContentTemplate>
+            </events:MessagePart>
+        <Grid Theme="{StaticResource MsgContentTheme}" ColumnDefinitions="Auto, *, Auto" IsVisible="{Binding !IsSystem}">
 
             <!-- Own messages of direct chats and groups: one check when sent, two once someone read it;
                  who and when is in the menu of the message -->
@@ -103,25 +113,29 @@
                     <events:MessagePart.ContentTemplate>
                         <DataTemplate DataType="chatVm:ChatMessageVM">
                             <Button Theme="{StaticResource MsgReplyTheme}"
-                                    Classes.deleted="{Binding Reply?.IsDeleted, FallbackValue=False, TargetNullValue=False}"
+                                    Classes.deleted="{Binding !Reply?.IsTextShown, FallbackValue=False, TargetNullValue=False}"
                                     Command="{Binding OpenReplyCommand}">
                                 <Border Theme="{StaticResource MsgReplyBodyTheme}"
-                                        Classes.deleted="{Binding Reply?.IsDeleted, FallbackValue=False, TargetNullValue=False}">
+                                        Classes.deleted="{Binding !Reply?.IsTextShown, FallbackValue=False, TargetNullValue=False}">
                                     <StackPanel>
                                         <TextBlock Theme="{StaticResource MsgReplyUsernameTheme}" Text="{Binding Reply?.SenderName}"
-                                                   Classes.deleted="{Binding Reply?.IsDeleted, FallbackValue=False, TargetNullValue=False}"
+                                                   IsVisible="{Binding !Reply?.IsSenderBlocked, FallbackValue=False, TargetNullValue=False}"
+                                                   Classes.deleted="{Binding !Reply?.IsTextShown, FallbackValue=False, TargetNullValue=False}"
                                                    Classes.deleted-user="{Binding Reply?.IsSenderDeleted, FallbackValue=False, TargetNullValue=False}"
                                                    Classes.role-colored="{Binding Reply?.SenderColor, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"/>
-                                        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !Reply?.IsDeleted, FallbackValue=False, TargetNullValue=False}">
+                                        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding Reply?.IsTextShown, FallbackValue=False, TargetNullValue=False}">
                                             <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="0,0,5,0"
                                                    Source="{StaticResource ClipIcon}"
                                                    IsVisible="{Binding Reply?.HasAttachments, FallbackValue=False, TargetNullValue=False}"/>
                                             <TextBlock Grid.Column="1" Theme="{StaticResource MsgReplyTextTheme}"
                                                        Text="{Binding Reply?.Text}"/>
                                         </Grid>
-                                        <TextBlock Theme="{StaticResource MsgDeletedTextTheme}"
-                                                   IsVisible="{Binding Reply?.IsDeleted, FallbackValue=False, TargetNullValue=False}"
-                                                   Text="{l:Text chat.messageDeleted}"/>
+                                        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !Reply?.IsTextShown, FallbackValue=False, TargetNullValue=False}">
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="0,0,5,0"
+                                                   Source="{StaticResource StopHandIcon}"
+                                                   IsVisible="{Binding Reply?.IsSenderBlocked, FallbackValue=False, TargetNullValue=False}"/>
+                                            <TextBlock Grid.Column="1" Theme="{StaticResource MsgDeletedTextTheme}" Text="{Binding Reply?.HiddenText}"/>
+                                        </Grid>
                                     </StackPanel>
                                 </Border>
                             </Button>

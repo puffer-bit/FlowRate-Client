@@ -67,6 +67,9 @@ public sealed record UserUpdatedEvent(UserModel User) : CoordinatorEvent;
 /// <summary>A user of the coordinator was deleted.</summary>
 public sealed record UserDeletedEvent(int UserId) : CoordinatorEvent;
 
+/// <summary>The current user added or blocked somebody, or took it back, on any of their devices.</summary>
+public sealed record UserRelationChangedEvent(UserRelation Relation) : CoordinatorEvent;
+
 /// <summary>A user connected or disconnected; carries how many are connected now.</summary>
 public sealed record OnlineUsersChangedEvent(int ConnectedUsersCount) : CoordinatorEvent;
 

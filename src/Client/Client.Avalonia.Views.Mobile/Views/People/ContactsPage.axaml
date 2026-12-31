@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:people="clr-namespace:Client.Views.Shared.People;assembly=Client.Avalonia.Views.Common"
+             xmlns:peopleVm="clr-namespace:Client.ViewModels.People;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Mobile.Views.People.ContactsPage"
+             x:DataType="peopleVm:ContactsVM"
+             Background="{DynamicResource BackgroundBrush}">
+    <Grid RowDefinitions="Auto, 1, *">
+        <Grid Margin="4,8,12,8" ColumnDefinitions="Auto, *" ColumnSpacing="8">
+            <Button Theme="{StaticResource RoundIconButton}" Command="{Binding CloseCommand}">
+                <Path Theme="{StaticResource BackArrow}"/>
+            </Button>
+            <TextBlock Grid.Column="1" Theme="{StaticResource Title}" VerticalAlignment="Center" Text="{l:Text people.title}"/>
+        </Grid>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
+        <people:ContactsBody Grid.Row="2" IsTouch="True"/>
+    </Grid>
+</UserControl>
