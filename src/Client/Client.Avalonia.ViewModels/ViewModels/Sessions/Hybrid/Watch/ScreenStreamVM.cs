@@ -48,6 +48,12 @@ public sealed class ScreenStreamVM : ReactiveObject, IVolumeControl
     /// <summary>Whether the statistics over the picture of this stream are expanded.</summary>
     public StreamPerfOverlay.PerfExpansion PerfExpansion { get; } = new();
     public bool IsCamera => SourceType == MediaSourceType.Camera;
+
+    /// <summary>Drawing on the screen; null for a camera.</summary>
+    public StreamDrawingVM? Drawing { get; init; }
+
+    /// <summary>The pencil has its place in the bar: there is a picture to draw on, or it is ours to decide who draws.</summary>
+    public bool HasPencil => Drawing != null && (IsSelf || IsWatched);
     public bool HasSoundControls => !IsSelf && !IsCamera;
 
     /// <summary>What is shown, a screen or a camera, as the key of its icon.</summary>
@@ -145,6 +151,10 @@ public sealed class ScreenStreamVM : ReactiveObject, IVolumeControl
                 return;
 
             this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasPencil));
+
+            if (!value)
+                Drawing?.PutPencilAway();
 
             // What was wrong with the stream before tells nothing about it once watched again
             ForgetIssues();

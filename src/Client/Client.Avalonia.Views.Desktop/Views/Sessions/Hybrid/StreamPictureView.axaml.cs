@@ -173,6 +173,8 @@ public sealed partial class StreamPictureView : UserControl
         _stream = stream;
         _reportedHeight = 0;
         Interlocked.Exchange(ref _frameSize, 0);
+        DrawingLayer.Aspect = null;
+        DrawingLayer.Drawing = stream?.Drawing;
         Picture.Clear();
         Picture.SetDecoding(null);
         SetSurface(null);
@@ -270,8 +272,11 @@ public sealed partial class StreamPictureView : UserControl
         if (Interlocked.Exchange(ref _frameSize, size) != size)
             Dispatcher.UIThread.Post(() =>
             {
-                if (Aspect is { } aspect)
-                    AspectChanged?.Invoke(aspect);
+                if (Aspect is not { } aspect)
+                    return;
+
+                DrawingLayer.Aspect = aspect;
+                AspectChanged?.Invoke(aspect);
             });
     }
 }

@@ -19,6 +19,7 @@ using Client.Services.Overlay;
 using Client.Services.Overlay.Linux;
 using Client.Services.Overlay.Mac;
 using Client.Services.Overlay.Windows;
+using Client.Avalonia.Controls.Drawing;
 using Client.Views.Overlay;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.Views.Sessions.Hybrid;
@@ -48,8 +49,8 @@ public sealed partial class MainWindow : Window
     ];
 
     private readonly ConsoleLogger _logger = new();
-    private readonly SampleShare _share = new();
     private readonly SampleDrawing _drawing = new();
+    private readonly SampleShare _share;
     private readonly SampleMembers _members;
     private readonly SampleNotifications _notifications = new();
     private readonly SampleCall _call;
@@ -58,7 +59,6 @@ public sealed partial class MainWindow : Window
     private readonly SampleStreamWindows _windows;
     private readonly PipeWireSession _capture;
     private readonly DispatcherTimer _repeat = new() { Interval = TimeSpan.FromSeconds(1) };
-    private readonly IDisposable _addPictures;
     // Seen in the capture: to look at the overlay in a picture of the screen
     private readonly IOverlayPlatform? _visiblePlatform;
     private IReadOnlyList<Screen> _screens = [];
@@ -80,6 +80,7 @@ public sealed partial class MainWindow : Window
             : OperatingSystem.IsWindows() ? new WindowsOverlayPlatform(hides: false, _logger)
             : OperatingSystem.IsMacOS() ? new MacOverlayPlatform(hides: false)
             : null;
+        _share = new SampleShare(_drawing.Watched);
         _capture = new PipeWireSession(_share.PushFrame, _logger);
         _capture.RatesChanged += rates => CaptureText.Text = $"{_source}\n{rates.Delivered:0} FPS";
         var screen = new SampleScreenShare(_capture, _drawing);
@@ -93,11 +94,8 @@ public sealed partial class MainWindow : Window
         _members = new SampleMembers(_drawing);
         _drawing.Delay = TimeSpan.FromMilliseconds(DelaySlider.Value);
         _drawing.AllowedChanged += ShowAllowed;
-        _drawing.Forbidden += viewerId => _overlay?.RemoveDrawingsOf(viewerId);
-        _drawing.StrokeArrived += part => ShowFromViewers(drawings => drawings.ShowStroke(part));
-        _drawing.MarkArrived += (point, artist) => ShowFromViewers(drawings => drawings.ShowMark(point, artist.Color, artist.Name, artist.Id));
-        // The tile and every window of the stream, as they come
-        _addPictures = LoadedEvent.AddClassHandler<StreamPictureView>((picture, _) => PictureDrawingLayer.AddTo(picture, _drawing));
+        _drawing.Shared.AuthorRemoved += viewerId => _overlay?.RemoveDrawingsOf(viewerId);
+        _drawing.Shared.Drawn += (part, isOwn) => ShowFromViewers(drawings => drawings.Show(part, isOwn));
 
         _speech.Tick += (_, _) => _members.ChangeSpeakers();
         _speech.Start();
@@ -120,7 +118,6 @@ public sealed partial class MainWindow : Window
         _speech.Stop();
         _notify.Stop();
         _drawing.Dispose();
-        _addPictures.Dispose();
         _hotKey?.Dispose();
         _windows.Dispose();
         _capture.Dispose();
@@ -358,7 +355,6 @@ public sealed partial class MainWindow : Window
     private void ClearDrawing()
     {
         _overlay?.ClearDrawings();
-        _drawing.Picture.Clear();
     }
 
     private void OnAllowChanged(object? sender, RoutedEventArgs e) => _drawing.IsAllowed = AllowBox.IsChecked == true;

@@ -29,6 +29,7 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
     private readonly HybridPopUpsVM _popUps;
     private readonly HybridBroadcastGate _gate;
     private readonly HybridPeersVM _peers;
+    private readonly HybridDrawingVM _drawing;
     private readonly HybridSessionBus _bus;
     private readonly Interaction<VideoSourceSelectWindowVM, ScreenShareRequest?> _selectSources;
     private readonly ISoundService _sounds;
@@ -82,7 +83,7 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
     public ReactiveCommand<RxVoid, RxVoid> ChangeCommand { get; }
 
     public HybridMyScreenVM(HybridSessionContext context, IHybridSession session, HybridSessionConnection connection,
-        HybridPopUpsVM popUps, HybridBroadcastGate gate, HybridPeersVM peers,
+        HybridPopUpsVM popUps, HybridBroadcastGate gate, HybridPeersVM peers, HybridDrawingVM drawing,
         HybridSessionBus bus, Interaction<VideoSourceSelectWindowVM, ScreenShareRequest?> selectSources,
         HybridSessionServices services, IScreenCastClient? screenCastClient)
     {
@@ -92,6 +93,7 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
         _popUps = popUps;
         _gate = gate;
         _peers = peers;
+        _drawing = drawing;
         _bus = bus;
         _selectSources = selectSources;
         _sounds = services.Sounds;
@@ -229,6 +231,7 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
         if (!CanCapture)
             return (null, false);
 
+        await _drawing.Loading;
         var encoderRuns = _encoderRuns == null ? [] : await _encoderRuns.GetRunsAsync();
 
         var dialog = new VideoSourceSelectWindowVM(VideoSourceSelectOptions.ForScreen(settings, _dismissedPrompts) with
@@ -242,7 +245,8 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
             SessionCodec = _gate.AutomaticCodec(MediaSourceType.Screen),
             CanChooseCodec = _session.CanChooseStreamSettings,
             CountCannotDecode = _peers.CountCannotDecode,
-            EncoderRuns = encoderRuns
+            EncoderRuns = encoderRuns,
+            CanViewersDraw = _drawing.IsSupported ? _drawing.IsAllowed : null
         });
         ScreenShareRequest? request = null;
 
@@ -263,6 +267,8 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
 
         if (request == null)
             dialog.Abandon();
+        else if (request.CanViewersDraw is { } canDraw)
+            await _drawing.SetAllowedAsync(canDraw);
 
         return (request, dialog.IsSharedInputLost);
     }

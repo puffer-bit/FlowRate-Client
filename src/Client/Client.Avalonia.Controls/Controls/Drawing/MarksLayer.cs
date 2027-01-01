@@ -6,14 +6,14 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace Client.Views.Overlay;
+namespace Client.Avalonia.Controls.Drawing;
 
 /// <summary>
 /// Draws marks that fade away by themselves. Knows neither where they come from nor what they point at. UI thread.
 /// </summary>
-internal sealed class OverlayMarksLayer : Control
+internal sealed class MarksLayer : Control
 {
-    private const double RadiusShare = 0.018;
+    private const double RadiusShare = 0.013;
     private const double FadeShare = 0.25;
     private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(2.5);
     private static readonly TimeSpan RingPeriod = TimeSpan.FromSeconds(0.8);
@@ -26,7 +26,7 @@ internal sealed class OverlayMarksLayer : Control
     /// <summary>The last mark has faded away, so there is nothing left to show.</summary>
     public event Action? Emptied;
 
-    public OverlayMarksLayer()
+    public MarksLayer()
     {
         IsHitTestVisible = false;
     }
@@ -113,7 +113,7 @@ internal sealed class OverlayMarksLayer : Control
         context.DrawEllipse(brush, new Pen(Brushes.Black, radius * 0.1), center, radius * 0.4, radius * 0.4);
 
         if (!string.IsNullOrEmpty(mark.Label))
-            OverlayLabel.Draw(context, mark.Label, center, radius, Bounds.Size);
+            DrawingLabel.Draw(context, mark.Label, center, radius, Bounds.Size);
     }
 
     private void RequestFrame()

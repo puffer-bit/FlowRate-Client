@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia.Platform;
+using Client.Avalonia.Controls.Drawing;
 using Client.Services.Overlay;
 using Microsoft.Extensions.Logging;
 

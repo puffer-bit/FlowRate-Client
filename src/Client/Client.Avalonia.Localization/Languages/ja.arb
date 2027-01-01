@@ -1129,6 +1129,8 @@
   "peer.drawing.forbid": "自分の画面への描き込みを禁止",
   "peer.drawing.allow": "自分の画面への描き込みを許可",
   "hybrid.screen.drawing.forbidden": "この画面の共有者があなたの描き込みを禁止しています",
+  "hybrid.screen.drawing.start": "この画面に描き込む",
+  "hybrid.screen.drawing.stop": "描き込みを終了 (Esc)",
   "source.section.drawing": "描き込み",
   "source.drawing": "視聴者が自分の画面に描き込める",
   "source.drawing.hint": "描かれた線は画面の上に表示され、自然に消えます。共有中でもオフにできます。",

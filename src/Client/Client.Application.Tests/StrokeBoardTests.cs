@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
-using Client.Views.Overlay;
+using Client.Avalonia.Controls.Drawing;
 using Xunit;
 
 namespace Client.Application.Tests;
@@ -16,7 +16,7 @@ public sealed class StrokeBoardTests
     [Fact]
     public void PointsAreKeptInsideThePicture()
     {
-        _board.Add(Part(Guid.NewGuid(), 1, new Point(-3, 0.5), new Point(double.NaN, 0), new Point(0.2, 7)));
+        _board.Add(Part(NextId(), 1, new Point(-3, 0.5), new Point(double.NaN, 0), new Point(0.2, 7)));
 
         Assert.Equal([new Point(0, 0.5), new Point(0.2, 1)],
             Assert.Single(_board.Strokes).Points.Select(point => point.Position));
@@ -25,7 +25,7 @@ public sealed class StrokeBoardTests
     [Fact]
     public void PartWithoutUsablePointsAddsNothing()
     {
-        _board.Add(Part(Guid.NewGuid(), 1, new Point(double.PositiveInfinity, 0)));
+        _board.Add(Part(NextId(), 1, new Point(double.PositiveInfinity, 0)));
 
         Assert.Empty(_board.Strokes);
     }
@@ -33,7 +33,7 @@ public sealed class StrokeBoardTests
     [Fact]
     public void NobodyContinuesTheLineOfAnother()
     {
-        var id = Guid.NewGuid();
+        var id = NextId();
         _board.Add(Part(id, 1, new Point(0, 0)));
         _board.Add(Part(id, 1, new Point(0.1, 0)));
         _board.Add(Part(id, 2, new Point(0.2, 0)));
@@ -44,9 +44,9 @@ public sealed class StrokeBoardTests
     [Fact]
     public void AuthorWithTooManyLinesLosesTheOldestOfTheirOwn()
     {
-        var other = Guid.NewGuid();
+        var other = NextId();
         _board.Add(Part(other, 2, new Point(0, 0)));
-        var ids = Enumerable.Range(0, 13).Select(_ => Guid.NewGuid()).ToList();
+        var ids = Enumerable.Range(0, 13).Select(_ => NextId()).ToList();
         ids.ForEach(id => _board.Add(Part(id, 1, new Point(0, 0))));
 
         Assert.Equal([other, .. ids.Skip(1)], _board.Strokes.Select(stroke => stroke.Id));
@@ -55,10 +55,10 @@ public sealed class StrokeBoardTests
     [Fact]
     public void RemovingAnAuthorLeavesTheLinesOfTheOthers()
     {
-        var other = Guid.NewGuid();
-        _board.Add(Part(Guid.NewGuid(), 1, new Point(0, 0)));
+        var other = NextId();
+        _board.Add(Part(NextId(), 1, new Point(0, 0)));
         _board.Add(Part(other, 2, new Point(0, 0)));
-        _board.Add(Part(Guid.NewGuid(), 1, new Point(0, 0)));
+        _board.Add(Part(NextId(), 1, new Point(0, 0)));
 
         _board.RemoveAuthor(1);
 
@@ -68,7 +68,7 @@ public sealed class StrokeBoardTests
     [Fact]
     public void LongLineLosesItsBeginning()
     {
-        _board.Add(Part(Guid.NewGuid(), 1, [.. Enumerable.Range(0, 3005).Select(i => new Point(i / 4000.0, 0))]));
+        _board.Add(Part(NextId(), 1, [.. Enumerable.Range(0, 3005).Select(i => new Point(i / 4000.0, 0))]));
 
         var points = Assert.Single(_board.Strokes).Points;
         Assert.Equal(3000, points.Count);
@@ -78,7 +78,7 @@ public sealed class StrokeBoardTests
     [Fact]
     public void LineOfAnotherGrowsAtThePaceItWasDrawn()
     {
-        _board.Add(Part(Guid.NewGuid(), 1, new Point(0, 0), new Point(0.1, 0), new Point(0.2, 0)));
+        _board.Add(Part(NextId(), 1, new Point(0, 0), new Point(0.1, 0), new Point(0.2, 0)));
         var stroke = Assert.Single(_board.Strokes);
 
         Assert.Equal(TimeSpan.Zero, _board.Advance());
@@ -97,7 +97,7 @@ public sealed class StrokeBoardTests
     [Fact]
     public void OwnLineIsShownAtOnce()
     {
-        _board.Add(Part(Guid.NewGuid(), 1, new Point(0, 0), new Point(0.1, 0)), isOwn: true);
+        _board.Add(Part(NextId(), 1, new Point(0, 0), new Point(0.1, 0)), isOwn: true);
         _board.Advance();
 
         Assert.Equal(2, Assert.Single(_board.Strokes).ShownCount);
@@ -106,7 +106,7 @@ public sealed class StrokeBoardTests
     [Fact]
     public void LineThatJustStaysAsksForNoFramesAndThenFadesAway()
     {
-        _board.Add(Part(Guid.NewGuid(), 1, new Point(0, 0)), isOwn: true);
+        _board.Add(Part(NextId(), 1, new Point(0, 0)), isOwn: true);
 
         Assert.Equal(TimeSpan.FromSeconds(4), _board.Advance());
 
@@ -119,8 +119,12 @@ public sealed class StrokeBoardTests
         Assert.Empty(_board.Strokes);
     }
 
+    private static int _lastId;
+
+    private static int NextId() => Interlocked.Increment(ref _lastId);
+
     // A point every 10 ms
-    private static StrokePart Part(Guid id, int author, params Point[] points) => new(id, author, "Somebody", Colors.Red,
+    private static StrokePart Part(int id, int author, params Point[] points) => new(id, author, "Somebody", Colors.Red,
         [.. points.Select((point, index) => new StrokePoint(point, TimeSpan.FromMilliseconds(index * 10)))]);
 
     private sealed class ManualTime : TimeProvider

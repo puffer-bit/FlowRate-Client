@@ -4,17 +4,17 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace Client.Views.Overlay;
+namespace Client.Avalonia.Controls.Drawing;
 
 /// <summary>
 /// Draws the lines of a <see cref="StrokeBoard"/>: over the monitor of who shares it, and over the picture of who
 /// watches. Asks for no frames while the lines just stay, so that a game under it is not slowed down. UI thread.
 /// </summary>
-internal sealed class OverlayStrokesLayer : Control
+internal sealed class StrokesLayer : Control
 {
     private const double WidthShare = 0.005;
     private const double MinLineWidth = 3;
-    private const double LabelShare = 0.018;
+    private const double LabelShare = 0.013;
 
     private readonly StrokeBoard _board;
     private bool _isFrameRequested;
@@ -23,7 +23,7 @@ internal sealed class OverlayStrokesLayer : Control
     /// <summary>The last line has faded away. The board may have got a new one meanwhile.</summary>
     public event Action? Emptied;
 
-    public OverlayStrokesLayer(StrokeBoard board)
+    public StrokesLayer(StrokeBoard board)
     {
         _board = board;
         IsHitTestVisible = false;
@@ -77,7 +77,7 @@ internal sealed class OverlayStrokesLayer : Control
             context.DrawGeometry(null, CreatePen(brush, width), line);
         }
 
-        OverlayLabel.Draw(context, stroke.Author, tip, Bounds.Height * LabelShare, Bounds.Size);
+        DrawingLabel.Draw(context, stroke.Author, tip, Bounds.Height * LabelShare, Bounds.Size);
     }
 
     private static Pen CreatePen(IBrush brush, double width) =>

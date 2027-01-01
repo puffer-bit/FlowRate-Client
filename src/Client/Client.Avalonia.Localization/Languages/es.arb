@@ -1129,6 +1129,8 @@
   "peer.drawing.forbid": "Prohibir dibujar en mi pantalla",
   "peer.drawing.allow": "Permitir dibujar en mi pantalla",
   "hybrid.screen.drawing.forbidden": "Quien comparte esta pantalla no te permite dibujar en ella",
+  "hybrid.screen.drawing.start": "Dibujar en esta pantalla",
+  "hybrid.screen.drawing.stop": "Dejar de dibujar (Esc)",
   "source.section.drawing": "Dibujo",
   "source.drawing": "Los espectadores pueden dibujar en mi pantalla",
   "source.drawing.hint": "Sus trazos aparecen sobre tu pantalla y se desvanecen. Puedes desactivarlo mientras compartes.",

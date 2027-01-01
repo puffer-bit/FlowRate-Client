@@ -2,11 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Avalonia;
-using Avalonia.Media;
 using Avalonia.Threading;
-using Client.Views.Overlay;
+using Client.Application.Sessions.Hybrid;
+using Client.Core.Sessions.Hybrid;
+using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.Avalonia.Overlay.Preview;
+
+/// <summary>Who draws, as the others see it.</summary>
+internal sealed record Artist(int Id, string Name);
 
 /// <summary>
 /// Two viewers of the share, one of them the user of the lab, and a made-up network between them and the monitor.
@@ -16,12 +20,13 @@ internal sealed class SampleDrawing : IDisposable
 {
     // How uneven the delay is
     private const double Jitter = 0.3;
+    private const int SharerId = 1;
     private static readonly TimeSpan FigureTime = TimeSpan.FromSeconds(1.2);
     private static readonly TimeSpan FigurePause = TimeSpan.FromSeconds(2);
 
     private readonly Queue<Action> _onTheWay = new();
     private readonly HashSet<int> _forbidden = [];
-    private readonly StrokeSender _otherSender;
+    private readonly StrokeWriter _otherWriter;
     private readonly DispatcherTimer _otherHand = new() { Interval = TimeSpan.FromMilliseconds(10) };
     private long _lastArrival;
     private long _figureStartedAt;
@@ -31,31 +36,22 @@ internal sealed class SampleDrawing : IDisposable
 
     public SampleDrawing()
     {
-        Sender = new StrokeSender(Me, part => Deliver(() =>
-        {
-            if (MayDraw(Me.Id))
-                StrokeArrived?.Invoke(part);
-        }));
-        _otherSender = new StrokeSender(Other, part => Deliver(() =>
-        {
-            if (!MayDraw(Other.Id))
-                return;
-
-            StrokeArrived?.Invoke(part);
-            // The other viewers see the line over the picture, which itself is without it
-            Picture.Add(part);
-        }));
+        Watched = new StreamDrawingVM(Me.Id, false, part => Send(Me, part)) { OwnName = Me.Name };
+        Shared = new StreamDrawingVM(SharerId, true, _ => { });
+        _otherWriter = new StrokeWriter(part => Send(Other, part));
+        ShowAccess();
         _otherHand.Tick += (_, _) => MoveOtherHand();
     }
 
-    private static Artist Other { get; } = new(8, "PixelFox", Color.Parse("#FFB74D"));
+    private static Artist Other { get; } = new(8, "PixelFox");
 
-    public Artist Me { get; } = new(2, "Aurora", Color.Parse("#4FC3F7"));
+    public Artist Me { get; } = new(2, "Aurora");
 
-    public StrokeSender Sender { get; }
+    /// <summary>For the picture we watch, as a viewer has it.</summary>
+    public StreamDrawingVM Watched { get; }
 
-    /// <summary>The lines over the picture we watch.</summary>
-    public StrokeBoard Picture { get; } = new();
+    /// <summary>For the monitor that is shared.</summary>
+    public StreamDrawingVM Shared { get; }
 
     public TimeSpan Delay { get; set; }
 
@@ -68,8 +64,7 @@ internal sealed class SampleDrawing : IDisposable
             if (field == value)
                 return;
             field = value;
-            if (!value)
-                Picture.Clear();
+            ShowAccess();
             AllowedChanged?.Invoke();
         }
     } = true;
@@ -81,27 +76,13 @@ internal sealed class SampleDrawing : IDisposable
         {
             _otherHand.IsEnabled = value;
             if (!value && _isDrawing)
-                _otherSender.End();
+                _otherWriter.End();
             _isDrawing = false;
         }
     }
 
     /// <summary>The one who shares lets everybody draw or nobody, or has changed it for one viewer.</summary>
     public event Action? AllowedChanged;
-
-    /// <summary>A viewer may not draw any more: everything of theirs goes.</summary>
-    public event Action<int>? Forbidden;
-
-    /// <summary>For the monitor that is shared.</summary>
-    public event Action<StrokePart>? StrokeArrived;
-
-    public event Action<Point, Artist>? MarkArrived;
-
-    public void SendMark(Point point) => Deliver(() =>
-    {
-        if (MayDraw(Me.Id))
-            MarkArrived?.Invoke(point, Me);
-    });
 
     public bool IsForbidden(int viewerId) => _forbidden.Contains(viewerId);
 
@@ -113,17 +94,39 @@ internal sealed class SampleDrawing : IDisposable
 
         if (isForbidden)
         {
-            Picture.RemoveAuthor(viewerId);
-            Forbidden?.Invoke(viewerId);
+            Shared.RemoveAuthor(viewerId);
+            Watched.RemoveAuthor(viewerId);
         }
+
+        ShowAccess();
 
         AllowedChanged?.Invoke();
     }
 
     private bool MayDraw(int viewerId) => IsAllowed && !IsForbidden(viewerId);
 
+    private void ShowAccess()
+    {
+        Shared.SetOwn(true, IsAllowed);
+        Watched.SetAccess(IsAllowed, IsForbidden(Me.Id));
+    }
+
+    // The writers send from a thread of their own
+    private void Send(Artist author, ScreenStrokePart part) => Dispatcher.UIThread.Post(() => Deliver(() =>
+    {
+        if (!MayDraw(author.Id))
+            return;
+
+        Shared.Receive(author.Id, author.Name, part);
+        // The other viewers see the line over the picture, which itself is without it
+        if (author != Me)
+            Watched.Receive(author.Id, author.Name, part);
+    }));
+
     public void Dispose()
     {
+        Watched.Dispose();
+        _otherWriter.Dispose();
         _otherHand.Stop();
         _onTheWay.Clear();
     }
@@ -156,18 +159,19 @@ internal sealed class SampleDrawing : IDisposable
             _figure++;
             _figureStartedAt = Stopwatch.GetTimestamp();
             _figureCenter = new Point(0.25 + Random.Shared.NextDouble() * 0.5, 0.25 + Random.Shared.NextDouble() * 0.5);
-            _otherSender.Begin();
+            _otherWriter.Begin();
             time = TimeSpan.Zero;
         }
 
         var share = Math.Min(1, time / FigureTime);
-        _otherSender.Add(_figureCenter + (_figure % 2 == 0 ? Wave(share) : Circle(share)));
+        var point = _figureCenter + (_figure % 2 == 0 ? Wave(share) : Circle(share));
+        _otherWriter.Add(point.X, point.Y);
 
         if (share < 1)
             return;
 
         _isDrawing = false;
-        _otherSender.End();
+        _otherWriter.End();
     }
 
     // Round on a picture of 16:9

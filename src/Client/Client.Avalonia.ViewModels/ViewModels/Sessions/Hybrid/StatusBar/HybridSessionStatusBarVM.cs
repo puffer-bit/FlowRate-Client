@@ -379,8 +379,19 @@ public sealed class HybridSessionStatusBarVM : ReactiveObject, IEventHandler<Lan
         }
     }
 
+    /// <summary>What we share can be drawn on: a whole monitor, where the lines stay out of the capture.</summary>
+    public bool IsDrawingPossible
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasViewersDrawing));
+        }
+    }
+
     /// <summary>There is a screen of ours to draw on, and a way to let the viewers do it.</summary>
-    public bool HasViewersDrawing => IsScreenShareOn && ToggleViewersDrawingCommand != null;
+    public bool HasViewersDrawing => IsScreenShareOn && IsDrawingPossible && ToggleViewersDrawingCommand != null;
 
     public string ViewersDrawingIconKey => CanViewersDraw ? "PencilIcon" : "CrossedPencilIcon";
 

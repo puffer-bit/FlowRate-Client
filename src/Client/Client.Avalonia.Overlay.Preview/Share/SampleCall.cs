@@ -35,6 +35,7 @@ internal sealed class SampleCall
             ChangeScreenShareCommand = ReactiveCommand.CreateFromTask(screen.ChooseAsync),
             ToggleCameraCommand = ReactiveCommand.Create(ToggleCamera),
             CanViewersDraw = drawing.IsAllowed,
+            IsDrawingPossible = true,
             ToggleViewersDrawingCommand = ReactiveCommand.Create(() => { drawing.IsAllowed = !drawing.IsAllowed; }),
             CloseCommand = ReactiveCommand.CreateFromTask(LeaveAsync),
             // The overlay has no buttons for these

@@ -1534,6 +1534,8 @@
   "peer.drawing.forbid": "Forbid drawing on my screen",
   "peer.drawing.allow": "Allow drawing on my screen",
   "hybrid.screen.drawing.forbidden": "You may not draw on this screen: its owner turned it off for you",
+  "hybrid.screen.drawing.start": "Draw on this screen",
+  "hybrid.screen.drawing.stop": "Stop drawing (Esc)",
   "source.section.drawing": "Drawing",
   "source.drawing": "Viewers can draw on my screen",
   "source.drawing.hint": "Their lines show over your screen and fade away. You can turn this off while you share.",

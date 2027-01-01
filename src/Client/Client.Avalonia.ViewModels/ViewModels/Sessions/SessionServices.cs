@@ -55,6 +55,7 @@ public sealed record HybridSessionServices(
     IScreenShareSettingsRepository ScreenShareSettings,
     IDismissedPromptsRepository DismissedPrompts,
     ICoordinatorStateRepository CoordinatorStates,
+    IScreenDrawingRepository ScreenDrawing,
     ICameraDeviceProvider? Cameras = null,
     ICameraPreferencesRepository? CameraPreferences = null,
     IScreenAwakeService? ScreenAwake = null,

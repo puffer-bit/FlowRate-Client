@@ -1129,6 +1129,8 @@
   "peer.drawing.forbid": "禁止在我的屏幕上绘画",
   "peer.drawing.allow": "允许在我的屏幕上绘画",
   "hybrid.screen.drawing.forbidden": "共享者已禁止你在此屏幕上绘画",
+  "hybrid.screen.drawing.start": "在此屏幕上绘画",
+  "hybrid.screen.drawing.stop": "停止绘画 (Esc)",
   "source.section.drawing": "绘画",
   "source.drawing": "观众可以在我的屏幕上绘画",
   "source.drawing.hint": "他们画的线条会显示在你的屏幕上并自动消失。共享期间也可以关闭。",

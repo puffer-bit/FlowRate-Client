@@ -1029,6 +1029,8 @@
   "peer.drawing.forbid": "Запретить рисовать на моём экране",
   "peer.drawing.allow": "Разрешить рисовать на моём экране",
   "hybrid.screen.drawing.forbidden": "Стример запретил вам рисовать на этом экране",
+  "hybrid.screen.drawing.start": "Рисовать на этом экране",
+  "hybrid.screen.drawing.stop": "Закончить рисовать (Esc)",
   "source.section.drawing": "Рисование",
   "source.drawing": "Зрители могут рисовать на моём экране",
   "source.drawing.hint": "Их линии видны поверх вашего экрана и сами исчезают. Рисование можно выключить и во время показа.",

@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Platform;
+using Client.Avalonia.Controls.Drawing;
 using Client.Services.Overlay;
 
 namespace Client.Views.Overlay;

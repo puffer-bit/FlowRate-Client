@@ -17,13 +17,15 @@ internal sealed class SampleShare
     private const int OwnId = 1;
     private static readonly string[] Viewers = ["Aurora", "Максим", "PixelFox", "Лиса"];
 
-    public SampleShare()
+    /// <param name="drawing">As a viewer has it: in the lab we draw on our own share.</param>
+    public SampleShare(StreamDrawingVM drawing)
     {
         Stream = new ScreenStreamVM(OwnId, true, "You", new SamplePlayback(), SetWatched, _ => { })
         {
             SourceType = MediaSourceType.Screen,
             Codec = WebRTCVideoCodecs.H264,
             CanPopOut = true,
+            Drawing = drawing,
             RequestPlacement = (stream, placement) => stream.Placement = placement
         };
         Stream.SetViewers(Viewers.Select((name, index) => new ScreenViewerItem(OwnId + 1 + index, name, null)));

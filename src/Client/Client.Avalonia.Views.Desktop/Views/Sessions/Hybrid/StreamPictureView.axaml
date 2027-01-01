@@ -5,6 +5,7 @@
              xmlns:video="clr-namespace:Client.Avalonia.Video;assembly=Client.Avalonia.Video"
              xmlns:media="clr-namespace:Client.Avalonia.Controls.Media;assembly=Client.Avalonia.Controls"
              xmlns:hybridVm="clr-namespace:Client.ViewModels.Sessions.Hybrid;assembly=Client.Avalonia.ViewModels"
+             xmlns:hybridViews="clr-namespace:Client.Views.Sessions.Hybrid"
              mc:Ignorable="d" d:DesignWidth="480" d:DesignHeight="270"
              x:Class="Client.Views.Sessions.Hybrid.StreamPictureView"
              x:DataType="hybridVm:ScreenStreamVM">
@@ -13,6 +14,8 @@
         <Border Background="Transparent">
             <video:VideoView x:Name="Picture" Stretch="Uniform"/>
         </Border>
+        <!-- What is drawn on the screen: exactly over its frames and under the rest -->
+        <hybridViews:StreamDrawingLayer x:Name="DrawingLayer"/>
         <!-- The statistics of the screen, as the debug settings ask; a click expands them. In the bottom
              right corner: the bottom left is where the session shows its name -->
         <ScrollViewer x:Name="PerfScroller" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8,48,8,8"

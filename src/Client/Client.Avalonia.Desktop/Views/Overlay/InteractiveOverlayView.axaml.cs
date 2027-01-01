@@ -1,6 +1,7 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Client.Avalonia.Controls.Drawing;
 using Client.Avalonia.Localization;
 
 namespace Client.Views.Overlay;

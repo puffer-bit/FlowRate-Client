@@ -57,6 +57,25 @@ public sealed class HybridSessionVM : ReactiveObject, ISessionVM
             peer.SetSessionControls(controls);
     }
 
+    private IReadOnlySet<int>? _drawingBans;
+    private Action<int, bool>? _forbidDrawing;
+
+    /// <summary>Offers in the menus of the peers to forbid them to draw on our screen, or to allow it again.</summary>
+    /// <param name="forbidden">Who may not draw now; null while there is nothing to draw on.</param>
+    public void SetDrawingBans(IReadOnlySet<int>? forbidden, Action<int, bool>? forbid)
+    {
+        _drawingBans = forbidden;
+        _forbidDrawing = forbid;
+        foreach (var peer in Peers)
+            ApplyDrawingBans(peer);
+    }
+
+    private void ApplyDrawingBans(PeerVM peer)
+    {
+        peer.CanForbidDrawing = _drawingBans != null;
+        peer.IsDrawingForbidden = _drawingBans?.Contains(peer.PeerData.UserId) == true;
+    }
+
     /// <summary>The application runs without voice, as with --no-media: the session cannot be entered.</summary>
     public bool IsVoiceUnavailable => !Client.Core.Media.MediaRuntime.IsVoiceEnabled;
 
@@ -255,11 +274,13 @@ public sealed class HybridSessionVM : ReactiveObject, ISessionVM
             IsInEnteredSession = IsEntered,
             IsWatchingScreen = _screenWatch.IsWatching(Model.Id, peerModel.UserId),
             CameraWatchAction = (peer, isWatching) => _screenWatch.RequestCamera(Model.Id, peer.PeerData.UserId, isWatching),
-            GetConnectionStats = () => _peerStats.Get(Model.Id, peerModel.UserId)
+            GetConnectionStats = () => _peerStats.Get(Model.Id, peerModel.UserId),
+            ForbidDrawingAction = (peer, isForbidden) => _forbidDrawing?.Invoke(peer.PeerData.UserId, isForbidden)
         };
         added.IsWatchingCamera = _screenWatch.GetCamera(Model.Id, peerModel.UserId).IsWatched;
         UpdateWatchBlocks(added);
         added.SetSessionControls(_sessionControls);
+        ApplyDrawingBans(added);
         ApplyAccess(added);
         Peers.Insert(SortedIndexOf(added), added);
     }

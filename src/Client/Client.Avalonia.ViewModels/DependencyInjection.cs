@@ -80,6 +80,7 @@ public static class DependencyInjection
             provider.GetRequiredService<IScreenShareSettingsRepository>(),
             provider.GetRequiredService<IDismissedPromptsRepository>(),
             provider.GetRequiredService<ICoordinatorStateRepository>(),
+            provider.GetRequiredService<IScreenDrawingRepository>(),
             provider.GetService<ICameraDeviceProvider>(),
             provider.GetRequiredService<ICameraPreferencesRepository>(),
             provider.GetService<IScreenAwakeService>(),

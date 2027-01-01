@@ -9,6 +9,7 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using Client.Application.Ports;
 using Client.Application.Settings;
+using Client.Avalonia.Controls.Drawing;
 using Client.Core.Push;
 using Client.Core.Settings;
 using Client.Services;
@@ -26,7 +27,8 @@ namespace Client.Views.Overlay;
 
 /// <summary>
 /// Keeps an overlay over the games while the user wants one and is in a session: opens it, moves it to another monitor
-/// and closes it. What goes wrong here turns off only the overlay. UI thread.
+/// and closes it. The drawings of the viewers have their windows from here too, also when the user wants no overlay.
+/// What goes wrong here turns off only the overlay. UI thread.
 /// </summary>
 internal sealed partial class OverlayHost : IDisposable
 {
@@ -65,11 +67,12 @@ internal sealed partial class OverlayHost : IDisposable
     }
 
     // What the overlay stands on. A change of any part needs another one
-    private sealed record Target(ActiveHybridSessionVM Session, ObservableCollection<PeerVM> Members, Screen Screen);
+    private sealed record Target(ActiveHybridSessionVM Session, ObservableCollection<PeerVM> Members, Screen Screen,
+        bool IsOnlyForDrawings);
 
     public void Start()
     {
-        _settings.SettingsChanged += Update;
+        _settings.SettingsChanged += OnSettingsChanged;
         _hotKeys.SettingsChanged += ApplySettings;
         _hotKeys.Triggered += OnHotKey;
         _main.ChatMessageReceived += OnMessageReceived;
@@ -93,7 +96,7 @@ internal sealed partial class OverlayHost : IDisposable
             return;
 
         _isDisposed = true;
-        _settings.SettingsChanged -= Update;
+        _settings.SettingsChanged -= OnSettingsChanged;
         _hotKeys.SettingsChanged -= ApplySettings;
         _hotKeys.Triggered -= OnHotKey;
         _main.ChatMessageReceived -= OnMessageReceived;
@@ -121,8 +124,15 @@ internal sealed partial class OverlayHost : IDisposable
             return;
 
         _session = session;
+        // Another session, another chance
+        _isBroken = false;
+        if (session != null)
+            session.Drawing.CanHostShow = CanHostShowDrawings;
+
         _sessionSubscriptions.Disposable = session == null ? null : new CompositeDisposable
         {
+            session.Drawing.WatchProperty(nameof(HybridDrawingVM.IsAllowed), part => part.IsAllowed).Skip(1).Subscribe(_ => Update()),
+            ShowDrawings(session.Drawing.Own),
             // The list of the members comes a little later than the session
             session.Peers.WatchProperty(nameof(HybridPeersVM.PeerList), part => part.PeerList).Skip(1).Subscribe(_ => Update()),
             session.MyScreen.WatchProperty(nameof(HybridMyScreenVM.SharedInput), part => part.SharedInput).Skip(1).Subscribe(_ => Update())
@@ -134,10 +144,6 @@ internal sealed partial class OverlayHost : IDisposable
     {
         if (_isDisposed)
             return;
-
-        // Turned off and on again, it gets another chance
-        if (!_settings.Current.IsEnabled)
-            _isBroken = false;
 
         try
         {
@@ -160,12 +166,59 @@ internal sealed partial class OverlayHost : IDisposable
             Close();
         }
 
-        _hotKeys.SetActive(HotKeyAction.ToggleOverlay, _overlay != null);
+        _hotKeys.SetActive(HotKeyAction.ToggleOverlay, _target is { IsOnlyForDrawings: false });
+        UpdateDrawing();
+    }
+
+    private void OnSettingsChanged()
+    {
+        // Turned off and on again, it gets another chance
+        if (!_settings.Current.IsEnabled)
+            _isBroken = false;
+
+        Update();
+    }
+
+    private bool CanHostShowDrawings => OverlayPlatform.MayShowDrawings && !_isBroken && _platform is null or { CanHideFromCapture: true };
+
+    // Tells the session whether the viewers can draw on what it shares
+    private void UpdateDrawing()
+    {
+        if (_session is not { } session)
+            return;
+
+        var drawing = session.Drawing;
+        drawing.CanHostShow = CanHostShowDrawings;
+        drawing.CanShow = drawing.CanHostShow && FindSharedScreen(session.MyScreen.SharedInput) != null;
+    }
+
+    // The lines come from the session, and go to whatever overlay there is at the moment
+    private IDisposable ShowDrawings(StreamDrawingVM own)
+    {
+        void Show(StrokePart part, bool isOwn) => _overlay?.Draw(drawings => drawings.Show(part, isOwn));
+        void RemoveAuthor(int userId) => _overlay?.RemoveDrawingsOf(userId);
+        void Clear() => _overlay?.ClearDrawings();
+
+        own.Drawn += Show;
+        own.AuthorRemoved += RemoveAuthor;
+        own.Cleared += Clear;
+        return Disposable.Create(() =>
+        {
+            own.Drawn -= Show;
+            own.AuthorRemoved -= RemoveAuthor;
+            own.Cleared -= Clear;
+        });
     }
 
     private Target? FindTarget()
     {
-        if (_isBroken || !_settings.Current.IsEnabled || _session is not { Peers.PeerList.Peers: { } members } session)
+        if (_isBroken || _session is not { Peers.PeerList.Peers: { } members } session)
+            return null;
+
+        var sharedScreen = FindSharedScreen(session.MyScreen.SharedInput);
+        var isForDrawings = OverlayPlatform.MayShowDrawings && session.Drawing is { IsSupported: true, IsAllowed: true }
+                            && sharedScreen != null;
+        if (!_settings.Current.IsEnabled && !isForDrawings)
             return null;
 
         if (_platform == null)
@@ -179,7 +232,9 @@ internal sealed partial class OverlayHost : IDisposable
         if (!_platform.CanHideFromCapture && session.MyScreen.SharedInput != null)
             return null;
 
-        return FindScreen(session.MyScreen.SharedInput) is { } screen ? new Target(session, members, screen) : null;
+        // The game is most likely on the monitor that is shared, and without a share on the main one
+        var screen = sharedScreen ?? _window.Screens.Primary ?? _window.Screens.All.FirstOrDefault();
+        return screen == null ? null : new Target(session, members, screen, !_settings.Current.IsEnabled);
     }
 
     private async Task StartPlatformAsync()
@@ -206,23 +261,22 @@ internal sealed partial class OverlayHost : IDisposable
             await platform.DisposeAsync();
     }
 
-    // The game is most likely on the monitor that is shared, and without a share on the main one
-    private Screen? FindScreen(VideoInput? shared)
+    /// <returns>Null without a share, when a window is shared and when it cannot be told which monitor it is.</returns>
+    private Screen? FindSharedScreen(VideoInput? shared)
     {
         var screens = _window.Screens.All;
-        var found = shared switch
+        return shared switch
         {
             PipeWireVideoInput input => PortalMonitor.Find(input, screens.Select(screen => screen.Bounds).ToList()) is { } index
                 ? screens[index] : null,
             MonitorVideoInput input => screens.FirstOrDefault(screen => screen.TryGetPlatformHandle()?.Handle == input.Handle),
             _ => null
         };
-        return found ?? _window.Screens.Primary ?? screens.FirstOrDefault();
     }
 
     private void Open(Target target, IOverlayPlatform platform)
     {
-        var (session, members, screen) = target;
+        var (session, members, screen, _) = target;
         _overlay = new SessionOverlay(screen, new OverlaySession(members, session.StatusBar, _notices.Items,
             [session.ShowMessageBox, _main.ShowMessageBox], session.SelectSources), CreateLook(), platform, _logger)
         {
@@ -240,7 +294,8 @@ internal sealed partial class OverlayHost : IDisposable
 
     private void ApplySettings()
     {
-        if (_overlay is not { } overlay)
+        // With only the drawings of the viewers there is nothing to set up
+        if (_overlay is not { } overlay || _target is not { IsOnlyForDrawings: false })
             return;
 
         var look = CreateLook();
@@ -276,7 +331,7 @@ internal sealed partial class OverlayHost : IDisposable
     private void OnHotKey(HotKeyAction action)
     {
         // The default keys type a character: in the text of a message they are only that
-        if (action != HotKeyAction.ToggleOverlay || _overlay is not { } overlay
+        if (action != HotKeyAction.ToggleOverlay || _overlay is not { } overlay || _target is not { IsOnlyForDrawings: false }
             || (_window.IsActive && _window.FocusManager?.GetFocusedElement() is TextBox))
             return;
 
@@ -307,7 +362,7 @@ internal sealed partial class OverlayHost : IDisposable
     // In the main window the messages are seen without the overlay
     private void OnMessageReceived(PushPayload message)
     {
-        if (_overlay != null && _settings.Current.ShowsNotifications && !_main.IsWindowActive)
+        if (_overlay != null && _settings.Current is { IsEnabled: true, ShowsNotifications: true } && !_main.IsWindowActive)
             _notices.AddMessage(message);
     }
 

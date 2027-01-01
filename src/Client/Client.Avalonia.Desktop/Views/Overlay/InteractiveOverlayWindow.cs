@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Client.Avalonia.Controls.Drawing;
 using Client.Services.Overlay;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.Views.Sessions.Hybrid;

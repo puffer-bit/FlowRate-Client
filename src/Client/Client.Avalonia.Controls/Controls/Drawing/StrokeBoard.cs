@@ -4,20 +4,22 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Media;
 
-namespace Client.Views.Overlay;
+namespace Client.Avalonia.Controls.Drawing;
 
 /// <param name="Position">Where on the picture, from 0 to 1 in both directions.</param>
 /// <param name="Time">When it was drawn, by the clock of its author.</param>
-internal readonly record struct StrokePoint(Point Position, TimeSpan Time);
+public readonly record struct StrokePoint(Point Position, TimeSpan Time);
 
 /// <summary>The next points of a line. A line begins with its first part and has no last one: it just fades away.</summary>
-internal sealed record StrokePart(Guid StrokeId, int AuthorId, string Author, Color Color, IReadOnlyList<StrokePoint> Points);
+/// <param name="IsMark">Its one point is a mark, unless the line it belongs to is known already.</param>
+public sealed record StrokePart(int StrokeId, int AuthorId, string Author, Color Color, IReadOnlyList<StrokePoint> Points,
+    bool IsMark = false);
 
 /// <summary>
 /// The lines people draw over a picture, until they fade away. Knows neither where they come from nor where they are
 /// shown. UI thread.
 /// </summary>
-internal sealed class StrokeBoard(TimeProvider? time = null)
+public sealed class StrokeBoard(TimeProvider? time = null)
 {
     private const int MaxStrokesOfAuthor = 12;
     private static readonly TimeSpan Hold = TimeSpan.FromSeconds(4);
@@ -47,7 +49,7 @@ internal sealed class StrokeBoard(TimeProvider? time = null)
         if (points.Count == 0)
             return;
 
-        var stroke = _strokes.Find(known => known.Id == part.StrokeId && known.AuthorId == part.AuthorId);
+        var stroke = Find(part);
 
         if (stroke == null)
         {
@@ -61,6 +63,9 @@ internal sealed class StrokeBoard(TimeProvider? time = null)
         stroke.Add(points);
         Changed?.Invoke();
     }
+
+    /// <summary>The line this part belongs to is here already.</summary>
+    public bool Knows(StrokePart part) => Find(part) != null;
 
     /// <summary>Takes away everything one person has drawn.</summary>
     public void RemoveAuthor(int authorId)
@@ -98,7 +103,10 @@ internal sealed class StrokeBoard(TimeProvider? time = null)
         return next;
     }
 
-    internal sealed class Stroke
+    private Stroke? Find(StrokePart part) =>
+        _strokes.Find(known => known.Id == part.StrokeId && known.AuthorId == part.AuthorId);
+
+    public sealed class Stroke
     {
         // Minutes of drawing without a pause; the oldest part goes first
         private const int MaxPoints = 3000;
@@ -122,7 +130,7 @@ internal sealed class StrokeBoard(TimeProvider? time = null)
             _startedAt = time.GetTimestamp();
         }
 
-        public Guid Id { get; }
+        public int Id { get; }
         public int AuthorId { get; }
         public string Author { get; }
         public Color Color { get; }

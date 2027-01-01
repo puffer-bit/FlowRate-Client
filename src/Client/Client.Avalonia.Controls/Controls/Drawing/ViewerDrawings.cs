@@ -3,26 +3,28 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 
-namespace Client.Views.Overlay;
+namespace Client.Avalonia.Controls.Drawing;
 
 /// <summary>
-/// The marks and the lines of the viewers. They lie under everything else of the overlay, so they move into the clickable
-/// one while it is open: its window is always below the windows that let clicks through. UI thread.
+/// The marks and the lines people draw over a picture or a monitor, until they fade away. UI thread.
 /// </summary>
-internal sealed class ViewerDrawings : Panel
+public sealed class ViewerDrawings : Panel
 {
-    private readonly OverlayMarksLayer _marks = new();
+    private readonly MarksLayer _marks = new();
     private readonly StrokeBoard _strokes = new();
 
     public ViewerDrawings()
     {
         IsHitTestVisible = false;
-        var strokes = new OverlayStrokesLayer(_strokes);
+        var strokes = new StrokesLayer(_strokes);
         Children.Add(strokes);
         Children.Add(_marks);
         _marks.Emptied += OnEmptied;
         strokes.Emptied += OnEmptied;
     }
+
+    /// <summary>How many lines are shown, without the marks.</summary>
+    public int StrokesCount => _strokes.Strokes.Count;
 
     public bool IsEmpty => _marks.IsEmpty && _strokes.Strokes.Count == 0;
 
@@ -33,7 +35,16 @@ internal sealed class ViewerDrawings : Panel
     public void ShowMark(Point point, Color color, string? label, int? authorId = null) =>
         _marks.Add(point, color, label, authorId);
 
-    public void ShowStroke(StrokePart part) => _strokes.Add(part);
+    /// <summary>Shows a part of a line, or a mark.</summary>
+    /// <param name="isOwn">Drawn right here, so shown at once.</param>
+    public void Show(StrokePart part, bool isOwn = false)
+    {
+        if (part is { IsMark: true, Points: [var point] } && !_strokes.Knows(part))
+            ShowMark(new Point(Math.Clamp(point.Position.X, 0, 1), Math.Clamp(point.Position.Y, 0, 1)), part.Color,
+                part.Author, part.AuthorId);
+        else
+            _strokes.Add(part, isOwn);
+    }
 
     /// <summary>Takes away everything of one viewer.</summary>
     public void RemoveAuthor(int authorId)

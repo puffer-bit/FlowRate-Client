@@ -49,6 +49,7 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
     public HybridPopUpsVM PopUps { get; }
     public HybridPeersVM Peers { get; }
     public HybridWatchVM Watch { get; }
+    public HybridDrawingVM Drawing { get; }
     public HybridVoiceVM Voice { get; }
     public HybridMyScreenVM MyScreen { get; }
     public HybridMyCameraVM MyCamera { get; }
@@ -129,13 +130,15 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
             services.Sounds, services.Notifications, services.PeerStats);
         Call = new HybridCallVM(Context, coordinatorSession, Peers);
 
-        MyScreen = new HybridMyScreenVM(Context, session, _connection, PopUps, Gate, Peers, bus,
+        Drawing = new HybridDrawingVM(Context, coordinatorSession, session, _connection, Peers, services.ScreenDrawing,
+            services.ConnectionLogger);
+        MyScreen = new HybridMyScreenVM(Context, session, _connection, PopUps, Gate, Peers, Drawing, bus,
             SelectSources, services, _screenCastClient);
         MyCamera = new HybridMyCameraVM(Context, session, _connection, PopUps, Gate, Peers,
             SelectSources, services);
 
         Watch = new HybridWatchVM(Context, session, _connection, MyScreen, MyCamera, Peers, PopUps, services.Sounds,
-            services.Playback, services.ScreenWatch, services.MediaCapabilities);
+            services.Playback, services.ScreenWatch, services.MediaCapabilities, Drawing);
 
         if (services.ScreenAwake is { } screenAwake)
         {
@@ -158,9 +161,9 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
             .Subscribe(state => Gate.SetBroadcastState(state.First, state.Second)));
 
         // The order matters: the lifecycle updates the model and the transport state first, the peers come before
-        // their tiles, and the tiles appear before our voice starts. The bar goes last, after the gate's texts
+        // who may draw and their tiles, and the tiles appear before our voice starts. The bar goes last, after the gate's texts
         var logger = services.ConnectionLogger;
-        bus.Connect(new EventBus([Lifecycle, Peers, Watch, Gate, Voice, MyScreen, MyCamera, StatusBar], (exception, eventType, _) =>
+        bus.Connect(new EventBus([Lifecycle, Peers, Drawing, Watch, Gate, Voice, MyScreen, MyCamera, StatusBar], (exception, eventType, _) =>
             logger?.LogError(exception, "Handling {EventType} in session {SessionId} failed.", eventType.Name, Model.Id)));
         _events = new HybridSessionEventSource(hybridSessionModel.Id, bus, coordinatorSession, session, _connection,
             services.Audio, services.VoiceActivity, services.ScreenWatch, services.Playback, _screenCastClient);
@@ -187,6 +190,7 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
         _events.Dispose();
         Voice.Dispose();
         Watch.Dispose();
+        Drawing.Dispose();
         _peerStats.Clear(Model.Id);
 
         // Not when the call already let us go: kicked, ended or taken over by another device
@@ -212,6 +216,7 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
         {
             ToggleScreenShareCommand = MyScreen.ToggleCommand,
             ChangeScreenShareCommand = MyScreen.ChangeCommand,
+            ToggleViewersDrawingCommand = Drawing.ToggleCommand,
             ToggleCameraCommand = MyCamera.ToggleCommand,
             SwitchCameraCommand = MyCamera.SwitchCommand,
             ToggleMicrophoneCommand = Voice.ToggleMicrophoneCommand,
@@ -267,6 +272,8 @@ public sealed class ActiveHybridSessionVM : ReactiveObject, IMainWindowContentVM
             value => bar.IsMutedSpeechDetected = value);
 
         Bind(MyScreen, nameof(MyScreen.IsOn), part => part.IsOn, value => bar.IsScreenShareOn = value);
+        Bind(Drawing.Own, nameof(StreamDrawingVM.HasButton), part => part.HasButton, value => bar.IsDrawingPossible = value);
+        Bind(Drawing.Own, nameof(StreamDrawingVM.IsAllowed), part => part.IsAllowed, value => bar.CanViewersDraw = value);
         Bind(MyCamera, nameof(MyCamera.IsOn), part => part.IsOn, value => bar.IsCameraOn = value);
         Bind(Gate, nameof(Gate.LastWasCamera), part => part.LastWasCamera, value => bar.LastWasCamera = value);
         Bind(Gate, nameof(Gate.IsBusy), part => part.IsBusy, value => bar.IsBroadcastBusy = value);

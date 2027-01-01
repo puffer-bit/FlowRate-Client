@@ -42,6 +42,7 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
     private readonly ReactiveCommand<RxVoid, RxVoid> _changeScreen;
     private readonly ReactiveCommand<RxVoid, RxVoid> _toggleCamera;
     private readonly HybridPeersVM _peers;
+    private readonly HybridDrawingVM _drawing;
     private readonly HybridPopUpsVM _popUps;
     private readonly ISoundService _sounds;
     private readonly IPeerPlaybackService _playback;
@@ -98,7 +99,8 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
 
     public HybridWatchVM(HybridSessionContext context, IHybridSession session, HybridSessionConnection connection,
         HybridMyScreenVM myScreen, HybridMyCameraVM myCamera, HybridPeersVM peers, HybridPopUpsVM popUps, ISoundService sounds,
-        IPeerPlaybackService playback, IScreenWatchService screenWatch, IMediaCapabilities mediaCapabilities)
+        IPeerPlaybackService playback, IScreenWatchService screenWatch, IMediaCapabilities mediaCapabilities,
+        HybridDrawingVM drawing)
     {
         _context = context;
         _session = session;
@@ -108,6 +110,7 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
         _toggleCamera = myCamera.ToggleCommand;
         StopWatchingExpandedCommand = ReactiveCommand.Create(StopWatchingExpanded);
         _peers = peers;
+        _drawing = drawing;
         _popUps = popUps;
         _sounds = sounds;
         _playback = playback;
@@ -460,6 +463,7 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
             ToggleExpanded)
         {
             SourceType = source,
+            Drawing = source == MediaSourceType.Screen ? _drawing.For(userId) : null,
             AvatarUrl = _peers.ResolveAvatarUrl(userId),
             PictureShownChanged = OnPictureShownChanged,
             CanPopOut = Core.ApplicationRuntime.SupportsStreamWindows,

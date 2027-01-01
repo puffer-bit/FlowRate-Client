@@ -3,13 +3,13 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
 
-namespace Client.Views.Overlay;
+namespace Client.Avalonia.Controls.Drawing;
 
 /// <summary>The name of whoever put a mark or a line over the screen, drawn next to it.</summary>
-internal static class OverlayLabel
+internal static class DrawingLabel
 {
     // Readable over a small picture too
-    private const double MinFontSize = 12;
+    private const double MinFontSize = 11;
 
     /// <param name="radius">The size of a mark, which the text follows.</param>
     /// <param name="area">What the label stays inside of.</param>
