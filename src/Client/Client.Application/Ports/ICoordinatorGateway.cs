@@ -3,6 +3,7 @@ using Shared.Permissions;
 using Shared.Enums;
 using Shared.Enums.User;
 using Client.Core.Chat;
+using Client.Core.Moderation;
 using Client.Core.Coordinator;
 using Client.Core.Push;
 using Client.Core.Sessions;
@@ -151,6 +152,15 @@ public interface ICoordinatorGateway : IDisposable
     Task<IReadOnlyList<UserRelation>> GetUserRelations();
     Task<UserRelation> SetContact(int userId, bool isContact);
     Task<UserRelation> SetBlocked(int userId, bool isBlocked);
+
+    Task ReportMessage(int chatId, int messageId, ReportReason reason, string? comment);
+    Task ReportUser(int userId, ReportReason reason, string? comment);
+
+    /// <summary>The open reports and the last closed ones, for those who manage reports.</summary>
+    Task<IReadOnlyList<Report>> GetReports();
+    Task<Report> SetReportClosed(int reportId, bool isClosed);
+    Task<Report> DeleteReportedMessage(int reportId);
+
     /// <summary>Every user of the coordinator but the system one, by name.</summary>
     Task<IReadOnlyList<UserModel>> GetAllUsers();
 
@@ -329,6 +339,12 @@ public interface ICoordinatorGateway : IDisposable
     /// <paramref name="destination"/>. Failures come back as a result, never as an exception.
     /// </summary>
     Task<MediaTransferResult> DownloadAvatar(string avatarId, Stream destination, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Writes the image kept with a report into <paramref name="destination"/>. Failures come back as a result, never
+    /// as an exception.
+    /// </summary>
+    Task<MediaTransferResult> DownloadReportPreview(string previewId, Stream destination, CancellationToken cancellationToken);
 
     /// <summary>
     /// Writes the image of a link preview into <paramref name="destination"/>. Failures come back as a

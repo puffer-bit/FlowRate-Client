@@ -3,6 +3,7 @@ using Shared.Permissions;
 using Shared.Enums;
 using Shared.Enums.User;
 using Client.Core.Chat;
+using Client.Core.Moderation;
 using Client.Core.Coordinator;
 using Client.Core.Push;
 using Client.Core.Sessions;
@@ -159,6 +160,12 @@ public interface ICoordinatorSession : IDisposable
     /// login. Raised on any thread.
     /// </summary>
     event Action? UserRelationsChanged;
+
+    /// <summary>
+    /// Raised when <see cref="Reports"/> or the right to manage them changed, and after every login. Raised on any
+    /// thread.
+    /// </summary>
+    event Action? ReportsChanged;
 
     /// <summary>
     /// Raised with the current user after every login and reconnect, and when the server changes it.
@@ -479,6 +486,39 @@ public interface ICoordinatorSession : IDisposable
 
     Task<RequestResult> SetContact(int userId, bool isContact);
     Task<RequestResult> SetBlocked(int userId, bool isBlocked);
+
+    /// <summary>
+    /// The server takes reports to the moderators (<see cref="Shared.Protocol.ServerFeatures.Reports"/>); older servers
+    /// do not, and bots send none.
+    /// </summary>
+    bool HasReports { get; }
+
+    /// <summary>The current user sees the reports of others and closes them.</summary>
+    bool CanManageReports { get; }
+
+    /// <summary>
+    /// The open reports and the last closed ones, in no order; empty without <see cref="CanManageReports"/>. Reports
+    /// about the current user are never here.
+    /// </summary>
+    IReadOnlyCollection<Report> Reports { get; }
+
+    /// <param name="comment">Needed with <see cref="ReportReason.Other"/>.</param>
+    Task<RequestResult> ReportMessage(int chatId, int messageId, ReportReason reason, string? comment);
+
+    /// <inheritdoc cref="ReportMessage"/>
+    Task<RequestResult> ReportUser(int userId, ReportReason reason, string? comment);
+
+    Task<RequestResult> SetReportClosed(int reportId, bool isClosed);
+
+    /// <summary>
+    /// Deletes the reported message, in a chat the current user does not see as well. Needs a role above those of its
+    /// author. The report stays open.
+    /// </summary>
+    Task<RequestResult> DeleteReportedMessage(int reportId);
+
+    /// <inheritdoc cref="Client.Application.Ports.ICoordinatorGateway.DownloadReportPreview"/>
+    Task<MediaTransferResult> DownloadReportPreview(string previewId, Stream destination,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Finds users by name for a mention: those whose name starts with the query first, then those

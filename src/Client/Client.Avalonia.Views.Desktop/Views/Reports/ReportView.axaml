@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:common="clr-namespace:Client.Views.Common"
+             xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
+             xmlns:reports="clr-namespace:Client.Views.Shared.Reports;assembly=Client.Avalonia.Views.Common"
+             xmlns:reportsVm="clr-namespace:Client.ViewModels.Reports;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Views.Reports.ReportView"
+             x:DataType="reportsVm:ReportVM"
+             Background="{DynamicResource BackgroundBrush}"
+             MaxWidth="480" MaxHeight="640">
+    <dialogs:DialogLayout>
+        <dialogs:DialogHeader Icon="{StaticResource ReportIcon}" Title="{Binding Title}"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
+
+        <reports:ReportForm Grid.Row="2"/>
+
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="{StaticResource DialogFooterMargin}">
+            <Button Command="{Binding CloseCommand}" IsCancel="True" AutomationProperties.Name="{l:Text common.cancel}">
+                <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>
+            </Button>
+            <Button Theme="{StaticResource PrimaryButton}" Command="{Binding SendCommand}" MinWidth="110"
+                    HorizontalContentAlignment="Center" Content="{l:Text report.send}"/>
+        </StackPanel>
+    </dialogs:DialogLayout>
+</UserControl>

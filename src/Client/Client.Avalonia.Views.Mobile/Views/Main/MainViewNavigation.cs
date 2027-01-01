@@ -5,7 +5,9 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Client.Mobile.Views.Sessions.Chat;
+using Client.ViewModels.Reports;
 using Client.ViewModels.Sessions.Forward;
+using Client.Mobile.Views.Reports;
 using Client.Mobile.Views.Connections;
 using Client.Mobile.Views.Dialogs;
 using Client.Mobile.Views.Notifications;
@@ -49,6 +51,8 @@ internal sealed class MainViewNavigation
     private CreateSessionView? _createSessionView;
     private ContactsPage? _contactsPage;
     private ForwardMessagePage? _forwardPage;
+    private ReportPage? _reportPage;
+    private ReportsPage? _reportsPage;
     private ShareContentPage? _sharePage;
 
     private readonly Control _owner;
@@ -82,8 +86,8 @@ internal sealed class MainViewNavigation
             _hybridStatsPage = null;
         }
 
-        var overlay = (Control?)_connectView ?? (Control?)_sharePage ?? (Control?)_securityView ?? (Control?)_profileView
-                      ?? (Control?)_forwardPage ?? (Control?)_createSessionView ?? (Control?)_contactsPage ?? (Control?)_settingsView ?? (Control?)_notificationsPage
+        var overlay = (Control?)_connectView ?? (Control?)_sharePage ?? (Control?)_securityView ?? (Control?)_reportPage ?? (Control?)_profileView
+                      ?? (Control?)_forwardPage ?? (Control?)_createSessionView ?? (Control?)_contactsPage ?? (Control?)_reportsPage ?? (Control?)_settingsView ?? (Control?)_notificationsPage
                       ?? _hybridStatsPage;
         return overlay;
     }
@@ -130,6 +134,15 @@ internal sealed class MainViewNavigation
             return true;
         }
 
+        if (_reportPage?.DataContext is ReportVM report)
+        {
+            // A report on its way is waited for
+            if (!report.IsBusy)
+                report.CloseCommand.Execute().Subscribe();
+
+            return true;
+        }
+
         if (_profileView?.DataContext is UserProfileWindowVM profile)
         {
             // Back leaves the editing first, then the profile; a name being saved is waited for
@@ -157,6 +170,12 @@ internal sealed class MainViewNavigation
         if (_contactsPage?.DataContext is ContactsVM contacts)
         {
             contacts.CloseCommand.Execute().Subscribe();
+            return true;
+        }
+
+        if (_reportsPage?.DataContext is ReportsVM reports)
+        {
+            reports.CloseCommand.Execute().Subscribe();
             return true;
         }
 
@@ -393,6 +412,56 @@ internal sealed class MainViewNavigation
         finally
         {
             _contactsPage = null;
+            _showCurrentScreen();
+        }
+    }
+
+    /// <summary>Shows the form that reports a message or a user until it is sent or closed.</summary>
+    public async Task ShowReportAsync(ReportVM report)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = report.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _reportPage = new ReportPage { DataContext = report };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _reportPage = null;
+            _showCurrentScreen();
+        }
+    }
+
+    /// <summary>Shows the reports of users until they are closed.</summary>
+    public async Task ShowReportsAsync(ReportsVM reports)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = reports.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _reportsPage = new ReportsPage { DataContext = reports };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _reportsPage = null;
             _showCurrentScreen();
         }
     }

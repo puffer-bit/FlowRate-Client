@@ -115,4 +115,7 @@ public sealed partial class CoordinatorSession
 
     [LoggerMessage(LogLevel.Warning, "[{Coordinator}] Contacts and blocked users not loaded: {Result}")]
     private partial void LogRelationsNotLoaded(string coordinator, ErrorCode result);
+
+    [LoggerMessage(LogLevel.Warning, "[{Coordinator}] Reports not loaded: {Result}")]
+    private partial void LogReportsNotLoaded(string coordinator, ErrorCode result);
 }

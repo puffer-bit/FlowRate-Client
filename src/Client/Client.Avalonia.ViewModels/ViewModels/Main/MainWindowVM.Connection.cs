@@ -599,6 +599,7 @@ public sealed partial class MainWindowVM
             sessions.RemoveFromGroup = SessionsList.RemoveFromGroupAsync;
             sessions.ShowCallSession = ShowCallSession;
             sessions.ForwardMessage = ForwardMessage;
+            sessions.ReportMessage = ReportAsync;
             SessionsList.ShowCallSession = ShowCallSession;
             sessions.SessionClosed += OnSessionClosed;
             sessions.HybridSessionChanged += OnHybridSessionChanged;

@@ -2983,5 +2983,77 @@
         "type": "int"
       }
     }
-  }
+  },
+  "report.action": "Report",
+  "report.title.message": "Report a message",
+  "report.title.user": "Report a user",
+  "report.user": "User of the server",
+  "report.reason": "What is wrong",
+  "report.reason.spam": "Spam or fraud",
+  "report.reason.abuse": "Insults or harassment",
+  "report.reason.violence": "Threats or violence",
+  "report.reason.sexual": "Sexual content",
+  "report.reason.childHarm": "Harm to children",
+  "report.reason.other": "Something else",
+  "report.comment": "Details, if needed",
+  "report.comment.other": "Tell what happened",
+  "report.alsoBlock": "Block as well",
+  "report.send": "Send",
+  "report.sent": "The report was sent to the moderators",
+  "report.sent.blocked": "The report was sent, the user is blocked",
+  "report.error.tooMany": "You have too many open reports. Wait until the moderators look through them.",
+  "report.error.messageGone": "The message is no longer there.",
+  "report.error.userGone": "The user is no longer there.",
+  "report.error.reportGone": "The report is no longer there.",
+  "report.error.openAnother": "There is already an open report about the same.",
+  "report.error.failed": "The server did not accept it. Try again later.",
+  "report.list.title": "Reports",
+  "report.noOpen": "No new reports",
+  "report.closed": "Closed · {count}",
+  "@report.closed": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "report.empty.title": "No reports",
+  "report.empty.text": "New reports of users will show here",
+  "report.about.user": "Report about the user",
+  "report.chat.direct": "Direct chat",
+  "report.chat.group": "Group “{name}”",
+  "@report.chat.group": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "report.time.today": "today, {time}",
+  "@report.time.today": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "report.time.yesterday": "yesterday, {time}",
+  "@report.time.yesterday": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "report.menu": "More actions",
+  "report.reopen": "Open again",
+  "report.done.deleted": "Message deleted",
+  "report.done.banned": "User banned",
+  "report.done.closed": "Closed {time}",
+  "@report.done.closed": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "report.done.closedBy": "Closed by {name}, {time}",
+  "@report.done.closedBy": {
+    "placeholders": {
+      "name": {},
+      "time": {}
+    }
+  },
+  "roles.permission.reports": "Manage reports",
+  "roles.permission.reports.description": "See the reports of users, close them and delete the reported messages of those below."
 }

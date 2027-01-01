@@ -10,6 +10,7 @@ using Client.Application.Coordinator;
 using Client.Application.Sounds;
 using Client.Core.Push;
 using Client.Views.People;
+using Client.Views.Reports;
 using Client.Views.Connections;
 using Client.Views.Dialogs;
 using Client.Views.Profile;
@@ -63,6 +64,12 @@ public sealed partial class MainView : ViewControl<MainWindowVM>
                 .DisposeWith(disposables);
             ViewModel!.ShowForwardWindow
                 .RegisterDialogHandler(this, () => new ForwardMessageView(), fillWindow: true)
+                .DisposeWith(disposables);
+            ViewModel!.ShowReportWindow
+                .RegisterDialogHandler(this, () => new ReportView())
+                .DisposeWith(disposables);
+            ViewModel!.ShowReportsWindow
+                .RegisterDialogHandler(this, () => new ReportsView(), fillWindow: true)
                 .DisposeWith(disposables);
             ViewModel!.ShowContactsWindow
                 .RegisterDialogHandler(this, () => new ContactsView(), fillWindow: true)

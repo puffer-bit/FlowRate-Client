@@ -1,6 +1,7 @@
 using System.Reflection;
 using Client.Application.Coordinator;
 using Client.Core.Coordinator;
+using Client.Core.Moderation;
 using Client.Core.Sessions;
 using Client.Core.Users;
 using Shared.Enums;
@@ -61,6 +62,31 @@ public sealed class PeopleServer
         return user;
     }
 
+    public Dictionary<int, Report> Reports { get; } = [];
+    public event Action? ReportsChanged;
+    public bool IsReportsFollowed => ReportsChanged != null;
+
+    /// <summary>What was reported, and why the next report or change of one is refused.</summary>
+    public List<string> Sent { get; } = [];
+    public ErrorCode? ReportError { get; set; }
+
+    private Task<RequestResult> Report(string what)
+    {
+        if (ReportError is { } error)
+            return Task.FromResult<RequestResult>(error);
+        Sent.Add(what);
+        return Task.FromResult(RequestResult.Success);
+    }
+
+    private Task<RequestResult> Change(int id, Func<Report, Report> change)
+    {
+        if (ReportError is { } error)
+            return Task.FromResult<RequestResult>(error);
+        Reports[id] = change(Reports[id]);
+        ReportsChanged?.Invoke();
+        return Task.FromResult(RequestResult.Success);
+    }
+
     private Task<RequestResult> Change(int id, Func<UserRelation, UserRelation> change)
     {
         _relations[id] = change(_relations.GetValueOrDefault(id, new UserRelation(_users[id], false, false)));
@@ -114,6 +140,21 @@ public sealed class PeopleServer
                 Written.Add(((int)args[0]!, $"forward {args[1]}/{args[2]}"));
                 return Task.FromResult(RequestResult.Success);
             case "get_Permissions": return Permissions;
+            case "get_HasReports": return true;
+            case "get_Reports": return Reports.Values.ToList();
+            case "add_ReportsChanged": ReportsChanged += (Action)args[0]!; return null;
+            case "remove_ReportsChanged": ReportsChanged -= (Action)args[0]!; return null;
+            case "add_PermissionsChanged" or "remove_PermissionsChanged": return null;
+            case nameof(ICoordinatorSession.ReportMessage):
+                return Report($"message {args[0]}/{args[1]} {args[2]} {args[3]}");
+            case nameof(ICoordinatorSession.ReportUser):
+                return Report($"user {args[0]} {args[1]} {args[2]}");
+            case nameof(ICoordinatorSession.SetReportClosed):
+                return Change((int)args[0]!, report => report with { ClosedAt = (bool)args[1]! ? DateTimeOffset.UtcNow : null });
+            case nameof(ICoordinatorSession.DeleteReportedMessage):
+                return Change((int)args[0]!, report => report with { Message = report.Message! with { IsDeleted = true } });
+            case nameof(ICoordinatorSession.DownloadReportPreview):
+                return Task.FromResult(Client.Core.Chat.MediaTransferResult.NotFound);
             case nameof(ICoordinatorSession.IsUserDeleted): return !_users.ContainsKey((int)args[0]!);
             case nameof(ICoordinatorSession.GetUsers):
                 return Task.FromResult<IReadOnlyDictionary<int, UserModel>>(((IEnumerable<int>)args[0]!)

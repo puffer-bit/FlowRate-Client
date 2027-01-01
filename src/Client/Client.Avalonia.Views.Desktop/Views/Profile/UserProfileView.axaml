@@ -100,7 +100,7 @@
                     </UniformGrid>
                 </Panel>
 
-                <!-- Contacts and blocking -->
+                <!-- Contacts, blocking and the report -->
                 <Panel IsVisible="{Binding HasRelationActions}">
                     <UniformGrid Rows="1" Margin="-4,0" IsVisible="{Binding !IsEditing}">
                         <buttons:TileButton Icon="{StaticResource PlusIcon}" Text="{l:Text people.contact.add}"
@@ -111,6 +111,8 @@
                                             Command="{Binding Block}" IsVisible="{Binding CanBlock}"/>
                         <buttons:TileButton Icon="{StaticResource StopHandIcon}" Text="{l:Text people.unblock}"
                                             Command="{Binding Unblock}" IsVisible="{Binding CanUnblock}"/>
+                        <buttons:TileButton Icon="{StaticResource ReportIcon}" Text="{l:Text report.action}"
+                                            Command="{Binding StartReport}" IsVisible="{Binding CanReport}"/>
                     </UniformGrid>
                 </Panel>
 

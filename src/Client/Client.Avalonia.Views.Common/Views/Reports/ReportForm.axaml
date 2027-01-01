@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:reportsVm="clr-namespace:Client.ViewModels.Reports;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Views.Shared.Reports.ReportForm"
+             x:CompileBindings="True" x:DataType="reportsVm:ReportVM">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="{StaticResource FormFieldMargin}" Spacing="12">
+            <!-- What the report is about -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <avatars:UserAvatar Width="34" Height="34" UserName="{Binding Target.Name}" AvatarUrl="{Binding Target.AvatarUrl}"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Theme="{StaticResource PersonName}" Text="{Binding Target.Name}"/>
+                    <TextBlock Theme="{StaticResource PersonStatus}" Text="{Binding Summary}"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Spacing="2">
+                <TextBlock Theme="{StaticResource FieldLabel}" Margin="0,0,0,4" Text="{l:Text report.reason}"/>
+                <!-- Moved out by the padding of the rows, so their texts stand under the label -->
+                <ItemsControl ItemsSource="{Binding Reasons}" Margin="-10,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="reportsVm:ReportReasonVM">
+                            <Button Theme="{StaticResource PersonRow}" Click="Reason_Click">
+                                <Grid ColumnDefinitions="*,Auto" MinHeight="24">
+                                    <TextBlock Theme="{StaticResource Body}" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Text}"/>
+                                    <Border Grid.Column="1" Theme="{StaticResource PersonCheck}" Classes.picked="{Binding IsPicked}">
+                                        <Path Width="10" Height="8" Stretch="Uniform" Data="M0,4 L4,8 L11,0"
+                                              Stroke="{DynamicResource OnAccentTextBrush}" StrokeThickness="2"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsPicked}"/>
+                                    </Border>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <TextBox PlaceholderText="{Binding CommentHint}" Text="{Binding Comment}" MaxLength="{Binding CommentMaxLength}"
+                     AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" MinHeight="80" MaxHeight="120"/>
+            <CheckBox IsVisible="{Binding CanBlock}" IsChecked="{Binding AlsoBlock}" Content="{l:Text report.alsoBlock}"/>
+            <TextBlock Theme="{StaticResource FieldError}" TextWrapping="Wrap" Text="{Binding Error}"
+                       IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <!-- The last line does not touch the edge when the form scrolls -->
+            <Border Height="1"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

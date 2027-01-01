@@ -22,6 +22,7 @@ using Shared.Models.Responses.SessionActions.Generic;
 using Shared.Models.Responses.SessionActions.HybridSession;
 using Shared.Validation;
 using Client.Core.Chat;
+using Client.Core.Moderation;
 using Client.Core.Coordinator;
 using Client.Core.Push;
 using Client.Core.Sessions;
@@ -181,6 +182,25 @@ internal sealed partial class CoordinatorGateway
     public async Task<UserRelation> SetBlocked(int userId, bool isBlocked) =>
         (await SendRequestAsync<CoordinatorUserRelationResponse>(new CoordinatorSetBlockedRequest(userId, isBlocked)))
         .Relation.ToModel();
+
+    public Task ReportMessage(int chatId, int messageId, ReportReason reason, string? comment) =>
+        SendRequestAsync<CoordinatorReportSentResponse>(
+            new CoordinatorReportMessageRequest(chatId, messageId, reason, comment));
+
+    public Task ReportUser(int userId, ReportReason reason, string? comment) =>
+        SendRequestAsync<CoordinatorReportSentResponse>(new CoordinatorReportUserRequest(userId, reason, comment));
+
+    public async Task<IReadOnlyList<Report>> GetReports() =>
+        (await SendRequestAsync<CoordinatorReportsResponse>(new CoordinatorReportsRequest()))
+        .Reports.Select(report => report.ToModel()).ToList();
+
+    public async Task<Report> SetReportClosed(int reportId, bool isClosed) =>
+        (await SendRequestAsync<CoordinatorReportResponse>(new CoordinatorSetReportClosedRequest(reportId, isClosed)))
+        .Report.ToModel();
+
+    public async Task<Report> DeleteReportedMessage(int reportId) =>
+        (await SendRequestAsync<CoordinatorReportResponse>(new CoordinatorDeleteReportedMessageRequest(reportId)))
+        .Report.ToModel();
 
     public async Task<IReadOnlyList<UserModel>> SetChatViewersSubscription(int chatId,
         Guid subscriptionId, bool subscribe)

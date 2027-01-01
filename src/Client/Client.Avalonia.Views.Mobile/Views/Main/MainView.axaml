@@ -283,6 +283,14 @@
 
                     <menus:MenuItemButton Icon="{StaticResource BaseUsersIcon}" Content="{l:Text people.title}"
                                           IsVisible="{Binding ServerTitle.HasContacts}" Click="OnContactsClick"/>
+                    <menus:MenuItemButton Icon="{StaticResource ReportIcon}"
+                                          IsVisible="{Binding ServerTitle.HasReports}"
+                                          Click="OnReportsClick">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock VerticalAlignment="Center" Text="{l:Text report.list.title}"/>
+                            <indicators:UnreadBadge UnreadCount="{Binding ServerTitle.OpenReportCount}" ShowsUnread="True"/>
+                        </StackPanel>
+                    </menus:MenuItemButton>
                     <menus:MenuItemButton Icon="{StaticResource KeyIcon}" Content="{l:Text accountSecurity.open}"
                                           Click="OnManageSecurityClick"/>
                     <menus:MenuItemButton Icon="{StaticResource CopyIcon}" Content="{l:Text main.server.copyAddress}"

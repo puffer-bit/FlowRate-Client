@@ -101,6 +101,10 @@ public sealed partial class CoordinatorSession
                 ApplyRelation(relationChanged.Relation);
                 break;
 
+            case ReportChangedEvent reportChanged:
+                ApplyReport(reportChanged.Report);
+                break;
+
             case SessionAddedEvent added:
                 RaiseSessionAdded(added.Session);
                 break;

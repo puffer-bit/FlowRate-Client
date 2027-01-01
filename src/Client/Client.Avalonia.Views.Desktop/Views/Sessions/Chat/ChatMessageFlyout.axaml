@@ -128,6 +128,9 @@
                 <menus:MenuItemButton Icon="{StaticResource UserIcon}" Content="{l:Text peer.viewProfile}" Gesture="P"
                                       IsEnabled="{Binding !IsSenderDeleted}"
                                       Command="{Binding ViewProfile}"/>
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource ReportIcon}" Content="{l:Text report.action}"
+                                      IsVisible="{Binding CanReport}"
+                                      Command="{Binding StartReport}"/>
                 <menus:MenuItemButton IsDanger="True" Icon="{StaticResource StopHandIcon}" Content="{l:Text people.block}"
                                       IsVisible="{Binding CanBlockSender}"
                                       Command="{Binding BlockSender}"/>

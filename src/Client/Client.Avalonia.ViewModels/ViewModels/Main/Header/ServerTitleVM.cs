@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Client.Avalonia.Localization;
@@ -138,6 +139,23 @@ public sealed class ServerTitleVM : ReactiveObject
     /// <summary>The server keeps contacts; older ones do not.</summary>
     public bool HasContacts => _coordinatorSession?.HasUserRelations == true;
 
+    public ReactiveCommand<RxVoid, RxVoid> OpenReportsCommand { get; }
+
+    /// <summary>The server takes reports, and the current user manages them.</summary>
+    public bool HasReports => _coordinatorSession?.CanManageReports == true;
+
+    /// <summary>The reports nobody has closed yet.</summary>
+    public int OpenReportCount => _coordinatorSession?.Reports.Count(report => report.IsOpen) ?? 0;
+
+    // Raised on the socket thread
+    private void OnReportsChanged() => Dispatcher.UIThread.Post(RaiseReports);
+
+    private void RaiseReports()
+    {
+        this.RaisePropertyChanged(nameof(HasReports));
+        this.RaisePropertyChanged(nameof(OpenReportCount));
+    }
+
     // Raised on the socket thread, on every login too
     private void OnUserRelationsChanged() =>
         global::Avalonia.Threading.Dispatcher.UIThread.Post(() => this.RaisePropertyChanged(nameof(HasContacts)));
@@ -147,12 +165,14 @@ public sealed class ServerTitleVM : ReactiveObject
         ReactiveCommand<RxVoid, RxVoid> openSettingsCommand,
         ReactiveCommand<RxVoid, RxVoid> disconnectCommand,
         ReactiveCommand<RxVoid, RxVoid> manageSecurityCommand,
-        ReactiveCommand<RxVoid, RxVoid> openContactsCommand, AccessVM access)
+        ReactiveCommand<RxVoid, RxVoid> openContactsCommand,
+        ReactiveCommand<RxVoid, RxVoid> openReportsCommand, AccessVM access)
     {
         ToggleListModeCommand = ReactiveCommand.Create(() => SessionList?.ToggleListMode());
         ToggleServerLinkCommand = ReactiveCommand.Create(() => { IsServerLinkShown = HasServerLink && !IsServerLinkShown; });
         ManageSecurityCommand = manageSecurityCommand;
         OpenContactsCommand = openContactsCommand;
+        OpenReportsCommand = openReportsCommand;
         Access = access;
         OpenSettingsCommand = openSettingsCommand;
         CreateSessionCommand = createSessionCommand;
@@ -174,10 +194,13 @@ public sealed class ServerTitleVM : ReactiveObject
             _coordinatorSession.CoordinatorReconfigured -= OnCoordinatorReconfigured;
             _coordinatorSession.OnlineUsersChanged -= OnOnlineUsersChanged;
             _coordinatorSession.UserRelationsChanged -= OnUserRelationsChanged;
+            _coordinatorSession.ReportsChanged -= OnReportsChanged;
         }
         _coordinatorSession = coordinatorSession;
         _coordinatorSession.UserRelationsChanged += OnUserRelationsChanged;
+        _coordinatorSession.ReportsChanged += OnReportsChanged;
         this.RaisePropertyChanged(nameof(HasContacts));
+        RaiseReports();
         _coordinatorSession.CoordinatorReconfigured += OnCoordinatorReconfigured;
         _coordinatorSession.OnlineUsersChanged += OnOnlineUsersChanged;
         
@@ -204,8 +227,10 @@ public sealed class ServerTitleVM : ReactiveObject
         {
             _coordinatorSession.CoordinatorReconfigured -= OnCoordinatorReconfigured;
             _coordinatorSession.OnlineUsersChanged -= OnOnlineUsersChanged;
+            _coordinatorSession.ReportsChanged -= OnReportsChanged;
         }
         _coordinatorSession = null;
+        RaiseReports();
         
         MaxUsersOnline = 0;
         UsersOnline = 0;

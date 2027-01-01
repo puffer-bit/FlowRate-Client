@@ -1956,6 +1956,19 @@
         </DrawingGroup>
     </DrawingImage>
 
+    <!-- A red flag: a report to the moderators. Source: Icons/ReportIcon.svg -->
+    <DrawingImage x:Key="ReportIcon">
+        <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">
+            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
+            <GeometryDrawing Brush="#D9534F" Geometry="M6,4.5 C9,2.8 11.5,6.2 19,4.5 L16.6,9 L19,13.5 C11.5,15.2 9,11.8 6,13.5 Z"/>
+            <GeometryDrawing Geometry="M6,3.5 V21">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="{DynamicResource PrimaryTextBrush}" Thickness="1.7" LineCap="Round"/>
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingGroup>
+    </DrawingImage>
+
     <!-- Scissors with blue rings (cut). Source: Icons/ChatView/CutIcon.svg -->
     <DrawingImage x:Key="CutIcon">
         <DrawingGroup ClipGeometry="M0,0 H24 V24 H0 Z">

@@ -14,7 +14,8 @@ public sealed record ForwardSource(ChatMessageModel Message, string Author, stri
         (message.IsForwarded ? message.ForwardedFromName : message.SenderName) ?? Strings.Get("chat.unknownUser"),
         SummaryOf(message));
 
-    private static string SummaryOf(ChatMessageVM message)
+    /// <summary>The text of a message on one line, or what it is without one.</summary>
+    public static string SummaryOf(ChatMessageVM message)
     {
         if (message.Body is { } body && ChatMarkdown.Render(body).Text.ReplaceLineEndings(" ").Trim() is { Length: > 0 } text)
             return text;

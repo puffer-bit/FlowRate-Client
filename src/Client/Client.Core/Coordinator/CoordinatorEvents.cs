@@ -1,6 +1,7 @@
 using Shared.Enums;
 using Shared.Models.Media;
 using Client.Core.Chat;
+using Client.Core.Moderation;
 using Client.Core.Sessions;
 using Client.Core.Sessions.Hybrid;
 using Client.Core.Users;
@@ -69,6 +70,9 @@ public sealed record UserDeletedEvent(int UserId) : CoordinatorEvent;
 
 /// <summary>The current user added or blocked somebody, or took it back, on any of their devices.</summary>
 public sealed record UserRelationChangedEvent(UserRelation Relation) : CoordinatorEvent;
+
+/// <summary>A new report, or one that changed; only those who manage reports hear of it.</summary>
+public sealed record ReportChangedEvent(Report Report) : CoordinatorEvent;
 
 /// <summary>A user connected or disconnected; carries how many are connected now.</summary>
 public sealed record OnlineUsersChangedEvent(int ConnectedUsersCount) : CoordinatorEvent;

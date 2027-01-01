@@ -3,6 +3,7 @@ using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
 using Client.Core.Chat;
 using Client.Core.Coordinator;
+using Client.Core.Moderation;
 using Client.Core.Push;
 using Client.Core.Sessions;
 using Client.Core.Users;
@@ -55,6 +56,21 @@ public class FakeGateway : DispatchProxy
 
     /// <summary>What the server refuses the requests about contacts and blocked users with.</summary>
     public ErrorCode? RelationsError { get; set; }
+
+    /// <summary>The reports for those who manage them, by id.</summary>
+    public Dictionary<int, Report> Reports { get; } = [];
+
+    /// <summary>Holds back the list of reports until it is done.</summary>
+    public Task ReportsReady { get; set; } = Task.CompletedTask;
+    public int ReportRequests { get; private set; }
+
+    private async Task<IReadOnlyList<Report>> GetReports()
+    {
+        ReportRequests++;
+        var reports = Reports.Values.ToList();
+        await ReportsReady;
+        return reports;
+    }
 
     private Task<UserRelation> SetRelation(int userId, Func<UserRelation, UserRelation> change)
     {
@@ -383,6 +399,13 @@ public class FakeGateway : DispatchProxy
                 return RelationsError is { } relationsError
                     ? Fail<IReadOnlyList<UserRelation>>(relationsError)
                     : Task.FromResult<IReadOnlyList<UserRelation>>(Relations.Values.ToList());
+            case nameof(ICoordinatorGateway.GetReports):
+                return GetReports();
+            case nameof(ICoordinatorGateway.SetReportClosed):
+                return Task.FromResult(Reports[(int)args![0]!] = Reports[(int)args[0]!] with
+                {
+                    ClosedAt = (bool)args[1]! ? DateTimeOffset.UtcNow : null
+                });
             case nameof(ICoordinatorGateway.SetContact):
                 return SetRelation((int)args![0]!, relation => relation with { IsContact = (bool)args[1]! });
             case nameof(ICoordinatorGateway.SetBlocked):

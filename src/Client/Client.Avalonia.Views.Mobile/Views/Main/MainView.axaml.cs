@@ -171,6 +171,16 @@ public sealed partial class MainView : UserControl
             await _navigation.ShowShareAsync(context.Input);
             context.SetOutput(RxVoid.Default);
         });
+        viewModel.ShowReportWindow.RegisterHandler(async context =>
+        {
+            await _navigation.ShowReportAsync(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
+        viewModel.ShowReportsWindow.RegisterHandler(async context =>
+        {
+            await _navigation.ShowReportsAsync(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
         viewModel.ShowContactsWindow.RegisterHandler(async context =>
         {
             await _navigation.ShowContactsAsync(context.Input);

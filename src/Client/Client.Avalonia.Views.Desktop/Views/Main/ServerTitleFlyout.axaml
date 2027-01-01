@@ -5,6 +5,7 @@
              xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
              xmlns:images="clr-namespace:Client.Avalonia.Controls.Images;assembly=Client.Avalonia.Controls"
              x:DataType="mainVm:ServerTitleVM"
              x:Class="Client.Views.Main.ServerTitleFlyout"
@@ -64,6 +65,14 @@
                               menus:FlyoutMenu.CloseOnClick="True"
                               IsVisible="{Binding HasContacts}"
                               Command="{Binding OpenContactsCommand}"/>
+        <menus:MenuItemButton Icon="{StaticResource ReportIcon}" menus:FlyoutMenu.CloseOnClick="True"
+                              IsVisible="{Binding HasReports}"
+                              Command="{Binding OpenReportsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock VerticalAlignment="Center" Text="{l:Text report.list.title}"/>
+                <indicators:UnreadBadge UnreadCount="{Binding OpenReportCount}" ShowsUnread="True"/>
+            </StackPanel>
+        </menus:MenuItemButton>
         <menus:MenuItemButton Icon="{StaticResource KeyIcon}" Content="{l:Text accountSecurity.open}"
                               menus:FlyoutMenu.CloseOnClick="True"
                               Command="{Binding ManageSecurityCommand}"/>

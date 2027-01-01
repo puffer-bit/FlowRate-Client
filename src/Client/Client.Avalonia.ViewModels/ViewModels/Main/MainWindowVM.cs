@@ -303,6 +303,7 @@ public sealed partial class MainWindowVM : ReactiveObject
 
     /// <summary>The contacts and the blocked users, from the menu of the server.</summary>
     public ReactiveCommand<RxVoid, RxVoid> OpenContactsCommand { get; }
+    public ReactiveCommand<RxVoid, RxVoid> OpenReportsCommand { get; }
     public Interaction<ContactsVM, RxVoid> ShowContactsWindow { get; } = new();
     private ContactsVM? _contacts;
     public ReactiveCommand<RxVoid, RxVoid> ToggleFullscreenCommand { get; }
@@ -419,6 +420,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         CreateSessionCommand = ReactiveCommand.CreateFromTask(() => CreateNewSession(null, CreateStep.Channel));
         CreatePrivateChatCommand = ReactiveCommand.CreateFromTask(() => CreateNewSession(null, CreateStep.Person));
         OpenContactsCommand = ReactiveCommand.CreateFromTask(OpenContacts);
+        OpenReportsCommand = ReactiveCommand.CreateFromTask(OpenReports);
         ToggleFullscreenCommand = ReactiveCommand.Create(() => { IsContentFullScreen = !IsContentFullScreen; });
         ShowHybridSessionCommand = ReactiveCommand.Create(() => ChangeContent(OpenedSessions?.HybridSession));
         _changeChatSessionSettingsCommand = ReactiveCommand.CreateFromTask<(int SessionId, string Name, string? Description), RequestResult>(
@@ -461,7 +463,8 @@ public sealed partial class MainWindowVM : ReactiveObject
             Relations = _users.Relations
         };
         ServerTitle = new ServerTitleVM(CreateSessionCommand, SessionsList.CreateCategoryCommand,
-            OpenServerSettingsCommand, DisconnectCommand, _users.ManageSecurityCommand, OpenContactsCommand, Access)
+            OpenServerSettingsCommand, DisconnectCommand, _users.ManageSecurityCommand, OpenContactsCommand,
+                OpenReportsCommand, Access)
         { SessionList = SessionsList };
         SessionsList.ShowGroupEditor = ShowCreateSessionWindow;
         SessionsList.Avatars = _avatars;
@@ -470,6 +473,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         _users.OpenDirectChat = user => OpenDirectChatAsync(user, call: false);
         _users.CallUser = user => OpenDirectChatAsync(user, call: true);
         _users.FindDirectChat = SessionsList.FindDirectChat;
+        _users.ReportUser = ReportAsync;
         UserCard = new UserCardVM(_users.EditProfileCommand, _users.ViewProfileCommand, _users.SetStatusCommand);
         _autoConnect = new AutoConnectVM(coordinatorFactory, accounting, behaviorService, StatusLine, ShowMessageBox,
             session => LoginPromptVM.Attach(session, AskLogin), () => _coordinatorSession != null,
@@ -952,9 +956,11 @@ public sealed partial class MainWindowVM : ReactiveObject
     private async Task OpenDirectChatAsync(UserModel user, bool call)
     {
         if (_coordinatorSession is not { } coordinator) return;
-        // Asked for from a profile that was opened over the contacts
+        // Asked for from a profile that was opened over the contacts or the reports
         if (_contacts is { } contacts)
             await contacts.CloseCommand.Execute();
+        if (_reports is { } reports)
+            await reports.CloseCommand.Execute();
         var result = await coordinator.CreateConversation(new NewSessionModel("Direct",
             coordinator.GetCurrentUser().Id,
             new NewChatSessionOptions(Kind: Shared.Enums.ChatKind.Direct, MemberIds: [user.Id])));

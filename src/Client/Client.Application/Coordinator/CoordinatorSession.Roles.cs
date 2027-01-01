@@ -61,6 +61,7 @@ public sealed partial class CoordinatorSession
     {
         _roles = roles;
         UpdatePermissions();
+        FollowReports(isLogin: false);
     }
 
     /// <summary>Follows the roles and the roles of the current user; raised only when something changed.</summary>

@@ -11,6 +11,7 @@ using Client.Services;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.People;
 using Client.ViewModels.Profile;
+using Client.ViewModels.Reports;
 using ReactiveUI;
 using Shared.Enums;
 using Shared.Enums.User;
@@ -33,6 +34,9 @@ public sealed class UserActions
 
     /// <summary>The direct chat with a user in the list, for muting it from the profile; set by the main window.</summary>
     public Func<int, Client.ViewModels.Sessions.List.ChatSessionVM?>? FindDirectChat { get; set; }
+
+    /// <summary>Opens the form that reports a user to the moderators; set by the main window.</summary>
+    public Func<ReportTarget, Task>? ReportUser { get; set; }
     public ReactiveCommand<RxVoid, RxVoid> EditProfileCommand { get; }
 
     /// <summary>Opens what the current user logs in with: the password, one-time codes and passkeys.</summary>
@@ -162,7 +166,8 @@ public sealed class UserActions
             _setAvatarCommand, _resetAvatarCommand, _access.Permissions, _setUserRoleCommand,
             _userNotes, coordinatorInstanceId)
         {
-            DirectChat = FindDirectChat?.Invoke(user.Id), Relations = Relations
+            DirectChat = FindDirectChat?.Invoke(user.Id), Relations = Relations,
+            Report = session.HasReports && ReportUser is { } report ? () => report(ReportTarget.From(user)) : null
         };
         await vm.Note.LoadCommand.Execute();
         await _showUserProfile.Handle(vm);

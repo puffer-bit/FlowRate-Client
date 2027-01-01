@@ -20,6 +20,7 @@ using Client.Application.Ports.Repositories;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Main;
 using Client.ViewModels.People;
+using Client.ViewModels.Reports;
 using Client.ViewModels.Sessions.Forward;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
@@ -507,6 +508,8 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
             IsServerChannel = _model.Kind == ChatKind.ServerChannel,
             Forward = ForwardAsync,
             IsForwardingAvailable = () => ForwardMessage != null && IsConnected && _coordinatorSession.HasMessageForwarding,
+            Report = message => ReportMessage?.Invoke(ReportTarget.From(message)) ?? Task.CompletedTask,
+            IsReportingAvailable = () => ReportMessage != null && IsConnected && _coordinatorSession.HasReports,
             SetPinned = async pinned =>
                 (await _coordinatorSession.SetMessagePinned(model.ChatId, model.Id, pinned)).IsSuccess,
             IsNew = isNew,
@@ -530,6 +533,9 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
                     : () => new ChatMessageReadersVM(Id, model.Id, _receipts!, _senders)
             }
         };
+
+    /// <summary>Opens the form that reports a message; set by whoever shows windows.</summary>
+    public Func<ReportTarget, Task>? ReportMessage { get; set; }
 
     /// <summary>Asks which chats a message goes to and sends it there; set by whoever knows the other chats.</summary>
     public Func<ForwardSource, Task>? ForwardMessage { get; set; }
@@ -727,6 +733,13 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
         if (messageId == _newestMessageId)
             _newestMessageId = _messageVms.Count > 0 ? _messageVms.Keys.Max() : 0;
         return true;
+    }
+
+    /// <summary>Goes to a message of the chat that has just been opened, once its history is there.</summary>
+    public async Task ShowMessageAsync(int messageId)
+    {
+        await EnsureLoadedAsync();
+        await JumpToMessage(messageId);
     }
 
     /// <summary>

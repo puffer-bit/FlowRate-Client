@@ -797,6 +797,7 @@ public sealed partial class CoordinatorSession
             _usersDirectory.Upsert(response.User);
             SetCurrentUser(response.User);
             UserRelationsChanged?.Invoke();
+            FollowReports(isLogin: true);
             LogConnected(LogName, CoordinatorModel.Id);
 
             return CoordinatorState.Connected;

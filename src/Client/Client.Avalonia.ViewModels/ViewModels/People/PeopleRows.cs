@@ -38,7 +38,7 @@ public sealed class PeopleRows
             rows.AddRange(people);
         }
 
-        Sync(rows);
+        Sync(Items, rows);
     }
 
     public void UpdateTexts()
@@ -50,22 +50,23 @@ public sealed class PeopleRows
                 ((PersonVM)row).RaiseAll();
     }
 
-    private void Sync(List<object> rows)
+    /// <summary>Makes the items the same as the rows, touching only those that differ.</summary>
+    internal static void Sync(ObservableCollection<object> items, IReadOnlyList<object> rows)
     {
         var wanted = rows.ToHashSet();
-        for (var i = Items.Count - 1; i >= 0; i--)
-            if (!wanted.Contains(Items[i]))
-                Items.RemoveAt(i);
+        for (var i = items.Count - 1; i >= 0; i--)
+            if (!wanted.Contains(items[i]))
+                items.RemoveAt(i);
 
         for (var i = 0; i < rows.Count; i++)
         {
-            if (i < Items.Count && ReferenceEquals(Items[i], rows[i]))
+            if (i < items.Count && ReferenceEquals(items[i], rows[i]))
                 continue;
-            var current = Items.IndexOf(rows[i]);
+            var current = items.IndexOf(rows[i]);
             if (current >= 0)
-                Items.Move(current, i);
+                items.Move(current, i);
             else
-                Items.Insert(i, rows[i]);
+                items.Insert(i, rows[i]);
         }
     }
 }

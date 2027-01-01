@@ -792,6 +792,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
         Reactions.RefreshAccess();
         this.RaisePropertyChanged(nameof(CanPin));
         this.RaisePropertyChanged(nameof(CanForward));
+        this.RaisePropertyChanged(nameof(CanReport));
     }
 
     // The flyout items are bound to these methods, so a message does not need commands of its own
@@ -816,6 +817,24 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     /// <summary>The message menu blocks the author; unblocking is there for a message shown out of its fold.</summary>
     public bool CanBlockSender => !IsSenderDeleted && Relations?.CanBlock(Message.SenderUserId) == true;
     public bool CanUnblockSender => !IsSenderDeleted && Relations?.CanUnblock(Message.SenderUserId) == true;
+
+    /// <summary>Opens the form that reports the message to the moderators.</summary>
+    public Func<ChatMessageVM, Task>? Report { get; init; }
+
+    /// <summary>The server takes reports and is connected.</summary>
+    public Func<bool>? IsReportingAvailable { get; init; }
+
+    public bool CanReport => Report != null && !Message.IsMine && !IsOutgoing && !IsSystem && !Message.IsDeleted
+        && !IsSenderDeleted && IsReportingAvailable?.Invoke() == true;
+
+    public void StartReport() => _ = StartReportAsync();
+
+    private async Task StartReportAsync()
+    {
+        await CloseFlyoutAsync();
+        if (CanReport)
+            await Report!(this);
+    }
 
     public void BlockSender() => _ = BlockSenderAsync();
     public void UnblockSender() => _ = UnblockSenderAsync();

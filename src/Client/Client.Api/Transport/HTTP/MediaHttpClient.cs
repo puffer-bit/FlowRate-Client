@@ -148,6 +148,11 @@ internal sealed partial class MediaHttpClient : IDisposable
         DownloadAsync($"{MediaEndpoints.Avatars}/{Uri.EscapeDataString(avatarId)}", destination, null,
             cancellationToken);
 
+    public Task<MediaTransferResult> DownloadReportPreviewAsync(string previewId, Stream destination,
+        CancellationToken cancellationToken) =>
+        DownloadAsync($"{MediaEndpoints.Reports}/{Uri.EscapeDataString(previewId)}", destination, null,
+            cancellationToken);
+
     private async Task<MediaTransferResult> DownloadAsync(string path, Stream destination,
         IProgress<long>? progress, CancellationToken cancellationToken, (long Offset, long Length)? range = null)
     {

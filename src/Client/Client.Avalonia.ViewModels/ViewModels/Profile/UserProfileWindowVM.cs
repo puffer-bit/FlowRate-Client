@@ -212,18 +212,39 @@ public sealed class UserProfileWindowVM : ReactiveObject, IDisposable
     public bool CanRemoveContact => Relations?.CanRemoveContact(UserId) == true;
     public bool CanBlock => Relations?.CanBlock(UserId) == true;
     public bool CanUnblock => Relations?.CanUnblock(UserId) == true;
-    public bool HasRelationActions => Relations?.IsAvailable(UserId) == true;
+
+    /// <summary>Opens the form that reports the user, set before the profile shows; null where reports are not taken.</summary>
+    public Func<Task>? Report { get; init; }
+
+    public bool CanReport => Report != null && !IsCurrentUser;
+
+    /// <summary>The row with contacts, blocking and the report has something to show.</summary>
+    public bool HasRelationActions => Relations?.IsAvailable(UserId) == true || CanReport;
 
     public Task AddContact() => ChangeRelation(relations => relations.AddContact(UserId));
     public Task RemoveContact() => ChangeRelation(relations => relations.RemoveContact(UserId));
     public Task Block() => ChangeRelation(relations => relations.Block(UserId, Username));
     public Task Unblock() => ChangeRelation(relations => relations.Unblock(UserId));
 
+    /// <summary>The form can block the user too, so the other buttons follow.</summary>
+    public async Task StartReport()
+    {
+        if (!CanReport)
+            return;
+        await Report!();
+        RaiseRelation();
+    }
+
     private async Task ChangeRelation(Func<RelationActions, Task> change)
     {
         if (Relations == null)
             return;
         await change(Relations);
+        RaiseRelation();
+    }
+
+    private void RaiseRelation()
+    {
         foreach (var property in RelationProperties)
             this.RaisePropertyChanged(property);
     }

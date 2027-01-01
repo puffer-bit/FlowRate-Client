@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:indicators="clr-namespace:Client.Avalonia.Controls.Indicators;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:reports="clr-namespace:Client.Views.Shared.Reports;assembly=Client.Avalonia.Views.Common"
+             xmlns:reportsVm="clr-namespace:Client.ViewModels.Reports;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Mobile.Views.Reports.ReportsPage"
+             x:DataType="reportsVm:ReportsVM"
+             Background="{DynamicResource BackgroundBrush}">
+    <Grid RowDefinitions="Auto, 1, *">
+        <Grid Margin="4,8,16,8" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
+            <Button Theme="{StaticResource RoundIconButton}" Command="{Binding CloseCommand}">
+                <Path Theme="{StaticResource BackArrow}"/>
+            </Button>
+            <TextBlock Grid.Column="1" Theme="{StaticResource Title}" VerticalAlignment="Center" Text="{l:Text report.list.title}"/>
+            <indicators:UnreadBadge Grid.Column="2" UnreadCount="{Binding OpenCount}" ShowsUnread="True"/>
+        </Grid>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
+        <reports:ReportsBody Grid.Row="2"/>
+    </Grid>
+</UserControl>
