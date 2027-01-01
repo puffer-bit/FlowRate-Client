@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Client.Core.Settings;
@@ -45,6 +46,9 @@ internal sealed partial class XInputKeyListener : IGlobalKeyListener
     private readonly IntPtr _display;
     private readonly int _opcode;
     private readonly Thread _thread;
+
+    // By key code; touched only by the thread of the listener
+    private readonly HashSet<int> _keysDown = [];
     private volatile bool _isStopping;
 
     public GlobalHotKeysBackend Kind => GlobalHotKeysBackend.XInput;
@@ -124,7 +128,9 @@ internal sealed partial class XInputKeyListener : IGlobalKeyListener
                 if (XPending(_display) == 0)
                 {
                     var pollFd = new Libc.PollFd { Fd = connection, Events = Libc.PollIn };
-                    Libc.Poll(&pollFd, 1, PollMilliseconds);
+                    // Nothing for a while: a key may have been let go of where we do not hear it
+                    if (Libc.Poll(&pollFd, 1, PollMilliseconds) == 0)
+                        ReportMissedReleases(keymap);
                     continue;
                 }
 
@@ -145,8 +151,16 @@ internal sealed partial class XInputKeyListener : IGlobalKeyListener
                         var flags = *(int*)(raw + RawFlagsOffset);
                         var key = LinuxKeyCodes.ToPhysicalKey(keyCode - KeyCodeOffset);
                         var isRepeat = (flags & KeyRepeatFlag) != 0;
-                        if (type == RawKeyPress && !isRepeat && !HotKeyGesture.IsModifier(key))
-                            ReportModifiers(keymap);
+                        if (type == RawKeyRelease)
+                            _keysDown.Remove(keyCode);
+                        else if (!isRepeat)
+                        {
+                            ReportMissedReleases(keymap, keyCode);
+                            _keysDown.Add(keyCode);
+                            if (!HotKeyGesture.IsModifier(key))
+                                ReportModifiers(keymap);
+                        }
+
                         _onKey(key, type == RawKeyPress, isRepeat);
                     }
                 }
@@ -163,6 +177,28 @@ internal sealed partial class XInputKeyListener : IGlobalKeyListener
     }
 
     /// <summary>
+    /// Releases the keys that are down for us and not for the server any more, for the reason given at
+    /// <see cref="ReportModifiers"/>. One key left down would be a part of every later hot key, and what acts while it
+    /// is held would never end.
+    /// </summary>
+    /// <param name="pressed">The key that goes down now, so it was up before, whatever we heard of it.</param>
+    private unsafe void ReportMissedReleases(byte* keymap, int pressed = 0)
+    {
+        if (_keysDown.Count == 0)
+            return;
+
+        XQueryKeymap(_display, keymap);
+        foreach (var keyCode in _keysDown)
+        {
+            if (keyCode != pressed && IsDown(keymap, keyCode))
+                continue;
+
+            _keysDown.Remove(keyCode);
+            _onKey(LinuxKeyCodes.ToPhysicalKey(keyCode - KeyCodeOffset), isDown: false, isRepeat: false);
+        }
+    }
+
+    /// <summary>
     /// Reports the modifiers as the server sees them now. XWayland lets go of the keys it holds when
     /// the focus leaves for a Wayland window, after Alt+Tab with Alt still down, but sends no raw
     /// release for them, and one modifier left down would stop every hot key from matching.
@@ -174,9 +210,11 @@ internal sealed partial class XInputKeyListener : IGlobalKeyListener
         {
             var key = LinuxKeyCodes.ToPhysicalKey(keyCode - KeyCodeOffset);
             if (HotKeyGesture.IsModifier(key))
-                _onModifierSync(key, (keymap[keyCode / 8] & (1 << (keyCode % 8))) != 0);
+                _onModifierSync(key, IsDown(keymap, keyCode));
         }
     }
+
+    private static unsafe bool IsDown(byte* keymap, int keyCode) => (keymap[keyCode / 8] & (1 << (keyCode % 8))) != 0;
 
     public void Dispose()
     {
