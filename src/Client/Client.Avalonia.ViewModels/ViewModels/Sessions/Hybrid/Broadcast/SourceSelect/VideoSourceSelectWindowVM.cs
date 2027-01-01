@@ -132,6 +132,15 @@ public sealed class VideoSourceSelectWindowVM : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>The viewers of this share can be let draw on it.</summary>
+    public bool HasViewersDrawing { get; }
+
+    public bool CanViewersDraw
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public string? Error
     {
         get;
@@ -220,6 +229,8 @@ public sealed class VideoSourceSelectWindowVM : ReactiveObject
         _dismissedPrompts = options.DismissedPrompts;
         _screenCastClient = options.ScreenCastClient;
         _sharedInput = options.SharedInput;
+        HasViewersDrawing = options.CanViewersDraw != null;
+        CanViewersDraw = options.CanViewersDraw == true;
 
         var settings = options.Settings.Normalize();
         var screenSources = options.ScreenSources;
@@ -422,7 +433,8 @@ public sealed class VideoSourceSelectWindowVM : ReactiveObject
         var audioInput = Audio.CreateInput(Sources is { IsMonitorsMode: false } ? Sources.SelectedWindow?.Source : null);
         Audio.Stop();
 
-        await CloseWindow.Handle(new ScreenShareRequest(input, settings, audioInput));
+        await CloseWindow.Handle(new ScreenShareRequest(input, settings, audioInput,
+            HasViewersDrawing ? CanViewersDraw : null));
     }
 
     /// <summary>

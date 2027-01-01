@@ -81,6 +81,8 @@
                 <TextBlock Text="Drawing" Theme="{StaticResource Subtitle}" Margin="0,12,0,0"/>
                 <TextBlock Text="Draw on the picture with the left button; a click puts a mark" TextWrapping="Wrap"
                            Theme="{StaticResource Caption}"/>
+                <TextBlock Text="You draw as Aurora, the other viewer is PixelFox. Their menus in the list of members forbid it to one of them"
+                           TextWrapping="Wrap" Theme="{StaticResource Caption}"/>
                 <CheckBox x:Name="AllowBox" Content="Viewers can draw" IsChecked="True" IsCheckedChanged="OnAllowChanged"/>
                 <CheckBox x:Name="OtherBox" Content="Another viewer draws too" IsCheckedChanged="OnOtherChanged"/>
                 <Grid ColumnDefinitions="Auto,*,52" ColumnSpacing="12">

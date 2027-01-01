@@ -14,7 +14,8 @@ namespace Client.Avalonia.Overlay.Preview;
 internal sealed class SampleMembers
 {
     private const int OwnId = 1;
-    private const int StartCount = 7;
+    // With both viewers who draw
+    private const int StartCount = 8;
     private const int MaxSpeakers = 2;
 
     private static readonly Sample[] All =
@@ -36,8 +37,12 @@ internal sealed class SampleMembers
     private readonly SamplePlayback _playback = new();
     private readonly ReactiveCommand<int, ReactiveUI.Primitives.RxVoid> _viewProfile = ReactiveCommand.Create<int>(_ => { });
 
-    public SampleMembers()
+    private readonly SampleDrawing _drawing;
+
+    public SampleMembers(SampleDrawing drawing)
     {
+        _drawing = drawing;
+        _drawing.AllowedChanged += ShowDrawing;
         for (var i = 0; i < StartCount; i++)
             Join();
     }
@@ -70,6 +75,18 @@ internal sealed class SampleMembers
             peer.IsSpeaking = talking.Contains(peer);
     }
 
+    private void ShowDrawing()
+    {
+        foreach (var peer in Peers)
+            ShowDrawing(peer);
+    }
+
+    private void ShowDrawing(PeerVM peer)
+    {
+        peer.CanForbidDrawing = _drawing.IsAllowed;
+        peer.IsDrawingForbidden = _drawing.IsForbidden(peer.PeerData.UserId);
+    }
+
     private PeerVM Create(int id, Sample sample)
     {
         var model = new PeerModel
@@ -94,11 +111,15 @@ internal sealed class SampleMembers
             AvatarUrl = sample.HasAvatar ? SampleAvatars.Url(id) : null
         };
 
-        return new PeerVM(model, id == OwnId, _playback, _viewProfile, _ => { },
+        var peer = new PeerVM(model, id == OwnId, _playback, _viewProfile, _ => { },
             kick: _ => { }, ban: _ => { }, admit: (_, _) => { }, poke: (_, _) => { }, user)
         {
-            IsInEnteredSession = true
+            IsInEnteredSession = true,
+            ForbidDrawingAction = (viewer, isForbidden) => _drawing.Forbid(viewer.PeerData.UserId, isForbidden)
         };
+        // Forbidden stays forbidden for who leaves and comes back
+        ShowDrawing(peer);
+        return peer;
     }
 
     private sealed record Sample(string Name)

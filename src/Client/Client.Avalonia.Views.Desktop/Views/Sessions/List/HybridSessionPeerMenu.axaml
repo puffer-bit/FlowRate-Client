@@ -134,6 +134,20 @@
                 <Separator Theme="{StaticResource MenuSeparator}"/>
             </StackPanel>
 
+            <!-- Only while we share a screen the viewers may draw on -->
+            <StackPanel Spacing="2" IsVisible="{Binding CanForbidDrawing}">
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource CrossedPencilIcon}" Content="{l:Text peer.drawing.forbid}"
+                                      menus:FlyoutMenu.CloseOnClick="True"
+                                      Command="{Binding ToggleDrawing}"
+                                      IsVisible="{Binding !IsDrawingForbidden}"/>
+                <menus:MenuItemButton Icon="{StaticResource PencilIcon}" Content="{l:Text peer.drawing.allow}"
+                                      menus:FlyoutMenu.CloseOnClick="True"
+                                      Command="{Binding ToggleDrawing}"
+                                      IsVisible="{Binding IsDrawingForbidden}"/>
+
+                <Separator Theme="{StaticResource MenuSeparator}"/>
+            </StackPanel>
+
             <StackPanel Spacing="2" IsVisible="{Binding CanSetVolume}">
                 <sharedHybrid:VolumeControls/>
 

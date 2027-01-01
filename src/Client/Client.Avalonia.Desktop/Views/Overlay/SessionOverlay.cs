@@ -129,6 +129,9 @@ internal sealed partial class SessionOverlay : IDisposable
 
     public void ClearDrawings() => _drawings?.Clear();
 
+    /// <summary>Takes away everything one viewer has drawn.</summary>
+    public void RemoveDrawingsOf(int userId) => _drawings?.RemoveAuthor(userId);
+
     /// <summary>Opens the clickable overlay, or closes it when it is open.</summary>
     /// <returns>What is wrong with the open one, or null.</returns>
     public async Task<string?> ToggleInteractiveAsync()

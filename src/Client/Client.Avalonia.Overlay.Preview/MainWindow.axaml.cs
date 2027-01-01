@@ -49,10 +49,10 @@ public sealed partial class MainWindow : Window
 
     private readonly ConsoleLogger _logger = new();
     private readonly SampleShare _share = new();
-    private readonly SampleMembers _members = new();
+    private readonly SampleDrawing _drawing = new();
+    private readonly SampleMembers _members;
     private readonly SampleNotifications _notifications = new();
     private readonly SampleCall _call;
-    private readonly SampleDrawing _drawing = new();
     private readonly DispatcherTimer _notify = new() { Interval = TimeSpan.FromSeconds(10) };
     private readonly DispatcherTimer _speech = new() { Interval = TimeSpan.FromSeconds(1.5) };
     private readonly SampleStreamWindows _windows;
@@ -82,7 +82,7 @@ public sealed partial class MainWindow : Window
             : null;
         _capture = new PipeWireSession(_share.PushFrame, _logger);
         _capture.RatesChanged += rates => CaptureText.Text = $"{_source}\n{rates.Delivered:0} FPS";
-        var screen = new SampleScreenShare(_capture);
+        var screen = new SampleScreenShare(_capture, _drawing);
         screen.Started += ShowShare;
         screen.Stopped += ShowPattern;
         screen.SelectSources.RegisterHandler(async interaction => interaction.SetOutput(
@@ -90,15 +90,18 @@ public sealed partial class MainWindow : Window
         _windows = new SampleStreamWindows(this);
         _windows.Track(_share.Streams);
 
+        _members = new SampleMembers(_drawing);
         _drawing.Delay = TimeSpan.FromMilliseconds(DelaySlider.Value);
+        _drawing.AllowedChanged += ShowAllowed;
+        _drawing.Forbidden += viewerId => _overlay?.RemoveDrawingsOf(viewerId);
         _drawing.StrokeArrived += part => ShowFromViewers(drawings => drawings.ShowStroke(part));
-        _drawing.MarkArrived += (point, artist) => ShowFromViewers(drawings => drawings.ShowMark(point, artist.Color, artist.Name));
+        _drawing.MarkArrived += (point, artist) => ShowFromViewers(drawings => drawings.ShowMark(point, artist.Color, artist.Name, artist.Id));
         // The tile and every window of the stream, as they come
         _addPictures = LoadedEvent.AddClassHandler<StreamPictureView>((picture, _) => PictureDrawingLayer.AddTo(picture, _drawing));
 
         _speech.Tick += (_, _) => _members.ChangeSpeakers();
         _speech.Start();
-        _call = new SampleCall(_members, screen);
+        _call = new SampleCall(_members, screen, _drawing);
         _call.ShowMessageBox.RegisterMessageBoxHandler(this);
         _repeat.Tick += (_, _) => ShowRandom();
         _notify.Tick += (_, _) => NotifyNext();
@@ -358,11 +361,14 @@ public sealed partial class MainWindow : Window
         _drawing.Picture.Clear();
     }
 
-    private void OnAllowChanged(object? sender, RoutedEventArgs e)
+    private void OnAllowChanged(object? sender, RoutedEventArgs e) => _drawing.IsAllowed = AllowBox.IsChecked == true;
+
+    // Switched here, in the overlay or in the dialog of the share
+    private void ShowAllowed()
     {
-        _drawing.IsAllowed = AllowBox.IsChecked == true;
+        AllowBox.IsChecked = _drawing.IsAllowed;
         if (!_drawing.IsAllowed)
-            ClearDrawing();
+            _overlay?.ClearDrawings();
     }
 
     private void OnOtherChanged(object? sender, RoutedEventArgs e) => _drawing.IsOtherDrawing = OtherBox.IsChecked == true;

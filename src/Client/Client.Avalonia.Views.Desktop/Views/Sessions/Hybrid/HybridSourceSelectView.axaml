@@ -247,6 +247,18 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Whether the viewers may draw on what is shown -->
+                <Border Theme="{StaticResource FormSection}" IsVisible="{Binding HasViewersDrawing}">
+                    <StackPanel Spacing="10">
+                        <StackPanel Theme="{StaticResource FormSectionHeader}">
+                            <Image Theme="{StaticResource FormSectionIcon}" Source="{StaticResource PencilIcon}"/>
+                            <TextBlock Theme="{StaticResource FormSectionTitle}" Text="{l:Text source.section.drawing}"/>
+                        </StackPanel>
+                        <CheckBox IsChecked="{Binding CanViewersDraw}" Content="{l:Text source.drawing}"/>
+                        <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{l:Text source.drawing.hint}"/>
+                    </StackPanel>
+                </Border>
+
                 <!-- Quality controls share a compact label/value layout -->
                 <Border Theme="{StaticResource FormSection}">
                     <StackPanel Spacing="10">

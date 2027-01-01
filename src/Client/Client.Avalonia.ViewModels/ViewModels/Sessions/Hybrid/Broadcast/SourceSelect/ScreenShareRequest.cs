@@ -9,5 +9,7 @@ namespace Client.ViewModels.Sessions.Hybrid;
 /// <param name="Input">The screen or window to show.</param>
 /// <param name="Settings">How to show it.</param>
 /// <param name="AudioInput">The sound to send along, or null to show it silent.</param>
-public sealed record ScreenShareRequest(VideoInput Input, ScreenShareSettings Settings, AudioInput? AudioInput = null);
+/// <param name="CanViewersDraw">Whether the viewers may draw on the screen; null where that was not asked.</param>
+public sealed record ScreenShareRequest(VideoInput Input, ScreenShareSettings Settings, AudioInput? AudioInput = null,
+    bool? CanViewersDraw = null);
     

@@ -53,6 +53,19 @@ public sealed class StrokeBoardTests
     }
 
     [Fact]
+    public void RemovingAnAuthorLeavesTheLinesOfTheOthers()
+    {
+        var other = Guid.NewGuid();
+        _board.Add(Part(Guid.NewGuid(), 1, new Point(0, 0)));
+        _board.Add(Part(other, 2, new Point(0, 0)));
+        _board.Add(Part(Guid.NewGuid(), 1, new Point(0, 0)));
+
+        _board.RemoveAuthor(1);
+
+        Assert.Equal(other, Assert.Single(_board.Strokes).Id);
+    }
+
+    [Fact]
     public void LongLineLosesItsBeginning()
     {
         _board.Add(Part(Guid.NewGuid(), 1, [.. Enumerable.Range(0, 3005).Select(i => new Point(i / 4000.0, 0))]));

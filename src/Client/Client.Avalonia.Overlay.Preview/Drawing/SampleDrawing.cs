@@ -20,6 +20,7 @@ internal sealed class SampleDrawing : IDisposable
     private static readonly TimeSpan FigurePause = TimeSpan.FromSeconds(2);
 
     private readonly Queue<Action> _onTheWay = new();
+    private readonly HashSet<int> _forbidden = [];
     private readonly StrokeSender _otherSender;
     private readonly DispatcherTimer _otherHand = new() { Interval = TimeSpan.FromMilliseconds(10) };
     private long _lastArrival;
@@ -30,13 +31,19 @@ internal sealed class SampleDrawing : IDisposable
 
     public SampleDrawing()
     {
-        Sender = new StrokeSender(Me, part => Deliver(() => StrokeArrived?.Invoke(part)));
+        Sender = new StrokeSender(Me, part => Deliver(() =>
+        {
+            if (MayDraw(Me.Id))
+                StrokeArrived?.Invoke(part);
+        }));
         _otherSender = new StrokeSender(Other, part => Deliver(() =>
         {
+            if (!MayDraw(Other.Id))
+                return;
+
             StrokeArrived?.Invoke(part);
             // The other viewers see the line over the picture, which itself is without it
-            if (IsAllowed)
-                Picture.Add(part);
+            Picture.Add(part);
         }));
         _otherHand.Tick += (_, _) => MoveOtherHand();
     }
@@ -58,7 +65,11 @@ internal sealed class SampleDrawing : IDisposable
         get;
         set
         {
+            if (field == value)
+                return;
             field = value;
+            if (!value)
+                Picture.Clear();
             AllowedChanged?.Invoke();
         }
     } = true;
@@ -75,14 +86,41 @@ internal sealed class SampleDrawing : IDisposable
         }
     }
 
+    /// <summary>The one who shares lets everybody draw or nobody, or has changed it for one viewer.</summary>
     public event Action? AllowedChanged;
+
+    /// <summary>A viewer may not draw any more: everything of theirs goes.</summary>
+    public event Action<int>? Forbidden;
 
     /// <summary>For the monitor that is shared.</summary>
     public event Action<StrokePart>? StrokeArrived;
 
     public event Action<Point, Artist>? MarkArrived;
 
-    public void SendMark(Point point) => Deliver(() => MarkArrived?.Invoke(point, Me));
+    public void SendMark(Point point) => Deliver(() =>
+    {
+        if (MayDraw(Me.Id))
+            MarkArrived?.Invoke(point, Me);
+    });
+
+    public bool IsForbidden(int viewerId) => _forbidden.Contains(viewerId);
+
+    /// <summary>What the server will do: a forbidden viewer goes on drawing in vain, whatever their client lets them.</summary>
+    public void Forbid(int viewerId, bool isForbidden)
+    {
+        if (!(isForbidden ? _forbidden.Add(viewerId) : _forbidden.Remove(viewerId)))
+            return;
+
+        if (isForbidden)
+        {
+            Picture.RemoveAuthor(viewerId);
+            Forbidden?.Invoke(viewerId);
+        }
+
+        AllowedChanged?.Invoke();
+    }
+
+    private bool MayDraw(int viewerId) => IsAllowed && !IsForbidden(viewerId);
 
     public void Dispose()
     {

@@ -40,6 +40,8 @@ internal sealed class ScreenOverlayWindow : OverlayWindow
 
     public void Clear() => _drawings.Clear();
 
+    public void RemoveAuthor(int authorId) => _drawings.RemoveAuthor(authorId);
+
     /// <summary>
     /// Gives the drawings to another window over the same monitor, until <see cref="TakeBack"/>. That one must be on the
     /// screen already, or the drawings would blink. This one waits for them there, empty.

@@ -21,7 +21,7 @@ internal sealed class SampleCall
     private bool _isMicrophoneMuted;
     private bool _isSoundMuted;
 
-    public SampleCall(SampleMembers members, SampleScreenShare screen)
+    public SampleCall(SampleMembers members, SampleScreenShare screen, SampleDrawing drawing)
     {
         _members = members;
         Screen = screen;
@@ -34,6 +34,8 @@ internal sealed class SampleCall
             ToggleScreenShareCommand = ReactiveCommand.CreateFromTask(screen.ToggleAsync),
             ChangeScreenShareCommand = ReactiveCommand.CreateFromTask(screen.ChooseAsync),
             ToggleCameraCommand = ReactiveCommand.Create(ToggleCamera),
+            CanViewersDraw = drawing.IsAllowed,
+            ToggleViewersDrawingCommand = ReactiveCommand.Create(() => { drawing.IsAllowed = !drawing.IsAllowed; }),
             CloseCommand = ReactiveCommand.CreateFromTask(LeaveAsync),
             // The overlay has no buttons for these
             SwitchCameraCommand = ReactiveCommand.Create(() => { }),
@@ -43,6 +45,7 @@ internal sealed class SampleCall
         };
         Bar.ChangeStatus(HybridSessionState.Connected);
 
+        drawing.AllowedChanged += () => Bar.CanViewersDraw = drawing.IsAllowed;
         screen.Started += _ => ShowScreen();
         screen.Stopped += _ => ShowScreen();
         // We may have left and joined again

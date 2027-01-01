@@ -16,14 +16,16 @@ namespace Client.Avalonia.Overlay.Preview;
 internal sealed class SampleScreenShare
 {
     private readonly PipeWireSession _capture;
+    private readonly SampleDrawing _drawing;
     private readonly SampleShareOptions _options = new();
     private ScreenShareSettings _settings = new();
     private PipeWireVideoInput? _input;
     private bool _isBusy;
 
-    public SampleScreenShare(PipeWireSession capture)
+    public SampleScreenShare(PipeWireSession capture, SampleDrawing drawing)
     {
         _capture = capture;
+        _drawing = drawing;
         capture.Ended += message => End(message);
     }
 
@@ -48,7 +50,7 @@ internal sealed class SampleScreenShare
         _isBusy = true;
         try
         {
-            var dialog = new VideoSourceSelectWindowVM(_options.Create(_settings, _capture.ScreenCast, _input));
+            var dialog = new VideoSourceSelectWindowVM(_options.Create(_settings, _capture.ScreenCast, _input, _drawing.IsAllowed));
             // The desktop closes the running capture before it asks again
             using var pick = dialog.WhenAnyValue(vm => vm.IsPicking).Where(isPicking => isPicking).Subscribe(_ => _capture.Pause());
 
@@ -62,6 +64,7 @@ internal sealed class SampleScreenShare
             }
 
             _settings = request.Settings;
+            _drawing.IsAllowed = request.CanViewersDraw ?? _drawing.IsAllowed;
             // Only the settings were changed, and the capture has none of them but the rate
             if (input == _input)
                 return;

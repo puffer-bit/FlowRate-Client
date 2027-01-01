@@ -16,13 +16,15 @@ internal sealed class SampleShareOptions
     private readonly AudioApps _audioApps = new();
     private readonly Capabilities _capabilities = new();
 
-    public VideoSourceSelectOptions Create(ScreenShareSettings settings, IScreenCastClient screenCast, VideoInput? shared) =>
+    public VideoSourceSelectOptions Create(ScreenShareSettings settings, IScreenCastClient screenCast, VideoInput? shared,
+        bool canViewersDraw) =>
         VideoSourceSelectOptions.ForScreen(settings, _dismissedPrompts) with
         {
             ScreenCastClient = screenCast,
             AudioApps = _audioApps,
             CanShareAudio = true,
             SharedInput = shared,
+            CanViewersDraw = canViewersDraw,
             MediaCapabilities = _capabilities,
             CanChooseCodec = true,
             // Somebody in the call has an old computer

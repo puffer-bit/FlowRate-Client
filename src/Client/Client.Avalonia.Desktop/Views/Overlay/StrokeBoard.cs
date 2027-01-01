@@ -62,6 +62,13 @@ internal sealed class StrokeBoard(TimeProvider? time = null)
         Changed?.Invoke();
     }
 
+    /// <summary>Takes away everything one person has drawn.</summary>
+    public void RemoveAuthor(int authorId)
+    {
+        if (_strokes.RemoveAll(stroke => stroke.AuthorId == authorId) > 0)
+            Changed?.Invoke();
+    }
+
     public void Clear()
     {
         if (_strokes.Count == 0)

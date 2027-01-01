@@ -460,6 +460,30 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
         PokeMessage = string.Empty;
     }
 
+    /// <summary>We share a screen the viewers may draw on, so it is up to us whether this user does. Never ourselves.</summary>
+    public bool CanForbidDrawing
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value && !IsCurrentUser);
+    }
+
+    /// <summary>We do not let the user draw on our screen.</summary>
+    public bool IsDrawingForbidden
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Asks the session we are in to forbid the user to draw on our screen, or to allow it again.</summary>
+    public Action<PeerVM, bool>? ForbidDrawingAction { get; init; }
+
+    /// <summary>Forbids the user to draw on our screen, or allows it again. Offered only when <see cref="CanForbidDrawing"/>.</summary>
+    public void ToggleDrawing()
+    {
+        if (CanForbidDrawing)
+            ForbidDrawingAction?.Invoke(this, !IsDrawingForbidden);
+    }
+
     /// <summary>
     /// The roles of the current user let it ban this user from the coordinator. Never for ourselves.
     /// </summary>

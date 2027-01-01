@@ -79,6 +79,14 @@
                 </Grid>
 
                 <hybrid:HybridBroadcastButton ButtonTheme="{StaticResource BarAction}"/>
+
+                <Button Theme="{StaticResource BarAction}" IsVisible="{Binding HasViewersDrawing}"
+                        Command="{Binding ToggleViewersDrawingCommand}"
+                        ToolTip.Tip="{Binding ViewersDrawingHint}"
+                        AutomationProperties.Name="{Binding ViewersDrawingHint}">
+                    <Image Theme="{StaticResource BarIcon}" anim:IconSwap.Animate="True"
+                           Source="{Binding ViewersDrawingIconKey, Converter={x:Static converters:IconKeyConverter.Instance}}"/>
+                </Button>
             </StackPanel>
         </Border>
 

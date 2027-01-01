@@ -41,6 +41,9 @@ public sealed record VideoSourceSelectOptions
     /// <summary>What the running share shows, when the dialog changes it, offered again.</summary>
     public VideoInput? SharedInput { get; init; }
 
+    /// <summary>Whether the viewers may draw on the screen, as chosen the last time; null hides the choice.</summary>
+    public bool? CanViewersDraw { get; init; }
+
     /// <summary>The cameras to pick from; null for a screen.</summary>
     public IReadOnlyList<CameraDevice>? Cameras { get; init; }
     public string? SelectedCameraId { get; init; }

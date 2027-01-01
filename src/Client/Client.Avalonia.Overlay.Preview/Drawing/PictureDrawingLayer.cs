@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Client.Avalonia.Localization;
 using Client.Views.Overlay;
 using Client.Views.Sessions.Hybrid;
 
@@ -17,6 +18,9 @@ internal sealed class PictureDrawingLayer : Panel
     private const double ClickDistance = 4;
     // Closer points add nothing to see
     private const double MinDistance = 1.5;
+
+    private static readonly Cursor DrawCursor = new(StandardCursorType.Cross);
+    private static readonly Cursor ForbiddenCursor = new(StandardCursorType.No);
 
     private readonly StreamPictureView _picture;
     private readonly SampleDrawing _drawing;
@@ -33,7 +37,6 @@ internal sealed class PictureDrawingLayer : Panel
         Children.Add(_marks);
         // Without a background it would not be hit
         Background = Brushes.Transparent;
-        Cursor = new Cursor(StandardCursorType.Cross);
         // A double click would expand the picture
         DoubleTapped += (_, e) => e.Handled = true;
     }
@@ -89,7 +92,7 @@ internal sealed class PictureDrawingLayer : Panel
         base.OnPointerPressed(e);
 
         // The right button still opens the menu of the stream
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || IsForbidden)
             return;
 
         _pressedAt = _last = e.GetPosition(this);
@@ -115,7 +118,7 @@ internal sealed class PictureDrawingLayer : Panel
 
         if (_pressedAt is { } start && !_isStroke)
         {
-            _marks.Add(ToShare(start), _drawing.Me.Color, _drawing.Me.Name);
+            _marks.Add(ToShare(start), _drawing.Me.Color, _drawing.Me.Name, _drawing.Me.Id);
             _drawing.SendMark(ToShare(start));
         }
 
@@ -160,6 +163,8 @@ internal sealed class PictureDrawingLayer : Panel
         _pressedAt = null;
     }
 
+    private bool IsForbidden => _drawing.IsForbidden(_drawing.Me.Id);
+
     private Point ToShare(Point point) =>
         new(Math.Clamp(point.X / Bounds.Width, 0, 1), Math.Clamp(point.Y / Bounds.Height, 0, 1));
 
@@ -168,7 +173,15 @@ internal sealed class PictureDrawingLayer : Panel
     private void UpdateAllowed()
     {
         IsHitTestVisible = _drawing.IsAllowed;
-        if (!_drawing.IsAllowed)
+        Cursor = IsForbidden ? ForbiddenCursor : DrawCursor;
+        // The others draw on, so it has to be said why we cannot
+        ToolTip.SetTip(this, IsForbidden ? Strings.Get("hybrid.screen.drawing.forbidden") : null);
+
+        if (IsForbidden || !_drawing.IsAllowed)
+        {
+            // Only our own marks are here
+            _marks.RemoveAuthor(_drawing.Me.Id);
             Finish();
+        }
     }
 }

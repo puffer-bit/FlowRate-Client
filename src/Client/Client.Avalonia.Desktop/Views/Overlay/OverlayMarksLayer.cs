@@ -9,7 +9,7 @@ using Avalonia.Threading;
 namespace Client.Views.Overlay;
 
 /// <summary>
-/// Draws marks that fade away by themselves. Knows only where to draw them, not who sent them. UI thread.
+/// Draws marks that fade away by themselves. Knows neither where they come from nor what they point at. UI thread.
 /// </summary>
 internal sealed class OverlayMarksLayer : Control
 {
@@ -32,11 +32,23 @@ internal sealed class OverlayMarksLayer : Control
     }
 
     /// <param name="point">Where on the layer, from 0 to 1 in both directions.</param>
-    public void Add(Point point, Color color, string? label)
+    /// <param name="authorId">Who put it, for <see cref="RemoveAuthor"/>.</param>
+    public void Add(Point point, Color color, string? label, int? authorId = null)
     {
-        _marks.Add(new Mark(point, color, label, Stopwatch.GetTimestamp()));
+        _marks.Add(new Mark(point, color, label, authorId, Stopwatch.GetTimestamp()));
         InvalidateVisual();
         RequestFrame();
+    }
+
+    /// <summary>Takes away the marks of one person.</summary>
+    public void RemoveAuthor(int authorId)
+    {
+        if (_marks.RemoveAll(mark => mark.AuthorId == authorId) == 0)
+            return;
+
+        InvalidateVisual();
+        if (_marks.Count == 0)
+            Emptied?.Invoke();
     }
 
     public void Clear()
@@ -137,5 +149,5 @@ internal sealed class OverlayMarksLayer : Control
             RequestFrame();
     }
 
-    private sealed record Mark(Point Point, Color Color, string? Label, long ShownAt);
+    private sealed record Mark(Point Point, Color Color, string? Label, int? AuthorId, long ShownAt);
 }

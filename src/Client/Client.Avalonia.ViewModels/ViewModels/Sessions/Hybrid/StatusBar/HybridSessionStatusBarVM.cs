@@ -363,8 +363,31 @@ public sealed class HybridSessionStatusBarVM : ReactiveObject, IEventHandler<Lan
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsBroadcastOn));
             this.RaisePropertyChanged(nameof(BroadcastHint));
+            this.RaisePropertyChanged(nameof(HasViewersDrawing));
         }
     }
+
+    /// <summary>The viewers may draw on the screen we share.</summary>
+    public bool CanViewersDraw
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(ViewersDrawingIconKey));
+            this.RaisePropertyChanged(nameof(ViewersDrawingHint));
+        }
+    }
+
+    /// <summary>There is a screen of ours to draw on, and a way to let the viewers do it.</summary>
+    public bool HasViewersDrawing => IsScreenShareOn && ToggleViewersDrawingCommand != null;
+
+    public string ViewersDrawingIconKey => CanViewersDraw ? "PencilIcon" : "CrossedPencilIcon";
+
+    public string ViewersDrawingHint => Strings.Get(CanViewersDraw ? "hybrid.drawing.turnOff" : "hybrid.drawing.turnOn");
+
+    /// <summary>Lets all the viewers draw on our screen or stops them; null where they cannot draw.</summary>
+    public ReactiveCommand<RxVoid, RxVoid>? ToggleViewersDrawingCommand { get; init; }
 
     public required ReactiveCommand<RxVoid, RxVoid> ToggleCameraCommand { get; init; }
 
@@ -516,6 +539,7 @@ public sealed class HybridSessionStatusBarVM : ReactiveObject, IEventHandler<Lan
         AfkPresets = GetAfkPresets();
         this.RaisePropertyChanged(nameof(AfkHint));
         this.RaisePropertyChanged(nameof(BroadcastHint));
+        this.RaisePropertyChanged(nameof(ViewersDrawingHint));
 
         if (_state != null)
         {

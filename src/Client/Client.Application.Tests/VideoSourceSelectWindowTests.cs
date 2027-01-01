@@ -36,6 +36,29 @@ public sealed class VideoSourceSelectWindowTests
         Assert.False(await vm.GoLive.CanExecute.FirstAsync());
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(null, null)]
+    public async Task TheAnswerCarriesWhetherViewersMayDrawOnlyWhereThatIsAsked(bool? saved, bool? expected)
+    {
+        var vm = new VideoSourceSelectWindowVM(VideoSourceSelectOptions.ForCamera(new ScreenShareSettings(),
+            new DismissedPrompts(), [new("first", "First camera")], null) with { CanViewersDraw = saved });
+        Assert.Equal(saved != null, vm.HasViewersDrawing);
+        Assert.Equal(saved == true, vm.CanViewersDraw);
+        ScreenShareRequest? request = null;
+        using var handler = vm.CloseWindow.RegisterHandler(context =>
+        {
+            request = context.Input;
+            context.SetOutput(ReactiveUI.Primitives.RxVoid.Default);
+        });
+
+        vm.CanViewersDraw = !vm.CanViewersDraw;
+        await vm.GoLive.Execute().ToTask();
+
+        Assert.Equal(expected, request!.CanViewersDraw);
+    }
+
     [Fact]
     public void QualitySelectionsUpdateTheShareSettingsAndAutomaticBitrate()
     {

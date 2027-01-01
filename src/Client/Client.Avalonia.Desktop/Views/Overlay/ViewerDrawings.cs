@@ -30,9 +30,18 @@ internal sealed class ViewerDrawings : Panel
     public event Action? Emptied;
 
     /// <param name="point">Where on the monitor, from 0 to 1 in both directions.</param>
-    public void ShowMark(Point point, Color color, string? label) => _marks.Add(point, color, label);
+    public void ShowMark(Point point, Color color, string? label, int? authorId = null) =>
+        _marks.Add(point, color, label, authorId);
 
     public void ShowStroke(StrokePart part) => _strokes.Add(part);
+
+    /// <summary>Takes away everything of one viewer.</summary>
+    public void RemoveAuthor(int authorId)
+    {
+        _strokes.RemoveAuthor(authorId);
+        _marks.RemoveAuthor(authorId);
+        OnEmptied();
+    }
 
     public void Clear()
     {
