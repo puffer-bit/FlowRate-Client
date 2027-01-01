@@ -66,6 +66,9 @@ public sealed class PeerModel
     /// </summary>
     public bool IsListening { get; set; }
 
+    /// <summary>The viewers of the screen this peer shares may draw on it.</summary>
+    public bool IsScreenDrawingAllowed { get; init; }
+
     /// <summary>The users whose screen shares this peer watches.</summary>
     public IReadOnlyList<int> WatchedScreenShares { get; init; } = [];
 

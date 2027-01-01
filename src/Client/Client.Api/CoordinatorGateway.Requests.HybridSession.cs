@@ -85,6 +85,15 @@ internal sealed partial class CoordinatorGateway
         SendRequestAsync<HybridSessionSetAfkResponse>(
             new HybridSessionSetAfkRequest(sessionId, isAfk, isAfk ? reason : null));
 
+    public Task SetScreenDrawingInHybridSession(int sessionId, bool isAllowed, IReadOnlyCollection<int> forbiddenUserIds) =>
+        SendRequestAsync<HybridSessionSetScreenDrawingResponse>(
+            new HybridSessionSetScreenDrawingRequest(sessionId, isAllowed,
+                forbiddenUserIds.Count == 0 ? null : forbiddenUserIds.ToList()));
+
+    // Has no answer to wait for
+    public void DrawInHybridSession(int sessionId, int sharerUserId, ScreenStrokePart part) =>
+        _webSocketGateway.SendMessage(part.ToRequest(sessionId, sharerUserId));
+
     public Task SetMediaSubscriptionInHybridSession(int sessionId, bool voices, bool cameras) =>
         SendRequestAsync<HybridSessionSetMediaSubscriptionResponse>(
             new HybridSessionSetMediaSubscriptionRequest(sessionId, voices, cameras));

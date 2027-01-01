@@ -113,6 +113,19 @@ public interface IHybridSession : IDisposable
     /// </summary>
     Task<RequestResult> SetMediaSubscriptionAsync(bool voices, bool cameras);
 
+    /// <summary>The server passes on what the viewers draw on a shared screen.</summary>
+    bool CanDrawOnScreens { get; }
+
+    /// <summary>
+    /// Lets the viewers draw on our screen, or stops them. Remembered here and told to the server with every start of
+    /// the share, so it may be called before there is one.
+    /// </summary>
+    /// <param name="forbiddenUserIds">Who may not draw even while the others may.</param>
+    Task<RequestResult> SetScreenDrawingAsync(bool isAllowed, IReadOnlyCollection<int> forbiddenUserIds);
+
+    /// <summary>Draws on a screen we watch. Any thread.</summary>
+    void DrawOnScreen(int sharerUserId, ScreenStrokePart part);
+
     /// <summary>Pokes another peer of the session, with a message if there is one.</summary>
     Task<RequestResult> PokeAsync(int userId, string? message);
 

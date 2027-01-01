@@ -125,6 +125,10 @@ public sealed partial class CoordinatorSession
                 RaisePeerEvent(peerEvent);
                 break;
 
+            case ScreenDrawnEvent drawn:
+                HybridSessionScreenDrawn?.Invoke(drawn);
+                break;
+
             case HybridSessionNodeEvent nodeEvent:
                 HybridSessionNodeChanged?.Invoke(nodeEvent);
                 break;

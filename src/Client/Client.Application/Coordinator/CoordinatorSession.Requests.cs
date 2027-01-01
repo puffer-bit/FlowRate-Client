@@ -172,6 +172,16 @@ public sealed partial class CoordinatorSession
     public Task<RequestResult> SetMediaSubscriptionInHybridSession(int sessionId, bool voices, bool cameras) =>
         SendAsync(() => _gateway.SetMediaSubscriptionInHybridSession(sessionId, voices, cameras));
 
+    public Task<RequestResult> SetScreenDrawingInHybridSession(int sessionId, bool isAllowed,
+        IReadOnlyCollection<int> forbiddenUserIds) =>
+        SendAsync(() => _gateway.SetScreenDrawingInHybridSession(sessionId, isAllowed, forbiddenUserIds));
+
+    public void DrawInHybridSession(int sessionId, int sharerUserId, ScreenStrokePart part)
+    {
+        if (ConnectionStatus == CoordinatorState.Connected)
+            _gateway.DrawInHybridSession(sessionId, sharerUserId, part);
+    }
+
     public Task<RequestResult> PokeInHybridSession(int sessionId, int userId, string? message) =>
         SendAsync(() => _gateway.PokeInHybridSession(sessionId, userId, message));
 

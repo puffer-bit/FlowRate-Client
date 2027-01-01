@@ -242,6 +242,9 @@ public interface ICoordinatorGateway : IDisposable
     Task SetMicrophoneMuteInHybridSession(int sessionId, bool isMuted);
     Task SetSoundMuteInHybridSession(int sessionId, bool isMuted);
     Task SetAfkInHybridSession(int sessionId, bool isAfk, string? reason);
+    Task SetScreenDrawingInHybridSession(int sessionId, bool isAllowed, IReadOnlyCollection<int> forbiddenUserIds);
+    /// <summary>Sends the points and waits for nothing: they are gone when there is no connection.</summary>
+    void DrawInHybridSession(int sessionId, int sharerUserId, ScreenStrokePart part);
     Task SetMediaSubscriptionInHybridSession(int sessionId, bool voices, bool cameras);
     Task PokeInHybridSession(int sessionId, int userId, string? message);
     Task ChangeGroup(int sessionId, string name, int[] memberIds, int ownerId)

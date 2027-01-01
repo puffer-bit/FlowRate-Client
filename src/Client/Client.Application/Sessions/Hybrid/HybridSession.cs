@@ -544,6 +544,8 @@ public sealed partial class HybridSession : IHybridSession
         SetVideoStream(outbound.UserId, MediaSourceType.Screen, outbound.ToStreamInfo());
         _screenOutbound = outbound;
         LogScreenShareStarted(Model.Id, outbound.SSRC);
+        // Also when it is off: a share that only restarts has left the old state on the server
+        _ = SendScreenDrawingAsync();
         transport.SetOutboundPreviewShown(outbound.Id, IsScreenPreviewWanted(outbound.UserId));
         transport.SetOutboundPreviewHeight(outbound.Id, Volatile.Read(ref _screenPreviewHeight));
 

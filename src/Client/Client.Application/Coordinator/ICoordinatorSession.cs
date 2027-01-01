@@ -99,6 +99,12 @@ public interface ICoordinatorSession : IDisposable
     event Action<PeerSoundMuteChangedEvent>? HybridSessionPeerSoundMuteChanged;
     event Action<PeerAfkChangedEvent>? HybridSessionPeerAfkChanged;
     event Action<PeerPokedEvent>? HybridSessionPeerPoked;
+
+    /// <summary>
+    /// Somebody drew on a shared screen that we watch or share; our own lines do not come back. Raised on the socket
+    /// thread, many times a second while somebody draws.
+    /// </summary>
+    event Action<ScreenDrawnEvent>? HybridSessionScreenDrawn;
     
     /// <summary>
     /// A message was sent to a chat the current user sees, by anyone, the current user included
@@ -414,6 +420,19 @@ public interface ICoordinatorSession : IDisposable
     /// asking. Kept by the server until we join again; the others see a bot that receives media.
     /// </summary>
     Task<RequestResult> SetMediaSubscriptionInHybridSession(int sessionId, bool voices, bool cameras);
+
+    /// <summary>
+    /// Lets the viewers draw on the screen we share, or stops them: always the whole state. The server forgets it when
+    /// the share stops. Needs <see cref="Shared.Protocol.ServerFeatures.ScreenDrawing"/>.
+    /// </summary>
+    /// <param name="forbiddenUserIds">Who may not draw even while the others may.</param>
+    Task<RequestResult> SetScreenDrawingInHybridSession(int sessionId, bool isAllowed,
+        IReadOnlyCollection<int> forbiddenUserIds);
+
+    /// <summary>
+    /// Draws on a screen we watch. Nobody answers: points that may not be drawn, or come without a connection, are gone.
+    /// </summary>
+    void DrawInHybridSession(int sessionId, int sharerUserId, ScreenStrokePart part);
 
     /// <summary>Pokes another peer of the session; only they see it, with the message if there is one.</summary>
     Task<RequestResult> PokeInHybridSession(int sessionId, int userId, string? message);

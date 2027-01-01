@@ -107,7 +107,12 @@ internal static class CoordinatorEventMapper
         HybridSessionPeerScreenShareWatchChangedNotification changed =>
             new PeerScreenShareWatchChangedEvent(changed.SessionId, changed.UserId, changed.SharerUserId,
                 changed.IsWatching),
-
+        HybridSessionScreenDrawingChangedNotification changed =>
+            new PeerScreenDrawingChangedEvent(changed.SessionId, changed.SharerUserId, changed.IsAllowed),
+        HybridSessionScreenDrawingForbiddenNotification changed =>
+            new PeerScreenDrawingForbiddenEvent(changed.SessionId, changed.SharerUserId, changed.IsForbidden),
+        HybridSessionDrawnNotification drawn =>
+            new ScreenDrawnEvent(drawn.SessionId, drawn.SharerUserId, drawn.UserId, drawn.ToPart()),
 
         _ => null
     };

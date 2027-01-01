@@ -28,6 +28,7 @@ internal static class PeerMapper
             CameraStream = dto.VideoShareStream ?? new() { Profile = dto.VideoShareProfile },
             DecodedCodecs = dto.DecodedCodecs,
             IsListening = dto.IsListening,
+            IsScreenDrawingAllowed = dto.IsScreenDrawingAllowed,
             WatchedScreenShares = dto.WatchedScreenShares.ToArray()
         };
     }

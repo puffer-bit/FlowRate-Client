@@ -33,6 +33,7 @@ public sealed class StreamSettingsTests
             nameof(ICoordinatorSession.GetCurrentUser) =>
                 new UserModel { Id = 1, CoordinatorInstanceId = "c", Username = "me" },
             nameof(ICoordinatorSession.StartScreenShareInHybridSession) => StartScreen((OutboundOffer)args![1]!),
+            nameof(ICoordinatorSession.SetScreenDrawingInHybridSession) => SetDrawing((bool)args![1]!, (IReadOnlyCollection<int>)args[2]!),
             nameof(ICoordinatorSession.StopScreenShareInHybridSession) => Stop((bool)args![1]!),
             _ => throw new NotSupportedException(name)
         };
@@ -75,6 +76,43 @@ public sealed class StreamSettingsTests
             MediaType = MediaType.Video, MimeType = $"video/{offer.Settings?.VideoCodec ?? WebRTCVideoCodecs.AV1}",
             PayloadType = 96, ClockRate = 90000
         }, null)));
+    }
+
+    private readonly List<(bool IsAllowed, int[] Forbidden)> _drawing = [];
+
+    private Task<RequestResult> SetDrawing(bool isAllowed, IReadOnlyCollection<int> forbidden)
+    {
+        _drawing.Add((isAllowed, forbidden.ToArray()));
+        return Task.FromResult(RequestResult.Success);
+    }
+
+    [Fact]
+    public async Task EveryStartOfAShareTellsWhoMayDraw()
+    {
+        using var session = Create(new MediaSettings(), features: ServerFeatures.ScreenDrawing);
+
+        // Nothing to tell before there is a share
+        await session.SetScreenDrawingAsync(true, [5]);
+        Assert.Empty(_drawing);
+
+        await session.StartScreenShareAsync(new MonitorVideoInput(1), new ScreenShareSettings());
+        await session.SetScreenDrawingAsync(false, []);
+        await session.StopScreenShareAsync();
+        await session.StartScreenShareAsync(new MonitorVideoInput(1), new ScreenShareSettings());
+
+        Assert.Equal([true, false, false], _drawing.Select(told => told.IsAllowed));
+        Assert.Equal([5], _drawing[0].Forbidden);
+    }
+
+    [Fact]
+    public async Task AServerWithoutDrawingIsNotAsked()
+    {
+        using var session = Create(new MediaSettings());
+
+        await session.StartScreenShareAsync(new MonitorVideoInput(1), new ScreenShareSettings());
+        Assert.True((await session.SetScreenDrawingAsync(true, [])).IsSuccess);
+
+        Assert.Empty(_drawing);
     }
 
     [Fact]

@@ -83,6 +83,7 @@ public sealed partial class CoordinatorSession : ICoordinatorSession
     public event Action<PeerSoundMuteChangedEvent>? HybridSessionPeerSoundMuteChanged;
     public event Action<PeerAfkChangedEvent>? HybridSessionPeerAfkChanged;
     public event Action<PeerPokedEvent>? HybridSessionPeerPoked;
+    public event Action<ScreenDrawnEvent>? HybridSessionScreenDrawn;
     public event Action<HybridSessionPeerEvent>? HybridSessionUpdated;
     public event Action<HybridSessionNodeEvent>? HybridSessionNodeChanged;
     public event Action<IReadOnlyCollection<UserModel>>? UsersReceived;

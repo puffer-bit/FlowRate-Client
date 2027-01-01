@@ -198,6 +198,21 @@ public sealed record PeerCameraStartedEvent(int SessionId, int UserId,
 public sealed record PeerScreenShareWatchChangedEvent(int SessionId, int UserId, int SharerUserId, bool IsWatching)
     : HybridSessionPeerEvent(SessionId, UserId);
 
+/// <summary>The viewers of the screen the peer shares may draw on it, or may not any more.</summary>
+public sealed record PeerScreenDrawingChangedEvent(int SessionId, int UserId, bool IsAllowed)
+    : HybridSessionPeerEvent(SessionId, UserId);
+
+/// <summary>The peer who shares a screen forbade us to draw on it, or allowed it again.</summary>
+public sealed record PeerScreenDrawingForbiddenEvent(int SessionId, int UserId, bool IsForbidden)
+    : HybridSessionPeerEvent(SessionId, UserId);
+
+/// <summary>
+/// Somebody else drew on a shared screen that we watch or share. Not an event of a peer: it comes many times a second,
+/// and only whoever shows the lines needs it.
+/// </summary>
+public sealed record ScreenDrawnEvent(int SessionId, int SharerUserId, int UserId, ScreenStrokePart Part)
+    : CoordinatorEvent;
+
 /// <summary>
 /// The peer started sending a track: a microphone, a camera or a screen.
 /// </summary>
