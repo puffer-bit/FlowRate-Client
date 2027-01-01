@@ -179,9 +179,6 @@ public sealed partial class AccountingService : IAccountingService
             DeviceKey = user.DeviceKey,
             RecoveryPhrase = phrase,
             IsRecoveryPhraseSaved = user.IsRecoveryPhraseSaved,
-            UserIdentity = user.UserIdentity,
-            SessionToken = user.SessionToken,
-            AccountPassword = user.AccountPassword,
             LoginLostReason = user.LoginLostReason,
             AvatarUrl = user.AvatarUrl
         };

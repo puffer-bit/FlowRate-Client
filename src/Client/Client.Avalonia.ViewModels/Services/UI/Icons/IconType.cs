@@ -14,6 +14,7 @@ public enum IconType
     Success,
     Question,
     Stop,
+    Block,
     
     // User related
     BaseUser,

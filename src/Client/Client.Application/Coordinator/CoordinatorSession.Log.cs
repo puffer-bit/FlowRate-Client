@@ -87,6 +87,9 @@ public sealed partial class CoordinatorSession
     [LoggerMessage(LogLevel.Information, "[{Coordinator}] The server removed this device from the account: {Reason}")]
     private partial void LogDeviceEnded(string coordinator, Shared.Enums.Auth.DeviceEndReason reason);
 
+    [LoggerMessage(LogLevel.Information, "[{Coordinator}] The account of the current user was deleted")]
+    private partial void LogAccountDeleted(string coordinator);
+
     [LoggerMessage(LogLevel.Information, "[{Coordinator}] The server does not know this device any more")]
     private partial void LogDeviceNotFound(string coordinator);
 
@@ -95,9 +98,6 @@ public sealed partial class CoordinatorSession
 
     [LoggerMessage(LogLevel.Warning, "[{Coordinator}] The key of the ended device could not be deleted: {Error}")]
     private partial void LogDeviceKeyNotDeleted(string coordinator, string error);
-
-    [LoggerMessage(LogLevel.Information, "[{Coordinator}] The account moved over from its identity to a device")]
-    private partial void LogMovedOverToDevice(string coordinator);
 
     [LoggerMessage(LogLevel.Debug, "[{Coordinator}] Auth attempt timed out")]
     private partial void LogAuthTimedOut(string coordinator);
@@ -112,4 +112,10 @@ public sealed partial class CoordinatorSession
 
     [LoggerMessage(LogLevel.Warning, "[{Coordinator}] Roles not loaded: {Result}")]
     private partial void LogRolesNotLoaded(string coordinator, ErrorCode result);
+
+    [LoggerMessage(LogLevel.Warning, "[{Coordinator}] Contacts and blocked users not loaded: {Result}")]
+    private partial void LogRelationsNotLoaded(string coordinator, ErrorCode result);
+
+    [LoggerMessage(LogLevel.Warning, "[{Coordinator}] Reports not loaded: {Result}")]
+    private partial void LogReportsNotLoaded(string coordinator, ErrorCode result);
 }

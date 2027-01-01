@@ -3,7 +3,9 @@
              xmlns:theming="clr-namespace:Client.Avalonia.Styles.Theming;assembly=Client.Avalonia.Styles"
              xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
              xmlns:platform="clr-namespace:Client.Droid.Platform"
-             x:Class="Client.Droid.App">
+             x:Class="Client.Droid.App"
+             RequestedThemeVariant="Dark">
+             <!-- Of the dark theme the resources below start with. The saved theme, or the one of the system, comes with the settings -->
 
     <Application.Styles>
         <FluentTheme />
@@ -41,6 +43,7 @@
                 <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Dividers/DividerThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ReleaseNotesThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Settings/ThemeCardThemes.axaml"/>
+                <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/NumericUpDown/NumericUpDownTheme.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Sessions/MemberThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatViewerThemes.axaml"/>
                 <ResourceInclude Source="avares://Client.Avalonia.Views.Common/Views/Chat/ChatSidePanel.axaml"/>

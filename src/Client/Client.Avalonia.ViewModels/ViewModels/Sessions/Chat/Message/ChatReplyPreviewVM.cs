@@ -77,7 +77,34 @@ public sealed class ChatReplyPreviewVM : ReactiveObject
     public bool IsDeleted
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            RaiseShown();
+        }
+    }
+
+    /// <summary>The author of the quoted message is blocked by the current user: the quote says only that.</summary>
+    public bool IsSenderBlocked
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            RaiseShown();
+        }
+    }
+
+    /// <summary>The quoted text is shown, and not a line about why it is not.</summary>
+    public bool IsTextShown => !IsDeleted && !IsSenderBlocked;
+
+    /// <summary>The line in place of the quoted text.</summary>
+    public string HiddenText => Strings.Get(IsSenderBlocked ? "chat.blocked.reply" : "chat.messageDeleted");
+
+    private void RaiseShown()
+    {
+        this.RaisePropertyChanged(nameof(IsTextShown));
+        this.RaisePropertyChanged(nameof(HiddenText));
     }
 
     public ChatReplyPreviewVM(ChatReplyContent content)

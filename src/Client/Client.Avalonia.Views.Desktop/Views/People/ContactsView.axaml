@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:common="clr-namespace:Client.Views.Common"
+             xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
+             xmlns:people="clr-namespace:Client.Views.Shared.People;assembly=Client.Avalonia.Views.Common"
+             xmlns:peopleVm="clr-namespace:Client.ViewModels.People;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Views.People.ContactsView"
+             x:DataType="peopleVm:ContactsVM"
+             Background="{DynamicResource BackgroundBrush}"
+             MaxWidth="480" MaxHeight="600">
+    <dialogs:DialogLayout>
+        <dialogs:DialogHeader Icon="{StaticResource BaseUsersIcon}" Title="{l:Text people.title}"/>
+        <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
+
+        <people:ContactsBody x:Name="Body" Grid.Row="2"/>
+
+        <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
+        <Button Grid.Row="4" Margin="{StaticResource DialogFooterMargin}" HorizontalAlignment="Right" IsCancel="True"
+                Command="{Binding CloseCommand}" AutomationProperties.Name="{l:Text common.close}">
+            <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.close}"/>
+        </Button>
+    </dialogs:DialogLayout>
+</UserControl>

@@ -115,7 +115,7 @@ public sealed partial class HybridSession
                     // A slider moved while the track was being registered was skipped by the transport
                     if (_peerPlayback != null)
                         _webRTCService.SetInboundVolume(started.UserId, started.Track.SourceType,
-                            _peerPlayback.Get(started.UserId, channel).EffectiveVolume);
+                            GetVolume(started.UserId, channel));
 
                     break;
 
@@ -198,13 +198,16 @@ public sealed partial class HybridSession
 
     private async Task<double> GetPeerVolumeAsync(int userId, PeerAudioChannel channel)
     {
-        if (_peerPlayback == null)
-            return PeerPlayback.Default.EffectiveVolume;
+        if (_peerPlayback != null)
+            await _peerPlayback.LoadAsync(_coordinatorSession.GetCurrentUser().CoordinatorInstanceId, [userId]);
 
-        await _peerPlayback.LoadAsync(_coordinatorSession.GetCurrentUser().CoordinatorInstanceId, [userId]);
-
-        return _peerPlayback.Get(userId, channel).EffectiveVolume;
+        return GetVolume(userId, channel);
     }
+
+    /// <summary>The volume a user is heard at: a blocked one is silent whatever their own volume is.</summary>
+    private double GetVolume(int userId, PeerAudioChannel channel) => IsUserBlocked(userId)
+        ? 0
+        : (_peerPlayback?.Get(userId, channel) ?? PeerPlayback.Default).EffectiveVolume;
 
     // The sound of a shown screen plays on its own settings, everything else a user sends is the voice
     private static PeerAudioChannel ChannelOf(MediaSourceType sourceType) =>
@@ -215,7 +218,7 @@ public sealed partial class HybridSession
     {
         _webRTCService.SetInboundVolume(userId,
             channel == PeerAudioChannel.Screen ? MediaSourceType.Screen : MediaSourceType.Microphone,
-            playback.EffectiveVolume);
+            IsUserBlocked(userId) ? 0 : playback.EffectiveVolume);
 
         if (channel != PeerAudioChannel.Voice)
             return;

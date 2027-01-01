@@ -65,7 +65,10 @@ public sealed partial class HybridPeersVM : ReactiveObject
         List = new HybridSessionParticipantsListVM(context.CurrentUserId,
             userId => kickPeerCommand.Execute((context.Model.Id, userId)).Subscribe(),
             userId => admitPeerCommand.Execute((context.Model.Id, userId, true)).Subscribe(),
-            userId => admitPeerCommand.Execute((context.Model.Id, userId, false)).Subscribe());
+            userId => admitPeerCommand.Execute((context.Model.Id, userId, false)).Subscribe())
+        {
+            IsBlocked = IsBlocked
+        };
 
         // A guess until the server tells us our own state when we join
         context.IsAdmitted = !context.Model.IsApprovalRequested
@@ -76,6 +79,9 @@ public sealed partial class HybridPeersVM : ReactiveObject
     public string ResolveDisplayedName(int userId) =>
         List.Participants.FirstOrDefault(participant => participant.PeerData.UserId == userId)
             ?.DisplayedName ?? userId.ToString();
+
+    /// <summary>The current user blocked them: nothing of theirs is shown or heard here.</summary>
+    public bool IsBlocked(int userId) => _coordinator.IsBlocked(userId);
 
     public string? ResolveAvatarUrl(int userId) =>
         List.Participants.FirstOrDefault(participant => participant.PeerData.UserId == userId)

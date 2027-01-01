@@ -35,10 +35,28 @@ public sealed class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
     public bool IsSharingScreen
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(ShowsScreenMark));
+        }
     }
 
     public bool IsCurrentUser { get; }
+
+    /// <summary>The current user blocked them: a hand stands in place of the avatar, without any marks.</summary>
+    public bool IsBlocked
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(ShowsMicrophoneOff));
+            this.RaisePropertyChanged(nameof(ShowsScreenMark));
+        }
+    }
+
+    public bool ShowsScreenMark => IsSharingScreen && !IsBlocked;
 
     public bool IsVoiceForbidden
     {
@@ -55,7 +73,7 @@ public sealed class HybridSessionParticipantVM : ReactiveObject, IParticipantVM
         }
     }
 
-    public bool ShowsMicrophoneOff => IsVoiceForbidden || (_hasMicrophoneState && PeerData.IsMicrophoneMuted);
+    public bool ShowsMicrophoneOff => !IsBlocked && (IsVoiceForbidden || (_hasMicrophoneState && PeerData.IsMicrophoneMuted));
     public string MicrophoneIconKey => IsVoiceForbidden ? "ForbiddenMicrophoneIcon" : "CrossedMicrophoneIcon";
 
     /// <summary>The roles of the current user, or hosting the session, let it remove this user.</summary>

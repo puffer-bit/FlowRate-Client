@@ -9,16 +9,6 @@
         <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
     </ControlTheme>
-    <!-- The same card, drawn only while the border has the "formSection" class; without it the fields stand alone -->
-    <ControlTheme x:Key="OptionalFormSection" TargetType="Border">
-        <Style Selector="^.formSection">
-            <Setter Property="Padding" Value="14,12"/>
-            <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource SettingsCardBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsCardBorderBrush}"/>
-        </Style>
-    </ControlTheme>
 
     <!-- The header of a section: FormSectionIcon and FormSectionTitle in a row -->
     <ControlTheme x:Key="FormSectionHeader" TargetType="StackPanel">

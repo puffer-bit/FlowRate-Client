@@ -3,6 +3,7 @@ using Shared.Permissions;
 using Shared.Enums;
 using Shared.Enums.User;
 using Client.Core.Chat;
+using Client.Core.Moderation;
 using Client.Core.Coordinator;
 using Client.Core.Push;
 using Client.Core.Sessions;
@@ -94,6 +95,9 @@ public interface ICoordinatorGateway : IDisposable
     /// <summary>Removes this device from the account; the server closes the connection after the answer.</summary>
     Task LogoutAsync();
 
+    /// <summary>Deletes the account of the current user; the server closes the connection after the answer.</summary>
+    Task DeleteAccountAsync(AccountProof proof);
+
     Task<DeviceLinkInfo> GetDeviceLinkInfo(string code);
 
     Task ApproveDeviceLink(string code, bool approve);
@@ -143,6 +147,20 @@ public interface ICoordinatorGateway : IDisposable
     Task<Dictionary<int, UserModel>?> GetUsersInfo(List<int> userId);
     /// <summary>Users whose name matches the query, the best matches first; empty on a failure.</summary>
     Task<List<UserModel>> SearchUsers(string query, int limit);
+
+    /// <summary>The contacts and the blocked users of the current user.</summary>
+    Task<IReadOnlyList<UserRelation>> GetUserRelations();
+    Task<UserRelation> SetContact(int userId, bool isContact);
+    Task<UserRelation> SetBlocked(int userId, bool isBlocked);
+
+    Task ReportMessage(int chatId, int messageId, ReportReason reason, string? comment);
+    Task ReportUser(int userId, ReportReason reason, string? comment);
+
+    /// <summary>The open reports and the last closed ones, for those who manage reports.</summary>
+    Task<IReadOnlyList<Report>> GetReports();
+    Task<Report> SetReportClosed(int reportId, bool isClosed);
+    Task<Report> DeleteReportedMessage(int reportId);
+
     /// <summary>Every user of the coordinator but the system one, by name.</summary>
     Task<IReadOnlyList<UserModel>> GetAllUsers();
 
@@ -251,6 +269,7 @@ public interface ICoordinatorGateway : IDisposable
     /// <returns>The stored message; null from servers that do not send it back.</returns>
     Task<ChatMessageModel?> SendChatMessage(int sessionId,
         NewChatMessage newMessage);
+    Task<ChatMessageModel?> ForwardChatMessage(int chatId, int sourceChatId, int messageId, Guid clientMessageId);
     Task DeleteChatMessage(int sessionId,
         int messageId);
     Task<ChatHistoryPage> RequestChatPinnedMessages(int chatId);
@@ -320,6 +339,12 @@ public interface ICoordinatorGateway : IDisposable
     /// <paramref name="destination"/>. Failures come back as a result, never as an exception.
     /// </summary>
     Task<MediaTransferResult> DownloadAvatar(string avatarId, Stream destination, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Writes the image kept with a report into <paramref name="destination"/>. Failures come back as a result, never
+    /// as an exception.
+    /// </summary>
+    Task<MediaTransferResult> DownloadReportPreview(string previewId, Stream destination, CancellationToken cancellationToken);
 
     /// <summary>
     /// Writes the image of a link preview into <paramref name="destination"/>. Failures come back as a

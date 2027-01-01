@@ -46,6 +46,15 @@ public sealed class HybridSessionParticipantsListVM : ReactiveObject
         RejectParticipant = ReactiveCommand.Create<HybridSessionParticipantVM>(Reject);
     }
 
+    /// <summary>Tells who is blocked by the current user.</summary>
+    public Func<int, bool>? IsBlocked { get; init; }
+
+    public void RefreshBlocked()
+    {
+        foreach (var participant in Participants)
+            participant.IsBlocked = IsBlocked?.Invoke(participant.PeerData.UserId) == true;
+    }
+
     public void AddPeerToSession(PeerModel peerModel)
     {
         var peer = Participants.FirstOrDefault(p => p.PeerData.UserId == peerModel.UserId);
@@ -56,7 +65,10 @@ public sealed class HybridSessionParticipantsListVM : ReactiveObject
             return;
         }
 
-        var added = new HybridSessionParticipantVM(peerModel, peerModel.UserId == _currentUserId);
+        var added = new HybridSessionParticipantVM(peerModel, peerModel.UserId == _currentUserId)
+        {
+            IsBlocked = IsBlocked?.Invoke(peerModel.UserId) == true
+        };
         ApplyAccess(added);
         Participants.Add(added);
     }

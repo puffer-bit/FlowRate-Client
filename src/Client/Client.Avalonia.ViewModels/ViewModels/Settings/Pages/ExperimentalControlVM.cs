@@ -47,7 +47,7 @@ public sealed class ExperimentalControlVM : ReactiveObject, ISettingVM, IDisposa
     public bool IsIconAgitated => IsExperimentalEnabled && Motion.IsEnabled;
 
     /// <summary>
-    /// Messages are drawn in bubbles, as in Telegram, instead of a list, as in Discord. Kept with the appearance
+    /// Messages are drawn in bubbles instead of a list. Kept with the appearance
     /// settings; the chats draw bubbles only while the experimental features are on.
     /// </summary>
     public bool IsBubbleLayout

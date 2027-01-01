@@ -18,12 +18,11 @@ public sealed class AccountingSettingsRepositoryTests
         Port = 5000
     };
 
-    private static SavedUserModel Identity(int userId, string identity = "identity", string? password = null) => new()
+    private static SavedUserModel Identity(int userId, string? username = null, string? password = null) => new()
     {
         CoordinatorId = "coordinator",
         Id = userId,
-        UserIdentity = identity,
-        Username = $"user{userId}",
+        Username = username ?? $"user{userId}",
         Password = password
     };
 
@@ -99,15 +98,13 @@ public sealed class AccountingSettingsRepositoryTests
         await using var database = await TestDatabase.CreateMigratedAsync();
         var repository = new AccountingSettingsRepository(database.Database);
         await repository.SaveCoordinatorAsync(Coordinator());
-        await repository.SaveUserAsync(Identity(7, "old-identity"));
+        await repository.SaveUserAsync(Identity(7, "old-user"));
         await repository.SaveCoordinatorAsync(Coordinator("replacement"));
         await repository.SaveUserAsync(new SavedUserModel
         {
             CoordinatorId = "replacement",
             Id = 7,
-            UserIdentity = "new-identity",
-            Username = "new-user",
-            SessionToken = "new-token"
+            Username = "new-user"
         });
 
         var service = Service(database, repository);
@@ -118,16 +115,15 @@ public sealed class AccountingSettingsRepositoryTests
         Assert.NotNull(coordinator);
         Assert.Equal("replacement", coordinator.CoordinatorId);
         var user = Assert.Single(coordinator.Users);
-        Assert.Equal("new-identity", user.UserIdentity);
-        Assert.Equal("new-token", user.SessionToken);
+        Assert.Equal("new-user", user.Username);
         var oldCoordinator = await repository.GetCoordinatorAsync("coordinator");
-        Assert.Equal("old-identity", Assert.Single(oldCoordinator!.Users).UserIdentity);
+        Assert.Equal("old-user", Assert.Single(oldCoordinator!.Users).Username);
 
         // Saving either coordinator again preserves both accounts at the shared endpoint.
         await repository.SaveCoordinatorAsync(Coordinator());
         coordinator = (await service.GetSavedCoordinatorsAsync("server.local", 5000)).Single(c => c.CoordinatorId == "coordinator");
         Assert.Equal("coordinator", coordinator!.CoordinatorId);
-        Assert.Equal("old-identity", Assert.Single(coordinator.Users).UserIdentity);
+        Assert.Equal("old-user", Assert.Single(coordinator.Users).Username);
     }
 
     [Fact]
@@ -211,7 +207,7 @@ public sealed class AccountingSettingsRepositoryTests
 
         Assert.NotNull(instance);
         Assert.Equal(7, instance.Value.User.Id);
-        Assert.Equal("second", instance.Value.User.UserIdentity);
+        Assert.Equal("second", instance.Value.User.Username);
         // The server password lives in the keyring, never in the database
         Assert.Null(instance.Value.User.Password);
         Assert.Equal("coordinator", instance.Value.Model.CoordinatorId);
@@ -223,15 +219,18 @@ public sealed class AccountingSettingsRepositoryTests
         await using var database = await TestDatabase.CreateMigratedAsync();
         var repository = new AccountingSettingsRepository(database.Database);
         await repository.SaveCoordinatorAsync(Coordinator());
-        await repository.SaveUserAsync(Identity(7, "identity", "secret"));
+        await repository.SaveUserAsync(new SavedUserModel
+        {
+            CoordinatorId = "coordinator", Id = 7, Username = "alice", DeviceId = Guid.NewGuid(), DeviceKey = "key"
+        });
 
         await repository.RenameUserAsync("coordinator", 7, "renamed");
         await repository.RenameUserAsync("coordinator", 8, "not saved");
 
         var user = Assert.Single((await repository.GetCoordinatorAsync("coordinator"))!.Users);
         Assert.Equal("renamed", user.Username);
-        Assert.Equal("identity", user.UserIdentity);
-        Assert.Null(user.Password);
+        Assert.Equal("key", user.DeviceKey);
+        Assert.True(user.CanLogIn);
     }
 
     [Fact]
@@ -290,7 +289,7 @@ public sealed class AccountingSettingsRepositoryTests
     }
 
     [Fact]
-    public async Task Device_IsKept_AndMovingOverDropsTheLegacyLogin()
+    public async Task Device_IsKept_UntilItIsForgotten()
     {
         await using var database = await TestDatabase.CreateMigratedAsync();
         var repository = new AccountingSettingsRepository(database.Database);
@@ -301,14 +300,11 @@ public sealed class AccountingSettingsRepositoryTests
         await repository.SaveUserAsync(new SavedUserModel
         {
             CoordinatorId = "coordinator", Id = 1, Username = "alice", DeviceId = deviceId, DeviceKey = "key",
-            UserIdentity = "#old", SessionToken = "token", AccountPassword = "secret", Password = "server"
+            Password = "server"
         });
 
         var user = Assert.Single((await repository.GetCoordinatorAsync("coordinator"))!.Users);
         Assert.Equal((deviceId, "key"), (user.DeviceId, user.DeviceKey));
-        Assert.Equal("", user.UserIdentity);
-        Assert.Null(user.SessionToken);
-        Assert.Null(user.AccountPassword);
         // The server password lives in the secret vault, never in the database
         Assert.Null(user.Password);
 
@@ -344,7 +340,7 @@ public sealed class AccountingSettingsRepositoryTests
         await repository.SaveCoordinatorAsync(Coordinator("other"));
         await repository.SaveUserAsync(Identity(1));
         await repository.SaveUserAsync(Identity(2));
-        await repository.SaveUserAsync(new SavedUserModel { CoordinatorId = "other", Id = 1, UserIdentity = "other", Username = "other" });
+        await repository.SaveUserAsync(new SavedUserModel { CoordinatorId = "other", Id = 1, Username = "other" });
         await behavior.SetAutoConnectChoiceAsync(new AutoConnectChoice("coordinator", 1));
 
         await repository.DeleteUserAsync("coordinator", 1);

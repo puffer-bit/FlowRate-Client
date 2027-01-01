@@ -23,6 +23,7 @@ using Client.Core.Settings;
 using Client.Core.Users;
 using Client.Services;
 using Client.Tools.AppInfo;
+using Client.ViewModels.People;
 using Client.ViewModels.Connections;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Notifications;
@@ -31,6 +32,7 @@ using Client.ViewModels.ServerSettings;
 using Client.ViewModels.Sessions;
 using Client.ViewModels.Sessions.Chat;
 using Client.ViewModels.Sessions.Create;
+using Client.ViewModels.Sessions.Forward;
 using Client.ViewModels.Sessions.Hybrid;
 using Client.ViewModels.Sessions.List;
 using Client.ViewModels.Sessions.Permissions;
@@ -215,22 +217,8 @@ public sealed partial class MainWindowVM : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public bool IsDevelopmentWarningShown
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public bool DoNotShowDevelopmentWarning { get; set; }
-
-    public bool IsDevelopmentWarningLeaving
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    private TaskCompletionSource<bool>? _developmentWarningAnswer;
-    public void ContinueStartup() => _developmentWarningAnswer?.TrySetResult(true);
+    /// <summary>What the user answers on the startup screen before the application loads.</summary>
+    public StartupStepsVM StartupSteps { get; }
 
     /// <summary>The version in the corner of the startup screen.</summary>
     public string Version { get; } = AppInformation.GetClientVersion();
@@ -272,12 +260,19 @@ public sealed partial class MainWindowVM : ReactiveObject
 
     // UI Interactions
     public Interaction<SettingsWindowVM, RxVoid> ShowSettings { get; } = new();
+
+    /// <summary>
+    /// Opens the settings on a tab where they are screens of their own, as on a phone; null where
+    /// <see cref="ShowSettings"/> shows them in a window.
+    /// </summary>
+    public Action<Client.ViewModels.Settings.SettingTabType>? OpenSettingsScreen { get; set; }
     public Interaction<ServerSettingsVM, RxVoid> ShowServerSettings { get; } = new();
     public Interaction<ConnectWindowVM, ICoordinatorSession?> ShowConnectWindow { get; } = new();
     public Interaction<MessageBoxVM, Result> ShowMessageBox { get; } = new();
     public Interaction<RxVoid, RxVoid> RestartWithoutMedia { get; } = new();
     public Interaction<DatabasePasswordVM, bool> AskDatabasePassword { get; } = new();
     public Interaction<CreateSessionWindowVM, RxVoid> ShowCreateSessionWindow { get; } = new();
+    public Interaction<ForwardMessageVM, RxVoid> ShowForwardWindow { get; } = new();
     public Interaction<EditProfileWindowVM, RxVoid> ShowEditProfileWindow { get; } = new();
     public Interaction<UserProfileWindowVM, RxVoid> ShowUserProfileWindow { get; } = new();
     public Interaction<AccountSecurityVM, RxVoid> ShowAccountSecurityWindow { get; } = new();
@@ -297,6 +292,12 @@ public sealed partial class MainWindowVM : ReactiveObject
 
     /// <summary>A direct chat or a group, whatever list the side panel shows.</summary>
     public ReactiveCommand<RxVoid, RxVoid> CreatePrivateChatCommand { get; }
+
+    /// <summary>The contacts and the blocked users, from the menu of the server.</summary>
+    public ReactiveCommand<RxVoid, RxVoid> OpenContactsCommand { get; }
+    public ReactiveCommand<RxVoid, RxVoid> OpenReportsCommand { get; }
+    public Interaction<ContactsVM, RxVoid> ShowContactsWindow { get; } = new();
+    private ContactsVM? _contacts;
     public ReactiveCommand<RxVoid, RxVoid> ToggleFullscreenCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> ShowHybridSessionCommand { get; }
 
@@ -319,6 +320,7 @@ public sealed partial class MainWindowVM : ReactiveObject
     private readonly IAccountingService _accounting;
     private readonly IAvatarService _avatars;
     private readonly PushRegistration _pushRegistration;
+    private readonly DeletedAccountCleaner _deletedAccounts;
     private readonly ChatSessionServices _chatServices;
     private readonly Func<HybridSessionServices> _hybridServices;
     private readonly Func<ConnectWindowVM> _createConnectWindow;
@@ -340,6 +342,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         INotificationService notifications,
         IHotKeysService hotKeys,
         PushRegistration pushRegistration,
+        DeletedAccountCleaner deletedAccounts,
         IPeerPlaybackService playback,
         IVoiceActivityService voiceActivity,
         IScreenWatchService screenWatch,
@@ -351,6 +354,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         ILoggerFactory loggerFactory,
         Func<ConnectWindowVM> createConnectWindow,
         Func<SettingsWindowVM> createSettings,
+        StartupStepsVM startupSteps,
         Client.Application.Sounds.ISoundService? sounds = null,
         AutoIdleService? autoIdle = null,
         Client.Application.Tasks.ITaskTracker? taskTracker = null,
@@ -369,6 +373,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         _sounds = sounds;
         _avatars = avatars;
         _pushRegistration = pushRegistration;
+        _deletedAccounts = deletedAccounts;
         _chatServices = chatServices;
         _hybridServices = hybridServices;
         _lastSession = lastSession;
@@ -377,6 +382,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         updater?.ShowMessageBox.RegisterHandler(async context => context.SetOutput(await ShowMessageBox.Handle(context.Input)));
         _createConnectWindow = createConnectWindow;
         _createSettings = createSettings;
+        StartupSteps = startupSteps;
         _logger = loggerFactory.CreateLogger<MainWindowVM>();
         Client.Avalonia.Controls.Chat.ChatOpenTrace.Sink = LogChatOpen;
         Notifications = new NotificationCenterVM(notifications);
@@ -405,8 +411,10 @@ public sealed partial class MainWindowVM : ReactiveObject
         OpenServerSettingsCommand = ReactiveCommand.CreateFromTask(OpenServerSettings);
         ConnectCommand = ReactiveCommand.CreateFromTask(ConnectToCoordinator);
         DisconnectCommand = ReactiveCommand.CreateFromTask(Disconnect);
-        CreateSessionCommand = ReactiveCommand.CreateFromTask(() => CreateNewSession(null));
-        CreatePrivateChatCommand = ReactiveCommand.CreateFromTask(() => CreateNewSession(null, privateMode: true));
+        CreateSessionCommand = ReactiveCommand.CreateFromTask(() => CreateNewSession(null, CreateStep.Channel));
+        CreatePrivateChatCommand = ReactiveCommand.CreateFromTask(() => CreateNewSession(null, CreateStep.Person));
+        OpenContactsCommand = ReactiveCommand.CreateFromTask(OpenContacts);
+        OpenReportsCommand = ReactiveCommand.CreateFromTask(OpenReports);
         ToggleFullscreenCommand = ReactiveCommand.Create(() => { IsContentFullScreen = !IsContentFullScreen; });
         ShowHybridSessionCommand = ReactiveCommand.Create(() => ChangeContent(OpenedSessions?.HybridSession));
         _changeChatSessionSettingsCommand = ReactiveCommand.CreateFromTask<(int SessionId, string Name, string? Description), RequestResult>(
@@ -438,16 +446,19 @@ public sealed partial class MainWindowVM : ReactiveObject
             ReactiveCommand.CreateFromTask<SessionModel>(EditSessionPermissions, isConnected),
             _users.ViewProfileCommand, _users.KickPeerCommand, _users.BanUserCommand, _users.AdmitPeerCommand,
             _users.PokePeerCommand,
-            ReactiveCommand.CreateFromTask<int?>(categoryId => CreateNewSession(categoryId)),
+            ReactiveCommand.CreateFromTask<int?>(categoryId => CreateNewSession(categoryId,
+                categoryId == null && SessionsList!.IsPrivateMode ? CreateStep.Person : CreateStep.Channel)),
             playback, voiceActivity, screenWatch, peerStats, listPreferences,
             ChatReads,
             Access,
             loggerFactory.CreateLogger<SessionsListVM>())
         {
-            OpenDirectChatCommand = _users.OpenDirectChatCommand
+            OpenDirectChatCommand = _users.OpenDirectChatCommand,
+            Relations = _users.Relations
         };
         ServerTitle = new ServerTitleVM(CreateSessionCommand, SessionsList.CreateCategoryCommand,
-            OpenServerSettingsCommand, DisconnectCommand, _users.ManageSecurityCommand, Access)
+            OpenServerSettingsCommand, DisconnectCommand, _users.ManageSecurityCommand, OpenContactsCommand,
+                OpenReportsCommand, Access)
         { SessionList = SessionsList };
         SessionsList.ShowGroupEditor = ShowCreateSessionWindow;
         SessionsList.Avatars = _avatars;
@@ -456,6 +467,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         _users.OpenDirectChat = user => OpenDirectChatAsync(user, call: false);
         _users.CallUser = user => OpenDirectChatAsync(user, call: true);
         _users.FindDirectChat = SessionsList.FindDirectChat;
+        _users.ReportUser = ReportAsync;
         UserCard = new UserCardVM(_users.EditProfileCommand, _users.ViewProfileCommand, _users.SetStatusCommand);
         _autoConnect = new AutoConnectVM(coordinatorFactory, accounting, behaviorService, StatusLine, ShowMessageBox,
             session => LoginPromptVM.Attach(session, AskLogin), () => _coordinatorSession != null,
@@ -559,31 +571,8 @@ public sealed partial class MainWindowVM : ReactiveObject
 
     public async Task Initialize(Action? onInitialized = null, Func<Task>? fadeOutStartupScreen = null)
     {
-        if (onInitialized != null && !System.IO.File.Exists(DevelopmentWarningPreferencePath))
-        {
-            onInitialized();
-            await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
-            _developmentWarningAnswer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            IsDevelopmentWarningShown = true;
-            await _developmentWarningAnswer.Task;
-            IsDevelopmentWarningLeaving = true;
-            await Task.Delay(Motion.Get(MotionDuration.Medium));
-            if (DoNotShowDevelopmentWarning)
-            {
-                try
-                {
-                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(DevelopmentWarningPreferencePath)!);
-                    await System.IO.File.WriteAllTextAsync(DevelopmentWarningPreferencePath, "dismissed");
-                }
-                catch (Exception exception)
-                {
-                    _logger.LogWarning(exception, "Could not save the development warning preference");
-                }
-            }
-            IsDevelopmentWarningShown = false;
-            IsDevelopmentWarningLeaving = false;
-            _developmentWarningAnswer = null;
-        }
+        if (onInitialized != null)
+            await StartupSteps.RunAsync(onInitialized);
 
         await StatusLine.SetAsync(() => Strings.Get("main.status.loading"), true);
 
@@ -710,6 +699,7 @@ public sealed partial class MainWindowVM : ReactiveObject
             _ = OpenLinkAfterStartupAsync(startupLink, connecting, skipped);
         else
             _startupOver.TrySetResult();
+        ListenForShares();
 
         // The start is over once the connection is, as before: what the host does next (a call from a notification)
         // must not connect alongside it. A skipped one ends by itself and connects nothing
@@ -756,9 +746,6 @@ public sealed partial class MainWindowVM : ReactiveObject
 
     // The content under the screen has been laid out all along, so the screen leaves at once; it is out
     // of the window after its fade, so its ring stops turning
-    private static string DevelopmentWarningPreferencePath => System.IO.Path.Combine(
-        AppDirectories.Data, "development-warning-dismissed");
-
     private async Task HideStartupScreenAsync(Func<Task>? fadeOutStartupScreen)
     {
         IsStartupScreenLeaving = true;
@@ -858,14 +845,45 @@ public sealed partial class MainWindowVM : ReactiveObject
     }
 
     /// <param name="categoryId">The category the new session goes into, or null for none.</param>
-    /// <param name="privateMode">A direct chat or a group whatever the list shows; null follows the list.</param>
-    private async Task CreateNewSession(int? categoryId, bool? privateMode = null)
+    /// <param name="start">What the window opens with: a channel, or people to write to.</param>
+    private async Task CreateNewSession(int? categoryId, CreateStep start)
     {
-        using var vm = new CreateSessionWindowVM(_coordinatorSession!, categoryId: categoryId,
-            privateMode: privateMode ?? SessionsList.IsPrivateMode);
+        if (_coordinatorSession == null)
+            return;
+
+        using var vm = new CreateSessionWindowVM(_coordinatorSession, new CreateSessionOptions
+        {
+            Start = start,
+            Categories = SessionsList.MoveTargets.Select(target => new CategoryChoice(target.CategoryId, target.Name)).ToList(),
+            CategoryId = categoryId
+        }, _avatars);
         await ShowCreateSessionWindow.Handle(vm);
-        if (vm.CreatedSession is { } created)
-            await OpenSession(created);
+        if (vm.CreatedSession is not { } created)
+            return;
+
+        SessionsList.IsPrivateMode = true;
+        await OpenSession(created);
+    }
+
+    private async Task OpenContacts()
+    {
+        if (_coordinatorSession == null || _contacts != null)
+            return;
+
+        using var vm = new ContactsVM(_coordinatorSession, _users.Relations,
+            userId => _users.ViewProfileCommand.Execute(userId).Subscribe());
+        _contacts = vm;
+        try
+        {
+            await ShowContactsWindow.Handle(vm);
+        }
+        finally
+        {
+            _contacts = null;
+        }
+
+        if (vm.ChatWith is { } user)
+            await OpenDirectChatAsync(user, call: false);
     }
 
     private async Task OpenServerSettings()
@@ -906,6 +924,11 @@ public sealed partial class MainWindowVM : ReactiveObject
     private async Task OpenDirectChatAsync(UserModel user, bool call)
     {
         if (_coordinatorSession is not { } coordinator) return;
+        // Asked for from a profile that was opened over the contacts or the reports
+        if (_contacts is { } contacts)
+            await contacts.CloseCommand.Execute();
+        if (_reports is { } reports)
+            await reports.CloseCommand.Execute();
         var result = await coordinator.CreateConversation(new NewSessionModel("Direct",
             coordinator.GetCurrentUser().Id,
             new NewChatSessionOptions(Kind: Shared.Enums.ChatKind.Direct, MemberIds: [user.Id])));

@@ -1,6 +1,7 @@
 using Shared.Models.Media;
 using Shared.Permissions;
 using Shared.Enums;
+using Shared.Protocol;
 using Shared.Validation;
 using Client.Core.Chat;
 using Client.Core.Coordinator;
@@ -250,14 +251,27 @@ public sealed partial class CoordinatorSession
         }
     }
 
-    public async Task<RequestResult<ChatMessageModel?>> SendChatMessage(NewChatMessage message)
+    public async Task<RequestResult<ChatMessageModel?>> SendChatMessage(NewChatMessage message, bool isQuiet = false)
     {
-        var result = await SendAsync(() => _gateway.SendChatMessage(message.ChatId, message));
+        var result = await SendAsync(() => _gateway.SendChatMessage(message.ChatId, message), isQuiet);
 
         if (result is { IsSuccess: true, Value: { } stored })
             stored.IsMine = stored.SenderUserId == GetCurrentUser().Id;
 
         return result;
+    }
+
+    public bool HasMessageForwarding =>
+        CoordinatorModel?.Features.Contains(ServerFeatures.MessageForwarding) == true;
+
+    public async Task<RequestResult> ForwardChatMessage(int chatId, int sourceChatId, int messageId, Guid clientMessageId)
+    {
+        if (!HasMessageForwarding)
+            return ErrorCode.FeatureDisabled;
+
+        // The copy itself comes with the notification, as for every other member of the chat
+        return (await SendAsync(() => _gateway.ForwardChatMessage(chatId, sourceChatId, messageId, clientMessageId),
+            isQuiet: true)).Result;
     }
 
     public Task<RequestResult> DeleteChatMessage(int sessionId, int messageId) =>
@@ -349,7 +363,8 @@ public sealed partial class CoordinatorSession
     /// <summary>
     /// The same for requests that return a value.
     /// </summary>
-    private async Task<RequestResult<T>> SendAsync<T>(Func<Task<T>> request)
+    /// <param name="isQuiet">A refusal is only returned and not reported to the whole application.</param>
+    private async Task<RequestResult<T>> SendAsync<T>(Func<Task<T>> request, bool isQuiet = false)
     {
         try
         {
@@ -357,7 +372,7 @@ public sealed partial class CoordinatorSession
         }
         catch (RequestFailedException exception)
         {
-            return OnRequestFailed(exception);
+            return isQuiet ? new RequestResult(exception.Code, exception.Fields) : OnRequestFailed(exception);
         }
         catch (TimeoutException)
         {

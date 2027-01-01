@@ -172,35 +172,6 @@ public sealed class CoordinatorSessionLoginTests
     }
 
     [Fact]
-    public async Task LegacyIdentity_WithItsPassword_MovesOverWithoutAsking()
-    {
-        var user = new User();
-        var (session, gateway) = Create(Password, user);
-
-        await session.Connect("server", 1, null, new LegacyLoginPlan("#identity", null, "secret-password"));
-
-        Assert.Equal(CoordinatorState.Connected, session.ConnectionStatus);
-        Assert.Empty(user.Prompts);
-        Assert.Equal(("secret-password", (string?)null), Assert.Single(gateway.SecondStageAnswers));
-        Assert.NotNull(session.TakeNewRecoveryPhrase());
-        Assert.NotNull(session.GetCurrentUserCredentials().DeviceId);
-    }
-
-    [Fact]
-    public async Task LegacyIdentity_WithItsLiveToken_SkipsTheSecondStage()
-    {
-        var user = new User();
-        var (session, gateway) = Create(Password, user);
-        gateway.SessionToken = "saved";
-
-        await session.Connect("server", 1, null, new LegacyLoginPlan("#identity", "saved", null));
-
-        Assert.Equal(CoordinatorState.Connected, session.ConnectionStatus);
-        Assert.Empty(user.Prompts);
-        Assert.Empty(gateway.SecondStageAnswers);
-    }
-
-    [Fact]
     public async Task RefusedPassword_IsAskedAgain()
     {
         var user = new User(new LoginAnswer("wrong", null), new LoginAnswer("secret-password", null));

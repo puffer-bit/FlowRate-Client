@@ -200,13 +200,15 @@
                                       StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"/>
                             </StackPanel>
                         </Button>
-                        <Grid Grid.Column="1" ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                        <Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto" HorizontalAlignment="Left">
                             <text:MarqueeTextBlock Pause="0:0:0" Theme="{StaticResource SessionName}" Text="{Binding DisplayName}"
                                                   Classes.unread="{Binding HasUnread}"
                                                   Classes.entered="{Binding IsEntered}"
                                                   Classes.callActive="{Binding HasActiveCall}"
                                                   ToolTip.Tip="{Binding DisplayName}"/>
                             <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" IconSize="{StaticResource IconSizeS}" Kind="{Binding PeerKind}"/>
+                            <Image Grid.Column="2" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="6,0,0,0" VerticalAlignment="Center"
+                                   Source="{StaticResource StopHandIcon}" IsVisible="{Binding IsPeerBlocked}"/>
                         </Grid>
                     </Grid>
                     <TextBlock Text="{Binding LastMessagePreview}" IsVisible="{Binding ShowsLastMessagePreview}"

@@ -2,11 +2,12 @@
 # Builds the self-contained FlowRate client on Linux, for Linux, Windows and/or Android, or on macOS for
 # macOS: the GStreamer runtime, the client with its own .NET runtime, then everything to publish in
 # dist/<version>/<platform>/ (platform linux-x64, linux-x64-aot, win-x64, osx-arm64, osx-arm64-aot or
-# android). The result needs neither .NET nor GStreamer on the target machine. The Android client is one .apk.
+# android). The result needs neither .NET nor GStreamer on the target machine. The Android client is one .apk,
+# and the same as an .aab for Google Play.
 #
 # Usage: ./publish.sh                     linux-x64 (the default)
 #        ./publish.sh --target win-x64    Windows build
-#        ./publish.sh --target android    Android build (.apk, arm64-v8a and x86_64)
+#        ./publish.sh --target android    Android build (.apk and .aab, arm64-v8a)
 #        ./publish.sh --target all        all three
 #        ./publish.sh --target osx-arm64  macOS build (Apple silicon), only on macOS
 #        ./publish.sh linux-x64           the target also goes without --target
@@ -410,9 +411,10 @@ make_icns() {
     rm -rf "$work"
 }
 
-# The Android client: a Release .apk for every ABI of the project, copied to dist/<version>/android/
+# The Android client: a Release .apk, copied to dist/<version>/android/, and the .aab Google Play takes, to
+# dist/<version>/android-play/: apart, as the folder of a platform goes to the GitHub release whole
 publish_android() {
-    local android_version name signing=()
+    local android_version name bundle signing=()
     android_version=$(sed -n 's:.*<ApplicationDisplayVersion>\(.*\)</ApplicationDisplayVersion>.*:\1:p' "$ANDROID_PROJECT" | head -n1)
     name="FlowRateClient-$android_version-android.apk"
 
@@ -438,16 +440,20 @@ publish_android() {
     echo "######## Publishing the client for android"
     rm -rf "$ANDROID_PUBLISH_DIR"
     # The signing step is skipped while its output is there, a change of the key alone does not rerun it
-    rm -f "$(dirname "$ANDROID_PROJECT")"/bin/Release/*/*-Signed.apk
+    rm -f "$(dirname "$ANDROID_PROJECT")"/bin/Release/*/*-Signed.{apk,aab}
     dotnet publish "$ANDROID_PROJECT" -c Release -o "$ANDROID_PUBLISH_DIR" -nologo -nodeReuse:false \
-        -p:UseSharedCompilation=false ${signing[@]+"${signing[@]}"} ${dev_arguments[@]+"${dev_arguments[@]}"}
+        -p:UseSharedCompilation=false -p:GooglePlayBundle=true \
+        ${signing[@]+"${signing[@]}"} ${dev_arguments[@]+"${dev_arguments[@]}"}
 
     echo "######## Packing android"
-    mkdir -p "$version_dir/android"
+    mkdir -p "$version_dir/android" "$version_dir/android-play"
     archive="$version_dir/android/$name"
+    bundle="$version_dir/android-play/${name%.apk}.aab"
     cp "$ANDROID_PUBLISH_DIR"/*-Signed.apk "$archive"
+    cp "$ANDROID_PUBLISH_DIR"/*-Signed.aab "$bundle"
     echo "Folder:  $ANDROID_PUBLISH_DIR"
     echo "Archive: $archive ($(du -h "$archive" | cut -f1))"
+    echo "Bundle:  $bundle ($(du -h "$bundle" | cut -f1)), for Google Play"
 }
 
 for rid in "${targets[@]}"; do

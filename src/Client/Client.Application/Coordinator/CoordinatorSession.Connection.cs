@@ -248,6 +248,7 @@ public sealed partial class CoordinatorSession
         _isInFront = true;
         _pendingConnect = connect;
 
+        Interlocked.Exchange(ref _isAccountDeleted, 0);
         _loginPlan = connect.Login;
         _accountPassword = null;
         _password = connect.Password;
@@ -787,6 +788,7 @@ public sealed partial class CoordinatorSession
             _expectedCoordinatorId = coordinatorInfo.Id;
 
             await LoadRolesAsync(cancellationToken);
+            await LoadRelationsAsync(coordinatorInfo, response.User, cancellationToken);
 
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -794,6 +796,8 @@ public sealed partial class CoordinatorSession
             // Remembered like the users met later, so the account shows its avatar before the next login
             _usersDirectory.Upsert(response.User);
             SetCurrentUser(response.User);
+            UserRelationsChanged?.Invoke();
+            FollowReports(isLogin: true);
             LogConnected(LogName, CoordinatorModel.Id);
 
             return CoordinatorState.Connected;

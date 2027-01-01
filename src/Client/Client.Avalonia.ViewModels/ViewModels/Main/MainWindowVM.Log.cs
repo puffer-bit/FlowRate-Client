@@ -8,6 +8,9 @@ public sealed partial class MainWindowVM
     [LoggerMessage(LogLevel.Warning, "[{Coordinator}] Failed to remember the successful connection")]
     private partial void LogSuccessfulConnectionSaveFailed(Exception exception, string coordinator);
 
+    [LoggerMessage(LogLevel.Warning, "What this device kept of the deleted account of {Coordinator} was not removed")]
+    private partial void LogDeletedAccountCleanupFailed(Exception exception, string coordinator);
+
     [LoggerMessage(LogLevel.Error, "[{Coordinator}] Failed to retrieve the sessions info")]
     private partial void LogSessionsInfoFailed(Exception exception, string coordinator);
 

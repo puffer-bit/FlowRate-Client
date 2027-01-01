@@ -154,11 +154,37 @@ public sealed partial class MainView : UserControl
             context.SetOutput(await _navigation.ShowMessageBoxAsync(context.Input)));
         viewModel.SessionsList.ShowMessageBox.RegisterHandler(async context =>
             context.SetOutput(await _navigation.ShowMessageBoxAsync(context.Input)));
+        viewModel.OpenSettingsScreen = _navigation.OpenSettings;
         viewModel.ShowConnectWindow.RegisterHandler(async context =>
             context.SetOutput(await _navigation.ShowConnectAsync(context.Input)));
         viewModel.ShowCreateSessionWindow.RegisterHandler(async context =>
         {
             await _navigation.ShowCreateSessionAsync(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
+        viewModel.ShowForwardWindow.RegisterHandler(async context =>
+        {
+            await _navigation.ShowForwardAsync(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
+        viewModel.ShowShareWindow.RegisterHandler(async context =>
+        {
+            await _navigation.ShowShareAsync(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
+        viewModel.ShowReportWindow.RegisterHandler(async context =>
+        {
+            await _navigation.ShowReportAsync(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
+        viewModel.ShowReportsWindow.RegisterHandler(async context =>
+        {
+            await _navigation.ShowReportsAsync(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
+        viewModel.ShowContactsWindow.RegisterHandler(async context =>
+        {
+            await _navigation.ShowContactsAsync(context.Input);
             context.SetOutput(RxVoid.Default);
         });
         viewModel.ShowUserProfileWindow.RegisterHandler(async context =>

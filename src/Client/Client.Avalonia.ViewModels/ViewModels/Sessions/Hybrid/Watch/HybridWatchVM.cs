@@ -201,7 +201,7 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
         _stoppedRestartingScreens.Remove(userId);
 
         // Our own share plays its sound where it's started and stopped; a repeated report changes nothing
-        if (!isRestarting && userId != CurrentUserId && _screensByUser.ContainsKey(userId) != isSharing)
+        if (!isRestarting && userId != CurrentUserId && !_peers.IsBlocked(userId) && _screensByUser.ContainsKey(userId) != isSharing)
             _sounds.Play(isSharing ? SoundEvent.ScreenShareStart : SoundEvent.ScreenShareStop);
 
         if (!isSharing)
@@ -272,6 +272,10 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
 
     private void AddScreenStream(int userId)
     {
+        _sharedScreens.Add(userId);
+        if (_peers.IsBlocked(userId))
+            return;
+
         if (_screensByUser.ContainsKey(userId))
             return;
 
@@ -299,6 +303,7 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
 
     private void RemoveScreenStream(int userId)
     {
+        _sharedScreens.Remove(userId);
         _wantedScreens.Remove(userId);
         _connection.ForgetScreenWatch(userId);
 
@@ -398,7 +403,8 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
             return;
         }
 
-        if (_camerasByUser.ContainsKey(userId))
+        _activeCameras.Add(userId);
+        if (_camerasByUser.ContainsKey(userId) || _peers.IsBlocked(userId))
             return;
 
         var stream = CreateStream(userId, MediaSourceType.Camera, _session.IsWatchingCamera(userId), SetCameraWatched);
@@ -436,6 +442,7 @@ public sealed partial class HybridWatchVM : ReactiveObject, IDisposable
 
     private void RemoveCameraStream(int userId)
     {
+        _activeCameras.Remove(userId);
         _cameraDecodings.TryRemove(userId, out _);
 
         if (!_camerasByUser.TryRemove(userId, out var stream))

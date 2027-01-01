@@ -49,6 +49,13 @@ public sealed partial class AboutControl : ViewControl<AboutControlVM>
             _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(url);
     }
 
+    // The terms and the policy, each with its address in the button
+    private void OnDocumentClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: System.Uri url })
+            _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(url);
+    }
+
     // Opened by the system, in the browser of the user
     private void OnRepositoryClick(object? sender, RoutedEventArgs e)
     {

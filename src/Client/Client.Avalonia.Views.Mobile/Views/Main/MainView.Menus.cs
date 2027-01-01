@@ -323,6 +323,18 @@ public sealed partial class MainView
         _viewModel?.ServerTitle.CreateSessionCommand.Execute().Subscribe();
     }
 
+    private void OnContactsClick(object? sender, RoutedEventArgs e)
+    {
+        TryCloseServerMenu();
+        _viewModel?.ServerTitle.OpenContactsCommand.Execute().Subscribe();
+    }
+
+    private void OnReportsClick(object? sender, RoutedEventArgs e)
+    {
+        TryCloseServerMenu();
+        _viewModel?.ServerTitle.OpenReportsCommand.Execute().Subscribe();
+    }
+
     private void OnManageSecurityClick(object? sender, RoutedEventArgs e)
     {
         TryCloseServerMenu();

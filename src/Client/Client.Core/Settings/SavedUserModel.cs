@@ -38,19 +38,8 @@ public sealed class SavedUserModel
     /// <summary>The user confirmed saving the recovery phrase.</summary>
     public bool IsRecoveryPhraseSaved { get; init; }
 
-    /// <summary>
-    /// The identity of the earlier protocol 3; logs in once to move the account over to a device, empty afterwards.
-    /// </summary>
-    public string UserIdentity { get; init; } = string.Empty;
-
-    /// <summary>The session token of the earlier protocol 3, skipping the second stage of that one login.</summary>
-    public string? SessionToken { get; init; }
-
-    /// <summary>The account password the earlier client remembered, for that one login; never kept again.</summary>
-    public string? AccountPassword { get; init; }
-
-    /// <summary>The account can log in without asking: it has a device here, or an identity to move over.</summary>
-    public bool CanLogIn => DeviceId != null && DeviceKey != null || !string.IsNullOrEmpty(UserIdentity);
+    /// <summary>The account can log in without asking: it has a device here.</summary>
+    public bool CanLogIn => DeviceId != null && DeviceKey != null;
 
     /// <summary>Why the account lost its device here; null while it has one, or when nothing is known.</summary>
     public LoginLostReason? LoginLostReason { get; init; }

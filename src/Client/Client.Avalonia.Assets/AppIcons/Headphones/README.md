@@ -1,6 +1,6 @@
 # FlowRate identity assets
 
-The selected FR headphones design, using the application accent color `#6C63FF`.
+The selected design, sound bars between headphone ear cups, using the application accent color `#6C63FF`.
 
 ## Files and uses
 
@@ -11,7 +11,7 @@ The selected FR headphones design, using the application accent color `#6C63FF`.
 | `svg/mark-purple.svg` | Transparent purple mark for light backgrounds |
 | `svg/mark-white.svg` | Transparent white mark for dark backgrounds |
 | `svg/mark-dark.svg` | Transparent dark mark for monochrome printing and light backgrounds |
-| `svg/tray-*.svg` | Dedicated compact geometry with heavier lettering for small sizes |
+| `svg/tray-*.svg` | Dedicated compact geometry for small sizes: thicker, with two bars |
 | `svg/favicon.svg` | Compact white mark on a purple tile for browser tabs |
 | `svg/wordmark-on-light.svg` | Horizontal logo with dark lettering for light backgrounds |
 | `svg/wordmark-on-dark.svg` | Horizontal logo with white lettering for dark backgrounds |
@@ -19,9 +19,9 @@ The selected FR headphones design, using the application accent color `#6C63FF`.
 | `favicon.ico` | Browser favicon with 16, 32 and 48 px frames |
 | `png/` | Transparent or background-filled PNG exports, matching their SVG source |
 | `preview.svg`, `preview.png` | Comparison sheet; backgrounds belong to the preview only |
-| `Kit.axaml` | Merged into `IconImages.axaml`: `FlowRateLogo`, the wordmark of the startup screen, written by hand from `svg/wordmark-on-light.svg`, and `IsWinterKit` |
+| `Kit.axaml` | Merged into `IconImages.axaml`: `FlowRateLogo`, the wordmark of the startup screen, written by `build.py`, and `IsWinterKit` |
 
-App PNG sizes: 16, 24, 32, 48, 64, 128, 256, 512 and 1024 px. For a small tray icon, use the dedicated tray assets rather than the app icon. Tray PNG sizes: 16, 20, 24, 32 and 48 px. Transparent marks: 64, 128, 256 and 512 px. Horizontal logo exports: 1700 × 512 px.
+App PNG sizes: 16, 24, 32, 48, 64, 128, 256, 512 and 1024 px. The app PNG and ICO frames of 16, 24 and 32 px use the compact geometry. For a small tray icon, use the dedicated tray assets rather than the app icon. Tray PNG sizes: 16, 20, 24, 32 and 48 px. Transparent marks: 64, 128, 256 and 512 px. Horizontal logo exports: 1700 × 512 px.
 
 All individual SVG artwork uses paths and shapes. Wordmark lettering is outlined and does not require a font. SVG files are self-contained with no external images, scripts or linked fonts.
 
@@ -33,6 +33,6 @@ This is the active application icon set. The desktop uses it for window icons, t
 
 ## Rebuild
 
-Run `python3 src/Client/Client.Avalonia.Assets/AppIcons/Headphones/build.py` from the client repository root; with `--winter` it builds `../HeadphonesWinter/` instead. Requires PyGObject with Rsvg 2.0, Pycairo and Pillow. The builder includes the selected mark geometry and uses Noto Sans Bold for outlining the wordmark.
+Run `python3 src/Client/Client.Avalonia.Assets/AppIcons/Headphones/build.py` from the client repository root; with `--winter` it builds `../HeadphonesWinter/` instead. Requires PyGObject with Rsvg 2.0, Pycairo and Pillow. Every format is made from the shapes at the top of the builder; it uses Noto Sans Bold for outlining the wordmark.
 
 Validation: SVG XML parsing, successful rendering with librsvg, PNG decoding and ICO frame counts. The preview was visually reviewed; appearance in a running operating-system tray has not been checked.

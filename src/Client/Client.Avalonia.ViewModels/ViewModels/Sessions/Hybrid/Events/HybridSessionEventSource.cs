@@ -84,6 +84,8 @@ public sealed class HybridSessionEventSource : IDisposable
             .Add(() => coordinator.UserUpdated += OnUserUpdated, () => coordinator.UserUpdated -= OnUserUpdated)
             .Add(() => coordinator.PermissionsChanged += OnPermissionsChanged,
                 () => coordinator.PermissionsChanged -= OnPermissionsChanged)
+            .Add(() => coordinator.UserRelationsChanged += OnUserRelationsChanged,
+                () => coordinator.UserRelationsChanged -= OnUserRelationsChanged)
             .Add(() => audio.SettingsChanged += OnAudioSettingsChanged, () => audio.SettingsChanged -= OnAudioSettingsChanged)
             .Add(() => voiceActivity.Changed += OnSpeakingChanged, () => voiceActivity.Changed -= OnSpeakingChanged)
             .Add(() => screenWatch.Requested += OnScreenWatchRequested, () => screenWatch.Requested -= OnScreenWatchRequested)
@@ -173,6 +175,7 @@ public sealed class HybridSessionEventSource : IDisposable
 
     private void OnUserUpdated(UserModel user) => Publish(new UserUpdatedEvent(user));
     private void OnPermissionsChanged(CoordinatorPermissions permissions) => Publish(new PermissionsChangedEvent(permissions));
+    private void OnUserRelationsChanged() => Publish(new UserRelationsChangedEvent());
     private void OnAudioSettingsChanged(AudioSettings settings) => Publish(new AudioSettingsChangedEvent(settings));
 
     private void OnSpeakingChanged(int sessionId, int userId, bool isSpeaking)

@@ -66,6 +66,9 @@ public sealed record HybridSessionReconfiguredEvent(HybridSessionModel Model);
 /// <summary>Our roles on the server changed.</summary>
 public sealed record PermissionsChangedEvent(CoordinatorPermissions Permissions);
 
+/// <summary>The current user blocked or unblocked someone, or changed their contacts.</summary>
+public sealed record UserRelationsChangedEvent;
+
 /// <summary>The video settings changed: an encoder, a decoder or H.264 High may have been turned on or off.</summary>
 public sealed record VideoSettingsChangedEvent;
 

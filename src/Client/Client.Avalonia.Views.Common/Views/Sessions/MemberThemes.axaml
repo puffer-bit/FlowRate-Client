@@ -1,35 +1,102 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- The application's own button theme to base on: a dictionary of the application doesn't see its
+    <!-- The application's own themes to base on: a dictionary of the application doesn't see its
          neighbours while it loads -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/Buttons/ButtonThemes.axaml"/>
+        <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/TextBoxes/TextBoxTheme.axaml"/>
+        <ResourceInclude Source="avares://Client.Avalonia.Styles/Styles/ListBox/ListBoxItemTheme.axaml"/>
     </ResourceDictionary.MergedDictionaries>
-    <!-- The people chosen for a new private chat or group (Desktop and Mobile) -->
+    <!-- Lists of people: the contacts, and those picked for a new chat (Desktop and Mobile). On a phone (touch) the rows
+         are taller, for a finger -->
 
-    <!-- A user found by the search. It stays still when pressed or picked: only its border tells the choice -->
-    <ControlTheme x:Key="MemberRow" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
+    <ControlTheme x:Key="PersonRow" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="Padding" Value="10,8"/>
-        <Setter Property="MinHeight" Value="52"/>
-        <Setter Property="RenderTransform" Value="none"/>
-        <Setter Property="Opacity" Value="1"/>
-        <Style Selector="^:pressed, ^.selected">
-            <Setter Property="RenderTransform" Value="none"/>
-            <Setter Property="Opacity" Value="1"/>
-        </Style>
-        <Style Selector="^ /template/ ContentPresenter, ^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter">
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="RenderTransform" Value="none"/>
+        <Setter Property="Padding" Value="{DynamicResource PeopleRowPadding}"/>
+        <!-- A person who can't be picked is only faded, without the gray box of a disabled button -->
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
     </ControlTheme>
 
-    <!-- A user already picked; pressing it takes the user away -->
-    <ControlTheme x:Key="MemberChip" TargetType="Button" BasedOn="{StaticResource ChoiceCardButton}">
-        <Setter Property="HorizontalAlignment" Value="Left"/>
-        <Setter Property="Padding" Value="8,5"/>
+    <!-- The avatar and the texts of a blocked user are faded -->
+    <ControlTheme x:Key="PersonAvatar" TargetType="Panel">
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="34"/>
+        <Style Selector="^.touch">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+        </Style>
+        <Style Selector="^.blocked">
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="PersonName" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Style Selector="^.blocked">
+            <Setter Property="Opacity" Value="{DynamicResource DimOpacity}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="PersonStatus" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+    </ControlTheme>
+    <ControlTheme x:Key="PeopleGroupTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="Margin" Value="{DynamicResource PeopleGroupTitleMargin}"/>
+    </ControlTheme>
+
+    <!-- The icon of a row that is an action: a new group, a new channel -->
+    <ControlTheme x:Key="PeopleActionIcon" TargetType="Border">
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="34"/>
         <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
-        <Setter Property="MinHeight" Value="{DynamicResource MemberChipMinHeight}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+        <Style Selector="^.touch">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The round check of a person who can be picked -->
+    <ControlTheme x:Key="PersonCheck" TargetType="Border">
+        <Setter Property="Width" Value="22"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PillCornerRadius}"/>
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DialogBorderBrush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style Selector="^.picked">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The search field of the contacts and the tabs under it -->
+    <ControlTheme x:Key="PeopleTab" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </ControlTheme>
+    <ControlTheme x:Key="PeopleTabs" TargetType="Border">
+        <Setter Property="Padding" Value="3"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource SurfaceCornerRadius}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+    </ControlTheme>
+    <ControlTheme x:Key="PeopleSearch" TargetType="TextBox" BasedOn="{StaticResource SearchBox}">
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Style Selector="^.touch">
+            <Setter Property="MinHeight" Value="44"/>
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

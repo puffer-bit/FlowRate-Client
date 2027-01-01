@@ -23,15 +23,19 @@ public sealed partial class CoordinatorSession
     // Written by the attempts and the connects, which do not run at the same time
     private volatile LoginPlan? _loginPlan;
     private volatile string? _accountPassword;
-    // The phrase of an account this session registered or moved over, until the caller takes it
+    // The phrase of an account this session registered, until the caller takes it
     private volatile string? _newRecoveryPhrase;
     // The backup key of a login with the recovery phrase, which is not kept
     private volatile string? _backupKey;
     private TaskCompletionSource<CoordinatorEvent>? _deviceLinkWait;
+    // Set by whichever comes first, the answer to the deletion or the notification of it
+    private int _isAccountDeleted;
 
     public LoginPromptHandler? LoginPrompt { get; set; }
 
     public event Action<DeviceEndReason?>? DeviceEnded;
+
+    public event Action? AccountDeleted;
 
     public event Action<AccountDevice>? DeviceAdded;
 
@@ -74,6 +78,20 @@ public sealed partial class CoordinatorSession
         return result;
     }
 
+    public bool CanDeleteAccount =>
+        CoordinatorModel?.Features.Contains(Shared.Protocol.ServerFeatures.AccountDeletion) == true;
+
+    public async Task<RequestResult> DeleteAccount(AccountProof proof)
+    {
+        var result = await SendAsync(() => _gateway.DeleteAccountAsync(proof));
+        if (!result.IsSuccess)
+            return result;
+
+        OnAccountDeleted();
+        await Disconnect();
+        return result;
+    }
+
     public Task<RequestResult<AccountSecurity>> GetAccountSecurity() =>
         SendAsync(_gateway.GetAccountSecurity);
 
@@ -99,7 +117,7 @@ public sealed partial class CoordinatorSession
         int passkeyId) =>
         SendAsync(() => _gateway.DeletePasskey(proof, passkeyId));
 
-    /// <summary>The phrase of an account this session just registered or moved over; null once taken.</summary>
+    /// <summary>The phrase of an account this session just registered; null once taken.</summary>
     public string? TakeNewRecoveryPhrase() => Interlocked.Exchange(ref _newRecoveryPhrase, null);
 
     private IDeviceKeyStore KeysOf(LoginPlan plan) => plan.IsTemporary ? _temporaryKeys : _deviceKeys;
@@ -198,22 +216,6 @@ public sealed partial class CoordinatorSession
             case LoginCodeLoginPlan code:
                 return (await _gateway.LoginAsync(serverPassword, new LoginCodeLoginDTO(newDevice, code.Code.Trim()))
                     .WaitAsync(cancellationToken), null);
-
-            case LegacyLoginPlan legacy:
-            {
-                var phrase = RecoveryPhrase.Generate();
-                using var keys = RecoveryKeySet.FromPhrase(phrase)!;
-                _accountPassword ??= legacy.AccountPassword;
-                var (result, failure) = await PassSecondStageIfAskedAsync(address, port,
-                    await _gateway.LoginAsync(serverPassword, new LegacyLoginDTO(newDevice, legacy.Identity,
-                        legacy.SessionToken, ToDto(keys))).WaitAsync(cancellationToken), cancellationToken);
-                if (result?.Result == AuthResult.Success)
-                {
-                    _newRecoveryPhrase = phrase;
-                    LogMovedOverToDevice(LogName);
-                }
-                return (result, failure);
-            }
 
             case DeviceLinkLoginPlan:
                 return await WaitForDeviceLinkAsync(serverPassword, newDevice, cancellationToken);
@@ -319,6 +321,17 @@ public sealed partial class CoordinatorSession
     {
         _ = ForgetDeviceKeyAsync();
         DeviceEnded?.Invoke(reason);
+    }
+
+    /// <summary>There is no account to come back to: the key goes, and the session stays offline.</summary>
+    private void OnAccountDeleted()
+    {
+        if (Interlocked.Exchange(ref _isAccountDeleted, 1) != 0)
+            return;
+
+        LogAccountDeleted(LogName);
+        _ = ForgetDeviceKeyAsync();
+        AccountDeleted?.Invoke();
     }
 
     private async Task ForgetDeviceKeyAsync()

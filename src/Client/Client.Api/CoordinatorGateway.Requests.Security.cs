@@ -34,6 +34,9 @@ internal sealed partial class CoordinatorGateway
     public Task ResetRecoveryKeys(AccountProof proof, RecoveryKeysDTO keys) =>
         SendRequestAsync<UserRecoveryKeyResetResponse>(new UserRecoveryKeyResetRequest(proof.ToDto(), keys));
 
+    public Task DeleteAccountAsync(AccountProof proof) =>
+        SendRequestAsync<UserDeleteAccountResponse>(new UserDeleteAccountRequest(proof.ToDto()));
+
     private async Task<IReadOnlyList<AccountDevice>> SendDevicesRequestAsync(Shared.Models.Requests.Request request) =>
         (await SendRequestAsync<AccountDevicesResponse>(request)).Devices.Select(device => device.ToModel()).ToList();
 

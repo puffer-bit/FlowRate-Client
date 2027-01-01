@@ -27,7 +27,7 @@ The win-x64 runtime is built here when missing (Build\windows\collect.ps1). The 
 built with Docker on Linux or in WSL (Build/linux/build.sh): copy its artifacts\linux-x64 folder here
 first. The Linux release is packed here by vpk for Linux; publish.sh on Linux is the tried way.
 
-The Android client is one .apk (arm64-v8a and x86_64) with no GStreamer runtime. It needs the android
+The Android client is one .apk (arm64-v8a), and an .aab for Google Play, with no GStreamer runtime. It needs the android
 workload of dotnet (dotnet workload install android), the Android SDK and a JDK. With no keystore given
 the .apk is signed with the debug key: it installs, but a store does not take it. A release key goes in
 the variables ANDROID_KEYSTORE (the file), ANDROID_KEY_ALIAS, ANDROID_KEYSTORE_PASSWORD and
@@ -375,7 +375,8 @@ function New-Release([string]$rid, [string]$publishDir) {
     return $output
 }
 
-# The Android client: a Release .apk for every ABI of the project, copied to dist\<version>\android\
+# The Android client: a Release .apk, copied to dist\<version>\android\, and the .aab Google Play takes, to
+# dist\<version>\android-play\: apart, as the folder of a platform goes to the GitHub release whole
 function Publish-Android {
     $androidVersion = ([xml](Get-Content $androidProject)).Project.PropertyGroup |
         ForEach-Object { $_.ApplicationDisplayVersion } | Where-Object { $_ } | Select-Object -First 1
@@ -408,10 +409,11 @@ function Publish-Android {
     if (Test-Path $androidPublishDir) { Remove-Item -Recurse -Force $androidPublishDir }
     # The signing step is skipped while its output is there, a change of the key alone does not rerun it
     Remove-Item (Join-Path (Split-Path $androidProject) "bin\Release\*\*-Signed.apk") -ErrorAction SilentlyContinue
+    Remove-Item (Join-Path (Split-Path $androidProject) "bin\Release\*\*-Signed.aab") -ErrorAction SilentlyContinue
 
     $ErrorActionPreference = "Continue"
     dotnet publish $androidProject -c Release -o $androidPublishDir -nologo -nodeReuse:false `
-        -p:UseSharedCompilation=false @signing @devArguments 2>&1 | ForEach-Object { "$_" }
+        -p:UseSharedCompilation=false -p:GooglePlayBundle=true @signing @devArguments 2>&1 | ForEach-Object { "$_" }
     $publishExitCode = $LASTEXITCODE
     $ErrorActionPreference = "Stop"
     if ($publishExitCode -ne 0) { throw "dotnet publish for android failed with exit code $publishExitCode" }
@@ -421,8 +423,13 @@ function Publish-Android {
     New-Item -ItemType Directory -Force -Path $androidDir | Out-Null
     $archive = Join-Path (Resolve-Path $androidDir).Path "FlowRateClient-$androidVersion-android.apk"
     Copy-Item (Join-Path $androidPublishDir "*-Signed.apk") $archive -Force
+    $playDir = Join-Path $versionDir "android-play"
+    New-Item -ItemType Directory -Force -Path $playDir | Out-Null
+    $bundle = Join-Path (Resolve-Path $playDir).Path "FlowRateClient-$androidVersion-android.aab"
+    Copy-Item (Join-Path $androidPublishDir "*-Signed.aab") $bundle -Force
     Write-Host "Folder:  $androidPublishDir"
     Write-Host ("Archive: {0} ({1:N0} MB)" -f $archive, ((Get-Item $archive).Length / 1MB))
+    Write-Host ("Bundle:  {0} ({1:N0} MB), for Google Play" -f $bundle, ((Get-Item $bundle).Length / 1MB))
 }
 
 foreach ($rid in $targets) {

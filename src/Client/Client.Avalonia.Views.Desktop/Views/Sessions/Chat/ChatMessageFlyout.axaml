@@ -76,6 +76,9 @@
                 <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.menu.reply}" Gesture="R"
                                       IsVisible="{Binding CanReply}"
                                       Command="{Binding StartReply}"/>
+                <menus:MenuItemButton Icon="{StaticResource ForwardIcon}" Content="{l:Text chat.menu.forward}"
+                                      IsVisible="{Binding CanForward}"
+                                      Command="{Binding StartForward}"/>
                 <menus:MenuItemButton Icon="{StaticResource PinIcon}" Content="{l:Text chat.menu.pin}"
                                       IsVisible="{Binding ShowsPinItem}" IsEnabled="{Binding CanPin}"
                                       Command="{Binding TogglePinned}"/>
@@ -125,6 +128,15 @@
                 <menus:MenuItemButton Icon="{StaticResource UserIcon}" Content="{l:Text peer.viewProfile}" Gesture="P"
                                       IsEnabled="{Binding !IsSenderDeleted}"
                                       Command="{Binding ViewProfile}"/>
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource ReportIcon}" Content="{l:Text report.action}"
+                                      IsVisible="{Binding CanReport}"
+                                      Command="{Binding StartReport}"/>
+                <menus:MenuItemButton IsDanger="True" Icon="{StaticResource StopHandIcon}" Content="{l:Text people.block}"
+                                      IsVisible="{Binding CanBlockSender}"
+                                      Command="{Binding BlockSender}"/>
+                <menus:MenuItemButton Icon="{StaticResource StopHandIcon}" Content="{l:Text people.unblock}"
+                                      IsVisible="{Binding CanUnblockSender}"
+                                      Command="{Binding UnblockSender}"/>
 
                 <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanDelete}"/>
 

@@ -32,6 +32,8 @@ internal static class CoordinatorEventMapper
         // Brings the status of the user; the client knows of users only by their updates
         CoordinatorUserConnectedNotification connected => new UserUpdatedEvent(connected.User.ToModel()),
         CoordinatorUserDeletedNotification deleted => new UserDeletedEvent(deleted.UserId),
+        CoordinatorUserRelationChangedNotification changed => new UserRelationChangedEvent(changed.Relation.ToModel()),
+        CoordinatorReportChangedNotification changed => new ReportChangedEvent(changed.Report.ToModel()),
         CoordinatorOnlineUsersChangedNotification changed => new OnlineUsersChangedEvent(changed.ConnectedUsersCount),
         // CoordinatorPermissionsChangedNotification is left out: permissions follow from the roles every client has
         CoordinatorRolesChangedNotification changed => new RolesChangedEvent(changed.Roles.ToModels()),

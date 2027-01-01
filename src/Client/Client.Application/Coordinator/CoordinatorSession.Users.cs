@@ -150,9 +150,14 @@ public sealed partial class CoordinatorSession
     private void OnUserUpdated(UserModel user)
     {
         _usersDirectory.Upsert(user);
+        UpdateRelatedUser(user);
+        UpdateReportedUser(user.Id, user);
 
         if (user.Id == _currentUser?.Id)
+        {
             SetCurrentUser(user);
+            FollowReports(isLogin: false);
+        }
 
         UserUpdated?.Invoke(user);
     }
@@ -160,6 +165,8 @@ public sealed partial class CoordinatorSession
     private void OnUserDeleted(int userId)
     {
         _usersDirectory.Forget(userId);
+        ForgetRelation(userId);
+        UpdateReportedUser(userId, null);
         UserDeleted?.Invoke(userId);
     }
 

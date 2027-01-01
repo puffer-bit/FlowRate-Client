@@ -18,7 +18,7 @@ using Client.Views.Shared.Chat;
 namespace Client.Views.Sessions.Chat;
 
 /// <summary>
-/// Text selection across the messages of <see cref="ChatSessionControl"/>, as in Discord: a drag that leaves
+/// Text selection across the messages of <see cref="ChatSessionControl"/>: a drag that leaves
 /// the text it started in selects the names and texts of every message between its ends.
 /// A drag inside one text is left to that <see cref="SelectableTextBlock"/>.
 /// </summary>

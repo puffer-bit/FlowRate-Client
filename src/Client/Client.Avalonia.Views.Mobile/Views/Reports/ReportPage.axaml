@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:reports="clr-namespace:Client.Views.Shared.Reports;assembly=Client.Avalonia.Views.Common"
+             xmlns:reportsVm="clr-namespace:Client.ViewModels.Reports;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Mobile.Views.Reports.ReportPage"
+             x:DataType="reportsVm:ReportVM"
+             Background="{DynamicResource BackgroundBrush}">
+    <Grid RowDefinitions="Auto, 1, *, Auto">
+        <Grid Margin="4,8,12,8" ColumnDefinitions="Auto, *" ColumnSpacing="8">
+            <Button Theme="{StaticResource RoundIconButton}" Command="{Binding CloseCommand}">
+                <Path Theme="{StaticResource BackArrow}"/>
+            </Button>
+            <TextBlock Grid.Column="1" Theme="{StaticResource Title}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" Text="{Binding Title}"/>
+        </Grid>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
+
+        <reports:ReportForm Grid.Row="2"/>
+
+        <Button Grid.Row="3" Theme="{StaticResource PrimaryButton}" Command="{Binding SendCommand}" Content="{l:Text report.send}"
+                Margin="16,8,16,16" MinHeight="48" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"/>
+    </Grid>
+</UserControl>

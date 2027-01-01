@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             xmlns:local="clr-namespace:Client.Views.Shared.Chat"
+             x:DataType="chatVm:ChatBlockedRunVM"
+             x:Class="Client.Views.Shared.Chat.ChatBlockedRunView">
+    <!-- The hand stands where the line along the shown messages starts (MsgBlockedRailTheme) -->
+    <Button Theme="{StaticResource MsgBlockedFoldTheme}"
+            Classes.touch="{Binding $parent[local:ChatBlockedRunView].IsTouch}"
+            Classes.expanded="{Binding IsExpanded}"
+            Command="{Binding Toggle}">
+        <Grid ColumnDefinitions="36,Auto,Auto,*" ColumnSpacing="10">
+            <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" HorizontalAlignment="Center"
+                   Source="{StaticResource StopHandIcon}"/>
+            <TextBlock Grid.Column="1" Theme="{StaticResource Small}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding Text}"/>
+            <TextBlock Grid.Column="2" Theme="{StaticResource SmallStrong}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource AccentBrush}" Text="{Binding ActionText}"/>
+        </Grid>
+    </Button>
+</UserControl>

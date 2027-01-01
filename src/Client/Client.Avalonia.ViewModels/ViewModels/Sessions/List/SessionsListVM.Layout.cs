@@ -273,7 +273,7 @@ public sealed partial class SessionsListVM
 
     /// <summary>
     /// Folds the sessions of collapsed categories away, except the one on screen and the hybrid
-    /// session the user is in: those stay in sight, as in Discord.
+    /// session the user is in: those stay in sight.
     /// </summary>
     private void UpdateFolding()
     {

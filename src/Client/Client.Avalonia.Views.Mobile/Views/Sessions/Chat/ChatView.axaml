@@ -97,11 +97,13 @@
             </Button>
 
             <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2" Tapped="OnChatTitleTapped">
-                <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                <Grid ColumnDefinitions="*,Auto,Auto" HorizontalAlignment="Left">
                     <TextBlock Theme="{StaticResource Subtitle}" Text="{Binding StatusBar.Name}"
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="NoWrap"/>
                     <indicators:UserKindBadge Grid.Column="1" Margin="6,0,0,0" Kind="{Binding StatusBar.PeerKind}"/>
+                    <Image Grid.Column="2" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="6,0,0,0" VerticalAlignment="Center"
+                           Source="{StaticResource StopHandIcon}" IsVisible="{Binding StatusBar.IsPeerBlocked}"/>
                 </Grid>
 
                 <!-- A grid, not a horizontal stack panel, so a long description is trimmed -->
@@ -123,7 +125,7 @@
                                MaxLines="1"/>
                 </Grid>
             </StackPanel>
-            <!-- Only the call stays in sight, as in Telegram; the rest of the chat is under the three dots -->
+            <!-- Only the call stays in sight; the rest of the chat is under the three dots -->
             <StackPanel Grid.Column="3" Orientation="Horizontal">
                 <!-- A phone to start a call; a door to join the one running without us -->
                 <Button Theme="{StaticResource ChatRoundGhost}" IsVisible="{Binding StatusBar.CanHaveCalls}"
@@ -153,7 +155,7 @@
         <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <!-- An ItemsControl rather than a ListBox: messages are not selectable items -->
-        <!-- Bubbles: the messages are drawn as in Telegram, chosen in the settings -->
+        <!-- The messages are drawn in bubbles, chosen in the settings -->
         <ItemsControl Grid.Row="2"
                       x:Name="MessagesList"
                       sharedChat:ChatBubble.IsLayout="{Binding IsBubbleLayout}"
@@ -178,6 +180,10 @@
             <ItemsControl.DataTemplates>
                 <DataTemplate DataType="{x:Type chatVm:ChatMessageVM}">
                     <views:ChatMessageView/>
+                </DataTemplate>
+
+                <DataTemplate DataType="{x:Type chatVm:ChatBlockedRunVM}">
+                    <sharedChat:ChatBlockedRunView IsTouch="True"/>
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type chatVm:ChatDateSeparatorVM}">
@@ -250,7 +256,9 @@
 
         <!-- Composer: the input and the send button in one rounded box. Enter starts a new line, as
              the keyboard of a phone has no other key for it; the button sends -->
-        <StackPanel Grid.Row="3" Margin="10,6,10,10" Spacing="6" IsEnabled="{Binding !IsInitialLoading}">
+        <sharedChat:ChatBlockedBar Grid.Row="3" Margin="10,6,10,10" IsVisible="{Binding IsPeerBlocked}"/>
+        <StackPanel Grid.Row="3" Margin="10,6,10,10" Spacing="6" IsEnabled="{Binding !IsInitialLoading}"
+                    IsVisible="{Binding !IsPeerBlocked}">
             <!-- Mention and command suggestions; a tap completes the input -->
             <Border Theme="{StaticResource MobileMentionList}" IsVisible="{Binding Composer.MentionPicker.IsOpen}">
                 <ScrollViewer MaxHeight="220">
@@ -711,6 +719,9 @@
                             <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.menu.reply}"
                                                   IsVisible="{Binding CanReply}"
                                                   Command="{Binding StartReply}"/>
+                            <menus:MenuItemButton Icon="{StaticResource ForwardIcon}" Content="{l:Text chat.menu.forward}"
+                                                  IsVisible="{Binding CanForward}"
+                                                  Command="{Binding StartForward}"/>
                             <menus:MenuItemButton Icon="{StaticResource PinIcon}" Content="{l:Text chat.menu.pin}"
                                           IsVisible="{Binding ShowsPinItem}" IsEnabled="{Binding CanPin}"
                                           Command="{Binding TogglePinned}"/>
@@ -746,6 +757,15 @@
                             <menus:MenuItemButton Icon="{StaticResource UserIcon}" Content="{l:Text peer.viewProfile}"
                                                   IsEnabled="{Binding !IsSenderDeleted}"
                                                   Command="{Binding ViewProfile}"/>
+                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource ReportIcon}" Content="{l:Text report.action}"
+                                                  IsVisible="{Binding CanReport}"
+                                                  Command="{Binding StartReport}"/>
+                            <menus:MenuItemButton IsDanger="True" Icon="{StaticResource StopHandIcon}" Content="{l:Text people.block}"
+                                                  IsVisible="{Binding CanBlockSender}"
+                                                  Command="{Binding BlockSender}"/>
+                            <menus:MenuItemButton Icon="{StaticResource StopHandIcon}" Content="{l:Text people.unblock}"
+                                                  IsVisible="{Binding CanUnblockSender}"
+                                                  Command="{Binding UnblockSender}"/>
 
                             <Separator Theme="{StaticResource MenuSeparator}" IsVisible="{Binding CanDelete}"/>
 

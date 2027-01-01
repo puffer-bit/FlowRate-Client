@@ -44,6 +44,7 @@ public sealed class ChatPinnedNavigationTests
                     ? new([Message(2), Message(3), Message(4)], 100, true, true)
                     : new(Enumerable.Range(5, 7).Select(id => Message(id)).ToList(), 103, true, false))),
             _ when method.StartsWith("add_") || method.StartsWith("remove_") => null,
+            nameof(ICoordinatorSession.IsBlocked) or "get_HasUserRelations" => false,
             _ => throw new InvalidOperationException(method)
         });
         var cache = ChatHistoryWindowTests.Proxy<IChatCache>((_, _) => null);

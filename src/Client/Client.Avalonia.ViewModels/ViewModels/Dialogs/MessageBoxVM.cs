@@ -73,6 +73,7 @@ public sealed class MessageBoxVM : ReactiveObject
             MessageBoxIcon.KeyWarning => IconType.KeyWarning,
             MessageBoxIcon.KeyQuestion => IconType.KeyQuestion,
             MessageBoxIcon.Error => IconType.Error,
+            MessageBoxIcon.Block => IconType.Block,
             MessageBoxIcon.Fatal => IconType.Stop,
             MessageBoxIcon.Loading or MessageBoxIcon.None => throw new NotImplementedException(),
             _ => IconType.Info

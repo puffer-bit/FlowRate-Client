@@ -33,7 +33,7 @@ on:
         type: boolean
         default: true
       winter:
-        description: Winter build, the snowflake in place of the letters in the icons and snow behind the stream tiles (AppIcons/HeadphonesWinter)
+        description: Winter build, the snowflake in place of the sound bars in the icons and snow behind the stream tiles (AppIcons/HeadphonesWinter)
         type: boolean
         default: false
   workflow_call:
@@ -305,6 +305,15 @@ jobs:
         with:
           name: FlowRateClient-${{ needs.version.outputs.version }}-android
           path: dist/${{ needs.version.outputs.version }}/android
+          if-no-files-found: error
+          compression-level: 0
+
+      # For Google Play, uploaded there by hand. The name keeps it out of the release: release.yml takes the
+      # artifacts that begin with FlowRateClient-<version>-
+      - uses: actions/upload-artifact@v7
+        with:
+          name: GooglePlay-${{ needs.version.outputs.version }}
+          path: dist/${{ needs.version.outputs.version }}/android-play
           if-no-files-found: error
           compression-level: 0
 

@@ -53,10 +53,12 @@
 
                     <StackPanel Spacing="2" Margin="0,4,0,0" IsVisible="{Binding !IsEditing}">
                         <!-- The robot of a bot stands right after the name -->
-                        <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center">
+                        <Grid ColumnDefinitions="*,Auto,Auto" HorizontalAlignment="Center">
                             <SelectableTextBlock FontSize="{StaticResource HeadlineFontSize}" FontWeight="SemiBold" TextWrapping="Wrap"
                                                  TextAlignment="Center" Text="{Binding Username}"/>
                             <indicators:UserKindBadge Grid.Column="1" Kind="{Binding Kind}" IconSize="{StaticResource IconSizeL}" Margin="6,0,0,0"/>
+                            <Image Grid.Column="2" Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Margin="6,0,0,0"
+                                   Source="{StaticResource StopHandIcon}" IsVisible="{Binding IsBlocked}"/>
                         </Grid>
                         <TextBlock Theme="{StaticResource Hint}" TextAlignment="Center" Text="{Binding StatusText}"/>
                     </StackPanel>
@@ -95,6 +97,22 @@
                                             Command="{Binding ToggleChatMuteCommand}" IsVisible="{Binding CanMuteChat}"/>
                         <buttons:TileButton Icon="{StaticResource PencilIcon}" Text="{l:Text common.edit}"
                                             Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}"/>
+                    </UniformGrid>
+                </Panel>
+
+                <!-- Contacts, blocking and the report -->
+                <Panel IsVisible="{Binding HasRelationActions}">
+                    <UniformGrid Rows="1" Margin="-4,0" IsVisible="{Binding !IsEditing}">
+                        <buttons:TileButton Icon="{StaticResource PlusIcon}" Text="{l:Text people.contact.add}"
+                                            Command="{Binding AddContact}" IsVisible="{Binding CanAddContact}"/>
+                        <buttons:TileButton Icon="{StaticResource TrashIcon}" Text="{l:Text people.contact.remove}"
+                                            Command="{Binding RemoveContact}" IsVisible="{Binding CanRemoveContact}"/>
+                        <buttons:TileButton Icon="{StaticResource StopHandIcon}" Text="{l:Text people.block}"
+                                            Command="{Binding Block}" IsVisible="{Binding CanBlock}"/>
+                        <buttons:TileButton Icon="{StaticResource StopHandIcon}" Text="{l:Text people.unblock}"
+                                            Command="{Binding Unblock}" IsVisible="{Binding CanUnblock}"/>
+                        <buttons:TileButton Icon="{StaticResource ReportIcon}" Text="{l:Text report.action}"
+                                            Command="{Binding StartReport}" IsVisible="{Binding CanReport}"/>
                     </UniformGrid>
                 </Panel>
 

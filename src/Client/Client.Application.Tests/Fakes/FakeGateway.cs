@@ -3,6 +3,7 @@ using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
 using Client.Core.Chat;
 using Client.Core.Coordinator;
+using Client.Core.Moderation;
 using Client.Core.Push;
 using Client.Core.Sessions;
 using Client.Core.Users;
@@ -47,8 +48,43 @@ public class FakeGateway : DispatchProxy
         new(2, "Admin", null, 1, Permission.Administrator, false, 0)
     ];
 
+    /// <summary>The features the server declares.</summary>
+    public string[] Features { get; set; } = [];
+
+    /// <summary>The contacts and the blocked users of the one who logs in, by the id of the user.</summary>
+    public Dictionary<int, UserRelation> Relations { get; } = [];
+
+    /// <summary>What the server refuses the requests about contacts and blocked users with.</summary>
+    public ErrorCode? RelationsError { get; set; }
+
+    /// <summary>The reports for those who manage them, by id.</summary>
+    public Dictionary<int, Report> Reports { get; } = [];
+
+    /// <summary>Holds back the list of reports until it is done.</summary>
+    public Task ReportsReady { get; set; } = Task.CompletedTask;
+    public int ReportRequests { get; private set; }
+
+    private async Task<IReadOnlyList<Report>> GetReports()
+    {
+        ReportRequests++;
+        var reports = Reports.Values.ToList();
+        await ReportsReady;
+        return reports;
+    }
+
+    private Task<UserRelation> SetRelation(int userId, Func<UserRelation, UserRelation> change)
+    {
+        if (RelationsError is { } error)
+            return Fail<UserRelation>(error);
+        var user = new UserModel { Id = userId, CoordinatorInstanceId = CoordinatorId, Username = $"user{userId}" };
+        return Task.FromResult(Relations[userId] = change(Relations.GetValueOrDefault(userId, new UserRelation(user, false, false))));
+    }
+
     /// <summary>What the server fails the login with; null lets it go on.</summary>
     public ErrorCode? LoginError { get; set; }
+
+    /// <summary>What the server refuses the deletion of the account with.</summary>
+    public Shared.Enums.ErrorCode? DeleteAccountError { get; set; }
     public string? LoginErrorDetails { get; set; }
     public string? TransportBanReason { get; set; }
 
@@ -58,7 +94,7 @@ public class FakeGateway : DispatchProxy
     public List<Shared.Models.DataTransferObjects.BanDTO> Bans { get; } = [];
     public List<Guid> RevokedBans { get; } = [];
 
-    /// <summary>What a login by username, or by an identity, asks for; null lets the user in at once.</summary>
+    /// <summary>What a login by username asks for; null lets the user in at once.</summary>
     public LoginChallenge? Challenge { get; set; }
 
     /// <summary>The account password the second login stage takes.</summary>
@@ -72,9 +108,6 @@ public class FakeGateway : DispatchProxy
 
     /// <summary>The method of every login.</summary>
     public List<Shared.Models.DataTransferObjects.LoginMethodDTO> SentLogins { get; } = [];
-
-    /// <summary>The token of the earlier protocol the server still knows.</summary>
-    public string? SessionToken { get; set; }
 
     /// <summary>The devices the server knows, with their public keys.</summary>
     public Dictionary<Guid, byte[]> Devices { get; } = [];
@@ -231,21 +264,13 @@ public class FakeGateway : DispatchProxy
                 return Shared.Auth.LoginSignature.Verify(publicKey, payload, device.Signature)
                     ? new AuthenticationResult(AuthResult.Success, LoggedInUser(), device.DeviceId)
                     : throw new RequestFailedException(ErrorCode.AuthFailed, null);
-            case Shared.Models.DataTransferObjects.LegacyLoginDTO legacy
-                when legacy.SessionToken != null && legacy.SessionToken == SessionToken:
-                return AddDevice(legacy.NewDevice.PublicKey);
             case Shared.Models.DataTransferObjects.UsernameLoginDTO username when Challenge != null:
                 _pendingDevice = Shared.Auth.LoginSignature.TryDecode(username.NewDevice.PublicKey);
-                return new AuthenticationResult(AuthResult.SecondStageRequired, null, null, Challenge);
-            case Shared.Models.DataTransferObjects.LegacyLoginDTO legacy when Challenge != null:
-                _pendingDevice = Shared.Auth.LoginSignature.TryDecode(legacy.NewDevice.PublicKey);
                 return new AuthenticationResult(AuthResult.SecondStageRequired, null, null, Challenge);
             case Shared.Models.DataTransferObjects.RegisterLoginDTO register:
                 return AddDevice(register.NewDevice.PublicKey);
             case Shared.Models.DataTransferObjects.UsernameLoginDTO username:
                 return AddDevice(username.NewDevice.PublicKey);
-            case Shared.Models.DataTransferObjects.LegacyLoginDTO legacy:
-                return AddDevice(legacy.NewDevice.PublicKey);
             case Shared.Models.DataTransferObjects.LoginCodeLoginDTO code:
                 return AddDevice(code.NewDevice.PublicKey);
             case Shared.Models.DataTransferObjects.RecoveryLoginDTO recovery:
@@ -346,6 +371,10 @@ public class FakeGateway : DispatchProxy
                 {
                     return Task.FromException<AuthenticationResult>(exception);
                 }
+            case nameof(ICoordinatorGateway.DeleteAccountAsync):
+                return DeleteAccountError is { } deleteError
+                    ? Task.FromException(new RequestFailedException(deleteError, null))
+                    : Task.CompletedTask;
             case nameof(ICoordinatorGateway.LogoutAsync):
                 return Task.CompletedTask;
             case nameof(ICoordinatorGateway.FinishLoginAsync):
@@ -362,7 +391,25 @@ public class FakeGateway : DispatchProxy
                 Challenge = AccountPassword == null ? null : new LoginChallenge(true, false, false);
                 return Task.FromResult(new AccountSecurity(AccountPassword != null, false, false, false, []));
             case nameof(ICoordinatorGateway.GetCoordinatorInfo):
-                return Task.FromResult<CoordinatorSessionModel?>(new CoordinatorSessionModel { Id = ActiveCoordinatorId, Name = "Test" });
+                return Task.FromResult<CoordinatorSessionModel?>(new CoordinatorSessionModel
+                {
+                    Id = ActiveCoordinatorId, Name = "Test", Features = Features
+                });
+            case nameof(ICoordinatorGateway.GetUserRelations):
+                return RelationsError is { } relationsError
+                    ? Fail<IReadOnlyList<UserRelation>>(relationsError)
+                    : Task.FromResult<IReadOnlyList<UserRelation>>(Relations.Values.ToList());
+            case nameof(ICoordinatorGateway.GetReports):
+                return GetReports();
+            case nameof(ICoordinatorGateway.SetReportClosed):
+                return Task.FromResult(Reports[(int)args![0]!] = Reports[(int)args[0]!] with
+                {
+                    ClosedAt = (bool)args[1]! ? DateTimeOffset.UtcNow : null
+                });
+            case nameof(ICoordinatorGateway.SetContact):
+                return SetRelation((int)args![0]!, relation => relation with { IsContact = (bool)args[1]! });
+            case nameof(ICoordinatorGateway.SetBlocked):
+                return SetRelation((int)args![0]!, relation => relation with { IsBlocked = (bool)args[1]! });
             case nameof(ICoordinatorGateway.RegisterPushToken):
                 Registered.Add(((string)args![0]!, (PushPlatform)args[1]!, (PushKey)args[2]!));
                 return PushError is { } pushError ? Fail<string?>(pushError) : Task.FromResult<string?>(ReplyToken);

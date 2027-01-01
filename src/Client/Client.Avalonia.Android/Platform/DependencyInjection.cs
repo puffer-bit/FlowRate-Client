@@ -3,6 +3,7 @@ using Client.Droid.Platform.Firebase;
 using Client.Droid.Platform.Media;
 using Client.Droid.Platform.Media.WebRTC;
 using Client.Droid.Platform.Network;
+using Client.ViewModels.Main;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Client.Droid.Platform;
@@ -42,6 +43,9 @@ internal static class DependencyInjection
 
         // Replaces the one of the runtime, which is not told about the networks of the device here
         services.AddSingleton<IConnectivityMonitor, AndroidConnectivityMonitor>();
+
+        services.AddSingleton(new StartupOptions(
+            ShowsDevelopmentWarning: !InstallSource.IsGooglePlay(global::Android.App.Application.Context)));
 
         return services;
     }

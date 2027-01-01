@@ -204,6 +204,12 @@
                             IsDanger="True" Command="{Binding LogoutCommand}"/>
         </Border>
 
+        <!-- The last and the most dangerous, on every platform -->
+        <Border Theme="{StaticResource Card}" Margin="0,16,0,0" IsVisible="{Binding CanDeleteAccount}">
+            <rows:RowButton Icon="{StaticResource TrashIcon}" Title="{l:Text accountSecurity.deleteAccount.title}"
+                            IsDanger="True" ShowArrow="True" Command="{Binding DeleteAccountCommand}"/>
+        </Border>
+
         <TextBlock Theme="{StaticResource FieldError}" Margin="4,8,4,0" TextWrapping="Wrap" Text="{Binding Error}"
                    IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
     </StackPanel>

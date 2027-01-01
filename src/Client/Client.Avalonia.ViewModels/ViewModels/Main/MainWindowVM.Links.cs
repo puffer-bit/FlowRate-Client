@@ -104,9 +104,16 @@ public sealed partial class MainWindowVM
     /// <summary>Opens the settings on the tab the link names, as the settings know it: "about", "audio"…</summary>
     private async Task OpenSettingsAsync(string? tab, string? section)
     {
+        // Undefined for a link that names no tab, or one this version does not know
+        _ = Enum.TryParse<Client.ViewModels.Settings.SettingTabType>(tab, ignoreCase: true, out var type);
+        if (OpenSettingsScreen is { } openScreen)
+        {
+            openScreen(type);
+            return;
+        }
+
         var settings = _createSettings();
-        if (Enum.TryParse<Client.ViewModels.Settings.SettingTabType>(tab, ignoreCase: true, out var type)
-            && type != Client.ViewModels.Settings.SettingTabType.Undefined)
+        if (type != Client.ViewModels.Settings.SettingTabType.Undefined)
             settings.ShowTab(type, section);
         await ShowSettings.Handle(settings);
     }

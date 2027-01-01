@@ -163,6 +163,26 @@ public sealed class ChatReceiptsTests
         Assert.Contains(ChatReceiptTime.Format(Noon), message.Delivery.Tooltip);
     });
 
+    // A message forwarded to a chat that was opened before and is not shown now
+    [Fact]
+    public Task OwnMessage_ComesToAChatWithoutAView() => TestUiThread.RunAsync(() =>
+    {
+        Action<int, ChatMessageModel>? added = null;
+        var server = new Server((method, args) =>
+        {
+            if (method != "add_TextMessageAdded")
+                return ChatSession(method, args);
+            added += (Action<int, ChatMessageModel>)args![0]!;
+            return null;
+        });
+        using var chat = Open(ChatKind.Group, server, new ChatReceipts(), [Message(1, 2)]);
+
+        added!(ChatId, Message(2, 1));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(2, Find(chat, 2).Message.Id);
+    });
+
     private static ChatMessageModel Message(int id, int senderId) => new()
     {
         Id = id, ChatId = ChatId, SenderUserId = senderId, SentTime = Noon, IsMine = senderId == 1,
@@ -184,6 +204,7 @@ public sealed class ChatReceiptsTests
         "get_CurrentCall" => null,
             "get_ChatCalls" => new Dictionary<int, Shared.Models.DataTransferObjects.ChatCallDTO>(),
         _ when method.StartsWith("add_") || method.StartsWith("remove_") => null,
+        nameof(ICoordinatorSession.IsBlocked) or "get_HasUserRelations" => false,
         _ => throw new InvalidOperationException(method)
     };
 

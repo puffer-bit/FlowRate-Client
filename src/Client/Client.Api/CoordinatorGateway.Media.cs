@@ -57,6 +57,12 @@ internal sealed partial class CoordinatorGateway
             ? media.DownloadAvatarAsync(avatarId, destination, cancellationToken)
             : Task.FromResult(MediaTransferResult.ConnectionFailed);
 
+    public Task<MediaTransferResult> DownloadReportPreview(string previewId, Stream destination,
+        CancellationToken cancellationToken) =>
+        _media is { } media
+            ? media.DownloadReportPreviewAsync(previewId, destination, cancellationToken)
+            : Task.FromResult(MediaTransferResult.ConnectionFailed);
+
     /// <summary>
     /// The media endpoints live at the address of the web socket and are reached once it is connected.
     /// </summary>

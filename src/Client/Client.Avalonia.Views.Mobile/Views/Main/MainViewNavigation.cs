@@ -4,6 +4,11 @@ using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Client.Mobile.Views.Sessions.Chat;
+using Client.ViewModels.Settings;
+using Client.ViewModels.Reports;
+using Client.ViewModels.Sessions.Forward;
+using Client.Mobile.Views.Reports;
 using Client.Mobile.Views.Connections;
 using Client.Mobile.Views.Dialogs;
 using Client.Mobile.Views.Notifications;
@@ -22,6 +27,8 @@ using Client.ViewModels.Connections;
 using Client.ViewModels.Dialogs;
 using Client.Views.Shared.Dialogs;
 using Client.ViewModels.Notifications;
+using Client.Mobile.Views.People;
+using Client.ViewModels.People;
 using Client.ViewModels.Profile;
 using Client.ViewModels.Sessions.Create;
 using Client.ViewModels.Sessions.Hybrid;
@@ -43,6 +50,11 @@ internal sealed class MainViewNavigation
     private NotificationsPage? _notificationsPage;
     private HybridSessionStatsPage? _hybridStatsPage;
     private CreateSessionView? _createSessionView;
+    private ContactsPage? _contactsPage;
+    private ForwardMessagePage? _forwardPage;
+    private ReportPage? _reportPage;
+    private ReportsPage? _reportsPage;
+    private ShareContentPage? _sharePage;
 
     private readonly Control _owner;
     private readonly Panel _dialogLayer;
@@ -75,8 +87,8 @@ internal sealed class MainViewNavigation
             _hybridStatsPage = null;
         }
 
-        var overlay = (Control?)_connectView ?? (Control?)_securityView ?? (Control?)_profileView
-                      ?? (Control?)_createSessionView ?? (Control?)_settingsView ?? (Control?)_notificationsPage
+        var overlay = (Control?)_connectView ?? (Control?)_sharePage ?? (Control?)_securityView ?? (Control?)_reportPage ?? (Control?)_profileView
+                      ?? (Control?)_forwardPage ?? (Control?)_createSessionView ?? (Control?)_contactsPage ?? (Control?)_reportsPage ?? (Control?)_settingsView ?? (Control?)_notificationsPage
                       ?? _hybridStatsPage;
         return overlay;
     }
@@ -108,11 +120,26 @@ internal sealed class MainViewNavigation
             return true;
         }
 
+        if (_sharePage?.DataContext is ShareContentVM share)
+        {
+            share.CloseCommand.Execute().Subscribe();
+            return true;
+        }
+
         if (_securityView?.DataContext is AccountSecurityVM security)
         {
             // Back leaves a change first, then the screen; a change being made is waited for
             if (!security.IsBusy)
                 (security.IsChanging ? security.BackCommand : security.CloseCommand).Execute().Subscribe();
+
+            return true;
+        }
+
+        if (_reportPage?.DataContext is ReportVM report)
+        {
+            // A report on its way is waited for
+            if (!report.IsBusy)
+                report.CloseCommand.Execute().Subscribe();
 
             return true;
         }
@@ -126,12 +153,30 @@ internal sealed class MainViewNavigation
             return true;
         }
 
-        if (_createSessionView?.DataContext is CreateSessionWindowVM createSession)
+        if (_forwardPage?.DataContext is ForwardMessageVM forwarding)
         {
-            // A session being created is waited for: the form closes itself or tells why it could not
-            if (!createSession.IsBusy)
-                createSession.CloseCommand.Execute().Subscribe();
+            // A message on its way to the chats is waited for
+            if (!forwarding.IsBusy)
+                forwarding.CloseCommand.Execute().Subscribe();
 
+            return true;
+        }
+
+        if (_createSessionView != null)
+        {
+            _createSessionView.GoBack();
+            return true;
+        }
+
+        if (_contactsPage?.DataContext is ContactsVM contacts)
+        {
+            contacts.CloseCommand.Execute().Subscribe();
+            return true;
+        }
+
+        if (_reportsPage?.DataContext is ReportsVM reports)
+        {
+            reports.CloseCommand.Execute().Subscribe();
             return true;
         }
 
@@ -207,6 +252,13 @@ internal sealed class MainViewNavigation
         _settingsView = new SettingsView(services, ShowMessageBoxAsync);
         _settingsView.CloseRequested += CloseSettings;
         _showCurrentScreen();
+    }
+
+    /// <summary>Opens the settings on the page of a tab, as a link asks; on their list when they have no such page.</summary>
+    public void OpenSettings(SettingTabType tab)
+    {
+        OpenSettings();
+        _settingsView?.ShowTab(tab);
     }
 
     private void CloseSettings()
@@ -347,6 +399,139 @@ internal sealed class MainViewNavigation
             }
         }));
 
+    /// <summary>Shows the contacts until they are closed: by the user, or by writing to somebody.</summary>
+    public async Task ShowContactsAsync(ContactsVM contacts)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = contacts.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _contactsPage = new ContactsPage { DataContext = contacts };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _contactsPage = null;
+            _showCurrentScreen();
+        }
+    }
+
+    /// <summary>Shows the form that reports a message or a user until it is sent or closed.</summary>
+    public async Task ShowReportAsync(ReportVM report)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = report.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _reportPage = new ReportPage { DataContext = report };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _reportPage = null;
+            _showCurrentScreen();
+        }
+    }
+
+    /// <summary>Shows the reports of users until they are closed.</summary>
+    public async Task ShowReportsAsync(ReportsVM reports)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = reports.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _reportsPage = new ReportsPage { DataContext = reports };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _reportsPage = null;
+            _showCurrentScreen();
+        }
+    }
+
+    /// <summary>Asks which chats get what another application shared, over whatever is on the screen.</summary>
+    public async Task ShowShareAsync(ShareContentVM share)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = share.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _sharePage = new ShareContentPage { DataContext = share };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _sharePage = null;
+            // The only chat it went to opens under these screens and would stay out of sight
+            if (share.Sent.Count == 1)
+            {
+                CloseSettings();
+                CloseNotifications();
+                CloseHybridStats();
+            }
+
+            _showCurrentScreen();
+        }
+    }
+
+    /// <summary>Shows where to forward a message until it is sent or the user changes their mind.</summary>
+    public async Task ShowForwardAsync(ForwardMessageVM forwarding)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var close = forwarding.CloseWindow.RegisterHandler(context =>
+        {
+            closed.TrySetResult();
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _forwardPage = new ForwardMessagePage { DataContext = forwarding };
+        _showCurrentScreen();
+
+        try
+        {
+            await closed.Task;
+        }
+        finally
+        {
+            _forwardPage = null;
+            _showCurrentScreen();
+        }
+    }
+
     /// <summary>
     /// Shows the form of a new session until it is closed: by the user, or by itself once the session is created.
     /// </summary>
@@ -368,8 +553,7 @@ internal sealed class MainViewNavigation
 
         try
         {
-            if (createSession.IsPrivateMode)
-                await createSession.InitializeMembersAsync();
+            await createSession.LoadAsync();
             await closed.Task;
         }
         finally

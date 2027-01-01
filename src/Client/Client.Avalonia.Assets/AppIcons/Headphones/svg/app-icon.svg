@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="FlowRate app icon"><title>FlowRate app icon</title><g color="white"><rect width="512" height="512" rx="112" fill="#6C63FF"/><ns0:path xmlns:ns0="http://www.w3.org/2000/svg" d="M112 281V240C112 160 176 100 256 100S400 160 400 240V281" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round" />
-  <ns0:g xmlns:ns0="http://www.w3.org/2000/svg" fill="currentColor">
-    <ns0:rect x="88" y="249" width="58" height="137" rx="27" />
-    <ns0:rect x="366" y="249" width="58" height="137" rx="27" />
-  </ns0:g>
-  <ns0:g xmlns:ns0="http://www.w3.org/2000/svg" fill="currentColor" transform="translate(83.1 139.2) scale(.66)">
-    <ns0:path d="M127 369V143H239V183H171V235H227V275H171V369Z" />
-    <ns0:path fill-rule="evenodd" d="M260 369V143H313C364 143 391 167 391 208C391 238 377 258 353 269L397 369H347L310 281H304V369ZM304 183V242H313C336 242 347 231 347 212C347 193 336 183 313 183Z" />
-  </ns0:g>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="FlowRate app icon"><title>FlowRate app icon</title><rect width="512" height="512" rx="112" fill="#6C63FF"/><path d="M116 290V250C116 166 178 106 256 106S396 166 396 250V290" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M116 262H120A32 32 0 0 1 152 294V368A32 32 0 0 1 120 400H116A32 32 0 0 1 84 368V294A32 32 0 0 1 116 262Z" fill="#FFFFFF"/><path d="M392 262H396A32 32 0 0 1 428 294V368A32 32 0 0 1 396 400H392A32 32 0 0 1 360 368V294A32 32 0 0 1 392 262Z" fill="#FFFFFF"/><path d="M205 286H205A15 15 0 0 1 220 301V335A15 15 0 0 1 205 350H205A15 15 0 0 1 190 335V301A15 15 0 0 1 205 286Z" fill="#FFFFFF"/><path d="M256 252H256A15 15 0 0 1 271 267V369A15 15 0 0 1 256 384H256A15 15 0 0 1 241 369V267A15 15 0 0 1 256 252Z" fill="#FFFFFF"/><path d="M307 272H307A15 15 0 0 1 322 287V349A15 15 0 0 1 307 364H307A15 15 0 0 1 292 349V287A15 15 0 0 1 307 272Z" fill="#FFFFFF"/></svg>

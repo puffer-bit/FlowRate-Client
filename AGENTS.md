@@ -105,7 +105,7 @@ Consult the relevant design and runtime documentation before changing media beha
 
 ## Distribution
 
-- Desktop distribution supports Windows x64, macOS arm64 (Apple silicon), and Linux x64, with JIT and NativeAOT variants. The macOS build is signed ad hoc only. Android is distributed as an APK.
+- Desktop distribution supports Windows x64, macOS arm64 (Apple silicon), and Linux x64, with JIT and NativeAOT variants. The macOS build is signed ad hoc only. Android is distributed as an APK, and as an AAB for Google Play.
 - Installed desktop packages use Velopack updates. Standalone archives require manual replacement.
 - Preserve platform, runtime variant, and release/development channel separation in update behavior.
 - Keep launch options temporary: they must not overwrite saved preferences, and application-triggered restarts must preserve applicable overrides.

@@ -122,7 +122,10 @@ public sealed partial class ActiveChatSessionVM
         _shownOutgoing.UnionWith(hidden);
         _ = ResolveSendersAsync(hidden);
         foreach (var messageVm in hidden)
+        {
             _senders.Apply(messageVm);
+            ApplyBlocked(messageVm);
+        }
         ParseTextsInBackground(hidden);
         _timeline.AddRange(hidden);
         this.RaisePropertyChanged(nameof(HasMessages));

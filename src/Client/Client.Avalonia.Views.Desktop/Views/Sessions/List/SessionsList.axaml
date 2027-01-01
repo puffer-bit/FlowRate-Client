@@ -20,10 +20,20 @@
              menus of their own, so this one opens only on the empty part -->
         <Flyout x:Key="CreateMenu" Placement="Pointer">
             <StackPanel Spacing="2" x:DataType="listVm:SessionsListVM">
-                <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text main.createSession}"
+                <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text privateChats.newChat}"
                                       menus:FlyoutMenu.CloseOnClick="True"
-                                      IsVisible="{Binding CanCreateSession}"
+                                      IsVisible="{Binding IsPrivateMode}"
                                       Command="{Binding CreateSessionCommand}"/>
+                <menus:MenuItemButton Icon="{StaticResource PlusIcon}" Content="{l:Text main.createChannel}"
+                                      menus:FlyoutMenu.CloseOnClick="True"
+                                      Command="{Binding CreateSessionCommand}">
+                    <menus:MenuItemButton.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="!IsPrivateMode"/>
+                            <Binding Path="CanCreateSession"/>
+                        </MultiBinding>
+                    </menus:MenuItemButton.IsVisible>
+                </menus:MenuItemButton>
                 <menus:MenuItemButton Icon="{StaticResource FolderPlusIcon}" Content="{l:Text main.createCategory}"
                                       menus:FlyoutMenu.CloseOnClick="True"
                                       IsVisible="{Binding CanCreateCategory}"

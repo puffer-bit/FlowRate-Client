@@ -1,5 +1,4 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
         xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
         xmlns:common="clr-namespace:Client.Views.Common"
         xmlns:dialogs="clr-namespace:Client.Views.Dialogs"
@@ -9,52 +8,50 @@
         xmlns:create="clr-namespace:Client.Views.Shared.Sessions;assembly=Client.Avalonia.Views.Common"
         xmlns:createVm="clr-namespace:Client.ViewModels.Sessions.Create;assembly=Client.Avalonia.ViewModels"
         xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
-        mc:Ignorable="d" d:DesignWidth="440" d:DesignHeight="520"
+        mc:Ignorable="d" d:DesignWidth="480" d:DesignHeight="600"
         x:Class="Client.Views.Sessions.Create.CreateSessionView"
         x:DataType="createVm:CreateSessionWindowVM"
         Background="{DynamicResource BackgroundBrush}"
-        MaxWidth="500"
-        HorizontalAlignment="Stretch"
-        MaxHeight="760">
+        MaxWidth="480" MaxHeight="600">
 
     <dialogs:DialogLayout>
 
-        <!-- Header -->
-        <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource PlusIcon}"
-                             Title="{Binding DialogTitle}">
-                <StackPanel Spacing="4">
-                    <hints:HintBlock Text="{l:Text createSession.hint}" IsVisible="{Binding ShowServerOptions}"/>
-                    <hints:HintBlock Text="{l:Text privateChats.createHint}" IsVisible="{Binding IsPrivateMode}"/>
-                </StackPanel>
-        </dialogs:DialogHeader>
+        <dialogs:DialogHeader Grid.Row="0" Icon="{StaticResource BaseUsersIcon}" Title="{Binding DialogTitle}"/>
 
         <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
 
-        <!-- Form -->
-        <common:StableScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <create:CreateSessionForm x:Name="Form" Margin="20,16,4,16"/>
-        </common:StableScrollViewer>
+        <create:CreateSessionForm Grid.Row="2"/>
 
         <Border Grid.Row="3" Theme="{StaticResource Divider}"/>
 
-        <!-- Footer -->
-        <StackPanel Grid.Row="4" Margin="{StaticResource DialogFooterMargin}" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
-            <Button Command="{Binding CloseCommand}" IsCancel="True" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.cancel}">
+        <!-- Footer: a direct chat opens with a click on a person, so its step has nothing to confirm -->
+        <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto,Auto" Margin="{StaticResource DialogFooterMargin}">
+            <!-- Its padding shows only under the pointer, so the arrow stands under the title -->
+            <Button Theme="{StaticResource GhostButton}" Margin="-6,0,0,0" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}"
+                    AutomationProperties.Name="{l:Text common.back}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <!-- The arrow of the scroll-down button, turned to point back -->
+                    <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+                    <TextBlock Text="{l:Text common.back}"/>
+                </StackPanel>
+            </Button>
+
+            <Button Grid.Column="2" Command="{Binding CloseCommand}" IsCancel="True" HorizontalContentAlignment="Center" AutomationProperties.Name="{l:Text common.cancel}">
                 <common:ActionLabel Icon="{StaticResource CrossIcon}" Text="{l:Text common.cancel}"/>
             </Button>
 
-            <Button Theme="{StaticResource PrimaryButton}" Command="{Binding CreateCommand}" IsDefault="True" MinWidth="110" HorizontalContentAlignment="Center" AutomationProperties.Name="{Binding SubmitText}">
-                <Grid>
-                    <common:ActionLabel HorizontalAlignment="Center" IsVisible="{Binding !IsBusy}" Icon="{StaticResource PlusIcon}" Text="{Binding SubmitText}"/>
-                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left"
-                                IsVisible="{Binding IsBusy}">
+            <Button Grid.Column="3" Margin="10,0,0,0" Theme="{StaticResource PrimaryButton}" Command="{Binding SubmitCommand}" IsDefault="True" MinWidth="110"
+                    IsVisible="{Binding HasSubmit}" HorizontalContentAlignment="Center" AutomationProperties.Name="{Binding SubmitText}">
+                <Panel>
+                    <TextBlock HorizontalAlignment="Center" IsVisible="{Binding !IsBusy}" Text="{Binding SubmitText}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBusy}">
                         <loadingIndicators:ProgressRing Width="16" Height="16" MinWidth="0" MinHeight="0"
                                                         IsIndeterminate="True" BorderThickness="2"
                                                         Foreground="{DynamicResource OnAccentTextBrush}"/>
                         <TextBlock Text="{Binding BusyText}"/>
                     </StackPanel>
-                </Grid>
+                </Panel>
             </Button>
-        </StackPanel>
+        </Grid>
     </dialogs:DialogLayout>
 </UserControl>

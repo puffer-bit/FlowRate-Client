@@ -3,6 +3,7 @@ using Client.Application.Coordinator.Users;
 using Client.Avalonia.Localization;
 using Client.Core.Sessions.Hybrid;
 using Client.Core.Users;
+using Client.ViewModels.People;
 using Client.ViewModels.Sessions.Hybrid;
 using ReactiveUI;
 using Client.Core.Media;
@@ -57,13 +58,13 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
     /// <summary>
     /// The user is away from the keyboard, which always means no microphone and no sound.
     /// </summary>
-    public bool IsAfk => PeerData.IsAfk;
+    public bool IsAfk => PeerData.IsAfk && !IsBlocked;
 
     /// <summary>The reason the away user gave, shown under their name; null without one.</summary>
     public string? AfkReason => IsAfk && !string.IsNullOrEmpty(PeerData.AfkReason) ? PeerData.AfkReason : null;
 
     /// <summary>AFK replaces the ordinary mute mark; a permission restriction always stays visible.</summary>
-    public bool ShowsMicrophoneOff => IsVoiceForbidden || (_hasMicrophoneState && IsMicrophoneMuted && !IsAfk);
+    public bool ShowsMicrophoneOff => !IsBlocked && (IsVoiceForbidden || (_hasMicrophoneState && IsMicrophoneMuted && !IsAfk));
 
     // Joining precedes capture startup; wait for a microphone event before showing an ordinary mute.
     private bool _hasMicrophoneState;
@@ -86,7 +87,7 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
     public string MicrophoneIconKey => IsVoiceForbidden ? "ForbiddenMicrophoneIcon" : "CrossedMicrophoneIcon";
 
     /// <summary>The sound mark shows only outside AFK, whose mark stands for it.</summary>
-    public bool ShowsSoundOff => IsDeafened && !IsAfk;
+    public bool ShowsSoundOff => IsDeafened && !IsAfk && !IsBlocked;
 
     /// <summary>What the away user said about it, for the hint of the mark; the bare word without a reason.</summary>
     public string AfkHint => string.IsNullOrEmpty(PeerData.AfkReason)
@@ -96,7 +97,7 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
     /// <summary>
     /// The user shows a screen right now.
     /// </summary>
-    public bool IsSharingScreen => PeerData.IsScreenShareActive;
+    public bool IsSharingScreen => PeerData.IsScreenShareActive && !IsBlocked;
 
     /// <summary>
     /// We watch the screen of the user. Nobody's screen is received until it is asked for.
@@ -115,7 +116,7 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
     /// <summary>
     /// The user has the camera on; everyone sees it, in the session or not.
     /// </summary>
-    public bool IsCameraOn => PeerData.IsCameraActive;
+    public bool IsCameraOn => PeerData.IsCameraActive && !IsBlocked;
 
     /// <summary>We show the camera of the user in the session.</summary>
     public bool IsWatchingCamera
@@ -152,7 +153,7 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
     /// A bot receives media of the session (voices, cameras or a screen), as the server tells: the recording mark.
     /// Not shown for people, who receive the voices all the time.
     /// </summary>
-    public bool ShowsListeningMark => PeerData.IsListening && Kind.IsBot();
+    public bool ShowsListeningMark => PeerData.IsListening && Kind.IsBot() && !IsBlocked;
 
     /// <summary>
     /// The peer belongs to the session we are in.
@@ -189,7 +190,7 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
     public Func<PeerStatsVM>? GetConnectionStats { get; init; }
 
     /// <summary>Only another user of the session we are in sends us anything to measure.</summary>
-    public bool CanShowConnectionStats => IsInEnteredSession && !IsCurrentUser && GetConnectionStats != null;
+    public bool CanShowConnectionStats => IsInEnteredSession && !IsCurrentUser && !IsBlocked && GetConnectionStats != null;
 
     /// <summary>
     /// The statistics of the user while <see cref="CanShowConnectionStats"/>, otherwise null: a
@@ -231,6 +232,7 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(ShowsMutedMark));
             PublishPlayback();
         }
     }
@@ -240,9 +242,47 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
     /// <summary>Opens the direct chat with the peer; the menu offers it above the profile.</summary>
     public ReactiveCommand<int, RxVoid>? OpenDirectChatCommand { get; init; }
 
-    public bool CanOpenDirectChat => !IsCurrentUser && OpenDirectChatCommand != null;
+    public bool CanOpenDirectChat => !IsCurrentUser && !IsBlocked && OpenDirectChatCommand != null;
 
     public double MaxVolume => PeerPlayback.MaxVolume;
+
+    /// <summary>
+    /// The current user blocked them: a hand stands in place of the avatar, and nothing is told about their
+    /// microphone, screen or camera, as none of it reaches us.
+    /// </summary>
+    public bool IsBlocked => Relations?.IsBlocked(PeerData.UserId) == true;
+
+    /// <summary>There is a voice to set the volume of.</summary>
+    public bool CanSetVolume => !IsCurrentUser && !IsBlocked;
+
+    public bool ShowsMutedMark => IsMuted && !IsBlocked;
+
+    /// <summary>Contacts and blocking for the menu; null where there are none.</summary>
+    public RelationActions? Relations { get; init; }
+
+    public bool CanAddContact => Relations?.CanAddContact(PeerData.UserId) == true;
+    public bool CanBlock => Relations?.CanBlock(PeerData.UserId) == true;
+    public bool CanUnblock => Relations?.CanUnblock(PeerData.UserId) == true;
+
+    public void AddContact() => _ = Relations?.AddContact(PeerData.UserId);
+    public void Block() => _ = Relations?.Block(PeerData.UserId, DisplayedName);
+    public void Unblock() => _ = Relations?.Unblock(PeerData.UserId);
+
+    /// <summary>The current user changed their contacts or blocked someone.</summary>
+    public void RefreshRelation()
+    {
+        foreach (var property in RelationProperties)
+            this.RaisePropertyChanged(property);
+    }
+
+    private static readonly string[] RelationProperties =
+    [
+        nameof(IsBlocked), nameof(CanSetVolume), nameof(ShowsMutedMark), nameof(CanAddContact), nameof(CanBlock),
+        nameof(CanUnblock), nameof(IsAfk), nameof(AfkReason), nameof(ShowsMicrophoneOff), nameof(ShowsSoundOff),
+        nameof(IsSharingScreen), nameof(CanWatchScreen), nameof(IsCameraOn), nameof(CanWatchCamera),
+        nameof(ShowsListeningMark), nameof(CanPoke), nameof(CanShowConnectionStats), nameof(ConnectionStats),
+        nameof(CanOpenDirectChat)
+    ];
 
     private readonly IPeerPlaybackService _playbackService;
     private readonly Action<PeerVM> _toggleScreenWatch;
@@ -389,7 +429,7 @@ public sealed class PeerVM : ReactiveObject, IVolumeControl
     }
 
     /// <summary>Only a peer of the session we are in can be poked: the server wants both inside.</summary>
-    public bool CanPoke => IsPokeAllowed && IsInEnteredSession;
+    public bool CanPoke => IsPokeAllowed && IsInEnteredSession && !IsBlocked;
 
     /// <summary>The message typed for the next poke; optional.</summary>
     public string PokeMessage

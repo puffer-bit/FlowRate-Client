@@ -198,6 +198,7 @@ public sealed partial class MainWindowVM
             .Add(() => session.StateChanged += OnConnectionStateChanged, () => session.StateChanged -= OnConnectionStateChanged)
             .Add(() => session.ReconnectScheduled += OnReconnectScheduled, () => session.ReconnectScheduled -= OnReconnectScheduled)
             .Add(() => session.DeviceEnded += OnDeviceEnded, () => session.DeviceEnded -= OnDeviceEnded)
+            .Add(() => session.AccountDeleted += OnAccountDeleted, () => session.AccountDeleted -= OnAccountDeleted)
             .Add(() => session.PermissionsChanged += OnPermissionsChanged, () => session.PermissionsChanged -= OnPermissionsChanged)
             .Add(() => session.CurrentUserChanged += OnCurrentUserChanged, () => session.CurrentUserChanged -= OnCurrentUserChanged)
             .Add(() => session.ServerRoundTripChanged += OnServerRoundTripChanged,
@@ -255,7 +256,7 @@ public sealed partial class MainWindowVM
 
     /// <summary>
     /// Asks the user to save the recovery phrase of the account while it waits on this device: after the account was
-    /// registered or moved over, at each start until it is saved.
+    /// registered, at each start until it is saved.
     /// </summary>
     private async Task PromptRecoveryPhraseAsync()
     {
@@ -431,6 +432,35 @@ public sealed partial class MainWindowVM
         _serverNotices.TellDeviceEnded(reason);
     }
 
+    // Raised on any thread, before the disconnect: the session still tells whose account it was
+    private void OnAccountDeleted()
+    {
+        _deviceEnded = true;
+        var coordinatorId = _coordinatorSession?.CoordinatorModel?.Id;
+        var userId = SavedAccountOf(_coordinatorSession)?.UserId;
+        Dispatcher.UIThread.Post(() => _ = ForgetDeletedAccountAsync(coordinatorId, userId));
+    }
+
+    private async Task ForgetDeletedAccountAsync(string? coordinatorId, int? userId)
+    {
+        // The chats close first, or they would write their drafts again
+        await Disconnect();
+        if (coordinatorId != null)
+        {
+            try
+            {
+                await _deletedAccounts.CleanAsync(coordinatorId, userId);
+            }
+            catch (Exception exception)
+            {
+                LogDeletedAccountCleanupFailed(exception, coordinatorId);
+            }
+        }
+
+        await ShowMessageBox.Handle(new MessageBoxVM(Icon.Info, Buttons.Ok, Strings.Get("main.accountDeleted.text"),
+            Strings.Get("main.accountDeleted.title")));
+    }
+
     /// <summary>
     /// The coordinator session reconnects on its own. Until it is back the hybrid session is
     /// closed, since its media transport does not survive a lost connection; opened chats stay
@@ -568,6 +598,8 @@ public sealed partial class MainWindowVM
                 _users.ViewProfileCommand, _users.BanUserCommand, _users.UnbanUserCommand, _users.OpenDirectChatCommand);
             sessions.RemoveFromGroup = SessionsList.RemoveFromGroupAsync;
             sessions.ShowCallSession = ShowCallSession;
+            sessions.ForwardMessage = ForwardMessage;
+            sessions.ReportMessage = ReportAsync;
             SessionsList.ShowCallSession = ShowCallSession;
             sessions.SessionClosed += OnSessionClosed;
             sessions.HybridSessionChanged += OnHybridSessionChanged;

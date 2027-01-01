@@ -11,7 +11,9 @@ using Client.Application.Chat;
 using Client.Application.Coordinator;
 using Client.Core.Coordinator;
 using Client.ViewModels.Main;
+using Client.ViewModels.Reports;
 using Client.ViewModels.Sessions.Chat;
+using Client.ViewModels.Sessions.Forward;
 using Client.ViewModels.Sessions.Hybrid;
 
 namespace Client.ViewModels.Sessions;
@@ -162,6 +164,12 @@ public sealed class OpenedSessions : ReactiveObject, IDisposable
     /// <summary>Removes a member from a group after asking: chat id, user id and name.</summary>
     public Func<int, int, string, Task>? RemoveFromGroup { get; set; }
 
+    /// <summary>Asks which chats a message of an opened chat goes to and sends it there.</summary>
+    public Func<ForwardSource, Task>? ForwardMessage { get; set; }
+
+    /// <summary>Opens the form that reports a message of an opened chat.</summary>
+    public Func<ReportTarget, Task>? ReportMessage { get; set; }
+
     /// <summary>Brings the call session we are in on screen.</summary>
     public Action? ShowCallSession { get; set; }
 
@@ -174,6 +182,8 @@ public sealed class OpenedSessions : ReactiveObject, IDisposable
             chat = new ActiveChatSessionVM(chatModel, _coordinatorSession, _chatServices, _readTracker,
                 _viewProfileCommand, _banUserCommand, _unbanUserCommand, _openDirectChatCommand);
         if (chat.StatusBar.Viewers is { } viewers) viewers.RemoveFromGroup = RemoveFromGroup;
+        chat.ForwardMessage = ForwardMessage;
+        chat.ReportMessage = ReportMessage;
         chat.StatusBar.ShowCallSession = () => ShowCallSession?.Invoke();
 
         _chats.Add(chat);

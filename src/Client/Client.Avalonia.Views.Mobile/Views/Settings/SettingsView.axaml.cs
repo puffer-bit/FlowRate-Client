@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -49,6 +50,7 @@ public sealed partial class SettingsView : UserControl
     private readonly SerialDisposable _title = new();
 
     private TopLevel? _topLevel;
+    private IActivatableLifetime? _activatable;
 
     // How wide the search is while it stands beside the title
     private const double CompactSearchWidth = 150;
@@ -214,14 +216,31 @@ public sealed partial class SettingsView : UserControl
         base.OnAttachedToVisualTree(e);
 
         _topLevel = TopLevel.GetTopLevel(this);
+
+        // The permission is given in the settings of the phone, and the user comes back from there
+        _activatable = global::Avalonia.Application.Current?.TryGetFeature<IActivatableLifetime>();
+        if (_activatable != null)
+            _activatable.Activated += OnApplicationActivated;
+        UpdateFullScreenCalls();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _topLevel = null;
+        if (_activatable != null)
+            _activatable.Activated -= OnApplicationActivated;
+        _activatable = null;
 
         base.OnDetachedFromVisualTree(e);
     }
+
+    private void OnApplicationActivated(object? sender, ActivatedEventArgs e) => UpdateFullScreenCalls();
+
+    private void UpdateFullScreenCalls() =>
+        CallsHeader.IsVisible = CallsCard.IsVisible = MobilePlatform.Current is { CanShowCallsFullScreen: false };
+
+    private void OnFullScreenCallsClick(object? sender, RoutedEventArgs e) =>
+        MobilePlatform.Current?.OpenFullScreenCallSettings();
 
     // A page has only its name in the header. The list of categories has the title and the search
     // beside it, and the search over the whole header while it is focused or typed in
@@ -253,6 +272,13 @@ public sealed partial class SettingsView : UserControl
 
         // The setting is scrolled to and flashed once the page has slid in and is laid out
         Dispatcher.UIThread.Post(() => page.ScrollTo(result.Entry.Key), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Opens the page of a tab; nothing for a tab the phone has no page for.</summary>
+    public void ShowTab(SettingTabType type)
+    {
+        if (_pages.FirstOrDefault(entry => entry.Tab?.Type == type) is { } entry)
+            _ = ShowPageAsync(entry.Page, entry.TitleKey);
     }
 
     // A page slides in over the list of categories and back out of it
@@ -370,6 +396,13 @@ public sealed partial class SettingsView : UserControl
 
     private void OnAboutClick(object? sender, RoutedEventArgs e) =>
         _ = ShowPageAsync(AboutPage, "settings.about.name");
+
+    // The terms and the policy, each with its address in the button
+    private void OnDocumentClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: Uri url })
+            _ = _topLevel?.Launcher.LaunchUriAsync(url);
+    }
 
     // Opened by the system, in the browser of the user
     private void OnRepositoryClick(object? sender, RoutedEventArgs e)

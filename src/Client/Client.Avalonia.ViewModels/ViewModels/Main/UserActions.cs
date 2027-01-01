@@ -9,7 +9,9 @@ using Client.Core.Coordinator;
 using Client.Core.Users;
 using Client.Services;
 using Client.ViewModels.Dialogs;
+using Client.ViewModels.People;
 using Client.ViewModels.Profile;
+using Client.ViewModels.Reports;
 using ReactiveUI;
 using Shared.Enums;
 using Shared.Enums.User;
@@ -32,6 +34,9 @@ public sealed class UserActions
 
     /// <summary>The direct chat with a user in the list, for muting it from the profile; set by the main window.</summary>
     public Func<int, Client.ViewModels.Sessions.List.ChatSessionVM?>? FindDirectChat { get; set; }
+
+    /// <summary>Opens the form that reports a user to the moderators; set by the main window.</summary>
+    public Func<ReportTarget, Task>? ReportUser { get; set; }
     public ReactiveCommand<RxVoid, RxVoid> EditProfileCommand { get; }
 
     /// <summary>Opens what the current user logs in with: the password, one-time codes and passkeys.</summary>
@@ -53,6 +58,9 @@ public sealed class UserActions
 
     /// <summary>Pokes a peer of the hybrid session we are in, with a message if there is one.</summary>
     public ReactiveCommand<(int SessionId, int UserId, string? Message), RxVoid> PokePeerCommand { get; }
+
+    /// <summary>Contacts and blocking.</summary>
+    public RelationActions Relations { get; }
 
     private readonly ReactiveCommand<string, RequestResult> _changeUsernameCommand;
     private readonly ReactiveCommand<(int UserId, string Username), RequestResult> _changeUserUsernameCommand;
@@ -82,6 +90,7 @@ public sealed class UserActions
         Interaction<AccountSecurityVM, RxVoid> showAccountSecurity, IUserNotesRepository userNotes)
     {
         _session = session;
+        Relations = new RelationActions(session, async box => await showMessageBox.Handle(box));
         _currentUser = currentUser;
         _avatars = avatars;
         _userNotes = userNotes;
@@ -155,7 +164,11 @@ public sealed class UserActions
 
         using var vm = new UserProfileWindowVM(user, user.Id == _currentUser()?.Id, _avatars, _changeUserUsernameCommand,
             _setAvatarCommand, _resetAvatarCommand, _access.Permissions, _setUserRoleCommand,
-            _userNotes, coordinatorInstanceId) { DirectChat = FindDirectChat?.Invoke(user.Id) };
+            _userNotes, coordinatorInstanceId)
+        {
+            DirectChat = FindDirectChat?.Invoke(user.Id), Relations = Relations,
+            Report = session.HasReports && ReportUser is { } report ? () => report(ReportTarget.From(user)) : null
+        };
         await vm.Note.LoadCommand.Execute();
         await _showUserProfile.Handle(vm);
         if (vm.WantsCall && CallUser != null) await CallUser(user);

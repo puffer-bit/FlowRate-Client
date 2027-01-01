@@ -49,6 +49,7 @@ public static class DependencyInjection
 
         services.AddSingleton<RememberedUsersRecorder>();
         services.AddSingleton<SavedAccountsRecorder>();
+        services.AddSingleton<DeletedAccountCleaner>();
         services.AddSingleton<Sync.IAccountBackupService, Sync.AccountBackupService>();
         services.AddSingleton<PushRegistration>();
         services.AddTransient<PushReplies>();

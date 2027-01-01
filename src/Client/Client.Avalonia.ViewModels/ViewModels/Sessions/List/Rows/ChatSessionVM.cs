@@ -87,7 +87,22 @@ public sealed class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
     /// <summary>Starts the chat's call, joins the running one, or shows it when we are in it.</summary>
     public ReactiveCommand<RxVoid, RxVoid>? CallCommand { get; set; }
     public bool CanCall => Model is ChatSessionModel { Kind: ChatKind.Direct or ChatKind.Group }
-        && Client.Core.Media.MediaRuntime.IsVoiceEnabled && !IsPeerDeleted;
+        && Client.Core.Media.MediaRuntime.IsVoiceEnabled && !IsPeerDeleted && !IsPeerBlocked;
+
+    /// <summary>Tells who is blocked by the current user.</summary>
+    public Func<int, bool>? IsBlocked { get; init; }
+
+    /// <summary>The other member of a direct chat is blocked: a hand stands by the name, and there are no calls.</summary>
+    public bool IsPeerBlocked => Model is ChatSessionModel { Kind: ChatKind.Direct } chat
+        && chat.MemberIds.Any(id => IsBlocked?.Invoke(id) == true);
+
+    /// <summary>The current user blocked or unblocked someone.</summary>
+    public void RefreshRelation()
+    {
+        this.RaisePropertyChanged(nameof(IsPeerBlocked));
+        this.RaisePropertyChanged(nameof(CanCall));
+        this.RaisePropertyChanged(nameof(LastMessagePreview));
+    }
 
     /// <summary>The other member of a direct chat was deleted: shown as a ghost, without calls.</summary>
     public bool IsPeerDeleted
@@ -109,6 +124,8 @@ public sealed class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
             if ((Model as ChatSessionModel)?.LastMessage is not { } message) return Strings.Get("privateChats.empty");
             if (message.IsSystem && message.SystemContent?.Kind == Shared.Models.DataTransferObjects.ChatSession.Messages.ChatSystemEventKind.CallEnded)
                 return Client.ViewModels.Sessions.Chat.ChatSystemMessageText.Format(message, _ => null);
+            if (IsBlocked != null && message.IsFromBlocked(IsBlocked, IsDirect))
+                return Strings.Get("chat.blocked.reply");
             if (!string.IsNullOrWhiteSpace(message.TextContent?.Text))
                 return message.TextContent.Text.Replace('\n', ' ').Replace('\r', ' ');
             if (message.Images.Count > 0) return Strings.Get("privateChats.photo");
@@ -306,7 +323,7 @@ public sealed class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
     }
 
     /// <summary>
-    /// The list draws the name brighter. A muted chat is marked only by mentions, as in Discord.
+    /// The list draws the name brighter. A muted chat is marked only by mentions.
     /// </summary>
     public bool HasUnread => MentionCount > 0 || (UnreadCount > 0 && !IsMuted);
 

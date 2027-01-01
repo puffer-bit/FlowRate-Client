@@ -67,10 +67,13 @@
   "settings.video.codecSettings.save": "Save",
   "main.startup.restartWithoutMedia": "Restart without media",
   "main.startup.restartFailed": "Could not restart the application. Start it manually with `--no-media`.",
+  "main.startup.terms.title": "Before you start",
+  "main.startup.terms.message": "By continuing, you accept the [terms of use](terms) and agree to the [privacy policy](privacy).",
+  "main.startup.terms.servers": "FlowRate servers are run by different people. The owner of a server is responsible for its rules and data.",
   "main.startup.development.title": "App in development",
   "main.startup.development.message": "FlowRate is still in development. Some features may be incomplete or work incorrectly.",
   "main.startup.development.hide": "Do not show again",
-  "main.startup.development.continue": "Continue",
+  "main.startup.continue": "Continue",
 
   "settings.mode.browser.title": "Browser mode",
   "settings.mode.browser.description": "You are using the browser version. Voice in sessions and calls works; screen sharing, cameras, watching streams, playing audio and video in chats and application updates are unavailable.",
@@ -934,7 +937,6 @@
   "main.updater.checkFailed": "Could not check for updates. Check the network connection.",
   "main.updater.downloadFailed": "Could not download the update",
   "main.updater.applyFailed": "Could not install the update",
-  "main.createSession": "Create session",
   "main.createCategory": "Create category",
   "main.voice.toggleMicrophone": "Turn the microphone on or off",
   "main.voice.toggleSound": "Turn the sound of the session on or off",
@@ -1009,9 +1011,6 @@
     }
   },
   "session.type.chat": "Text chat",
-  "session.type.chat.description": "Messages, replies and attachments",
-  "session.type.hybrid": "Voice and video",
-  "session.type.hybrid.description": "Talk, share the screen and the camera",
   "chat.typing.one": "{names} is typing…",
   "chat.typing.many": "{names} are typing…",
   "chat.loadingMessages": "Loading messages...",
@@ -1739,14 +1738,10 @@
   "source.bitrate.unit": "kbit/s",
   "source.highFramerate.title": "High frame rate",
   "source.highFramerate.message": "Sharing at 120 fps asks a lot of everyone involved: your GPU encodes far more frames, the stream needs a fast and stable connection, and viewers see the full rate only on a monitor of 120 Hz or more. On slower computers or connections the picture may stutter.",
-  "createSession.title": "New session",
-  "createSession.hint": "Choose what the session is for and give it a name.",
-  "createSession.field.type": "Type:",
   "createSession.field.participants": "Participants:",
-  "createSession.field.description": "Description (optional):",
+  "createSession.field.description": "Description (optional)",
   "createSession.name.watermark": "e.g. Evening raid",
   "createSession.description.watermark": "What the chat is about",
-  "createSession.create": "Create",
   "createSession.creating": "Creating...",
   "chat.menu.react": "React",
   "chat.reaction.failed": "Could not update the reaction. Try again.",
@@ -1864,6 +1859,10 @@
   "settings.behavior.sleepAfter.description": "Time without input before your status turns Sleeping.",
   "settings.behavior.keepActiveInCalls.title": "Stay online during calls",
   "settings.behavior.keepActiveInCalls.description": "Don't change the status while you're in a call, even when you only listen.",
+  "settings.behavior.section.calls": "Calls",
+  "settings.behavior.fullScreenCalls.title": "Calls on the whole screen",
+  "settings.behavior.fullScreenCalls.description": "The phone does not let FlowRate open an incoming call over the lock screen, so it comes as a notification only.",
+  "settings.behavior.fullScreenCalls.open": "Allow in system settings",
   "settings.behavior.section.warnings": "Warnings",
   "settings.behavior.mutedMicrophoneWarning.title": "Warn when talking with the microphone off",
   "settings.behavior.mutedMicrophoneWarning.description": "The microphone button blinks yellow while you talk and your microphone is muted.",
@@ -2135,6 +2134,10 @@
   "settings.about.support.title": "Support the project",
   "settings.about.support.description": "Help the application grow",
   "settings.about.support.button": "Support",
+  "settings.about.section.documents": "Documents",
+  "settings.about.terms.title": "Terms of use",
+  "settings.about.privacy.title": "Privacy policy",
+  "settings.about.documents.open": "Open",
   "settings.about.section.libraries": "Libraries and dependencies",
   "settings.about.library.dotnet": "Runtime",
   "settings.about.library.avalonia": "User interface",
@@ -2638,10 +2641,7 @@
   "privateChats.showPrivate": "Personal chats and groups",
   "privateChats.showChannels": "Server channels",
   "privateChats.group": "Group",
-  "privateChats.section.kind": "Chat type",
   "privateChats.members": "Participants",
-  "privateChats.search": "Search users",
-  "privateChats.selectedCount": "Selected: {count}",
   "privateChats.owner": "Owner",
   "privateChats.editGroup": "Group settings",
   "privateChats.leaveGroup": "Leave group",
@@ -2651,21 +2651,9 @@
   "privateChats.video": "Video",
   "privateChats.file": "File",
   "privateChats.message": "Message",
-  "@privateChats.selectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "privateChats.write": "Message",
-  "privateChats.createHint": "Choose a direct chat or a group, then select participants.",
   "privateChats.audio": "Audio",
-  "privateChats.direct": "Direct chat",
   "privateChats.newChat": "New chat",
-  "privateChats.directDescription": "A conversation with one person.",
-  "privateChats.groupDescription": "A conversation with several people.",
-  "privateChats.noUsersFound": "No users found",
   "chat.system.memberAdded": "{actor} added {subject}",
   "chat.system.memberRemoved": "{actor} removed {subject}",
   "chat.system.memberLeft": "{subject} left the group",
@@ -2717,7 +2705,7 @@
   "settings.appearance.section.window": "Window",
   "settings.experimental.section.chat": "Chat",
   "settings.experimental.messageLayout.title": "Message view",
-  "settings.experimental.messageLayout.description": "A list with avatars and names, as in Discord, or bubbles with your own messages on the right, as in Telegram. Applies at once",
+  "settings.experimental.messageLayout.description": "A list with avatars and names, or bubbles with your own messages on the right. Applies at once",
   "settings.experimental.messageLayout.list": "List",
   "settings.experimental.messageLayout.bubbles": "Bubbles",
   "serverSettings.roles.unsaved": "Unsaved changes",
@@ -2822,6 +2810,11 @@
   "accountSecurity.signIn.hint": "They let you log in by username on a new device. Changing them asks for the current password and code.",
   "accountSecurity.logout.hint": "This device is removed from the account and disconnected. The account and its other devices stay.",
   "accountSecurity.logout.confirm": "Log out",
+  "accountSecurity.deleteAccount.title": "Delete account",
+  "accountSecurity.deleteAccount.hint": "Your account on this server will be deleted for good: its devices, ways to log in, roles and avatar. It cannot be restored, and the recovery phrase stops working too.\n\nYour messages stay, shown as from a deleted user. Delete the ones you do not want to leave first.",
+  "accountSecurity.deleteAccount.confirm": "Delete for good",
+  "main.accountDeleted.title": "Account deleted",
+  "main.accountDeleted.text": "Your account on this server no longer exists. Its data was removed from this device as well.\n\nIf you connect again, it will be a new account.",
   "accountSecurity.sessions.temporary": "temporary",
   "accountSecurity.sessions.addedBy": "Added {time}: {method}",
   "settings.accounting.secretsUnprotected": "There is no system keyring: server passwords and device keys are kept in the local database. Encrypt it with a password, or anyone who copies the data folder can log in as this device.",
@@ -2837,5 +2830,237 @@
   "settings.backup.importFailed": "The file is not a backup, or it was made with another recovery phrase.",
   "settings.backup.imported": "The backup is restored. An account new to this device logs in with its recovery phrase.",
   "settings.backup.phraseTitle": "Recovery phrase",
-  "settings.backup.phraseHint": "The backup key of this account is not on this device. Enter its recovery phrase: it opens the backup and goes no further."
+  "settings.backup.phraseHint": "The backup key of this account is not on this device. Enter its recovery phrase: it opens the backup and goes no further.",
+  "chat.blocked.messages": "{count, plural, one{{count} message from a blocked user} other{{count} messages from blocked users}}",
+  "@chat.blocked.messages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat.blocked.show": "Show",
+  "chat.blocked.hide": "Hide",
+  "chat.blocked.reply": "Message from a blocked user",
+  "chat.blocked.peer": "You blocked this user",
+  "people.title": "Contacts",
+  "people.tab.blocked": "Blocked",
+  "people.search": "Find by name",
+  "people.group.online": "Online",
+  "people.group.offline": "Offline",
+  "people.group.contacts": "Contacts",
+  "people.group.others": "Other users",
+  "people.group.blocked": "Blocked",
+  "people.blocked": "Blocked",
+  "people.empty.search.title": "Nobody found",
+  "people.empty.search.text": "Try another name",
+  "people.empty.contacts.title": "No contacts yet",
+  "people.empty.contacts.text": "Find someone by name and add them",
+  "people.empty.blocked.title": "You have not blocked anyone",
+  "people.empty.blocked.text": "Someone can be blocked from their menu",
+  "people.contact.add": "Add to contacts",
+  "people.contact.remove": "Remove from contacts",
+  "people.block": "Block",
+  "people.unblock": "Unblock",
+  "people.block.title": "Blocking",
+  "people.block.question": "Block “{name}”?\n\nYou will not be able to message or call each other. Their messages in channels will be folded, you will not hear their voice, and no notifications will come.\n\nYou can unblock them at any time.",
+  "@people.block.question": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "people.error.tooMany": "There are too many contacts and blocked users. Remove someone first.",
+  "people.error.failed": "The server did not accept the change. Try again later.",
+  "main.createChannel": "Create channel",
+  "common.done": "Done",
+  "common.back": "Back",
+  "createSession.title.members": "Group members",
+  "createSession.title.group": "New group",
+  "createSession.title.channel": "New channel",
+  "createSession.next": "Next",
+  "createSession.create.group": "Create group",
+  "createSession.create.channel": "Create channel",
+  "createSession.members.add": "Add members",
+  "createSession.owner.make": "Make owner",
+  "createSession.empty.text": "Find someone by name, the whole server is searched",
+  "createSession.chatNotCreated": "The chat was not created: {reason}.",
+  "@createSession.chatNotCreated": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "createSession.field.name": "Name",
+  "createSession.field.category": "Category",
+  "createSession.field.capacity": "How many people fit in",
+  "createSession.channel.watermark": "e.g. general",
+  "createSession.type.text": "Text",
+  "createSession.type.text.description": "Messages and files",
+  "createSession.type.voice": "Voice",
+  "createSession.type.voice.description": "Voice, camera and screen",
+  "privateChats.autoName": "{names} and {count} more",
+  "@privateChats.autoName": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {}
+    }
+  },
+  "privateChats.notSaved": "The group was not saved: {reason}.",
+  "@privateChats.notSaved": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "chat.menu.forward": "Forward",
+  "chat.forwarded": "Forwarded:",
+  "forward.title": "Forward message",
+  "forward.search": "Find a chat or a person",
+  "forward.group.chats": "Direct chats and groups",
+  "forward.group.channels": "Channels",
+  "forward.channel": "Text channel",
+  "forward.members": "{count, plural, one{{count} member} other{{count} members}}",
+  "@forward.members": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forward.comment": "Add a message",
+  "forward.send": "Forward",
+  "forward.sending": "Forwarding…",
+  "forward.empty.title": "Nowhere to forward",
+  "forward.empty.text": "There are no chats that would take this message",
+  "forward.empty.search.text": "Check the spelling of the name",
+  "forward.sent.one": "Forwarded to “{name}”",
+  "@forward.sent.one": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "forward.sent.many": "Forwarded to {count, plural, one{{count} chat} other{{count} chats}}",
+  "@forward.sent.many": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forward.failed": "Not forwarded to: {names}. {reason}",
+  "@forward.failed": {
+    "placeholders": {
+      "names": {},
+      "reason": {}
+    }
+  },
+  "forward.error.deleted": "The message has been deleted.",
+  "forward.error.fileLost": "Its file is no longer on the server.",
+  "forward.error.storageFull": "The server has no room left for the files.",
+  "forward.error.connection": "There is no connection to the server.",
+  "forward.error.tooOften": "Too many messages at once. Try again in a moment.",
+  "forward.error.noFiles": "Files are turned off in this chat.",
+  "forward.error.noAccess": "You cannot write there.",
+  "forward.error.refused": "The server did not accept the message. Try again later.",
+  "share.title": "Send to…",
+  "share.notConnected": "Connect to a server to send what you shared",
+  "share.unreadable": "Could not read what was shared",
+  "share.send": "Send",
+  "share.sending": "Sending…",
+  "share.failed": "Not sent to: {names}. {reason}",
+  "@share.failed": {
+    "placeholders": {
+      "names": {},
+      "reason": {}
+    }
+  },
+  "share.sent.many": "Sending to {count, plural, one{{count} chat} other{{count} chats}}",
+  "@share.sent.many": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "share.text": "Text",
+  "share.files": "{count, plural, one{{count} file} other{{count} files}}",
+  "@share.files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "report.action": "Report",
+  "report.title.message": "Report a message",
+  "report.title.user": "Report a user",
+  "report.user": "User of the server",
+  "report.reason": "What is wrong",
+  "report.reason.spam": "Spam or fraud",
+  "report.reason.abuse": "Insults or harassment",
+  "report.reason.violence": "Threats or violence",
+  "report.reason.sexual": "Sexual content",
+  "report.reason.childHarm": "Harm to children",
+  "report.reason.other": "Something else",
+  "report.comment": "Details, if needed",
+  "report.comment.other": "Tell what happened",
+  "report.alsoBlock": "Block as well",
+  "report.send": "Send",
+  "report.sent": "The report was sent to the moderators",
+  "report.sent.blocked": "The report was sent, the user is blocked",
+  "report.error.tooMany": "You have too many open reports. Wait until the moderators look through them.",
+  "report.error.messageGone": "The message is no longer there.",
+  "report.error.userGone": "The user is no longer there.",
+  "report.error.reportGone": "The report is no longer there.",
+  "report.error.openAnother": "There is already an open report about the same.",
+  "report.error.failed": "The server did not accept it. Try again later.",
+  "report.list.title": "Reports",
+  "report.noOpen": "No new reports",
+  "report.closed": "Closed · {count}",
+  "@report.closed": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "report.empty.title": "No reports",
+  "report.empty.text": "New reports of users will show here",
+  "report.about.user": "Report about the user",
+  "report.chat.direct": "Direct chat",
+  "report.chat.group": "Group “{name}”",
+  "@report.chat.group": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "report.time.today": "today, {time}",
+  "@report.time.today": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "report.time.yesterday": "yesterday, {time}",
+  "@report.time.yesterday": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "report.menu": "More actions",
+  "report.reopen": "Open again",
+  "report.done.deleted": "Message deleted",
+  "report.done.banned": "User banned",
+  "report.done.closed": "Closed {time}",
+  "@report.done.closed": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "report.done.closedBy": "Closed by {name}, {time}",
+  "@report.done.closedBy": {
+    "placeholders": {
+      "name": {},
+      "time": {}
+    }
+  },
+  "roles.permission.reports": "Manage reports",
+  "roles.permission.reports.description": "See the reports of users, close them and delete the reported messages of those below."
 }

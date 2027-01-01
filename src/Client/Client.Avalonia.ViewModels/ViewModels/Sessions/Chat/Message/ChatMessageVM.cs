@@ -8,6 +8,7 @@ using Shared.Models.DataTransferObjects.ChatSession.Messages;
 using Client.Avalonia.Localization;
 using Client.Core.Chat;
 using Client.Services;
+using Client.ViewModels.People;
 using ReactiveUI;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
@@ -32,6 +33,8 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
                 parts.Add("text not rendered yet");
             if (HasReply)
                 parts.Add("reply");
+            if (IsForwarded)
+                parts.Add("forwarded");
             if (HasCommandResult)
                 parts.Add("command result");
             if (Message.LinkPreview != null)
@@ -116,6 +119,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
                 this.RaisePropertyChanged(nameof(CanDeleteStored));
                 this.RaisePropertyChanged(nameof(CanCancelSend));
                 this.RaisePropertyChanged(nameof(CanPin));
+                this.RaisePropertyChanged(nameof(CanForward));
             }
             if (previous.IsPinned != value.IsPinned)
             {
@@ -227,7 +231,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     /// alone in the bubble, and for a text that ends with a code block, whose box it would cover.
     /// </summary>
     public bool IsMetaBelow => Body is { } body
-        && ((IsJumboEmoji && !HasReply && !HasAlbum && !HasFiles) || EndsWithCodeBlock(body));
+        && ((IsJumboEmoji && !HasReply && !IsForwarded && !HasAlbum && !HasFiles) || EndsWithCodeBlock(body));
 
     private static bool EndsWithCodeBlock(ChatMessageBody body)
     {
@@ -248,12 +252,30 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     public bool IsMentioningMe => Message.Mentions(_currentUserId);
 
     /// <summary>
-    /// Only the author may change a message, and only its text.
+    /// Only the author may change a message, and only its text; the words of a forwarded one are of someone else.
     /// </summary>
-    public bool CanEdit => !IsOutgoing && Message.TextContent?.CommandResult == null && Message is { IsMine: true, IsReadOnly: false, IsSystem: false, TextContent: not null };
+    public bool CanEdit => !IsOutgoing && !IsForwarded && Message.TextContent?.CommandResult == null && Message is { IsMine: true, IsReadOnly: false, IsSystem: false, TextContent: not null };
 
     /// <summary>A message on its way can be answered once the server has it.</summary>
     public bool CanReply => !IsOutgoing && !IsSystem;
+
+    /// <summary>Opens the window with the chats to forward the message to.</summary>
+    public Func<ChatMessageVM, Task>? Forward { get; init; }
+
+    /// <summary>The server forwards messages and is connected.</summary>
+    public Func<bool>? IsForwardingAvailable { get; init; }
+
+    public bool CanForward => Forward != null && !IsOutgoing && !IsSystem && !Message.IsDeleted
+        && (HasText || HasImages || HasFiles) && IsForwardingAvailable?.Invoke() == true;
+
+    public void StartForward() => _ = StartForwardAsync();
+
+    private async Task StartForwardAsync()
+    {
+        await CloseFlyoutAsync();
+        if (CanForward)
+            await Forward!(this);
+    }
 
     /// <summary>The roles of the current user let it delete messages of others.</summary>
     public bool CanManageMessages
@@ -514,6 +536,29 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     public ChatReplyPreviewVM? Reply { get; }
     public bool HasReply => Reply != null;
 
+    /// <summary>The sender passed on a message of someone else: a line above it names who wrote it.</summary>
+    public bool IsForwarded => Message.IsForwarded;
+
+    /// <summary>Who wrote the forwarded message; null until they are resolved by the chat.</summary>
+    public string? ForwardedFromName
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>There is no profile to open anymore.</summary>
+    public bool IsForwardedFromDeleted
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public void OpenForwardedProfile()
+    {
+        if (Message.ForwardedFromUserId is { } authorId && !IsForwardedFromDeleted)
+            OpenUserProfile(authorId);
+    }
+
     public IReadOnlyList<ChatImageVM> Images { get; }
     public bool HasImages => Images.Count > 0;
 
@@ -535,7 +580,7 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     /// Pictures open the bubble: nothing quoted above them, so they meet its top edge where no name stands
     /// over them either.
     /// </summary>
-    public bool IsMediaLead => HasAlbum && !HasReply && !HasCommandResult;
+    public bool IsMediaLead => HasAlbum && !HasReply && !IsForwarded && !HasCommandResult;
 
     /// <summary>
     /// Pictures close the bubble: no text and no file follow them, so the time and the mark lie on them.
@@ -577,6 +622,32 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    /// <summary>
+    /// The author is blocked by the current user and the chat hides their messages: a channel or a group, not
+    /// a direct chat. Changed through <see cref="ChatTimeline.Refold"/>.
+    /// </summary>
+    public bool IsFromBlocked
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(AsBlocked));
+        }
+    }
+
+    /// <summary>The last message of its run of blocked ones, where their common plate ends.</summary>
+    public bool IsBlockedRunEnd
+    {
+        get;
+        internal set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The line the message is folded into.</summary>
+    internal ChatBlockedRunVM? BlockedRun { get; set; }
 
     public bool IsFlyoutOpen
     {
@@ -646,8 +717,10 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     // makes the part from its template for a value and nothing for null, where a hidden part would
     // be built, styled and bound for every message all the same
 
+    public ChatMessageVM? AsBlocked => IsFromBlocked ? this : null;
     public ChatMessageVM? AsSystem => IsSystem ? this : null;
     public ChatMessageVM? WithReply => HasReply ? this : null;
+    public ChatMessageVM? WithForwarded => IsForwarded ? this : null;
     public ChatMessageVM? WithCommandResult => HasCommandResult ? this : null;
     public ChatMessageVM? WithImages => HasImages ? this : null;
     public ChatMessageVM? WithAlbum => HasAlbum ? this : null;
@@ -660,6 +733,9 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
 
     public bool CanOpenDirectChat(int userId) => userId != _currentUserId && _openDirectChatCommand != null;
     public void OpenDirectChat(int userId) => _openDirectChatCommand?.Execute(userId).Subscribe();
+    /// <summary>Contacts and blocking for the menus of the message; null where there is no chat, as in a preview.</summary>
+    public RelationActions? Relations { get; init; }
+
     public void OpenUserProfile(int userId) => _viewProfileCommand.Execute(userId).Subscribe();
 
     private readonly int _currentUserId;
@@ -715,6 +791,8 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     {
         Reactions.RefreshAccess();
         this.RaisePropertyChanged(nameof(CanPin));
+        this.RaisePropertyChanged(nameof(CanForward));
+        this.RaisePropertyChanged(nameof(CanReport));
     }
 
     // The flyout items are bound to these methods, so a message does not need commands of its own
@@ -727,12 +805,60 @@ public sealed class ChatMessageVM : ReactiveObject, IMessageListItemVM, Client.A
     public void ViewProfile() => _ = ViewProfileAsync();
 
     /// <summary>The message menu offers a direct chat with the author: someone else, still there.</summary>
-    public bool CanWriteToSender => !IsSenderDeleted && CanOpenDirectChat(Message.SenderUserId);
+    public bool CanWriteToSender => !IsSenderDeleted && Relations?.IsBlocked(Message.SenderUserId) != true
+        && CanOpenDirectChat(Message.SenderUserId);
 
     public void WriteToSender()
     {
         if (CanWriteToSender)
             OpenDirectChat(Message.SenderUserId);
+    }
+
+    /// <summary>The message menu blocks the author; unblocking is there for a message shown out of its fold.</summary>
+    public bool CanBlockSender => !IsSenderDeleted && Relations?.CanBlock(Message.SenderUserId) == true;
+    public bool CanUnblockSender => !IsSenderDeleted && Relations?.CanUnblock(Message.SenderUserId) == true;
+
+    /// <summary>Opens the form that reports the message to the moderators.</summary>
+    public Func<ChatMessageVM, Task>? Report { get; init; }
+
+    /// <summary>The server takes reports and is connected.</summary>
+    public Func<bool>? IsReportingAvailable { get; init; }
+
+    public bool CanReport => Report != null && !Message.IsMine && !IsOutgoing && !IsSystem && !Message.IsDeleted
+        && !IsSenderDeleted && IsReportingAvailable?.Invoke() == true;
+
+    public void StartReport() => _ = StartReportAsync();
+
+    private async Task StartReportAsync()
+    {
+        await CloseFlyoutAsync();
+        if (CanReport)
+            await Report!(this);
+    }
+
+    public void BlockSender() => _ = BlockSenderAsync();
+    public void UnblockSender() => _ = UnblockSenderAsync();
+
+    private async Task BlockSenderAsync()
+    {
+        await CloseFlyoutAsync();
+        if (Relations != null)
+            await Relations.Block(Message.SenderUserId, SenderName);
+    }
+
+    private async Task UnblockSenderAsync()
+    {
+        await CloseFlyoutAsync();
+        if (Relations != null)
+            await Relations.Unblock(Message.SenderUserId);
+    }
+
+    /// <summary>The relation with the author changed: the menu offers the opposite.</summary>
+    public void RefreshRelation()
+    {
+        this.RaisePropertyChanged(nameof(CanBlockSender));
+        this.RaisePropertyChanged(nameof(CanUnblockSender));
+        this.RaisePropertyChanged(nameof(CanWriteToSender));
     }
 
     public void OpenSenderProfile()

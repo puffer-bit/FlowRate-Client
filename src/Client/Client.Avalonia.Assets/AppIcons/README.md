@@ -1,14 +1,14 @@
 # FlowRate application icons
 
-The selected application icon is **FR between headphone ear cups**, in `Headphones/`.
+The selected application icon is **sound bars between headphone ear cups**, in `Headphones/`.
 Use this set for application icons, tray icons, favicons and logos. The `Monitor/` set is retained as an alternative design.
 
 Two separate identity kits share the application accent color `#6C63FF`:
 
-- `Headphones/`: FR between headphone ear cups.
+- `Headphones/`: sound bars between headphone ear cups.
 - `Monitor/`: FR inside a monitor matching the screen sharing icon.
 
-`HeadphonesWinter/` is the headphones kit with a snowflake in place of the letters, built by `Headphones/build.py --winter`. A winter build puts it over `Headphones/` (`src/Scripts/bash/winter-icons.sh`, the `winter` input of the build and release workflows), which also brings the snow behind the stream tiles; see `Headphones/README.md`.
+`HeadphonesWinter/` is the headphones kit with a snowflake in place of the sound bars, built by `Headphones/build.py --winter`. A winter build puts it over `Headphones/` (`src/Scripts/bash/winter-icons.sh`, the `winter` input of the build and release workflows), which also brings the snow behind the stream tiles; see `Headphones/README.md`.
 
 Each kit contains SVG artwork, PNG exports, Windows and browser ICO files, horizontal wordmarks, previews and an independent build script. See each kit's README for sizes and intended uses.
 

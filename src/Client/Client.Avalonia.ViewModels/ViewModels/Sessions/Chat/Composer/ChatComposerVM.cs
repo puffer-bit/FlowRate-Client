@@ -461,16 +461,24 @@ public sealed partial class ChatComposerVM : ReactiveObject, IDisposable
             if (file.Key != null && Attachments.Any(a => a.Key == file.Key))
                 continue;
 
-            // A picture by its name goes as an image; whether it is one is known when the file is read
-            var isImage = ImageFilePatterns.Any(pattern =>
-                file.Name.EndsWith(pattern[1..], StringComparison.OrdinalIgnoreCase));
-            Attachments.Add(new ChatAttachmentVM(file, isImage, _images, _attachmentOptions?.Preparer,
-                _attachmentOptions?.Defaults, ImagePolicy, _attachmentOptions?.VideoPreparer, VideoPolicy, _tasks, _chatName));
+            Attachments.Add(CreateAttachment(file, _images, _attachmentOptions, _session?.CoordinatorModel, _tasks, _chatName));
         }
 
         // After the collection has changed, which clears the notice of the draft before it
         if (notice != null)
             AttachNotice = notice;
+    }
+
+    /// <summary>A file as it goes to a chat, prepared as the user chose and the server asks.</summary>
+    internal static ChatAttachmentVM CreateAttachment(PickedFile file, IChatImageService images,
+        ChatAttachmentOptions? options, CoordinatorSessionModel? coordinator, ITaskTracker? tasks, string? chatName)
+    {
+        // A picture by its name goes as an image; whether it is one is known when the file is read
+        var isImage = ImageFilePatterns.Any(pattern =>
+            file.Name.EndsWith(pattern[1..], StringComparison.OrdinalIgnoreCase));
+        return new ChatAttachmentVM(file, isImage, images, options?.Preparer, options?.Defaults,
+            coordinator?.ImagePolicy ?? ImageCompressionPolicy.Default, options?.VideoPreparer,
+            coordinator?.VideoPolicy ?? VideoCompressionPolicy.Default, tasks, chatName);
     }
 
     private void OnAttachmentDefaultsChanged() => Dispatcher.UIThread.Post(() =>
@@ -532,7 +540,7 @@ public sealed partial class ChatComposerVM : ReactiveObject, IDisposable
     public Func<ChatMessageModel?>? FindLastEditableMessage { get; set; }
 
     /// <summary>
-    /// Up in an empty input edits the last message of the user, as in Discord and Telegram.
+    /// Up in an empty input edits the last message of the user.
     /// </summary>
     /// <returns>False when the input is not empty or there is no message to edit.</returns>
     public bool TryEditLastMessage()

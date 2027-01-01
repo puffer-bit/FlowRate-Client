@@ -35,6 +35,7 @@ public sealed partial class FlowRateClient : IAsyncDisposable
 
         Session.StateChanged += OnStateChanged;
         Session.DeviceEnded += OnDeviceEnded;
+        Session.AccountDeleted += OnAccountDeleted;
     }
 
     public FlowRateServer Server { get; }
@@ -262,6 +263,9 @@ public sealed partial class FlowRateClient : IAsyncDisposable
         }
     }
 
+    // The device went with the account
+    private void OnAccountDeleted() => OnDeviceEnded(null);
+
     private void OnDeviceEnded(Shared.Enums.Auth.DeviceEndReason? reason)
     {
         LogDeviceEndedByServer(reason?.ToString() ?? "unknown");
@@ -285,6 +289,7 @@ public sealed partial class FlowRateClient : IAsyncDisposable
     {
         Session.StateChanged -= OnStateChanged;
         Session.DeviceEnded -= OnDeviceEnded;
+        Session.AccountDeleted -= OnAccountDeleted;
         await DisconnectAsync();
         Session.Dispose();
         _lifetime.Dispose();

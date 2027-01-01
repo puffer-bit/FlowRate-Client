@@ -28,6 +28,10 @@
 
          The brushes of replies, highlights and bubbles are resources of the theme (ThemeResources) -->
 
+    <!-- The two ends of a plate made of several rows -->
+    <CornerRadius x:Key="PlateBottomCornerRadius">0,0,8,8</CornerRadius>
+    <CornerRadius x:Key="PlateTopCornerRadius">8,8,0,0</CornerRadius>
+
     <!-- ===== The row ===== -->
 
     <ControlTheme x:Key="{x:Type chat:MessageRoot}" TargetType="chat:MessageRoot">
@@ -62,7 +66,7 @@
             <Setter Property="Background" Value="{DynamicResource MsgHighlightBrush}"/>
         </Style>
 
-        <!-- Bubbles, as in Telegram: in bubbles the root carries the class "bubble" (ChatBubble) -->
+        <!-- Bubbles: in them the root carries the class "bubble" (ChatBubble) -->
         <Style Selector="^.bubble">
             <Setter Property="Padding" Value="6,1,14,1"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -77,6 +81,76 @@
         <Style Selector="^.bubble.highlighted">
             <Setter Property="Background" Value="{DynamicResource MsgHighlightBrush}"/>
         </Style>
+
+        <!-- The shown messages of blocked users stand on one plate with the line that folds them: the rows cover the
+             gaps between them (the margins of the containers), and the last one rounds the plate -->
+        <Style Selector="^.blocked, ^.bubble.blocked, ^.bubble.blocked.seq-start">
+            <Setter Property="Margin" Value="0,-2"/>
+            <Setter Property="Padding" Value="36,6,12,6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        </Style>
+        <Style Selector="^.blocked-end, ^.bubble.blocked-end, ^.bubble.blocked-end.seq-start">
+            <Setter Property="Margin" Value="0,-2,0,0"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PlateBottomCornerRadius}"/>
+        </Style>
+        <Style Selector="^.blocked:pointerover, ^.blocked.has-opened-flyout">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+        </Style>
+        <Style Selector="^.blocked.highlighted">
+            <Setter Property="Background" Value="{DynamicResource MsgHighlightBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== The fold of the messages of blocked users ===== -->
+
+    <ControlTheme x:Key="MsgBlockedFoldTheme" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="Padding" Value="6,4"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="CornerRadius" Value="{StaticResource SurfaceCornerRadius}"/>
+        <!-- A row of the chat, not a button on it: a press neither shrinks it nor fades its colors -->
+        <Setter Property="Transitions" Value="{x:Null}"/>
+        <Style Selector="^:pressed">
+            <Setter Property="RenderTransform" Value="none"/>
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Transitions" Value="{x:Null}"/>
+        </Style>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Style Selector="^.touch">
+            <Setter Property="MinHeight" Value="44"/>
+        </Style>
+        <!-- Open: the top of the plate the messages stand on -->
+        <Style Selector="^.expanded">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PlateTopCornerRadius}"/>
+            <Setter Property="Margin" Value="0,0,0,-2"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The content of the row; faded for a message of a blocked user -->
+    <ControlTheme x:Key="MsgContentTheme" TargetType="Grid">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Style Selector="^.blocked">
+            <Setter Property="Opacity" Value="0.6"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The line from the hand of the fold (ChatBlockedRunView) down along the messages it shows: it stands in the
+         padding of the row and goes through it, so the lines of the rows meet -->
+    <ControlTheme x:Key="MsgBlockedRailTheme" TargetType="Control">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+        <Setter Property="Margin" Value="-13,-6,0,-6"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </ControlTheme>
+    <ControlTheme x:Key="MsgBlockedLineTheme" TargetType="Border">
+        <Setter Property="Width" Value="2"/>
+        <Setter Property="CornerRadius" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource ErrorBrush}"/>
+        <Setter Property="Opacity" Value="0.55"/>
     </ControlTheme>
 
     <!-- What holds the bubble; the user's own on the right -->
@@ -487,6 +561,63 @@
         <Setter Property="StrokeJoin" Value="Round"/>
         <Style Selector="^.bubble.mine">
             <Setter Property="Stroke" Value="{DynamicResource MsgBubbleMineMetaBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== Forwarded: an arrow and the name of the first author above the message ===== -->
+
+    <ControlTheme x:Key="MsgForwardedTheme" TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Opacity" Value="{DynamicResource SubtleOpacity}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent">
+                    <chat:PlainContentPresenter Name="PART_ContentPresenter"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                HorizontalContentAlignment="Stretch"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="^.deleted-user">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+    </ControlTheme>
+    <!-- The arrow of ForwardIcon, in the color of the text of its bubble -->
+    <ControlTheme x:Key="MsgForwardedIconTheme" TargetType="Path">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="Data" Value="M15,6 L20,11 L15,16 M20,11 H10 A6,6 0 0 0 4,17 V19"/>
+        <Setter Property="Width" Value="13"/>
+        <Setter Property="Height" Value="11"/>
+        <Setter Property="Margin" Value="0,2,0,0"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="StrokeThickness" Value="1.2"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+        <Setter Property="StrokeJoin" Value="Round"/>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Stroke" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MsgForwardedTextTheme" TargetType="TextBlock">
+        <Setter Property="chat:MessageRoot.FollowsRow" Value="True"/>
+        <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Style Selector="^.bubble.mine">
+            <Setter Property="Foreground" Value="{DynamicResource MsgBubbleMineTextBrush}"/>
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MsgForwardedNameTheme" TargetType="TextBlock" BasedOn="{StaticResource MsgForwardedTextTheme}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Style Selector="^.deleted-user">
+            <Setter Property="FontStyle" Value="Italic"/>
         </Style>
     </ControlTheme>
 

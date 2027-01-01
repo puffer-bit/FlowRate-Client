@@ -3,8 +3,8 @@
                     xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
     <!-- The startup screen (Desktop and Mobile) -->
 
-    <!-- The warning about a development build; fades out once confirmed (class "leaving") -->
-    <ControlTheme x:Key="DevelopmentWarning" TargetType="StackPanel">
+    <!-- A step the user answers before the application loads; fades out once answered (class "leaving") -->
+    <ControlTheme x:Key="StartupStep" TargetType="StackPanel">
         <Setter Property="Transitions">
             <Transitions>
                 <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Exit}"/>
@@ -12,6 +12,23 @@
         </Setter>
         <Style Selector="^.leaving">
             <Setter Property="Opacity" Value="0"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- A link inside a text of a step: as high as its line, so the text around it keeps its place -->
+    <ControlTheme x:Key="StartupTextLink" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Margin" Value="0,0,0,-4"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent">
+                    <TextBlock Name="Label" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ TextBlock#Label">
+            <Setter Property="TextDecorations" Value="Underline"/>
         </Style>
     </ControlTheme>
 </ResourceDictionary>

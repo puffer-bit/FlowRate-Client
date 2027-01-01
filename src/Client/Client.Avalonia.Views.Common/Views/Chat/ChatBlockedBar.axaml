@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:chatVm="clr-namespace:Client.ViewModels.Sessions.Chat;assembly=Client.Avalonia.ViewModels"
+             x:DataType="chatVm:ActiveChatSessionVM"
+             x:Class="Client.Views.Shared.Chat.ChatBlockedBar">
+    <Border MinHeight="46" Padding="14,6" CornerRadius="{StaticResource SurfaceCornerRadius}"
+            Background="{DynamicResource SurfaceBrush}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource StopHandIcon}"/>
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" Text="{l:Text chat.blocked.peer}"/>
+            <Button Grid.Column="2" VerticalAlignment="Center" Content="{l:Text people.unblock}" Command="{Binding UnblockPeer}"/>
+        </Grid>
+    </Border>
+</UserControl>

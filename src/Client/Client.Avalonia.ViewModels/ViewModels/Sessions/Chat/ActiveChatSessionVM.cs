@@ -19,6 +19,9 @@ using Client.Application.Ports;
 using Client.Application.Ports.Repositories;
 using Client.ViewModels.Dialogs;
 using Client.ViewModels.Main;
+using Client.ViewModels.People;
+using Client.ViewModels.Reports;
+using Client.ViewModels.Sessions.Forward;
 
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 
@@ -144,7 +147,7 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
 
     public bool IsImageViewerOpen => ImageViewer != null;
 
-    /// <summary>The messages are drawn in bubbles, as in Telegram, instead of a list; chosen in the settings.</summary>
+    /// <summary>The messages are drawn in bubbles instead of a list; chosen in the settings.</summary>
     public bool IsBubbleLayout
     {
         get;
@@ -243,6 +246,7 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
         ReactiveCommand<int, RxVoid>? openDirectChatCommand = null)
     {
         _dismissedPrompts = services.DismissedPrompts;
+        Relations = new RelationActions(() => coordinatorSession, async box => await ShowMessageBox.Handle(box));
         _readTracker = readTracker;
         _coordinatorSession = coordinatorSession;
         _images = services.Images;
@@ -293,6 +297,7 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
         if (StatusBar.Viewers is { } viewers)
             viewers.GroupOwnerId = () => _model.Kind == ChatKind.Group ? _model.OwnerUserId : null;
         StatusBar.IsWaitingForNetwork = !IsConnected;
+        StatusBar.IsPeerBlocked = IsPeerBlocked;
         StatusBar.AttachCalling(coordinatorSession);
         this.WatchProperties(nameof(IsInitialLoading), nameof(IsLoadingOlder), nameof(IsLoadingNewer))
             .Select(vm => vm.IsInitialLoading || vm.IsLoadingOlder || vm.IsLoadingNewer)
@@ -304,6 +309,9 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
                 () => StatusBar.PropertyChanged -= OnPinsPanelChanged)
             .Add(() => Strings.LanguageChanged += ApplySenders, () => Strings.LanguageChanged -= ApplySenders)
             .Add(() => Strings.LanguageChanged += StatusBar.UpdateTexts, () => Strings.LanguageChanged -= StatusBar.UpdateTexts)
+            .Add(() => Strings.LanguageChanged += _timeline.UpdateTexts, () => Strings.LanguageChanged -= _timeline.UpdateTexts)
+            .Add(() => coordinatorSession.UserRelationsChanged += OnUserRelationsChanged,
+                () => coordinatorSession.UserRelationsChanged -= OnUserRelationsChanged)
             .Add(() => coordinatorSession.ChatUserTyping += OnChatUserTyping,
                 () => coordinatorSession.ChatUserTyping -= OnChatUserTyping)
             .Add(() => coordinatorSession.TextMessageAdded += OnTextMessageAdded,
@@ -494,9 +502,14 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
             ConfirmOpenLinkAsync, CreateImages(model), CreateFiles(model), Composer, _openDirectChatCommand)
         {
             IsDirectChat = _model.Kind == ChatKind.Direct,
+            Relations = Relations,
             IsPinAllowed = !_model.IsArchived,
             CanPinInDirectChat = _model.Kind == ChatKind.Direct,
             IsServerChannel = _model.Kind == ChatKind.ServerChannel,
+            Forward = ForwardAsync,
+            IsForwardingAvailable = () => ForwardMessage != null && IsConnected && _coordinatorSession.HasMessageForwarding,
+            Report = message => ReportMessage?.Invoke(ReportTarget.From(message)) ?? Task.CompletedTask,
+            IsReportingAvailable = () => ReportMessage != null && IsConnected && _coordinatorSession.HasReports,
             SetPinned = async pinned =>
                 (await _coordinatorSession.SetMessagePinned(model.ChatId, model.Id, pinned)).IsSuccess,
             IsNew = isNew,
@@ -520,6 +533,15 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
                     : () => new ChatMessageReadersVM(Id, model.Id, _receipts!, _senders)
             }
         };
+
+    /// <summary>Opens the form that reports a message; set by whoever shows windows.</summary>
+    public Func<ReportTarget, Task>? ReportMessage { get; set; }
+
+    /// <summary>Asks which chats a message goes to and sends it there; set by whoever knows the other chats.</summary>
+    public Func<ForwardSource, Task>? ForwardMessage { get; set; }
+
+    private Task ForwardAsync(ChatMessageVM message) =>
+        ForwardMessage?.Invoke(ForwardSource.From(message)) ?? Task.CompletedTask;
 
     private ChatDeliveryStatus DeliveryStatusOf(ChatMessageModel model) =>
         !_hasReceipts || model.IsSystem || model.SenderUserId != _currentUserId
@@ -587,7 +609,10 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
         var created = addedVms.Concat(replacing.Select(pair => pair.Stored)).ToList();
         _ = ResolveSendersAsync(created);
         foreach (var messageVm in created)
+        {
             _senders.Apply(messageVm);
+            ApplyBlocked(messageVm);
+        }
         ParseTextsInBackground(created);
 
         foreach (var (outgoing, stored) in replacing)
@@ -710,6 +735,13 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
         return true;
     }
 
+    /// <summary>Goes to a message of the chat that has just been opened, once its history is there.</summary>
+    public async Task ShowMessageAsync(int messageId)
+    {
+        await EnsureLoadedAsync();
+        await JumpToMessage(messageId);
+    }
+
     /// <summary>
     /// Opens a history window around a message and highlights it, without loading intervening pages.
     /// </summary>
@@ -739,6 +771,7 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
         if (!_messageVms.TryGetValue(messageId, out var messageVm))
             return;
 
+        _timeline.Reveal(messageVm);
         int index = Messages.IndexOf(messageVm);
         if (index == -1)
             return;
@@ -781,7 +814,11 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
         if (!_isDisposed) ScrollToEnd();
     }
 
-    private void ScrollToEnd() => ScrollToEndInteraction.Handle(RxVoid.Default).Subscribe();
+    // A chat that is open but has no view now, e.g. when a message is forwarded to it, has nothing to scroll:
+    // it is shown from its end when the user comes to it
+    private void ScrollToEnd() => ScrollToEndInteraction.Handle(RxVoid.Default)
+        .Catch((UnhandledInteractionException<RxVoid, RxVoid> _) => Observable.Return(RxVoid.Default))
+        .Subscribe();
 
     public void CloseSession()
     {
@@ -855,6 +892,7 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
             _model = session;
             _ = UpdateChatNameAsync(session);
             StatusBar.ApplySession(session);
+            StatusBar.IsPeerBlocked = IsPeerBlocked;
             StatusBar.Viewers?.RefreshOwner();
             ApplyAccess(_coordinatorSession.Permissions);
         });
@@ -864,7 +902,7 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
     private void ApplyAccess(CoordinatorPermissions permissions)
     {
         var granted = permissions.InSession(_model);
-        Composer.CanWrite = granted.HasFlag(Permission.SendMessages) && !Composer.IsPeerDeleted;
+        Composer.CanWrite = granted.HasFlag(Permission.SendMessages) && !Composer.IsPeerDeleted && !IsPeerBlocked;
         foreach (var message in _messageVms.Values.Concat(PinnedMessages.Select(row => row.Content)))
         {
             message.Reactions.IsAllowed = !_model.IsReadOnly && !_model.IsArchived;

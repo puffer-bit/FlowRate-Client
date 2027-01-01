@@ -17,6 +17,11 @@
     <!-- Camera in a session, captured by libwebrtc; a phone without one still installs -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <!-- The permissions imply these as required, and Google Play would hide FlowRate from devices without them -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
 
     <!-- The voice session off the screen, see Platform/Calls/CallService -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -24,7 +29,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- No backup and no transfer to a new phone: the keys stay in the Android Keystore of this one, and without
+         them the copied accounts and passwords could not be read -->
     <application android:label="FlowRate"
+                 android:allowBackup="false"
+                 android:dataExtractionRules="@xml/data_extraction_rules"
                  android:icon="@mipmap/ic_launcher"
                  android:roundIcon="@mipmap/ic_launcher">
 

@@ -94,7 +94,7 @@ public sealed class ChatSenderDirectory : IDisposable
     }
 
     /// <summary>
-    /// The users a message needs: its author, the author of what it answers, and those mentioned in both.
+    /// The users a message needs: its author, the first one of a forwarded message, the author of what it answers, and those mentioned in both.
     /// </summary>
     public static void CollectUserIds(ChatMessageVM message, HashSet<int> userIds)
     {
@@ -106,6 +106,8 @@ public sealed class ChatSenderDirectory : IDisposable
         }
         foreach (var reaction in message.Message.Reactions)
             if (reaction.UserId > 0) userIds.Add(reaction.UserId);
+        if (message.Message.ForwardedFromUserId is { } authorId)
+            userIds.Add(authorId);
         if (message.Reply?.SenderUserId is { } replySenderId)
             userIds.Add(replySenderId);
         userIds.UnionWith(ChatMessageBody.UserIdsIn(message.Message.TextContent?.Text));
@@ -178,6 +180,11 @@ public sealed class ChatSenderDirectory : IDisposable
         messageVm.SenderColor = GetColor(senderId);
         messageVm.SenderKind = _kinds.GetValueOrDefault(senderId);
         messageVm.OutranksSender = _session.Permissions.Outranks(_roleIds.GetValueOrDefault(senderId, []));
+        if (messageVm.Message.ForwardedFromUserId is { } authorId)
+        {
+            messageVm.ForwardedFromName = GetName(authorId);
+            messageVm.IsForwardedFromDeleted = _deleted.Contains(authorId);
+        }
         messageVm.SystemParts = ChatSystemMessageText.Parts(messageVm.Message,
             id => _deleted.Contains(id) ? DeletedName : _displayNames.GetValueOrDefault(id) ?? GetName(id),
             id => _displayNames.ContainsKey(id) && !_deleted.Contains(id));

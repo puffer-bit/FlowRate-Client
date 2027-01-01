@@ -33,34 +33,38 @@
 
     <Grid ColumnDefinitions="28, *, Auto" VerticalAlignment="Center" ColumnSpacing="6">
         <Panel Grid.Column="0" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}" Width="28" Height="28">
-            <avatars:UserAvatar UserName="{Binding UserData?.Username}"
-                                IsAnimated="True"
-                                AvatarUrl="{Binding UserData?.AvatarUrl}"
-                                IsSpeaking="{Binding IsSpeaking}"
-                                IsWaiting="{Binding IsWaiting}">
-                <avatars:UserAvatar.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                        <Binding Path="IsConnected"/>
-                        <Binding Path="IsWaiting"/>
-                    </MultiBinding>
-                </avatars:UserAvatar.IsVisible>
-            </avatars:UserAvatar>
+            <!-- A hand stands in place of the avatar of a blocked user -->
+            <Image Width="22" Height="22" Source="{StaticResource StopHandIcon}" IsVisible="{Binding IsBlocked}"/>
+            <Panel IsVisible="{Binding !IsBlocked}">
+                <avatars:UserAvatar UserName="{Binding UserData?.Username}"
+                                    IsAnimated="True"
+                                    AvatarUrl="{Binding UserData?.AvatarUrl}"
+                                    IsSpeaking="{Binding IsSpeaking}"
+                                    IsWaiting="{Binding IsWaiting}">
+                    <avatars:UserAvatar.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                            <Binding Path="IsConnected"/>
+                            <Binding Path="IsWaiting"/>
+                        </MultiBinding>
+                    </avatars:UserAvatar.IsVisible>
+                </avatars:UserAvatar>
 
-            <loadingIndicators:ProgressRing
-                Width="16"
-                Height="16"
-                MinWidth="0"
-                MinHeight="0"
-                IsIndeterminate="True"
-                BorderThickness="2"
-                Foreground="{DynamicResource PrimaryTextBrush}">
-                <loadingIndicators:ProgressRing.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding Path="!IsConnected"/>
-                        <Binding Path="!IsWaiting"/>
-                    </MultiBinding>
-                </loadingIndicators:ProgressRing.IsVisible>
-            </loadingIndicators:ProgressRing>
+                <loadingIndicators:ProgressRing
+                    Width="16"
+                    Height="16"
+                    MinWidth="0"
+                    MinHeight="0"
+                    IsIndeterminate="True"
+                    BorderThickness="2"
+                    Foreground="{DynamicResource PrimaryTextBrush}">
+                    <loadingIndicators:ProgressRing.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="!IsConnected"/>
+                            <Binding Path="!IsWaiting"/>
+                        </MultiBinding>
+                    </loadingIndicators:ProgressRing.IsVisible>
+                </loadingIndicators:ProgressRing>
+            </Panel>
         </Panel>
 
         <!-- The reason of an away user goes under the name, and stays readable while the rest fades -->
@@ -70,7 +74,7 @@
                 <Image Grid.Column="1" Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="4,0,0,0" VerticalAlignment="Center"
                                                Source="{StaticResource CrownIcon}"
                        IsVisible="{Binding IsOwner}" ToolTip.Tip="{l:Text privateChats.owner}"/>
-                <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="0" Theme="{StaticResource PeerName}" Classes.afk="{Binding IsAfk}"
+                <text:MarqueeTextBlock Pause="0:0:0" Grid.Column="0" Theme="{StaticResource PeerName}" Classes.afk="{Binding IsAfk}" Classes.blocked="{Binding IsBlocked}"
                                        Classes.connecting="{Binding !IsConnected}"
                                        Text="{Binding DisplayedName}"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
@@ -176,7 +180,7 @@
             <!-- We turned this user's sound off; only here, the others still hear them -->
             <Image Width="{StaticResource IconSizeM}" Height="{StaticResource IconSizeM}" Theme="{StaticResource AfkDim}" Classes.afk="{Binding IsAfk}"
                    Source="{StaticResource CrossedNoVolumeIcon}"
-                   IsVisible="{Binding IsMuted}"
+                   IsVisible="{Binding ShowsMutedMark}"
                    ToolTip.Tip="{l:Text peer.soundMuted}" anim:IconSwap.Animate="True"/>
         </StackPanel>
     </Grid>

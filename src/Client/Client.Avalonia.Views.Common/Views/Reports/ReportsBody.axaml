@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avatars="clr-namespace:Client.Avalonia.Controls.Avatars;assembly=Client.Avalonia.Controls"
+             xmlns:emptyStates="clr-namespace:Client.Avalonia.Controls.EmptyStates;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:menus="clr-namespace:Client.Avalonia.Controls.Menus;assembly=Client.Avalonia.Controls"
+             xmlns:reportsVm="clr-namespace:Client.ViewModels.Reports;assembly=Client.Avalonia.ViewModels"
+             x:Class="Client.Views.Shared.Reports.ReportsBody"
+             x:CompileBindings="True" x:DataType="reportsVm:ReportsVM">
+    <Grid RowDefinitions="Auto,*">
+        <TextBlock Theme="{StaticResource FieldError}" Margin="{StaticResource FormFieldMargin}" TextWrapping="Wrap"
+                   Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Rows}" Margin="{StaticResource FormFieldMargin}">
+                <ItemsControl.DataTemplates>
+                    <DataTemplate DataType="reportsVm:NoOpenReportsVM">
+                        <TextBlock Theme="{StaticResource PersonStatus}" HorizontalAlignment="Center" Margin="0,24"
+                                   Text="{l:Text report.noOpen}"/>
+                    </DataTemplate>
+
+                    <!-- The closed ones are folded under the open ones -->
+                    <DataTemplate DataType="reportsVm:ClosedReportsTitleVM">
+                        <Button Theme="{StaticResource GhostButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Margin="0,4,0,10" Click="Closed_Click">
+                            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+                                <Panel Width="10" Height="10" VerticalAlignment="Center">
+                                    <Path Width="10" Height="6" VerticalAlignment="Center" Data="{StaticResource ChevronDownShape}"
+                                          Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.5"
+                                          IsVisible="{Binding IsExpanded}"/>
+                                    <Path Width="10" Height="6" VerticalAlignment="Center" Data="{StaticResource ChevronDownShape}"
+                                          Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.5"
+                                          RenderTransform="rotate(-90deg)" IsVisible="{Binding !IsExpanded}"/>
+                                </Panel>
+                                <TextBlock Grid.Column="1" Theme="{StaticResource SmallStrong}" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SecondaryTextBrush}" Text="{Binding Text}"/>
+                                <Border Grid.Column="2" Height="1" VerticalAlignment="Center" Background="{DynamicResource SurfaceRaisedBrush}"/>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+
+                    <DataTemplate DataType="reportsVm:ReportCardVM">
+                        <Border Theme="{StaticResource Card}" Padding="{StaticResource CardContentPadding}" Margin="0,0,0,10">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                    <avatars:UserAvatar Width="34" Height="34" UserName="{Binding TargetName}" AvatarUrl="{Binding TargetAvatarUrl}"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Theme="{StaticResource PersonName}" Text="{Binding TargetName}"/>
+                                        <TextBlock Theme="{StaticResource PersonStatus}" Text="{Binding Place}"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Theme="{StaticResource IconButton}" VerticalAlignment="Center"
+                                            IsVisible="{Binding HasMenu}" AutomationProperties.Name="{l:Text report.menu}">
+                                        <Button.Flyout>
+                                            <Flyout Placement="BottomEdgeAlignedRight">
+                                                <menus:LazyFlyout.ContentTemplate>
+                                                    <DataTemplate x:DataType="reportsVm:ReportCardVM">
+                                                        <StackPanel Spacing="2" MinWidth="210">
+                                                            <menus:MenuItemButton Icon="{StaticResource ReplyIcon}" Content="{l:Text chat.goToMessage}"
+                                                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                                                  IsVisible="{Binding CanGoToMessage}" Click="GoToMessage_Click"/>
+                                                            <menus:MenuItemButton Icon="{StaticResource UserIcon}" Content="{l:Text peer.viewProfile}"
+                                                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                                                  IsVisible="{Binding HasTarget}" Click="Profile_Click"/>
+                                                            <menus:MenuItemButton Icon="{StaticResource ResetIcon}" Content="{l:Text report.reopen}"
+                                                                                  menus:FlyoutMenu.CloseOnClick="True"
+                                                                                  IsVisible="{Binding CanReopen}" Click="Reopen_Click"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </menus:LazyFlyout.ContentTemplate>
+                                            </Flyout>
+                                        </Button.Flyout>
+                                        <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource MoreIcon}"/>
+                                    </Button>
+                                </Grid>
+
+                                <!-- The message as it was when it was reported -->
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" IsVisible="{Binding HasMessage}">
+                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource DialogBorderBrush}"/>
+                                    <StackPanel Grid.Column="1" Spacing="6">
+                                        <ItemsControl ItemsSource="{Binding Pictures}" IsVisible="{Binding HasPictures}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6"/></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="reportsVm:ReportPictureVM">
+                                                    <Panel>
+                                                        <Border CornerRadius="{StaticResource ControlCornerRadius}" ClipToBounds="True"
+                                                                IsVisible="{Binding Image, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                            <Image Source="{Binding Image}" Stretch="Uniform" StretchDirection="DownOnly"
+                                                                   MaxWidth="260" MaxHeight="180"/>
+                                                        </Border>
+                                                        <TextBlock Theme="{StaticResource PersonStatus}" Text="{Binding FileName}"
+                                                                   IsVisible="{Binding Image, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                                    </Panel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Theme="{StaticResource PersonStatus}" TextWrapping="Wrap" Text="{Binding Files}"
+                                                   IsVisible="{Binding HasFiles}"/>
+                                        <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Text}" IsVisible="{Binding HasText}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <ItemsControl ItemsSource="{Binding Complaints}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="reportsVm:ReportComplaintVM">
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Margin="0,1,0,0" VerticalAlignment="Top" Source="{StaticResource ReportIcon}"/>
+                                                <StackPanel Grid.Column="1" Spacing="1">
+                                                    <TextBlock Theme="{StaticResource BodyStrong}" TextWrapping="Wrap" Text="{Binding Reason}"/>
+                                                    <TextBlock Theme="{StaticResource Body}" TextWrapping="Wrap" Text="{Binding Comment}" IsVisible="{Binding HasComment}"/>
+                                                    <TextBlock Theme="{StaticResource PersonStatus}" Text="{Binding By}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Theme="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding Done}" IsVisible="{Binding HasDone}"/>
+
+                                <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding IsOpen}" IsEnabled="{Binding !IsBusy}">
+                                    <Button IsVisible="{Binding CanDelete}" Click="Delete_Click" AutomationProperties.Name="{l:Text common.delete}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource TrashIcon}"/>
+                                            <TextBlock Theme="{StaticResource Body}" VerticalAlignment="Center" Text="{l:Text common.delete}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button IsVisible="{Binding CanBan}" Click="Ban_Click" AutomationProperties.Name="{l:Text serverSettings.users.action.ban}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource HammerIcon}"/>
+                                            <TextBlock Theme="{StaticResource Body}" VerticalAlignment="Center" Text="{l:Text serverSettings.users.action.ban}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Click="Close_Click" AutomationProperties.Name="{l:Text common.close}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource DoneCheckIcon}"/>
+                                            <TextBlock Theme="{StaticResource Body}" VerticalAlignment="Center" Text="{l:Text common.close}"/>
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.DataTemplates>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <emptyStates:EmptyState Grid.Row="1" IsVisible="{Binding IsEmpty}" Icon="{StaticResource ReportIcon}"
+                                Title="{l:Text report.empty.title}" Text="{l:Text report.empty.text}"/>
+    </Grid>
+</UserControl>

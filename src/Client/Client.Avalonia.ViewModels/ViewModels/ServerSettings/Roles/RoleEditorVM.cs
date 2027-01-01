@@ -228,6 +228,7 @@ public sealed class RoleEditorVM : ReactiveObject
         (Permission.ManageSessions, "roles.permission.manageSessions", "roles.permission.manageSessions.description"),
         (Permission.KickMembers, "roles.permission.kick", "roles.permission.kick.description"),
         (Permission.BanMembers, "roles.permission.ban", "roles.permission.ban.description"),
+        (Permission.ManageReports, "roles.permission.reports", "roles.permission.reports.description"),
         (Permission.ApproveMembers, "roles.permission.approve", "roles.permission.approve.description"),
         (Permission.ManageMessages, "roles.permission.manageMessages", "roles.permission.manageMessages.description"),
         (Permission.ManageUsers, "roles.permission.manageUsers", "roles.permission.manageUsers.description"),

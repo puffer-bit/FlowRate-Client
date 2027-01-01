@@ -1,7 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:hints="clr-namespace:Client.Avalonia.Controls.Hints;assembly=Client.Avalonia.Controls"
-             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              xmlns:create="clr-namespace:Client.Views.Shared.Sessions;assembly=Client.Avalonia.Views.Common"
              xmlns:createVm="clr-namespace:Client.ViewModels.Sessions.Create;assembly=Client.Avalonia.ViewModels"
@@ -9,16 +7,12 @@
              x:DataType="createVm:CreateSessionWindowVM"
              Background="{DynamicResource BackgroundBrush}">
 
-    <Grid RowDefinitions="Auto, 1, *">
+    <Grid RowDefinitions="Auto, 1, *, Auto">
 
-        <!-- Header: back to where the form was opened from -->
+        <!-- Header: back to the previous step, or to where the form was opened from -->
         <Grid Grid.Row="0" Margin="4,8,12,8" ColumnDefinitions="Auto, *" ColumnSpacing="8">
-            <Button Theme="{StaticResource BorderlessButton}" Grid.Column="0"
-                    Width="44" Height="44" Padding="0" CornerRadius="{StaticResource PillCornerRadius}"
-                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                    Command="{Binding CloseCommand}">
-                <!-- The arrow of the scroll-down button, turned to point back -->
-                <Image Width="{StaticResource IconSizeL}" Height="{StaticResource IconSizeL}" Source="{StaticResource DownArrowIcon}" RenderTransform="rotate(90deg)"/>
+            <Button Theme="{StaticResource RoundIconButton}" Click="OnBackClick">
+                <Path Theme="{StaticResource BackArrow}"/>
             </Button>
             <TextBlock Grid.Column="1" Theme="{StaticResource Title}" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis"
@@ -27,30 +21,21 @@
 
         <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
-        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="20,16,20,24" Spacing="18">
-                <hints:HintBlock Text="{l:Text createSession.hint}" IsVisible="{Binding ShowServerOptions}"/>
-                <hints:HintBlock Text="{l:Text privateChats.createHint}" IsVisible="{Binding IsPrivateMode}"/>
+        <create:CreateSessionForm Grid.Row="2" IsTouch="True"/>
 
-                <create:CreateSessionForm IsTouch="True"/>
-
-                <Button Theme="{StaticResource PrimaryButton}" Command="{Binding CreateCommand}"
-                        MinHeight="48"
-                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                    <Panel>
-                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !IsBusy}">
-                            <Image Width="{StaticResource IconSizeS}" Height="{StaticResource IconSizeS}" Source="{StaticResource PlusIcon}" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding SubmitText}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBusy}">
-                            <loadingIndicators:ProgressRing Width="16" Height="16" MinWidth="0" MinHeight="0"
-                                                            IsIndeterminate="True" BorderThickness="2"
-                                                            Foreground="{DynamicResource OnAccentTextBrush}"/>
-                            <TextBlock Text="{Binding BusyText}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Panel>
-                </Button>
-            </StackPanel>
-        </ScrollViewer>
+        <!-- A direct chat opens with a tap on a person, so its step has nothing to confirm -->
+        <Button Grid.Row="3" Theme="{StaticResource PrimaryButton}" Command="{Binding SubmitCommand}"
+                IsVisible="{Binding HasSubmit}" Margin="16,8,16,16" MinHeight="48"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+            <Panel>
+                <TextBlock Text="{Binding SubmitText}" VerticalAlignment="Center" IsVisible="{Binding !IsBusy}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBusy}">
+                    <loadingIndicators:ProgressRing Width="16" Height="16" MinWidth="0" MinHeight="0"
+                                                    IsIndeterminate="True" BorderThickness="2"
+                                                    Foreground="{DynamicResource OnAccentTextBrush}"/>
+                    <TextBlock Text="{Binding BusyText}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Panel>
+        </Button>
     </Grid>
 </UserControl>

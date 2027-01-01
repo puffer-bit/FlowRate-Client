@@ -3,6 +3,7 @@ using Shared.Permissions;
 using Shared.Enums;
 using Shared.Enums.User;
 using Client.Core.Chat;
+using Client.Core.Moderation;
 using Client.Core.Coordinator;
 using Client.Core.Push;
 using Client.Core.Sessions;
@@ -155,6 +156,18 @@ public interface ICoordinatorSession : IDisposable
     event Action<int>? UserDeleted;
 
     /// <summary>
+    /// Raised when a contact or a blocked user was added or removed, on this device or another one, and after every
+    /// login. Raised on any thread.
+    /// </summary>
+    event Action? UserRelationsChanged;
+
+    /// <summary>
+    /// Raised when <see cref="Reports"/> or the right to manage them changed, and after every login. Raised on any
+    /// thread.
+    /// </summary>
+    event Action? ReportsChanged;
+
+    /// <summary>
     /// Raised with the current user after every login and reconnect, and when the server changes it.
     /// Raised on the thread the change came on.
     /// </summary>
@@ -224,13 +237,19 @@ public interface ICoordinatorSession : IDisposable
     /// </summary>
     event Action<Shared.Enums.Auth.DeviceEndReason?>? DeviceEnded;
 
+    /// <summary>
+    /// The account of the current user was deleted, from this device, another one or by a moderator. The device key is
+    /// dropped, and the session does not reconnect on its own. Raised once, on any thread, before the disconnect.
+    /// </summary>
+    event Action? AccountDeleted;
+
     /// <summary>A device was added to the account, from here or elsewhere. Raised on any thread.</summary>
     event Action<AccountDevice>? DeviceAdded;
 
     /// <summary>The code a new device shows while it waits for a device of the account to approve it.</summary>
     event Action<DeviceLinkCode>? DeviceLinkCodeReceived;
 
-    /// <summary>The phrase of an account this session just registered or moved over; null once taken.</summary>
+    /// <summary>The phrase of an account this session just registered; null once taken.</summary>
     string? TakeNewRecoveryPhrase();
 
     /// <summary>The devices of the account, the latest used first.</summary>
@@ -241,6 +260,17 @@ public interface ICoordinatorSession : IDisposable
 
     /// <summary>Removes this device from the account and disconnects; the saved account then needs a login.</summary>
     Task<RequestResult> Logout();
+
+    /// <summary>
+    /// Whether the server lets users delete their own account
+    /// (<see cref="Shared.Protocol.ServerFeatures.AccountDeletion"/>).
+    /// </summary>
+    bool CanDeleteAccount { get; }
+
+    /// <summary>
+    /// Deletes the account of the current user from the server and disconnects. The messages stay, from a deleted user.
+    /// </summary>
+    Task<RequestResult> DeleteAccount(AccountProof proof);
 
     /// <summary>What the new device that shows the code tells about itself.</summary>
     Task<RequestResult<DeviceLinkInfo>> GetDeviceLinkInfo(string code);
@@ -440,6 +470,57 @@ public interface ICoordinatorSession : IDisposable
     bool IsUserDeleted(int userId);
 
     /// <summary>
+    /// The server keeps contacts and blocked users (<see cref="Shared.Protocol.ServerFeatures.UserRelations"/>);
+    /// older servers do not, and bots have none.
+    /// </summary>
+    bool HasUserRelations { get; }
+
+    /// <summary>The contacts and the blocked users, in no order.</summary>
+    IReadOnlyCollection<UserRelation> UserRelations { get; }
+
+    /// <summary>The current user added them; a blocked contact is one too.</summary>
+    bool IsContact(int userId);
+
+    /// <summary>The current user blocked them. Whether they blocked the current user is not known.</summary>
+    bool IsBlocked(int userId);
+
+    Task<RequestResult> SetContact(int userId, bool isContact);
+    Task<RequestResult> SetBlocked(int userId, bool isBlocked);
+
+    /// <summary>
+    /// The server takes reports to the moderators (<see cref="Shared.Protocol.ServerFeatures.Reports"/>); older servers
+    /// do not, and bots send none.
+    /// </summary>
+    bool HasReports { get; }
+
+    /// <summary>The current user sees the reports of others and closes them.</summary>
+    bool CanManageReports { get; }
+
+    /// <summary>
+    /// The open reports and the last closed ones, in no order; empty without <see cref="CanManageReports"/>. Reports
+    /// about the current user are never here.
+    /// </summary>
+    IReadOnlyCollection<Report> Reports { get; }
+
+    /// <param name="comment">Needed with <see cref="ReportReason.Other"/>.</param>
+    Task<RequestResult> ReportMessage(int chatId, int messageId, ReportReason reason, string? comment);
+
+    /// <inheritdoc cref="ReportMessage"/>
+    Task<RequestResult> ReportUser(int userId, ReportReason reason, string? comment);
+
+    Task<RequestResult> SetReportClosed(int reportId, bool isClosed);
+
+    /// <summary>
+    /// Deletes the reported message, in a chat the current user does not see as well. Needs a role above those of its
+    /// author. The report stays open.
+    /// </summary>
+    Task<RequestResult> DeleteReportedMessage(int reportId);
+
+    /// <inheritdoc cref="Client.Application.Ports.ICoordinatorGateway.DownloadReportPreview"/>
+    Task<MediaTransferResult> DownloadReportPreview(string previewId, Stream destination,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Finds users by name for a mention: those whose name starts with the query first, then those
     /// containing it. An empty query gives the users online first. Empty when the request failed.
     /// </summary>
@@ -533,8 +614,18 @@ public interface ICoordinatorSession : IDisposable
     /// Sends a new message. Sending it again after a failure, with the same
     /// <see cref="NewChatMessage.ClientMessageId"/>, does not add it twice.
     /// </summary>
+    /// <param name="isQuiet">A refusal is not reported to the whole application: the caller shows it.</param>
     /// <returns>The stored message on success; null from servers that do not send it back.</returns>
-    Task<RequestResult<ChatMessageModel?>> SendChatMessage(NewChatMessage message);
+    Task<RequestResult<ChatMessageModel?>> SendChatMessage(NewChatMessage message, bool isQuiet = false);
+
+    /// <summary>The server forwards messages (<see cref="Shared.Protocol.ServerFeatures.MessageForwarding"/>).</summary>
+    bool HasMessageForwarding { get; }
+
+    /// <summary>
+    /// Puts a copy of a message into another chat. A repeat with the same <paramref name="clientMessageId"/> does
+    /// not add it twice. A refusal is only returned, the caller shows it.
+    /// </summary>
+    Task<RequestResult> ForwardChatMessage(int chatId, int sourceChatId, int messageId, Guid clientMessageId);
 
     /// <summary>
     /// Uploads a picture and puts it on the profile of the current user. On success

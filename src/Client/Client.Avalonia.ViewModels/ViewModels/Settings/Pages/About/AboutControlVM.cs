@@ -26,6 +26,7 @@ public sealed class AboutControlVM : ReactiveObject, ISettingVM, IDisposable
     [
         new("about.application", "settings.about.section.application"),
         new("about.project", "settings.about.section.project"),
+        new("about.documents", "settings.about.section.documents"),
         new("about.releaseNotes", "settings.about.section.releaseNotes"),
         new("about.libraries", "settings.about.section.libraries")
     ];
@@ -35,6 +36,7 @@ public sealed class AboutControlVM : ReactiveObject, ISettingVM, IDisposable
     public IReadOnlyList<SettingSearchEntry> SearchEntries => SettingText.Entries("about",
         ("application", ["version", "platform"]),
         ("project", ["repository", "support"]),
+        ("documents", ["terms", "privacy"]),
         ("releaseNotes", ["releaseNotes"]));
 
     public ReleaseHistoryVM ReleaseHistory { get; }
@@ -55,6 +57,10 @@ public sealed class AboutControlVM : ReactiveObject, ISettingVM, IDisposable
     public string? PlatformIconKey => CurrentPlatform.IconKey;
 
     public Uri RepositoryUrl { get; } = new(AppInformation.RepositoryUrl);
+
+    public Uri TermsUrl { get; } = new(AppInformation.TermsUrl);
+
+    public Uri PrivacyUrl { get; } = new(AppInformation.PrivacyUrl);
 
     /// <summary>
     /// The address of the repository as it is shown, without the scheme.

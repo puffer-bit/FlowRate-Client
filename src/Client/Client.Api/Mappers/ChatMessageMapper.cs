@@ -19,6 +19,7 @@ internal static class ChatMessageMapper
             Revision = dto.Revision,
             SenderUserId = dto.SenderUserId,
             ClientMessageId = dto.ClientMessageId,
+            ForwardedFromUserId = dto.ForwardedFromUserId,
             SentTime = dto.SentAt,
             DelayedSentTime = dto.ScheduledAt,
             DisposeTime = dto.ExpiresAt,

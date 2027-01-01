@@ -9,6 +9,12 @@ public static class AppInformation
     /// </summary>
     public const string RepositoryUrl = "https://github.com/puffer-bit/FlowRate-Client";
 
+    // The public pages of the project; each offers its text in several languages itself
+    private const string PagesUrl = "https://puffer-bit.github.io/FlowRate-Client";
+
+    public const string TermsUrl = $"{PagesUrl}/terms/";
+    public const string PrivacyUrl = $"{PagesUrl}/privacy/";
+
     /// <summary>
     /// Where the full application is downloaded, as the browser version offers it: the latest release, and for a
     /// dev build the list of releases, as its server may want a dev release.
