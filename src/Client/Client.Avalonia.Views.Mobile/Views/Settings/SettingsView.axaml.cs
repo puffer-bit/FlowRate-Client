@@ -274,6 +274,13 @@ public sealed partial class SettingsView : UserControl
         Dispatcher.UIThread.Post(() => page.ScrollTo(result.Entry.Key), DispatcherPriority.Loaded);
     }
 
+    /// <summary>Opens the page of a tab; nothing for a tab the phone has no page for.</summary>
+    public void ShowTab(SettingTabType type)
+    {
+        if (_pages.FirstOrDefault(entry => entry.Tab?.Type == type) is { } entry)
+            _ = ShowPageAsync(entry.Page, entry.TitleKey);
+    }
+
     // A page slides in over the list of categories and back out of it
     private async Task ShowPageAsync(Control? page, string titleKey)
     {

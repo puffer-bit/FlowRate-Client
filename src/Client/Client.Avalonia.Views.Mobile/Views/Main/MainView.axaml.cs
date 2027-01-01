@@ -154,6 +154,7 @@ public sealed partial class MainView : UserControl
             context.SetOutput(await _navigation.ShowMessageBoxAsync(context.Input)));
         viewModel.SessionsList.ShowMessageBox.RegisterHandler(async context =>
             context.SetOutput(await _navigation.ShowMessageBoxAsync(context.Input)));
+        viewModel.OpenSettingsScreen = _navigation.OpenSettings;
         viewModel.ShowConnectWindow.RegisterHandler(async context =>
             context.SetOutput(await _navigation.ShowConnectAsync(context.Input)));
         viewModel.ShowCreateSessionWindow.RegisterHandler(async context =>

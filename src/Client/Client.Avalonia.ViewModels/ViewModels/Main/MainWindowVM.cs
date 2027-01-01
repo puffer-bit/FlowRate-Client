@@ -260,6 +260,12 @@ public sealed partial class MainWindowVM : ReactiveObject
 
     // UI Interactions
     public Interaction<SettingsWindowVM, RxVoid> ShowSettings { get; } = new();
+
+    /// <summary>
+    /// Opens the settings on a tab where they are screens of their own, as on a phone; null where
+    /// <see cref="ShowSettings"/> shows them in a window.
+    /// </summary>
+    public Action<Client.ViewModels.Settings.SettingTabType>? OpenSettingsScreen { get; set; }
     public Interaction<ServerSettingsVM, RxVoid> ShowServerSettings { get; } = new();
     public Interaction<ConnectWindowVM, ICoordinatorSession?> ShowConnectWindow { get; } = new();
     public Interaction<MessageBoxVM, Result> ShowMessageBox { get; } = new();

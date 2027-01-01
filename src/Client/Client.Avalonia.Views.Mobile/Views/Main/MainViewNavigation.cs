@@ -5,6 +5,7 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Client.Mobile.Views.Sessions.Chat;
+using Client.ViewModels.Settings;
 using Client.ViewModels.Reports;
 using Client.ViewModels.Sessions.Forward;
 using Client.Mobile.Views.Reports;
@@ -251,6 +252,13 @@ internal sealed class MainViewNavigation
         _settingsView = new SettingsView(services, ShowMessageBoxAsync);
         _settingsView.CloseRequested += CloseSettings;
         _showCurrentScreen();
+    }
+
+    /// <summary>Opens the settings on the page of a tab, as a link asks; on their list when they have no such page.</summary>
+    public void OpenSettings(SettingTabType tab)
+    {
+        OpenSettings();
+        _settingsView?.ShowTab(tab);
     }
 
     private void CloseSettings()
