@@ -209,6 +209,7 @@ public sealed class SettingsWindowVM : ReactiveObject, IDisposable
         IDebugAndLogService debugAndLogService,
         IPlatformSpecificService platformSpecificService,
         IHotKeysService hotKeysService,
+        IOverlaySettingsService overlaySettings,
         IThemeService themeService,
         ILanguageService languageService,
         ICollapsedSectionsRepository collapsedSectionsRepository,
@@ -231,6 +232,8 @@ public sealed class SettingsWindowVM : ReactiveObject, IDisposable
         SettingList.Add(new VideoControlVM(videoService, mediaCapabilities, transfer));
         SettingList.Add(new AppearanceControlVM(appearanceService, themeService));
         SettingList.Add(new StorageControlVM(storageService, debugAndLogService));
+        if (Client.Core.ApplicationRuntime.SupportsOverlay)
+            SettingList.Add(new OverlayControlVM(overlaySettings, hotKeysService));
         SettingList.Add(new HotKeysControlVM(hotKeysService));
         SettingList.Add(new PlatformSpecificControlVM(platformSpecificService));
         SettingList.Add(new DebugAndLogsControlVM(debugAndLogService));

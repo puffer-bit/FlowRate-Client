@@ -48,6 +48,7 @@
     <!-- The overlay of the desktop app, the parts that need no window -->
     <ItemGroup>
         <Compile Include="../Client.Avalonia.Desktop/Services/Overlay/Linux/PortalMonitor.cs" Link="Overlay/PortalMonitor.cs" />
+        <Compile Include="../Client.Avalonia.Desktop/Services/HotKeys/AnyOrderHotKey.cs" Link="HotKeys/AnyOrderHotKey.cs" />
         <Compile Include="../Client.Avalonia.Desktop/Views/Overlay/StrokeBoard.cs" Link="Overlay/StrokeBoard.cs" />
     </ItemGroup>
 

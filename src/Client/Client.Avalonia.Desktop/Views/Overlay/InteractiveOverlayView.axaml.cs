@@ -42,7 +42,7 @@ internal sealed partial class InteractiveOverlayView : UserControl
         MembersCard.PlaceIn(look.MembersCorner);
         Notices.Notices = session.Notices;
         Notices.Corner = look.NoticesCorner;
-        HintText.Text = Strings.Format("overlay.keys", ("keys", look.Keys));
+        HintText.Text = look.Keys == null ? "Esc" : Strings.Format("overlay.keys", ("keys", look.Keys));
         ScaleSlider.Value = look.Scale;
         ApplyToolbarScale();
         Cards.Scale = look.Scale;

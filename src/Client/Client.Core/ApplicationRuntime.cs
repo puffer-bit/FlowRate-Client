@@ -29,6 +29,9 @@ public static class ApplicationRuntime
 
     /// <summary>Whether our own screen can be shared: the phone sends its camera alone.</summary>
     public static bool SupportsScreenSharing => SupportsMedia && !OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS();
+
+    /// <summary>The overlay over the other applications, in windows only a desktop has.</summary>
+    public static bool SupportsOverlay => !IsBrowser && !OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS();
     public static bool SupportsCustomTitleBar => !IsBrowser;
     public static bool SupportsGlobalHotKeys => !IsBrowser;
 

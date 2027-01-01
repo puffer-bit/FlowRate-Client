@@ -41,6 +41,15 @@ public interface IHotKeysService
     /// <summary>The keys of an action that acts while held were released, see <see cref="HotKeysSettings.IsHeld"/>.</summary>
     event Action<HotKeyAction>? Released;
 
+    /// <summary>
+    /// Whether the action has anything to act on. The keys of one that has not are not listened to. Only the overlay
+    /// starts without it: nobody listens to the keyboard for an overlay that is off.
+    /// </summary>
+    bool IsActive(HotKeyAction action);
+
+    /// <summary>See <see cref="IsActive"/>. Raises <see cref="SettingsChanged"/> when that changes.</summary>
+    void SetActive(HotKeyAction action, bool isActive);
+
     /// <summary>Reports a press of the keys of an action.</summary>
     void Raise(HotKeyAction action);
 

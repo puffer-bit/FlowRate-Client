@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Client.Avalonia.Controls;assembly=Client.Avalonia.Controls"
+             xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:pagesVm="clr-namespace:Client.ViewModels.Settings.Pages;assembly=Client.Avalonia.ViewModels"
+             xmlns:services="clr-namespace:Client.Services;assembly=Client.Avalonia.ViewModels"
+             xmlns:ui="clr-namespace:Client.Avalonia.Controls.Settings;assembly=Client.Avalonia.Controls"
+             x:Class="Client.Views.Settings.Pages.OverlayControl"
+             x:DataType="pagesVm:OverlayControlVM">
+    <ui:SettingsPage>
+        <controls:SettingsHeader services:SettingText.Section="overlay.general"/>
+        <ui:SettingsCard>
+            <ui:SettingsRow services:SettingText.Key="overlay.enabled">
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding IsOverlayEnabled}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="overlay.keys" IsExpanded="{Binding IsOverlayEnabled}">
+                <TextBlock Text="{Binding KeysText}" VerticalAlignment="Center"/>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+
+        <controls:SettingsHeader services:SettingText.Section="overlay.look"/>
+        <ui:SettingsCard IsEnabled="{Binding IsOverlayEnabled}">
+            <ui:SettingsRow services:SettingText.Key="overlay.members">
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding ShowsMembers}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="overlay.membersCorner" IsExpanded="{Binding ShowsMembers}">
+                <!-- Items are in the order of OverlayCorner -->
+                <ComboBox MinWidth="180" SelectedIndex="{Binding MembersCornerIndex}">
+                    <ComboBoxItem Content="{l:Text settings.overlay.corner.topLeft}"/>
+                    <ComboBoxItem Content="{l:Text settings.overlay.corner.topRight}"/>
+                    <ComboBoxItem Content="{l:Text settings.overlay.corner.bottomLeft}"/>
+                    <ComboBoxItem Content="{l:Text settings.overlay.corner.bottomRight}"/>
+                </ComboBox>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="overlay.notifications">
+                <CheckBox MinWidth="0" Padding="0" IsChecked="{Binding ShowsNotifications}"/>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="overlay.notificationsCorner" IsExpanded="{Binding ShowsNotifications}">
+                <!-- Items are in the order of OverlayCorner -->
+                <ComboBox MinWidth="180" SelectedIndex="{Binding NotificationsCornerIndex}">
+                    <ComboBoxItem Content="{l:Text settings.overlay.corner.topLeft}"/>
+                    <ComboBoxItem Content="{l:Text settings.overlay.corner.topRight}"/>
+                    <ComboBoxItem Content="{l:Text settings.overlay.corner.bottomLeft}"/>
+                    <ComboBoxItem Content="{l:Text settings.overlay.corner.bottomRight}"/>
+                </ComboBox>
+            </ui:SettingsRow>
+            <ui:SettingsRow services:SettingText.Key="overlay.scale">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="300">
+                    <Slider Theme="{StaticResource SettingsVolumeSlider}" VerticalAlignment="Center"
+                            Minimum="{Binding MinScalePercent}" Maximum="{Binding MaxScalePercent}"
+                            Value="{Binding ScalePercent}" TickFrequency="5" IsSnapToTickEnabled="True"/>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" MinWidth="48" TextAlignment="Right"
+                               Text="{Binding ScalePercent, StringFormat={}{0:0}%}"/>
+                </Grid>
+            </ui:SettingsRow>
+        </ui:SettingsCard>
+    </ui:SettingsPage>
+</UserControl>

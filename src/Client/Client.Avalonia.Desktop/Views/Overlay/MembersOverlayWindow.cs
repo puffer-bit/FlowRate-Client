@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Platform;
+using Client.Core.Settings;
 using Client.Services.Overlay;
 using Client.ViewModels.Sessions.List;
 

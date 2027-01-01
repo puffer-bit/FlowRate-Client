@@ -44,6 +44,7 @@ public static class DependencyInjection
         services.AddSingleton<IMediaTransferSettingsRepository, MediaTransferSettingsRepository>();
         services.AddSingleton<IDebugSettingsRepository, DebugSettingsRepository>();
         services.AddSingleton<IHotKeysSettingsRepository, HotKeysSettingsRepository>();
+        services.AddSingleton<IOverlaySettingsRepository, OverlaySettingsRepository>();
 
         return services;
     }

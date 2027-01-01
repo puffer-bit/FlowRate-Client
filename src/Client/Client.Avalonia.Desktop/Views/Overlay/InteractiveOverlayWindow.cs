@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -80,11 +81,11 @@ internal sealed class InteractiveOverlayWindow : OverlayWindow
         Closing += (_, _) => _isClosing = true;
 
         // The questions of the session come here while the overlay is open, and go to the main window again after it
-        var messages = session.ShowMessageBox.RegisterMessageBoxHandler(this);
+        var questions = session.Questions.Select(question => question.RegisterMessageBoxHandler(this)).ToList();
         var sources = session.SelectSources.RegisterHandler(SelectSourceAsync);
         Closed += (_, _) =>
         {
-            messages.Dispose();
+            questions.ForEach(question => question.Dispose());
             sources.Dispose();
         };
     }

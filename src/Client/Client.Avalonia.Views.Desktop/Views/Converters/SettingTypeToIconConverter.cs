@@ -27,6 +27,7 @@ public sealed class SettingTypeToIconConverter : IValueConverter
             SettingTabType.About  => "IInCircleIcon",
             SettingTabType.Storage  => "StorageIcon",
             SettingTabType.Video  => "VideoIcon",
+            SettingTabType.Overlay  => "PictureInPictureIcon",
             _ => null
         };
 

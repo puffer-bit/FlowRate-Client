@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Input;
 using Client.Avalonia.Controls.Menus;
+using Client.Core.Settings;
 
 namespace Client.Services.HotKeys;
 
@@ -85,6 +86,12 @@ public readonly record struct HotKeyGesture(KeyModifiers Modifiers, PhysicalKey 
     };
 
     public static bool IsModifier(PhysicalKey key) => ModifierOf(key) != KeyModifiers.None;
+
+    /// <summary>The keys of an action as one text, "Shift+`", or null when it has none or the hot keys are off.</summary>
+    public static string? TextOf(HotKeysSettings settings, HotKeyAction action) =>
+        settings.IsEnabled && TryParse(settings.Get(action).Gesture, out var gesture)
+            ? string.Join('+', gesture.ToKeycaps().Select(key => key.Label))
+            : null;
 
     /// <summary>The keycaps to show, modifiers first.</summary>
     public IReadOnlyList<GestureKey> ToKeycaps()

@@ -119,16 +119,19 @@ public sealed partial class MainWindowVM
         _shownCallExpiresAt = DateTimeOffset.UtcNow.AddSeconds(45);
         var chat = SessionsList.FindChat(call.ChatId);
         var (name, caller) = await CallPresentation.GetNamesAsync(coordinator, call, chat);
+        var callerAvatar = (await coordinator.GetUser(call.CallerId))?.AvatarUrl;
         if (coordinator != _coordinatorSession || _shownCall != call.CallId
             || coordinator.ChatCalls.GetValueOrDefault(call.ChatId) is not { } still || !IsRingingFor(still)) return;
         ReportCallNotification(call, name, caller, true);
         RefreshCallRinging();
         var isGroup = chat is { Kind: ChatKind.Group };
-        _callToast = _notifications.ShowActions(Strings.Get(isGroup ? "calls.incomingGroup" : "calls.incoming"),
-            isGroup ? Strings.Format("calls.incomingGroupText", ("user", caller), ("group", name)) : name,
+        var title = Strings.Get(isGroup ? "calls.incomingGroup" : "calls.incoming");
+        var text = isGroup ? Strings.Format("calls.incomingGroupText", ("user", caller), ("group", name)) : name;
+        _callToast = _notifications.ShowActions(title, text,
             Strings.Get("calls.accept"), () => ChangeCallAsync(call, ChatCallAction.Join),
             Strings.Get("calls.decline"), () => ChangeCallAsync(call, ChatCallAction.Decline),
-            primaryIconKey: "ChatCallStartedIcon", secondaryIconKey: "ChatCallEndedIcon");
+            primaryIconKey: "ChatCallStartedIcon", secondaryIconKey: "ChatCallEndedIcon",
+            sender: new ToastSender(caller, callerAvatar, isGroup ? text : title));
     }
 
     /// <summary>Opens the media session of the call this device joined, keeps it current, closes it when out.</summary>

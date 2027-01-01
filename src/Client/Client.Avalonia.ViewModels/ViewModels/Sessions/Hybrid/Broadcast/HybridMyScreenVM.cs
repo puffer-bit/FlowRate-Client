@@ -43,9 +43,6 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
     // How the encoder copes with our screen, for the advice on the next share; null with nowhere to keep it
     private readonly EncoderRunRecorder? _encoderRuns;
 
-    // What we show, kept for as long as the share lasts so it can be started again after a reconnect
-    private VideoInput? _input;
-
     // How we show it, as set up in the dialog; kept together with the input
     private ScreenShareSettings? _settings;
 
@@ -64,6 +61,13 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
     /// The display is kept awake for this long.
     /// </summary>
     public bool IsSharing
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>What we show, kept for as long as the share lasts so it can be started again after a reconnect.</summary>
+    public VideoInput? SharedInput
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
@@ -107,11 +111,11 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
 
     public void Dispose()
     {
-        if (_input is PipeWireVideoInput pipeWire)
+        if (SharedInput is PipeWireVideoInput pipeWire)
             pipeWire.Remote.Dispose();
 
         _encoderRuns?.Finish();
-        _input = null;
+        SharedInput = null;
         _settings = null;
     }
 
@@ -119,7 +123,7 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
 
     private async Task ToggleCoreAsync()
     {
-        if (_input != null)
+        if (SharedInput != null)
         {
             await StopAsync();
             return;
@@ -130,7 +134,7 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
         if (request == null)
             return;
 
-        _input = request.Input;
+        SharedInput = request.Input;
         IsSharing = true;
         _settings = request.Settings;
 
@@ -152,16 +156,16 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
     /// </summary>
     private async Task ChangeAsync()
     {
-        if (_input is not { } sharedInput || _settings is not { } sharedSettings)
+        if (SharedInput is not { } sharedInput || _settings is not { } sharedSettings)
             return;
 
         var (request, isSharedInputLost) = await SelectAsync(sharedInput, sharedSettings);
 
         // Stopped or changed meanwhile, by the system or by a reconnect that couldn't bring it back
-        if (_input != sharedInput)
+        if (SharedInput != sharedInput)
         {
             if (request != null && request.Input != sharedInput)
-                ReleaseInput(request.Input, closeCast: _input == null);
+                ReleaseInput(request.Input, closeCast: SharedInput == null);
 
             return;
         }
@@ -183,7 +187,7 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
             return;
         }
 
-        _input = request.Input;
+        SharedInput = request.Input;
         _settings = request.Settings;
 
         var result = await _connection.ChangeScreenShareAsync(request.Input, request.Settings, request.AudioInput);
@@ -324,9 +328,9 @@ public sealed partial class HybridMyScreenVM : ReactiveObject, IDisposable
     // Gives the source back to the system, which then stops showing that the screen is being shared
     private void ReleaseInput()
     {
-        var input = _input;
+        var input = SharedInput;
         _encoderRuns?.Finish();
-        _input = null;
+        SharedInput = null;
         IsSharing = false;
         _settings = null;
 

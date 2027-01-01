@@ -1,13 +1,14 @@
 using Avalonia;
 using Avalonia.Controls.Primitives;
+using Client.ViewModels.Notifications;
 
 namespace Client.Views.Overlay;
 
 /// <summary>One notification over a game. The look is the theme in OverlayNoticeCard.axaml.</summary>
 internal sealed class OverlayNoticeCard : TemplatedControl
 {
-    public static readonly StyledProperty<OverlayNotice?> NoticeProperty =
-        AvaloniaProperty.Register<OverlayNoticeCard, OverlayNotice?>(nameof(Notice));
+    public static readonly StyledProperty<ToastVM?> NoticeProperty =
+        AvaloniaProperty.Register<OverlayNoticeCard, ToastVM?>(nameof(Notice));
 
     public static readonly StyledProperty<bool> IsClickableProperty =
         AvaloniaProperty.Register<OverlayNoticeCard, bool>(nameof(IsClickable));
@@ -18,7 +19,7 @@ internal sealed class OverlayNoticeCard : TemplatedControl
     public static readonly StyledProperty<string?> KeysProperty =
         AvaloniaProperty.Register<OverlayNoticeCard, string?>(nameof(Keys));
 
-    public OverlayNotice? Notice
+    public ToastVM? Notice
     {
         get => GetValue(NoticeProperty);
         set => SetValue(NoticeProperty, value);

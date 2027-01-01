@@ -111,6 +111,26 @@ public sealed class HotKeysServiceTests
         Assert.Equal(1, changes);
     }
 
+    [Fact]
+    public void Overlay_IsHeardOnlyWhileThereIsOne()
+    {
+        var changes = 0;
+        _service.SettingsChanged += () => changes++;
+
+        _service.Raise(HotKeyAction.ToggleOverlay);
+        Assert.Empty(_triggered);
+
+        _service.SetActive(HotKeyAction.ToggleOverlay, true);
+        _service.SetActive(HotKeyAction.ToggleOverlay, true);
+        Assert.Equal(1, changes);
+        _service.Raise(HotKeyAction.ToggleOverlay);
+        Assert.Equal([HotKeyAction.ToggleOverlay], _triggered);
+
+        _service.SetActive(HotKeyAction.ToggleOverlay, false);
+        _service.Raise(HotKeyAction.ToggleOverlay);
+        Assert.Single(_triggered);
+    }
+
     private sealed class MemoryHotKeys : IHotKeysSettingsRepository
     {
         public HotKeysSettings Value { get; set; } = new();

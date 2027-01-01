@@ -512,6 +512,9 @@ public sealed partial class MainWindowVM : ReactiveObject
             case HotKeyAction.DeclineCall:
                 _ = AnswerRingingCallAsync(global::Shared.Models.DataTransferObjects.ChatCallAction.Decline);
                 return;
+            case HotKeyAction.ToggleOverlay:
+                // The overlay listens for its keys itself
+                return;
         }
 
         if (HybridSession is not { } session)

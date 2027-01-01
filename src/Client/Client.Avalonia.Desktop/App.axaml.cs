@@ -63,7 +63,7 @@ public sealed partial class App : global::Avalonia.Application
 
         // What the views created by markup take from the application
         ViewServices.Provider = Services;
-        Client.Views.Shared.Dialogs.DialogPresenter.Current = new Client.Views.Dialogs.WindowDialogPresenter();
+        Client.Views.Shared.Dialogs.DialogPresenter.Current = new Client.Views.Overlay.OverlayDialogPresenter();
         DesktopHost.Current = new ProgramHost();
 
         // macOS hands flowrate:// links to the running application as an activation, also the one it starts with
@@ -96,6 +96,13 @@ public sealed partial class App : global::Avalonia.Application
             if (!LaunchOptions.Current.SafeMode)
                 globalHotKeys.Start();
 
+            var overlay = new Client.Views.Overlay.OverlayHost(mainWindow, (MainWindowVM)mainWindow.DataContext!,
+                Services.GetRequiredService<IOverlaySettingsService>(), hotKeys,
+                Services.GetRequiredService<INotificationService>(), () => _trayService?.ShowWindow(),
+                Services.GetRequiredService<ILogger<Client.Views.Overlay.OverlayHost>>());
+            if (!LaunchOptions.Current.SafeMode)
+                overlay.Start();
+
             desktop.Exit += (_, _) =>
             {
                 // First: the server takes the user out of the calls as soon as the socket is closed
@@ -103,6 +110,7 @@ public sealed partial class App : global::Avalonia.Application
                 Services.GetRequiredService<IScreenAwakeService>().Dispose();
                 Services.GetRequiredService<AutoIdleService>().Dispose();
                 Services.GetRequiredService<DesktopUserIdleProvider>().Dispose();
+                overlay.Dispose();
                 globalHotKeys.Dispose();
                 Services.GetRequiredService<ChatAudioSession>().Dispose();
                 Services.GetRequiredService<ChatVideoSession>().Dispose();

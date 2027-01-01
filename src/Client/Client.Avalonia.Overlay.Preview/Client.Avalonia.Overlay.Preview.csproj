@@ -45,6 +45,7 @@
 
     <!-- The keys heard in every application, as the desktop app hears them on Linux -->
     <ItemGroup>
+        <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\AnyOrderHotKey.cs" Link="HotKeys\%(Filename)%(Extension)" />
         <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\IGlobalKeyListener.cs" Link="HotKeys\%(Filename)%(Extension)" />
         <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\EvdevKeyListener.cs" Link="HotKeys\%(Filename)%(Extension)" />
         <Compile Include="..\Client.Avalonia.Desktop\Services\HotKeys\WindowsKeyListener.cs" Link="HotKeys\%(Filename)%(Extension)" />

@@ -196,7 +196,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var session = new OverlaySession(_members.Peers, _call.Bar, _notifications.Notices, _call.ShowMessageBox,
+        var session = new OverlaySession(_members.Peers, _call.Bar, _notifications.Notices, [_call.ShowMessageBox],
             _call.Screen.SelectSources);
         _overlay = new SessionOverlay(screen, session, CreateLook(), platform, _logger);
         _overlay.Failed += message => StatusText.Text = message;

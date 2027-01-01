@@ -95,6 +95,9 @@
                 <DataTemplate DataType="pagesVm:VideoControlVM">
                     <settingsPages:VideoControl/>
                 </DataTemplate>
+                <DataTemplate DataType="pagesVm:OverlayControlVM">
+                    <settingsPages:OverlayControl/>
+                </DataTemplate>
                 <DataTemplate DataType="pagesVm:HotKeysControlVM">
                     <settingsPages:HotKeysControl/>
                 </DataTemplate>

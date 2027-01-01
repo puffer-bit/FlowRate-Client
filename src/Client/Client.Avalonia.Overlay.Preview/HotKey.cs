@@ -14,31 +14,29 @@ namespace Client.Avalonia.Overlay.Preview;
 /// </summary>
 internal sealed class HotKey : IDisposable
 {
-    private readonly HotKeyGesture _gesture;
+    private readonly AnyOrderHotKey _hotKey;
     private readonly Action _pressed;
     private readonly IGlobalKeyListener? _listener;
     private readonly ShiftGrab? _shiftGrab;
 
     // Touched only by the thread of the listener
     private readonly HashSet<PhysicalKey> _modifiersDown = [];
-    private bool _isKeyDown;
 
     /// <param name="pressed">Called on the UI thread.</param>
     public HotKey(HotKeyGesture gesture, Action pressed)
     {
-        _gesture = gesture;
         _pressed = pressed;
+
+        if (OperatingSystem.IsLinux() && gesture.Modifiers == KeyModifiers.Shift)
+            _shiftGrab = ShiftGrab.TryCreate();
+        _hotKey = new AnyOrderHotKey(gesture, _shiftGrab == null ? null : _shiftGrab.Set);
 
         if (OperatingSystem.IsWindows())
             _listener = WindowsKeyListener.TryStart(OnKey);
         else if (OperatingSystem.IsMacOS())
             _listener = MacKeyListener.TryStart(OnKey);
-        if (!OperatingSystem.IsLinux())
-            return;
-
-        if (gesture.Modifiers == KeyModifiers.Shift)
-            _shiftGrab = ShiftGrab.TryCreate();
-        _listener = EvdevKeyListener.TryStart(OnKey) ?? (IGlobalKeyListener?)XInputKeyListener.TryStart(OnKey, OnModifierSync);
+        else if (OperatingSystem.IsLinux())
+            _listener = EvdevKeyListener.TryStart(OnKey) ?? (IGlobalKeyListener?)XInputKeyListener.TryStart(OnKey, OnModifierSync);
     }
 
     public GlobalHotKeysBackend Backend => _listener?.Kind ?? GlobalHotKeysBackend.None;
@@ -54,19 +52,8 @@ internal sealed class HotKey : IDisposable
         if (HotKeyGesture.IsModifier(key))
             OnModifierSync(key, isDown);
 
-        if (key == _gesture.Key)
-        {
-            _isKeyDown = isDown;
-            // The game has a use for Shift of its own, so it does not get the one that finishes the hot key
-            _shiftGrab?.Set(isDown && modifiers == KeyModifiers.None);
-
-            if (isDown && HotKeyGesture.Of(modifiers, key) == _gesture)
-                Dispatcher.UIThread.Post(_pressed);
-        }
-        else if (isDown && _isKeyDown && modifiers != _gesture.Modifiers && HeldModifiers() == _gesture.Modifiers)
-        {
+        if (_hotKey.OnKey(key, isDown, modifiers, HeldModifiers()))
             Dispatcher.UIThread.Post(_pressed);
-        }
     }
 
     private KeyModifiers HeldModifiers()

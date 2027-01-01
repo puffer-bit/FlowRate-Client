@@ -9,6 +9,7 @@ using Client.Core.Coordinator;
 using Client.Core.Sessions.Hybrid;
 using Client.Services;
 using Client.ViewModels.Sessions.Hybrid.Events;
+using Client.ViewModels.Notifications;
 
 namespace Client.ViewModels.Sessions.Hybrid;
 
@@ -87,7 +88,8 @@ public sealed partial class HybridVoiceVM :
         var name = initiator?.Username ?? poked.InitiatorUserId.ToString();
 
         _sounds.Play(SoundEvent.Poke);
-        _notifications.Show(NotificationType.Info, Strings.Format("hybrid.poked.title", ("user", name)),
-            poked.Message ?? Strings.Get("hybrid.poked.noMessage"));
+        var text = poked.Message ?? Strings.Get("hybrid.poked.noMessage");
+        _notifications.Show(NotificationType.Info, Strings.Format("hybrid.poked.title", ("user", name)), text,
+            sender: new ToastSender(name, initiator?.AvatarUrl, text));
     }
 }

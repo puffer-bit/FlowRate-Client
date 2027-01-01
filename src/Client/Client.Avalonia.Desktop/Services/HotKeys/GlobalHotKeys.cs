@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Client.Application.Settings;
 using Client.Core.Settings;
+using Client.Services.Overlay.Linux;
 using Microsoft.Extensions.Logging;
 
 namespace Client.Services.HotKeys;
@@ -22,6 +23,11 @@ public sealed partial class GlobalHotKeys : IDisposable
 
     private IGlobalKeyListener? _listener;
     private volatile (HotKeyGesture Gesture, HotKeyAction Action)[] _bindings = [];
+    private (HotKeyGesture Gesture, HotKeyAction Action)? _anyOrderBinding;
+
+    // Replaced only while there is no listener, which is the one to use them
+    private AnyOrderHotKey? _anyOrder;
+    private ShiftGrab? _shiftGrab;
 
     // Touched only by the thread of the listener
     private readonly HashSet<PhysicalKey> _modifiersDown = [];
@@ -45,27 +51,62 @@ public sealed partial class GlobalHotKeys : IDisposable
         lock (_lock)
         {
             var settings = _service.Current;
-            _bindings = settings is { IsEnabled: true, IsGlobalEnabled: true }
+            var bindings = settings is { IsEnabled: true, IsGlobalEnabled: true }
                 ? settings.Bindings
-                    .Where(binding => binding.IsGlobal)
+                    .Where(binding => binding.IsGlobal && _service.IsActive(binding.Action))
                     .Select(binding => (Parsed: HotKeyGesture.TryParse(binding.Gesture, out var gesture), gesture, binding.Action))
                     .Where(binding => binding.Parsed)
                     .Select(binding => (binding.gesture, binding.Action))
                     .ToArray()
                 : [];
 
-            if (_bindings.Length > 0 && _listener == null)
-                _listener = CreateListener();
-            else if (_bindings.Length == 0 && _listener != null)
+            (HotKeyGesture Gesture, HotKeyAction Action)? anyOrder =
+                bindings.Where(binding => HotKeysSettings.IsAnyOrder(binding.Action))
+                    .Select(binding => ((HotKeyGesture, HotKeyAction)?)binding).FirstOrDefault();
+            if (anyOrder != _anyOrderBinding)
             {
-                _listener.Dispose();
-                _listener = null;
+                StopListener();
+                SetAnyOrder(anyOrder);
+            }
+
+            _bindings = bindings.Where(binding => !HotKeysSettings.IsAnyOrder(binding.Action)).ToArray();
+
+            if (bindings.Length > 0 && _listener == null)
+                _listener = CreateListener();
+            else if (bindings.Length == 0 && _listener != null)
+            {
+                StopListener();
                 LogStopped();
             }
 
             // Raises SettingsChanged again when it changes, and the nested update finds nothing to do
             _service.Backend = _listener?.Kind ?? GlobalHotKeysBackend.None;
         }
+    }
+
+    // The thread of the listener has ended once this returns, and the releases it would have heard never come
+    private void StopListener()
+    {
+        _listener?.Dispose();
+        _listener = null;
+        _modifiersDown.Clear();
+        foreach (var key in _held.Values.Distinct().ToList())
+            ReleaseHeld(key);
+    }
+
+    private void SetAnyOrder((HotKeyGesture Gesture, HotKeyAction Action)? binding)
+    {
+        _shiftGrab?.Dispose();
+        _shiftGrab = null;
+        _anyOrder = null;
+        _anyOrderBinding = binding;
+
+        if (binding is not { Gesture: var gesture })
+            return;
+
+        if (OperatingSystem.IsLinux() && gesture.Modifiers == KeyModifiers.Shift)
+            _shiftGrab = ShiftGrab.TryCreate();
+        _anyOrder = new AnyOrderHotKey(gesture, _shiftGrab == null ? null : _shiftGrab.Set);
     }
 
     private IGlobalKeyListener? CreateListener()
@@ -94,22 +135,22 @@ public sealed partial class GlobalHotKeys : IDisposable
 
     private void OnKey(PhysicalKey key, bool isDown, bool isRepeat)
     {
-        if (!isDown)
-        {
-            _modifiersDown.Remove(key);
-            ReleaseHeld(key);
-            return;
-        }
-
-        if (isRepeat || key == PhysicalKey.None)
+        if (isDown && (isRepeat || key == PhysicalKey.None))
             return;
 
         // The modifiers held before the key; a modifier is a hot key of its own as well
-        var modifiers = KeyModifiers.None;
-        foreach (var modifier in _modifiersDown)
-            modifiers |= HotKeyGesture.ModifierOf(modifier);
+        var modifiers = HeldModifiers();
         if (HotKeyGesture.IsModifier(key))
-            _modifiersDown.Add(key);
+            OnModifierSync(key, isDown);
+
+        if (_anyOrder?.OnKey(key, isDown, modifiers, HeldModifiers()) == true && _anyOrderBinding is { Action: var anyOrder })
+            Dispatcher.UIThread.Post(() => _service.Raise(anyOrder));
+
+        if (!isDown)
+        {
+            ReleaseHeld(key);
+            return;
+        }
 
         var pressed = HotKeyGesture.Of(modifiers, key);
         foreach (var (gesture, action) in _bindings)
@@ -121,6 +162,14 @@ public sealed partial class GlobalHotKeys : IDisposable
                 _held[action] = key;
             Dispatcher.UIThread.Post(() => _service.Raise(action));
         }
+    }
+
+    private KeyModifiers HeldModifiers()
+    {
+        var modifiers = KeyModifiers.None;
+        foreach (var modifier in _modifiersDown)
+            modifiers |= HotKeyGesture.ModifierOf(modifier);
+        return modifiers;
     }
 
     /// <summary>Ends the actions held by a key that was released.</summary>
@@ -150,8 +199,8 @@ public sealed partial class GlobalHotKeys : IDisposable
         _service.SettingsChanged -= Update;
         lock (_lock)
         {
-            _listener?.Dispose();
-            _listener = null;
+            StopListener();
+            SetAnyOrder(null);
         }
     }
 

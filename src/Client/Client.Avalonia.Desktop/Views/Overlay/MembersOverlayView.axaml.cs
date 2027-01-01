@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Client.Core.Settings;
 using Client.ViewModels.Sessions.List;
 
 namespace Client.Views.Overlay;

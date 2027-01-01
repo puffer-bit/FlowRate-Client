@@ -52,10 +52,11 @@ public sealed class NotificationService : ReactiveObject, INotificationService
     public void ClearHistory() => _history.Clear();
 
     public ToastVM ShowActions(string title, string? message, string primaryLabel, Func<System.Threading.Tasks.Task> primary,
-        string secondaryLabel, Func<System.Threading.Tasks.Task> secondary, string? primaryIconKey = null, string? secondaryIconKey = null)
+        string secondaryLabel, Func<System.Threading.Tasks.Task> secondary, string? primaryIconKey = null, string? secondaryIconKey = null,
+        ToastSender? sender = null)
     {
         Dispatcher.UIThread.VerifyAccess();
-        var toast = new ToastVM(NotificationType.Info, title, message, item => _notifications.Remove(item));
+        var toast = new ToastVM(NotificationType.Info, title, message, item => _notifications.Remove(item)) { Sender = sender };
         toast.SetActions(primaryLabel, primary, secondaryLabel, secondary, primaryIconKey, secondaryIconKey);
         _notifications.Add(toast);
         _history.Insert(0, toast);
@@ -64,15 +65,15 @@ public sealed class NotificationService : ReactiveObject, INotificationService
         return toast;
     }
 
-    public void Show(NotificationType type, string title, string? message = null, TimeSpan? lifetime = null)
+    public void Show(NotificationType type, string title, string? message = null, TimeSpan? lifetime = null, ToastSender? sender = null)
     {
         if (!Dispatcher.UIThread.CheckAccess())
         {
-            Dispatcher.UIThread.Post(() => Show(type, title, message, lifetime));
+            Dispatcher.UIThread.Post(() => Show(type, title, message, lifetime, sender));
             return;
         }
 
-        var toast = new ToastVM(type, title, message, toast => _notifications.Remove(toast));
+        var toast = new ToastVM(type, title, message, toast => _notifications.Remove(toast)) { Sender = sender };
         _notifications.Add(toast);
 
         _history.Insert(0, toast);

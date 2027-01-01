@@ -34,7 +34,7 @@ public sealed class HotKeysControlVM : ReactiveObject, ISettingVM, IDisposable
     public IReadOnlyList<SettingSearchEntry> SearchEntries => SettingText.Entries("hotKeys",
         ("general", ["enabled", "global"]),
         ("actions", ["toggleMicrophone", "toggleSound", "pushToTalk", "toggleAfk", "toggleScreenShare", "leaveSession",
-            "acceptCall", "declineCall"]));
+            "acceptCall", "declineCall", .. Client.Core.ApplicationRuntime.SupportsOverlay ? ["toggleOverlay"] : Array.Empty<string>()]));
 
     public bool AreHotKeysEnabled
     {
@@ -150,7 +150,7 @@ public sealed class HotKeysControlVM : ReactiveObject, ISettingVM, IDisposable
         _isUpdating = false;
     }
 
-    /// <summary>The defaults of the tab: the keys on, heard everywhere, nothing assigned.</summary>
+    /// <summary>The defaults of the tab: the keys on, heard everywhere, assigned to the overlay only.</summary>
     public async Task ResetAllAsync()
     {
         var defaults = new HotKeysSettings();

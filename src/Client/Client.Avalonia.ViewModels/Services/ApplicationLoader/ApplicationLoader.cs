@@ -27,6 +27,7 @@ public sealed partial class ApplicationLoader
     private readonly IMediaTransferService _mediaTransferService;
     private readonly IDebugAndLogService _debugAndLogService;
     private readonly IHotKeysService _hotKeysService;
+    private readonly IOverlaySettingsService _overlaySettings;
     private readonly IAudioSettingsRepository _audioSettings;
     private readonly IAudioDeviceProvider _audioDevices;
     private readonly ISoundService _soundService;
@@ -47,6 +48,7 @@ public sealed partial class ApplicationLoader
         IMediaTransferService mediaTransferService,
         IDebugAndLogService debugAndLogService,
         IHotKeysService hotKeysService,
+        IOverlaySettingsService overlaySettings,
         IAudioSettingsRepository audioSettings,
         IAudioDeviceProvider audioDevices,
         ISoundService soundService,
@@ -67,6 +69,7 @@ public sealed partial class ApplicationLoader
         _mediaTransferService = mediaTransferService;
         _debugAndLogService = debugAndLogService;
         _hotKeysService = hotKeysService;
+        _overlaySettings = overlaySettings;
         _audioSettings = audioSettings;
         _audioDevices = audioDevices;
         _soundService = soundService;
@@ -187,6 +190,15 @@ public sealed partial class ApplicationLoader
         catch (Exception exception)
         {
             LogHotKeysApplyFailed(exception);
+        }
+
+        try
+        {
+            await _overlaySettings.ApplyAsync();
+        }
+        catch (Exception exception)
+        {
+            LogOverlayApplyFailed(exception);
         }
 
         LogLoaded(stopwatch.ElapsedMilliseconds);

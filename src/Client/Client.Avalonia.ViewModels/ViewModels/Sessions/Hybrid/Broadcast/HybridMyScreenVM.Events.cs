@@ -24,7 +24,7 @@ public sealed partial class HybridMyScreenVM :
 
     public ValueTask HandleAsync(MediaAppliedEvent evt, CancellationToken ct)
     {
-        IsOn = _input != null && _session.IsScreenShareStarted;
+        IsOn = SharedInput != null && _session.IsScreenShareStarted;
         return ValueTask.CompletedTask;
     }
 
@@ -39,7 +39,7 @@ public sealed partial class HybridMyScreenVM :
     // The error itself is shown by HybridLifecycleVM
     public async ValueTask HandleAsync(SessionErrorEvent evt, CancellationToken ct)
     {
-        if (evt.Error.Kind == HybridSessionErrorKind.ScreenCaptureFailed && _input != null)
+        if (evt.Error.Kind == HybridSessionErrorKind.ScreenCaptureFailed && SharedInput != null)
             await StopAsync();
     }
 
@@ -48,7 +48,7 @@ public sealed partial class HybridMyScreenVM :
         // A source picked in the dialog but not started yet is gone too
         _sourceSelect?.DropSystemInput();
 
-        if (_input != null)
+        if (SharedInput != null)
             await StopAsync();
     }
 

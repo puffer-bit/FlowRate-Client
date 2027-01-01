@@ -70,7 +70,7 @@ internal static class ChatNotifications
                     ?? new NotificationCompat.MessagingStyle(CreatePerson(payload.ChatName));
         style.SetConversationTitle(payload.ChatName);
         style.SetGroupConversation(true);
-        style.AddMessage(GetText(payload), sentTime, CreatePerson(payload.SenderName, FindAvatar(payload, mediaCache)));
+        style.AddMessage(Client.Services.MessagePreview.Of(payload), sentTime, CreatePerson(payload.SenderName, FindAvatar(payload, mediaCache)));
 
         Notify(context, payload.CoordinatorId, payload.ChatId, payload.MessageId, style,
             payload.Mention ? MentionsChannelId : ChannelId, sentTime, isSilent: false);
@@ -255,20 +255,6 @@ internal static class ChatNotifications
         canvas.DrawCircle(size / 2f, size / 2f, size / 2f, paint);
 
         return round;
-    }
-
-    private static string GetText(PushPayload payload)
-    {
-        if (!string.IsNullOrEmpty(payload.Text))
-            return payload.Text;
-
-        return payload.Attachment switch
-        {
-            PushAttachmentKind.Image => Strings.Get("push.attachment.image"),
-            PushAttachmentKind.Video => Strings.Get("push.attachment.video"),
-            PushAttachmentKind.File => Strings.Get("push.attachment.file"),
-            _ => Strings.Get("chat.attachment")
-        };
     }
 
     // The messages already shown for the chat are read back from the system, so nothing is kept here

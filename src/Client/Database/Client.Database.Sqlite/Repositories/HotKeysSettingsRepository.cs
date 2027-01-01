@@ -31,12 +31,19 @@ internal sealed class HotKeysSettingsRepository : IHotKeysSettingsRepository
         };
 
         // Actions this version does not know are skipped
-        foreach (var key in keys)
+        var saved = keys.ToList();
+        foreach (var key in saved)
         {
             var action = (HotKeyAction)key.Action;
             if (HotKeysSettings.Actions.Contains(action))
                 settings = settings.With(new HotKeyBinding(action, key.Gesture, key.IsGlobal));
         }
+
+        // The overlay came later than the rest, with keys of its own: they may be somebody's already
+        var overlay = settings.Get(HotKeyAction.ToggleOverlay);
+        if (saved.All(key => key.Action != (int)HotKeyAction.ToggleOverlay)
+            && settings.Bindings.Any(other => other != overlay && other.Gesture == overlay.Gesture))
+            settings = settings.With(overlay with { Gesture = null });
 
         return settings;
     }

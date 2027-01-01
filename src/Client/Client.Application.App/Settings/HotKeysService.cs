@@ -6,6 +6,7 @@ namespace Client.Application.Settings;
 public sealed class HotKeysService : IHotKeysService
 {
     private readonly IHotKeysSettingsRepository _repository;
+    private readonly HashSet<HotKeyAction> _inactive = [HotKeyAction.ToggleOverlay];
 
     public HotKeysService(IHotKeysSettingsRepository repository)
     {
@@ -53,9 +54,17 @@ public sealed class HotKeysService : IHotKeysService
         && Current is { IsEnabled: true, IsGlobalEnabled: true }
         && Current.Get(action).IsGlobal;
 
+    public bool IsActive(HotKeyAction action) => !_inactive.Contains(action);
+
+    public void SetActive(HotKeyAction action, bool isActive)
+    {
+        if (isActive ? _inactive.Remove(action) : _inactive.Add(action))
+            SettingsChanged?.Invoke();
+    }
+
     public void Raise(HotKeyAction action)
     {
-        if (IsSuspended || !Current.IsEnabled || Current.Get(action).Gesture == null)
+        if (IsSuspended || !Current.IsEnabled || !IsActive(action) || Current.Get(action).Gesture == null)
             return;
 
         Triggered?.Invoke(action);

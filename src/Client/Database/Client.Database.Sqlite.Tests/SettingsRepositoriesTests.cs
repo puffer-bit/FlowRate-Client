@@ -119,7 +119,9 @@ public sealed class SettingsRepositoriesTests
         var defaults = await repository.GetAsync();
         Assert.True(defaults.IsEnabled);
         Assert.True(defaults.IsGlobalEnabled);
-        Assert.All(HotKeysSettings.Actions, action => Assert.Null(defaults.Get(action).Gesture));
+        Assert.All(HotKeysSettings.Actions.Where(action => action != HotKeyAction.ToggleOverlay),
+            action => Assert.Null(defaults.Get(action).Gesture));
+        Assert.Equal("Shift+Backquote", defaults.Get(HotKeyAction.ToggleOverlay).Gesture);
 
         await repository.SaveAsync(new HotKeysSettings { IsEnabled = false, IsGlobalEnabled = false }
             .With(new HotKeyBinding(HotKeyAction.ToggleMicrophone, "M", IsGlobal: false))
@@ -134,6 +136,50 @@ public sealed class SettingsRepositoriesTests
         // A cleared key stays cleared
         await repository.SaveAsync(saved.With(new HotKeyBinding(HotKeyAction.ToggleMicrophone, null)));
         Assert.Null((await repository.GetAsync()).Get(HotKeyAction.ToggleMicrophone).Gesture);
+    }
+
+    [Fact]
+    public async Task KeysOfTheOverlay_GiveWayToTheSameOnesAssignedBeforeIt()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var repository = new HotKeysSettingsRepository(database.Database);
+
+        // As saved by a version that did not know the overlay
+        await using (var connection = await database.Database.OpenAsync())
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO HotKeys (Action, Gesture, IsGlobal) VALUES (1, 'Shift+Backquote', 1)";
+            await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        }
+
+        var settings = await repository.GetAsync();
+        Assert.Equal("Shift+Backquote", settings.Get(HotKeyAction.ToggleMicrophone).Gesture);
+        Assert.Null(settings.Get(HotKeyAction.ToggleOverlay).Gesture);
+    }
+
+    [Fact]
+    public async Task OverlayStartsTurnedOffAndRoundTrips()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var repository = new OverlaySettingsRepository(database.Database);
+
+        Assert.Equal(new OverlaySettings(), await repository.GetAsync());
+        Assert.False((await repository.GetAsync()).IsEnabled);
+
+        var changed = new OverlaySettings
+        {
+            IsEnabled = true,
+            ShowsMembers = false,
+            MembersCorner = OverlayCorner.BottomLeft,
+            ShowsNotifications = false,
+            NotificationsCorner = OverlayCorner.TopRight,
+            Scale = 1.25
+        };
+        await repository.SaveAsync(changed);
+        Assert.Equal(changed, await repository.GetAsync());
+
+        await repository.SaveAsync(new OverlaySettings());
+        Assert.Equal(new OverlaySettings(), await repository.GetAsync());
     }
 
     [Fact]

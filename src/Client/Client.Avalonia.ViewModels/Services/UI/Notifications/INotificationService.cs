@@ -59,8 +59,10 @@ public interface INotificationService : INotifyPropertyChanged
     /// How long it stays; by default errors and warnings stay longer than the rest.
     /// <see cref="TimeSpan.Zero"/> keeps it until the user closes it.
     /// </param>
-    void Show(NotificationType type, string title, string? message = null, TimeSpan? lifetime = null);
+    /// <param name="sender">The person it is from, if there is one.</param>
+    void Show(NotificationType type, string title, string? message = null, TimeSpan? lifetime = null, ToastSender? sender = null);
 
     ToastVM ShowActions(string title, string? message, string primaryLabel, Func<System.Threading.Tasks.Task> primary,
-        string secondaryLabel, Func<System.Threading.Tasks.Task> secondary, string? primaryIconKey = null, string? secondaryIconKey = null);
+        string secondaryLabel, Func<System.Threading.Tasks.Task> secondary, string? primaryIconKey = null, string? secondaryIconKey = null,
+        ToastSender? sender = null);
 }

@@ -2,7 +2,9 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Platform;
+using Client.Core.Settings;
 using Client.Services.Overlay;
+using Client.ViewModels.Notifications;
 
 namespace Client.Views.Overlay;
 
@@ -12,20 +14,20 @@ internal sealed class ToastsOverlayWindow : OverlayWindow
     private const double EdgeMargin = 12;
     private const double NoticeWidth = 320;
 
-    private readonly ObservableCollection<OverlayNotice> _notices;
+    private readonly ObservableCollection<ToastVM> _notices;
     private readonly ScaledContent _content;
     private readonly NoticesView _view;
     private readonly Screen _screen;
 
     /// <param name="keys">Open the clickable overlay, for the notifications that wait for an answer.</param>
-    public ToastsOverlayWindow(Screen screen, ObservableCollection<OverlayNotice> notices, OverlayCorner corner, string keys,
+    public ToastsOverlayWindow(Screen screen, ObservableCollection<ToastVM> notices, OverlayCorner corner, string? keys,
         IOverlayPlatform platform)
         : this(new NoticesView { Notices = notices, Corner = corner, Keys = keys }, new ScaledContent(), screen, notices, platform)
     {
     }
 
     private ToastsOverlayWindow(NoticesView view, ScaledContent content, Screen screen,
-        ObservableCollection<OverlayNotice> notices, IOverlayPlatform platform)
+        ObservableCollection<ToastVM> notices, IOverlayPlatform platform)
         : base(OverlayRole.Toasts, content, platform)
     {
         _view = view;
@@ -71,6 +73,17 @@ internal sealed class ToastsOverlayWindow : OverlayWindow
         }
     }
 
+    /// <summary>The user is in the main window, which shows the notifications itself.</summary>
+    public bool IsPaused
+    {
+        get;
+        set
+        {
+            field = value;
+            Update();
+        }
+    }
+
     private void Place()
     {
         var area = _screen.Bounds;
@@ -83,7 +96,7 @@ internal sealed class ToastsOverlayWindow : OverlayWindow
 
     private void Update()
     {
-        var isNeeded = _notices.Count > 0;
+        var isNeeded = _notices.Count > 0 && !IsPaused;
 
         if (isNeeded && !IsVisible)
             _ = ShowUnseenAsync();

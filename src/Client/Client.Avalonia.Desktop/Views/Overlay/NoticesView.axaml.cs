@@ -1,14 +1,16 @@
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
+using Client.Core.Settings;
+using Client.ViewModels.Notifications;
 
 namespace Client.Views.Overlay;
 
 /// <summary>The notifications as they are shown over a game, in a corner of what they are put in.</summary>
 internal sealed partial class NoticesView : UserControl
 {
-    public static readonly StyledProperty<IEnumerable<OverlayNotice>?> NoticesProperty =
-        AvaloniaProperty.Register<NoticesView, IEnumerable<OverlayNotice>?>(nameof(Notices));
+    public static readonly StyledProperty<IEnumerable<ToastVM>?> NoticesProperty =
+        AvaloniaProperty.Register<NoticesView, IEnumerable<ToastVM>?>(nameof(Notices));
 
     public static readonly StyledProperty<bool> IsClickableProperty =
         AvaloniaProperty.Register<NoticesView, bool>(nameof(IsClickable));
@@ -24,7 +26,7 @@ internal sealed partial class NoticesView : UserControl
         InitializeComponent();
     }
 
-    public IEnumerable<OverlayNotice>? Notices
+    public IEnumerable<ToastVM>? Notices
     {
         get => GetValue(NoticesProperty);
         set => SetValue(NoticesProperty, value);

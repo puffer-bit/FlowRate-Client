@@ -68,6 +68,7 @@ public sealed class HotKeyItemVM : ReactiveObject
             HotKeyAction.LeaveSession => "hotKeys.leaveSession",
             HotKeyAction.AcceptCall => "hotKeys.acceptCall",
             HotKeyAction.DeclineCall => "hotKeys.declineCall",
+            HotKeyAction.ToggleOverlay => "hotKeys.toggleOverlay",
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
         };
 

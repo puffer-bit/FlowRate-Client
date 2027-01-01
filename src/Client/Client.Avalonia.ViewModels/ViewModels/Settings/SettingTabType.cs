@@ -13,5 +13,6 @@ public enum SettingTabType
     Experimental = 8,
     About = 9,
     Storage = 10,
-    Video = 11
+    Video = 11,
+    Overlay = 12
 }

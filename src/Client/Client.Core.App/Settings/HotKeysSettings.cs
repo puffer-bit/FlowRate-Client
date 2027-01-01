@@ -12,7 +12,10 @@ public enum HotKeyAction
     ToggleScreenShare = 5,
     LeaveSession = 6,
     AcceptCall = 7,
-    DeclineCall = 8
+    DeclineCall = 8,
+
+    /// <summary>Opens the clickable overlay over the game and closes it.</summary>
+    ToggleOverlay = 9
 }
 
 /// <summary>How the hot keys are heard outside of the window of the application.</summary>
@@ -53,11 +56,18 @@ public sealed record HotKeysSettings
     public static IReadOnlyList<HotKeyAction> Actions { get; } =
     [
         HotKeyAction.ToggleMicrophone, HotKeyAction.ToggleSound, HotKeyAction.PushToTalk, HotKeyAction.ToggleAfk,
-        HotKeyAction.ToggleScreenShare, HotKeyAction.LeaveSession, HotKeyAction.AcceptCall, HotKeyAction.DeclineCall
+        HotKeyAction.ToggleScreenShare, HotKeyAction.LeaveSession, HotKeyAction.AcceptCall, HotKeyAction.DeclineCall,
+        HotKeyAction.ToggleOverlay
     ];
 
     /// <summary>Acts while its keys are held, so their release is reported as well.</summary>
     public static bool IsHeld(HotKeyAction action) => action == HotKeyAction.PushToTalk;
+
+    /// <summary>
+    /// Its keys can be pressed in any order. Not for the others: a key that is down already would act once a modifier
+    /// of something else comes to it.
+    /// </summary>
+    public static bool IsAnyOrder(HotKeyAction action) => action == HotKeyAction.ToggleOverlay;
 
     /// <summary>Push to talk has keys and the hot keys are on.</summary>
     public bool IsPushToTalkEnabled => IsEnabled && Get(HotKeyAction.PushToTalk).Gesture != null;
@@ -66,15 +76,18 @@ public sealed record HotKeysSettings
 
     public bool IsGlobalEnabled { get; init; } = true;
 
-    /// <summary>One binding for each of <see cref="Actions"/>, none assigned by default.</summary>
+    /// <summary>One binding for each of <see cref="Actions"/>. By default only the overlay has keys: it is turned on by itself.</summary>
     public IReadOnlyList<HotKeyBinding> Bindings { get; init; } =
-        Actions.Select(action => new HotKeyBinding(action, null)).ToList();
+        Actions.Select(CreateDefault).ToList();
 
     public HotKeyBinding Get(HotKeyAction action) =>
-        Bindings.FirstOrDefault(binding => binding.Action == action) ?? new HotKeyBinding(action, null);
+        Bindings.FirstOrDefault(binding => binding.Action == action) ?? CreateDefault(action);
 
     public HotKeysSettings With(HotKeyBinding binding) => this with
     {
         Bindings = Actions.Select(action => action == binding.Action ? binding : Get(action)).ToList()
     };
+
+    private static HotKeyBinding CreateDefault(HotKeyAction action) =>
+        new(action, action == HotKeyAction.ToggleOverlay ? "Shift+Backquote" : null);
 }

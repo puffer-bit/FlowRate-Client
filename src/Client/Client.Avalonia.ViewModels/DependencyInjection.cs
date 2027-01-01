@@ -125,6 +125,7 @@ public static class DependencyInjection
             provider.GetRequiredService<IDebugAndLogService>(),
             provider.GetRequiredService<IPlatformSpecificService>(),
             provider.GetRequiredService<IHotKeysService>(),
+            provider.GetRequiredService<IOverlaySettingsService>(),
             provider.GetRequiredService<IThemeService>(),
             provider.GetRequiredService<ILanguageService>(),
             provider.GetRequiredService<ICollapsedSectionsRepository>(),

@@ -1,10 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Threading.Tasks;
 using Client.Services;
 using Client.ViewModels.Notifications;
-using Client.Views.Overlay;
 
 namespace Client.Avalonia.Overlay.Preview;
 
@@ -26,7 +24,7 @@ internal sealed class SampleNotifications
 
     private int _shown;
 
-    public ObservableCollection<OverlayNotice> Notices { get; } = [];
+    public ObservableCollection<ToastVM> Notices { get; } = [];
 
     public void ShowMessage()
     {
@@ -51,9 +49,12 @@ internal sealed class SampleNotifications
 
     private ToastVM Add(NotificationType type, int userId, string name, string text, Action<ToastVM>? prepare = null)
     {
-        var toast = new ToastVM(type, name, text, gone => Notices.Remove(Notices.First(notice => notice.Toast == gone)));
+        var toast = new ToastVM(type, name, text, gone => Notices.Remove(gone))
+        {
+            Sender = new ToastSender(name, SampleAvatars.Url(userId), text)
+        };
         prepare?.Invoke(toast);
-        Notices.Add(new OverlayNotice(toast, name, SampleAvatars.Url(userId)));
+        Notices.Add(toast);
         return toast;
     }
 }

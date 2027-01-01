@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles"
+             xmlns:notifications="clr-namespace:Client.ViewModels.Notifications;assembly=Client.Avalonia.ViewModels"
              xmlns:overlay="clr-namespace:Client.Views.Overlay"
              x:Class="Client.Views.Overlay.NoticesView"
              x:Name="Root">
@@ -11,12 +12,12 @@
             </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="overlay:OverlayNotice">
+            <DataTemplate x:DataType="notifications:ToastVM">
                 <overlay:OverlayNoticeCard Notice="{Binding}"
                                          Keys="{Binding $parent[overlay:NoticesView].Keys}"
                                          IsClickable="{Binding $parent[overlay:NoticesView].IsClickable}"
                                          IsAtRight="{Binding $parent[overlay:NoticesView].IsAtRight}"
-                                         anim:Presence.IsLeaving="{Binding Toast.IsLeaving}"/>
+                                         anim:Presence.IsLeaving="{Binding IsLeaving}"/>
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>

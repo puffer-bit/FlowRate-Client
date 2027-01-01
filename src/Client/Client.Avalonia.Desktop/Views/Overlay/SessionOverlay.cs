@@ -60,6 +60,20 @@ internal sealed partial class SessionOverlay : IDisposable
     /// <summary>A part of the overlay could not be shown. Carries why.</summary>
     public event Action<string>? Failed;
 
+    /// <summary>See <see cref="ToastsOverlayWindow.IsPaused"/>.</summary>
+    public bool AreNoticesPaused
+    {
+        get;
+        set
+        {
+            field = value;
+            if (_notices != null)
+                _notices.IsPaused = value;
+        }
+    }
+
+    public bool IsInteractiveOpen => _interactive != null;
+
     /// <summary>From now on the notifications are shown.</summary>
     public void ShowNotices()
     {
@@ -69,8 +83,15 @@ internal sealed partial class SessionOverlay : IDisposable
         Try(() => _notices = new ToastsOverlayWindow(_screen, _session.Notices, Look.NoticesCorner, Look.Keys, _platform)
         {
             Scale = Look.Scale,
-            IsCovered = _interactive != null
+            IsCovered = _interactive != null,
+            IsPaused = AreNoticesPaused
         });
+    }
+
+    public void HideNotices()
+    {
+        _notices?.Close();
+        _notices = null;
     }
 
     public async Task ShowMembersAsync()
@@ -137,6 +158,8 @@ internal sealed partial class SessionOverlay : IDisposable
         }
     }
 
+    public void CloseInteractive() => _interactive?.Close();
+
     public void Dispose()
     {
         if (_isDisposed)
@@ -147,7 +170,7 @@ internal sealed partial class SessionOverlay : IDisposable
         _interactive?.Close();
         _drawings?.Close();
         HideMembers();
-        _notices?.Close();
+        HideNotices();
     }
 
     private InteractiveOverlayWindow CreateInteractive()

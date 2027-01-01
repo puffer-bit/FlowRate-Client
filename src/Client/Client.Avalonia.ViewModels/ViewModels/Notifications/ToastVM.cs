@@ -22,6 +22,12 @@ public sealed class ToastVM : ReactiveObject
 
     public string? Message { get; }
 
+    /// <summary>The person it is from, or null when it is from the application.</summary>
+    public ToastSender? Sender { get; init; }
+
+    /// <summary>A message of a chat.</summary>
+    public bool IsMessage { get; init; }
+
     public bool HasMessage => !string.IsNullOrEmpty(Message);
 
     /// <summary>

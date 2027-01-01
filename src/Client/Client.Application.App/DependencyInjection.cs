@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddSingleton<IAccountingService, AccountingService>();
         services.AddSingleton<IAppearanceService, AppearanceService>();
         services.AddSingleton<IHotKeysService, HotKeysService>();
+        services.AddSingleton<IOverlaySettingsService, OverlaySettingsService>();
         services.AddSingleton<IPlatformSpecificService, PlatformSpecificService>();
         services.AddSingleton<IStorageService, StorageService>();
         services.AddSingleton<IVideoService, VideoService>();

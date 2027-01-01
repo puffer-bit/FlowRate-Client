@@ -17,6 +17,9 @@ public sealed partial class ApplicationLoader
     [LoggerMessage(LogLevel.Error, "Failed to apply the saved hot keys")]
     private partial void LogHotKeysApplyFailed(Exception exception);
 
+    [LoggerMessage(LogLevel.Error, "Failed to apply the saved settings of the overlay")]
+    private partial void LogOverlayApplyFailed(Exception exception);
+
     [LoggerMessage(LogLevel.Information, "Application loaded in {ElapsedMilliseconds} ms")]
     private partial void LogLoaded(long elapsedMilliseconds);
 

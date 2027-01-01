@@ -1,15 +1,7 @@
 using Avalonia.Layout;
+using Client.Core.Settings;
 
 namespace Client.Views.Overlay;
-
-/// <summary>The corner of the monitor a list of the overlay is in.</summary>
-internal enum OverlayCorner
-{
-    TopLeft,
-    TopRight,
-    BottomLeft,
-    BottomRight
-}
 
 internal static class OverlayCorners
 {
