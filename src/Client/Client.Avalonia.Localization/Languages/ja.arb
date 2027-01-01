@@ -1712,7 +1712,7 @@
   "settings.appearance.section.window": "ウィンドウ",
   "settings.experimental.section.chat": "チャット",
   "settings.experimental.messageLayout.title": "メッセージの表示",
-  "settings.experimental.messageLayout.description": "Discord のようにアバターと名前付きのリスト、または Telegram のように自分のメッセージが右側に並ぶ吹き出し。すぐに適用されます",
+  "settings.experimental.messageLayout.description": "アバターと名前付きのリスト、または自分のメッセージが右側に並ぶ吹き出し。すぐに適用されます",
   "settings.experimental.messageLayout.list": "リスト",
   "settings.experimental.messageLayout.bubbles": "吹き出し",
   "serverSettings.roles.unsaved": "未保存の変更",

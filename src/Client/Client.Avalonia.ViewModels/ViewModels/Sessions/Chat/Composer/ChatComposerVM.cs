@@ -540,7 +540,7 @@ public sealed partial class ChatComposerVM : ReactiveObject, IDisposable
     public Func<ChatMessageModel?>? FindLastEditableMessage { get; set; }
 
     /// <summary>
-    /// Up in an empty input edits the last message of the user, as in Discord and Telegram.
+    /// Up in an empty input edits the last message of the user.
     /// </summary>
     /// <returns>False when the input is not empty or there is no message to edit.</returns>
     public bool TryEditLastMessage()

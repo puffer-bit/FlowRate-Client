@@ -98,7 +98,7 @@ internal sealed class ChatMessageMenuController
         return true;
     }
 
-    // The island of the menu opens to the whole chat, as in Telegram; the menu itself goes away
+    // The island of the menu opens to the whole chat; the menu itself goes away
     public void OpenMessageDetails(bool reactions)
     {
         if (Message is not { } message)

@@ -1712,7 +1712,7 @@
   "settings.appearance.section.window": "Ventana",
   "settings.experimental.section.chat": "Chat",
   "settings.experimental.messageLayout.title": "Vista de mensajes",
-  "settings.experimental.messageLayout.description": "Una lista con avatares y nombres, como en Discord, o burbujas con tus mensajes a la derecha, como en Telegram. Se aplica al instante",
+  "settings.experimental.messageLayout.description": "Una lista con avatares y nombres, o burbujas con tus mensajes a la derecha. Se aplica al instante",
   "settings.experimental.messageLayout.list": "Lista",
   "settings.experimental.messageLayout.bubbles": "Burbujas",
   "serverSettings.roles.unsaved": "Cambios sin guardar",

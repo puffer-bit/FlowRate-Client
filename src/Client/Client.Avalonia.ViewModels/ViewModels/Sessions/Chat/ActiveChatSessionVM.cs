@@ -147,7 +147,7 @@ public sealed partial class ActiveChatSessionVM : ReactiveObject, IMainWindowCon
 
     public bool IsImageViewerOpen => ImageViewer != null;
 
-    /// <summary>The messages are drawn in bubbles, as in Telegram, instead of a list; chosen in the settings.</summary>
+    /// <summary>The messages are drawn in bubbles instead of a list; chosen in the settings.</summary>
     public bool IsBubbleLayout
     {
         get;

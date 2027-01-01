@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the winter icons (AppIcons/HeadphonesWinter: the headphones with a snowflake in place of the letters)
+# Puts the winter icons (AppIcons/HeadphonesWinter: the headphones with a snowflake in place of the sound bars)
 # over the usual ones (AppIcons/Headphones) in the working tree, so a build made after it carries them
 # everywhere: the executable, the installers and update packages, the macOS bundle, the Linux icons, the
 # Android launcher and notifications, the window, Dock and tray icons and the startup wordmark; its

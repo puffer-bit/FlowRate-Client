@@ -7,7 +7,7 @@ namespace Client.ViewModels.Sessions.Chat;
 
 /// <summary>
 /// Where the pictures of one message stand: an only one fitted into a box by its own shape, several put into rows
-/// of one height each that fill the width of the album, as Telegram lays out an album.
+/// of one height each that fill the width of the album.
 /// </summary>
 public static class ChatAlbumLayout
 {

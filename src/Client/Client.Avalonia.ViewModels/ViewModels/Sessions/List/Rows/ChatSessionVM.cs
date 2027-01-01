@@ -323,7 +323,7 @@ public sealed class ChatSessionVM : ReactiveObject, ISessionVM, IDisposable
     }
 
     /// <summary>
-    /// The list draws the name brighter. A muted chat is marked only by mentions, as in Discord.
+    /// The list draws the name brighter. A muted chat is marked only by mentions.
     /// </summary>
     public bool HasUnread => MentionCount > 0 || (UnreadCount > 0 && !IsMuted);
 

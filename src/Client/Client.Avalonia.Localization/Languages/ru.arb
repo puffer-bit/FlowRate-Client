@@ -1998,7 +1998,7 @@
   "settings.appearance.section.window": "Окно",
   "settings.experimental.section.chat": "Чат",
   "settings.experimental.messageLayout.title": "Вид сообщений",
-  "settings.experimental.messageLayout.description": "Список с аватарами и именами, как в Discord, или пузыри со своими сообщениями справа, как в Telegram. Применяется сразу",
+  "settings.experimental.messageLayout.description": "Список с аватарами и именами или пузыри, где ваши сообщения справа. Применяется сразу",
   "settings.experimental.messageLayout.list": "Список",
   "settings.experimental.messageLayout.bubbles": "Пузыри",
   "serverSettings.roles.unsaved": "Есть несохранённые изменения",

@@ -125,7 +125,7 @@
                                MaxLines="1"/>
                 </Grid>
             </StackPanel>
-            <!-- Only the call stays in sight, as in Telegram; the rest of the chat is under the three dots -->
+            <!-- Only the call stays in sight; the rest of the chat is under the three dots -->
             <StackPanel Grid.Column="3" Orientation="Horizontal">
                 <!-- A phone to start a call; a door to join the one running without us -->
                 <Button Theme="{StaticResource ChatRoundGhost}" IsVisible="{Binding StatusBar.CanHaveCalls}"
@@ -155,7 +155,7 @@
         <Border Grid.Row="1" Background="{DynamicResource SurfaceRaisedBrush}"/>
 
         <!-- An ItemsControl rather than a ListBox: messages are not selectable items -->
-        <!-- Bubbles: the messages are drawn as in Telegram, chosen in the settings -->
+        <!-- The messages are drawn in bubbles, chosen in the settings -->
         <ItemsControl Grid.Row="2"
                       x:Name="MessagesList"
                       sharedChat:ChatBubble.IsLayout="{Binding IsBubbleLayout}"

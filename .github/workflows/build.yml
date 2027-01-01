@@ -33,7 +33,7 @@ on:
         type: boolean
         default: true
       winter:
-        description: Winter build, the snowflake in place of the letters in the icons and snow behind the stream tiles (AppIcons/HeadphonesWinter)
+        description: Winter build, the snowflake in place of the sound bars in the icons and snow behind the stream tiles (AppIcons/HeadphonesWinter)
         type: boolean
         default: false
   workflow_call:

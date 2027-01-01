@@ -66,7 +66,7 @@
             <Setter Property="Background" Value="{DynamicResource MsgHighlightBrush}"/>
         </Style>
 
-        <!-- Bubbles, as in Telegram: in bubbles the root carries the class "bubble" (ChatBubble) -->
+        <!-- Bubbles: in them the root carries the class "bubble" (ChatBubble) -->
         <Style Selector="^.bubble">
             <Setter Property="Padding" Value="6,1,14,1"/>
             <Setter Property="BorderThickness" Value="0"/>
