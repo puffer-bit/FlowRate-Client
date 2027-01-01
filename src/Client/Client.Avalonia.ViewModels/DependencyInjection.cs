@@ -8,6 +8,7 @@ using Client.Application.Settings;
 using Client.Application.Sounds;
 using Client.Services;
 using Client.Services.Logging;
+using Client.Tools.AppInfo;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Client.ViewModels.Connections;
@@ -94,6 +95,11 @@ public static class DependencyInjection
         if (Client.Core.ApplicationRuntime.SupportsUpdates)
             services.AddSingleton<UpdaterVM>();
 
+        // In the order they are shown in
+        services.AddSingleton(_ => new StartupMarks(AppDirectories.Data));
+        services.AddTransient(provider => new StartupStepsVM(
+            [new DevelopmentWarningStepVM(provider.GetRequiredService<StartupMarks>())],
+            provider.GetRequiredService<ILogger<StartupStepsVM>>()));
         services.AddTransient<MainWindowVM>();
         services.AddTransient<ConnectWindowVM>();
         services.AddSingleton<Func<ConnectWindowVM>>(provider => provider.GetRequiredService<ConnectWindowVM>);

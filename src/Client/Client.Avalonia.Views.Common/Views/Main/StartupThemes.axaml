@@ -3,8 +3,8 @@
                     xmlns:anim="clr-namespace:Client.Avalonia.Styles.Animation;assembly=Client.Avalonia.Styles">
     <!-- The startup screen (Desktop and Mobile) -->
 
-    <!-- The warning about a development build; fades out once confirmed (class "leaving") -->
-    <ControlTheme x:Key="DevelopmentWarning" TargetType="StackPanel">
+    <!-- A step the user answers before the application loads; fades out once answered (class "leaving") -->
+    <ControlTheme x:Key="StartupStep" TargetType="StackPanel">
         <Setter Property="Transitions">
             <Transitions>
                 <DoubleTransition Property="Opacity" Duration="{anim:Motion Medium}" Easing="{anim:Ease Exit}"/>

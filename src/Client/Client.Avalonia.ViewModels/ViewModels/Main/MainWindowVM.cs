@@ -217,22 +217,8 @@ public sealed partial class MainWindowVM : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public bool IsDevelopmentWarningShown
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public bool DoNotShowDevelopmentWarning { get; set; }
-
-    public bool IsDevelopmentWarningLeaving
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    private TaskCompletionSource<bool>? _developmentWarningAnswer;
-    public void ContinueStartup() => _developmentWarningAnswer?.TrySetResult(true);
+    /// <summary>What the user answers on the startup screen before the application loads.</summary>
+    public StartupStepsVM StartupSteps { get; }
 
     /// <summary>The version in the corner of the startup screen.</summary>
     public string Version { get; } = AppInformation.GetClientVersion();
@@ -362,6 +348,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         ILoggerFactory loggerFactory,
         Func<ConnectWindowVM> createConnectWindow,
         Func<SettingsWindowVM> createSettings,
+        StartupStepsVM startupSteps,
         Client.Application.Sounds.ISoundService? sounds = null,
         AutoIdleService? autoIdle = null,
         Client.Application.Tasks.ITaskTracker? taskTracker = null,
@@ -389,6 +376,7 @@ public sealed partial class MainWindowVM : ReactiveObject
         updater?.ShowMessageBox.RegisterHandler(async context => context.SetOutput(await ShowMessageBox.Handle(context.Input)));
         _createConnectWindow = createConnectWindow;
         _createSettings = createSettings;
+        StartupSteps = startupSteps;
         _logger = loggerFactory.CreateLogger<MainWindowVM>();
         Client.Avalonia.Controls.Chat.ChatOpenTrace.Sink = LogChatOpen;
         Notifications = new NotificationCenterVM(notifications);
@@ -577,31 +565,8 @@ public sealed partial class MainWindowVM : ReactiveObject
 
     public async Task Initialize(Action? onInitialized = null, Func<Task>? fadeOutStartupScreen = null)
     {
-        if (onInitialized != null && !System.IO.File.Exists(DevelopmentWarningPreferencePath))
-        {
-            onInitialized();
-            await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
-            _developmentWarningAnswer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            IsDevelopmentWarningShown = true;
-            await _developmentWarningAnswer.Task;
-            IsDevelopmentWarningLeaving = true;
-            await Task.Delay(Motion.Get(MotionDuration.Medium));
-            if (DoNotShowDevelopmentWarning)
-            {
-                try
-                {
-                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(DevelopmentWarningPreferencePath)!);
-                    await System.IO.File.WriteAllTextAsync(DevelopmentWarningPreferencePath, "dismissed");
-                }
-                catch (Exception exception)
-                {
-                    _logger.LogWarning(exception, "Could not save the development warning preference");
-                }
-            }
-            IsDevelopmentWarningShown = false;
-            IsDevelopmentWarningLeaving = false;
-            _developmentWarningAnswer = null;
-        }
+        if (onInitialized != null)
+            await StartupSteps.RunAsync(onInitialized);
 
         await StatusLine.SetAsync(() => Strings.Get("main.status.loading"), true);
 
@@ -775,9 +740,6 @@ public sealed partial class MainWindowVM : ReactiveObject
 
     // The content under the screen has been laid out all along, so the screen leaves at once; it is out
     // of the window after its fade, so its ring stops turning
-    private static string DevelopmentWarningPreferencePath => System.IO.Path.Combine(
-        AppDirectories.Data, "development-warning-dismissed");
-
     private async Task HideStartupScreenAsync(Func<Task>? fadeOutStartupScreen)
     {
         IsStartupScreenLeaving = true;
