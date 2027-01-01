@@ -183,6 +183,28 @@ public sealed class SettingsRepositoriesTests
     }
 
     [Fact]
+    public async Task ScreenDrawingIsOffAtFirstAndEveryAccountHasItsOwnBans()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var repository = new ScreenDrawingRepository(database.Database);
+
+        Assert.False(await repository.CanViewersDrawAsync());
+        await repository.SetCanViewersDrawAsync(true);
+        Assert.True(await repository.CanViewersDrawAsync());
+
+        await repository.SetForbiddenAsync("first", 1, 5, true);
+        await repository.SetForbiddenAsync("first", 1, 5, true);
+        await repository.SetForbiddenAsync("first", 1, 6, true);
+        await repository.SetForbiddenAsync("first", 2, 7, true);
+        await repository.SetForbiddenAsync("second", 1, 8, true);
+        await repository.SetForbiddenAsync("first", 1, 6, false);
+
+        Assert.Equal([5], await repository.GetForbiddenAsync("first", 1));
+        Assert.Equal([7], await repository.GetForbiddenAsync("first", 2));
+        Assert.Equal([8], await repository.GetForbiddenAsync("second", 1));
+    }
+
+    [Fact]
     public async Task AudioSettingsStartWithTheDefaults()
     {
         await using var database = await TestDatabase.CreateMigratedAsync();

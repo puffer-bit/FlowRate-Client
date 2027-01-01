@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddSingleton<IDebugSettingsRepository, DebugSettingsRepository>();
         services.AddSingleton<IHotKeysSettingsRepository, HotKeysSettingsRepository>();
         services.AddSingleton<IOverlaySettingsRepository, OverlaySettingsRepository>();
+        services.AddSingleton<IScreenDrawingRepository, ScreenDrawingRepository>();
 
         return services;
     }
