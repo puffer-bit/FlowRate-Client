@@ -160,6 +160,7 @@ public sealed class MainActivity : AvaloniaMainActivity
             ShowOverLockScreenForCall(Intent);
             RequestChat(Intent);
             OpenLink(Intent);
+            SharedContentReader.Post(this, Intent);
         }
     }
 
@@ -178,6 +179,7 @@ public sealed class MainActivity : AvaloniaMainActivity
         ShowOverLockScreenForCall(intent);
         RequestChat(intent);
         OpenLink(intent);
+        SharedContentReader.Post(this, intent);
     }
 
     // Kept until the main window takes it when the application is still starting
