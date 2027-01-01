@@ -9,7 +9,7 @@
              x:Class="Client.Views.Sessions.Chat.ForwardMessageView"
              x:DataType="forwardVm:ForwardMessageVM"
              Background="{DynamicResource BackgroundBrush}"
-             Width="480" Height="600">
+             MaxWidth="480" MaxHeight="600">
 
     <dialogs:DialogLayout>
 

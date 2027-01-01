@@ -12,7 +12,7 @@
         x:Class="Client.Views.Sessions.Create.CreateSessionView"
         x:DataType="createVm:CreateSessionWindowVM"
         Background="{DynamicResource BackgroundBrush}"
-        Width="480" Height="600">
+        MaxWidth="480" MaxHeight="600">
 
     <dialogs:DialogLayout>
 

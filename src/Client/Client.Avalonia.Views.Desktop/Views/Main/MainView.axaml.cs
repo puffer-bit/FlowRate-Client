@@ -59,13 +59,13 @@ public sealed partial class MainView : ViewControl<MainWindowVM>
                 .RegisterDialogHandler(this, () => new ServerSettingsView(), fillWindow: true)
                 .DisposeWith(disposables);
             ViewModel!.ShowCreateSessionWindow
-                .RegisterDialogHandler(this, () => new CreateSessionView())
+                .RegisterDialogHandler(this, () => new CreateSessionView(), fillWindow: true)
                 .DisposeWith(disposables);
             ViewModel!.ShowForwardWindow
-                .RegisterDialogHandler(this, () => new ForwardMessageView())
+                .RegisterDialogHandler(this, () => new ForwardMessageView(), fillWindow: true)
                 .DisposeWith(disposables);
             ViewModel!.ShowContactsWindow
-                .RegisterDialogHandler(this, () => new ContactsView())
+                .RegisterDialogHandler(this, () => new ContactsView(), fillWindow: true)
                 .DisposeWith(disposables);
             ViewModel!.ShowEditProfileWindow
                 .RegisterDialogHandler(this, () => new EditProfileView())

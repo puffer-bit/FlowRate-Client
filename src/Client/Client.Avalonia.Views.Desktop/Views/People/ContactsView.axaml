@@ -8,7 +8,7 @@
              x:Class="Client.Views.People.ContactsView"
              x:DataType="peopleVm:ContactsVM"
              Background="{DynamicResource BackgroundBrush}"
-             Width="480" Height="600">
+             MaxWidth="480" MaxHeight="600">
     <dialogs:DialogLayout>
         <dialogs:DialogHeader Icon="{StaticResource BaseUsersIcon}" Title="{l:Text people.title}"/>
         <Border Grid.Row="1" Theme="{StaticResource Divider}"/>
