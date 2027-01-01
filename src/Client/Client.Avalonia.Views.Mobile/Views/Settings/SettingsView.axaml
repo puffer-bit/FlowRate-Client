@@ -1022,6 +1022,16 @@
                 </ui:SettingsRow>
             </ui:SettingsCard>
 
+            <controls:SettingsHeader services:SettingText.Section="about.documents"/>
+            <ui:SettingsCard>
+                <ui:SettingsRow Title="{l:Text settings.about.terms.title}" ui:SettingsPage.SearchKey="about.terms">
+                    <Button Theme="{StaticResource SettingsActionButton}" Click="OnDocumentClick" Tag="{Binding TermsUrl}" Content="{l:Text settings.about.documents.open}"/>
+                </ui:SettingsRow>
+                <ui:SettingsRow Title="{l:Text settings.about.privacy.title}" ui:SettingsPage.SearchKey="about.privacy">
+                    <Button Theme="{StaticResource SettingsActionButton}" Click="OnDocumentClick" Tag="{Binding PrivacyUrl}" Content="{l:Text settings.about.documents.open}"/>
+                </ui:SettingsRow>
+            </ui:SettingsCard>
+
             <controls:SettingsHeader services:SettingText.Section="about.releaseNotes"/>
             <StackPanel ui:SettingsPage.SearchKey="about.releaseNotes" Spacing="10"
                         DataContext="{Binding #AboutPage.((pagesVm:AboutControlVM)DataContext)?.ReleaseHistory}" x:DataType="pagesVm:ReleaseHistoryVM">

@@ -98,7 +98,11 @@ public static class DependencyInjection
         // In the order they are shown in
         services.AddSingleton(_ => new StartupMarks(AppDirectories.Data));
         services.AddTransient(provider => new StartupStepsVM(
-            [new DevelopmentWarningStepVM(provider.GetRequiredService<StartupMarks>())],
+            [
+                new TermsStepVM(provider.GetRequiredService<StartupMarks>()),
+                new DevelopmentWarningStepVM(provider.GetRequiredService<StartupMarks>(),
+                    provider.GetService<StartupOptions>() ?? new StartupOptions())
+            ],
             provider.GetRequiredService<ILogger<StartupStepsVM>>()));
         services.AddTransient<MainWindowVM>();
         services.AddTransient<ConnectWindowVM>();

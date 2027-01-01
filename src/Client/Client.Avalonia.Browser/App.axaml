@@ -2,7 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:theming="clr-namespace:Client.Avalonia.Styles.Theming;assembly=Client.Avalonia.Styles"
              x:Class="Client.Browser.App"
-             Name="FlowRate">
+             Name="FlowRate"
+             RequestedThemeVariant="Dark">
+             <!-- Of the dark theme the resources below start with. The saved theme, or the one of the system, comes with the settings -->
 
     <!-- The resources and styles of the desktop host, without those of its windows -->
     <Application.Resources>

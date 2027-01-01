@@ -64,13 +64,13 @@ public sealed class StartupStepsTests : IDisposable
     [Fact]
     public async Task DevelopmentWarningStaysUntilHidden()
     {
-        var warning = new DevelopmentWarningStepVM(_marks);
+        var warning = new DevelopmentWarningStepVM(_marks, new StartupOptions());
         await warning.SaveAsync();
-        Assert.True(new DevelopmentWarningStepVM(_marks).IsNeeded);
+        Assert.True(new DevelopmentWarningStepVM(_marks, new StartupOptions()).IsNeeded);
 
         warning.DoNotShowAgain = true;
         await warning.SaveAsync();
-        Assert.False(new DevelopmentWarningStepVM(_marks).IsNeeded);
+        Assert.False(new DevelopmentWarningStepVM(_marks, new StartupOptions()).IsNeeded);
     }
 
     [Fact]
@@ -78,7 +78,30 @@ public sealed class StartupStepsTests : IDisposable
     {
         Directory.CreateDirectory(_directory);
         File.WriteAllText(Path.Combine(_directory, "development-warning-dismissed"), "dismissed");
-        Assert.False(new DevelopmentWarningStepVM(_marks).IsNeeded);
+        Assert.False(new DevelopmentWarningStepVM(_marks, new StartupOptions()).IsNeeded);
+    }
+
+    [Fact]
+    public void DevelopmentWarningIsNotShownInAStoreInstall() =>
+        Assert.False(new DevelopmentWarningStepVM(_marks, new StartupOptions(ShowsDevelopmentWarning: false)).IsNeeded);
+
+    [Fact]
+    public async Task AcceptedTermsAreNotAskedAgain()
+    {
+        var terms = new TermsStepVM(_marks);
+        Assert.True(terms.IsNeeded);
+        await terms.SaveAsync();
+        Assert.False(new TermsStepVM(_marks).IsNeeded);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("")]
+    [InlineData("damaged")]
+    public async Task OlderOrUnreadableAnswerAsksForTheTermsAgain(string saved)
+    {
+        await _marks.SaveAsync("terms-accepted", saved);
+        Assert.True(new TermsStepVM(_marks).IsNeeded);
     }
 
     private static StartupStepsVM Create(params StartupStepVM[] steps) => new(steps, NullLogger<StartupStepsVM>.Instance);

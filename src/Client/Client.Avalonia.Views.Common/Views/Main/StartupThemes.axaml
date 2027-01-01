@@ -14,4 +14,21 @@
             <Setter Property="Opacity" Value="0"/>
         </Style>
     </ControlTheme>
+
+    <!-- A link inside a text of a step: as high as its line, so the text around it keeps its place -->
+    <ControlTheme x:Key="StartupTextLink" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Margin" Value="0,0,0,-4"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent">
+                    <TextBlock Name="Label" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ TextBlock#Label">
+            <Setter Property="TextDecorations" Value="Underline"/>
+        </Style>
+    </ControlTheme>
 </ResourceDictionary>

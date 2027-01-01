@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:Client.Avalonia.Localization;assembly=Client.Avalonia.Localization"
+             xmlns:main="clr-namespace:Client.Views.Shared.Main"
              xmlns:mainVm="clr-namespace:Client.ViewModels.Main;assembly=Client.Avalonia.ViewModels"
              xmlns:loadingIndicators="clr-namespace:Client.Avalonia.Controls.LoadingIndicators;assembly=Client.Avalonia.Controls"
              xmlns:text="clr-namespace:Client.Avalonia.Controls.Text;assembly=Client.Avalonia.Controls"
@@ -32,6 +33,20 @@
         <ContentControl Content="{Binding StartupSteps.Current}" HorizontalContentAlignment="Stretch"
                         IsVisible="{Binding StartupSteps.Current, Converter={x:Static ObjectConverters.IsNotNull}}">
             <ContentControl.DataTemplates>
+                <DataTemplate x:DataType="mainVm:TermsStepVM">
+                    <StackPanel MaxWidth="460" Spacing="16"
+                                Theme="{StaticResource StartupStep}" Classes.leaving="{Binding IsLeaving}"
+                                IsHitTestVisible="{Binding !IsLeaving}">
+                        <TextBlock Theme="{StaticResource Headline}" Text="{l:Text main.startup.terms.title}" TextWrapping="Wrap" TextAlignment="Center"/>
+                        <text:LinkTextBlock Source="{l:Text main.startup.terms.message}" LinkTheme="{StaticResource StartupTextLink}"
+                                            LineHeight="21" TextWrapping="Wrap" TextAlignment="Center" LinkClicked="OnDocumentClicked"/>
+                        <TextBlock Theme="{StaticResource Hint}" Text="{l:Text main.startup.terms.servers}" TextWrapping="Wrap" TextAlignment="Center"/>
+                        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" ItemSpacing="12" LineSpacing="8">
+                            <Button Content="{l:Text tray.exit}" Click="OnExitClick" MinWidth="110" IsVisible="{x:Static main:StartupStatus.CanExit}"/>
+                            <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text main.startup.continue}" Command="{Binding ContinueCommand}" MinWidth="110"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </DataTemplate>
                 <DataTemplate x:DataType="mainVm:DevelopmentWarningStepVM">
                     <StackPanel MaxWidth="460" Spacing="16"
                                 Theme="{StaticResource StartupStep}" Classes.leaving="{Binding IsLeaving}"
@@ -55,8 +70,8 @@
                             <TextBlock Text="{l:Text main.startup.development.hide}" TextWrapping="Wrap"/>
                         </CheckBox>
                         <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" ItemSpacing="12" LineSpacing="8">
-                            <Button Content="{l:Text tray.exit}" Click="OnExitClick" MinWidth="110"/>
-                            <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text main.startup.development.continue}" Command="{Binding ContinueCommand}" MinWidth="110"/>
+                            <Button Content="{l:Text tray.exit}" Click="OnExitClick" MinWidth="110" IsVisible="{x:Static main:StartupStatus.CanExit}"/>
+                            <Button Theme="{StaticResource PrimaryButton}" Content="{l:Text main.startup.continue}" Command="{Binding ContinueCommand}" MinWidth="110"/>
                         </WrapPanel>
                     </StackPanel>
                 </DataTemplate>

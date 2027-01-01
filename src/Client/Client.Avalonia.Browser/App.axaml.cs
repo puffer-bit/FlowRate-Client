@@ -2,6 +2,7 @@ using System;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
+using Client.Application.Settings;
 using Client.Api;
 using Client.Application;
 using Client.Application.Sounds;
@@ -90,6 +91,8 @@ public sealed partial class App : global::Avalonia.Application
             .AddBrowserPlatform();
 
         services.AddViewModels();
+        // Over the one of AddViewModels: the usual data folder is not kept between reloads here
+        services.AddSingleton(new StartupMarks(DataDirectory));
         // Over the one of AddViewModels: the screens of the page speak the language of the application too
         services.AddSingleton<ILanguageService, Platform.BrowserLanguageService>();
 

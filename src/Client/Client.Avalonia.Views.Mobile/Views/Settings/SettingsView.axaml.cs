@@ -390,6 +390,13 @@ public sealed partial class SettingsView : UserControl
     private void OnAboutClick(object? sender, RoutedEventArgs e) =>
         _ = ShowPageAsync(AboutPage, "settings.about.name");
 
+    // The terms and the policy, each with its address in the button
+    private void OnDocumentClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: Uri url })
+            _ = _topLevel?.Launcher.LaunchUriAsync(url);
+    }
+
     // Opened by the system, in the browser of the user
     private void OnRepositoryClick(object? sender, RoutedEventArgs e)
     {
