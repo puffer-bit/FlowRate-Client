@@ -60,7 +60,7 @@ public sealed class CreateSessionTests
         form.PickCommand.Execute(Row(form, "Ann")).Wait();
 
         Assert.Equal(ChatKind.Direct, CreatedChat.Kind);
-        Assert.Equal([2], CreatedChat.MemberIds);
+        Assert.Equal([2], CreatedChat.MemberIds!);
         Assert.NotNull(form.CreatedSession);
         Assert.True(_isClosed);
     });
@@ -86,7 +86,7 @@ public sealed class CreateSessionTests
 
         Assert.Equal("Bob, Ann", _server.Created[0].Name);
         Assert.Equal(ChatKind.Group, CreatedChat.Kind);
-        Assert.Equal([3, 2], CreatedChat.MemberIds);
+        Assert.Equal([3, 2], CreatedChat.MemberIds!);
         Assert.True(_isClosed);
     });
 

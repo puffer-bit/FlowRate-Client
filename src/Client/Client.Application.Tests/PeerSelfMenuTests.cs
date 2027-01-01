@@ -104,7 +104,7 @@ public sealed class PeerSelfMenuTests
     }
 
     [Fact]
-    public void ABlockedPeer_HasNoVolumeAndNoMarks()
+    public async Task ABlockedPeer_HasNoVolumeAndNoMarks()
     {
         var server = new PeopleServer();
         server.AddBlocked(3, "Eve");
@@ -118,7 +118,7 @@ public sealed class PeerSelfMenuTests
         Assert.False(peer.ShowsMicrophoneOff);
         Assert.False(peer.IsSharingScreen);
 
-        server.Session.SetBlocked(3, false).Wait(TestContext.Current.CancellationToken);
+        await server.Session.SetBlocked(3, false).WaitAsync(TestContext.Current.CancellationToken);
         peer.RefreshRelation();
         Assert.True(peer.CanSetVolume);
         Assert.True(peer.ShowsMicrophoneOff);

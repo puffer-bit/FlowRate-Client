@@ -130,7 +130,7 @@ public sealed class ForwardMessageTests
 
         var options = (NewChatSessionOptions)Assert.Single(_server.Created).Options;
         Assert.Equal(ChatKind.Direct, options.Kind);
-        Assert.Equal([2], options.MemberIds);
+        Assert.Equal([2], options.MemberIds!);
         Assert.Equal([(7, "forward 20/30")], _server.Written);
     });
 
